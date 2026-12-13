@@ -3699,7 +3699,14 @@ header.capa-cidade{background-size:cover; background-position:center;
    de sempre e o pad do celular saem. Na faixa de cima, a barra de quem
    está ganhando (a nossa cor contra a deles, o meio marcado).
    ========================================================= */
-#djPalco.comandos #djComandos, #djPalco.comandos #djPad{display:none !important}
+#djPalco.comandos #djComandos{display:none !important}
+/* O JOYSTICK DE VOLTA (13/12/2026): nos três comandos o pad volta, só com
+   a bola e as duas ações que o líder guardou — chamar e bomba (bater é
+   sozinho); o resto do pad some */
+#djPalco.comandos #djPad .pad-q, #djPalco.comandos #djPad .pad-f, #djPalco.comandos #djPad .pad-2,
+#djPalco.comandos #djPad .pad-r, #djPalco.comandos #djPad .pad-v, #djPalco.comandos #djPad .pad-x,
+#djPalco.comandos #djPad .pad-enter{display:none !important}
+#djCmd .cmd-bomba.on{background:#c9761e; border-color:#e8a04a; color:#15140f}
 #djCmd{position:absolute; left:50%; transform:translateX(-50%); bottom:12px; z-index:6;
   display:flex; gap:8px; align-items:stretch; line-height:1.2;
   background:rgba(12,12,14,.84); border:1px solid rgba(255,255,255,.10); border-radius:6px;
@@ -3736,6 +3743,15 @@ header.capa-cidade{background-size:cover; background-position:center;
   #djCmd .cmd{flex:1 1 0; min-width:0; padding:12px 4px; font-size:14px}
   #djCmd .cmd small{display:none}
   #djCmd .cmd-pausa{flex:0 0 52px}
+  /* (no celular chamar e bomba ficam no pad, do lado da bola: a bomba de
+     lá é a de segurar e arrastar) */
+  #djPalco.com-pad #djCmd .cmd-chamar, #djPalco.com-pad #djCmd .cmd-bomba{display:none}
+  #djPalco.comandos .dj-pad{flex-direction:row; align-items:center; gap:10px}
+  #djPalco.comandos .pad-linhas{flex:1 1 auto; flex-direction:row}
+  #djPalco.comandos .pad-linhas .pad-acoes{flex:1 1 0}
+  #djPalco.comandos .pad-linhas .pad-bt{height:56px; font-size:13px; letter-spacing:.04em}
+  #djPalco.comandos .pad-bola-linha .pad-bola{width:96px; height:96px}
+  #djPalco.comandos .pad-bola-linha .pad-bola-nucleo{width:48px; height:48px}
 }
 
 /* =========================================================

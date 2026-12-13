@@ -3300,17 +3300,22 @@ dano  = max(1, bruto) × P.dano × 0,55 × 0,9
 
 ### 2.4 Os comandos do jogador
 
-**Nas brigas são só três comandos (23/11/2026).** Na rua, na praça, nos arredores, no estádio, na invasão de sede na marra e na briga da festa, o jogador não anda com o presidente: ele vai sozinho e bate sozinho, como qualquer disco. O jogador planeja antes e, na cena, dá a ordem do momento:
+**Nas brigas são só três comandos (23/11/2026).** Na rua, na praça, nos arredores, no estádio, na invasão de sede na marra e na briga da festa, o jogador não anda com o presidente: ele vai sozinho e bate sozinho, como qualquer disco. O jogador planeja antes e, na cena, dá a ordem do momento.
+
+**O joystick de volta (13/12/2026)**: o joystick (no PC, o WASD) anda com o presidente, que continua batendo sozinho. Solto o direcional por 2 s, ele volta a andar pela ordem do momento. O líder guarda duas ações: Chamar e Bomba.
 
 | Tecla | Botão | Faz |
 |---|---|---|
-| 1 | PRA CIMA | O presidente anda até o rival mais perto, pelo caminho (com grade no meio, vai nela e quem encosta quebra). Espera o bonde se ele ficou muito pra trás. O bonde massacra; os braços tacam pedra e bomba. |
+| 1 | PRA CIMA | O presidente anda até o rival mais perto, pelo caminho (com grade no meio, vai nela e quem encosta quebra). Espera o bonde se ele ficou muito pra trás. O bonde massacra; os braços tacam pedra. |
 | 2 | SEGURA | O presidente para. O bonde fecha em volta da faixa e de quem caiu (postura Proteger), só bate em quem chega; os braços tacam pedra de longe. |
 | 3 (duas vezes) | CORRE | O bonde inteiro corre pela mesma saída (a que o presidente pegaria), com o presidente no meio. Não tem volta. |
+| WASD | bola | Anda com o presidente (solto 2 s, volta o piloto). |
+| C | CHAMAR | O bonde atende (20 s de espera), como o chamar do rival. |
+| E | BOMBA | Abre a mira; o clique (ou o E de novo) joga. No celular, segura e arrasta. |
 | espaço | ❚❚ | Pausa. A velocidade (no relógio) vai a 1×, 2× e 4×. |
 | Enter | ENTRAR | Só nos arredores: todo mundo pro portão. |
 
-- **Os nossos braços (`repartirLinhas`)**: o nosso bonde ganha arremessadores como o rival (até 3, os mais fortes da retaguarda). Jogam pela mesma régua da IA: pedra no rival a até 170 px; bomba quando 4 ou mais rivais estão juntos no raio, gastando as bombas que levamos.
+- **Os nossos braços (`repartirLinhas`)**: o nosso bonde ganha arremessadores como o rival (até 3, os mais fortes da retaguarda). Jogam pela mesma régua da IA: pedra no rival a até 170 px. A bomba nossa é só do jogador, no botão (desde 13/12/2026).
 - **Ordem com que a cena abre (`comandoInicial`)**: PRA CIMA na rua, na praça e na nossa invasão; SEGURA nos arredores, na arquibancada, na noite de paz e quando defendemos a sede.
 - **A barra de quem está ganhando (`balancaDaBriga`)**, na faixa de cima: a fração de cada lado ainda de pé (× 1,5), ±0,3 por faixa tomada, ±0,35 por debandada, de −1 a +1.
 - **A câmera** segue o meio entre o presidente e o rival mais perto, devagar, quando há zoom (no celular, sempre).

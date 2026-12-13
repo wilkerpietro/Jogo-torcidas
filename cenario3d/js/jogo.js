@@ -5792,6 +5792,10 @@ TO.i18n.registrar({
   "a polícia separou a briga, sem ninguém por cima": {es:"la policía separó la pelea, sin ganador", en:"the police split the fight up, with no one on top"},
   "A polícia separou a briga": {es:"La policía separó la pelea", en:"The police split the fight up"},
   "Bomba nossa.": {es:"Bomba nuestra.", en:"Our bomb."},
+  /* o joystick de volta (13/12/2026) */
+  "Chamar": {es:"Llamar", en:"Rally"},
+  "{s}s": {es:"{s}s", en:"{s}s"},
+  "<kbd>WASD</kbd> líder · <kbd>1</kbd> pra cima · <kbd>2</kbd> segura · <kbd>3</kbd> corre (duas vezes) · <kbd>C</kbd> chamar · <kbd>E</kbd> mira da bomba (clique joga) · <kbd>espaço</kbd> pausa": {es:"<kbd>WASD</kbd> líder · <kbd>1</kbd> a por ellos · <kbd>2</kbd> aguanten · <kbd>3</kbd> corran (dos veces) · <kbd>C</kbd> llamar · <kbd>E</kbd> apuntar la bomba (clic la tira) · <kbd>espacio</kbd> pausa", en:"<kbd>WASD</kbd> leader · <kbd>1</kbd> charge · <kbd>2</kbd> hold · <kbd>3</kbd> run (twice) · <kbd>C</kbd> rally · <kbd>E</kbd> aim the bomb (click throws) · <kbd>space</kbd> pause"},
   "<kbd>1</kbd> pra cima · <kbd>2</kbd> segura · <kbd>3</kbd> corre (duas vezes) · <kbd>espaço</kbd> pausa · velocidade no relógio": {es:"<kbd>1</kbd> a por ellos · <kbd>2</kbd> aguanten · <kbd>3</kbd> corran (dos veces) · <kbd>espacio</kbd> pausa · velocidad en el reloj", en:"<kbd>1</kbd> charge · <kbd>2</kbd> hold · <kbd>3</kbd> run (twice) · <kbd>space</kbd> pause · speed on the clock"},
   "Com a PM no meio, os visitantes ficaram do lado deles.": {es:"Con la policía en el medio, los visitantes se quedaron de su lado.", en:"With the police in the middle, the away crew stayed on their side."},
   'BARULHO':{es:'RUIDO', en:'NOISE'},
@@ -49825,11 +49829,27 @@ TO.diaJogo.combate = (function(){
   /* ---------- líder ---------- */
   function moverLider(J,dt,teclas,podeControlar){
     const l=J.discos.find(d=>d.lider&&d.vivo);
-    /* (nos três comandos o presidente anda sozinho: o teclado não move ele) */
+    /* (nos três comandos o presidente anda sozinho — menos com o dedo no
+       joystick, ver O JOYSTICK DE VOLTA, abaixo) */
     const auto = comandosAtivos(J);
     if(!l||l.fugindo||l.entrando||!(podeControlar||auto)) return;
     if(l.segurando||l.seguradoPor||l.derrubado>0){ l.vx=l.vy=0; return; }
+    /* O JOYSTICK DE VOLTA (dono, 13/12/2026: "quando o rival dá o comando
+       de chamar eu fico em desvantagem porque não tenho isso mais. Acho que
+       voltar com o joystick controlando o líder e jogar bombas é o melhor
+       caminho mas deixando os 3 botões"; "sem bater, isso vai automático").
+       Nos três comandos o joystick (ou o WASD) anda com o presidente; o
+       golpe continua sozinho. Solto o direcional por `SOLTO_PILOTO`
+       segundos, o piloto volta a mandar nele pela ordem do momento */
     if(auto){
+      const v = vetorDoJogador(teclas);
+      if(v){ J._maoNoLider = J.t; andarLider(J, l, v.x, v.y, dt, 1); return; }
+      if(J.t - (J._maoNoLider ?? -99) < SOLTO_PILOTO){
+        l.vx = l.vy = 0;
+        const m = inimigoMaisPerto(J, l);
+        if(m && m.d < 260 && l.viraPara == null && !l.ataque) l.viraPara = rumoPara(l, m.o);
+        return;
+      }
       const q = pilotarLider(J, l);
       if(q) andarLider(J, l, q.x, q.y, dt, q.fator || 1);
       else { l.vx = l.vy = 0; }
@@ -49867,6 +49887,22 @@ TO.diaJogo.combate = (function(){
     else if(J.partindo){ const q = rumoDaPartida(J, l); if(q){ dx = q.x; dy = q.y; m = hyp(dx,dy); } }
     if(!m) return;
     andarLider(J, l, dx, dy, dt, 1);
+  }
+  /* o direcional do jogador agora (o vetor da cena 3D, a bola ou as teclas), ou nada */
+  const SOLTO_PILOTO = 2;
+  function vetorDoJogador(teclas){
+    if(!teclas) return null;
+    let x = 0, y = 0;
+    const eixo = teclas.eixo;
+    if(teclas.vetor){ x = teclas.vetor.x; y = teclas.vetor.y; }
+    else if(eixo && (eixo.x || eixo.y)){ x = eixo.x; y = eixo.y; }
+    else {
+      if(teclas['a']||teclas['arrowleft'])  x--;
+      if(teclas['d']||teclas['arrowright']) x++;
+      if(teclas['w']||teclas['arrowup'])    y--;
+      if(teclas['s']||teclas['arrowdown'])  y++;
+    }
+    return hyp(x, y) > 0.01 ? {x, y} : null;
   }
   function andarLider(J, l, dx, dy, dt, fator){
     const m = hyp(dx,dy);
@@ -53419,7 +53455,8 @@ TO.diaJogo.combate = (function(){
          por lado: `cdBraco[lado]` é o intervalo entre bombas do lado. */
       let melhor=null, maior=0;
       /* (na sede, a bomba deles é pra porta: `bombaNaPorta`) */
-      const paiol = daIA ? J.bombasRival : J.bombas;
+      /* (a bomba nossa é do jogador, no botão: o nosso braço só taca pedra — O JOYSTICK DE VOLTA, 13/12/2026) */
+      const paiol = daIA ? J.bombasRival : 0;
       if(paiol>0 && !D.bombaSoNaPorta && J.t >= (J.cdBraco[lado]||0)) for(const a of alvos){
         const da=U.dist(b.x,b.y,a.x,a.y);
         if(da > P.alcanceBomba*0.6 || da < RAIO_BOMBA*0.8) continue;
@@ -58866,7 +58903,7 @@ TO.diaJogo.ponte = (function(){
     if(n.dica) n.dica.innerHTML = ED.ativo
       ? _t('<kbd>F2</kbd> sair do editor')
       : C.comandosAtivos(J)
-      ? _t('<kbd>1</kbd> pra cima · <kbd>2</kbd> segura · <kbd>3</kbd> corre (duas vezes) · <kbd>espaço</kbd> pausa · velocidade no relógio')
+      ? _t('<kbd>WASD</kbd> líder · <kbd>1</kbd> pra cima · <kbd>2</kbd> segura · <kbd>3</kbd> corre (duas vezes) · <kbd>C</kbd> chamar · <kbd>E</kbd> mira da bomba (clique joga) · <kbd>espaço</kbd> pausa')
       : espera
       ? `<b style="color:var(--ouro)">${_t(espera).toUpperCase()}</b> · `+
         _t('<kbd>WASD</kbd> líder · <kbd>1</kbd>–<kbd>4</kbd> formação')
@@ -58926,7 +58963,10 @@ TO.diaJogo.ponte = (function(){
       p = document.createElement('div');
       p.id = 'djCmd'; p.hidden = true;
       const bt = (c, rot, tecla) => `<button class="cmd cmd-${c}" data-c="${c}"><span>${rot}</span><small>${tecla}</small></button>`;
+      /* (O JOYSTICK DE VOLTA, 13/12/2026: Chamar e Bomba, as duas ações
+         que o líder guardou; no celular elas ficam no pad, junto da bola) */
       p.innerHTML = bt('pracima', _t('Pra cima'), '1') + bt('segura', _t('Segura'), '2') + bt('corre', _t('Corre'), '3') +
+                    bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') +
                     bt('pausa', '❚❚', _t('espaço')) + bt('entrar', _t('Entrar pelo portão'), 'enter');
       p.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(b) tocarComando(b.dataset.c); });
       palco.appendChild(p);
@@ -58960,6 +59000,8 @@ TO.diaJogo.ponte = (function(){
     if(!J) return;
     if(c === 'pausa'){ alternarPausa(); return; }
     if(c === 'entrar'){ if(entradaDeVerdade()) mandarEntrarOuSair(); return; }
+    if(c === 'chamar'){ if(!C.emFuga(J)) C.chamar(J, C.ladoDoJogador(J)); atualizarComandos(); return; }
+    if(c === 'bomba'){ if(!C.emFuga(J)) alternarMira(); atualizarComandos(); return; }
     if(c === 'corre' && J.comando !== 'corre' && !C.emFuga(J)){
       /* correr não tem volta: o botão pede o segundo toque */
       const agora = performance.now();
@@ -59001,6 +59043,22 @@ TO.diaJogo.ponte = (function(){
         const vale = entradaDeVerdade() && !D.semSaida;
         if(b.style.display !== (vale ? '' : 'none')) b.style.display = vale ? '' : 'none';
         b.disabled = !!J.entrando || correu || J.fase !== 'ativo';
+        continue;
+      }
+      if(c === 'chamar'){
+        const falta = Math.ceil(((J.chamouEm && J.chamouEm[meu]) ?? -99) + C.CD_CHAMAR - J.t);
+        const t = falta > 0 ? _t('{s}s', {s:falta}) : 'C';
+        const sm = b.querySelector('small'); if(sm && sm.textContent !== t) sm.textContent = t;
+        b.disabled = J.fase !== 'ativo' || correu || falta > 0;
+        continue;
+      }
+      if(c === 'bomba'){
+        const r = C.restaCd(J, 'bomba');
+        const t = r > 0 ? _t('{s}s', {s:Math.ceil(r)}) : '×' + J.bombas + ' · E';
+        const sm = b.querySelector('small'); if(sm && sm.textContent !== t) sm.textContent = t;
+        if(b.style.display !== (J.semArmas ? 'none' : '')) b.style.display = J.semArmas ? 'none' : '';
+        b.classList.toggle('on', !!mira);
+        b.disabled = J.fase !== 'ativo' || correu || J.bombas <= 0 || r > 0;
         continue;
       }
       b.classList.toggle('on', J.comando === c || (c === 'corre' && correu));
@@ -59425,6 +59483,11 @@ TO.diaJogo.ponte = (function(){
         if(k==='1') tocarComando('pracima');
         else if(k==='2') tocarComando('segura');
         else if(k==='3') tocarComando('corre');
+        /* (o joystick de volta, 13/12/2026: o WASD anda com o líder — as
+           teclas já foram marcadas acima —, C chama e E mira a bomba) */
+        else if(k==='c') tocarComando('chamar');
+        else if(k==='e') tocarComando('bomba');
+        else if(k==='escape') cancelarMira();
         else if(k===' ' || k==='p'){ e.preventDefault(); alternarPausa(); }
         else if(k==='enter' && entradaDeVerdade()) mandarEntrarOuSair();
         return;

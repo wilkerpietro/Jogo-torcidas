@@ -16509,6 +16509,15 @@ O dono mandou um vídeo de um jogo de rua à noite ("veja esse jogo pra ver se c
   - `localStorage['briga3d-dia'] = '1'` (a caixa "noite" do painel) volta a briga de dia, como era.
 - **Medido (sem placa de vídeo, 35% da resolução)**: 11 a 17 quadros por segundo, como a cidade de dia; a briga de rua 30 × 30 abre, anda e acaba sem erro.
 
+## O joystick de volta nos três comandos (dono, 13/12/2026)
+
+"Percebo que quando o rival dá o comando de chamar eu fico em desvantagem porque não tenho isso mais. Acho que voltar com o joystick controlando o líder e jogar bombas é o melhor caminho mas deixando os 3 botões que você colocou." E, sobre o golpe: "Sem bater. Isso vai automático."
+
+- **O líder no joystick (`moverLider`, jogo.js)**: nos três comandos, o joystick do celular e o WASD do PC andam com o presidente. Ele continua batendo sozinho (o golpe é o de qualquer disco, `iaLuta`). Solto o direcional por 2 s (`SOLTO_PILOTO`), o piloto volta a mandar nele pela ordem do momento (`pilotarLider`); nesses 2 s ele fica parado, virado pro rival mais perto.
+- **Chamar (C)**: a mesma ação do rival (`chamar`, 20 s de espera): quem atende vem pra frente com 10% a mais de dano por 5 s e sem pausa de fôlego; com mais gente que o rival à vista, ele recua 2,5 s.
+- **Bomba (E)**: a mira de sempre (no PC o ponto segue o mouse e o clique ou o E joga; no celular segura e arrasta o BOMBA, ou toca e depois toca na cena). As bombas são só do jogador: os nossos braços (`repartirLinhas`) seguem tacando pedra sozinhos, mas não gastam mais as nossas bombas.
+- **A tela**: no PC, o painel de baixo fica Pra cima · Segura · Corre · Chamar · Bomba · pausa (o Chamar mostra a espera; a Bomba, quantas sobram). No celular, o pad volta só com Bomba, Chamar e a bola, numa linha acima dos três comandos; o resto do pad (bater, agarrar, pedra, postura, recuar, fugir) continua fora.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
