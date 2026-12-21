@@ -16551,6 +16551,26 @@ Pedidos: "Faça uma análise de todos os movimentos dos bonecos pra refazer de f
 
 **O que a integração no jogo vai pedir** (fase 2): o ciclo do andar e da corrida tocado na velocidade do disco (sem pé escorregando); a troca de clipe misturada em 0,15–0,25 s; a pancada recebida somada por cima do clipe; cada figura com o seu ponto de partida no clipe (a multidão não anda em sincronia); e os dados em inteiros de 16 bits (um terço do tamanho).
 
+## A briga em 3D, em terceira pessoa: a 2ª fase (dono, 21/12/2026)
+
+Pedido: "Não gostei dos movimentos do bandai, só do primeiro vídeo. Pode ir pra fase 2". A Bandai sai de vez (os dados nunca entraram no repositório); fica só a CMU.
+
+O que entrou:
+- `cenario3d/js/briga3d.js`: o palco da briga em 3D. É o renderizador que a ponte já aceitava (`TO.jogo3d.palcoDe` → `montarCena` → `ponte.montar` com `tres`), com o contrato de sempre. A briga, o HUD, os botões e o joystick são os mesmos; mudam o desenho e a câmera. Abre nas cenas de rua, praça, treta, bairro e emboscada (`rua-livre` vira `rua`). Bar, festa, sede e estádio seguem na cena de cima por enquanto. `jogo2d.js` carrega o palco sem esperar: até ele subir, a briga abre na cena de cima. Para desligar: `localStorage 'to.briga3d' = '0'` ou `?briga3d=0`.
+- A câmera (V troca):
+  - perto: atrás do líder, um pouco acima da cabeça. O arrasto gira, a roda aproxima, andando pra frente ela volta devagar para trás dele, e na parede ela chega mais perto em vez de atravessar.
+  - alto: a briga de cima, inclinada.
+  - O joystick e o WASD são da câmera.
+- O nome e a vida do líder, o círculo do objetivo e a mira da bomba (as mesmas do palco da cidade) vão dentro do palco.
+- Os bonecos são os do jogo, numa instância própria do `bonecos3_cena.js` (o import com `&palco=briga3d`), com os movimentos gravados por cima (`movimentos3d.js`, `criarMotor`):
+  - o clipe sai do estado do disco: parado, andar e correr com o passo na velocidade do disco; guarda; soco, chute e joelhada com o auge casado ao impacto do combate (`picos`, novos no `importar_movimentos.py`); cambalear; cair;
+  - o que não tem gravação boa fica com a pose escrita;
+  - a troca de clipe leva 0,2 s (o golpe, 0,08 s), e a pancada devolve a parte de cima à pose escrita.
+- O clipe novo "Guarda (parado)" sai do 14_01 (16,0–17,6 s).
+- Gancho no `bonecos3_cena.js`: `cfg.gravado(c, f, d, J, dt)` depois da pose.
+
+O cenário desta versão é PROVISÓRIO: a foto da cena deitada no chão, com o que não se anda subindo em volume, fachadas desenhadas e postes. Logo em seguida o dono mudou o rumo: "É melhor usar as imagens atuais só como modelo pra se inspirar em refazer a cena do zero, construindo todos os detalhes da cena na mão. Você pode usar alguns modelos do antigo mapa 3d desde que aprimore eles. Use blender pra construí-los." As cenas vão ser refeitas no Blender (o `bpy` 5.3 roda no ambiente de trabalho), e a foto fica só como referência.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

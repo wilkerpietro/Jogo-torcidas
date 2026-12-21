@@ -1,0 +1,698 @@
+/* =========================================================
+   A BRIGA EM 3D, EM TERCEIRA PESSOA (dono, 21/12/2026)
+
+   O dono: "Minha ideia principal para esse jogo, nesse momento que ele
+   está, é torná-lo 3D, que seja leve e que as cenas que existem hoje
+   rodem nesses ambientes 3D com visão em terceira pessoa do boneco, como
+   a visão do GTA." E, nas respostas: "o jogo vai seguir rodando
+   normalmente com o feed de notícias. Quando as cenas de brigas abrirem,
+   que vai abrir esse ambiente 3D"; os controles "iguais aos de hoje".
+
+   O que é: o renderizador que a ponte (jogo.js, `ponte.montar`) aceita
+   no lugar da cena de cima — o contrato de sempre (montar, desenhar,
+   vetorDoTeclado, deltaDaTela, pontoDaTela, trocarCamera, MODOS,
+   limparDeCima). A briga é a MESMA: o combate, o HUD, os botões (Pra
+   cima / Segura / Corre, Chamar, Bomba), o joystick no líder. Muda o
+   desenho e a câmera.
+
+   O CENÁRIO SAI DA FOTO DA CENA (leve: uma foto e uma malha). A cena do
+   jogo é uma foto de drone de cima (1536 × 1024 px) com a máscara de onde
+   se anda (arredores.js, `malha`, células de 8 px). Aqui:
+   - o CHÃO é a foto, deitada;
+   - o que NÃO se anda e não é verde vira VOLUME: a casa sobe com a foto
+     de telhado em cima e uma fachada desenhada nas paredes (reboco,
+     janela com grade, portão de aço, pichação). As casas grandes são
+     fatiadas em lotes de uns 8 m, cada lote com 1 a 3 andares: a rua
+     tem a linha de casas de alturas diferentes. O pequeno (banca,
+     guarda-sol, carro) vira um bloco baixo;
+   - o verde escuro (copa de árvore) vira árvore; o verde claro (grama,
+     canteiro) vira um canteiro baixo;
+   - os POSTES vão na beira das calçadas; à noite os mais perto da
+     câmera acendem (poças de luz âmbar) e o resto some na névoa.
+   1 m = 13 px do tabuleiro (a rua da foto: a pista com calçada tem uns
+   9 m e 120 px).
+
+   A CÂMERA (V troca): PERTO — atrás do líder, um pouco acima da cabeça,
+   como no GTA; o arrasto no canvas gira em volta dele, a roda aproxima;
+   andando pra frente ela volta devagar pra trás dele; encostou numa
+   parede, ela chega mais perto em vez de atravessar. ALTO — a briga de
+   cima, inclinada. O joystick e o WASD são da câmera: pra cima é pra
+   onde ela olha.
+
+   OS BONECOS são os do jogo (bonecos3_cena.js), numa instância só deste
+   palco (o import com `&palco=briga3d`: a camada de bonecos da cena de
+   cima segue intacta), com os MOVIMENTOS GRAVADOS da CMU por cima da
+   pose escrita (movimentos3d.js, `criarMotor`).
+
+   Desliga: localStorage 'to.briga3d' = '0' (ou ?briga3d=0 na página) —
+   a briga volta pra cena de cima.
+   ========================================================= */
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=bc11cbc14e';
+import { criarMotor } from './movimentos3d.js?v=bc11cbc14e';
+
+const M = 13;                         // px do tabuleiro por metro
+const ANDAR = 3.0 * M;                // a altura de um andar
+const LOTE = 8.5 * M;                 // a largura de um lote de casa
+const ESCALA_BONECO = 0.82;           // o boneco com ~1,75 m nesta escala
+/* as câmeras: a distância (px), a inclinação (rad) e a altura do ponto olhado (px) */
+const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dist: 26 * M, el: 0.95, mira: 0.8 * M } };
+const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
+
+const ligado = () => {
+  try {
+    const q = new URLSearchParams(location.search).get('briga3d');
+    if (q != null) return q !== '0';
+    return localStorage.getItem('to.briga3d') !== '0';
+  } catch (e) { return true; }
+};
+
+/* =========================================================
+   O CENÁRIO: a foto, a máscara, os volumes
+   ========================================================= */
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+/* as fachadas: 8 m de largura e dois andares por textura (o térreo com
+   portão e porta, o de cima com janelas); cores de casa de bairro */
+const CORES_FACHADA = ['#d9cdb4', '#e3cf7e', '#c98d6e', '#93b2c4', '#e6e3da', '#a3b98e', '#a8a49c', '#b86f52', '#d8b0a6', '#c7c0a0'];
+function texturaDeFachada(semente) {
+  const W = 256, H = 192, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), r = k => hash(semente, k);
+  const base = CORES_FACHADA[Math.floor(r(1) * CORES_FACHADA.length)];
+  c.fillStyle = base; c.fillRect(0, 0, W, H);
+  /* o reboco manchado */
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = `rgba(${r(10 + i) < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + r(300 + i) * 0.05})`;
+    c.fillRect(r(600 + i) * W, r(900 + i) * H, 4 + r(1200 + i) * 30, 3 + r(1500 + i) * 18);
+  }
+  /* a sujeira de baixo e a linha da laje entre os andares */
+  const g = c.createLinearGradient(0, H * 0.78, 0, H);
+  g.addColorStop(0, 'rgba(40,30,20,0)'); g.addColorStop(1, 'rgba(40,30,20,0.45)');
+  c.fillStyle = g; c.fillRect(0, H * 0.78, W, H * 0.22);
+  c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(0, H / 2 - 3, W, 4);
+  c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(0, 0, W, 3);
+  const janela = (x, y, w, h) => {
+    c.fillStyle = '#2a2d30'; c.fillRect(x, y, w, h);
+    c.fillStyle = 'rgba(160,190,210,0.25)'; c.fillRect(x + 2, y + 2, w * 0.45, h - 4);
+    c.strokeStyle = '#1a1a1a'; c.lineWidth = 2;
+    for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x + k * w / 4, y); c.lineTo(x + k * w / 4, y + h); c.stroke(); }
+    c.beginPath(); c.moveTo(x, y + h / 2); c.lineTo(x + w, y + h / 2); c.stroke();
+    c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x - 2, y + h, w + 4, 3);
+  };
+  /* o andar de cima: duas janelas */
+  janela(30, 22, 52, 46); janela(W - 92, 22, 52, 46);
+  /* o térreo: portão de garagem (aço, ondulado), porta e janela */
+  const tipo = Math.floor(r(2) * 3);
+  if (tipo !== 2) {
+    const px = 18, pw = 108, py = H / 2 + 18, ph = H / 2 - 22;
+    c.fillStyle = r(3) < 0.5 ? '#5d6268' : '#7a4a34'; c.fillRect(px, py, pw, ph);
+    c.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = py; y < py + ph; y += 6) c.fillRect(px, y, pw, 2);
+  } else janela(26, H / 2 + 26, 60, 44);
+  c.fillStyle = '#3b2f28'; c.fillRect(W - 86, H / 2 + 22, 40, H / 2 - 26);
+  c.fillStyle = '#1e1e1e'; c.fillRect(W - 86, H / 2 + 22, 40, 3);
+  if (tipo === 1) janela(W - 40, H / 2 + 30, 30, 36);
+  /* A PICHAÇÃO (o muro do bairro): os traços pretos altos e retos */
+  if (r(4) < 0.55) {
+    c.strokeStyle = r(5) < 0.8 ? 'rgba(15,15,15,0.85)' : 'rgba(150,20,20,0.85)'; c.lineWidth = 3; c.lineCap = 'round';
+    let x = 10 + r(6) * 60; const y0 = H / 2 + 12 + r(7) * 10, n = 5 + Math.floor(r(8) * 7);
+    for (let i = 0; i < n; i++) {
+      const h = 16 + r(20 + i) * 14, w = 6 + r(40 + i) * 9;
+      c.beginPath(); c.moveTo(x, y0 + h);
+      c.lineTo(x + w * 0.2, y0); c.lineTo(x + w * 0.8, y0 + (r(60 + i) < 0.5 ? h : h * 0.4)); c.lineTo(x + w, y0);
+      c.stroke(); x += w + 4;
+    }
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+
+/* o cenário inteiro de uma cena: devolve {grupo, alturaEm(x, y), postes, liberar()} */
+function montarCenario(A, foto) {
+  const { COLS, ROWS, CEL, W, H } = A, malha = A.malha;
+  const grupo = new THREE.Group(); grupo.name = 'cenario da briga';
+  const liberar = [];
+  /* a foto: o chão e o telhado */
+  const tf = new THREE.CanvasTexture(foto);
+  tf.colorSpace = THREE.SRGBColorSpace; tf.anisotropy = 8;
+  liberar.push(tf);
+  const matFoto = new THREE.MeshLambertMaterial({ map: tf });
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(W, H), matFoto);
+  chao.rotation.x = -Math.PI / 2; chao.position.set(W / 2, 0, H / 2);
+  grupo.add(chao);
+  /* fora do tabuleiro: o asfalto até a névoa */
+  const fora = new THREE.Mesh(new THREE.PlaneGeometry(W * 8, H * 8), new THREE.MeshLambertMaterial({ color: '#2f2e2b' }));
+  fora.rotation.x = -Math.PI / 2; fora.position.set(W / 2, -0.6, H / 2);
+  grupo.add(fora);
+
+  /* a cor de cada célula (a média da foto nela) */
+  const ctx = foto.getContext('2d', { willReadFrequently: true });
+  const px = ctx.getImageData(0, 0, foto.width, foto.height).data, fx = foto.width / W, fy = foto.height / H;
+  const cor = new Float32Array(COLS * ROWS * 3);
+  for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+    let sr = 0, sg = 0, sb = 0, n = 0;
+    for (let yy = 1; yy < CEL; yy += 3) for (let xx = 1; xx < CEL; xx += 3) {
+      const X = Math.min(foto.width - 1, Math.floor((k * CEL + xx) * fx)), Y = Math.min(foto.height - 1, Math.floor((r * CEL + yy) * fy)), i = (Y * foto.width + X) * 4;
+      sr += px[i]; sg += px[i + 1]; sb += px[i + 2]; n++;
+    }
+    const i = (r * COLS + k) * 3; cor[i] = sr / n; cor[i + 1] = sg / n; cor[i + 2] = sb / n;
+  }
+  const verde = i => { const r = cor[i * 3], g = cor[i * 3 + 1], b = cor[i * 3 + 2]; return g > r + 6 && g > b + 2; };
+  const lum = i => 0.3 * cor[i * 3] + 0.59 * cor[i * 3 + 1] + 0.11 * cor[i * 3 + 2];
+
+  /* o que é cada célula: 0 anda, 1 volume, 2 verde */
+  const N = COLS * ROWS, tipo = new Uint8Array(N);
+  for (let i = 0; i < N; i++) tipo[i] = malha[i] ? 0 : verde(i) ? 2 : 1;
+  /* os volumes, juntos por vizinhança; a altura sai do tamanho */
+  const comp = new Int32Array(N).fill(-1), alt = new Float32Array(N), pilha = [];
+  let nComp = 0;
+  for (let s = 0; s < N; s++) {
+    if (tipo[s] !== 1 || comp[s] >= 0) continue;
+    const cel = []; pilha.push(s); comp[s] = nComp;
+    let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+    while (pilha.length) {
+      const i = pilha.pop(); cel.push(i);
+      const k = i % COLS, r = (i / COLS) | 0;
+      x0 = Math.min(x0, k); x1 = Math.max(x1, k); y0 = Math.min(y0, r); y1 = Math.max(y1, r);
+      for (const j of [k > 0 ? i - 1 : -1, k < COLS - 1 ? i + 1 : -1, r > 0 ? i - COLS : -1, r < ROWS - 1 ? i + COLS : -1])
+        if (j >= 0 && tipo[j] === 1 && comp[j] < 0) { comp[j] = nComp; pilha.push(j); }
+    }
+    const area = cel.length * CEL * CEL / (M * M);       // m²
+    if (area < 6) for (const i of cel) alt[i] = 1.0 * M;               // o carro, o banco, o guarda-sol
+    else if (area < 70) for (const i of cel) alt[i] = 2.9 * M;         // a banca, o quiosque, o coreto
+    else {
+      /* a fileira de casas: lotes ao longo do lado comprido, 1 a 3 andares */
+      const deitado = (x1 - x0) >= (y1 - y0), ofs = hash(nComp, 7) * LOTE;
+      for (const i of cel) {
+        const k = i % COLS, r = (i / COLS) | 0, s0 = deitado ? k * CEL : r * CEL;
+        const lote = Math.floor((s0 + ofs) / LOTE), h = hash(nComp * 131 + lote, 3);
+        alt[i] = (h < 0.45 ? 1 : h < 0.85 ? 2 : 3) * ANDAR + 0.5 * M;
+      }
+    }
+    nComp++;
+  }
+  /* o canteiro: o verde claro sobe um palmo */
+  for (let i = 0; i < N; i++) if (tipo[i] === 2) alt[i] = 0.3 * M;
+  const altCel = (k, r) => (k < 0 || r < 0 || k >= COLS || r >= ROWS) ? 0 : alt[r * COLS + k];
+
+  /* O TELHADO: uma faixa por linha de células da mesma altura, com a foto */
+  const tp = [], tu = [], tn = [], ti = [];
+  const quad = (P, U, Nn, a, b, c, d, ua, ub, uc, ud, n) => {
+    const o = P.length / 3;
+    P.push(...a, ...b, ...c, ...d); U.push(...ua, ...ub, ...uc, ...ud);
+    for (let q = 0; q < 4; q++) Nn.push(...n);
+    return o;
+  };
+  for (let r = 0; r < ROWS; r++) {
+    let k = 0;
+    while (k < COLS) {
+      const h = alt[r * COLS + k];
+      if (!h) { k++; continue; }
+      let e = k; while (e + 1 < COLS && alt[r * COLS + e + 1] === h) e++;
+      const xa = k * CEL, xb = (e + 1) * CEL, za = r * CEL, zb = (r + 1) * CEL;
+      const o = quad(tp, tu, tn, [xa, h, za], [xb, h, za], [xb, h, zb], [xa, h, zb],
+        [xa / W, 1 - za / H], [xb / W, 1 - za / H], [xb / W, 1 - zb / H], [xa / W, 1 - zb / H], [0, 1, 0]);
+      ti.push(o, o + 2, o + 1, o, o + 3, o + 2);
+      k = e + 1;
+    }
+  }
+  const geoT = new THREE.BufferGeometry();
+  geoT.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
+  geoT.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2));
+  geoT.setAttribute('normal', new THREE.Float32BufferAttribute(tn, 3));
+  geoT.setIndex(ti);
+  grupo.add(new THREE.Mesh(geoT, matFoto));
+
+  /* AS PAREDES: onde o vizinho é mais baixo, do topo dele ao meu; uma
+     fachada por lote (as do canteiro e do bloco baixo: a cor da foto) */
+  const NV = 6, mats = [], paredes = [];
+  for (let v = 0; v < NV; v++) {
+    const t = texturaDeFachada(1000 + v * 17); liberar.push(t);
+    mats.push(new THREE.MeshLambertMaterial({ map: t }));
+    paredes.push({ p: [], u: [], n: [], i: [] });
+  }
+  const baixos = { p: [], c: [], n: [], i: [] };
+  const LARG_TEX = 8 * M, ALT_TEX = 2 * ANDAR;
+  const DIRS = [[0, -1, [0, 0, -1]], [0, 1, [0, 0, 1]], [-1, 0, [-1, 0, 0]], [1, 0, [1, 0, 0]]];
+  for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+    const i = r * COLS + k, h = alt[i];
+    if (!h) continue;
+    const lote = comp[i] >= 0 ? Math.floor(((k + r) * CEL) / LOTE) : 0;
+    for (const [dx, dz, n] of DIRS) {
+      const hv = altCel(k + dx, r + dz);
+      if (hv >= h) continue;
+      /* a aresta da célula daquele lado */
+      let a, b;
+      const x0 = k * CEL, x1 = x0 + CEL, z0 = r * CEL, z1 = z0 + CEL;
+      if (dz === -1) { a = [x1, z0]; b = [x0, z0]; }
+      else if (dz === 1) { a = [x0, z1]; b = [x1, z1]; }
+      else if (dx === -1) { a = [x0, z0]; b = [x0, z1]; }
+      else { a = [x1, z1]; b = [x1, z0]; }
+      if (h > 1.5 * M) {
+        const v = Math.floor(hash(comp[i] * 53 + lote, 11) * NV), P = paredes[v];
+        const ua = (dz ? a[0] : a[1]) / LARG_TEX * (dz === 1 || dx === -1 ? 1 : -1), ub = ua + CEL / LARG_TEX;
+        const o = quad(P.p, P.u, P.n, [a[0], hv, a[1]], [b[0], hv, b[1]], [b[0], h, b[1]], [a[0], h, a[1]],
+          [ua, hv / ALT_TEX], [ub, hv / ALT_TEX], [ub, h / ALT_TEX], [ua, h / ALT_TEX], n);
+        P.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      } else {
+        const ci = i * 3, esc = tipo[i] === 2 ? 0.75 : 0.62;
+        const cc = [cor[ci] / 255 * esc, cor[ci + 1] / 255 * esc, cor[ci + 2] / 255 * esc];
+        const o = baixos.p.length / 3;
+        baixos.p.push(a[0], hv, a[1], b[0], hv, b[1], b[0], h, b[1], a[0], h, a[1]);
+        for (let q = 0; q < 4; q++) { baixos.c.push(...cc); baixos.n.push(...n); }
+        baixos.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+    }
+  }
+  paredes.forEach((P, v) => {
+    if (!P.i.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(P.u, 2));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(P.n, 3));
+    g.setIndex(P.i);
+    grupo.add(new THREE.Mesh(g, mats[v]));
+  });
+  if (baixos.i.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(baixos.p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(baixos.c, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(baixos.n, 3));
+    g.setIndex(baixos.i);
+    grupo.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  }
+
+  /* AS ÁRVORES: no verde escuro, uma a cada 4,5 m no máximo */
+  const arvores = [];
+  const PASSO = 3;
+  for (let r = 1; r < ROWS - 1; r += PASSO) for (let k = 1; k < COLS - 1; k += PASSO) {
+    const kk = Math.min(COLS - 1, k + Math.floor(hash(k, r) * PASSO)), rr = Math.min(ROWS - 1, r + Math.floor(hash(r, k) * PASSO)), i = rr * COLS + kk;
+    if (tipo[i] !== 2 || lum(i) > 95) continue;
+    const x = (kk + 0.5) * CEL, z = (rr + 0.5) * CEL;
+    if (arvores.some(a => Math.hypot(a.x - x, a.z - z) < 4.5 * M)) continue;
+    arvores.push({ x, z, i, h: (5 + hash(kk, rr + 9) * 4) * M });
+    if (arvores.length >= 140) break;
+  }
+  if (arvores.length) {
+    const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14 * M, 0.2 * M, 1, 6), new THREE.MeshLambertMaterial({ color: '#4a3a2c' }), arvores.length);
+    const copa = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true }), arvores.length * 2);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), cc = new THREE.Color();
+    arvores.forEach((a, j) => {
+      m4.compose(p.set(a.x, a.h * 0.3, a.z), q.identity(), s.set(1, a.h * 0.6, 1)); tronco.setMatrixAt(j, m4);
+      const ci = a.i * 3; cc.setRGB(cor[ci] / 255 * 0.9, cor[ci + 1] / 255 * 0.95, cor[ci + 2] / 255 * 0.85, THREE.SRGBColorSpace);
+      const R = a.h * 0.3;
+      m4.compose(p.set(a.x, a.h * 0.72, a.z), q.setFromAxisAngle(s.set(0, 1, 0), hash(j, 5) * 6), s.set(R, R * 0.8, R)); copa.setMatrixAt(j * 2, m4); copa.setColorAt(j * 2, cc);
+      m4.compose(p.set(a.x + R * 0.4, a.h * 0.88, a.z - R * 0.3), q, s.set(R * 0.7, R * 0.6, R * 0.7)); copa.setMatrixAt(j * 2 + 1, m4); copa.setColorAt(j * 2 + 1, cc.multiplyScalar(1.1));
+    });
+    grupo.add(tronco, copa);
+  }
+
+  /* OS POSTES: na calçada, rente ao volume, um a cada ~22 m */
+  const postes = [];
+  for (let r = 1; r < ROWS - 1; r += 2) for (let k = 1; k < COLS - 1; k += 2) {
+    const i = r * COLS + k;
+    if (tipo[i] !== 0) continue;
+    let perto = 0;
+    for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (tipo[(r + dz) * COLS + k + dx] === 1) { perto = [dx, dz]; break; }
+    if (!perto) continue;
+    const x = (k + 0.5) * CEL, z = (r + 0.5) * CEL;
+    if (postes.some(p => Math.hypot(p.x - x, p.z - z) < 22 * M)) continue;
+    postes.push({ x, z, dx: -perto[0] / 2, dz: -perto[1] / 2 });
+    if (postes.length >= 40) break;
+  }
+  if (postes.length) {
+    const haste = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07 * M, 0.1 * M, 7 * M, 6), new THREE.MeshLambertMaterial({ color: '#55585a' }), postes.length);
+    const braco = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08 * M, 0.08 * M, 1.6 * M), new THREE.MeshLambertMaterial({ color: '#55585a' }), postes.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+    postes.forEach((po, j) => {
+      m4.compose(p.set(po.x, 3.5 * M, po.z), q.identity(), s); haste.setMatrixAt(j, m4);
+      const ang = Math.atan2(po.dx, po.dz);
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+      m4.compose(p.set(po.x + po.dx * 0.8 * M, 6.9 * M, po.z + po.dz * 0.8 * M), q, s); braco.setMatrixAt(j, m4);
+      po.lx = po.x + po.dx * 1.5 * M; po.lz = po.z + po.dz * 1.5 * M;
+    });
+    grupo.add(haste, braco);
+  }
+
+  grupo.traverse(o => { if (o.geometry) liberar.push(o.geometry); if (o.material) liberar.push(o.material); });
+  const alturaEm = (x, z) => altCel(Math.floor(x / CEL), Math.floor(z / CEL));
+  return { grupo, alturaEm, postes, liberar() { for (const x of liberar) x.dispose(); } };
+}
+
+/* =========================================================
+   O PALCO
+   ========================================================= */
+function criarPalco(B, motor) {
+  let montado = false, renderer = null, tela = null, cvJogo = null;
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 260 * M);
+  const hemi = new THREE.HemisphereLight('#b8c8d8', '#4a4036', 1.6);
+  const sol = new THREE.DirectionalLight('#fff1dc', 2.0);
+  sol.position.set(-0.5, 1, -0.35);
+  cena.add(hemi, sol, sol.target);
+  /* as luzes dos postes (sempre as mesmas cinco: mudar a conta de luzes recompila tudo) */
+  const LUZES = [];
+  for (let i = 0; i < 5; i++) { const l = new THREE.PointLight('#ffb46a', 0, 24 * M, 0); cena.add(l); LUZES.push(l); }
+  const brilhos = [];
+  let texBrilho = null;
+  const bonecos = B.entrarEm(cena, {
+    escala: ESCALA_BONECO,
+    pos: (x, y, d) => { PB.x = x; PB.y = d && d.alt != null ? d.alt : 0; PB.z = y; return PB; },
+    rumo: d => d.rumo,
+    camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight
+  });
+  const PB = { x: 0, y: 0, z: 0 };
+  let cenario = null, cenaFeita = null, noite = false;
+  /* a câmera */
+  const orb = { az: 0, el: VISTAS.perto.el, dist: VISTAS.perto.dist, zoom: 1, alvo: new THREE.Vector3(), distReal: VISTAS.perto.dist, mexeuEm: -99, pronta: false };
+  let modo = 'perto';
+
+  const J = () => (window.TO && TO.diaJogo && TO.diaJogo.J) || null;
+  const ladoDoJogador = j => { const Cb = TO.diaJogo && TO.diaJogo.combate; return j && Cb && Cb.ladoDoJogador ? Cb.ladoDoJogador(j) : 'mandante'; };
+  function lider(j) {
+    if (!j) return null;
+    const l = ladoDoJogador(j), de = d => d.lado === l && d.vivo && !d.sumiu && !d.entrou;
+    return j.discos.find(d => d.lider && de(d)) || j.discos.find(de) || null;
+  }
+
+  /* ---------- o arrasto e a roda (no canvas do jogo, que pega o mouse) ---------- */
+  let arrasto = null;
+  const aoDescer = e => {
+    if (!montado || e.button > 0) return;
+    arrasto = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  const aoMover = e => {
+    if (!arrasto || e.pointerId !== arrasto.id) return;
+    const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+    arrasto.x = e.clientX; arrasto.y = e.clientY;
+    orb.az -= dx * 0.0065;
+    orb.el = Math.max(0.08, Math.min(1.35, orb.el + dy * 0.004));
+    orb.mexeuEm = performance.now() / 1000;
+  };
+  const aoSoltar = e => { if (arrasto && e.pointerId === arrasto.id) arrasto = null; };
+  const aoRodar = e => { if (!montado) return; orb.zoom = Math.max(0.45, Math.min(2.4, orb.zoom * Math.exp(e.deltaY * 0.0015))); };
+
+  function ajustarTela() {
+    if (!tela || !cvJogo) return;
+    const w = cvJogo.offsetWidth, h = cvJogo.offsetHeight;
+    tela.style.left = cvJogo.offsetLeft + 'px'; tela.style.top = cvJogo.offsetTop + 'px';
+    tela.style.width = w + 'px'; tela.style.height = h + 'px';
+    const pr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5);
+    if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
+    const sz = renderer.getSize(new THREE.Vector2());
+    if (w && h && (sz.x !== w || sz.y !== h)) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  }
+
+  /* ---------- o cenário da cena (quando a foto chega) ---------- */
+  function trocarCenario() {
+    const A = TO.diaJogo.arredores, D = A && A.D;
+    if (!D || D === cenaFeita) return;
+    /* a foto (ou a pintura da cena desenhada): espera a foto carregar */
+    if (D.imagem && !A.imagemOk) return;
+    const foto = document.createElement('canvas'); foto.width = A.W; foto.height = A.H;
+    A.desenharFundo(foto.getContext('2d'));
+    if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
+    try { cenario = montarCenario(A, foto); cena.add(cenario.grupo); }
+    catch (e) { console.error('briga 3D, o cenário:', e); }
+    cenaFeita = D;
+    clima(J());
+  }
+  /* o dia, o fim de tarde e a noite: pela hora da briga */
+  function clima(j) {
+    const min = j && typeof j.horaIni === 'number' ? j.horaIni : 18 * 60, h = (min / 60) % 24;
+    noite = h >= 18.6 || h < 5.5;
+    const tarde = !noite && h >= 16.5;
+    const fundo = noite ? '#0b0f16' : tarde ? '#b9aea4' : '#a9bccb';
+    cena.background = new THREE.Color(fundo);
+    cena.fog = new THREE.Fog(fundo, (noite ? 22 : 45) * M, (noite ? 70 : 150) * M);
+    hemi.color.set(noite ? '#4a5a78' : tarde ? '#dfe0e6' : '#c4d4e4'); hemi.groundColor.set(noite ? '#16130f' : '#4a4036');
+    hemi.intensity = noite ? 0.55 : tarde ? 1.45 : 1.6;
+    sol.color.set(noite ? '#8aa0c8' : tarde ? '#ffd2a0' : '#fff1dc');
+    sol.intensity = noite ? 0.35 : tarde ? 1.6 : 2.0;
+    sol.position.set(tarde ? -1 : -0.5, tarde ? 0.45 : 1, -0.35);
+    for (const l of LUZES) l.intensity = noite ? 2.4 : 0;
+    for (const b of brilhos) b.visible = noite;
+  }
+  /* à noite, as cinco lâmpadas mais perto do que a câmera olha acendem */
+  const _lp = [];
+  function luzesDosPostes() {
+    if (!noite || !cenario) return;
+    const P = cenario.postes;
+    if (!texBrilho) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,230,190,1)'); g.addColorStop(0.3, 'rgba(255,190,120,.5)'); g.addColorStop(1, 'rgba(255,160,80,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      texBrilho = new THREE.CanvasTexture(c);
+    }
+    while (brilhos.length < P.length) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      s.scale.set(2.4 * M, 2.4 * M, 1); cena.add(s); brilhos.push(s);
+    }
+    P.forEach((p, i) => { brilhos[i].position.set(p.lx, 6.85 * M, p.lz); brilhos[i].visible = true; });
+    for (let i = P.length; i < brilhos.length; i++) brilhos[i].visible = false;
+    _lp.length = 0;
+    for (const p of P) _lp.push([Math.hypot(p.lx - orb.alvo.x, p.lz - orb.alvo.z), p]);
+    _lp.sort((a, b) => a[0] - b[0]);
+    LUZES.forEach((l, i) => {
+      const p = _lp[i] && _lp[i][1];
+      if (!p) { l.intensity = 0; return; }
+      l.intensity = 2.4; l.position.set(p.lx, 6.5 * M, p.lz);
+    });
+  }
+
+  /* ---------- a câmera atrás do líder ---------- */
+  const _v = new THREE.Vector3();
+  function rumoInicial(j, l) {
+    /* de frente pro bonde deles */
+    const nl = ladoDoJogador(j), eles = j.discos.filter(d => d.lado !== nl && d.vivo && d.lado !== 'pm');
+    if (!eles.length) return Math.PI;
+    let x = 0, y = 0; for (const d of eles) { x += d.x; y += d.y; } x /= eles.length; y /= eles.length;
+    return Math.atan2(-(x - l.x), -(y - l.y));
+  }
+  function seguir(j, dt) {
+    const l = lider(j);
+    const V = VISTAS[modo];
+    if (l) {
+      if (!orb.pronta) { orb.az = rumoInicial(j, l); orb.alvo.set(l.x, V.mira, l.y); orb.pronta = true; }
+      const k = 1 - Math.exp(-dt * 7);
+      orb.alvo.x += (l.x - orb.alvo.x) * k; orb.alvo.z += (l.y - orb.alvo.z) * k;
+      orb.alvo.y += (V.mira + (l.alt || 0) - orb.alvo.y) * k;
+      /* andando pra frente, a câmera volta pra trás dele, devagar (o arrasto manda por 1,5 s) */
+      const vx = l.vx || 0, vy = l.vy || 0, vel = Math.hypot(vx, vy);
+      if (modo === 'perto' && vel > 12 && performance.now() / 1000 - orb.mexeuEm > 1.5) {
+        const az = Math.atan2(-vx, -vy);
+        let d = az - orb.az; d = Math.atan2(Math.sin(d), Math.cos(d));
+        if (Math.abs(d) < 1.2) orb.az += d * Math.min(1, dt * 0.9);
+      }
+    }
+    /* o tremor (chute forte, bomba, queda do líder) */
+    const tr = j && j.fase === 'ativo' ? (j.tremorCam || 0) : 0;
+    const sx = tr > 0.03 ? (Math.random() * 2 - 1) * 0.25 * M * tr : 0, sz = tr > 0.03 ? (Math.random() * 2 - 1) * 0.25 * M * tr : 0;
+    const dist = V.dist * orb.zoom, el = orb.el;
+    const ox = Math.sin(orb.az) * Math.cos(el), oy = Math.sin(el), oz = Math.cos(orb.az) * Math.cos(el);
+    /* a parede no caminho: a câmera chega mais perto */
+    let livre = dist;
+    if (cenario) {
+      for (let s = 1; s <= 24; s++) {
+        const t = dist * s / 24, x = orb.alvo.x + ox * t, y = orb.alvo.y + oy * t, z = orb.alvo.z + oz * t;
+        if (cenario.alturaEm(x, z) + 0.4 * M > y) { livre = Math.max(1.2 * M, t - 0.6 * M); break; }
+      }
+    }
+    orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
+    const dr = orb.distReal;
+    cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
+    _v.copy(orb.alvo); _v.x += sx * 0.5; _v.z += sz * 0.5;
+    cam.lookAt(_v);
+    sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).add(_v.set(noite ? 60 * M : -60 * M, 90 * M, -40 * M));
+  }
+
+  /* ---------- o que o boneco não desenha: o nome do líder, o objetivo, a mira ---------- */
+  let rotulo = null, anel = null, mira = null;
+  const _p = new THREE.Vector3();
+  /* o ponto do mundo no palco: em px do canvas do palco (os rótulos vão
+     dentro dele, na mesma camada — fora, a tela cheia da cena os cobria) */
+  function naTela(x, y, z) {
+    _p.set(x, y, z).project(cam);
+    return { x: tela.offsetLeft + (_p.x + 1) / 2 * tela.offsetWidth, y: tela.offsetTop + (1 - _p.y) / 2 * tela.offsetHeight, frente: _p.z < 1 && _p.z > -1 };
+  }
+  const noPalco = el => { el.style.position = 'absolute'; el.style.zIndex = '4'; (tela.parentElement || document.body).appendChild(el); return el; };
+  function desenharLider(j) {
+    const l = lider(j);
+    if (!rotulo) return;
+    if (!l || !l.lider) { rotulo.hidden = true; return; }
+    const a = naTela(l.x, (l.alt || 0) + 2.15 * M, l.y);
+    if (!a.frente) { rotulo.hidden = true; return; }
+    rotulo.hidden = false;
+    rotulo.style.left = Math.round(a.x) + 'px'; rotulo.style.top = Math.round(a.y) + 'px';
+    const nome = String(l.nome || ''), vida = l.hpMax ? Math.max(0, Math.min(1, l.hp / l.hpMax)) : 1;
+    if (rotulo.dataset.nome !== nome) { rotulo.dataset.nome = nome; rotulo.firstChild.textContent = nome; }
+    rotulo.lastChild.firstChild.style.width = Math.round(vida * 100) + '%';
+  }
+  function desenharObjetivo(j) {
+    const A = TO.diaJogo.arredores, D = A && A.D, l = ladoDoJogador(j), e = D && (D.entradas || []).find(x => x.lado === l);
+    if (!e) { if (anel) anel.visible = false; return; }
+    if (!anel) {
+      anel = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({ color: '#e0b040', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+      anel.rotation.x = -Math.PI / 2; cena.add(anel);
+    }
+    const r = Math.max(1.2 * M, (e.raio || 46) * 0.8);
+    anel.visible = true; anel.position.set(e.x, 0.08 * M, e.y); anel.scale.set(r, r, 1);
+    anel.material.opacity = 0.45 + 0.3 * Math.sin(j.t * 3.2);
+  }
+  function montarMira() {
+    const cor = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const zona = new THREE.Mesh(new THREE.CircleGeometry(1, 48), cor('#e25028', 0.2));
+    const aro = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), cor('#ff7846', 0.9));
+    for (const m of [zona, aro]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 12; }
+    const R = (TO.diaJogo.ponte.alcanceBomba || 210), pts = [];
+    for (let i = 0; i <= 72; i++) pts.push(new THREE.Vector3(Math.cos(i / 72 * 2 * Math.PI) * R, 0, Math.sin(i / 72 * 2 * Math.PI) * R));
+    const alcance = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, dashSize: 0.35 * M, gapSize: 0.45 * M, depthWrite: false, fog: false }));
+    alcance.computeLineDistances(); alcance.renderOrder = 12;
+    const arco = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(33 * 3), 3)),
+      new THREE.LineDashedMaterial({ color: '#ffdc5a', transparent: true, opacity: 0.95, dashSize: 0.25 * M, gapSize: 0.18 * M, depthWrite: false, fog: false }));
+    arco.frustumCulled = false; arco.renderOrder = 13;
+    const g = new THREE.Group(); g.add(zona, aro, alcance, arco); cena.add(g);
+    const dica = document.createElement('div');
+    dica.className = 'j3d-mira'; dica.hidden = true;
+    dica.textContent = 'clique joga · 3 joga · Esc cancela';
+    noPalco(dica);
+    return { g, zona, aro, alcance, arco, dica };
+  }
+  function desenharMira(j) {
+    const Pt = TO.diaJogo && TO.diaJogo.ponte, m = Pt && Pt.mira, l = m && lider(j);
+    if (!m || !l || !l.lider) { if (mira) { mira.g.visible = false; mira.dica.hidden = true; } return; }
+    if (!mira) mira = montarMira();
+    mira.g.visible = true;
+    const raio = Pt.raioBomba || 92, pul = 0.5 + 0.5 * Math.sin(performance.now() / 140), y = 0.08 * M;
+    mira.zona.position.set(m.x, y, m.y); mira.zona.scale.set(raio, raio, 1); mira.zona.material.opacity = 0.14 + 0.1 * pul;
+    mira.aro.position.set(m.x, y + 0.01, m.y); mira.aro.scale.set(raio, raio, 1); mira.aro.material.opacity = 0.65 + 0.3 * pul;
+    mira.alcance.position.set(l.x, y, l.y);
+    const P = mira.arco.geometry.attributes.position, y0 = 1.5 * M, dist = Math.hypot(m.x - l.x, m.y - l.y), h = Math.max(1.2 * M, dist * 0.3);
+    for (let i = 0; i <= 32; i++) { const k = i / 32; P.setXYZ(i, l.x + (m.x - l.x) * k, y0 + (y - y0) * k + 4 * h * k * (1 - k), l.y + (m.y - l.y) * k); }
+    P.needsUpdate = true; mira.arco.geometry.computeBoundingSphere(); mira.arco.computeLineDistances();
+    const t = naTela(m.x + Math.sin(orb.az) * raio, y, m.y + Math.cos(orb.az) * raio);
+    mira.dica.hidden = !t.frente;
+    if (t.frente) { mira.dica.style.left = Math.round(t.x) + 'px'; mira.dica.style.top = Math.round(t.y + 8) + 'px'; }
+  }
+
+  /* ---------- a tela → o tabuleiro ---------- */
+  const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
+  const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _n = new THREE.Vector2(), _hit = new THREE.Vector3();
+
+  const R = {
+    MODOS: [{ nome: 'perto', rot: 'câmera atrás do líder' }, { nome: 'alto', rot: 'a briga do alto' }],
+    get ativo() { return montado; },
+    montar(cv) {
+      if (!cv || !cv.parentElement) return false;
+      try {
+        if (!renderer) {
+          tela = document.createElement('canvas');
+          tela.id = 'djBriga3d';
+          tela.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;display:block';
+          renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+        }
+      } catch (e) { console.warn('briga 3D sem WebGL:', e); renderer = null; tela = null; return false; }
+      cvJogo = cv;
+      if (tela.parentElement !== cv.parentElement) cv.parentElement.insertBefore(tela, cv.nextSibling);
+      tela.hidden = false;
+      montado = true; orb.pronta = false; orb.zoom = 1; modo = 'perto'; orb.el = VISTAS.perto.el; orb.distReal = VISTAS.perto.dist;
+      cv.addEventListener('pointerdown', aoDescer);
+      addEventListener('pointermove', aoMover);
+      addEventListener('pointerup', aoSoltar); addEventListener('pointercancel', aoSoltar);
+      cv.addEventListener('wheel', aoRodar, { passive: true });
+      document.body.classList.add('briga3d');
+      rotulo = document.createElement('div');
+      rotulo.className = 'j3d-lider'; rotulo.hidden = true;
+      rotulo.innerHTML = '<span></span><i><b></b></i>';
+      noPalco(rotulo);
+      bonecos.limpar();
+      return true;
+    },
+    desenhar(j, o) {
+      if (!montado || !renderer) return;
+      const dt = Math.min(0.1, (o && o.dt) || 0.016);
+      ajustarTela();
+      trocarCenario();
+      if (j) {
+        seguir(j, dt);
+        luzesDosPostes();
+        try { bonecos.atualizar(j, dt); } catch (e) { console.error('briga 3D, os bonecos:', e); }
+        desenharLider(j); desenharObjetivo(j); desenharMira(j);
+      }
+      renderer.render(cena, cam);
+    },
+    vetorDoTeclado(t) {
+      let dx = 0, dy = 0;
+      if (t['a'] || t['arrowleft']) dx--;
+      if (t['d'] || t['arrowright']) dx++;
+      if (t['w'] || t['arrowup']) dy--;
+      if (t['s'] || t['arrowdown']) dy++;
+      if (!dx && !dy) return null;
+      const q = R.deltaDaTela(dx, dy), m = Math.hypot(q.x, q.y) || 1;
+      return { x: q.x / m, y: q.y / m };
+    },
+    /* (px de tela: x pra direita, y pra baixo) → o tabuleiro: pra cima da tela é pra onde a câmera olha */
+    deltaDaTela(dx, dy) {
+      const { fx, fz, rx, rz } = frenteDaCamera();
+      return { x: rx * dx - fx * dy, y: rz * dx - fz * dy };
+    },
+    pontoDaTela(sx, sy) {
+      if (!montado || !tela) return null;
+      const r = tela.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      _n.set((sx - r.left) / r.width * 2 - 1, -((sy - r.top) / r.height * 2 - 1));
+      ray.setFromCamera(_n, cam);
+      if (!ray.ray.intersectPlane(plano, _hit)) return null;
+      return { x: _hit.x, y: _hit.z };
+    },
+    trocarCamera() {
+      modo = modo === 'perto' ? 'alto' : 'perto';
+      orb.el = VISTAS[modo].el; orb.zoom = 1;
+      return modo;
+    },
+    limparDeCima() {
+      if (!montado) return;
+      montado = false;
+      document.body.classList.remove('briga3d');
+      if (cvJogo) { cvJogo.removeEventListener('pointerdown', aoDescer); cvJogo.removeEventListener('wheel', aoRodar); }
+      removeEventListener('pointermove', aoMover); removeEventListener('pointerup', aoSoltar); removeEventListener('pointercancel', aoSoltar);
+      arrasto = null;
+      if (tela) tela.hidden = true;
+      if (rotulo) { rotulo.remove(); rotulo = null; }
+      if (mira) { mira.dica.remove(); cena.remove(mira.g); mira.g.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); mira = null; }
+      try { bonecos.limpar(); } catch (e) { console.error('briga 3D:', e); }
+      /* o cenário fica guardado: a próxima briga no mesmo lugar abre na hora */
+    },
+    /* (os testes) */
+    get _dbg() { return { cena, cam, orb, renderer, cenario, bonecos, get modo() { return modo; } }; }
+  };
+  return R;
+}
+
+/* =========================================================
+   A PORTA: o jogo pergunta (`TO.jogo3d.palcoDe`) e o palco responde
+   ========================================================= */
+window.TO = window.TO || {};
+let palco = null;
+const pronto = (async () => {
+  /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
+  const B = await import('./bonecos3_cena.js?v=bc11cbc14e&palco=briga3d');
+  B.cfg.afinarCelulas = 72;
+  const motor = criarMotor(MOVIMENTOS, OSSOS);
+  B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
+  palco = criarPalco(B, motor);
+  return palco;
+})().catch(e => { console.error('a briga em 3D não carregou:', e); return null; });
+
+TO.jogo3d = TO.jogo3d || {};
+TO.jogo3d.palcoDe = (local, config) => {
+  if (!palco || !ligado()) return null;
+  const id = local === 'rua-livre' ? 'rua' : String(local || '');
+  if (!CENAS_3D.test(id)) return null;
+  const D = TO.dados && TO.dados.cenas && TO.dados.cenas[id];
+  if (!D || !(D.imagem || D.pintura)) return null;
+  return { renderizador: palco, local: id, falhou() { console.warn('a briga em 3D não montou: a cena de cima'); } };
+};
+TO.jogo3d.briga3d = { pronto, get palco() { return palco; } };

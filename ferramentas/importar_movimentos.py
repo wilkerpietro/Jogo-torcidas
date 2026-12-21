@@ -233,9 +233,28 @@ def gerar(lista_arq, saida, nome_global='MOVIMENTOS'):
             pos = (P[i0, h] * (1 - f) + P[i1, h] * f - np.array([0, chao, 0])) * esc
             linha += [round(float(x), 3) for x in pos]
             quadros.append(linha)
+        # OS PICOS: o instante de cada golpe (a mão, o pé ou o joelho no auge da
+        # velocidade), pro jogo casar o impacto do combate com o do clipe
+        tq = np.minimum(np.arange(n) / 30, dur) / dt
+        def pos_de(nome):
+            j = idx[nome]
+            i0 = np.floor(tq).astype(int); i1 = np.minimum(i0 + 1, len(P) - 1); f = (tq - i0)[:, None]
+            return P[i0, j] * (1 - f) + P[i1, j] * f
+        def picos(nome, limiar):
+            v = np.linalg.norm(np.gradient(pos_de(nome), axis=0), axis=1) * esc * 30
+            out = []
+            for k in range(2, n - 2):
+                if v[k] > limiar and v[k] == v[max(0, k-4):k+5].max() and (not out or k/30 - out[-1] > 0.3):
+                    out.append(round(k / 30, 3))
+            return out
+        pk = {'maoD': picos(M['mao.D'][0], 2.0), 'maoE': picos(M['mao.E'][0], 2.0),
+              'peD': picos(M['pe.D'][0], 2.0), 'peE': picos(M['pe.E'][0], 2.0),
+              'joelhoD': picos(M['joelho.D'][0], 1.6), 'joelhoE': picos(M['joelho.E'][0], 1.6)}
+        hq = pos_de(M['pelvis'][0])[:, 1]
+        pk['quadrilMin'] = round(float(np.argmin(hq)) / 30, 3)
         clipes.append({'id': c['id'], 'nome': c['nome'], 'fonte': fonte, 'laco': bool(c.get('laço')),
                        'fps': 30, 'repouso': rep, 'frente': [round(float(x), 4) for x in frente],
-                       'quadros': quadros})
+                       'picos': pk, 'quadros': quadros})
         print(f"{c['id']:>14}: {fonte} {n} quadros ({dur:.1f} s)")
     cab = ('/* gerado por ferramentas/importar_movimentos.py — não editar à mão.\n'
            '   Movimentos gravados: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu),\n'

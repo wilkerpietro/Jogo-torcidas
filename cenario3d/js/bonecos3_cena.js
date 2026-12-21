@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=568fe3acbd';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=bc11cbc14e';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2591,6 +2591,7 @@ let escalaDoTabuleiro = () => 1;
        Um sexto deles por vez, em rodízio: a conta de placa quase não muda. */
     const acorda = ((Math.floor(J.t/1.3) + i*5) % 6) === 0;
     const leve = cfg.movimentoLeve && !d.lider && !acorda;
+    f._leve = leve; f._andando = false; f._corre = false; f._vel = 0;
     const agitado = !d.vivo || d.derrubado > 0 || !!d.ataque || d.golpe > 0 || d.apanhou > 0 ||
       d.atordoado > 0 || !!d.arremesso || !!d.segurando || !!d.seguradoPor || d.esquivou > 0 ||
       d.tremor >= 4.5 || !!f.impacto || !!f.queda || !!d.fugindo || !!d.fugaBomba || (d.chamou > t - 1.3) ||
@@ -2677,6 +2678,8 @@ let escalaDoTabuleiro = () => 1;
         f.impacto = {t:0, dur:0.4, forca:1.1, lado: Math.sin(f.fase)>0?1:-1, tipo:'pedra'};
 
       const andando = passo(p, f, vel / (d.passada || 1), dt, corre, emBriga ? 20 : 6);
+      /* (o que o movimento gravado lê: `cfg.gravado`, mais abaixo) */
+      f._andando = andando; f._corre = corre; f._vel = vel;
       /* o jeito do dia de jogo (a festa na sede, o bonde, a fila): no relógio de verdade, mesmo na multidão leve */
       const jeito = d.jeito;
       if(!andando) parado(p, f, jeito ? tAnim : ti);
@@ -2743,6 +2746,11 @@ let escalaDoTabuleiro = () => 1;
     /* o movimento gravado por cima da pose escrita (movimentos3d.js; por
        enquanto só a página de teste cenario3d/movimentos.html, 21/12/2026) */
     if(d.poseGravada && c.glb) d.poseGravada(c, dt);
+    /* O MOVIMENTO GRAVADO NO JOGO (a briga em 3D, briga3d.js, 21/12/2026):
+       quem monta liga `cfg.gravado(c, f, d, J, dt)` — o motor de
+       movimentos3d.js escolhe o clipe pelo estado do disco e mistura com
+       a pose escrita (o que não tem gravação segue com ela) */
+    if(cfg.gravado && c.glb){ try{ cfg.gravado(c, f, d, J, dt); }catch(err){ cfg.gravado = null; console.error('movimento gravado desligado:', err); } }
     panoNaMao(c, d);
     adereco(c, d, f, dt);
     if(c.anel){
