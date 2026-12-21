@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste: movimentos gravados</title>
+<!--
+  PÁGINA DE TESTE (dono, 21/12/2026): os movimentos de hoje (pose escrita à
+  mão, bonecos3_cena.js) lado a lado com os gravados (CMU, por
+  ferramentas/importar_movimentos.py e js/movimentos3d.js), no mesmo boneco
+  e com a mesma câmera. Fora do jogo oficial.
+-->
+<style>
+  :root{--fundo:#161614;--painel:#1f1f1c;--linha:#3a3934;--texto:#ece7da;--fraco:#9a958a;--destaque:#e0533f;--ouro:#f0d68a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font-family:system-ui,sans-serif}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{padding:10px 14px 8px;border-bottom:1px solid var(--linha)}
+  h1{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+  #lista{display:flex;gap:6px;flex-wrap:wrap}
+  #lista button{background:var(--painel);border:1px solid var(--linha);color:var(--texto);font:11px ui-monospace,monospace;
+    letter-spacing:.05em;text-transform:uppercase;padding:6px 9px;border-radius:3px;cursor:pointer}
+  #lista button.on{background:var(--destaque);border-color:var(--destaque);color:#fff}
+  #lista button.novo{border-style:dashed}
+  main{flex:1;display:grid;min-height:0}
+  .lado{position:relative;min-height:0;border-right:1px solid var(--linha)}
+  .lado:last-child{border-right:0}
+  .lado canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rotulo{position:absolute;top:12px;transform:translateX(-50%);text-align:center;font:11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);
+    text-shadow:0 1px 2px #000;pointer-events:none}
+  .rotulo small{display:block;color:var(--fraco);letter-spacing:.04em;text-transform:none;margin-top:3px}
+  footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--linha);font:11px ui-monospace,monospace;color:var(--fraco)}
+  footer label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  footer a{color:var(--fraco)}
+  @media (max-width: 700px){
+    header{padding:8px 16px}
+    #lista button{padding:5px 7px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Movimentos: hoje × gravado</h1>
+  <div id="lista"></div>
+</header>
+<main>
+  <div class="lado"><canvas id="palco"></canvas>
+    <div class="rotulo" id="rHoje">Hoje<small>pose escrita à mão</small></div>
+    <div class="rotulo" id="rGrav">Gravado<small id="fonte">captura de movimento · CMU</small></div></div>
+</main>
+<footer>
+  <label><input type="checkbox" id="gira" checked> câmera gira</label>
+  <label>velocidade <select id="vel"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+  <span id="info"></span>
+  <span style="margin-left:auto">Movimentos: <a href="http://mocap.cs.cmu.edu/" target="_blank" rel="noopener">CMU Graphics Lab Motion Capture Database</a> (conversão BVH de Bruce Hahne)</span>
+</footer>
+<script>
+  /* o mínimo do jogo que o boneco lê (bonecos3_cena.js) */
+  window.TO = window.TO || {};
+  TO.dados = TO.dados || {};
+  TO.util = TO.util || { limitar: (v, a, b) => Math.max(a, Math.min(b, v)) };
+  TO.diaJogo = TO.diaJogo || {};
+  TO.mundo = TO.mundo || {};
+</script>
+<script src="dados/boneco_glb.js?v=6190086f90"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as B from './js/bonecos3_cena.js?v=6190086f90';
+import { OSSOS, MOVIMENTOS } from './dados/movimentos_cmu.js?v=6190086f90';
+import { prepararBoneco, aplicarClipe, duracao } from './js/movimentos3d.js?v=6190086f90';
+
+const PAR = new URLSearchParams(location.search);
+
+/* ---------- o que é cada clipe no jogo de hoje (o estado da vitrine, bonecos.html) ---------- */
+function golpeia(d, t, cada, desloc, tipo){
+  const k = (t + (desloc||0)) % cada;
+  const DUR = {chute:0.58, contra:0.28, joelhada:0.42, agarrar:0.5}, IMP = {chute:0.28, contra:0.10, joelhada:0.2, agarrar:0.22};
+  const dur = DUR[tipo] || 0.36, imp = IMP[tipo] || 0.15;
+  if(k < dur){
+    if(!d.ataque || d.ataque.k0 > k) d.ataque = {t:0, dur, impacto:imp, tipo: tipo||'soco', alvo:null, bateu:false, k0:k};
+    d.ataque.t = k; d.ataque.k0 = k;
+    if(k >= imp) d.ataque.bateu = true;
+    d.golpe = dur - k;
+  } else d.ataque = null;
+}
+function anda(d, t, v){
+  const per = 120/v, k = (t%(2*per))/per;
+  const dir = k<1 ? 1 : -1, x = k<1 ? -30 + 60*k : 30 - 60*(k-1);
+  d.x = d.x0 + x; d.rumo = Math.atan2(dir, 0);
+}
+const HOJE = {
+  parado:    (d,t)=>{},
+  andar:     (d,t)=>{ anda(d,t,60); },
+  correr:    (d,t)=>{ anda(d,t,78); d._cacando=true; },
+  guarda:    (d,t)=>{ d.hostil=3; golpeia(d,t,1.6,0); },
+  socar:     (d,t)=>{ golpeia(d,t,0.75); d.hostil=3; },
+  chutar:    (d,t)=>{ golpeia(d,t,1.1,0,'chute'); d.hostil=3; },
+  chute2:    (d,t)=>{ golpeia(d,t,1.1,0,'chute'); d.hostil=3; },
+  joelhada:  (d,t)=>{ golpeia(d,t,1.4,0,'joelhada'); d.hostil=3; },
+  esquivar:  (d,t)=>{ d.defendendo=1; d.hostil=3; const k=t%1.4; d.esquivou = k<0.4 ? 0.4-k : 0; },
+  cambalear: (d,t)=>{ d.atordoado=1; },
+  tropecar:  (d,t)=>{ d.apanhou=0.3; const f=d._b3; if(f && !f.impacto && (t%1.1)<0.03) f.impacto={t:0,dur:0.36,forca:0.9,lado:(Math.floor(t/1.1)%2?1:-1),tipo:'direto'}; },
+  cair:      (d,t)=>{ d.caido = (t%4.5) > 0.9; },
+  levantar:  (d,t)=>{ const k=t%4.2; d.derrubadoDur=2.2; d.derrubado = k<2.2 ? 2.2-k : 0; },
+  mancar:    null,
+  recuar:    null,
+  provocar:  (d,t)=>{ d.hostil=3; d.inimigoPerto=50; const f=d._b3; if(f){ f.estilo && (f.estilo.provocador=1); if(!f.provoca) f.provoca={t:0, dur:2.6, tipo:Math.floor(t/2.6)%8}; } },
+  parar:     (d,t)=>{ anda(d,t,78); d.fugindo=true; },
+  chamar:    (d,t)=>{ d.chamou = t - (t % 3); d.hostil = 3; },
+};
+/* ?extra=URL: mais clipes de fora do repositório (a comparação com a
+   Bandai Namco, que fica só no ambiente de quem testa — licença CC BY-NC-ND) */
+const IGUAL = {b_andar:'andar', b_raiva:'andar', b_correr:'correr', b_disparar:'correr', b_soco:'socar', b_chute:'chutar', b_chamar:'chamar'};
+if(PAR.get('extra') && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(PAR.get('extra'))){   // só da própria máquina
+  try{
+    const m = await import(PAR.get('extra'));
+    for(const c of m.MOVIMENTOS){ MOVIMENTOS.push(c); if(IGUAL[c.id]) HOJE[c.id] = HOJE[IGUAL[c.id]]; }
+  }catch(err){ console.warn('extra: ' + err); }
+}
+
+/* ---------- a lista ---------- */
+const lista = document.getElementById('lista');
+let atual = MOVIMENTOS.find(c => c.id === PAR.get('mov')) || MOVIMENTOS[0];
+for(const c of MOVIMENTOS){
+  const b = document.createElement('button');
+  b.textContent = c.nome; b.dataset.id = c.id;
+  if(!HOJE[c.id]) { b.classList.add('novo'); b.title = 'não existe no jogo de hoje'; }
+  b.onclick = () => { atual = c; t0 = relogio; J.t = relogio; marcar(); };
+  lista.appendChild(b);
+}
+function marcar(){ for(const b of lista.children) b.classList.toggle('on', b.dataset.id === atual.id); }
+marcar();
+
+let relogio = 0, t0 = 0, ang = parseFloat(PAR.get('ang') || '0.6');
+const vel = document.getElementById('vel'), gira = document.getElementById('gira');
+if(PAR.has('parada')) gira.checked = false;
+
+/* ---------- o palco: a vitrine do jogo, com dois bonecos ---------- */
+/* os dois são o MESMO sujeito (mesma semente: mesma roupa, mesma pele);
+   o da esquerda faz a pose escrita do jogo, o da direita leva o clipe
+   gravado por cima (d.poseGravada, chamado pelo bonecos3_cena.js) */
+const cv = document.getElementById('palco');
+const temBoneco = B.montar(cv);
+const J = {t:0, discos:[], policiais:[], projeteis:[], grades:[], paz:false};
+const SEP = 24;
+function novoDisco(x){
+  const d = {nome:'Fulano', id:'teste-mov', lado:'mandante', cor:'#c0392b', cor2:'#f0f0f0', cor3:null, x, y:0, x0:x, y0:0, r:7, hp:150, hpMax:150,
+    caido:false, preso:false, fugindo:false, fugaBomba:null, ataque:null, defendendo:0, esquivou:0, inimigoPerto:999,
+    atordoado:0, apanhou:0, golpe:0, hostil:0, arremesso:null, tremor:0, rumo:0, linha:'frente', lider:true,
+    varianteForcada:0, derrubado:0, derrubadoDur:0, _cacando:false};
+  Object.defineProperty(d, 'vivo', {get(){ return !this.caido && !this.preso; }});
+  return d;
+}
+const hoje = novoDisco(-SEP), grav = novoDisco(SEP);
+J.discos = [hoje, grav];
+let rigs = new WeakMap();
+grav.poseGravada = (c) => {
+  let r = rigs.get(c);
+  if(!r){ r = prepararBoneco(c.modelo, OSSOS); rigs.set(c, r); }
+  aplicarClipe(r, atual, relogio - t0, {noLugar: true});
+};
+/* a pose de hoje anda pra frente e pra trás no eixo do rumo (o da vitrine anda de lado) */
+function andaFrente(d, t, v){
+  const per = 120/v, k = (t%(2*per))/per;
+  const dir = k<1 ? 1 : -1;
+  d.y = d.y0 + (k<1 ? -30 + 60*k : 30 - 60*(k-1)); d.rumo = dir > 0 ? 0 : Math.PI;
+}
+function limpar(d, dt){
+  d.golpe=0; d.hostil=0; d.apanhou=0; d.atordoado=0; d.arremesso=null; d.fugindo=false; d.fugaBomba=null; d._cacando=false;
+  d.tremor=0; d.defendendo=0; d.inimigoPerto=999; d.derrubado=0; d.caido=false; d.ataque=null;
+  if(d.esquivou>0) d.esquivou=Math.max(0, d.esquivou-dt);
+  d.x = d.x0; d.y = d.y0; d.rumo = 0;
+}
+const camV = {pos: new THREE.Vector3()};
+function passoPalco(dt){
+  J.t += dt;
+  limpar(hoje, dt); limpar(grav, dt);
+  const fn = HOJE[atual.id];
+  if(fn){
+    const t = J.t - t0;
+    const igual = IGUAL[atual.id] || atual.id;
+    if(igual === 'andar') andaFrente(hoje, t, 60);
+    else if(igual === 'correr' || igual === 'parar'){ andaFrente(hoje, t, 78); hoje._cacando = igual==='correr'; hoje.fugindo = igual==='parar'; }
+    else fn(hoje, t);
+    hoje.x = hoje.x0;
+  } else { hoje.caido = false; }
+  const op = {dt, angulo: ang, dist: 118, altura: 38, alvo: {x: 0, z: 0}, mira: 15};
+  B.desenharVitrine(J, op);
+  rotular(op);
+}
+/* os rótulos em cima de cada um, pela mesma câmera */
+const rH = document.getElementById('rHoje'), rG = document.getElementById('rGrav');
+function rotular(op){
+  const D = B.bonecos._dbg, c = D && D.camV; if(!c) return;
+  const r = cv.getBoundingClientRect();
+  for(const [el, d] of [[rH, hoje], [rG, grav]]){
+    const v = new THREE.Vector3(d.x0, 44, d.y0).project(c);
+    el.style.left = ((v.x+1)/2*r.width) + 'px'; el.style.top = Math.max(8, (1-(v.y+1)/2)*r.height - 30) + 'px';
+  }
+  rH.querySelector('small').textContent = HOJE[atual.id] ? 'pose escrita à mão' : 'não existe hoje';
+  document.getElementById('fonte').textContent = 'captura de movimento · ' + (atual.fonte === 'bandai' ? 'Bandai Namco' : 'CMU');
+}
+
+let ant = performance.now();
+function quadro(agora){
+  let dt = Math.min(0.05, (agora - ant)/1000); ant = agora;
+  dt *= parseFloat(vel.value);
+  passo(dt);
+  requestAnimationFrame(quadro);
+}
+function passo(dt){
+  relogio += dt;
+  if(!atual.laco && relogio - t0 > duracao(atual) + 1.2){ t0 = relogio; J.t = relogio; }
+  if(gira.checked) ang += dt * 0.3;
+  if(temBoneco) passoPalco(dt);
+  document.getElementById('info').textContent = atual.nome + ' · ' + Math.min(relogio - t0, duracao(atual)).toFixed(1) + ' / ' + duracao(atual).toFixed(1) + ' s' + (atual.laco ? ' · em laço' : '');
+}
+/* a captura (prints e vídeo) anda o relógio na mão */
+window.__mov = {passo, escolher: id => { atual = MOVIMENTOS.find(c => c.id === id) || atual; t0 = relogio; J.t = relogio; marcar(); }, pronto: () => B.bonecos.comModelo, dur: () => duracao(atual)};
+if(!PAR.has('manual')) requestAnimationFrame(quadro);
+</script>
+</body>
+</html>

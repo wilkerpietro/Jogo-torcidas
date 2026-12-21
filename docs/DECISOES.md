@@ -16518,6 +16518,39 @@ O dono mandou um vídeo de um jogo de rua à noite ("veja esse jogo pra ver se c
 - **Bomba (E)**: a mira de sempre (no PC o ponto segue o mouse e o clique ou o E joga; no celular segura e arrasta o BOMBA, ou toca e depois toca na cena). As bombas são só do jogador: os nossos braços (`repartirLinhas`) seguem tacando pedra sozinhos, mas não gastam mais as nossas bombas.
 - **A tela**: no PC, o painel de baixo fica Pra cima · Segura · Corre · Chamar · Bomba · pausa (o Chamar mostra a espera; a Bomba, quantas sobram). No celular, o pad volta só com Bomba, Chamar e a bola, numa linha acima dos três comandos; o resto do pad (bater, agarrar, pedra, postura, recuar, fugir) continua fora.
 
+## O 3D em terceira pessoa e os movimentos gravados: o plano e a 1ª fase (dono, 21/12/2026)
+
+Pedidos: "Faça uma análise de todos os movimentos dos bonecos pra refazer de forma mais próxima com um movimento humano. Busque algum repositório no github que tenha esses movimentos gravados. Veja as cenas que construímos e rode simulações de brigas pra tentar fazer mais dinâmicas que deixem o jogo mais atraente e divertido para o nicho." E logo depois: "Minha ideia principal para esse jogo, nesse momento que ele está, é torná-lo 3D, que seja leve e que as cenas que existem hoje rodem nesses ambientes 3D com visão em terceira pessoa do boneco, como a visão do GTA. E que o itinerário de chegada ao estádio seja mais detalhado no sentido de caminhar até o portão e que possa ocorrer hostilidades ou não nesse momento. Tire suas dúvidas comigo antes de aplicar alguma coisa."
+
+**As respostas do dono às dúvidas** (o que vale daqui pra frente):
+- **O jogo segue no feed**: "o jogo vai seguir rodando normalmente com o feed de notícias. Quando as cenas de brigas abrirem, que vai abrir esse ambiente 3D." Nada de cidade aberta o tempo todo (foi o que pesou em novembro: 9 s pra abrir, 11–17 quadros sem placa de vídeo).
+- **A chegada**: em trechos escolhidos (concentração, rua de risco, funil do portão), e o 3D só abre **quando há hostilidade**; dia tranquilo segue no itinerário como hoje.
+- **As hostilidades**: emboscada rival, provocação que escala, PM no caminho e escolha de rota — "a mesma lógica atual do jogo, mas com essa nova ideia de ser 3D em terceira pessoa".
+- **Os controles da briga em 3D**: os de hoje (joystick no líder, Pra cima/Segura/Corre, Chamar, Bomba; o líder bate sozinho); muda a câmera, atrás do líder.
+- **Os movimentos gravados**: "os dois, testar antes" (CMU e Bandai Namco); a Bandai fica fora do repositório (licença CC BY-NC-ND 4.0: não comercial e sem adaptação distribuída), e a comparação com ela vai pro dono em vídeo.
+
+**As fases**: (1) página de teste dos movimentos — esta; (2) a briga em 3D aberta do jogo de feed, só o pedaço de cidade da cena, câmera atrás do líder; (3) os trechos da chegada com hostilidade; (4) simulações de briga pra afinar a dinâmica. Cada uma vai pro dono antes da seguinte.
+
+**A análise dos movimentos de hoje** (`bonecos3_cena.js`): 16 ossos (pélvis, tronco, pescoço, cabeça; ombro, cotovelo, mão; quadril, joelho, pé), uns 25 estados escritos como pose-alvo com a pose atual perseguindo a alvo (`misturarPose`), três variações por figura. O andar é bom pra conta escrita (ciclo pela velocidade medida, joelho que dobra na passagem, peso que troca de perna parado), mas tem os limites do jeito de fazer:
+- cada junta gira num eixo só (a coxa só pra frente e pra trás; o quadril não gira nem balança de lado), e o tronco é uma peça só — o corpo anda "duro" do quadril pra cima;
+- a perseguição da pose suaviza tudo igual: o soco não tem preparação nem arrasto, chega amortecido; o golpe que acerta não tem o peso indo pra frente;
+- a queda é o corpo inteiro girando pela raiz (cai como tábua), e o levantar é o mesmo giro ao contrário;
+- os pés não ficam presos no chão (o pé escorrega quando a passada não bate com a velocidade).
+
+**O que os bancos têm** (busca no GitHub):
+- **CMU** (`una-dinosauria/cmu-mocap`, a conversão BVH de Bruce Hahne; uso livre, inclusive comercial): andar, correr, boxe (guarda e socos), soco, chute, chutes seguidos, joelhada, esquiva abaixando, cambalear, andar tropeçando, cair (puxão de tapete, de costas), levantar do chão, mancar, recuar e atacar, fintar e atacar, correr e parar.
+- **Bandai Namco** (`BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset`): rico em estilo (andar e correr "chimpira", o malandro de rua; andar com raiva; disparada; recuar), pobre em briga (2 socos, 1 chute) e um "chamar".
+- **Faltam nos dois** (seguem escritos à mão, ou vão de outra fonte): agarrar e ser agarrado (é coisa de dois), cobrir da bomba, socorrer, sentar preso, torcer/cantar, provocar.
+
+**O que foi feito nesta fase**:
+- **`ferramentas/importar_movimentos.py`**: lê o BVH (CMU ou Bandai), acha os 16 ossos do boneco no esqueleto do mocap, e escreve por clipe a rotação de mundo de cada um a 30 por segundo, mais a altura do quadril na escala do boneco (a perna do mocap vira a perna do boneco; o tornozelo mais baixo do clipe fica a 9 cm do chão). `varrer ARQ.bvh` mostra a linha do tempo (altura do quadril, velocidade dos punhos e pés) pra escolher o trecho de cada clipe.
+- **`cenario3d/dados/movimentos_cmu.js`** (874 KB): os 17 clipes do CMU acima. Só o CMU entra no repositório.
+- **`cenario3d/js/movimentos3d.js`**: põe o clipe no esqueleto do boneco. Os repousos não batem (mocap em T, boneco em A); por osso, um referencial do eixo do osso e da frente do corpo em cada esqueleto, e a correção é de um pro outro: `W_boneco(t) = Giro · W_mocap(t) · F_mocap · F_boneco⁻¹ · W_repouso`; a local é a do pai desfeita. O clipe vira pra frente do boneco pela direção média do quadril; o deslocamento no chão sai (`noLugar`) — no jogo quem anda é o disco.
+- **O gancho em `bonecos3_cena.js`**: `d.poseGravada(c, dt)`, chamado logo depois da pose escrita; só a página de teste usa.
+- **`cenario3d/movimentos.html`**: o mesmo sujeito duas vezes no palco da vitrine — à esquerda a pose de hoje, à direita o gravado —, um botão por clipe (tracejado: não existe no jogo de hoje). `?extra=` carrega clipes de fora do repositório, só de 127.0.0.1/localhost (foi assim que a Bandai entrou no vídeo).
+
+**O que a integração no jogo vai pedir** (fase 2): o ciclo do andar e da corrida tocado na velocidade do disco (sem pé escorregando); a troca de clipe misturada em 0,15–0,25 s; a pancada recebida somada por cima do clipe; cada figura com o seu ponto de partida no clipe (a multidão não anda em sincronia); e os dados em inteiros de 16 bits (um terço do tamanho).
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

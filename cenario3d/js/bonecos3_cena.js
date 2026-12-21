@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=16497e9647';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=6190086f90';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2740,6 +2740,9 @@ let escalaDoTabuleiro = () => 1;
     f.bx = d.x; f.bz = d.y; f.balt = d.alt;
     c.raiz.rotation.y = f.yaw;
     aplicarPose(c, f.pose, f.escala*escalaDeCima*0.86);
+    /* o movimento gravado por cima da pose escrita (movimentos3d.js; por
+       enquanto só a página de teste cenario3d/movimentos.html, 21/12/2026) */
+    if(d.poseGravada && c.glb) d.poseGravada(c, dt);
     panoNaMao(c, d);
     adereco(c, d, f, dt);
     if(c.anel){
