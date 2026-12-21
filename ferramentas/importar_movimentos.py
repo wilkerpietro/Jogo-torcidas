@@ -90,7 +90,9 @@ def mundo(juntas, dados):
             pos = J['offset'].copy(); rot = np.eye(3)
             for c in J['canais']:
                 v = dados[q, col]; col += 1
-                if c.endswith('position'): pos[ 'XYZ'.index(c[0]) ] = v if J['pai'] < 0 else pos['XYZ'.index(c[0])] + v
+                # o canal de posição SUBSTITUI o offset (a Bandai põe posição em
+                # todas as juntas, com o valor do offset; o CMU só na raiz, com offset 0)
+                if c.endswith('position'): pos['XYZ'.index(c[0])] = v
                 else: rot = rot @ rot_eixo(c[0], math.radians(v))
             if J['pai'] < 0:
                 P[q, j] = pos; R[q, j] = rot
@@ -192,18 +194,25 @@ def gerar(lista_arq, saida, nome_global='MOVIMENTOS'):
         q0 = max(0, int(round(c.get('ini', 0) / dt)))
         q1 = min(len(dados), int(round(c['fim'] / dt)) + 1) if c.get('fim') else len(dados)
         P, R = mundo(juntas, dados[q0:q1])
-        rp = repouso(juntas)
+        # O REPOUSO DE REFERÊNCIA é o 1º quadro do arquivo, não a pose de
+        # rotação zero: na Bandai a rotação zero é o esqueleto esticado numa
+        # reta (todo osso no eixo X), sem frente; no CMU o 1º quadro é a pose
+        # em T, que dá no mesmo. A rotação de cada quadro vai relativa a ele.
+        Pr, Rr = mundo(juntas, dados[0:1])
+        Pr, Rr = Pr[0], Rr[0]
         a, b, cc = (idx[n] for n in M['_perna'])
-        perna = np.linalg.norm(rp[b]-rp[a]) + np.linalg.norm(rp[cc]-rp[b])
+        perna = np.linalg.norm(Pr[b]-Pr[a]) + np.linalg.norm(Pr[cc]-Pr[b])
         esc = PERNA_BONECO / perna
-        # direção de repouso de cada osso (do mocap), e a frente do corpo
         rep = {}
         for o in OSSOS:
             j0, j1 = M[o]
-            d = rp[idx[j1]] - rp[idx[j0]]
+            d = Pr[idx[j1]] - Pr[idx[j0]]
+            if np.linalg.norm(d) < 1e-6:     # ponta sem comprimento (a mão e a cabeça da Bandai): segue a direção do osso de cima
+                d = Pr[idx[j0]] - Pr[juntas[idx[j0]]['pai']]
             rep[o] = [round(float(x), 4) for x in d / np.linalg.norm(d)]
-        pe = rp[idx[M['pe.E'][1]]] - rp[idx[M['pe.E'][0]]]
-        frente = np.array([pe[0], 0, pe[2]]); frente /= np.linalg.norm(frente)
+        # a frente: perpendicular à linha dos quadris (do direito pro esquerdo), no chão
+        esq = Pr[idx[M['quadril.E'][0]]] - Pr[idx[M['quadril.D'][0]]]
+        frente = np.cross(esq, [0, 1, 0]); frente[1] = 0; frente /= np.linalg.norm(frente)
         # reamostra a 30 q/s
         dur = (q1 - q0 - 1) * dt
         n = max(2, int(round(dur * 30)) + 1)
@@ -219,7 +228,7 @@ def gerar(lista_arq, saida, nome_global='MOVIMENTOS'):
             linha = []
             for o in OSSOS:
                 j = idx[M[o][0]]
-                qa, qb = quat(R[i0, j]), quat(R[i1, j])
+                qa, qb = quat(R[i0, j] @ Rr[j].T), quat(R[i1, j] @ Rr[j].T)
                 linha += [round(float(x), 3) for x in slerp(qa, qb, f)]
             pos = (P[i0, h] * (1 - f) + P[i1, h] * f - np.array([0, chao, 0])) * esc
             linha += [round(float(x), 3) for x in pos]

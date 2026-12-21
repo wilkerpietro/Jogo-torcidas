@@ -60,7 +60,10 @@ export function prepararBoneco(modelo, OSSOS){
   const arm = ossos.pelvis.parent;
   const armQ = arm.getWorldQuaternion(new THREE.Quaternion());
   const armInv = arm.matrixWorld.clone().invert();
-  const frente = eixo['pe.E'].clone(); frente.y = 0; frente.normalize();
+  /* a frente: perpendicular à linha dos quadris (do direito pro esquerdo), no chão —
+     a mesma conta do importar_movimentos.py */
+  const esq = ossos['quadril.E'].getWorldPosition(new THREE.Vector3()).sub(ossos['quadril.D'].getWorldPosition(new THREE.Vector3()));
+  const frente = new THREE.Vector3().crossVectors(esq, ALTO); frente.y = 0; frente.normalize();
   const pelvisRep = ossos.pelvis.getWorldPosition(new THREE.Vector3());
   const ref = {};
   for(const o of OSSOS) ref[o] = referencial(eixo[o], ehPe(o) ? ALTO : frente);
