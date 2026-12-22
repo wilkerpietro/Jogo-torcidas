@@ -16845,6 +16845,7 @@ Pedido do dono: "deixar a CAMISA DOS BONECOS com cara de camisa de TORCIDA ORGAN
 - **Calção e calça de torcida:** "modelos de calção e calça pra aplicar".
 - **Todo calção é estilizado:** "os calções devem ser todos estilizados da forma que te mandei podendo ser calção ou calça". Ninguém com camisa de torcida fica de calção liso, nem quem está com o uniforme do time.
 - **Mascotes e outros desenhos:** "quero adicionar mais elementos nos uniformes como foto dos mascotes, outras logos e desenhos pra dar mais profundidade" e "pode virar marca dagua na frente também". Os PNGs vieram dele, em pastas por torcida.
+- **As duas listras da TUF:** "camisa da tuf sempre tem as duas listras igual o modelo importado". Vermelha em cima e azul embaixo, em todas as peças e nas mangas (`listras` em `FIXOS`); as costas ficam para o mascote, como na foto.
 - **A calça é uma peça só:** a primeira versão era o calção com uma perneira por baixo, e o dono recusou: "a calça ficou esquisita, como se fossem duas coisas distintas".
 
 **O que falta ele escolher**

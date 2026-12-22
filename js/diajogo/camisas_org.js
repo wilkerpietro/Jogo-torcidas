@@ -70,7 +70,7 @@ TO.diaJogo.camisas = (function(){
     mancha_verde:    {modelo:'mascotes', corte:'camiseta'},
     independente:    {modelo:'faixas',   corte:'regata'},
     dragoes_da_real: {modelo:'brasao',   corte:'regata'},
-    leoes_da_tuf:    {modelo:'peito',    corte:'camiseta', troca:true, letraAno:'college', frase:'FORÇA DA GALERA'},
+    leoes_da_tuf:    {modelo:'peito',    corte:'camiseta', troca:true, listras:true, letraAno:'college', frase:'FORÇA DA GALERA'},
     cearamor:        {modelo:'sigla',    corte:'camiseta', tinta:'#FFFFFF', frase:'VIBRAÇÃO, UNIÃO & PODER'},
     mafia_vermelha:  {modelo:'cruz',     corte:'camiseta', frase:'ONTEM, HOJE E SEMPRE'},
     garra_alvinegra: {modelo:'ano',      corte:'regata',   frase:'ABC ATÉ MORRER', friso:'#F5B800', letraAno:'college'},
@@ -314,6 +314,28 @@ TO.diaJogo.camisas = (function(){
     });
   }
 
+  /* TORCIDA DE LISTRAS (dono, 22/12/2026: "camisa da tuf sempre tem as duas
+     listras igual o modelo importado"): com `listras` em FIXOS, toda peça leva
+     as duas faixas da foto no mesmo lugar do peito, e nas mangas. O que muda
+     de uma peça pra outra é o que vai em cima e embaixo delas. */
+  function frenteListras(c, t, o, txt, agua){
+    const {brasao, escudo, sigla} = o, time = String(o.clube).replace(/\/.*/, '').toUpperCase();
+    agua(102.4, 17);
+    faixasDoPeito(c, o, 118.5);
+    if(o.regata){
+      letra(c, time, 0, Y(123.2), 5, 22, txt);
+      figura(c, escudo, -6.4, Y(129.6), 5.4); figura(c, brasao, 6.4, Y(129.6), 5.6);
+    } else {
+      letra(c, sigla, 0, Y(125), 8.4, 17, txt, '#FFFFFF', 1.4);
+      figura(c, escudo, -11.4, Y(125), 5.4); figura(c, brasao, 11.4, Y(125), 5.6);
+    }
+  }
+  /* as duas faixas na manga curta, com o escudo em cima */
+  function mangaListras(c, o){
+    const [a, b] = o.troca ? [o.c3, o.c2] : [o.c2, o.c3];
+    for(const s of [-1,1]){ const x = s>0 ? 16.4 : -30; c.fillStyle = a; c.fillRect(x, Y(137), 13.6, 2.3); c.fillStyle = b; c.fillRect(x, Y(133.2), 13.6, 2.3); figura(c, o.escudo, s*21, Y(134), 5.6); }
+  }
+
   /* a cruz: a haste no meio e o braço que segue pela manga */
   function cruz(c, cor, filete, y){
     for(const [k, g] of [[filete, 0.5], [cor, 0]]){
@@ -451,6 +473,7 @@ TO.diaJogo.camisas = (function(){
        virar marca d'água na frente também"), fraco, por trás do nome e do
        escudo; nos modelos sem espaço livre (centro, listrada, mascotes) não */
     const agua = (y, lado, forca, x) => { if(o.agua) molhar(c, o, c1, x || 0, Y(y), lado, (forca || 0.2)*1.5); };
+    if(o.listras && modelo !== 'peito') return frenteListras(c, t, o, txt, agua);
     if(modelo === 'faixas'){
       molhar(c, o, c1, 6.5, Y(103), 19, 0.3);
       c.fillStyle = c2; c.fillRect(-30, Y(123.4), 60, 4.6);
@@ -893,8 +916,10 @@ TO.diaJogo.camisas = (function(){
       if(atras){ letra(c, curto, 0, Y(121.2), 6.4, 27, cor); destaque(c, o, Y(106.4), 15); letra(c, sigla, 0, Y(133), 3.6, 11, txt); }
       else { letra(c, l[0], l[1] ? -1 : 0, Y(121.2), 6, 25, cor); figura(c, brasao, 7.4, Y(133), 5.6); }
     }
+    if(o.listras){ const [p, q] = o.troca ? [c3, c2] : [c2, c3]; mangas(()=>{ c.fillStyle = p; c.fillRect(-5, Y(119.4), 10, 4); c.fillStyle = q; c.fillRect(-5, Y(112.4), 10, 4); }); }
     if(!atras){
-      if(o.agua && modelo !== 'faixa') molhar(c, o, c1, 0, Y(119), 19, 0.26);
+      if(o.listras) faixasDoPeito(c, o, 119.4);
+      else if(o.agua && modelo !== 'faixa') molhar(c, o, c1, 0, Y(119), 19, 0.26);
       /* o bolso e os cordões */
       c.strokeStyle = sombra; c.lineWidth = 0.5; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(-6.6, Y(109.6)); c.lineTo(6.6, Y(109.6)); c.lineTo(10.6, Y(103)); c.lineTo(10.6, Y(98.4)); c.lineTo(-10.6, Y(98.4)); c.lineTo(-10.6, Y(103)); c.closePath(); c.stroke();
@@ -969,8 +994,9 @@ TO.diaJogo.camisas = (function(){
         p.beginPath(); caminhoGola(p, gola, lado2 === 1, 0); p.fill();
         c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'destination-out'; c.drawImage(pele, 0, 0);
       } else if(!casaco){
+        if(o.listras && modo !== 'cores') mangaListras(c, o);
         /* a manga da camiseta é lisa: a estampa não passa do ombro */
-        if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema|fita|patrulha|listrada|camuflada|dupla|salpicada|pala)$/.test(o.modelo)) for(const s of [-1,1]){
+        else if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema|fita|patrulha|listrada|camuflada|dupla|salpicada|pala)$/.test(o.modelo)) for(const s of [-1,1]){
           c.fillStyle = c1; c.fillRect(s>0 ? 16.2 : -30, -1, 13.8, Y(126)+1);
         }
       }

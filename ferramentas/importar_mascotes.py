@@ -38,7 +38,7 @@ TABELA = {   # pasta: (id da torcida, costas, coxa)
     'inferno coral': ('inferno_coral', [2, 3, 1], [2]),
     'jovem garra tricolor': ('jovem_garra_tricolor', [3, 4, 2, 1], [4]),
     'jovem sport': ('jovem_sport', [4, 3, 5, 1, 2], [5]),
-    'leoes da tuf': ('leoes_da_tuf', [1, 2, 4], [3]),
+    'leoes da tuf': ('leoes_da_tuf', [3, 1, 2, 4], [3]),
     'mafia vermelha': ('mafia_vermelha', [1, 4, 5, 3], [2]),
     'mancha azul csa': ('mancha_azul_do_csa', [3, 1], [2]),
     'mancha negra asa': ('mancha_negra_do_asa', [1, 3, 2], [1]),
