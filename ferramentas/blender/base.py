@@ -289,6 +289,14 @@ def gerar_texturas(semente=7):
     borda = (s_ < 0.006) | (s_ > 0.994) | (t_ < 0.018) | (t_ > 0.982)
     rgb[borda] = (0.24, 0.25, 0.26)
     T['outdoor'] = _img('outdoor', rgb)
+    # O AZULEJO (a frente das entradas do Presidente Vargas, no Street View: a pastilha quadrada de 10 cm e o rejunte claro; a
+    # cor do setor vem do material) e O GRADIL DE BARRAS (o branco do muro do estádio: a barra chata em pé a cada 12,5 cm,
+    # recortada no alfa). Têm o sorteio deles, para não mexer no das outras texturas
+    ra = np.random.default_rng(semente + 202); yy, xx = np.mgrid[0:N, 0:N]; p_ = N // 8
+    v = np.repeat(np.repeat(0.80 + 0.10 * ra.random((8, 8)), p_, 0), p_, 1)[:N, :N]
+    v = np.where(((xx % p_) < max(1, p_ // 14)) | ((yy % p_) < max(1, p_ // 14)), 1.0, v)
+    T['azulejo'] = _img('azulejo', np.stack([v, v, v], axis=2))
+    T['barras'] = _img('barras', np.full((N, N, 3), 0.9), ((xx % (N * 0.125)) < N * 0.035).astype(float))
     if FOTO: T['folhagem'] = folhagem(rng)
     return texturas_de_foto(T) if FOTO else T
 
@@ -476,9 +484,10 @@ class Construtor:
     def piso(self, pts, altura):
         self.pisos.append((pts, altura))
 
-    def texto(self, txt, x, y, z, tam, rot, mat_nome, prof=0.03):
-        """o letreiro em 3D (a fonte do Blender), de pé, virado pra frente (−y local)"""
+    def texto(self, txt, x, y, z, tam, rot, mat_nome, prof=0.03, grosso=0.0):
+        """o letreiro em 3D (a fonte do Blender), de pé, virado pra frente (−y local); `grosso` engorda a letra (o negrito)"""
         cu = bpy.data.curves.new('txt', 'FONT'); cu.body = txt; cu.size = tam; cu.extrude = prof
+        if grosso: cu.offset = grosso
         cu.resolution_u = 2
         cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
         ob = bpy.data.objects.new('txt', cu); bpy.context.collection.objects.link(ob)

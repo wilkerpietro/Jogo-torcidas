@@ -17426,6 +17426,73 @@ Estimado:
 - as cinco torres dos condomínios (a posição e a base pelo satélite, a altura pelo mapa);
 - a cor das caixas das bocas: no satélite elas saem terracota, e ficou a cor de areia da foto de perto do dono.
 
+### Os arredores de verdade (22/12/2026)
+
+O entorno do Presidente Vargas deixou de ser o padrão (a esplanada com os ambulantes, as árvores e a ciclovia) e passou a
+ser o do mapa, conferido com o satélite e com os 67 panoramas do Street View que já estavam baixados. Nenhuma foto nova foi
+pedida.
+
+- **O terreno** é o contorno do estádio no OpenStreetMap (`leisure=stadium`), murado em volta. Não se anda dentro dele, e
+  as casas do mesmo quarteirão ficam fora dele.
+- **O chão de dentro**, pelo satélite: o tijolo vermelho em volta do estádio e o concreto do estacionamento do lado do
+  placar (de u 84 a 149).
+- **As três entradas** são arcos de uns 13 m de raio virados pra rua: a Azul na Marechal Deodoro, a Laranja na Paulino
+  Nogueira e a Amarela na Costa Sousa. Cada uma tem a praça de bloquete cinza até a calçada.
+  - A frente é de azulejo na cor do setor (no Laranja, tijolinho laranja), com as duas bilheterias de guichê e, no meio, as
+    passagens de grade branca entre pilares.
+  - Em cima vai a faixa branca com o nome do setor no quadro da cor dele e "SEJA BEM VINDO AO ESTÁDIO PRESIDENTE VARGAS", e
+    a laje fina e clara que avança sobre a praça.
+  - A boas-vindas vai em letra grossa, por cima das passagens e da bilheteria da direita, como na foto. O letreiro dobra
+    pela curva da parede, porque palavra solta na quina sumia atrás da parede seguinte.
+  - Na frente das bilheterias ficam os corrimãos brancos das filas.
+  - O brasão que a placa de verdade tem ficou de fora.
+- **Os muros**, pelo Street View, em 23 trechos:
+  - o gradil de barra chata branca na mureta cinza (na Paulino Nogueira, na Costa Sousa e na Marechal Deodoro depois do
+    Azul) e os portões de grade branca;
+  - o muro liso cinza de 2,9 m do lado sul;
+  - a divisa com o fundo das casas e o muro bege do estacionamento;
+  - o muro cinza de faixa amarela na frente do ginásio.
+- **As mangueiras**: a da praça do Amarelo, com o canteiro alto de concreto que sai da calçada, e a de trás do Azul. A copa
+  é a do satélite; o tronco e o canteiro, os do Street View.
+- **A rua**: a calçada de bloquete cinza e o meio-fio pintado de amarelo.
+- **Os prédios com nome**: o Ginásio Aécio de Borba com as aletas brancas em cima do térreo liso, e a Federação Cearense de
+  Futebol com o brise verde e os portões amarelos.
+- **Os bondes** chegam cada um no portão do seu lado: os mandantes no Azul e no Laranja, os visitantes no Amarelo. Na
+  conferência da planta, cada um anda de 87 a 133 m até a entrada.
+
+Sem marca: nenhum letreiro do mapa é escrito. A pizzaria e o bar da esquina da Costa Sousa saem como prédios comuns.
+
+O que mudou nas ferramentas:
+- `arredores_planta.py`: o que era só do Castelão (puxar o noroeste, a rotatória, a trincheira, a ilha, o terreno baldio, o
+  CFO) só vale pra ele. A planta lê da ficha:
+  - o terreno murado;
+  - o chão por tipo (`chao` no piso);
+  - os muros por tipo;
+  - as árvores com canteiro (`arvores`);
+  - a fachada pelo nome do prédio (`predios[nome].fachada`).
+- `arredores.py`:
+  - os muros e portões novos e o chão da ficha;
+  - as entradas dos setores (os pedaços `building:part` do mapa perto do portão que tem cor). A planta diz o lado de cada
+    parede: a da praça, a do pátio, a que encosta no outro pedaço. A entrada é uma ferradura fechada em volta da praça, e só
+    pelo rumo do portão as pontas da curva passavam por frente;
+  - o letreiro que dobra pela curva (`texto_curvo`);
+  - a mangueira, as aletas e o brise;
+  - a calçada e o meio-fio da ficha (`visual`).
+- `bancada.html` passa à planta `terreno`, `arvores` e `visual`.
+- `base.py` ganhou as texturas do azulejo e do gradil de barras, com sorteio próprio, sem mexer nas outras. O texto 3D
+  ganhou a letra grossa (`grosso`, também no `texto` de `pecas.py`).
+- A ficha ganhou `arredores`, com os dados do mapa em `arredores/estadio-presidente-vargas.osm.mjs` e `.pontos.mjs`.
+
+O Castelão não muda: a planta dele, rodada antes e depois da mudança, sai igual.
+
+O jogo ainda usa a cena de arredores assada antes, a padrão, até ser assada de novo.
+
+Estimado:
+- a altura dos muros e da mureta do gradil (pela régua das fotos);
+- o tronco e o canteiro das mangueiras;
+- a altura das entradas (a do mapa, uns 3,2 m);
+- a cor do azulejo, tirada das fotos à sombra.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

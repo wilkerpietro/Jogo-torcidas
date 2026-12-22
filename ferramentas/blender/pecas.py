@@ -36,8 +36,8 @@ class Quadro:
         q = self.p(x, y); self.K.cilindro(q[0], q[1], z0 + self.oz, r, h, mat, **kw)
     def bloqueia(self, x0, y0, x1, y1, h):
         self.K.bloqueia([self.p(x0, y0)[:2], self.p(x1, y0)[:2], self.p(x1, y1)[:2], self.p(x0, y1)[:2]], h)
-    def texto(self, txt, x, y, z, tam, mat, prof=0.03):
-        q = self.p(x, y, z); self.K.texto(txt, q[0], q[1], q[2], tam, self.ang, mat, prof)
+    def texto(self, txt, x, y, z, tam, mat, prof=0.03, grosso=0.0):
+        q = self.p(x, y, z); self.K.texto(txt, q[0], q[1], q[2], tam, self.ang, mat, prof, grosso)
     def sub(self, x, y):
         """o quadro de um pedaço do lote (começando em x, y deste)"""
         q = self.p(x, y); return Quadro(self.K, q[0], q[1], self.ang, self.oz)

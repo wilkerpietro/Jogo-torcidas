@@ -37,13 +37,19 @@ t = open(sys.argv[2]).read(); P = json.loads(t.split('export default ', 1)[1].st
 SAT = np.asarray(Image.open(sys.argv[3]).convert('RGB'))
 SOLIDO = Polygon(json.load(open(sys.argv[4]))).buffer(0)
 SAIDA = sys.argv[5]
+# (o que este script faz de ESPECÍFICO do Castelão — puxar o noroeste, a rotatória, a trincheira, a ilha, o terreno baldio, o
+# CFO — só vale pra ele; nos outros estádios fica o que é geral)
+CASTELAO = d['id'] == 'estadio-castelao'
+# (O TERRENO MURADO DO ESTÁDIO, quando a ficha dá — `arredores.terreno`, o Presidente Vargas: o contorno do mapa, murado em
+# volta. Não se anda dentro dele; ele não conta como quarteirão: as casas do mesmo quarteirão são terreno particular)
+TERRENO_P = Polygon(d['terreno']).buffer(0) if d.get('terreno') else None
 CEL = int(sys.argv[6]) if len(sys.argv) > 6 else 16
 QD = q = d['quadro']; cu, cv, U, V = q.get('cu', 0), q.get('cv', 0), q['u'], q['v']
 S = d['escala']; WA, HA = d['largura'], d['altura']
 COLS, ROWS = WA // CEL, HA // CEL
 QUADRO = box(cu - U, cv - V, cu + U, cv + V)
 GRANDE = QUADRO.buffer(30, join_style='mitre')
-if '--sem-puxar' not in sys.argv:       # (o pedaço do noroeste anda pro sudeste: o canto de cima dele vem de fora do quadro)
+if CASTELAO and '--sem-puxar' not in sys.argv:       # (o pedaço do noroeste anda pro sudeste: o canto de cima dele vem de fora do quadro)
     GRANDE = unary_union([GRANDE, box(cu - U - 30, cv - V - 30, cu + U + 30, cv + V + 120)])
 calc = d['calcada']
 px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
@@ -103,6 +109,16 @@ for p in d['pisos']:
     if g is None or g.is_empty: continue
     piso = piso.difference(g) if p.get('tira') else piso.union(g)
 piso = unary_union([piso, caminhos]).difference(via).intersection(GRANDE)
+# (O CHÃO QUE A FICHA DÁ POR TIPO: o piso com `chao` — o tijolo, o concreto, o bloquete, a praça — pinta o chão daquele
+# material, andável ou não; o que vem depois na lista cobre o de antes)
+chao_ficha = {}
+for p in d['pisos']:
+    if not p.get('chao') or p.get('tira') or len(p['pts']) < 3: continue
+    g = Polygon(p['pts']).buffer(0)
+    chao_ficha = {k: v.difference(g) for k, v in chao_ficha.items()}
+    chao_ficha[p['chao']] = unary_union([chao_ficha.get(p['chao'], Polygon()), g])
+chao_ficha = {k: v.difference(via).intersection(GRANDE) for k, v in chao_ficha.items()}
+CHAO_FICHA = soma(list(chao_ficha.values()))
 log('chão: asfalto %.0f m², calçada %.0f m², piso %.0f m²' % (asfalto.area, calcada.area, piso.area))
 
 # ---------------- OS PRÉDIOS (do mapa, onde estão) ----------------
@@ -145,6 +161,11 @@ for p in P['predios']:
                     'telhado': k, 'cor_telhado': cor, 'rua': p.get('rua', ''), 'uso': p.get('uso', ''), 'loja': p.get('loja', ''),
                     'g': g.simplify(0.15)})
 log('prédios:', len(predios), '| telhados:', {k: sum(1 for p in predios if p['telhado'] == k) for k in ('laje', 'telha', 'fibro')})
+# (A FACHADA QUE A FICHA DÁ PELO NOME, `arredores.predios[nome].fachada`: as aletas brancas do ginásio, o brise verde da
+# federação — o Street View)
+_fic = {p['nome']: p for p in d.get('predios', []) if p.get('nome') and p.get('fachada')}
+for p in predios:
+    if p.get('nome') in _fic: p['fachada'] = _fic[p['nome']]['fachada']; p['cor_parede'] = _fic[p['nome']].get('cor'); p['cor_teto'] = _fic[p['nome']].get('corTeto')
 casas = unary_union([p['g'] for p in predios])
 import math
 
@@ -173,9 +194,10 @@ def fracao(g, mk):
 _rng = _random.Random(11)
 ocup = casas.buffer(0.4)
 _quart = QUADRO.difference(via.buffer(0.05)).difference(piso)
+if TERRENO_P is not None: _quart = _quart.difference(TERRENO_P.buffer(0.5)).difference(CHAO_FICHA)
 novas = 0
 for b in getattr(_quart, 'geoms', [_quart]):
-    if b.area < 80 or b.distance(SOLIDO) < 25 or b.geom_type != 'Polygon': continue
+    if b.area < 80 or b.geom_type != 'Polygon' or (TERRENO_P is None and b.distance(SOLIDO) < 25) or b.intersects(SOLIDO): continue
     b = _orient(b.simplify(0.5), 1.0); cs = list(b.exterior.coords)
     for (ax, ay), (bx, by) in zip(cs, cs[1:]):
         L = math.hypot(bx - ax, by - ay)
@@ -214,6 +236,7 @@ log('casas do satélite: %d novas (o mapa não tinha) → %d prédios' % (novas,
 
 # ---------------- OS QUARTEIRÕES: público ou particular ----------------
 quarteiroes = GRANDE.difference(via.buffer(0.05))
+if TERRENO_P is not None: quarteiroes = quarteiroes.difference(TERRENO_P).difference(CHAO_FICHA)
 particular, publico = [], []
 for b in getattr(quarteiroes, 'geoms', [quarteiroes]):
     if b.area < 4: continue
@@ -238,6 +261,11 @@ for a in d['areas']:
         for s in getattr(l, 'geoms', [l]):
             if s.geom_type == 'LineString' and s.length > 1:
                 cercas.append({'tipo': a['tipo'].split('=')[1], 'pts': [[round(x, 2), round(y, 2)] for x, y in s.coords]})
+# (OS MUROS DA FICHA, pelo Street View: o muro liso do estádio, o gradil branco na mureta, o portão de grade, a divisa com o
+# fundo das casas, o muro bege, o muro da faixa amarela)
+TIPO_MURO = {'muro': 'muro_estadio', 'gradil': 'gradil_branco', 'portao': 'portao_branco', 'divisa': 'muro_divisa', 'muro_bege': 'muro_bege', 'faixa': 'muro_faixa'}
+for m_ in d.get('muros', []):
+    if len(m_.get('pts', [])) > 1: cercas.append({'tipo': TIPO_MURO.get(m_.get('tipo'), 'muro_estadio'), 'pts': m_['pts'], 'h': m_.get('h'), 'cor': m_.get('cor')})
 for g in d.get('grades', []):
     cercas.append({'tipo': 'grade', 'pts': [g['de'], g['ate']]})
 
@@ -307,6 +335,19 @@ for pt in P['pontos']:
         if not GRANDE.contains(g) or casas.contains(g) or SOLIDO.contains(g): continue
         if pt['k'] == 'arvore' and asfalto.contains(g): continue
         pontos.append({'k': pt['k'], 'p': pt['p']})
+# (A ÁRVORE GRANDE E O CANTEIRO DA FICHA, `arredores.arvores`: a mangueira de copa larga no lugar que o satélite mostra e o
+# canteiro alto de concreto em volta do tronco, que o Street View mostra. A árvore do mapa a menos de 12 m dela é a mesma,
+# mal posta: sai)
+canteiros = []
+for a_ in d.get('arvores', []):
+    pontos = [pt for pt in pontos if not (pt['k'] == 'arvore' and math.dist(pt['p'], (a_['u'], a_['v'])) < 12)]
+    pontos.append({'k': 'arvore_grande', 'p': [a_['u'], a_['v']], 'r': a_.get('r', 6.0), 'h': a_.get('h'), 'copa': a_.get('copa')})
+    if a_.get('canteiro'):
+        w_, l_, ang_ = a_['canteiro'][:3]; c_, s_ = math.cos(math.radians(ang_)), math.sin(math.radians(ang_))
+        cu_, cv_ = a_['canteiro'][3:5] if len(a_['canteiro']) > 4 else (a_['u'], a_['v'])     # (o meio do canteiro, se não é o tronco)
+        canteiros.append({'pts': [[round(cu_ + c_ * x * l_ / 2 - s_ * y * w_ / 2, 2), round(cv_ + s_ * x * l_ / 2 + c_ * y * w_ / 2, 2)]
+                                  for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'h': a_.get('h_canteiro', 0.95)})
+CANTEIROS = soma([Polygon(c['pts']) for c in canteiros])
 # ---------------- O DETALHE DAS RUAS (o que o Street View mostra) ----------------
 # (dono, 22/12/2026: "Lembre-se de redesenhar as ruas do Castelão com o detalhismo que você tirou das fotos do street view")
 AVENIDA = ('trunk', 'primary', 'secondary', 'tertiary')
@@ -475,7 +516,7 @@ for _ in range(2):
             sl = pad[1 + dy:1 + dy + cls.shape[0], 1 + dx:1 + dx + cls.shape[1]]
             for k in range(4): cont[..., k] += (sl == k)
     cls = cont.argmax(axis=2).astype(np.uint8)
-livre_sat = QUADRO.difference(unary_union([via, piso, casas, particular, verde]))
+livre_sat = QUADRO.difference(unary_union([via, piso, casas, particular, verde, CHAO_FICHA]))
 sat_chao = {}
 for k, nome in ((1, 'sat_grama'), (2, 'sat_asfalto'), (3, 'sat_concreto')):
     caixas = []
@@ -509,7 +550,7 @@ log('detalhe: %d faixas, %d postes de rede (%d do mapa), %d vãos de fio' % (len
 # onde estão. A ponta de cima da Contorno se liga de novo ao trecho dela que ficou, por uma curva. A beira oeste que fica
 # vazia sai do mapa.
 import math
-PUXAR = '--sem-puxar' not in sys.argv
+PUXAR = CASTELAO and '--sem-puxar' not in sys.argv
 CALC_EST = 6.0
 from shapely import affinity
 from shapely.prepared import prep as _prep
@@ -1093,6 +1134,8 @@ except Exception as e:
     AR = {}; log('sem as variações:', e)
 for k, R in AR.items():
     e_ = S / R.get('escala', S); Wv, Hv = R['largura'], R['altura']; Uv, Vv = W_OLD[0] if PUXAR else U, W_OLD[1] if PUXAR else V
+    if abs(Wv / R.get('escala', S) - 2 * Uv) > 4 or abs(Hv / R.get('escala', S) - 2 * Vv) > 4:
+        log('variação %r é de outro quadro (a cena assada é de antes destes arredores): fica de fora' % k); continue
     cu0, cv0 = (W_OLD[2], W_OLD[3]) if PUXAR else (cu, cv)
     de = lambda x, y, Wv=Wv, Hv=Hv, er=R.get('escala', S): (cu0 + (x - Wv / 2) / er, cv0 - (y - Hv / 2) / er)
     mv = lambda m: mover_px(m, de, e_) if PUXAR else m
@@ -1102,17 +1145,17 @@ log('variações:', ', '.join(repr(k) for k in variantes))
 
 # (o Street View em volta do estádio: terra e areia batida, capim seco, a esplanada de concreto — não gramado. A grama do
 # mapa e a do satélite que ficam a menos de 150 m do estádio viram o chão de terra; a ilha da rotatória continua grama)
-_terra = SOLIDO.buffer(150).difference(Point(0, 0).buffer(80))   # (o gramado do campo, lá dentro, fica)
+_terra = SOLIDO.buffer(150).difference(Point(0, 0).buffer(80)) if CASTELAO else Polygon()   # (o gramado do campo, lá dentro, fica)
 verde = verde.difference(_terra)
 sat_chao['sat_grama'] = sat_chao['sat_grama'].difference(_terra)
 # (o Centro de Formação Olímpica, do outro lado da Alberto Craveiro: a fachada de placas verdes, brancas e cinza)
 _ac_l = unary_union([LineString(r['pts']) for r in ruas if (r.get('nome') or '') == 'Avenida Alberto Craveiro' and len(r['pts']) > 1])
 _n_sai = len(predios)
-predios = [p for p in predios if not (p['g'].area < 600 and -270 <= p['g'].centroid.x <= -90 and -310 <= p['g'].centroid.y <= -140
+predios = [p for p in predios if not CASTELAO or not (p['g'].area < 600 and -270 <= p['g'].centroid.x <= -90 and -310 <= p['g'].centroid.y <= -140
                                       and p['g'].distance(_ac_l) < 35)]   # (na frente dele o Street View só mostra o muro baixo e a grade)
 for p in predios:
     c_ = p['g'].centroid
-    if p['g'].area > 3000 and -270 <= c_.x <= -90 and -310 <= c_.y <= -140: p['fachada'] = 'mosaico'
+    if CASTELAO and p['g'].area > 3000 and -270 <= c_.x <= -90 and -310 <= c_.y <= -140: p['fachada'] = 'mosaico'
 log('Centro de Formação Olímpica: %d prédios de placas, %d puxadinhos da frente tirados' % (sum(1 for p in predios if p.get('fachada')), _n_sai - len(predios)))
 # (O POSTO DA PAULINO ROCHA, do outro lado da avenida, em frente ao estádio — o Street View: a cobertura amarela com a faixa
 # azul em cima das bombas, a loja de faixa verde ao lado, o pátio de concreto. No mapa a cobertura vinha como um prédio fechado
@@ -1249,7 +1292,7 @@ if trincheira:
 # árvores de copa larga. O chão e cada planta saem da cor do satélite, no lugar delas (o pixel de 0,5 m; o satélite tem o
 # céu meio azulado, então a palmeira é o azul-acinzentado claro e a sombra, o azul escuro)
 ILHA_R = ROT_R - ROT_L / 2 - 2.6                 # (o passeio de bloquete da beira da ilha fica de fora)
-_ilha = Point(*ROT_C).buffer(ILHA_R, quad_segs=32)
+_ilha = Point(*ROT_C).buffer(ILHA_R, quad_segs=32) if CASTELAO else Polygon()
 if trincheira: _ilha = _ilha.difference(_piso.buffer(0.3)); trincheira['ilha_r'] = round(ILHA_R, 2)
 ilha_terra = ilha_capim = Polygon()
 if not _ilha.is_empty:
@@ -1378,6 +1421,7 @@ _barra = unary_union([asfalto.difference(_asf_pv), calc_rua, calc_av, casas.buff
 _livre_t = GRANDE.difference(_barra)
 terreno = unary_union([g_ for g_ in getattr(_livre_t, 'geoms', [_livre_t]) if g_.geom_type == 'Polygon'
                        and (g_.contains(Point(153, -224)) or g_.contains(Point(162, -282)))])
+if not CASTELAO: terreno = Polygon()
 terreno_capim = Polygon()
 if not terreno.is_empty:
     _idpv = {id(r) for r in _pv}; ruas = [r for r in ruas if id(r) not in _idpv]
@@ -1468,13 +1512,13 @@ if not terreno.is_empty:
 # portas de enrolar e as pichações — a fileira de casas que não existe. Sai a parte baixa, sai o muro; a cerca do mapa em
 # volta do CFO vira o gradil verde, e o pátio, fechado por ele, não se anda
 _cfo_box = box(-270, -310, -60, -140)
-_baixos = [p for p in predios if p['g'].area > 3000 and (p.get('altura') or 9) < 4 and _cfo_box.contains(p['g'].centroid)]
+_baixos = [p for p in predios if CASTELAO and p['g'].area > 3000 and (p.get('altura') or 9) < 4 and _cfo_box.contains(p['g'].centroid)]
 cfo_patio = unary_union([p['g'] for p in _baixos]) if _baixos else Polygon()
 if _baixos:
     _idb = {id(p) for p in _baixos}; predios = [p for p in predios if id(p) not in _idb]; casas = unary_union([p['g'] for p in predios])
     cfo_patio = cfo_patio.difference(casas.buffer(0.2)).buffer(0)
 _ginasio = max((p['g'] for p in predios if p.get('fachada') == 'mosaico' and _cfo_box.contains(p['g'].centroid)), key=lambda g: g.area, default=None)
-n_gv = 0; l_gv = 0.0; n_mu = 0
+n_gv = 0; l_gv = 0.0; n_mu = 0; _fora_g = Polygon()
 if _ginasio is not None:
     # (a cerca do mapa em volta do CFO: as que passam a menos de 60 m do ginásio e as emendadas nelas, ponta com ponta)
     _gc_i = [i for i, c in enumerate(cercas) if c['tipo'] == 'guarda_corpo']
@@ -1527,7 +1571,7 @@ log('CFO só com o ginásio: %d parte(s) baixa(s) cobrindo o pátio tirada(s) (%
     % (len(_baixos), cfo_patio.area, n_mu, l_gv, n_gv, _fora_g.area))
 
 # ---------------- O QUE SE ANDA ----------------
-bloq = unary_union([casas.buffer(0.15), particular, (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
+bloq = unary_union([casas.buffer(0.15), particular, (TERRENO_P if TERRENO_P is not None else Polygon()), CANTEIROS.buffer(0.2), (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
                     soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas, terreno, cfo_patio])
 anda_g = QUADRO.difference(bloq)
 
@@ -1644,7 +1688,7 @@ _tris = []
 for nome_g in ('verde', 'canteiro'):
     g0_ = globals()[nome_g]; fica_ = []
     for g_ in getattr(g0_, 'geoms', [g0_]):
-        if g_.geom_type == 'Polygon' and g_.area < 2500 and Point(*ROT_C).distance(g_.representative_point()) < 100:
+        if CASTELAO and g_.geom_type == 'Polygon' and g_.area < 2500 and Point(*ROT_C).distance(g_.representative_point()) < 100:
             c_ = _cor_sat(g_)
             if c_ is not None and c_.mean() > 110 and not (c_[1] - c_[0] > 12 and c_[1] - c_[2] > 4): _tris.append(g_); continue
         fica_.append(g_)
@@ -1654,7 +1698,7 @@ for nome_g in ('verde', 'canteiro'):
 if 'sat_grama' in sat_chao:
     fica_ = []
     for g_ in getattr(sat_chao['sat_grama'], 'geoms', [sat_chao['sat_grama']]):
-        if g_.geom_type == 'Polygon' and g_.area < 2500 and Point(*ROT_C).distance(g_.representative_point()) < 120:
+        if CASTELAO and g_.geom_type == 'Polygon' and g_.area < 2500 and Point(*ROT_C).distance(g_.representative_point()) < 120:
             c_ = _cor_sat(g_)
             if c_ is not None and c_.mean() > 110 and not (c_[1] - c_[0] > 12 and c_[1] - c_[2] > 6): _tris.append(g_); continue
         fica_.append(g_)
@@ -1668,13 +1712,32 @@ log('rotatória: %d triângulos das entradas viram calçamento (%.0f m²)' % (le
 _asf_pub = asfalto.difference(esplanada_srv)
 _livre = GRANDE.difference(_asf_pub.buffer(0.3))
 _blocos = [g_ for g_ in getattr(_livre, 'geoms', [_livre]) if g_.geom_type == 'Polygon' and g_.intersects(SOLIDO)]
-bloco_est = unary_union(_blocos).difference(SOLIDO).difference(casas.buffer(0.2)) if _blocos else Polygon()
+bloco_est = unary_union(_blocos).difference(SOLIDO).difference(casas.buffer(0.2)) if _blocos and TERRENO_P is None else Polygon()
 if trincheira: bloco_est = bloco_est.difference(_corte)
 log('quarteirão do estádio em concreto: %.0f m² (%d pedaço(s))' % (bloco_est.area, len(_blocos)))
 
+# (AS ENTRADAS DOS SETORES: cada parede dos pedaços `building:part` perto do portão da ficha que tem cor ganha o lado dela —
+# 'frente' a que dá pra praça de bloquete, 'fundo' a que dá pro pátio de dentro, 'meio' a que encosta noutro pedaço, 'ponta'
+# a outra. A entrada é uma ferradura fechada em volta da praça: pelo rumo do portão, os lados da curva passavam por frente.
+# O contorno sai no sentido anti-horário, na ordem das paredes)
+_praca_s = chao_ficha.get('bloquete', Polygon()).buffer(0.8)
+for g_ in d.get('portoes', []):
+    if not g_.get('cor'): continue
+    pecas = [p for p in predios if p.get('tipo') == 'parte' and p['altura'] <= 4.5 and Point(g_['u'], g_['v']).distance(p['g'].centroid) < 16]
+    for p in pecas:
+        p['g'] = _orient(p['g'], 1.0); cs = list(p['g'].exterior.coords)[:-1]; lados = []
+        outros = unary_union([q['g'] for q in pecas if q is not p]).buffer(0.3)
+        for i in range(len(cs)):
+            (ax, ay), (bx, by) = cs[i], cs[(i + 1) % len(cs)]; L = math.hypot(bx - ax, by - ay) or 1e-9
+            q = Point((ax + bx) / 2 + (by - ay) / L * 0.6, (ay + by) / 2 - (bx - ax) / L * 0.6)
+            lados.append('meio' if outros.contains(q) else 'frente' if _praca_s.contains(q) else
+                         'fundo' if TERRENO_P is not None and TERRENO_P.contains(q) else 'ponta')
+        p['lados_setor'] = lados
+    log('entrada %s: %s' % (g_.get('nome'), ' | '.join('%s %s' % ('bilheteria' if p.get('loja') == 'ticket' else 'meio', ''.join({'frente': 'F', 'fundo': 'U', 'meio': 'M'}.get(l_, 'P') for l_ in p['lados_setor'])) for p in pecas)))
 saida = {
     'id': d['id'], 'nome': d['nome'], 'quadro': QD, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
-    'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
+    'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso.difference(CHAO_FICHA) if not CHAO_FICHA.is_empty else piso),
+             **{'ficha_' + k: polis(g.difference(SOLIDO).difference(casas.buffer(0.05)).intersection(GRANDE), 2) for k, g in chao_ficha.items()}, 'canteiro': polis(canteiro.intersection(GRANDE)),
              'verde': polis(verde.intersection(GRANDE)), **{k: polis(g, 3) for k, g in sat_chao.items()}, 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2),
              'bloco_estadio': polis(bloco_est.intersection(GRANDE), 2), 'ilha_capim': polis(ilha_capim, 2), 'ilha_terra': polis(ilha_terra, 2),
              'terreno_capim': polis(terreno_capim, 2)},
@@ -1682,7 +1745,7 @@ saida = {
     'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel', 'pistas', 'trincheira') if k in r} for r in ruas],
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,
     'predios': [{k: v for k, v in p.items() if k != 'g'} | {'pts': [[round(x, 2), round(y, 2)] for x, y in p['g'].exterior.coords[:-1]]} for p in predios],
-    'muros': muros, 'cercas': cercas, 'pontos': pontos, 'postos': postos, 'trincheira': trincheira, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
+    'muros': muros, 'cercas': cercas, 'canteiros': canteiros, 'visual': d.get('visual') or {}, 'pontos': pontos, 'postos': postos, 'trincheira': trincheira, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
     'portoes': portoes, 'filas': filas_uv, 'pm': pm_uv, 'variantes': variantes,
     'grades': {'mascara': mascara(anda), 'alturas': rle(alt), 'pisos': rle(pisos)},
     'cena': cena, 'conferencia': conferencia,
