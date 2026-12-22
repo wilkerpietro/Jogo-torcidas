@@ -1330,6 +1330,17 @@ TO.diaJogo.camisas = (function(){
     const L = [...txt], passo = Math.min(tam*1.12, (y1-y0)/L.length), k = Math.min(1, passo/(tam*1.12)), ini = (y0+y1)/2 - passo*(L.length-1)/2;
     L.forEach((ch, i)=> letra(c, ch, x, ini+i*passo, tam*k, larg, cor, contorno, contorno ? tam*k*0.26 : 0));
   }
+  /* a cor do nome em cima de `fundo` (dono, 22/12/2026: "algumas calças estão
+     saindo com o nome da torcida na cor preta igual a JGT"): uma cor DA
+     TORCIDA, a colorida antes da neutra. Preto só em quem tem preto; se
+     nenhuma se lê, a cor da casa mais escura ou mais clara. */
+  function corDoNome(fundo, cores, base){
+    const L = [cores.cor, cores.cor2, cores.cor3, base].filter((q, i, a) => q && a.indexOf(q) === i), dif = q => Math.abs(luz(q)-luz(fundo));
+    const viva = q => { const n = [1,3,5].map(i=>parseInt(q.slice(i,i+2),16)); return Math.max(...n)-Math.min(...n) > 60; };
+    const ve = L.filter(q => dif(q) > 0.2), cor = ve.find(viva); if(cor) return cor;
+    const neutra = ve.sort((a, b) => dif(b)-dif(a))[0]; if(neutra) return neutra;
+    const casa = L.find(viva); return casa ? maisClara(casa, luz(fundo) > 0.5 ? -0.5 : 0.75) : legivel(fundo);
+  }
   function pintarBaixo(ctx, x, y, lado, t, cores, base, aoChegar){
     const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id);
     if(fx.base && base === cores.cor) base = fx.base;
@@ -1362,21 +1373,21 @@ TO.diaJogo.camisas = (function(){
     const cos = c.createLinearGradient(0, 0, 0, 3.4); cos.addColorStop(0, 'rgba(0,0,0,.28)'); cos.addColorStop(1, 'rgba(0,0,0,.06)');
     if(modelo === 'nba'){
       /* o painel de outra cor do lado, os dois fios e o nome empilhado */
-      const fundo = fx.fundo || a, tin = fx.tinta || legivel(fundo, a, b), fio = [cand[0] === fundo ? b : fx.fundo ? cand[0] : b, '#FFFFFF'].find(q => q !== fundo);
+      const fundo = fx.fundo || a, tin = fx.tinta || corDoNome(fundo, cores, base), fio = [fx.fundo ? cand[0] : b, base, '#FFFFFF'].find(q => q && q !== fundo);
       dosDois(()=>{ c.fillStyle = fundo; c.fillRect(-7, 0, 14, 92); c.fillStyle = fio; for(const s of [-1,1]) c.fillRect(s*6.6-0.4, 0, 0.8, 92); });
       nomeDoLado(12, tin, contornoDe(tin, fio));
     } else if(modelo === 'painel'){
       /* o painel claro debruado, com o nome deitado, e o brasão na coxa */
       const claro = luz(base) > 0.5 ? a : '#F4F2EC', borda = [a, b, ...cand].find(q => q !== claro && Math.abs(luz(q)-luz(claro)) > 0.14) || b;
       dosDois(()=>{ c.fillStyle = borda; c.fillRect(-7.4, 0, 14.8, 92); c.fillStyle = claro; c.fillRect(-5.4, 0, 10.8, 92); });
-      nomeDoLado(10.4, legivel(claro, borda, base), null);
+      nomeDoLado(10.4, corDoNome(claro, cores, base), null);
     } else if(modelo === 'praia'){
       /* o lado da cor do pano, com o nome entre dois fios */
       dosDois(()=>{ for(const [x, q] of [[-7.4, a], [6, b]]){ c.fillStyle = q; c.fillRect(x, 0, 1.4, 92); } });
-      nomeDoLado(11.4, a, contornoDe(a, b));
+      const tin = corDoNome(base, cores, base); nomeDoLado(11.4, tin, contornoDe(tin, a, b));
     } else {
       /* o lado de outra cor, com o vivo em curva */
-      const claro = a, tin = legivel(claro, base, b), vivo2 = b;
+      const claro = a, tin = corDoNome(claro, cores, base), vivo2 = b;
       dosDois(()=>{ c.fillStyle = claro; c.fillRect(-13, 0, 26, 92); });
       for(const [P, s2] of [[BAIXO.FRENTE, 1], [BAIXO.COSTAS, 1]]) parte(P, ()=>{
         for(const s of [-1,1]) for(const [cor, g] of [[vivo2, 0], [claro, 0.9]]){
