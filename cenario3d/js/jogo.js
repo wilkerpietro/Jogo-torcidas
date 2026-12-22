@@ -5786,7 +5786,11 @@ TO.i18n.registrar({
   "Ordem: segura — o bonde fecha e só responde.": {es:"Orden: aguanten — la banda se cierra y solo responde.", en:"Order: hold — the crew closes ranks and only answers back."},
   "CORRER? Toque de novo pra confirmar": {es:"¿CORRER? Tocá de nuevo para confirmar", en:"RUN? Tap again to confirm"},
   "VÃO NO CORDÃO": {es:"HUECO EN EL CORDÓN", en:"GAP IN THE LINE"},
-  "PM separa em {s}s": {es:"La policía separa en {s}s", en:"Police split it in {s}s"},
+  "PM NO MEIO": {es:"POLICÍA EN MEDIO", en:"POLICE IN BETWEEN"},
+  "PM DISPERSA": {es:"POLICÍA DISPERSA", en:"POLICE DISPERSING"},
+  "PM dispersa · faltam {n} m": {es:"Policía dispersa · faltan {n} m", en:"Police dispersing · {n} m to go"},
+  "A PM vai dispersar os dois lados": {es:"La policía va a dispersar a los dos lados", en:"Police will disperse both sides"},
+  "A PM vai dispersar os dois lados.": {es:"La policía va a dispersar a los dos lados.", en:"Police will disperse both sides."},
   "a polícia separou, e a gente saiu por cima": {es:"la policía separó, y salimos ganando", en:"the police split it up, and we came out on top"},
   "a polícia separou, e eles saíram por cima": {es:"la policía separó, y ellos salieron ganando", en:"the police split it up, and they came out on top"},
   "a polícia separou a briga, sem ninguém por cima": {es:"la policía separó la pelea, sin ganador", en:"the police split the fight up, with no one on top"},
@@ -50377,6 +50381,7 @@ TO.diaJogo.combate = (function(){
     return comandosAtivos(J) && (!J.paz || socos) && !J.furtiva && J.fase==='ativo' && !emBloco(J) && !D.portasQuebram && !D.faixaAbrigo;
   }
   function marcarFoco(J, x, y){
+    if(!J._socoEm || J.t - (J._contatoEm||0) > 12) J._socoEm = J.t;      // o começo deste trecho de briga
     J._contatoEm = J.t;
     const f = J._foco;
     if(!f || J.t - f.em > 2){ J._foco = {x, y, em:J.t}; return; }
@@ -50436,10 +50441,32 @@ TO.diaJogo.combate = (function(){
     O.dist = q;
     /* de longe o eixo é o dos dois bondes; no bolo, com as linhas misturadas, vale o que vinha valendo */
     if(q > 14){
-      const k = O.ex==null ? 1 : Math.min(1, q/160);
+      /* (no bolo o rumo entre os dois meios não diz nada: gira bem devagar) */
+      const k = O.ex==null || !J._contatoEm ? 1 : q < 110 ? 0.03 : Math.min(0.4, q/400);
       let ex = (O.ex||0)*(1-k) + dx/q*k, ey = (O.ey||0)*(1-k) + dy/q*k; const m = hyp(ex,ey)||1;
       O.ex = ex/m; O.ey = ey/m;
+      if(!J._contatoEm || O.e0 == null) O.e0 = {x:O.ex, y:O.ey};      // o rumo da chegada: quem veio de onde
     }
+    /* e nunca de través: numa rua, os dois recuam cada um pra uma ponta, não pra uma calçada (22/12/2026) */
+    if(O.ex != null && J._contatoEm && J.t >= (O.eixoEm||0)){
+      O.eixoEm = J.t + 1;
+      const e = eixoComEspaco((L.mandante.x + L.visitante.x)/2, (L.mandante.y + L.visitante.y)/2, O.ex, O.ey, O.e0);
+      O.ex = e.x; O.ey = e.y;
+    }
+  }
+  /* o rumo da briga puxado pra onde os dois lados têm chão pra recuar: dezesseis rumos, o mais parecido com o que
+     vinha (`ex`,`ey`, de nós pra eles) entre os que têm espaço. De través, quem fica de que lado sai da chegada */
+  function eixoComEspaco(x, y, ex, ey, e0){
+    const r = A.raioMalha(8), ALEM = 312;
+    if(!A.livrePara(x, y, r)){ const q = A.pontoLivreMaisProximo(x, y, 8); x = q.x; y = q.y; }
+    const vai = (dx, dy) => { let t = 0; while(t < ALEM && A.livrePara(x + dx*(t+26), y + dy*(t+26), r)) t += 26; return t; };
+    let melhor = {x:ex, y:ey}, nota = Math.min(vai(ex, ey), vai(-ex, -ey))/ALEM + 0.55;
+    for(let i = 0; i < 8; i++){
+      const a = i*Math.PI/8, dx = Math.cos(a), dy = Math.sin(a), n = Math.min(vai(dx, dy), vai(-dx, -dy))/ALEM + 0.5*Math.abs(dx*ex + dy*ey);
+      if(n > nota){ nota = n; melhor = {x:dx, y:dy}; }
+    }
+    let s = melhor.x*ex + melhor.y*ey; if(Math.abs(s) < 0.5 && e0) s = melhor.x*e0.x + melhor.y*e0.y;
+    return s < 0 ? {x:-melhor.x, y:-melhor.y} : melhor;
   }
   function passoDaOnda(J){
     J._larga = cenaLarga(J);
@@ -50953,7 +50980,7 @@ TO.diaJogo.combate = (function(){
                    : d.arremessador ? APARTA.pontaBraco
                    : (pr && pr[d.lado] && d.linha === 'frente') ? APARTA.pontaFrente : APARTA.dist;
         /* (o braço quase sem folga: a 60–76 px da linha, a pedra de 170 px chega no braço de lá) */
-        const posto = fica + (d.arremessador && J.comandos ? ((d._ord||0) % 3) * 8 : ((d._ord||0) % 5) * 12);
+        const posto = fica + (J.comandos ? J.aparta.abre || 0 : 0) + (d.arremessador && J.comandos ? ((d._ord||0) % 3) * 8 : ((d._ord||0) % 5) * 12);
         /* (nos três comandos quem ficou longe demais volta pro posto: os dois
            lados se encaram, e a pedra do braço chega do outro lado) */
         const longe = J.comandos && jaFoi > posto + (d.arremessador ? 20 : 80);
@@ -51867,7 +51894,7 @@ TO.diaJogo.combate = (function(){
             perto.apanhou=0.5; p.golpe=0.3; levouDe(J, perto, p);
             if(perto.hp<=0) prender(J,perto);
           }
-        } else if(p.algema && !J.pmAcuada){
+        } else if(p.algema && !J.pmAcuada && !(noMeio && J.comandos && U.dist(p.algema.d.x, p.algema.d.y, ex, ey) > 40)){
           /* ninguém pra enfrentar: vai algemar quem ficou no chão */
           ax=p.algema.d.x; ay=p.algema.d.y; vel=64;
         } else {
@@ -52306,7 +52333,7 @@ TO.diaJogo.combate = (function(){
     if(ap && ap.meio && separado(J, l)){
       const mp = ap.meio, sg = l.lado === 'mandante' ? 1 : -1;
       const jaFoi = ((l.x - mp.x)*mp.nx + (l.y - mp.y)*mp.ny) * sg;
-      if(jaFoi < (J.comando === 'pracima' ? 100 : APARTA.dist)) return {x:sg*mp.nx, y:sg*mp.ny};
+      if(jaFoi < (J.comando === 'pracima' ? 100 : APARTA.dist) + (ap.abre || 0)) return {x:sg*mp.nx, y:sg*mp.ny};
       l._provocando = true;
       if(!l.ataque) l.viraPara = Math.atan2(mp.x - l.x, mp.y - l.y);
       return null;
@@ -52795,10 +52822,88 @@ TO.diaJogo.combate = (function(){
      `calma` segundos sem ninguém hostil (a hostilidade de cada um dura 3 s
      depois do último golpe), a cena fecha: "a polícia apartou a briga".
      Nos arredores não vale: lá a cena acaba no portão. */
-  const APARTA = {dist:150, calma:5, vao:26, pmsMin:3, pmsMax:8, porPm:50,
-                  /* (os três comandos) quanto tempo a linha segura os dois lados sem ninguém se pegar na mão até a cena
-                     fechar; e a distância de quem fica na ponta (o braço, mais perto pra pedra chegar do outro lado) */
-                  separada:35, pontaBraco:60, pontaFrente:95};
+  const APARTA = {dist:150, calma:5, vao:44, pmsMin:3, pmsMax:12, porPm:50,
+                  /* (os três comandos) a distância de quem fica na ponta: o braço mais perto, pra pedra chegar do outro lado */
+                  pontaBraco:60, pontaFrente:95,
+                  /* A DISPERSÃO (dono, 22/12/2026: a PM "dispersa mais" com efeito moral, e a briga encerra quando não há mais
+                     distância pra arremessar; no lugar dos 35 s de 23/11). `segura`: o tempo da pedrada por cima da linha antes
+                     de ela avançar; `abre`: px por segundo que cada lado cede; `gas`: o intervalo do efeito moral; `bombas`: quantas
+                     no mínimo e no `maximo`; `alem`: o quanto os mais perto dos dois lados passam do alcance do braço (a bomba, que vai mais
+                     longe que a pedra); `teto`: sem espaço pra afastar mais, fecha assim mesmo */
+                  segura:9, abre:8, gas:3.2, bombas:3, maximo:6, alem:20, teto:26, metade:320};
+  /* QUANDO A VIATURA É CHAMADA (dono, 22/12/2026: a PM entra "quando a briga demora ou tem ferido demais"): `dura`
+     segundos de soco, ou `feridos` de cada cem no chão (e no mínimo `minimo`). Era já no primeiro caído */
+  const CHAMA_PM = {dura:22, feridos:0.12, minimo:4, de:15, ate:21};      // e de `de` a `ate` segundos pra chegar
+  function brigaEscalou(J){
+    const total = (J.total.mandante||0) + (J.total.visitante||0);
+    if(J.caidos.mandante + J.caidos.visitante >= Math.max(Math.min(CHAMA_PM.minimo, total), total*CHAMA_PM.feridos)) return true;
+    return !!J._socoEm && J.t - J._socoEm >= CHAMA_PM.dura && J.t - J._contatoEm < 3;
+  }
+  /* a linha de parede a parede: até onde dá pra andar, dos dois lados do meio (em campo aberto, até `metade`) */
+  function larguraDaLinha(mp){
+    const r = A.raioMalha(8), vai = sg => {
+      let t = 0; while(t < APARTA.metade && A.livrePara(mp.x - mp.ny*sg*(t+13), mp.y + mp.nx*sg*(t+13), r)) t += 13;
+      return t; };
+    return {de:-vai(-1), ate:vai(1)};
+  }
+  /* o eixo dos dois lados: na briga em bloco, o que ela vinha medindo (no bolo, a conta das frentes não tem direção) */
+  function meioDaBriga(J){
+    let cm = centroDoInimigo(J, 'visitante'), cv = centroDoInimigo(J, 'mandante');
+    /* (nos três comandos a linha fica entre as FRENTES, não entre os
+       centros: o bonde mais espalhado tinha o centro mais longe, a
+       linha andava pro lado dele, ele recuava de novo — e a PM ia
+       empurrando um lado até a parede) */
+    if(J.comandos && cm && cv){ const fm = frenteDoLado(J, 'mandante', cv), fv = frenteDoLado(J, 'visitante', cm); if(fm && fv){ cm = fm; cv = fv; } }
+    if(!cm || !cv) return null;
+    const q = hyp(cm.x - cv.x, cm.y - cv.y) || 1, O = J.onda;
+    const m = {x:(cm.x + cv.x)/2, y:(cm.y + cv.y)/2, nx:(cm.x - cv.x)/q, ny:(cm.y - cv.y)/q};
+    if(J.comandos){
+      if(O && O.ex != null){ m.nx = -O.ex; m.ny = -O.ey; }
+      const e = eixoComEspaco(m.x, m.y, -m.nx, -m.ny, O && O.e0); m.nx = -e.x; m.ny = -e.y;
+    }
+    return m;
+  }
+  /* A PM DISPERSA (nos três comandos, com a linha formada): a linha vira duas, cada uma leva um lado; o efeito moral cai
+     na frente deles, alternando; e quando nada mais alcança o outro lado, a cena fecha */
+  function dispersar(J, ap, vivos){
+    /* (com um lado já correndo não há o que separar: a cena acaba pela fuga, como sempre) */
+    if((J.debandou.mandante || J.debandou.visitante) && J.t - ap.desde < 45) return;
+    const socou = J.t - (J._contatoEm||-9) < 2;
+    if(ap.fase !== 'dispersa'){
+      if(J.t - ap.quietoDesde < APARTA.segura) return;
+      ap.fase = 'dispersa'; ap.dispersaEm = J.t; ap.abre = 0; ap.gasEm = J.t; ap.gasLado = balancaDaBriga(J) >= 0 ? ladoDoJogador(J) : OUTRO_LADO[ladoDoJogador(J)];
+      aviso(J, _t('A PM vai dispersar os dois lados'), '#5fa87d'); logar(J, _t('A PM vai dispersar os dois lados.'), 'pm'); som(J, 'apito');
+    }
+    if(!socou) ap.abre = Math.min(APARTA.metade, ap.abre + APARTA.abre*0.5);
+    ap.vaoDosLados = vaoEntreLados(J, ap.meio);
+    const mp = ap.meio, fm = frenteDoLado(J, 'mandante', mp), fv = frenteDoLado(J, 'visitante', mp);
+    if(fm && fv){
+      if(J.t >= ap.gasEm && vivos.length && (ap.gases||0) < APARTA.maximo){
+        const lado = ap.gasLado, f = lado === 'mandante' ? fm : fv, sg = lado === 'mandante' ? 1 : -1;
+        /* (um passo antes da frente: a nuvem empurra pra trás, e não pro outro lado) */
+        const x = f.x - sg*mp.nx*26, y = f.y - sg*mp.ny*26;
+        let de = null, md = 1e9;
+        for(const p of vivos){ if(p.caido || p.atordoado > 0) continue; const q = U.dist(p.x, p.y, x, y); if(q < md){ md = q; de = p; } }
+        if(de && md < GAS.alcance) { jogarGas(J, de, x, y); ap.gases = (ap.gases||0) + 1; }
+        ap.gasLado = OUTRO_LADO[lado]; ap.gasEm = J.t + APARTA.gas;
+      }
+    }
+    if(J.entrando || emFuga(J) || socou) return;
+    const longe = !fm || !fv || (ap.vaoDosLados >= P.alcanceBomba + APARTA.alem && (ap.gases||0) >= APARTA.bombas);
+    if(!longe) ap.longeDesde = null; else if(ap.longeDesde == null) ap.longeDesde = J.t;
+    if((longe && J.t - ap.longeDesde >= 1.5) || J.t - ap.dispersaEm >= APARTA.teto) encerrarSeparada(J);
+  }
+  /* a distância, através da linha, entre os mais perto de cada lado */
+  function vaoEntreLados(J, mp){
+    const v = {mandante:[], visitante:[]};
+    for(const d of J.discos) if(d.vivo && !d.sumiu && !d.fugindo && !(d.derrubado > 0) && v[d.lado]) v[d.lado].push(((d.x - mp.x)*mp.nx + (d.y - mp.y)*mp.ny) * (d.lado === 'mandante' ? 1 : -1));
+    const perto = l => { const a = v[l].sort((x, y) => x - y); return a.length ? a[Math.floor((a.length-1)*0.2)] : 999; };   // (um ou outro preso num canto não segura a cena)
+    return perto('mandante') + perto('visitante');
+  }
+  function jogarGas(J, de, x, y){
+    J.gases.push({x, y, ox:de.x, oy:de.y, r:GAS.raio, nasce:J.t, estoura:J.t + GAS.pavio, ate:J.t + GAS.pavio + GAS.dura, estourou:false});
+    de.golpe = 0.3; J.cdGas = J.t + GAS.cd; J.gasJogados = (J.gasJogados || 0) + 1;
+  }
   const apartaVale = () => !fugaPelaEntrada() && !D.semApartar;
   /* COM A PM NO MEIO, A MÃO FICA NO BOLSO: só bate quem acabou de apanhar
      (legítima defesa) — e o bonde do jogador, se o presidente seguir
@@ -52812,6 +52917,8 @@ TO.diaJogo.combate = (function(){
   const tregua = J => !!J.aparta && (J.comandos || !J._liderHostil);
   function maoNoBolso(J, d){
     if(J.comandos ? !separado(J, d) : (!tregua(J) || d.lider)) return false;
+    /* (o revide puxava outro revide, e com muita gente a troca não acabava mais: com a linha no meio, só um em cada três segundos) */
+    if(J.comandos && J.t - J.aparta.desde > 3 && ((d._ord||0) + Math.floor(J.t)) % 3) return true;
     return !(d.apanhou > 0);
   }
   /* =======================================================
@@ -52828,9 +52935,10 @@ TO.diaJogo.combate = (function(){
          da linha, se ali dá pra passar (`acharBrecha`). Achou, quem está
          perto do vão passa por ele e a briga volta ali; quem está do
          outro lado perto do vão se defende;
-       · `separada` segundos sem ninguém se pegar na mão, a cena fecha: "a
-         polícia separou", e quem sai por cima é quem a barra diz
-         (`balancaDaBriga`).
+       · passados `segura` segundos sem ninguém se pegar na mão, ela DISPERSA
+         (`dispersar`): afasta os dois com efeito moral, e quando o braço não
+         alcança mais a cena fecha: "a polícia separou", e quem sai por cima
+         é quem a barra diz (`balancaDaBriga`).
      ======================================================= */
   /* a frente de um lado: a média dos seus oito mais perto do centro do outro */
   function frenteDoLado(J, lado, alvo){
@@ -52851,13 +52959,14 @@ TO.diaJogo.combate = (function(){
   function naBrecha(J, d){
     const ap = J.aparta, b = ap && ap.brecha;
     /* quem já passou pro lado de lá está na briga, com ou sem vão */
-    if(ap && ap.meio && ladoDaLinha(J, d) < -14) return true;
+    /* (com a linha fechada ele volta pro lado dele: ficava lá brigando, e a PM quase nunca separava) */
     if(!b || !ap.pressiona) return false;
+    if(ladoDaLinha(J, d) < -14) return true;
     const q = U.dist2(d.x, d.y, b.x, b.y);
     /* de quem pressiona, vão o presidente e a linha de frente (a
        retaguarda e os braços ficam do lado de cá); do outro lado, quem
        está perto do vão se defende */
-    if(ap.pressiona[d.lado]) return (d.lider || d.linha === 'frente') && q < 480*480;
+    if(ap.pressiona[d.lado]) return (d.lider || d.linha === 'frente') && q < 170*170;
     return q < 140*140;
   }
   const separado = (J, d) => tregua(J) && !(J.comandos && naBrecha(J, d));
@@ -52894,10 +53003,11 @@ TO.diaJogo.combate = (function(){
     }
     ts.sort((a, b) => a - b);
     const cands = [];
-    if(!ts.length) cands.push(0);
+    if(!ts.length || ap.fase === 'dispersa') return null;
     else {
       for(let i = 1; i < ts.length; i++) if(ts[i] - ts[i-1] > 52) cands.push((ts[i] + ts[i-1])/2);
-      cands.push(ts[0] - 36, ts[ts.length - 1] + 36);
+      /* (a linha vai de parede a parede: a ponta só é vão se a PM não deu pra fechar a rua) */
+      if(ap.larg && !ap.fechada){ if(ts[0] - ap.larg.de > 60) cands.push(ts[0] - 36); if(ap.larg.ate - ts[ts.length-1] > 60) cands.push(ts[ts.length - 1] + 36); }
     }
     const ok = [];
     for(const t of cands){
@@ -52911,6 +53021,16 @@ TO.diaJogo.combate = (function(){
     if(v){ const mesma = ok.find(c => U.dist2(c.x, c.y, v.x, v.y) < 50*50); if(mesma) return {x:mesma.x, y:mesma.y, desde:v.desde}; }
     ok.sort((a, b) => Math.abs(a.t) - Math.abs(b.t));
     return {x:ok[0].x, y:ok[0].y, desde:J.t};
+  }
+  /* o vão é curto e raro: 4 s aberto, no máximo dois por briga, e a PM fecha por 8 (ficava aberto metade do tempo, e com 30 ou 40
+     de cada lado a briga seguia igual com a PM no meio) */
+  function vaoDaLinha(J, ap, vivos){
+    if(ap.brecha && J.t - ap.brecha.desde > 4){ ap.fechadoAte = J.t + 8; return null; }
+    if(J.t < (ap.fechadoAte||0) || (!ap.brecha && (ap.vaos||0) >= 2)) return null;
+    const antes = ap.brecha, b = acharBrecha(J, vivos);
+    if(b && antes) b.desde = antes.desde;
+    if(b && !antes) ap.vaos = (ap.vaos||0) + 1;
+    return b;
   }
   function encerrarSeparada(J){
     if(J.fase !== 'ativo') return;
@@ -52964,6 +53084,10 @@ TO.diaJogo.combate = (function(){
       while(f < 3 && J.alerta >= PM_SOBE[f]) f++;
       while(f > 0 && J.alerta < PM_DESCE[f-1]) f--;
     }
+    /* NA BRIGA EM BLOCO DA RUA (22/12/2026) a dupla de ronda só apita e pede reforço: bomba e avanço, só com a briga
+       escalada (antes a bomba caía 5 s depois do choque). No estádio e nos arredores a PM já está em peso: segue como era */
+    if(f > 1 && f < 4 && emBloco(J) && !(J.viatura && J.viatura.chegou)) f = 1;
+    if(f > 1 && f < 4 && J.aparta && J.comandos) f = 1;      // (separando, o efeito moral é o da dispersão)
     /* (o que a PM fez de verdade, pro jornal: o degrau mais alto) */
     if(f > (J.pmFaseMax || 0)) J.pmFaseMax = f;
     if(f !== havia){
@@ -52981,23 +53105,28 @@ TO.diaJogo.combate = (function(){
       J._nHostis = c ? c.n : 0;
       if(J.aparta){
         const ap = J.aparta;
-        /* (o centro de quem NÃO é visitante é o do mandante, e vice-versa) */
-        let cm = centroDoInimigo(J, 'visitante'), cv = centroDoInimigo(J, 'mandante');
-        /* (nos três comandos a linha fica entre as FRENTES, não entre os
-           centros: o bonde mais espalhado tinha o centro mais longe, a
-           linha andava pro lado dele, ele recuava de novo — e a PM ia
-           empurrando um lado até a parede) */
-        if(J.comandos && cm && cv){ const fm = frenteDoLado(J, 'mandante', cv), fv = frenteDoLado(J, 'visitante', cm); if(fm && fv){ cm = fm; cv = fv; } }
-        if(cm && cv){
-          const q = hyp(cm.x - cv.x, cm.y - cv.y) || 1;
-          const novo = {x:(cm.x + cv.x)/2, y:(cm.y + cv.y)/2, nx:(cm.x - cv.x)/q, ny:(cm.y - cv.y)/q};
-          /* (o meio anda devagar: a linha não corre atrás de cada passo dos grupos) */
-          ap.meio = ap.meio ? {x:ap.meio.x + (novo.x - ap.meio.x)*0.25, y:ap.meio.y + (novo.y - ap.meio.y)*0.25, nx:novo.nx, ny:novo.ny} : novo;
-        }
+        /* (dispersando, o meio fica onde está: cada lado se afasta dele) */
+        const novo = ap.fase === 'dispersa' && ap.meio ? null : meioDaBriga(J);
+        if(novo && ap.meio && ap.formada && J.comandos){ novo.nx = ap.meio.nx; novo.ny = ap.meio.ny; }      // formada, a linha não gira mais
+        /* (o meio anda devagar: a linha não corre atrás de cada passo dos grupos) */
+        if(novo) ap.meio = ap.meio ? {x:ap.meio.x + (novo.x - ap.meio.x)*0.25, y:ap.meio.y + (novo.y - ap.meio.y)*0.25, nx:novo.nx, ny:novo.ny} : novo;
+        /* (nunca dentro de um muro: a linha inteira ia parar num ponto só) */
+        if(ap.meio && J.comandos && !A.livrePara(ap.meio.x, ap.meio.y, A.raioMalha(8))){ const q = A.pontoLivreMaisProximo(ap.meio.x, ap.meio.y, 8); ap.meio.x = q.x; ap.meio.y = q.y; }
         if(ap.meio){
           const os = vivos.filter(p => p.aparta), k = os.length;
-          os.forEach((p, i) => {
-            const t = (i - (k - 1)/2) * APARTA.vao;
+          if(J.comandos){
+            /* de parede a parede; dispersando, uma linha pra cada lado */
+            const L = ap.larg = larguraDaLinha(ap.meio), larg = L.ate - L.de, passo = Math.min(APARTA.vao, larg/Math.max(1, k));
+            ap.fechada = passo*k >= larg - 1; const meioT = ap.fechada ? (L.de + L.ate)/2 : U.limitar(0, L.de + passo*k/2, L.ate - passo*k/2);
+            const tx = -ap.meio.ny, ty = ap.meio.nx, ordem = os.slice().sort((a, b) => (a.x*tx + a.y*ty) - (b.x*tx + b.y*ty));
+            const sai = ap.fase === 'dispersa' ? 14 + ap.abre*0.6 : 0;
+            ordem.forEach((p, i) => {
+              const t = meioT + (i - (k - 1)/2)*passo, n = sai*(i % 2 ? 1 : -1);
+              const q = A.pontoLivreMaisProximo(ap.meio.x + tx*t + ap.meio.nx*n, ap.meio.y + ty*t + ap.meio.ny*n, p.r);
+              p.postoX = q.x; p.postoY = q.y;
+            });
+          } else os.forEach((p, i) => {
+            const t = (i - (k - 1)/2) * 26;
             const q = A.pontoLivreMaisProximo(ap.meio.x - ap.meio.ny*t, ap.meio.y + ap.meio.nx*t, p.r);
             p.postoX = q.x; p.postoY = q.y;
           });
@@ -53005,16 +53134,16 @@ TO.diaJogo.combate = (function(){
         { const pres = J.discos.find(d => d.lider && d.doJogador && d.vivo); J._liderHostil = !!(pres && pres.hostil > 0); }
         /* (a calma só conta com a linha da PM formada no meio — ou 12 s
            depois de ela chegar, se alguém ficou preso no caminho) */
-        const formada = J.t - ap.desde > 12 ||
-          vivos.some(p => p.aparta) && vivos.every(p => !p.aparta || U.dist(p.x, p.y, p.postoX, p.postoY) < 45);
+        const naLinha = vivos.filter(p => p.aparta), noPosto = naLinha.filter(p => U.dist(p.x, p.y, p.postoX, p.postoY) < 45).length;
+        const formada = ap.formada = ap.formada && J.comandos || J.t - ap.desde > 12 || noPosto > 0 && noPosto >= naLinha.length*(J.comandos ? 0.7 : 1);
         if(J.comandos){
           /* (os três comandos: a pedra por cima da PM não conta — o relógio
              zera com a mão, e com a linha ainda se formando) */
           ap.pressiona = {mandante:pressionaLinha(J, 'mandante'), visitante:pressionaLinha(J, 'visitante')};
-          ap.brecha = ap.meio && (ap.pressiona.mandante || ap.pressiona.visitante) ? acharBrecha(J, vivos) : null;
+          ap.brecha = ap.meio && formada && (ap.pressiona.mandante || ap.pressiona.visitante) ? vaoDaLinha(J, ap, vivos) : null;
           if(!formada || ap.quietoDesde == null) ap.quietoDesde = J.t;
           ap.quietoDesde = Math.max(ap.quietoDesde, J._contatoEm || 0);
-          if(J.t - ap.quietoDesde >= APARTA.separada && !J.entrando && !emFuga(J)) encerrarSeparada(J);
+          if(ap.meio && formada) dispersar(J, ap, vivos);
         }
         else if(J._nHostis > 0 || !formada) ap.calmoDesde = J.t;
         else if(J.t - ap.calmoDesde >= APARTA.calma && !J.entrando) encerrarApartada(J);
@@ -53054,9 +53183,7 @@ TO.diaJogo.combate = (function(){
       if(alvo){
         let de = vivos[0], md = 1e9;
         for(const p of vivos){ const q = U.dist(p.x, p.y, alvo.x, alvo.y); if(q < md){ md = q; de = p; } }
-        J.gases.push({x:alvo.x, y:alvo.y, ox:de.x, oy:de.y, r:GAS.raio, nasce:J.t, estoura:J.t + GAS.pavio,
-                      ate:J.t + GAS.pavio + GAS.dura, estourou:false});
-        de.golpe = 0.3; J.cdGas = J.t + GAS.cd; J.gasJogados = (J.gasJogados || 0) + 1;
+        jogarGas(J, de, alvo.x, alvo.y);
       } else J.cdGas = J.t + 1;
     }
     for(const g of J.gases){
@@ -53101,8 +53228,9 @@ TO.diaJogo.combate = (function(){
     }
     /* ---- a viatura: o relógio da briga ---- */
     const caidos = J.caidos.mandante + J.caidos.visitante;
-    if(!J.viatura && !J.paz && !J.festaAniv && !J.semPM && (f >= 1 || caidos >= 1))
-      J.viatura = {chamadaEm:J.t, chegaEm:J.t + U.entre(VIATURA.de, VIATURA.ate), chegou:false, avisou:false};
+    /* (no gatilho antigo ficam as cenas sem os três comandos) */
+    if(!J.viatura && !J.paz && !J.festaAniv && !J.semPM && (J.comandos ? brigaEscalou(J) : f >= 1 || caidos >= 1))
+      J.viatura = {chamadaEm:J.t, chegaEm:J.t + (J.comandos ? U.entre(CHAMA_PM.de, CHAMA_PM.ate) : U.entre(VIATURA.de, VIATURA.ate)), chegou:false, avisou:false};
     const v = J.viatura;
     if(v && !v.chegou){
       if(!v.avisou && v.chegaEm - J.t <= 10){ v.avisou = true; aviso(J, D.semRecuoPM ? _t('O reforço da PM está chegando') : _t('Sirene: a viatura está chegando'), '#e0b040'); logar(J, _t('Dá pra ouvir a sirene: a viatura está chegando.'), 'pm'); som(J, 'sirene'); }
@@ -53152,7 +53280,9 @@ TO.diaJogo.combate = (function(){
         const aparta = apartaVale();
         let dePeAgora = 0;
         for(const d of J.discos) if(d.vivo && !d.fugindo && !d.entrou) dePeAgora++;
-        const nPms = aparta ? U.limitar(APARTA.pmsMin + Math.round(dePeAgora/APARTA.porPm), APARTA.pmsMin, APARTA.pmsMax) : VIATURA.pms;
+        /* (nos três comandos, os que fecham a passagem: um a cada `vao` px da largura) */
+        const mb = aparta && J.comandos ? meioDaBriga(J) : null, lb = mb && larguraDaLinha(mb);
+        const nPms = aparta ? U.limitar(Math.max(APARTA.pmsMin + Math.round(dePeAgora/APARTA.porPm), lb ? Math.ceil((lb.ate - lb.de)/APARTA.vao) : 0), APARTA.pmsMin, APARTA.pmsMax) : VIATURA.pms;
         for(let i = 0; i < nPms; i++){
           const pm = new Policial({x:v.x, y:v.y});
           const q = A.pontoLivreMaisProximo(v.x + U.entre(-40, 40), v.y + U.entre(-40, 40), 10);
@@ -53346,7 +53476,7 @@ TO.diaJogo.combate = (function(){
     J.fracPM=frac;
     if(frac>0.35&&!J.recuando){
       J.sobPressao+=dt;
-      if(!J.avisouPM&&J.sobPressao>1.2){
+      if(!J.avisouPM&&J.sobPressao>1.2&&!(J.aparta&&J.comandos)){      // (separando, ela está mesmo encostada)
         J.avisouPM=true;
         aviso(J,_t('PM em cima do seu bonde'),'#5fa87d');
         logar(J,_t('A PM encostou no seu pessoal. R pra recuar.'),'pm');
@@ -54697,7 +54827,7 @@ TO.diaJogo.combate = (function(){
           POSTURAS, NOME_POSTURA, alternarPostura, repartirCacadores,
           passoPM, algemar, centroDaBriga, GAS, VIATURA,
           /* os três comandos (23/11/2026) */
-          apertarSequencia, APERTO, COMANDOS, comandosAtivos, darComando, balancaDaBriga, frenteDaBriga, APARTA};
+          apertarSequencia, APERTO, COMANDOS, comandosAtivos, darComando, balancaDaBriga, frenteDaBriga, APARTA, ALCANCE_BOMBA:()=>P.alcanceBomba};
 })();
 ;
 
@@ -59325,7 +59455,7 @@ TO.diaJogo.ponte = (function(){
      Nas brigas o painel de baixo vira três botões grandes — Pra cima,
      Segura, Corre —, a pausa e, nos arredores, a ordem de entrar; na
      faixa de cima, a barra de quem está ganhando e, com a PM no meio,
-     quanto falta pra ela separar de vez (ou o aviso do vão no cordão).
+     quantos metros faltam pra ela acabar de afastar os dois (ou o aviso do vão no cordão).
      Some o resto: bater, pedra, bomba, postura, recuar, fugir e o pad
      do celular (`#djPalco.comandos`, jogo.css).
      ======================================================= */
@@ -59491,9 +59621,10 @@ TO.diaJogo.ponte = (function(){
         bz.querySelector('.eles').textContent = _t('ELES');
       }
       const em = bz.querySelector('.pm-segura'), ap = J.aparta;
-      const falta = ap && ap.quietoDesde != null && J.fase === 'ativo'
-        ? Math.max(0, Math.ceil(C.APARTA.separada - (J.t - ap.quietoDesde))) : null;
-      const txt = falta == null ? '' : ap.brecha ? _t('VÃO NO CORDÃO') : _t('PM separa em {s}s', {s:falta});
+      const faltam = ap ? Math.ceil((C.ALCANCE_BOMBA() + C.APARTA.alem - (ap.vaoDosLados||0))/13) : 0;
+      const txt = !ap || ap.quietoDesde == null || J.fase !== 'ativo' ? '' : ap.brecha ? _t('VÃO NO CORDÃO')
+        : ap.fase !== 'dispersa' ? _t('PM NO MEIO')
+        : faltam > 0 ? _t('PM dispersa · faltam {n} m', {n:faltam}) : _t('PM DISPERSA');
       if(em.textContent !== txt) em.textContent = txt;
     }
   }

@@ -3545,6 +3545,8 @@ header.capa-cidade{background-size:cover; background-position:center;
   font-size:32px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   text-shadow:0 3px 18px #000, 0 0 40px rgba(0,0,0,.7);
   opacity:0;transition:opacity .3s}
+/* (no celular em pé o aviso comprido saía cortado dos dois lados) */
+@media (max-width:600px){ #djAviso, #djPalco.hud-mini #djAviso{font-size:min(20px,5.2vw);letter-spacing:.03em;line-height:1.15;padding:0 12px;white-space:normal;box-sizing:border-box} }
 
 /* ---- a tira de dicas, no rodapé ---- */
 #djDica{bottom:9px;left:12px;font-size:10px;color:var(--fraco);

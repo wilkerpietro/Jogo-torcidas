@@ -16472,7 +16472,7 @@ O dono: "e se a dinamica da briga virar algo que só tem tres botoes: pra cima, 
 - **Os nossos braços**: `repartirLinhas` dá arremessadores ao nosso bonde quando há comandos, e `iaArremesso` roda pros dois lados (o nosso gasta `J.bombas`, com 6 s de carência no começo).
 - **A PM separa**: `tregua` vale sempre com a linha no meio (o soco do presidente não a quebra mais); `separado(J, d)` diz quem está preso do seu lado — todos, menos quem está no vão ou já passou pro lado de lá. Os dois lados recuam (braços a 70 px da linha, frente de quem pressiona a 95, o resto a 150), provocam (`comemorando`) e a pedra segue voando (`iaArremesso` não olha mais `maoNoBolso` nos comandos). A linha fica entre as frentes (`frenteDoLado`): entre os centros, o bonde mais espalhado tinha o centro mais longe e a PM ia empurrando um lado até a parede.
 - **O vão (`acharBrecha`, `naBrecha`, `viaBrecha`)**: com algum lado pressionando, a cada meio segundo a PM procura um trecho da linha sem PM firme (a 30 px do posto, de pé); o vão já aberto continua o mesmo enquanto existir. Pressionando, o presidente e a linha de frente (até 480 px) vão pelo vão; quem defende, a 140 px dele, responde. O caminho até o alvo que cruzaria a linha longe do vão passa pelo vão.
-- **O fim (`encerrarSeparada`)**: `APARTA.separada` = 35 s com a linha formada sem mão entre os dois lados (`J._contatoEm`, marcado em `acertar`). Quem sai por cima é quem a barra diz (`balancaDaBriga` > 0,1); `apartada:true` segue pra página do jornal.
+- **O fim (`encerrarSeparada`)**: `APARTA.separada` = 35 s com a linha formada sem mão entre os dois lados (`J._contatoEm`, marcado em `acertar`). Quem sai por cima é quem a barra diz (`balancaDaBriga` > 0,1); `apartada:true` segue pra página do jornal. *(Os 35 s foram trocados em 22/12/2026 pela dispersão: ver "A PM aparta e dispersa".)*
 - **A tela**: `#djCmd` (Pra cima, Segura, Corre, pausa, e Entrar nos arredores) no lugar do painel e do pad; `#djBalanca` na faixa (nossa cor contra a deles, `coresDaBalanca` evita as duas brancas) com "PM separa em Ns" ou "VÃO NO CORDÃO". Teclas 1, 2, 3 (duas vezes), espaço; velocidade 1×, 2× e 4×; pausa. A câmera com zoom segue `frenteDaBriga`.
 - **Medido (rua, 30 × 30)**: o presidente chega no rival em ~12 s; com a PM, os dois lados ficam separados e, em PRA CIMA, ele acha o vão na ponta da linha e a briga volta do outro lado; em SEGURA a cena fecha em 35 s ("a polícia separou"); no CORRE, todo mundo pela mesma saída, o presidente indo de 28/29 à frente dele pra 14/28. No estádio, o presidente atravessa e o bonde quebra 10 módulos da grade.
 
@@ -17234,7 +17234,7 @@ Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Sede com po
 - Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
 - Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
 
-**Falta**: a PM que só chega quando a briga demora ou tem ferido demais e dispersa pela distância; o resgate; motos e cavalaria.
+**Falta**: o resgate; motos e cavalaria. (A PM entrou no mesmo dia, em "A PM aparta e dispersa", logo abaixo.)
 
 ### Os arredores e o estádio também brigam em bloco (22/12/2026)
 
@@ -17247,3 +17247,23 @@ O dono, perguntado sobre os arredores: "Entram também, inclusive as brigas dent
 - Os momentos de apertar em sequência valem nesses lugares também.
 
 **Medido** (20 contra 20, 2 a 4 brigas por cena; na cidade 3D, com cenas de feed marcadas como as da cidade): o bloco nunca ligou antes do soco, ninguém foi parar fora do chão, e os placares ficaram na faixa da versão anterior. No Castelão quase não há onda: o rival corre logo depois do contato, como já corria. Repetindo a praça A com forças iguais: 2 de 7, que somadas às 7 de 11 de antes dão 9 de 18. Não foi visto na tela dentro de um dia de jogo completo.
+
+### A PM aparta e dispersa (22/12/2026)
+
+O dono: "Agora faz a parte da polícia". O desenho é o que já estava aprovado: a PM entra quando a briga demora ou tem ferido demais, fecha a passagem, os bondes ficam de longe arremessando, ela dispersa com efeito moral, e acaba quando não dá mais para arremessar. Substitui os 35 s de 23/11/2026. Sem arma de fogo, sem resgate, moto ou cavalaria.
+
+- **A chamada** (`CHAMA_PM`, `brigaEscalou`): 22 s de soco seguidos, ou 12% de todo mundo no chão (no mínimo 4). Era no primeiro caído ou no primeiro degrau da PM. Chega de 15 a 21 s depois (era de 26 a 36 s). Vale nas cenas dos três comandos; nas outras, o gatilho antigo.
+- **A dupla de ronda** na briga de rua só apita e pede reforço até a viatura chegar: antes a bomba de efeito moral caía uns 5 s depois do choque. No estádio e nos arredores a PM já está em peso e segue como era.
+- **A linha fecha a passagem** (`larguraDaLinha`): de parede a parede, um PM a cada 44 px (3,4 m), até 12. A ponta não é mais vão, a não ser que faltem PMs. Quem ficou do lado errado volta para o dele.
+- **O vão** (`vaoDaLinha`): 4 s aberto, no máximo dois por briga, com 8 s de descanso. O PM só larga o posto para algemar quem está a 3 m.
+- **De través, nunca ao longo** (`eixoComEspaco`): no bolo o rumo entre os dois lados não quer dizer nada, e a linha às vezes se formava ao longo da rua, com os bondes encostados nas calçadas. Agora ela escolhe, entre oito direções, a que tem chão dos dois lados. Vale também para o recuo da briga em bloco. Formada, não gira mais.
+- **A dispersão** (`dispersar`): 9 s sem contato com a linha formada e a PM avança. A linha vira duas, cada uma leva um lado (8 px por segundo), e o efeito moral cai a cada 3,2 s, alternando o lado, um passo antes da frente, para empurrar para trás. De três a seis bombas.
+- **O fim**: os mais perto dos dois lados (fora um quinto, que pode estar preso num canto) além do alcance da bomba de braço, com pelo menos três efeitos morais. Sem espaço para afastar mais, fecha em 26 s. Quem sai por cima segue sendo o da balança. Se um lado já corre, a cena acaba pela fuga, como sempre.
+- **A tela**: "PM NO MEIO", depois "PM DISPERSA" (com os metros que faltam, quando faltam). O aviso "PM em cima do seu bonde" não sai enquanto ela separa. No celular em pé, o aviso comprido não é mais cortado.
+
+**Medido** (bancada, brigas inteiras simuladas; amostras de 5 a 7 por lugar, então é faixa):
+- Soco aos 10 a 12 s, viatura chamada quase sempre entre 31 e 36 s, chegada entre 48 e 56 s, fim por separação entre 76 e 87 s. Na rua e na pista, versão final: 10 de 24 brigas acabaram separadas; as outras, na fuga de um lado.
+- Com a PM no meio, há soco em 0 a 8% do tempo na maioria das brigas. Na versão anterior, na praça A, ia de 4 a 42%, com o vão aberto quase o tempo todo.
+- **Praça A com forças iguais**: 18 de 64 vitórias, contra 25 de 64 na versão anterior medida no mesmo dia. A diferença cabe no acaso, mas pode ser real; e a praça já era pior que as ruas (12 de 12 nas ruas B e C). Trocar o rumo ou a bomba da ronda não mudou o número. Fica para olhar.
+- Na praça a PM quase nunca separa: um lado corre antes, por volta dos 40 s.
+- Estádio, arredores, bar e estrada: placares na mesma faixa. Nos arredores a cena segue acabando na entrada, sem linha no meio. Não foi visto dentro de um dia de jogo completo.
