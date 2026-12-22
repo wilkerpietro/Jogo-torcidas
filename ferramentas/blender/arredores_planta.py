@@ -1241,6 +1241,23 @@ for nome_v, vv in variantes.items():
     conf = [(sp['id'], None if not ev.get(sp.get('entrada')) else bfs((int(sp['x'] / CEL), int(sp['y'] / CEL)),
             (int(ev[sp['entrada']]['x'] / CEL), int(ev[sp['entrada']]['y'] / CEL)))) for sp in vv['spawns']]
     log('  variação %r:' % (nome_v or 'base'), [(a, None if n is None else round(n * CEL / S)) for a, n in conf])
+# O CONTORNO COM PARTES NÃO SE DESENHA (a regra do `building:part` do OSM): quando as partes cobrem o prédio, o contorno inteiro
+# saía junto com elas e, na mesma altura, as duas lajes caíam no mesmo plano — o telhado preto do render (dono, 22/12/2026:
+# "Corrija ... os telhados pretos")
+_partes = unary_union([p['g'] for p in predios if p.get('tipo') == 'parte']) if any(p.get('tipo') == 'parte' for p in predios) else Polygon()
+_n0 = len(predios)
+# (coberto em 90% ou mais: sai; em parte: fica só o pedaço que as partes não cobrem, se for um pedaço de casa de verdade)
+_nov = []
+for p in predios:
+    if p.get('tipo') == 'parte' or p['g'].area < 1: _nov.append(p); continue
+    cob = p['g'].intersection(_partes).area / p['g'].area
+    if cob < 0.02: _nov.append(p); continue
+    if cob >= 0.9: continue
+    resto = p['g'].difference(_partes.buffer(0.05)).buffer(-0.3, join_style=2).buffer(0.3, join_style=2)
+    for g_ in getattr(resto, 'geoms', [resto]):
+        if g_.geom_type == 'Polygon' and g_.area > 12: _nov.append(dict(p, g=Polygon(g_.exterior).simplify(0.1)))
+predios = _nov
+log('contornos com partes tirados: %d' % (_n0 - len(predios)))
 meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
 
 saida = {

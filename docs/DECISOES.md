@@ -16912,7 +16912,13 @@ das treliças pra replicar igual"):
   branca de 5 voltas e as radiais, e a viga de treliça na beira dela.
 - **O vitral vai de 213° a 327°**, a lateral sul quase inteira, passando por cima da divisa dos lances (`fachada.vitral` na
   ficha). O verde é mais escuro e quase azulado.
-- **O telhado de contorno côncavo** (em L ou em U), que saía preto no render dos arredores, vira uma água quase deitada.
+- **O telhado de contorno côncavo** (em L ou em U) vira uma água quase deitada, em vez da pirâmide que dobrava por cima de
+  si.
+- **A causa dos telhados pretos que sobravam.** O prédio do mapa e as partes dele (`building:part`) saíam desenhados juntos.
+  Na mesma altura, as duas lajes ficavam no mesmo plano e o render as pintava de preto. Agora vale a regra do OSM:
+  - o contorno coberto pelas partes em 90% ou mais não se desenha;
+  - o coberto em parte fica só com o pedaço que as partes não cobrem;
+  - no Castelão, saíram 151 contornos.
 - **O anel de vidro claro atrás da última fileira**, com a fileira de refletores pretos logo acima.
 - **As cadeiras** são cinza bem claro.
 - **O gramado**, num verde mais apagado.
