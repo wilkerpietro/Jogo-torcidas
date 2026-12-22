@@ -50356,8 +50356,11 @@ TO.diaJogo.combate = (function(){
          ou recua pra se reposicionar. Correr de vez é a debandada de sempre;
        · CADA UM decide o detalhe (`passoDaLuta`): mede a distância de guarda
          alta, anda de lado em volta do rival, entra com uma sequência e sai.
-     O estádio, os arredores, a sede por dentro, o assalto e a furtiva
-     continuam como eram.
+     No estádio e nos arredores (dono, 22/12/2026: "Entram também, inclusive
+     as brigas dentro do estádio") o começo e a provocação são os de sempre: a
+     briga em bloco vale quando a provocação já virou soco, e só pra quem está
+     brigando naquele foco (`naOnda`) — tem mais de um setor na mesma cena.
+     A sede por dentro, o assalto e a furtiva continuam como eram.
      ======================================================= */
   const ONDA = {choque:[5,9], abre:[2.2,3.6], volta:4, vao:78, sente:6};
   const LUTA = {raio:84, maximo:2};
@@ -50365,6 +50368,22 @@ TO.diaJogo.combate = (function(){
     return comandosAtivos(J) && !J.paz && !J.furtiva && J.fase==='ativo' && !!D.id && D.id !== 'arredores' &&
            !/^estadio/.test(D.id) && !D.assentos && !D.marchaAoInimigo && !D.portasQuebram && !D.faixaAbrigo;
   }
+  /* as cenas largas: arquibancada, arredores, a invasão e as brigas do caminho e da estrada, onde o encontro já tem
+     jeito próprio (na cidade 3D elas chegam como `invasao@3d`, `arredores@3d`: vale a cena, não o nome). O foco é onde os socos estão saindo (`marcarFoco`) */
+  const FOCO = {raio:300, dura:8};
+  function cenaLarga(J){
+    /* (noite de paz: a etiqueta volta sozinha enquanto ninguém cai; com soco saindo, é briga) */
+    const socos = !!J._foco && J.t - J._foco.em < FOCO.dura;
+    return comandosAtivos(J) && (!J.paz || socos) && !J.furtiva && J.fase==='ativo' && !emBloco(J) && !D.portasQuebram && !D.faixaAbrigo;
+  }
+  function marcarFoco(J, x, y){
+    J._contatoEm = J.t;
+    const f = J._foco;
+    if(!f || J.t - f.em > 2){ J._foco = {x, y, em:J.t}; return; }
+    if(U.dist2(f.x, f.y, x, y) > FOCO.raio*FOCO.raio) return;      // outro setor: não puxa este
+    f.x += (x - f.x)*0.1; f.y += (y - f.y)*0.1; f.em = J.t;
+  }
+  const naOnda = (J, d) => !J._larga || (d.hostil > 0 && !!J._foco && U.dist2(d.x, d.y, J._foco.x, J._foco.y) < FOCO.raio*FOCO.raio);
   /* o começo: quem foi procurar a briga vai pra cima; quem foi atacado vem
      também se tem gente parecida, e com menos gente espera em bloco, os
      fortes na frente. `J.nosAtacamos` falso: quem começou foram eles, e eles
@@ -50402,7 +50421,7 @@ TO.diaJogo.combate = (function(){
     const O = J.onda, L = {};
     for(const lado of ['mandante','visitante']) L[lado] = {x:0, y:0, n:0, pe:0, forca:0};
     for(const d of J.discos){
-      if(!d.vivo || d.fugindo || d.sumiu || d.preso) continue;
+      if(!d.vivo || d.fugindo || d.sumiu || d.preso || !naOnda(J,d)) continue;
       const l = L[d.lado]; l.pe++; l.forca += (d.forca + d.defesa)*(0.4 + 0.6*d.hp/(d.hpMax||1));
       if(d.linha!=='frente' || d.derrubado>0 || d.comFaixa) continue;
       l.x += d.x; l.y += d.y; l.n++;
@@ -50423,13 +50442,14 @@ TO.diaJogo.combate = (function(){
     }
   }
   function passoDaOnda(J){
-    J._viva = emBloco(J);
+    J._larga = cenaLarga(J);
+    J._viva = emBloco(J) || (J._larga && !!J._foco && J.t - J._foco.em < FOCO.dura);
     /* (a onda é dos dois bondes inteiros: com a PM no meio ou com um lado correndo, fica só a luta de cada um) */
     if(!J._viva || J.aparta || J.debandou.mandante || J.debandou.visitante){ if(J.onda){ J.onda.fase = 'longe'; J.onda.cede = null; J.onda.L = null; } return; }
     const O = J.onda || (J.onda = {fase:'longe', ate:0, cede:null, L:null, sentiu:{}, n:0});
     if(J.t >= (O.mede||0)){ O.mede = J.t + 0.25; medirLinhas(J); }
     const L = O.L, poucos = L.mandante.pe < 4 || L.visitante.pe < 4;
-    const tocou = J._contatoEm && J.t - J._contatoEm < 0.6;
+    const contato = J._larga ? J._foco.em : J._contatoEm || 0, tocou = contato && J.t - contato < 0.6;
     if(O.fase === 'longe'){ if(tocou){ O.fase = 'choque'; O.ate = J.t + U.entre(ONDA.choque[0], ONDA.choque[1]); } return; }
     if(O.fase === 'choque'){
       if(J.t < O.ate) return;
@@ -50442,7 +50462,7 @@ TO.diaJogo.combate = (function(){
       /* juntou, volta: os dois partem de novo, em bloco */
       O.fase = 'volta'; O.cede = null; O.ate = J.t + ONDA.volta; O.n++;
     }
-    if(O.fase === 'volta' && (J.t >= O.ate || (J._contatoEm||0) > O.ate - ONDA.volta + 0.3)) O.fase = 'longe';
+    if(O.fase === 'volta' && (J.t >= O.ate || contato > O.ate - ONDA.volta + 0.3)) O.fase = 'longe';
   }
   function abrirOnda(J, lado){
     const O = J.onda, L = O.L, outro = OUTRO_LADO[lado];
@@ -50455,7 +50475,7 @@ TO.diaJogo.combate = (function(){
      não consegue, recua pra se reposicionar. Quem está mais fraco revida menos */
   function sentirQueda(J, d){
     const O = J.onda;
-    if(!J._viva || !O || !O.L || J.aparta || d.linha!=='frente' || O.fase==='abre' || J.t < (O.sentiu[d.lado]||0)) return;
+    if(!J._viva || !O || !O.L || J.aparta || d.linha!=='frente' || !naOnda(J,d) || O.fase==='abre' || J.t < (O.sentiu[d.lado]||0)) return;
     const L = O.L, l = L[d.lado], o = L[OUTRO_LADO[d.lado]];
     let soma = 0, n = 0; for(const x of J.discos) if(x.lado===d.lado){ soma += x.forca + x.defesa; n++; }
     if(!d.lider && d.forca + d.defesa < soma/n*1.05) return;
@@ -50463,7 +50483,7 @@ TO.diaJogo.combate = (function(){
     O.sentiu[d.lado] = J.t + ONDA.sente;
     const meu = d.lado === ladoDoJogador(J);
     if(U.rng() < U.limitar(0.5 + (l.forca/(o.forca||1) - 1)*0.5, 0.25, 0.75)){
-      for(const x of J.discos) if(x.lado===d.lado && x.vivo && !x.fugindo){ x.hesita = 0; if(x.linha==='frente') x.furia = Math.max(x.furia||0, J.t + 3); x.hostil = Math.max(x.hostil, 3); x._luta = null; }
+      for(const x of J.discos) if(x.lado===d.lado && x.vivo && !x.fugindo && naOnda(J,x)){ x.hesita = 0; if(x.linha==='frente') x.furia = Math.max(x.furia||0, J.t + 3); x.hostil = Math.max(x.hostil, 3); x._luta = null; }
       O.fase = 'choque'; O.cede = null; O.ate = J.t + U.entre(3.5, 6);
       aviso(J, meu ? _t('Caiu um forte nosso: o bonde foi pra cima!') : _t('Caiu um forte deles: eles vieram pra cima!'), meu ? '#f0d68a' : '#d9705f');
     } else {
@@ -50474,7 +50494,7 @@ TO.diaJogo.combate = (function(){
   /* o passo do BONDE neste instante: {dx, dy, vel} em bloco, ou nada (cada um na sua luta) */
   function passoDoBloco(J, d){
     const O = J.onda;
-    if(!J._viva || !O || !O.L || O.ex==null || O.fase!=='abre') return null;
+    if(!J._viva || !O || !O.L || O.ex==null || O.fase!=='abre' || !naOnda(J,d)) return null;
     const sg = d.lado==='mandante' ? -1 : 1;                 // pra trás, longe do outro lado
     if(d.lado === O.cede){
       /* aberto o vão, firma de frente; colado, recua — todo mundo no mesmo passo */
@@ -50491,7 +50511,7 @@ TO.diaJogo.combate = (function(){
      um sorteava um lugar novo a cada 3 a 8 s: era o vai e volta sem motivo.) */
   function lugarNoBloco(J, d, visto){
     const O = J.onda, l = O && O.L && O.L[d.lado];
-    if(!J._viva || !l || !l.n || O.ex==null) return null;
+    if(!J._viva || !l || !l.n || O.ex==null || !naOnda(J,d)) return null;
     if(visto && U.dist2(d.x,d.y,visto.x,visto.y) < 48*48) return {x:d.x, y:d.y};
     if(d._bloco===undefined){
       const h = Math.imul((d._ord||0)+7, 2654435761)>>>0;
@@ -52027,11 +52047,11 @@ TO.diaJogo.combate = (function(){
        · derrubar  — ele pegou um rival por um fio: apertou tudo, derrubou.
      O bonde segue a ordem que tinha, e durante o aperto o presidente leva 40%
      do dano. Sem apertar nada, vale o que o jogo já fazia. Só nas brigas em
-     bloco (o estádio e os arredores ficam de fora).
+     bloco, no estádio inclusive.
      ======================================================= */
   const APERTO = {max:3, folga:8, soltar:{precisa:9, dur:2.6}, levantar:{precisa:6, dur:2.0}, derrubar:{precisa:10, dur:2.6}};
   function abrirAperto(J, l, tipo, rival){
-    if(J.aperto || (J.apertos||0) >= APERTO.max || J.t < (J._apertoEm||0) || !emBloco(J) || emFuga(J)) return false;
+    if(J.aperto || (J.apertos||0) >= APERTO.max || J.t < (J._apertoEm||0) || !J._viva || emFuga(J)) return false;
     const c = APERTO[tipo];
     J.apertos = (J.apertos||0) + 1;
     J.aperto = {tipo, l, rival:rival||null, feitos:0, precisa:c.precisa, dur:c.dur, desde:J.t, ate:J.t + c.dur};
@@ -52375,7 +52395,7 @@ TO.diaJogo.combate = (function(){
 
   function acertar(J,a,b){
     /* (a mão entre os dois lados: é o que a linha da PM mede pra fechar a cena separada) */
-    if(a.lado !== b.lado) J._contatoEm = J.t;
+    if(a.lado !== b.lado) marcarFoco(J, b.x, b.y);
     const chute = !!(a.ataque && a.ataque.tipo==='chute');
     const joelhada = !!(a.ataque && a.ataque.tipo==='joelhada');
     /* no chão não se defende — e quem apanha no chão fica lá */
@@ -52549,7 +52569,7 @@ TO.diaJogo.combate = (function(){
       if(recuando(J, d.lado) && !(perto && md <= alcanceDe(d,perto))) continue;
       /* A BRIGA EM BLOCO: a mão sai na hora de entrar; medindo, saindo ou recuando com o bonde, só responde a quem bateu */
       if(J._viva && d._luta && d._luta.f!=='entra' && J.t - d._luta.visto < 0.3 && !(d.apanhou>0) && !d.cercado && !d.segurando) continue;
-      if(J._viva && J.onda && J.onda.fase==='abre' && !(d.apanhou>0) && !d.segurando) continue;
+      if(J._viva && J.onda && J.onda.fase==='abre' && naOnda(J,d) && !(d.apanhou>0) && !d.segurando) continue;
       /* o portador da faixa também não caça: só bate em quem colar */
       if(d.comFaixa && !(perto && md <= alcanceDe(d,perto))) continue;
       if(!perto) continue;

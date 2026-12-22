@@ -17212,7 +17212,7 @@ Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a lut
 
 **O ok do dono**: "Tudo certo. Eu gostei, li tudo e aprovei. Agora, o que me incomoda [...] é a mecânica da briga em si [...] a forma que eles se distanciam, se aproximam de forma aleatória, deve ser mais viva". E o limite: "como a torcida organizada briga em conjunto, não pode ficar algo tão disperso. Os bonecos podem tomar decisão por si só. Mas a decisão de recuar, de atacar, de ir para cima, normalmente na briga ela ocorre em conjunto".
 
-Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Estádio, arredores, sede com porta e abrigo não usam a briga em bloco.
+Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Sede com porta e casa com abrigo não usam a briga em bloco. (Estádio e arredores entraram logo depois: ver a seção seguinte.)
 
 - **O começo** (`comecoDaBriga`): rival com 80% da nossa gente ou mais vem pra cima; o menor que nós atacamos espera em bloco, os fortes na frente; se foi o rival que começou, ele vem mesmo menor. A regra do muito menor não mudou.
 - **As ondas** (`passoDaOnda`): choque, um lado recua inteiro e de frente, os dois voltam. Caiu um forte da frente (`sentirQueda`): o bonde revida ou recua junto.
@@ -17234,4 +17234,16 @@ Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Estádio, a
 - Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
 - Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
 
-**Falta**: a PM que só chega quando a briga demora ou tem ferido demais e dispersa pela distância; o resgate; motos e cavalaria. Se os arredores entram na briga em bloco, o dono não disse: ficaram como estavam.
+**Falta**: a PM que só chega quando a briga demora ou tem ferido demais e dispersa pela distância; o resgate; motos e cavalaria.
+
+### Os arredores e o estádio também brigam em bloco (22/12/2026)
+
+O dono, perguntado sobre os arredores: "Entram também, inclusive as brigas dentro do estádio". Substitui o "o estádio fica como está" da mesma data só na briga: **o começo e a provocação do estádio não mudaram**.
+
+- **Liga no soco** (`cenaLarga`, `marcarFoco`): só depois do primeiro golpe, e desliga 8 s depois do último. Antes disso é a provocação de sempre.
+- **Só quem está brigando** (`naOnda`): hostil e a menos de 300 px (23 m) de onde os socos saem. Quem está sentado ou em outro setor não recua junto. Com duas brigas ao mesmo tempo, a onda é da primeira.
+- **Vale a cena, não o nome**: na cidade 3D elas chegam como `invasao@3d`, `arredores@3d`, `caminhada@3d`, `emb-posto@3d` e `emb-onibus@3d`. A briga no caminho do estádio e as da estrada ficavam de fora por engano na primeira versão; entram agora.
+- **Noite de paz**: o jogo volta a marcar paz enquanto ninguém cai, mesmo com soco saindo. A briga em bloco olha o soco.
+- Os momentos de apertar em sequência valem nesses lugares também.
+
+**Medido** (20 contra 20, 2 a 4 brigas por cena; na cidade 3D, com cenas de feed marcadas como as da cidade): o bloco nunca ligou antes do soco, ninguém foi parar fora do chão, e os placares ficaram na faixa da versão anterior. No Castelão quase não há onda: o rival corre logo depois do contato, como já corria. Repetindo a praça A com forças iguais: 2 de 7, que somadas às 7 de 11 de antes dão 9 de 18. Não foi visto na tela dentro de um dia de jogo completo.
