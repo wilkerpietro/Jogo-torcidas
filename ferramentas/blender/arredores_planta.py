@@ -264,8 +264,21 @@ def polis(g, minimo=0.5):
     for p in getattr(g, 'geoms', [g]):
         if p.geom_type != 'Polygon' or p.area < minimo: continue
         p = p.simplify(0.05)
-        out.append({'fora': [[round(x, 2), round(y, 2)] for x, y in p.exterior.coords[:-1]],
-                    'furos': [[[round(x, 2), round(y, 2)] for x, y in r.coords[:-1]] for r in p.interiors if Polygon(r).area > 0.3]})
+        q = {'fora': [[round(x, 2), round(y, 2)] for x, y in p.exterior.coords[:-1]],
+             'furos': [[[round(x, 2), round(y, 2)] for x, y in r.coords[:-1]] for r in p.interiors if Polygon(r).area > 0.3]}
+        if len(q['fora']) >= 3 and not Polygon(q['fora'], q['furos']).is_valid:
+            # (o arredondamento de 1 cm dobrava a ponta fina sobre si mesma, e no Blender o preenchimento repetia triângulos
+            # uns por cima dos outros, que saem pretos: o polígono dobrado é refeito e sai em pedaços válidos)
+            for p2 in getattr(Polygon(q['fora'], q['furos']).buffer(0), 'geoms', [Polygon(q['fora'], q['furos']).buffer(0)]):
+                if p2.geom_type != 'Polygon' or p2.area < minimo: continue
+                q2 = {'fora': [[round(x, 2), round(y, 2)] for x, y in p2.exterior.coords[:-1]],
+                      'furos': [[[round(x, 2), round(y, 2)] for x, y in r.coords[:-1]] for r in p2.interiors if Polygon(r).area > 0.3]}
+                if not Polygon(q2['fora'], q2['furos']).is_valid:
+                    q2 = {'fora': [[round(x, 4), round(y, 4)] for x, y in p2.exterior.coords[:-1]],
+                          'furos': [[[round(x, 4), round(y, 4)] for x, y in r.coords[:-1]] for r in p2.interiors if Polygon(r).area > 0.3]}
+                out.append(q2)
+            continue
+        out.append(q)
     return out
 
 
@@ -1488,9 +1501,16 @@ if _ginasio is not None:
     _fora_g = unary_union(_fora_g).intersection(particular).difference(casas.buffer(0.3)).buffer(0) if _fora_g else Polygon()
     _fora_g = unary_union([g_ for g_ in getattr(_fora_g, 'geoms', [_fora_g]) if g_.geom_type == 'Polygon' and g_.area > 4 and g_.distance(_rua_c) < 0.6])
     if not _fora_g.is_empty:
-        _cim_g = _fora_g.intersection(_gl.buffer(1.2)).buffer(0)
+        # (a calçada nova encosta na da rua: fecha a fresta de uns 5 cm que o lote deixava, sem passar por cima dela — a fresta
+        # e a laje dobrada sobre si mesma saíam como riscos e cunhas pretas no Blender)
+        _calc0 = unary_union([calc_av, calc_rua])
+        _fora_g = _fora_g.buffer(0.1, join_style=2).difference(_calc0).buffer(-0.02, join_style=2).buffer(0.02, join_style=2)
+        _fora_g = unary_union([g_ for g_ in getattr(_fora_g, 'geoms', [_fora_g]) if g_.geom_type == 'Polygon' and g_.area > 4])
+        # (o bloquete e, no pé do gradil, a faixa de cimento de 1,2 m; a ponta fina de bloquete que sobraria vai para o cimento)
+        _blq_g = _fora_g.difference(_gl.buffer(1.2)).buffer(-0.15, join_style=2).buffer(0.15, join_style=2).intersection(_fora_g).buffer(0)
+        _cim_g = _fora_g.difference(_blq_g).buffer(0)
         particular = particular.difference(_fora_g).buffer(0)
-        calc_av = unary_union([calc_av, _fora_g.difference(_cim_g)]); calc_rua = unary_union([calc_rua, _cim_g]); calcada = unary_union([calcada, _fora_g])
+        calc_av = unary_union([calc_av, _blq_g]); calc_rua = unary_union([calc_rua, _cim_g]); calcada = unary_union([calcada, _fora_g])
 log('CFO só com o ginásio: %d parte(s) baixa(s) cobrindo o pátio tirada(s) (%.0f m² de pátio fechado), %d muro(s) de lote da beira tirado(s) ou encurtado(s), '
     'gradil verde em %.0f m (%d cercas do mapa), %.0f m² de calçada entre a calçada da rua e o gradil'
     % (len(_baixos), cfo_patio.area, n_mu, l_gv, n_gv, _fora_g.area))

@@ -17273,11 +17273,19 @@ areia, atrás do gradil verde de tela soldada de 2 m, na beira da calçada de bl
   `tela_soldada`, o fio em pé a cada 6 cm e o deitado a cada 25 cm) e o montante a cada 2,5 m.
 - Entre a calçada da rua e o gradil, o mapa dava uns 5 m do lote do CFO, fechado. No Street View o bloquete vermelho da
   calçada vai até uma faixa de cimento no pé do gradil, e no satélite o calçamento claro vai da beira do asfalto até a
-  linha do gradil. O lado da rua de cada gradil, até 9 m dele, vira calçada (1.533 m²): o bloquete e, no pé do gradil, a
+  linha do gradil. O lado da rua de cada gradil, até 9 m dele, vira calçada (1.603 m²): o bloquete e, no pé do gradil, a
   faixa de cimento de 1,2 m.
 - O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam.
 
-**O chão andável** passa de 105.041 para 96.970 células: o terreno e o pátio do CFO ficam fechados, e a calçada até o gradil
+**As manchas pretas no chão.** O Blender pinta de preto o chão que sai duas vezes na mesma altura, e também a fresta de
+poucos centímetros entre duas lajes de calçada, porque por ela se vê o chão de baixo na sombra.
+- A calçada nova até o gradil encosta agora na calçada da rua: fecha a fresta de uns 5 cm que o lote deixava, sem passar
+  por cima dela.
+- O arredondamento de 1 cm das coordenadas dobrava sobre si mesma a ponta fina de alguns polígonos, e o preenchimento
+  repetia triângulos uns sobre os outros. Na saída da planta, o polígono dobrado agora é refeito e sai em pedaços
+  válidos. Eram 18 de 296; sobra 1 que só encosta em si mesmo num ponto, sem área repetida.
+
+**O chão andável** passa de 105.041 para 97.005 células: o terreno e o pátio do CFO ficam fechados, e a calçada até o gradil
 abre. Os caminhos das torcidas até as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.
 
 ## Descartado (decisão do dono, 17/08/2026)
