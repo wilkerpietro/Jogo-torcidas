@@ -218,6 +218,23 @@ def gerar_texturas(semente=7):
     rgb = rgb * (0.92 + 0.08 * fbm(N, rng, 8)[..., None])
     rgb[N - 36:] = rgb[N - 36:] * 0.55 + 0.15
     T['grafite'] = _img('grafite', rgb)
+    # INTERTRAVADO (o piso da praça): os bloquinhos de 20 × 10 cm em espinha, cada um de um tom
+    pb = N // 20
+    lin = yy // (pb // 2); desl = (lin % 2) * pb // 2
+    blk = (xx + desl) // pb
+    tom = rng.random((64, 64))[lin % 64, blk % 64]
+    v = 0.50 + 0.1 * tom + 0.05 * (fbm(N, rng, 8) - 0.5) - np.clip(fbm(N, rng, 3) - 0.6, 0, 1) * 0.6
+    v[((yy % (pb // 2)) < 2) | (((xx + desl) % pb) < 2)] -= 0.16
+    T['intertravado'] = _img('intertravado', np.stack([v * 1.04, v * 0.98, v * 0.92], axis=2))
+    # A TELA DO ALAMBRADO: o losango de arame, com transparência
+    m = 24
+    a1 = ((xx + yy) % m) < 2; a2 = ((xx - yy) % m) < 2
+    T['tela'] = _img('tela', np.full((N, N, 3), 0.35), (a1 | a2).astype(float))
+    # A FLOR (a buganvília): o verde da folha salpicado de rosa
+    v = fbm(N, rng, 12, 4); fl = fbm(N, rng, 20, 3) > 0.52
+    rgb = np.stack([0.20 + 0.2 * v, 0.36 + 0.2 * v, 0.14 + 0.1 * v], axis=2)
+    rgb[fl] = np.array([0.93, 0.33, 0.45]) * (0.8 + 0.3 * v[fl])[:, None]
+    T['flor'] = _img('flor', rgb)
     return T
 
 # ---------------------------------------------------------------------

@@ -94,6 +94,14 @@ def materiais_padrao(MAT):
     M['folha_esc'] = MAT('folha_esc', 'folha', (0.75, 0.85, 0.7), 2.0)
     M['isopor'] = MAT('isopor', None, (0.95, 0.95, 0.93))
     M['vidro_cl'] = MAT('vidro_cl', None, (0.45, 0.55, 0.6), rug=0.2)
+    M['verde'] = MAT('verde', None, (0.16, 0.40, 0.24), rug=0.6)
+    M['verde_gasto'] = MAT('verde_gasto', 'concreto', (0.45, 0.70, 0.50), 1.0)
+    M['intertravado'] = MAT('intertravado', 'intertravado', (1, 1, 1), 2.0)
+    M['tela'] = MAT('tela', 'tela', (1, 1, 1), 1.0, alfa=True)
+    M['flor'] = MAT('flor', 'flor', (1, 1, 1), 2.0)
+    M['grama'] = MAT('grama', 'folha', (1.15, 1.1, 0.9), 3.0)
+    M['quadra'] = MAT('quadra', 'concreto', (0.35, 0.62, 0.45), 4.0)
+    M['quadra_az'] = MAT('quadra_az', 'concreto', (0.35, 0.50, 0.75), 4.0)
     M['lixo'] = MAT('lixo', None, (0.05, 0.05, 0.06), rug=0.4)
     M['roupa'] = [MAT('roupa%d' % i, None, c) for i, c in enumerate(
         [(0.8, 0.1, 0.1), (0.1, 0.3, 0.7), (0.9, 0.85, 0.2), (0.95, 0.95, 0.95), (0.2, 0.6, 0.3), (0.9, 0.4, 0.6)])]
@@ -578,3 +586,148 @@ def ambulante(K, M, x, y, rnd):
     K.caixa(x - 0.3, y - 0.5, 0.42, 0.42, 0.42, 0.04, M['plastico_br'])
     K.caixa(x - 0.3, y - 0.3, 0.42, 0.42, 0.04, 0.42, M['plastico_br'])
     K.bloqueia([(x - 0.9, y - 0.8), (x + 0.9, y - 0.8), (x + 0.9, y + 0.6), (x - 0.9, y + 0.6)], 1.0)
+
+
+# ---------------------------------------------------------------------
+# a praça de bairro (22/12/2026)
+# ---------------------------------------------------------------------
+def banco_concreto(K, M, x, y, comp, rot=0.0, h=0.45):
+    """o banco comprido de concreto da praça: o corpo caiado de branco, a borda de cima
+    pintada de verde e gasta"""
+    K.caixa(x, y, 0, comp, 0.5, h - 0.08, M['branco'], rot=rot, mats={'topo': M['verde_gasto']})
+    K.caixa(x, y, h - 0.08, comp + 0.04, 0.54, 0.08, M['verde_gasto'], rot=rot)
+    c, s = math.cos(rot), math.sin(rot)
+    pts = [(x + c * dx - s * dy, y + s * dx + c * dy) for dx, dy in ((-comp / 2, -0.3), (comp / 2, -0.3), (comp / 2, 0.3), (-comp / 2, 0.3))]
+    K.bloqueia(pts, h)
+
+def alambrado(K, M, pts, h=3.0, vaos=(), mureta=0.5):
+    """a cerca do campinho: a mureta de concreto, os postes verdes a cada 2,5 m, a tela de
+    arame. `pts`: o contorno (fechado); `vaos`: [(lado, t0, t1)] — os portões abertos"""
+    n = len(pts)
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        cortes = [(0.0, L)]
+        for lado, a, b in vaos:
+            if lado != i: continue
+            novos = []
+            for c0, c1 in cortes:
+                if b <= c0 or a >= c1: novos.append((c0, c1)); continue
+                if a > c0: novos.append((c0, a))
+                if b < c1: novos.append((b, c1))
+            cortes = novos
+        for c0, c1 in cortes:
+            if c1 - c0 < 0.2: continue
+            ax, ay = x0 + ux * c0, y0 + uy * c0; bx, by = x0 + ux * c1, y0 + uy * c1
+            rot = math.atan2(uy, ux)
+            if mureta: K.caixa((ax + bx) / 2, (ay + by) / 2, 0, c1 - c0, 0.18, mureta, M['concreto'], rot=rot)
+            K.quad((ax, ay, mureta), (bx, by, mureta), (bx, by, h), (ax, ay, h), M['tela'])
+            K.tubo((ax, ay, h), (bx, by, h), 0.03, M['verde'], 4)
+            k = 0
+            while True:
+                t = min(c0 + k * 2.5, c1)
+                K.cilindro(x0 + ux * t, y0 + uy * t, 0, 0.05, h + 0.05, M['verde'], lados=6)
+                if t >= c1: break
+                k += 1
+            nx, ny = -uy * 0.25, ux * 0.25
+            K.bloqueia([(ax - nx, ay - ny), (bx - nx, by - ny), (bx + nx, by + ny), (ax + nx, ay + ny)], h)
+        # (o esticador na diagonal das quinas)
+        K.tubo((x0 + ux * 0.1, y0 + uy * 0.1, h - 0.1), (x0 + ux * 2.4, y0 + uy * 2.4, 0.5), 0.03, M['verde'], 4)
+
+def trave(K, M, x, y, rot, larg=3.0, alt=2.0, rede=False):
+    c, s = math.cos(rot), math.sin(rot)
+    a = (x - s * larg / 2, y + c * larg / 2); b = (x + s * larg / 2, y - c * larg / 2)
+    K.cilindro(a[0], a[1], 0, 0.06, alt, M['branco'], lados=6)
+    K.cilindro(b[0], b[1], 0, 0.06, alt, M['branco'], lados=6)
+    K.tubo((a[0], a[1], alt), (b[0], b[1], alt), 0.06, M['branco'], 6)
+    for p in (a, b): K.bloqueia([(p[0] - 0.2, p[1] - 0.2), (p[0] + 0.2, p[1] - 0.2), (p[0] + 0.2, p[1] + 0.2), (p[0] - 0.2, p[1] + 0.2)], alt)
+
+def poste_praca(K, M, x, y, h=4.5):
+    """o poste baixo da praça, de ferro verde, com duas luminárias de globo"""
+    K.cilindro(x, y, 0, 0.09, h, M['verde'], lados=8, r2=0.06)
+    K.caixa(x, y, h - 0.1, 1.2, 0.06, 0.06, M['verde'])
+    for d in (-0.55, 0.55):
+        K.cilindro(x + d, y, h - 0.35, 0.16, 0.3, M['lampada'], lados=8)
+    K.postes.append((x, y, x, y, h - 0.2))
+    K.bloqueia([(x - 0.25, y - 0.25), (x + 0.25, y - 0.25), (x + 0.25, y + 0.25), (x - 0.25, y + 0.25)], h)
+
+def arbusto_florido(K, M, x, y, r=1.2, h=2.2):
+    """a buganvília: a moita alta de folha e flor rosa"""
+    import bmesh
+    from mathutils import Matrix
+    for dx, dy, dz, rr in ((0, 0, h * 0.55, r), (r * 0.5, 0.2, h * 0.75, r * 0.7), (-r * 0.4, -0.2, h * 0.4, r * 0.75)):
+        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr, matrix=Matrix.Translation((x + dx, y + dy, dz)) @ Matrix.Diagonal((1, 1, 0.85, 1)))
+        fs = set()
+        for v in res['verts']:
+            v.co.x += (random.random() - 0.5) * rr * 0.3; v.co.y += (random.random() - 0.5) * rr * 0.3; fs.update(v.link_faces)
+        for f in fs: f.material_index = M['flor']
+    K.bloqueia([(x - r * 0.6, y - r * 0.6), (x + r * 0.6, y - r * 0.6), (x + r * 0.6, y + r * 0.6), (x - r * 0.6, y + r * 0.6)], h)
+
+def arvore_grande(K, M, x, y, rnd):
+    """a castanhola / a mangueira da praça: o tronco grosso que abre em galhos, a copa larga"""
+    import bmesh
+    from mathutils import Matrix
+    h = rnd.uniform(6.0, 8.5); r = rnd.uniform(2.6, 3.5)
+    K.cilindro(x, y, 0, 0.32, h * 0.45, M['tronco'], lados=7, r2=0.24)
+    for k in range(3):
+        a = k * 2.1 + rnd.random()
+        K.tubo((x, y, h * 0.42), (x + math.cos(a) * r * 0.45, y + math.sin(a) * r * 0.45, h * 0.72), 0.13, M['tronco'], 5)
+    for k in range(6):
+        a = k * 1.25 + rnd.random(); d = r * (0.15 if k == 0 else 0.5)
+        rr = r * rnd.uniform(0.6, 0.8)
+        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr,
+                                         matrix=Matrix.Translation((x + math.cos(a) * d, y + math.sin(a) * d, h * rnd.uniform(0.75, 0.98))) @ Matrix.Diagonal((1, 1, 0.82, 1)))
+        fs = set()
+        for v in res['verts']: fs.update(v.link_faces)
+        for f in fs: f.material_index = M['folha']
+    K.bloqueia([(x - 0.45, y - 0.45), (x + 0.45, y - 0.45), (x + 0.45, y + 0.45), (x - 0.45, y + 0.45)], h)
+
+def quiosque(K, M, x, y, rot, cor, nome='LANCHES'):
+    """o quiosque de lanche da praça: o balcão, a cobertura de telha, o letreiro"""
+    Q = Quadro(K, x, y, rot)
+    Q.caixa(0, 0, 0, 3.0, 2.4, 1.05, cor, mats={'topo': M['branco']})
+    Q.caixa(0, 0.6, 1.05, 3.0, 1.2, 1.4, cor)
+    for sx in (-1.4, 1.4): Q.caixa(sx, -1.0, 1.05, 0.1, 0.1, 1.4, M['madeira'])
+    Q.quad((-1.9, -1.7, 2.6), (1.9, -1.7, 2.6), (1.9, 1.6, 2.95), (-1.9, 1.6, 2.95), M['telha'])
+    Q.quad((1.9, 1.6, 2.95), (-1.9, 1.6, 2.95), (-1.9, 1.6, 2.45), (1.9, 1.6, 2.45), cor)
+    Q.texto(nome, 0, -1.72, 2.45, 0.28, M['vermelho'], 0.03)
+    for k in range(2): mesa_de_bar(K, M, *Q.p(-1.2 + 2.4 * k, -3.0)[:2], random.Random(k + int(x)))
+    K.bloqueia([Q.p(-1.6, -1.3)[:2], Q.p(1.6, -1.3)[:2], Q.p(1.6, 1.3)[:2], Q.p(-1.6, 1.3)[:2]], 3.0)
+
+def academia(K, M, x, y, rot):
+    """a academia ao ar livre: os aparelhos de cano amarelo e azul"""
+    Q = Quadro(K, x, y, rot)
+    for k, (dx, dy) in enumerate(((-3, 0), (0, 0), (3, 0), (-1.5, 2.5), (1.5, 2.5))):
+        cor = M['amarelo'] if k % 2 else M['lona_az']
+        Q.tubo((dx - 0.4, dy, 0), (dx - 0.4, dy, 1.5), 0.05, cor, 6)
+        Q.tubo((dx + 0.4, dy, 0), (dx + 0.4, dy, 1.5), 0.05, cor, 6)
+        Q.tubo((dx - 0.4, dy, 1.5), (dx + 0.4, dy, 1.5), 0.05, cor, 6)
+        Q.tubo((dx, dy, 1.5), (dx, dy - 0.5, 0.6), 0.04, M['ferro'], 4)
+        Q.caixa(dx, dy - 0.5, 0.45, 0.5, 0.35, 0.05, M['ferro'])
+    K.bloqueia([Q.p(-3.6, -0.8)[:2], Q.p(3.6, -0.8)[:2], Q.p(3.6, 2.9)[:2], Q.p(-3.6, 2.9)[:2]], 1.6)
+
+def parquinho(K, M, x, y, rot):
+    """o parquinho: o escorregador, o balanço e a gangorra, na areia"""
+    Q = Quadro(K, x, y, rot)
+    Q.quad((-4, -3, 0.02), (4, -3, 0.02), (4, 3, 0.02), (-4, 3, 0.02), M['terra'])
+    for sx in (-2.8, -2.0): Q.tubo((sx, -1.5, 0), (sx, -1.5, 1.8), 0.05, M['vermelho'], 6); Q.tubo((sx, -0.8, 0), (sx, -0.8, 1.8), 0.05, M['vermelho'], 6)
+    Q.caixa(-2.4, -1.15, 1.8, 1.0, 0.9, 0.08, M['madeira'])
+    Q.quad((-2.0, -1.5, 1.8), (-2.0, -0.8, 1.8), (0.6, -0.8, 0.3), (0.6, -1.5, 0.3), M['amarelo'])
+    for sx in (1.0, 3.6): Q.tubo((sx, 1.4, 0), (sx, 1.0, 2.4), 0.05, M['lona_az'], 6); Q.tubo((sx, 0.6, 0), (sx, 1.0, 2.4), 0.05, M['lona_az'], 6)
+    Q.tubo((1.0, 1.0, 2.4), (3.6, 1.0, 2.4), 0.05, M['lona_az'], 6)
+    for sx in (1.7, 2.9):
+        Q.tubo((sx - 0.2, 1.0, 2.4), (sx - 0.2, 1.0, 0.5), 0.01, M['ferro'], 3); Q.tubo((sx + 0.2, 1.0, 2.4), (sx + 0.2, 1.0, 0.5), 0.01, M['ferro'], 3)
+        Q.caixa(sx, 1.0, 0.45, 0.5, 0.2, 0.04, M['preto'])
+    K.bloqueia([Q.p(-3.2, -1.8)[:2], Q.p(0.8, -1.8)[:2], Q.p(0.8, -0.5)[:2], Q.p(-3.2, -0.5)[:2]], 2.0)
+    K.bloqueia([Q.p(0.8, 0.4)[:2], Q.p(3.8, 0.4)[:2], Q.p(3.8, 1.6)[:2], Q.p(0.8, 1.6)[:2]], 2.4)
+
+def trailer_lanche(K, M, x, y, rot):
+    """o trailer amarelo de lanche (a kombi parada da foto), com o toldo aberto"""
+    Q = Quadro(K, x, y, rot)
+    Q.caixa(0, 0, 0.45, 4.2, 2.0, 2.0, M['amarelo'])
+    Q.quad((-1.5, -1.01, 1.3), (1.5, -1.01, 1.3), (1.5, -1.01, 2.1), (-1.5, -1.01, 2.1), M['escuro'])
+    Q.quad((-1.7, -1.0, 2.35), (1.7, -1.0, 2.35), (1.7, -2.2, 2.0), (-1.7, -2.2, 2.0), M['lona_vm'])
+    for sx in (-1.5, 1.5):
+        for sy in (-0.7, 0.7): Q.cilindro(sx, sy, 0, 0.3, 0.45, M['pneu'], lados=8)
+    Q.texto('LANCHES', 0, -1.03, 2.25, 0.25, M['vermelho'], 0.02)
+    K.bloqueia([Q.p(-2.2, -1.1)[:2], Q.p(2.2, -1.1)[:2], Q.p(2.2, 1.1)[:2], Q.p(-2.2, 1.1)[:2]], 2.5)

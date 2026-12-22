@@ -16646,6 +16646,35 @@ No jogo:
 - `praca.js` (o encontro da viagem na pista), `relacoes.js` (a surpresa "pista") e `main.js` (a defesa na pista) passam a abrir `'pista'`.
 - `montarCena` cai na rua se a pista não estiver registrada.
 
+## A praça em três variações, feita no Blender (dono, 22/12/2026)
+
+Pedido: três fotos de uma praça de bairro de Fortaleza e "Cena da praça". As fotos mostram:
+- o banco comprido de concreto caiado, com a borda verde;
+- o meio-fio pintado de branco;
+- o campinho de terra com alambrado verde e trave;
+- as casas brancas de grade em volta, o sobrado de telha com comércio embaixo, o poste de concreto e a fiação.
+
+A praça não é de estádio, então ganhou as três variações (`ferramentas/blender/praca.py`).
+
+O traçado e os pontos do combate são os da cena "Praça":
+- a praça no meio, uma rua em cada lado e uma rua chegando no meio do lado norte e do sul;
+- as quatro esquinas, as fugas e a PM no lugar de sempre;
+- o miolo da praça sempre um largo de piso livre. O script confere que as cadeiras e o presidente da reunião caem em piso livre.
+
+As variações:
+- **A, praça do campinho:** campinho de terra cercado de alambrado, com dois portões abertos pro largo (dá pra brigar dentro). Tem quiosque de lanche, academia ao ar livre, árvores grandes em gramados, canteiros com buganvília, bancos de concreto e postes de ferro verde.
+- **B, praça da quadra:** quadra de cimento pintada e cercada, com traves; parquinho, academia, quiosque de açaí e gramado; mais comércio em volta.
+- **C, praça de terra:** a mais pobre. Quase toda de terra, com o caminho de piso em cruz, trave improvisada, árvore grande, trailer amarelo de lanche, entulho, lixo e carro em cima da praça; em volta, casas de tijolo.
+
+Em volta, os quarteirões saem do módulo novo `ferramentas/blender/quarteirao.py` (`Bairro.quadra`):
+- a calçada e as fileiras de casa de frente pra cada rua;
+- o miolo com lajes e telhados de barro;
+- a casa branca de grade da foto como um tipo novo.
+
+Peças novas em `pecas.py`: banco de concreto, alambrado com portões, trave, poste de praça, buganvília, árvore grande, quiosque, academia, parquinho e trailer. Texturas novas: intertravado, tela de arame e flor.
+
+No jogo, a briga na praça sorteia uma das três, como a rua (`?cena3d=praca-b` escolhe). O que é da cena "Praça" (as faixas, as cadeiras, o presidente e os textos) continua valendo.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
