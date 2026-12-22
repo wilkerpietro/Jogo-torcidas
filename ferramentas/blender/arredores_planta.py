@@ -690,8 +690,42 @@ if PUXAR:
                 for g_ in getattr(x_, 'geoms', [x_]):
                     if g_.geom_type == 'Point' and pts_c[0][0] + 20 < g_.x < fim_x + r['larg']:
                         fim_x = min(fim_x, g_.x - r['larg'] / 2 - calc - 0.3); log('  praça: limite leste na rua %r (%s) em u=%.0f' % (r.get('nome', ''), r['tipo'], g_.x))
-            topo_q = J2w[1] + ud[1] * 150
-            Q = leste.intersection(norte_c).intersection(box(J2w[0] - 50, J2w[1] - 50, fim_x, topo_q)).difference(corr_n).difference(corr_d)
+            # AS RUAS DO BAIRRO ATRAVESSAM A DIAGONAL (dono, 22/12/2026, com a planta riscada: "É só transformar isso em uma rua
+            # comum e cruzamentos que fazem sentido"). Cada rua do bairro do oeste que termina na diagonal (ou sem saída perto
+            # dela) segue reta, cruza a diagonal num cruzamento e vai até a primeira rua do outro lado (a Contorno da curva ou a
+            # rua do bairro de cima). O triângulo entre a diagonal e a curva vira quarteirão com casa em fila de frente pra rua.
+            alvos = [nova] + [LineString(r['pts']) for r in ruas if r['tipo'] not in A_PE and len(r['pts']) > 1
+                              and r.get('nome') != 'Avenida do Contorno' and leste.contains(Point(r['pts'][len(r['pts']) // 2]))]
+            ext = []
+            for r in ruas:
+                if r['tipo'] not in ('residential', 'living_street', 'unclassified', 'tertiary') or r.get('nome') == 'Avenida do Contorno' or len(r['pts']) < 2: continue
+                for pts_ in (r['pts'], r['pts'][::-1]):
+                    E_ = np.array(pts_[-1], float); de_ = diag.distance(Point(*E_))
+                    if de_ > larg_c / 2 + calc + 32 or (leste.contains(Point(*E_)) and de_ > 1.5): continue
+                    ln_ = LineString(pts_)
+                    if ln_.length < 20: continue
+                    pr_ = np.array(ln_.interpolate(ln_.length - 18).coords[0]); v_ = E_ - pr_; v_ = v_ / np.linalg.norm(v_)
+                    if np.dot(v_, nE) < 0.4: continue                            # (não vai pro outro lado da diagonal)
+                    raio = LineString([tuple(E_), tuple(E_ + v_ * 260)])
+                    best = None
+                    for al in alvos:
+                        x_ = raio.intersection(al)
+                        for g_ in getattr(x_, 'geoms', [x_]):
+                            if g_.geom_type == 'Point' and leste.contains(g_) and diag.distance(g_) > larg_c / 2 + calc + 6:
+                                dd = math.dist(E_, (g_.x, g_.y))
+                                if best is None or dd < best[0]: best = (dd, (g_.x, g_.y))
+                    if best and all(LineString([tuple(E_), best[1]]).distance(LineString(e_[1])) > 20 for e_ in ext):
+                        ext.append((r, [tuple(E_), best[1]]))
+            log('ruas que atravessam a diagonal: %s' % ', '.join('%s (%.0f m)' % (r.get('nome') or r['tipo'], math.dist(*l)) for r, l in ext))
+            # (o triângulo vai até a rua de cima que atravessou — além dela ficam as casas que desceram)
+            Qtopo = box(J2w[0] - 50, J2w[1] - 50, fim_x, J2w[1] + ud[1] * 150)
+            if ext:
+                r_t, l_t = max(ext, key=lambda e_: (e_[1][0][1] + e_[1][1][1]) / 2)
+                vt_ = np.subtract(l_t[1], l_t[0]); vt_ = vt_ / np.linalg.norm(vt_); nt_ = np.array([vt_[1], -vt_[0]])
+                if nt_[1] > 0: nt_ = -nt_                                        # (pro sul)
+                a_ = np.array(l_t[0]) - vt_ * 400; b_ = np.array(l_t[1]) + vt_ * 400
+                Qtopo = Polygon([tuple(a_), tuple(b_), tuple(b_ + nt_ * 600), tuple(a_ + nt_ * 600)]).intersection(box(J2w[0] - 50, J2w[1] - 50, fim_x, 2000))
+            Q = leste.intersection(norte_c).intersection(Qtopo).difference(corr_n).difference(corr_d)
             # (fica só casa que desceu com a faixa e está inteira dentro: o resto — pontas de rua, terreno, o trecho velho — sai)
             fica_c = []   # (o triângulo fica todo praça: casa solta no meio da praça não é rua comum)
             Q = Q.difference(unary_union([p['g'] for p in fica_c]).buffer(1.2)) if fica_c else Q
@@ -725,19 +759,91 @@ if PUXAR:
                 globals()[nome_] = globals()[nome_].difference(g_c)
             sat_chao = {k_: g.difference(g_c) for k_, g in sat_chao.items()}
             so_ruas = unary_union([so_ruas, g_a])
-            # (a praça: grama no meio, calçada de 2,6 m em volta, árvores)
-            Qp = Q.difference(unary_union([asfalto, calc_av]).buffer(0.05)).difference(unary_union([p['g'] for p in predios]).buffer(1.2))
-            Qp = unary_union([g for g in getattr(Qp, 'geoms', [Qp]) if g.area > 30])
-            meio = Qp.buffer(-calc)
-            verde = unary_union([verde, meio]); calc_rua = unary_union([calc_rua, Qp.difference(meio)])
-            _rp = _random.Random(5); n_arv = 0
-            bx0, by0, bx1, by1 = meio.bounds if not meio.is_empty else (0, 0, 0, 0)
-            for xx in np.arange(bx0 + 4, bx1, 9.0):
-                for yy in np.arange(by0 + 4, by1, 9.0):
-                    pp = (xx + _rp.uniform(-2, 2), yy + _rp.uniform(-2, 2))
-                    if meio.buffer(-2.5).contains(Point(pp)) and _rp.random() < 0.7:
-                        pontos.append({'k': 'arvore', 'p': [round(pp[0], 2), round(pp[1], 2)]}); n_arv += 1
-            log('curva da Contorno: sai da diagonal a %d m do cruzamento; praça de %.0f m² com %d árvores' % (LA, Qp.area, n_arv))
+            # (as ruas que atravessam: asfalto, calçada; o que estava no caminho sai)
+            for r_, l_ in ext:
+                v_ = np.subtract(l_[1], l_[0]); v_ = v_ / np.linalg.norm(v_)
+                ln_ = LineString([tuple(np.array(l_[0]) - v_ * 1.0), tuple(np.array(l_[1]) + v_ * 2.0)])
+                lg = r_.get('larg', 8.0); e_a = ln_.buffer(lg / 2, cap_style='flat'); e_c = ln_.buffer(lg / 2 + calc, cap_style='flat')
+                asfalto = unary_union([asfalto, e_a])
+                calc_rua = unary_union([calc_rua.difference(e_a), e_c.difference(asfalto)])
+                for nome_ in ('piso', 'verde', 'canteiro', 'particular', 'esplanada_srv', 'calc_av'):
+                    globals()[nome_] = globals()[nome_].difference(e_c)
+                sat_chao = {k_: g.difference(e_c) for k_, g in sat_chao.items()}
+                predios = [p for p in predios if not p['g'].intersects(e_c)]
+                pontos = [pt for pt in pontos if not e_c.contains(Point(pt['p']))]
+                cort_ = lambda m: [[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(e_c), 'geoms', [LineString(m).difference(e_c)]) if s_.geom_type == 'LineString' and s_.length > 1]
+                muros = [m2 for m in muros for m2 in cort_(m)]
+                cercas = [dict(c, pts=m2) for c in cercas for m2 in cort_(c['pts'])]
+                so_ruas = unary_union([so_ruas, e_a])
+                ruas.append(dict(r_, pts=[[round(x, 2), round(y, 2)] for x, y in ln_.coords]))
+            # (os quarteirões novos: casa em fila de frente pra rua — lote de 6 a 9 m, 11 a 15 m de fundo, colada na calçada ou
+            # recuada atrás do muro da garagem; o fundo é quintal. O pedaço pequeno demais pra casa vira pracinha)
+            via_n = unary_union([asfalto, calc_rua, calc_av])
+            # (os quarteirões em volta que ficaram sem casa — o terreno que sobrou do norte, o pedaço entre as ruas novas — entram
+            # também: o que tinha neles sai e vira lote)
+            R2 = Point(*J2w).buffer(230).intersection(norte_c).intersection(QUADRO.buffer(30)).difference(via_n.buffer(0.05))
+            vazios, parciais = [], []
+            for b in getattr(R2, 'geoms', [R2]):
+                if b.geom_type != 'Polygon' or b.area < 220 or b.distance(SOLIDO) < 10 or Q.contains(b.representative_point()): continue
+                cob_ = sum(p['g'].intersection(b).area for p in predios if p['g'].intersects(b)) / b.area
+                log('  quarteirão perto: %.0f m² em %s, coberto %.0f%%' % (b.area, np.round(b.centroid.coords[0]), 100 * cob_))
+                if cob_ < 0.2: vazios.append(b)
+                else: parciais.append(b)
+            if vazios:
+                vz = unary_union(vazios)
+                predios = [p for p in predios if not vz.contains(p['g'].centroid)]
+                pontos = [pt for pt in pontos if not vz.contains(Point(pt['p']))]
+                piso, verde, canteiro, particular, esplanada_srv = (g.difference(vz) for g in (piso, verde, canteiro, particular, esplanada_srv))
+                sat_chao = {k_: g.difference(vz) for k_, g in sat_chao.items()}
+                muros = [m2 for m in muros for m2 in ([[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(vz.buffer(0.5)), 'geoms', [LineString(m).difference(vz.buffer(0.5))]) if s_.geom_type == 'LineString' and s_.length > 1])]
+                log('quarteirões vazios em volta que recebem casa: %d (%.0f m²)' % (len(vazios), vz.area))
+            if parciais:
+                # (no quarteirão que já tem casa, o resto do terreno do norte — o mato, a areia, o cimento — vira lote, e a frente
+                # sem casa recebe casa)
+                pz = unary_union(parciais)
+                piso, verde, esplanada_srv = (g.difference(pz) for g in (piso, verde, esplanada_srv))
+                sat_chao = {k_: g.difference(pz) for k_, g in sat_chao.items()}
+                pontos = [pt for pt in pontos if not (pz.contains(Point(pt['p'])) and pt['k'] in ('arvore', 'arvore_grande'))]
+            Qb = unary_union([Q.difference(via_n.buffer(0.05))] + vazios + parciais)
+            _rq = _random.Random(23); n_casas = 0; n_prac = 0
+            for b in getattr(Qb, 'geoms', [Qb]):
+                if b.geom_type != 'Polygon' or b.area < 25: continue
+                casas_b = []
+                if b.area >= 220:
+                    bo = _orient(b.simplify(0.4), 1.0); cs = list(bo.exterior.coords)
+                    ocup_b = unary_union([p['g'] for p in predios if p['g'].intersects(b)]).buffer(0.3)
+                    for (ax, ay), (bx, by) in zip(cs, cs[1:]):
+                        L = math.hypot(bx - ax, by - ay)
+                        if L < 7: continue
+                        ex, ey = (bx - ax) / L, (by - ay) / L; nx, ny = -ey, ex
+                        if not via_n.buffer(0.3).contains(Point((ax + bx) / 2 - nx * 1.5, (ay + by) / 2 - ny * 1.5)): continue
+                        s_ = 0.0
+                        while s_ < L - 6:
+                            w = _rq.uniform(6, 9)
+                            if L - s_ - w < 6: w = L - s_
+                            if w > 12: w /= 2
+                            p0 = (ax + ex * s_, ay + ey * s_); p1 = (ax + ex * (s_ + w), ay + ey * (s_ + w)); s_ += w
+                            fundo = _rq.uniform(11, 15); rec = 0.0 if _rq.random() < 0.65 else 2.8
+                            lote_ = Polygon([p0, p1, (p1[0] + nx * fundo, p1[1] + ny * fundo), (p0[0] + nx * fundo, p0[1] + ny * fundo)])
+                            if lote_.intersection(ocup_b).area > 0.2 * lote_.area: continue
+                            casa = Polygon([(p0[0] + ex * 0.1 + nx * rec, p0[1] + ey * 0.1 + ny * rec), (p1[0] - ex * 0.1 + nx * rec, p1[1] - ey * 0.1 + ny * rec),
+                                            (p1[0] - ex * 0.1 + nx * fundo, p1[1] - ey * 0.1 + ny * fundo), (p0[0] + ex * 0.1 + nx * fundo, p0[1] + ey * 0.1 + ny * fundo)])
+                            casa = casa.intersection(b.buffer(-0.2)).difference(ocup_b.buffer(0.3))
+                            if casa.geom_type == 'MultiPolygon': casa = max(casa.geoms, key=lambda x: x.area)
+                            if casa.is_empty or casa.geom_type != 'Polygon' or casa.area < 30: continue
+                            dois = _rq.random() < 0.3; laje = _rq.random() < 0.25
+                            predios.append({'osm': None, 'tipo': 'house', 'nome': '', 'altura': 6.2 if dois else 3.2, 'andares': 2 if dois else 1,
+                                            'telhado': 'laje' if laje else 'telha', 'cor_telhado': None, 'rua': '', 'uso': '', 'loja': '', 'g': casa.simplify(0.1), 'nova': True})
+                            ocup_b = unary_union([ocup_b, casa]); casas_b.append(casa); n_casas += 1
+                if casas_b or b in parciais:
+                    particular = unary_union([particular, b])
+                else:
+                    meio = b.buffer(-calc)
+                    verde = unary_union([verde, meio]); calc_rua = unary_union([calc_rua, b.difference(meio)]); n_prac += 1
+                    for xx in np.arange(meio.bounds[0] + 4, meio.bounds[2], 9.0) if not meio.is_empty else []:
+                        for yy in np.arange(meio.bounds[1] + 4, meio.bounds[3], 9.0):
+                            if meio.buffer(-2.5).contains(Point(xx, yy)): pontos.append({'k': 'arvore', 'p': [round(xx, 2), round(yy, 2)]})
+            log('curva da Contorno: sai da diagonal a %d m do cruzamento; quarteirões novos com %d casas, %d pracinha(s)' % (LA, n_casas, n_prac))
         # (a beira de cima: até onde a faixa que desceu ainda tem chão)
         xs = np.linspace(B.bounds[0], B.bounds[2], 60)
         _, ys = campo(xs, np.full_like(xs, FONTE.bounds[3]), D2)
@@ -763,6 +869,17 @@ if PUXAR:
     portoes = [dict(g, u=round(puxa(g['u'], g['v'])[0], 2), v=round(puxa(g['u'], g['v'])[1], 2)) for g in d.get('portoes', [])]
     filas_uv = [dict(f, pts=[list(puxa(*c)) for c in f['pts']]) for f in d.get('filas', [])]
     pm_uv = [list(puxa(*c)) for c in d.get('pm', [])]
+    rua_ou_piso = unary_union([via, piso]).buffer(0.5)
+    for p in predios:
+        g = orient(p['g'] if p['g'].geom_type == 'Polygon' else max(p['g'].geoms, key=lambda x: x.area), 1.0); p['g'] = g
+        cs = list(g.exterior.coords)[:-1]; fr = []
+        for i in range(len(cs)):
+            (x0, y0), (x1, y1) = cs[i], cs[(i + 1) % len(cs)]
+            L = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+            if L < 2.2: continue
+            nx, ny = (y1 - y0) / L, -(x1 - x0) / L
+            if rua_ou_piso.contains(Point((x0 + x1) / 2 + nx * 4, (y0 + y1) / 2 + ny * 4)): fr.append(i)
+        p['frente'] = fr
     px_velho = px_uv
     U, cu = U_n, cu_n
     if TOPO_N is not None:
