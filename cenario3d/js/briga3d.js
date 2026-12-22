@@ -48,11 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=ad442090bf';
-import { criarMotor } from './movimentos3d.js?v=ad442090bf';
-import { GLTFLoader } from './GLTFLoader.js?v=ad442090bf';
-import { DRACOLoader } from './DRACOLoader.js?v=ad442090bf';
-import { CENAS } from '../dados/cenas_blender.js?v=ad442090bf';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=e915e7f1d9';
+import { criarMotor } from './movimentos3d.js?v=e915e7f1d9';
+import { GLTFLoader } from './GLTFLoader.js?v=e915e7f1d9';
+import { DRACOLoader } from './DRACOLoader.js?v=e915e7f1d9';
+import { CENAS } from '../dados/cenas_blender.js?v=e915e7f1d9';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -408,7 +408,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=ad442090bf');
+  const mod = await import('../dados/' + F.modelo + '?v=e915e7f1d9');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -830,7 +830,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=ad442090bf&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=e915e7f1d9&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);

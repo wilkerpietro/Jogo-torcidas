@@ -16743,6 +16743,25 @@ perguntou se cada foto anota de onde foi tirada no mapa, "pra ficar fiel".
   num arquivo por dia, dividido entre as frentes, e para em 14 mil. O que faltar continua no outro dia, e o que já veio fica.
   O panorama inteiro do Castelão passou a baixar só a faixa das fachadas (14 pedaços em vez de 28).
 
+## As árvores, os postes e as alturas dos prédios, do mapa (dono, 22/12/2026)
+
+O dono leu o artigo do MANIFEST (uma skill que monta cidades no Blender a partir do OpenStreetMap, com cada árvore mapeada e a
+altura medida de cada prédio) e respondeu "Sim" à proposta de puxar do mapa as árvores, os postes e as alturas para os
+arredores.
+
+- `osm_arredores.py` grava agora também `arredores/<id>.pontos.mjs`. Ele traz o que o mapa marca um a um: árvores (e as
+  fileiras de árvore, uma a cada 8 m), postes de luz e de rede, bancos, lixeiras, pontos de ônibus, semáforos, faixas, placas,
+  portões, cancelas, frades, catracas, hidrantes, orelhões, câmeras, outdoors, lojas, bares, postos e igrejas. Traz também
+  cada prédio com o número dele no mapa, os andares, a altura, a forma e a cor do telhado e a cor e o material da parede.
+  `--so-pontos` grava só ele. Os arredores 2D seguem no `.osm.mjs`, sem mudança; quem usa os pontos é o cenário 3D.
+- **O que o mapa tem varia muito de cidade para cidade.** Fortaleza tem andares em quase todos os prédios do Castelão. São Paulo
+  tem nos da Neo Química. Em Porto Alegre, no Recife e em Salvador não tem nenhum. Lá a altura sai do satélite e do Street View,
+  e onde não houver, da altura de casa (um ou dois andares). As árvores vão de quase nada (Couto Pereira, Vila Belmiro) a 953
+  (Maracanã). Onde o mapa não tem, as árvores vêm do satélite (a copa verde) ou entram à mão.
+- Outras ideias do artigo que ficam para quando os arredores forem para o palco 3D: a lista de peças de cada cena conferida
+  por teste (dá para andar de cada saída até cada entrada, nada flutua, o número de polígonos cabe no celular) e a câmera que
+  se aproxima do jogador quando um prédio fica entre os dois.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
