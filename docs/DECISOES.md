@@ -17196,10 +17196,11 @@ Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a lut
 
 ### O que o dono explicou da briga de verdade (22/12/2026, por áudio), e o que muda no plano
 
-- **O estádio fica como está**: "da forma que está hoje no estádio, a briga já está boa, porque existe a provocação e quando a provocação escala, isso gera a briga". O plano não mexe nele. Proposta (falta o ok): levar a mesma ideia, provocação que escala, pras brigas de rua, praça e pista.
+- **O estádio fica como está**: "da forma que está hoje no estádio, a briga já está boa, porque existe a provocação e quando a provocação escala, isso gera a briga". O plano não mexe nele. **A provocação é só dentro do estádio** (correção do dono, no mesmo dia; a proposta de levá-la pra rua caiu).
 - **Dois blocos, duas linhas**: os mais fortes e corajosos na frente ditam o ritmo dos de trás, que têm menos coragem.
 - **Caiu um forte, o bonde sente**: tenta revidar logo; se não consegue, recua. O recuo é definitivo (está mais fraco) ou estratégico (se reposiciona e volta).
 - **Pedra e bomba** fazem parte. **Tiro existe em alguns estados, mas o jogo não retrata.**
 - **A PM** entra quando a briga demora ou tem ferido demais. Os membros saem do foco, os bondes ficam de longe tacando pedra e bomba, a PM dispersa mais com efeito moral, e a briga encerra quando não há mais distância pra arremessar.
 - **Onde acontece**: na ida ao estádio, na concentração, nos arredores, no metrô; fora de jogo, na rua, no bar ou contra a sede. Atacar a sede é covardia muito mal vista entre as torcidas; acontece, mas não em todo estado.
 - **No plano**: a proposta 3 (ondas) passa a nascer da queda de um forte, e não de um relógio. A 4 (vários focos) sai: a briga dele é de dois blocos. Na 2 e na 7, o fim viria da distância entre os bondes, no lugar dos 35 s de separação decididos em 23/11/2026 (falta o ok).
+- **O começo fora do estádio** (dono, 22/12/2026): "já é um bonde que está procurando a briga. Então, um bonde vai em direção ao outro". Quem espera não fica parado: com quantidade parecida, também vai pra cima; com menos gente, fica recuado aguardando o ataque. Isto substitui a proposta 1 (começo em fases). Ainda sem código.
