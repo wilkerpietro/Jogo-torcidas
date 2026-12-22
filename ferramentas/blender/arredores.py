@@ -80,6 +80,9 @@ M['posto_az'] = MAT('posto_azul', None, (0.04, 0.22, 0.58), rug=0.45)
 M['posto_vd'] = MAT('posto_verde', None, (0.12, 0.62, 0.22), rug=0.45)
 M['posto_forro'] = MAT('posto_forro', None, (0.93, 0.93, 0.91), rug=0.6, luz=(1, 1, 0.95, 0.6))
 M['branco_pint'] = MAT('reboco_branco', 'reboco', (0.93, 0.93, 0.91), 3.0)
+# (o telhado branco do ginásio do CFO. A cor saiu de um teste com a luz da foto de cima — o sol e o céu azulado: esta
+# laje lisa sai (220, 232, 236), e no satélite o telhado é (221, 232, 232). Com a cor do mapa, #dfe9ea, saía estourada)
+M['telhado_branco'] = MAT('telhado_branco', None, (0.47, 0.51, 0.50), rug=0.6)
 # (o terreno baldio da saída da rotatória, no Street View de set/2024: o capim seco cor de palha; o CFO: o gradil de tela
 # soldada verde-oliva, com os montantes da mesma cor)
 M['palha'] = MAT('capim_palha', 'grama', (1.85, 1.0, 2.3), 1.4) if B.FOTO else MAT('capim_palha', 'folha', (1.3, 1.05, 0.65), 3.0)
@@ -355,7 +358,7 @@ def _convexo(pts):
     return True
 
 
-def telhado(pts, h, tipo, rnd, mat_parede):
+def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None):
     """o telhado: a laje com platibanda e caixa d'água; a telha ou o amianto em duas águas (o lote retangular) ou em pirâmide"""
     from mathutils import geometry
     n = len(pts); A = area(pts)
@@ -371,7 +374,7 @@ def telhado(pts, h, tipo, rnd, mat_parede):
             try:
                 f = K.bm.faces.new([vs[i] for i in tri])
             except ValueError: continue
-            f.material_index = M['laje']; f.normal_update()
+            f.material_index = M['laje'] if mat_laje is None else mat_laje; f.normal_update()
             if f.normal.z < 0: f.normal_flip()
         for i in range(n):
             (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
@@ -449,9 +452,10 @@ for p in D['predios']:
         K.prisma(fx, h - 1.1, 1.1, M['posto_vd'], topo=False); telhado(pts, h, 'laje', rnd, M['posto_vd']); nf += 1
         continue
     if p.get('fachada') == 'mosaico':
-        # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa; a laje em cima, branca como no
-        # satélite e na borda do telhado do Street View — a cor do telhado no mapa também é o branco-azulado #dfe9ea)
-        K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['branco_pint']); nf += 1
+        # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa. O telhado é branco no satélite e na
+        # borda que o Street View mostra, e o mapa dá a ele o branco-azulado #dfe9ea: a laje sai lisa nessa cor, sem a
+        # textura do concreto, e a platibanda em tinta branca)
+        K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['branco_pint'], M['telhado_branco']); nf += 1
         continue
     if cima is baixo or n_and < 2: K.prisma(pts, 0, h, baixo, topo=False)
     else: K.prisma(pts, 0, 3.0, baixo, topo=False); K.prisma(pts, 3.0, h - 3.0, cima, topo=False)

@@ -17275,8 +17275,11 @@ areia, atrás do gradil verde de tela soldada de 2 m, na beira da calçada de bl
   calçada vai até uma faixa de cimento no pé do gradil, e no satélite o calçamento claro vai da beira do asfalto até a
   linha do gradil. O lado da rua de cada gradil, até 9 m dele, vira calçada (1.603 m²): o bloquete e, no pé do gradil, a
   faixa de cimento de 1,2 m.
-- O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam. A laje do ginásio
-  passa de cinza para branca: no satélite o telhado é branco, e o mapa também dá a ele a cor branco-azulada #dfe9ea.
+- O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam.
+- O telhado do ginásio deixa de ser a laje de concreto cinza e passa a ser uma laje lisa branca; a platibanda passa
+  para a tinta branca. No satélite e na borda que o Street View mostra o telhado é branco, e o mapa dá a ele o
+  branco-azulado #dfe9ea. A cor (0,47; 0,51; 0,50) saiu de um teste com a luz da foto de cima: a laje sai
+  (220, 232, 236), e no satélite o telhado é (221, 232, 232). Com a cor do mapa, a laje estourava no branco.
 
 **As manchas pretas no chão.** O Blender pinta de preto o chão que sai duas vezes na mesma altura, e também a fresta de
 poucos centímetros entre duas lajes de calçada, porque por ela se vê o chão de baixo na sombra.
@@ -17289,6 +17292,20 @@ poucos centímetros entre duas lajes de calçada, porque por ela se vê o chão 
 
 **O chão andável** passa de 105.041 para 97.005 células: o terreno e o pátio do CFO ficam fechados, e a calçada até o gradil
 abre. Os caminhos das torcidas até as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.
+
+**A conferência.** As fotos de rua e de drone saíram de novo com a planta nova, do mesmo ponto das fotos de referência:
+- a mureta: a mureta branca fica antes da ponte, no mesmo lugar do Street View;
+- o terreno: o guarda-corpo de tubo na beira da calçada e o capim seco batem com a foto. O outdoor da foto não está no
+  modelo;
+- o CFO: da rua para dentro, na mesma ordem da foto, vêm a calçada de bloquete, a faixa de cimento no pé do gradil, o
+  gradil verde, o pátio vazio e o ginásio. As manchas pretas sumiram;
+- os drones e a trincheira: nenhuma mancha preta;
+- de cima: o telhado do ginásio sai (220, 232, 235), e no satélite é (221, 232, 232).
+
+A foto de cima desta conferência saiu numa montagem só dela. Quando as fotos de rua vêm antes na mesma montagem, o sol
+delas fica na cena, e a foto de cima sai com dois sóis, mais clara. Na foto de cima anterior, o asfalto saía (93, 94, 94)
+e agora sai (78, 80, 81); o capim do terreno saía (188, 165, 126) e agora sai (155, 137, 107). No satélite o capim é
+(171, 156, 131). Para acertar cor contra o satélite, vale a foto de cima de uma montagem sem as fotos de rua.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
