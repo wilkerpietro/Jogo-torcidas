@@ -83,6 +83,9 @@ M['branco_pint'] = MAT('reboco_branco', 'reboco', (0.93, 0.93, 0.91), 3.0)
 # (o telhado branco do ginásio do CFO. A cor saiu de um teste com a luz da foto de cima — o sol e o céu azulado: esta
 # laje lisa sai (220, 232, 236), e no satélite o telhado é (221, 232, 232). Com a cor do mapa, #dfe9ea, saía estourada)
 M['telhado_branco'] = MAT('telhado_branco', None, (0.47, 0.51, 0.50), rug=0.6)
+# (o outdoor: o anúncio na cara do painel, com a UV pronta; o poste de ferro azul, como o do terreno da rotatória do Castelão)
+M['anuncio'] = MAT('outdoor_anuncio', 'outdoor', (1, 1, 1), 1.0, rug=0.55)
+M['azul_outdoor'] = MAT('ferro_azul_escuro', None, (0.04, 0.11, 0.28), rug=0.5, metal=0.3)
 # (o terreno baldio da saída da rotatória, no Street View de set/2024: o capim seco cor de palha; o CFO: o gradil de tela
 # soldada verde-oliva, com os montantes da mesma cor)
 M['palha'] = MAT('capim_palha', 'grama', (1.85, 1.0, 2.3), 1.4) if B.FOTO else MAT('capim_palha', 'folha', (1.3, 1.05, 0.65), 3.0)
@@ -745,6 +748,34 @@ for i, pt in enumerate(D['pontos']):
         m = rua_perto(x, y)
         if m:
             ang = math.atan2(m[2] - y, m[1] - x); P.abrigo_onibus(K, M, x, y, ang + math.pi / 2)
+    elif k == 'outdoor':
+        # (o outdoor num poste só: o painel na frente do poste, a passarela com guarda-corpo e os refletores embaixo dele, a
+        # cara com o anúncio virada para `rumo` e as costas de chapa. O poste sobe reto, sem escora, como na foto. O que o mapa
+        # marca sem rumo olha para a rua mais perto)
+        if 'rumo' in pt: rumo = math.radians(pt['rumo'])
+        else:
+            m = rua_perto(x, y); rumo = math.atan2(m[2] - y, m[1] - x) if m else 0.0
+        L_, H_, z0_ = pt.get('larg', 9.0), pt.get('alt', 3.0), pt.get('z0', 5.0)
+        nx_, ny_ = math.cos(rumo), math.sin(rumo); ex_, ey_ = -ny_, nx_          # (a normal da cara e a direita de quem olha)
+        F = lambda d, e, z: (x + nx_ * d + ex_ * e, y + ny_ * d + ey_ * e, z)
+        K.cilindro(x, y, -0.05, 0.6, 0.25, M['esplanada'], lados=10)            # a sapata
+        K.cilindro(x, y, 0.2, 0.23, z0_ + H_ * 0.6 - 0.2, M['azul_outdoor'], lados=10, r2=0.2)
+        K.caixa(*F(0.3, 0, z0_ + H_ * 0.45)[:2], z0_ + H_ * 0.45, 0.35, 0.6, 0.35, M['azul_outdoor'], rot=rumo + math.pi / 2)
+        K.caixa(*F(0.55, 0, 0)[:2], z0_ - 0.05, L_ + 0.1, 0.3, H_ + 0.1, M['grade_cinza'], rot=rumo + math.pi / 2)
+        d_ = 0.72
+        K.quad(F(d_, -L_ / 2, z0_), F(d_, L_ / 2, z0_), F(d_, L_ / 2, z0_ + H_), F(d_, -L_ / 2, z0_ + H_), M['anuncio'],
+               uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+        zp = z0_ - 0.9                                                           # a passarela, 0,9 m abaixo da cara
+        K.caixa(*F(d_ + 0.45, 0, 0)[:2], zp - 0.06, L_ + 0.2, 0.9, 0.06, M['grade_cinza'], rot=rumo + math.pi / 2)
+        K.caixa(*F(d_ + 0.2, 0, 0)[:2], zp - 0.3, L_ + 0.2, 0.2, 0.24, M['grade_cinza'], rot=rumo + math.pi / 2)
+        for zz_ in (zp + 0.45, zp + 0.9):
+            K.tubo(F(d_ + 0.88, -L_ / 2 - 0.1, zz_), F(d_ + 0.88, L_ / 2 + 0.1, zz_), 0.025, M['grade_cinza'])
+        for j_ in range(int(L_ // 2) + 1):
+            e_ = -L_ / 2 - 0.1 + j_ * (L_ + 0.2) / int(L_ // 2)
+            K.tubo(F(d_ + 0.88, e_, zp), F(d_ + 0.88, e_, zp + 0.9), 0.025, M['grade_cinza'])
+        for e_ in (-L_ * 0.375, -L_ * 0.125, L_ * 0.125, L_ * 0.375):            # os refletores, na beira da passarela
+            K.tubo(F(d_ + 0.9, e_, zp + 0.05), F(d_ + 1.5, e_, zp + 0.35), 0.03, M['grade_cinza'])
+            K.caixa(*F(d_ + 1.55, e_, 0)[:2], zp + 0.3, 0.45, 0.3, 0.22, M['preto'], rot=rumo + math.pi / 2)
 # (os postes de rede: o de concreto com a cruzeta; a fiação de três fios e o feixe dos cabos pretos)
 pontas = []
 for i, pr in enumerate(D['postes_rede']):

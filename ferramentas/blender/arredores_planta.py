@@ -1450,6 +1450,17 @@ if not terreno.is_empty:
     log('terreno baldio da Paulino Rocha com a JK: %.0f m² (%.0f de capim seco, %.0f pelado), %d moitas e %d árvores do satélite, '
         'guarda-corpo de tubo em %d trechos (%.0f m); sai a Rua Pedro Veríssimo de serviço e %d poste(s) dela'
         % (terreno.area, terreno_capim.area, terreno.area - terreno_capim.area, n_mo, n_ar, n_gc, l_gc, _n_pr))
+    # O OUTDOOR DO TERRENO (dono, 22/12/2026: "Coloque"). No Street View de set/2024 é um painel de uns 12 × 4,2 m num poste
+    # azul, com a passarela embaixo, virado para a rotatória. O pé saiu da sombra no satélite: a linha fina do poste e, no fim
+    # dela, a faixa escura de 12,7 m do painel, para o mesmo lado da sombra da árvore ao lado. O rumo da foto até o pé bate em
+    # 2°; com a lente da foto, a cara do painel vai de 7,9 a 12,2 m de altura. A cara olha para (−0,90; −0,43), de frente
+    # para a câmera da foto, a 34° dela
+    _od = Point(113.2, -254.5)
+    if terreno.buffer(-1).contains(_od):
+        pontos.append({'k': 'outdoor', 'p': [_od.x, _od.y], 'rumo': round(math.degrees(math.atan2(-0.434, -0.90)), 1),
+                       'larg': 12.0, 'alt': 4.2, 'z0': 7.9})
+        log('outdoor no terreno: o pé em (%.1f, %.1f), o painel de 12 × 4,2 m de 7,9 a 12,1 m, virado a %.1f°'
+            % (_od.x, _od.y, pontos[-1]['rumo']))
 # O CENTRO DE FORMAÇÃO OLÍMPICA É SÓ O GINÁSIO (dono, 22/12/2026, com o Street View da rotatória de jan/2025: "no CFO não tem
 # essas casas na beira da pista, é só o ginásio mesmo"). Na frente do ginásio fica o pátio vazio de concreto e areia atrás do
 # gradil verde de tela soldada, de 2 m, na beira da calçada de bloquete. O mapa dava ali uma "parte" de 2,8 m de altura

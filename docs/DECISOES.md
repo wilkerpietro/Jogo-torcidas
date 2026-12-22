@@ -17307,6 +17307,30 @@ delas fica na cena, e a foto de cima sai com dois sóis, mais clara. Na foto de 
 e agora sai (78, 80, 81); o capim do terreno saía (188, 165, 126) e agora sai (155, 137, 107). No satélite o capim é
 (171, 156, 131). Para acertar cor contra o satélite, vale a foto de cima de uma montagem sem as fotos de rua.
 
+### O outdoor do terreno ao lado da rotatória (22/12/2026)
+Na conferência do terreno ficou faltando o outdoor da foto do Street View, e o dono pediu: "Coloque".
+
+**Onde fica.** O pé saiu da sombra no satélite. Vê-se a linha fina do poste e, no fim dela, a faixa escura de 12,7 m do
+painel, para o mesmo lado da sombra da árvore ao lado. O pé fica em (113,2; −254,5), dentro do terreno, a 40,7 m da câmera
+da foto. O rumo da foto até ele bate em 2°. O satélite também mostra o painel visto de cima, deitado pela inclinação da
+foto e alinhado com a faixa da sombra.
+
+**O tamanho e o lado.** Com a lente da foto (uns 560 px de foco), a cara do painel tem 58 px de altura a 40,7 m, ou seja,
+4,2 m, e vai de 7,9 m a 12,2 m do chão. A largura, tirada a inclinação, dá uns 13 m, e a faixa da sombra tem 12,7 m: o
+painel ficou com 12 m. A cara olha para (−0,90; −0,43), para o lado da rotatória, a 34° da câmera da foto. As costas são
+de chapa cinza.
+
+**A peça.** O poste é de ferro azul, com 0,45 m de diâmetro, sobre uma sapata de concreto. O painel fica na frente do
+poste. Embaixo dele vai a passarela de 0,9 m com guarda-corpo e os quatro refletores. O poste sobe reto até o painel, sem
+escora, como na foto. Na planta, o outdoor é um ponto com o rumo, a largura, a altura e a altura da cara. Um outdoor que o
+mapa marque sem rumo olha para a rua mais perto, com 9 × 3 m a 5 m do chão; hoje nenhum estádio tem um.
+
+**O anúncio** é genérico, sem marca e sem letra, mas com a cara do da foto: à esquerda duas torres de apartamento no céu,
+com a mata embaixo; à direita o fundo branco com o selo verde, a marca em cinza, a faixa verde do meio e a tarja de baixo.
+A folha sai do código, com um sorteio próprio, para não mexer nas outras folhas.
+
+O terreno já estava fechado, então o chão andável e os caminhos das torcidas ficam iguais.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

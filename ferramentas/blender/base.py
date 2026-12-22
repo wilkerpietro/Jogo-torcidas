@@ -255,6 +255,40 @@ def gerar_texturas(semente=7):
     rgb = np.stack([0.20 + 0.2 * v, 0.36 + 0.2 * v, 0.14 + 0.1 * v], axis=2)
     rgb[fl] = np.array([0.93, 0.33, 0.45]) * (0.8 + 0.3 * v[fl])[:, None]
     T['flor'] = _img('flor', rgb)
+    # O ANÚNCIO DO OUTDOOR (o do terreno da rotatória do Castelão, no Street View de set/2024: um lançamento de apartamentos).
+    # Genérico, sem marca e sem letra: à esquerda a foto de duas torres no céu, com a mata embaixo; à direita o fundo branco
+    # com o selo verde, a marca em cinza, a faixa verde do meio e a tarja de baixo. A folha é quadrada e estica no painel:
+    # s vai na largura e t na altura (0 em cima). Tem o sorteio dela, para não mexer no das outras folhas
+    ro = np.random.default_rng(semente + 101)
+    s_, t_ = xx / N, yy / N
+    rgb = np.empty((N, N, 3)); rgb[...] = (0.94, 0.95, 0.94)
+    foto = s_ < 0.44
+    ceu = np.stack([0.60 + 0.28 * t_, 0.73 + 0.2 * t_, 0.90 + 0.06 * t_], axis=2); rgb[foto] = ceu[foto]
+    for s0, s1, t0 in ((0.05, 0.17, 0.10), (0.21, 0.31, 0.26)):
+        torre = foto & (s_ >= s0) & (s_ < s1) & (t_ >= t0)
+        rgb[torre] = (0.82, 0.82, 0.80)
+        jan = torre & (((xx - int(s0 * N)) % 8) < 4) & (((yy - int(t0 * N)) % 16) >= 6)
+        rgb[jan] = (0.34, 0.42, 0.50)
+        rgb[foto & (s_ >= s1) & (s_ < s1 + 0.03) & (t_ >= t0 + 0.03)] = (0.56, 0.58, 0.60)
+    mata = foto & (t_ > 0.80 - 0.05 * fbm(N, ro, 24, 3))
+    rgb[mata] = np.array([0.18, 0.40, 0.20]) * (0.8 + 0.4 * fbm(N, ro, 32, 3)[mata])[:, None]
+    def _ret(s0, s1, t0, t1, cor): rgb[(s_ >= s0) & (s_ < s1) & (t_ >= t0) & (t_ < t1)] = cor
+    _ret(0.30, 0.42, 0.85, 0.94, (0.16, 0.60, 0.30))                       # a etiqueta verde da foto
+    for ds, dt in ((0.0, 0.0), (-0.012, 0.035), (0.012, 0.035)):              # o selo: três folhas
+        rgb[((s_ - 0.535 - ds) / 0.014) ** 2 + ((t_ - 0.27 - dt) / 0.045) ** 2 < 1] = (0.22, 0.52, 0.28)
+    _ret(0.48, 0.60, 0.40, 0.48, (0.52, 0.55, 0.56))                       # a marca
+    _ret(0.48, 0.58, 0.51, 0.53, (0.62, 0.64, 0.65))
+    _ret(0.48, 0.95, 0.09, 0.12, (0.40, 0.46, 0.44))                       # a linha de cima
+    _ret(0.70, 0.93, 0.25, 0.30, (0.18, 0.45, 0.26))                       # a chamada em cima da faixa
+    _ret(0.66, 0.96, 0.36, 0.53, (0.16, 0.62, 0.32))                       # a faixa verde
+    for k in range(7): _ret(0.69 + k * 0.035, 0.69 + k * 0.035 + 0.026, 0.40, 0.49, (0.97, 0.98, 0.97))
+    _ret(0.72, 0.90, 0.57, 0.61, (0.45, 0.48, 0.48))                       # a linha de baixo
+    _ret(0.44, 1.00, 0.74, 0.79, (0.20, 0.44, 0.24))                       # a tarja: a mata continua
+    _ret(0.47, 0.61, 0.83, 0.93, (0.10, 0.18, 0.40))                       # o telefone
+    _ret(0.64, 0.82, 0.86, 0.90, (0.45, 0.48, 0.48)); _ret(0.85, 0.96, 0.85, 0.92, (0.30, 0.38, 0.55))
+    borda = (s_ < 0.006) | (s_ > 0.994) | (t_ < 0.018) | (t_ > 0.982)
+    rgb[borda] = (0.24, 0.25, 0.26)
+    T['outdoor'] = _img('outdoor', rgb)
     if FOTO: T['folhagem'] = folhagem(rng)
     return texturas_de_foto(T) if FOTO else T
 
