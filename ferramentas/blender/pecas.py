@@ -17,6 +17,7 @@ cima; a fachada olha pra −y. `Quadro(ox, oy, ang)` leva pro mundo.
 """
 import math, random
 from mathutils import Vector
+import base as B
 
 class Quadro:
     def __init__(self, K, ox, oy, ang, oz=0.0):
@@ -99,7 +100,7 @@ def materiais_padrao(MAT):
     M['intertravado'] = MAT('intertravado', 'intertravado', (1, 1, 1), 2.0)
     M['tela'] = MAT('tela', 'tela', (1, 1, 1), 1.0, alfa=True)
     M['flor'] = MAT('flor', 'flor', (1, 1, 1), 2.0)
-    M['grama'] = MAT('grama', 'folha', (1.15, 1.1, 0.9), 3.0)
+    M['grama'] = MAT('grama', 'grama', (1, 1, 1), 1.4) if B.FOTO else MAT('grama', 'folha', (1.15, 1.1, 0.9), 3.0)
     M['quadra'] = MAT('quadra', 'concreto', (0.35, 0.62, 0.45), 4.0)
     M['quadra_az'] = MAT('quadra_az', 'concreto', (0.35, 0.50, 0.75), 4.0)
     M['lixo'] = MAT('lixo', None, (0.05, 0.05, 0.06), rug=0.4)

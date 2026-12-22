@@ -16771,6 +16771,31 @@ arredores.
   por teste (dá para andar de cada saída até cada entrada, nada flutua, o número de polígonos cabe no celular) e a câmera que
   se aproxima do jogador quando um prédio fica entre os dois.
 
+## O visual novo, em prova na Rua B (dono, 22/12/2026)
+
+O dono mandou um vídeo de referência (uma demo de moto em three.js) e escreveu: "Pra você ter uma noção, eu quero que o jogo
+tenha esse nível de detalhe gráficos e suavidade, desenvolvido em threejs usando o blender pra modelar". A prova é na Rua B (a
+do comércio), com antes e depois para o dono aprovar. Até a aprovação, o jogo segue igual. O visual novo só liga com
+`?visual=novo` na página.
+
+- **Texturas de foto CC0** (`ferramentas/blender/texturas_cc0/`, ambientCG, 3,4 MB). Cada uma tem a cor (1024 px), o relevo e
+  a aspereza (512 px): asfalto gasto, concreto liso da calçada, bloquete cinza e vermelho, paralelepípedo, reboco liso e
+  descascado, tijolo, telha, terra com mato, grama, concreto em placas e metal galvanizado. Com `FOTO=1` no ambiente,
+  `base.py` usa as fotos no lugar das texturas feitas por conta. Cada foto cobre o tamanho de verdade dela, e as claras demais
+  (o concreto liso) escurecem até o tom do chão. A cor de cada parede segue pintando o reboco. O modelo da prova é
+  `cenario3d/dados/cena3d_rua_b_foto.js` (1,8 MB de GLB, contra 0,9 MB do atual).
+- **No palco 3D** (`briga3d.js`, com `?visual=novo`):
+  - o material PBR inteiro do glTF no lugar do Lambert (a cor, o relevo e a aspereza da foto);
+  - o céu de foto (Poly Haven, CC0, `cenario3d/img/ceu_dia.jpg`) no fundo e refletindo nas coisas;
+  - o tom de cinema (ACES);
+  - a sombra macia do sol, num quadrado de 70 m em volta do que a câmera olha, com as pessoas fazendo sombra também;
+  - a névoa de distância da cor do horizonte.
+  - O sol da tarde fica a uns 35 graus, e não mais rente: rente, a sombra das casas cobria a rua toda.
+  - A escolha do modelo `*_foto.js` cai no modelo de sempre onde ele não existir.
+- **O que falta, se aprovar:** fazer as fotos virarem o padrão de todas as cenas (as três ruas, a pista e as três praças);
+  árvores de folha (cartões com recorte); o borrão de movimento ao correr; um ajuste de qualidade para o celular (a sombra é a
+  parte cara: sem ela ou com mapa menor); e o Castelão já nesse visual.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

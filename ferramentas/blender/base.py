@@ -235,6 +235,42 @@ def gerar_texturas(semente=7):
     rgb = np.stack([0.20 + 0.2 * v, 0.36 + 0.2 * v, 0.14 + 0.1 * v], axis=2)
     rgb[fl] = np.array([0.93, 0.33, 0.45]) * (0.8 + 0.3 * v[fl])[:, None]
     T['flor'] = _img('flor', rgb)
+    return texturas_de_foto(T) if FOTO else T
+
+# ---------------------------------------------------------------------
+# AS TEXTURAS DE FOTO (dono, 22/12/2026: "eu quero que o jogo tenha esse nível de detalhe gráficos e suavidade"). Com
+# FOTO=1 no ambiente, as texturas feitas por conta dão lugar às de foto CC0 de texturas_cc0/ (a cor, o relevo e a aspereza),
+# e cada uma cobre o tamanho de verdade dela (em metros).
+# ---------------------------------------------------------------------
+FOTO = os.environ.get('FOTO') == '1'
+PASTA_FOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'texturas_cc0')
+FOTOS = {  # textura do jogo → (pasta, metros que a foto cobre)
+    'asfalto': ('Asphalt025C', 3.0), 'calcada': ('Concrete034', 2.2), 'intertravado': ('PavingStones099', 2.0),
+    'bloquete_vermelho': ('PavingStones114', 1.6), 'paralelepipedo': ('PavingStones070', 1.6), 'reboco': ('Plaster002', 2.5),
+    'descascado': ('PaintedPlaster016', 2.5), 'tijolo': ('Bricks101', 1.5), 'telha': ('RoofingTiles014A', 2.9),
+    'terra': ('Ground068', 3.0), 'grama': ('Grass004', 1.4), 'concreto': ('Concrete031', 2.5), 'metal': ('Metal032', 1.0),
+}
+
+
+TOM_FOTO = {'calcada': (0.66, 0.64, 0.60), 'concreto': (0.78, 0.77, 0.74), 'intertravado': (0.85, 0.83, 0.80)}
+
+
+def _foto(pasta, mapa, cor):
+    caminho = os.path.join(PASTA_FOTO, pasta, mapa + '.jpg')
+    im = bpy.data.images.load(caminho, check_existing=True)
+    if not cor: im.colorspace_settings.name = 'Non-Color'
+    im.pack()
+    return im
+
+
+def texturas_de_foto(T):
+    """põe as fotos em T (a cor) e em T['_relevo'] e T['_aspereza']"""
+    T['_relevo'], T['_aspereza'], T['_metros'] = {}, {}, {}
+    for nome, (pasta, metros) in FOTOS.items():
+        T[nome] = _foto(pasta, 'Color', True)
+        T['_relevo'][nome] = _foto(pasta, 'NormalGL', False)
+        T['_aspereza'][nome] = _foto(pasta, 'Roughness', False)
+        T['_metros'][nome] = metros
     return T
 
 # ---------------------------------------------------------------------
@@ -262,6 +298,22 @@ class Materiais:
                 nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
             else:
                 nt.links.new(ti.outputs['Color'], b.inputs['Base Color'])
+            fotos = self.T.get('_relevo', {})
+            if tex in fotos:
+                # (a foto: o relevo num Normal Map e a aspereza dela — o glTF leva os dois)
+                tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = fotos[tex]
+                nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(tn.outputs['Color'], nm.inputs['Color'])
+                nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+                tr = nt.nodes.new('ShaderNodeTexImage'); tr.image = self.T['_aspereza'][tex]
+                nt.links.new(tr.outputs['Color'], b.inputs['Roughness'])
+                metros = self.T['_metros'][tex]
+                # (as fotos claras demais — o concreto liso é quase branco — escurecem até o tom do chão de verdade)
+                tom = TOM_FOTO.get(tex)
+                if tom and cor == (1, 1, 1):
+                    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+                    mix.inputs['Factor'].default_value = 1.0
+                    nt.links.new(ti.outputs['Color'], mix.inputs['A']); mix.inputs['B'].default_value = (*tom, 1)
+                    nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
             if alfa:
                 # (o Round no alfa: o glTF sai com alphaMode MASK — recorte, sem ordenar)
                 rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'
