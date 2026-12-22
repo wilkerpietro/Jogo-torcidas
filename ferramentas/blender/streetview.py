@@ -10,23 +10,51 @@ X-Goog-Api-Key), e o proxy da sessão põe ela em cada pedido.
 
   python3 ferramentas/blender/streetview.py dados.json LAT LON NORTE PASTA [passo_m] [zoom]
 
-  dados.json  o que a bancada tira com window.dadosArredores (as ruas, em metros do quadro da ficha);
+  dados.json  o que a bancada tira com window.dadosArredores (as ruas, em metros do quadro da ficha), ou o
+              <id>.osm.mjs de osm_arredores.py (o quadro é a `meia` dele);
   LAT LON     o meio do campo; NORTE o `norte` da ficha (a mesma conta de osm_arredores.py);
   PASTA       sai: panos/<id>.jpg (o panorama inteiro), vistas/<id>_<lado>.jpg (as duas calçadas, de frente),
               panos.json (onde fica cada um, em u, v, a data e o endereço), satelite.jpg (o quadro visto de cima).
 """
-import json, math, os, sys, urllib.request, io
+import json, math, os, sys, urllib.request, io, time, datetime, fcntl
 import numpy as np
 from PIL import Image
 
 API = 'https://tile.googleapis.com/v1/'
 
 
+# O LIMITE DO GOOGLE (a Map Tiles API): 15 mil pedaços de Street View por dia por projeto, 100 mil por mês de graça
+# (US$ 2 a cada mil acima). As frentes que baixam ao mesmo tempo dividem um contador só, por dia (no horário do Pacífico,
+# que é o do Google); ao chegar no TETO, param.
+CONTADOR = os.environ.get('SV_CONTADOR', '/tmp/sv_contador')
+TETO = int(os.environ.get('SV_TETO', '14000'))
+
+
+class SemCota(Exception): pass
+
+
+def gastar(n):
+    dia = (datetime.datetime.utcnow() - datetime.timedelta(hours=8)).strftime('%Y-%m-%d')
+    arq = CONTADOR + '_' + dia + '.txt'
+    with open(arq, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX); f.seek(0)
+        usados = sum(int(x) for x in f.read().split() if x.strip().isdigit())
+        if usados + n > TETO: raise SemCota(f'cota do dia: {usados} de {TETO} pedaços')
+        f.write(f'{n}\n'); f.flush(); fcntl.flock(f, fcntl.LOCK_UN)
+    return usados + n
+
+
 def pedir(caminho, corpo=None, bruto=False):
     req = urllib.request.Request(API + caminho, data=json.dumps(corpo).encode() if corpo is not None else None,
                                  headers={'Content-Type': 'application/json'}, method='POST' if corpo is not None else 'GET')
-    with urllib.request.urlopen(req, timeout=60) as r:
-        b = r.read()
+    for tentativa in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                b = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and tentativa < 3: time.sleep(5 * (tentativa + 1)); continue
+            raise
     return b if bruto else json.loads(b)
 
 
@@ -73,10 +101,14 @@ def pontos_nas_ruas(dados, passo):
 
 
 def panorama(ses, pid, meta, zoom):
+    """o panorama, só na faixa das fachadas (no zoom 3, as duas fileiras do meio: de 35 graus pra cima a 75 pra baixo —
+    o céu e o carro do Google ficam de fora, e cada panorama gasta 14 pedaços em vez de 28)"""
     W = meta['imageWidth'] >> (5 - zoom); H = meta['imageHeight'] >> (5 - zoom)
     nx, ny = math.ceil(W / 512), math.ceil(H / 512)
-    im = Image.new('RGB', (nx * 512, ny * 512))
-    for y in range(ny):
+    fileiras = [y for y in range(ny) if (y + 1) * 512 > H * 0.30 and y * 512 < H * 0.80] if zoom >= 3 else list(range(ny))
+    gastar(nx * len(fileiras))
+    im = Image.new('RGB', (nx * 512, ny * 512), (200, 210, 220))
+    for y in fileiras:
         for x in range(nx):
             b = pedir(f'streetview/tiles/{zoom}/{x}/{y}?session={ses}&panoId={pid}', bruto=True)
             im.paste(Image.open(io.BytesIO(b)).convert('RGB'), (x * 512, y * 512))
@@ -134,7 +166,14 @@ def satelite(Q, dados, pasta, zoom=19):
 
 
 def main():
-    dados = json.load(open(sys.argv[1])); lat0, lon0, norte = map(float, sys.argv[2:5]); pasta = sys.argv[5]
+    if sys.argv[1].endswith('.mjs'):
+        t = open(sys.argv[1]).read(); dados = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
+        dados['quadro'] = {'u': dados['meia'][0], 'v': dados['meia'][1]}
+        for r in dados['ruas']: r.setdefault('tunel', False)
+        dados['ruas'] = [r for r in dados['ruas'] if r['tipo'] not in ('footway', 'steps', 'path', 'service')]
+    else:
+        dados = json.load(open(sys.argv[1]))
+    lat0, lon0, norte = map(float, sys.argv[2:5]); pasta = sys.argv[5]
     passo = float(sys.argv[6]) if len(sys.argv) > 6 else 40; zoom = int(sys.argv[7]) if len(sys.argv) > 7 else 3
     Q = Quadro(lat0, lon0, norte)
     for p in ('panos', 'vistas'): os.makedirs(os.path.join(pasta, p), exist_ok=True)
@@ -153,7 +192,9 @@ def main():
             rua = next((c['longName'] for c in m.get('addressComponents', []) if 'route' in c.get('types', [])), nome)
             panos[pid] = {'u': round(u, 1), 'v': round(v, 1), 'rumo': m['heading'], 'data': m.get('date'), 'rua': rua, 'rua_mapa': nome,
                           'num': next((c['longName'] for c in m.get('addressComponents', []) if 'street_number' in c.get('types', [])), '')}
-            eq = panorama(ses, pid, m, zoom)
+            try: eq = panorama(ses, pid, m, zoom)
+            except SemCota as e:
+                print('PAROU:', e, '— faltam', len(pts) - i, 'pontos; rode de novo amanhã (o que já veio fica)'); return
             eq.save(os.path.join(pasta, 'panos', pid + '.jpg'), quality=88)
             for lado, d in (('esq', -90), ('dir', 90), ('frente', 0)):
                 vista(eq, m['heading'], m['heading'] + d).save(os.path.join(pasta, 'vistas', f'{pid}_{lado}.jpg'), quality=85)

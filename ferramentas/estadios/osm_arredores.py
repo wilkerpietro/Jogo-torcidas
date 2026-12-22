@@ -53,6 +53,8 @@ for w in raiz.findall('way'):
         for k in ('leisure', 'landuse', 'natural', 'amenity', 'barrier', 'railway'):
             if k in tg: areas.append({'nome': tg.get('name', ''), 'tipo': k + '=' + tg[k], 'pts': pts}); break
 saida = {'fonte': 'OpenStreetMap (© colaboradores do OpenStreetMap, ODbL)', 'centro': [lat0, lon0], 'norte': norte, 'meia': [MU, MV], 'ruas': ruas, 'trilhos': trilhos, 'predios': predios, 'areas': areas}
-arq = RAIZ / 'ferramentas' / 'estadios' / 'arredores' / (ident + '.osm.mjs')
+import os
+# (OSM_SAIDA=<pasta>: grava fora do repositório — o levantamento dos estádios de arredores padrão, que ainda não usam as ruas do mapa)
+arq = Path(os.environ['OSM_SAIDA']) / (ident + '.osm.mjs') if os.environ.get('OSM_SAIDA') else RAIZ / 'ferramentas' / 'estadios' / 'arredores' / (ident + '.osm.mjs')
 arq.write_text('/* GERADO por ferramentas/estadios/osm_arredores.py — não editar à mão.\n   As ruas de verdade em volta do estádio, no quadro da ficha (metros). Dados do OpenStreetMap\n   (© colaboradores do OpenStreetMap, licença ODbL). */\nexport default ' + json.dumps(saida, ensure_ascii=False, separators=(',', ':')).replace('},{', '},\n{') + ';\n', encoding='utf-8')
 print(arq.name, '| ruas:', len(ruas), '| trilhos:', len(trilhos), '| prédios:', len(predios), '| áreas:', len(areas), '|', round(arq.stat().st_size / 1024), 'KB')

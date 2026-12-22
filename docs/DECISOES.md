@@ -16713,6 +16713,36 @@ O que já existe:
 - **`ferramentas/blender/arredores_planta.py`**: com o shapely, faz os polígonos do chão (asfalto, calçada, piso e verde) e as linhas do meio-fio.
 - **O estádio exportado:** 400 mil triângulos, dos quais 316 mil são a arquibancada. O chão de 1.400 m do gerador fica de fora.
 
+## O levantamento dos arredores de todos os estádios, em 5 frentes (dono, 22/12/2026)
+
+O dono pediu: "Lance 5 frentes ao mesmo tempo pra baixar imagens dos arredores dos estádios e mapear o trabalho igual você
+fez no Castelão". Depois ajustou: "você usa os elementos das ruas ao redor do castelão pra preencher os demais arredores que
+você captou e captura em torno de só 10 imagens apontadas pro estádio ao redor dele pra entender melhor a modelagem". E
+perguntou se cada foto anota de onde foi tirada no mapa, "pra ficar fiel".
+
+- **Só o Castelão tem o Street View rua por rua** (177 panoramas). Os outros estádios pegam o **catálogo de elementos** das
+  ruas do Castelão (postes e fiação, canteiro com árvore engaiolada, calçada de bloquete, muro pichado, casa de tijolo sem
+  reboco, bar, gradil com bilheteria) para preencher as ruas deles. Cada um tem **10 vistas apontadas pro estádio**, bem
+  espalhadas em volta (uma por fatia de 36 graus, a mais perto do estádio entre 70 e 260 m), e isso serve para modelar o
+  estádio e o entorno colado nele.
+- **Cada foto guarda de onde foi tirada**: o ponto exato do carro do Google (lat/lng e, no quadro da ficha, u/v em metros),
+  para onde a câmera olha (rumo de bússola) e o ângulo de abertura. O "mapa do trabalho" de cada estádio desenha sobre o
+  satélite as ruas do OSM, os prédios pela cor do telhado, as cercas e o ponto e o cone de cada foto.
+- **O que cada estádio ganha** (fica fora do repositório, é só referência): o satélite no quadro da ficha a 2 px/m; o tipo e a
+  cor do telhado de cada prédio do mapa (telha, laje, azul de amianto, branco); as 10 vistas; o mapa do trabalho; um resumo
+  (as ruas por tipo e nome, quantos prédios, as cercas e áreas).
+- **Os de arredores padrão não tinham onde ficam.** `ferramentas/estadios/localizar_estadio.py` acha o estádio pelo nome e
+  pela cidade (Nominatim, um pedido por segundo) e pega o campo (`leisure=pitch`) maior dentro dele: o meio do campo e o rumo
+  do lado comprido. Nos testes, o rumo bate com o `norte` da ficha (Dutrinha 0,2°, Presidente Vargas 0,0°). O mapa do OSM
+  deles sai com `osm_arredores.py` gravando fora do repositório (`OSM_SAIDA`), até o dono decidir usá-los no jogo.
+- **As 10 vistas** (`ferramentas/blender/streetview_estadio.py`) baixam só os pedaços do panorama que caem na vista, uns 10
+  por foto. Ficam de fora as fotos que uma pessoa subiu ("Photo by: <nome>", quase sempre de dentro de uma loja) e as soltas,
+  sem panorama vizinho. As do Google em nome do dono do lugar ("From the Owner, Photo by: Google") são de rua e valem. Onde a
+  busca larga só devolve essas fotos soltas (Aflitos), procura também ao longo das ruas do mapa, de 12 em 12 m.
+- **O limite do Google**: 15 mil pedaços de Street View por dia e 100 mil por mês de graça. `streetview.py` conta os pedaços
+  num arquivo por dia, dividido entre as frentes, e para em 14 mil. O que faltar continua no outro dia, e o que já veio fica.
+  O panorama inteiro do Castelão passou a baixar só a faixa das fachadas (14 pedaços em vez de 28).
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
