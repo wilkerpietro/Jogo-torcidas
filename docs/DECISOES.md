@@ -16932,6 +16932,72 @@ O gerador ganhou mais estas opções:
 - `anelLuz` na ficha;
 - `campo.linha`.
 
+**Os lances, as escadas e os camarotes, pelos prints de dentro** ("Corrija os lances de arquibancada com as escadas entre
+os lances pra ficar batendo com os prints internos do estádio. Os camarotes ainda são diferentes da realidade"):
+- **As curvas medidas nos prints.** As 12 fotos, calibradas pelas linhas do gramado, viraram uma faixa de 360° em volta do
+  meio do campo. Nela se mediu, ângulo a ângulo, a altura de três linhas, e daí a distância de cada uma (um raio a cada 3°):
+  - o pé da fáscia do lance de cima, a 9,5 m do chão;
+  - o alto da viga atrás da última fileira, a 27,4 m;
+  - a beira da cobertura em cima da faixa clara, a 32,4 m.
+
+  Leste e oeste saem iguais, mas os cantos do lado sul são bem mais cheios que os do norte.
+- **O lance de baixo.** O muro da frente fica a 66 m do meio do campo atrás dos gols e a 46 m nas laterais, cinza de 1,5 m
+  com o pé marrom. O lance sobe reto até passar uns 3 m por baixo da fáscia do lance de cima. Atrás dos gols o fundo tem os
+  painéis brancos entre postes escuros; nas laterais é escuro.
+- **As escadas são radiais.** Vista do meio, cada escada sai em pé na foto, com o mesmo ângulo embaixo e em cima: ela abre em
+  leque do meio do campo, não em esquadro com o muro.
+  - Atrás de cada gol, uma a cada 9,3°, com o gol no meio de duas.
+  - Nas laterais, uma a cada 15,6°, com uma no meio do campo.
+  - O corte reto na ponta do trecho (o vão perpendicular à lateral) reesticava o trecho inteiro e entortava todas as
+    escadas. Agora só a faixa junto do corte se reestica (`corteFaixa`); o resto fica no raio.
+- **O lance de cima.** A frente é uma fáscia clara suspensa a 9,5 m, e o lance de baixo passa por baixo dela.
+  - As bocas ficam nos ângulos medidos, cada uma com a placa verde de saída no parapeito.
+  - Elas abrem a uns 40% da fundura. Da boca desce uma escada e sobem duas.
+  - Atrás da última fileira vem o muro claro até 25 m e a viga escura até 27,4 m.
+- **Os camarotes em degrau.** São três lajes que vão recuando:
+  - a primeira, na linha da fáscia;
+  - a segunda, 6 m atrás;
+  - a terceira, 12 m atrás.
+
+  Em cima de cada uma ficam quatro fileiras de cadeira e as salas de vidro até a laje de cima. As salas têm uns 3 m, e o
+  vidro, visto de dentro, é quase preto.
+- **O túnel dos jogadores**, no meio da lateral oeste: a boca escura com a moldura branca.
+- **O anel claro da fachada vista por dentro** brilha sozinho, como o céu passando pelas placas. Ele encosta no capuz e segue
+  a curva dele.
+
+**A fachada, pela foto da esplanada norte com a baia circulada** ("Observe o formato dessa fachada pra replicar melhor";
+também o corte do projeto e o infográfico das placas de inox). A tigela estava errada no alto. De baixo para cima:
+- **O térreo** é escuro e recuado. A laje clara do primeiro piso sai 1,4 m, de 4,3 a 5,6 m (a placa verde fica nela), e uma
+  viga mais baixa sai a 3 m.
+- **A faixa de placas de inox furadas**, a 9,5 m, fica 5 m para fora do contorno e vai até 21 m.
+  - Tem duas fileiras, com a moldura clara em volta e no meio.
+  - São oito placas estreitas por baia.
+  - Atrás de cada treliça a faixa recua num vão de 3,6 m e fica no escuro.
+- **O capuz.** A partir de 15 m a fachada deita para dentro num arco de círculo, cada vez mais. Chega à beira da cobertura a
+  35,2 m, 7,9 m para dentro da faixa e a uns 43° da vertical. Esse é o perfil da ponta norte, medido ponto a ponto na foto de
+  frente do vitral. Acima das placas o capuz é escuro, com os caixilhos claros.
+- **A cobertura** acaba na beira do capuz. O vitral, o mesmo barril de antes, termina na mesma beira.
+
+**As treliças** ("Observe bem como esses arcos da fachada do estádio são curvados. Replique fielmente sem errar"):
+- **O arco.** Medido de perfil na ponta norte da foto de frente do vitral, onde a treliça do eixo aparece de lado, ele é um
+  arco só.
+  - Nasce no chão a 15 m do contorno, sobe quase a prumo e vai deitando para dentro sem parar.
+  - Passa por cima da beira do telhado a uns 41 m.
+  - Termina em lança por cima da cobertura, a 58 m, com os cabos descendo da ponta até o telhado.
+- **A seção em triângulo.** De frente, a treliça mostra duas cordas a 3,6 m uma da outra, com o zigue-zague entre elas. De
+  lado ela é um fuso: a terceira corda corre até 3,4 m para dentro da curva.
+  - As cordas são mais grossas que o zigue-zague, com uma travessa a cada dois passos.
+  - O fuso é mais largo na altura da faixa de placas e afina até a ponta.
+- **Uma malha só.** As barras das treliças saem em duas malhas (a de fora e a de cima do telhado). O GLB do estádio caiu de
+  4.510 peças para 132.
+
+O gerador ganhou estas opções:
+- no anel: `escadasEm`, `nFileiras`, `frenteDe`, `muretaAlt`, `rodape`, `forro`, `faixasFundo`, `paredeDe`, `corteFaixa`;
+- nos vomitórios: `placa` e `corPatamar`;
+- na fachada: `fachada.perfil` (`base`, `faixa`, `capuz`) e `celas`;
+- na treliça: `fundo`, `grossa`, `fina`, `travessas`, `afina` e `cabos`;
+- no anel de luz: `anelLuz.luz` e `anelLuz.naFachada`.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -95,7 +95,8 @@ const def = (...vs) => vs.find(v => v !== undefined);
 function medidasDe(ficha, anel, t, arco, prof) {
   const frente = def(t.corredorFrente, anel.corredorFrente, ficha.corredorFrente, prof >= 7 ? FRENTE : 0);
   const n = Math.max(3, Math.ceil(arco / (t.celula || anel.celula || ficha.celula || LARG_CADEIRA)));
-  const N = Math.max(2, Math.round((prof - frente) / (t.passoFileira || anel.passoFileira || ficha.passoFileira || PASSO_FILEIRA)));
+  /* (`nFileiras`: o número de fileiras fixo — pra dois trechos vizinhos de fundura diferente casarem fileira com fileira) */
+  const N = t.nFileiras || anel.nFileiras || Math.max(2, Math.round((prof - frente) / (t.passoFileira || anel.passoFileira || ficha.passoFileira || PASSO_FILEIRA)));
   const larguraCel = arco / n, passo = (prof - frente) / N, fc = Math.min(0.6, frente / prof);
   const corr = t.corredor === 0 ? 0 : Math.max(6, Math.round((t.corredor || 16) / larguraCel));
   const esc = Math.max(1, Math.round(1.3 / larguraCel));
@@ -119,10 +120,19 @@ function medidasDe(ficha, anel, t, arco, prof) {
   const naAsa = i => emY && vomCentros.length > 0 && distBoca(i) > vomMeia && distBoca(i) <= vomMeia + asa;
   /* a boca pode abrir no MEIO do lance (`vomitorios.f`, fração da fundura; 0 = na frente, dando no corredor) */
   const vomK0 = Math.round(Math.max(0, Math.min(0.8, (vs && vs.f) || 0)) * N);
-  return { n, N, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
+  /* AS ESCADAS NOS LUGARES MEDIDOS (o Castelão; dono, 22/12/2026, com os prints de dentro: "Corrija os lances de arquibancada
+     com as escadas entre os lances pra ficar batendo com os prints internos"): com `escadasEm: [ângulos]` no trecho ou no anel,
+     cada escada sai na coluna desse ângulo (na beira de dentro), em vez de a cada `corredor` metros; com vomitório ligado, toda
+     escada dessas tem a sua boca */
+  let escCels = null;
+  const usarEscadas = cels => { escCels = cels; vomCentros.length = 0;
+    if (vs !== false && frente > 0 && N >= 6) { const cada = (vs && vs.cada) || 1; cels.forEach((c, j) => { if (j % cada === cada - 1) vomCentros.push(c + esc / 2); }); } };
+  return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
     /* a cor do fundo da boca e do parapeito em cima dela (`vomitorios.cor`, `vomitorios.corParapeito`: as bocas vermelhas do Mineirão) */
     vomCor: (vs && vs.cor) || '#232427', vomParapeito: (vs && vs.corParapeito) || '#dddbd2',
-    escada: (i, k) => { const base = (!!t.escadaNaBorda && i < esc) || (!!corr && i > 0 && (i % corr) < esc);
+    /* (`vomitorios.placa`: a cor da placa no parapeito em cima da boca — a placa verde de saída do Castelão, 22/12/2026) */
+    placa: (vs && vs.placa) || null, corPatamar: (vs && vs.corPatamar) || null, naPlaca: i => vomCentros.some(c => Math.abs(i + 0.5 - c) <= Math.max(0.5, 1.1 / larguraCel)),
+    escada: (i, k) => { const base = escCels ? escCels.some(c => i >= c && i < c + esc) : (!!t.escadaNaBorda && i < esc) || (!!corr && i > 0 && (i % corr) < esc);
       if (!emY || k == null || !vomCentros.length || k < vomK0 + vomRows) return base;
       const d = distBoca(i); return d <= vomMeia + asa ? d > vomMeia + asa - esc : base; },
     naPlataforma: (i, k) => naAsa(i) && k >= vomK0 && k < vomK0 + vomRows,
@@ -143,9 +153,20 @@ function raizCorte(pos0, chave, borda, U, f) {
   if (memoCorte.size > 200000) memoCorte.clear(); memoCorte.set(k, r); return r;
 }
 const radialEntre = (cd, cf) => (a, f) => { const r0 = raioDe(a, cd), r1 = raioDe(a, cf); return ponto(a, r0 + (r1 - r0) * f); };
+/* (`corteFaixa: graus` — o Castelão, 22/12/2026, com o print de trás do gol norte: as escadas saem em pé, em leque do meio do
+   campo, e o reesticamento do trecho inteiro as entortava todas. Com a faixa, só as colunas desses graus junto do corte se
+   reesticam até a reta; o resto do trecho fica no raio. Onde a reta entra mais que isso no trecho, a faixa alarga até
+   passar dela com folga de 3°, pra coluna nenhuma virar do avesso) */
 function comCortes(t, pos0, chave) {
   if (!temCorte(t)) return pos0;
+  let w0 = 0, w1 = 0;
+  if (t.corteFaixa) { const fs = [0, 0.25, 0.5, 0.75, 1], lim = (t.ate - t.de) / 2;
+    if (t.corteDe != null) w0 = Math.min(lim, Math.max(t.corteFaixa, ...fs.map(f => raizCorte(pos0, chave, t.de, t.corteDe, f) - t.de + 3)));
+    if (t.corteAte != null) w1 = Math.min(lim, Math.max(t.corteFaixa, ...fs.map(f => t.ate - raizCorte(pos0, chave, t.ate, t.corteAte, f) + 3))); }
   return (ang, f) => { const A0 = t.corteDe != null ? raizCorte(pos0, chave, t.de, t.corteDe, f) : t.de, A1 = t.corteAte != null ? raizCorte(pos0, chave, t.ate, t.corteAte, f) : t.ate;
+    if (t.corteFaixa) { if (w0 && ang < t.de + w0) return pos0(A0 + (ang - t.de) * (t.de + w0 - A0) / w0, f);
+      if (w1 && ang > t.ate - w1) return pos0(t.ate - w1 + (ang - t.ate + w1) * (A1 - t.ate + w1) / w1, f);
+      return pos0(ang, f); }
     return pos0(A0 + (ang - t.de) * (A1 - A0) / ((t.ate - t.de) || 1), f); };
 }
 /* o trecho do anel que cobre o PONTO (u, v), contando os cortes retos: o trecho com corte vale entre as duas pontas da fileira
@@ -171,9 +192,14 @@ export function colunasDe(ficha, anel, t) {
      beira do campo e cujo fundo corta as fileiras (mais funda no meio, rasa nas pontas: o Willie Davids; dono, 15/11/2026:
      "as listras de escadaria entre os blocos ficou esquisito e infiel à realidade" — no anel reto de fundo não concêntrico a
      escada saía torta). Dois trechos vizinhos dividem a mesma linha de divisa, mesmo com fundos diferentes. */
-  const normal = !!def(t.normal, anel.normal, false) && !curva(cd), memo = new Map();
+  /* (no contorno medido ponto a ponto, `forma: 'raios'`, a perpendicular sai da derivada do raio — o Castelão, 22/12/2026: nos
+     prints a escada do lance de cima sai em esquadro com a fáscia, e não do meio do campo) */
+  const normal = !!def(t.normal, anel.normal, false) && (!curva(cd) || cd.forma === 'raios'), memo = new Map();
   const peloNormal = ang => { let q = memo.get(ang); if (q) return q;
-    const pm = paramDe(ang, cd), a = pontoPor(pm, cd), ph = cd.chanfro ? Math.PI / 4 : pm.phi, nx = pm.tipo === 'h' ? 0 : pm.tipo === 'v' ? pm.sx : pm.sx * Math.cos(ph), ny = pm.tipo === 'h' ? pm.sy : pm.tipo === 'v' ? 0 : pm.sy * Math.sin(ph);
+    let a, nx, ny;
+    if (curva(cd)) { const r0 = raioDe(ang, cd), dd = 3, rp = (raioDe(ang + dd, cd) - raioDe(ang - dd, cd)) / (2 * dd * RAD), co = Math.cos(ang * RAD), si = Math.sin(ang * RAD);
+      const tx = rp * co - r0 * si, ty = rp * si + r0 * co, L = Math.hypot(tx, ty) || 1; a = [co * r0, si * r0]; nx = ty / L; ny = -tx / L; }
+    else { const pm = paramDe(ang, cd), ph = cd.chanfro ? Math.PI / 4 : pm.phi; a = pontoPor(pm, cd); nx = pm.tipo === 'h' ? 0 : pm.tipo === 'v' ? pm.sx : pm.sx * Math.cos(ph); ny = pm.tipo === 'h' ? pm.sy : pm.tipo === 'v' ? 0 : pm.sy * Math.sin(ph); }
     const fora = s => { const x = a[0] + nx * s, y = a[1] + ny * s; return Math.hypot(x, y) - raioDe(Math.atan2(y, x) / RAD, cf); };
     let s0 = 0, s1 = 4; while (fora(s1) < 0 && s1 < 400) s1 *= 2;
     for (let k = 0; k < 40; k++) { const m = (s0 + s1) / 2; if (fora(m) < 0) s0 = m; else s1 = m; }
@@ -200,13 +226,21 @@ export function colunasDe(ficha, anel, t) {
      do centro do campo, que numa arquibancada reta cresce pras pontas, e o topo fazia barriga) */
   G.fundura = ang => { const a = pos(ang, 0), b = pos(ang, 1); return Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); };
   G.angEm = ci => { const j = Math.min(n - 1, Math.max(0, Math.floor(ci))); return angs[j] + (angs[j + 1] - angs[j]) * (ci - j); };
+  /* (as escadas nos ângulos dados: a coluna em que cada ângulo cai, com a escada centrada nele) */
+  const ee = t.escadasEm || anel.escadasEm;
+  if (ee) { const cels = [];
+    for (const a of ee) { let x = a; while (x < t.de) x += 360; while (x > t.ate) x -= 360; if (x < t.de || x > t.ate) continue;
+      let j = 0; while (j < n - 1 && angs[j + 1] < x) j++; const ci = j + (x - angs[j]) / ((angs[j + 1] - angs[j]) || 1);
+      const c = Math.round(ci - G.esc / 2); if (c >= 0 && c + G.esc <= n) cels.push(c); }
+    G.usarEscadas(cels.sort((x, y) => x - y)); }
+  G.ma = def(t.muretaAlt, anel.muretaAlt, 1.1);
   return G;
 }
 
 /* o trecho do anel que cobre este ângulo */
 export function trechoEm(anel, ang) { return anel.trechos.find(t => dentroDoArco(ang, t.de, t.ate)) || null; }
 /* todo o miolo de arquibancada da ficha, de dentro pra fora */
-export const limites = ficha => ({ dentro: ficha.aneis[0].dentro, fora: ficha.aneis[ficha.aneis.length - 1].fora });
+export const limites = ficha => ({ dentro: ficha.aneis[0].dentro, fora: (ficha.fachada && ficha.fachada.contorno) || ficha.aneis[ficha.aneis.length - 1].fora });
 
 /* ONDE SE ANDA: em cima de arquibancada ou de passagem (em metros, no quadro do gramado) */
 export function andavel(ficha, u, v) {
@@ -373,14 +407,20 @@ export function construir(THREE, ficha) {
     const fr = fc > 0 ? Math.min(fc * 0.3, 0.32 / G.prof) : 0;
     const q4 = (i0, i1, f0, f1, h, c) => A.quad(Q(i0, f0, h), Q(i0, f1, h), Q(i1, f1, h), Q(i1, f0, h), c);
     for (let i = 0; i < n; i++) {
-      if (fc > 0) { q4(i, i + 1, 0, fc, h0, i % 2 ? piso : tomL(piso, 0.975)); q4(i, i + 1, 0, fr, h0 + 1.1, ferro); }
+      if (fc > 0) { q4(i, i + 1, 0, fc, h0, i % 2 ? piso : tomL(piso, 0.975)); q4(i, i + 1, 0, fr, h0 + (G.ma == null ? 1.1 : G.ma), ferro); }
       for (let k = 0; k < N; k++) {
         const escada = G.escada(i, k);
         const f0 = fc + (1 - fc) * k / N, f1 = fc + (1 - fc) * (k + 1) / N, df = f1 - f0, sobe = (h1 - h0) / N, hk = h0 + sobe * (k + 0.5), hk1 = hk + sobe;
         let corCad = null;   /* (a cor sorteada da cadeira desta célula: o espelho usa a mesma, sem sortear de novo) */
-        if (G.noVomitorio(i, k)) { q4(i, i + 1, f0, f1, h0 - 0.02, G.vomCor); continue; }
+        if (G.noVomitorio(i, k)) { q4(i, i + 1, f0, f1, h0 - 0.02, G.vomCor);
+          /* (a parede do fundo da boca: escura até o piso da fileira de cima e, dali, o parapeito claro com a placa — sem ela, por
+             dentro da boca aparecia o vão debaixo da arquibancada) */
+          if (k === G.vomK0 + G.vomRows - 1 && k < N - 1) { A.quad(Q(i, f1, h0), Q(i, f1, hk1 - sobe / 2), Q(i + 1, f1, hk1 - sobe / 2), Q(i + 1, f1, h0), G.vomCor);
+            A.quad(Q(i, f1, hk1 - sobe / 2), Q(i, f1, hk1 + 1), Q(i + 1, f1, hk1 + 1), Q(i + 1, f1, hk1 - sobe / 2), G.vomParapeito);
+            if (G.placa && G.naPlaca(i)) A.quad(Q(i, f1 - 0.004, hk1 + 0.05), Q(i, f1 - 0.004, hk1 + 0.8), Q(i + 1, f1 - 0.004, hk1 + 0.8), Q(i + 1, f1 - 0.004, hk1 + 0.05), G.placa); }
+          continue; }
         /* o patamar de cada lado da boca em Y: o piso na altura do alto da caixa, a parede da frente e o degrau de trás */
-        if (G.naPlataforma(i, k)) { const hT = h0 + sobe * (G.vomK0 + G.vomRows - 0.5); q4(i, i + 1, f0, f1, hT, G.vomParapeito);
+        if (G.naPlataforma(i, k)) { const hT = h0 + sobe * (G.vomK0 + G.vomRows - 0.5); q4(i, i + 1, f0, f1, hT, G.corPatamar || G.vomParapeito);
           if (k === G.vomK0) A.quad(Q(i, f0, hk - sobe), Q(i, f0, hT + 1), Q(i + 1, f0, hT + 1), Q(i + 1, f0, hk - sobe), tomL(G.vomParapeito, 0.94));
           if (k === G.vomK0 + G.vomRows - 1 && k < N - 1) A.quad(Q(i, f1, hT), Q(i, f1, hT + sobe), Q(i + 1, f1, hT + sobe), Q(i + 1, f1, hT), CONCRETO_ESC);
           continue; }
@@ -428,6 +468,144 @@ export function construir(THREE, ficha) {
         q4(i, i + 1, 1 - e, 1, hb + alt, cg);
         if (i % 4 === 0) A.quad(Q(i, 1, hb), Q(i + 0.16, 1, hb), Q(i + 0.16, 1, hb + alt), Q(i, 1, hb + alt), cg); } }
   }
+  /* A PAREDE DE TRÁS DE UMA CÉLULA DO ANEL (o fundo do lance com `paredeAtras` ou a fachada do último anel): placas de metal,
+     tigela, vitral, montantes. Fica numa função porque a FACHADA SOLTA (o Castelão, 22/12/2026: nos prints de dentro, atrás da
+     última fileira do lance de cima vem o muro com a viga e, entre ela e a cobertura, a faixa clara da fachada, uns 6 m mais pra
+     fora — a fachada não é o fundo da arquibancada) usa o mesmo desenho num contorno próprio. `p(ang, f, h)`: o ponto (f = 1 é a
+     parede; 1 + m/prof fica m metros pra fora); `lc`: a largura da célula em metros; `ultima`: vale a fachada da ficha */
+  /* O PERFIL DA FACHADA (o Castelão; dono, 22/12/2026, com a foto da esplanada norte circulada: "Observe o formato dessa
+     fachada pra replicar melhor"; e o corte do projeto): a fachada não é uma parede a prumo. Embaixo, o TÉRREO recuado e
+     escuro, com a laje do primeiro piso saindo em faixa clara; em cima dele o forro, e daí a FAIXA de placas de inox furadas,
+     a prumo, `faixa.sai` metros pra fora do contorno, em `faixa.fileiras` fileiras até `faixa.ate`; e o CAPUZ, que a partir
+     de `capuz.de` deita pra dentro num arco de círculo (a prumo embaixo e cada vez mais deitado) até a beira da cobertura,
+     `capuz.entra` metros pra dentro, na altura `fachada.h` (as placas claras seguem pela curva até `faixa.ate`; dali pra
+     cima o capuz é escuro). Atrás de cada treliça a faixa abre num vão escuro (`fachada.celas: { folga, n }` alinha as placas
+     com as treliças: o vão de `folga` metros centrado em cada uma e `n` placas entre duas).
+     `perfil: { base: { ate, recuo, cor, corForro, lajes: [[de, ate, sai, cor], ...] }, faixa: { ate, sai, fileiras, cor, cor2,
+     junta, fundo, corFolga, corLado }, capuz: { entra, fatias, cor, grade: { cor, cada } } }` */
+  const FCH = ficha.fachada || null;
+  const offVitral = (vt, h, hT) => { const hb = vt.base || 7, uc = vt.uc == null ? 0.3 : vt.uc, pe = vt.pe || 1.5, oMax = pe + (vt.m || 4.5), tp = vt.topo == null ? 3.5 : vt.topo, u = Math.min(1, Math.max(0, (h - hb) / (hT - hb)));
+    return u < uc ? pe + (oMax - pe) * Math.sqrt(Math.max(0, 1 - ((uc - u) / uc) ** 2)) : tp + (oMax - tp) * Math.sqrt(Math.max(0, 1 - ((u - uc) / (1 - uc)) ** 2)); };
+  /* (o arco do capuz: a prumo em `de`, passando por (`sai` - `entra`, `fachada.h`) — raio rho, ângulo final te) */
+  const arcoCapuz = () => { const pf = FCH.perfil, fx = pf.faixa || {}, cz = pf.capuz || {}, dF = fx.sai == null ? 4 : fx.sai, d0 = cz.de == null ? (fx.ate || 22) : cz.de, hT = FCH.h || 34, ent = cz.entra || 6, H = hT - d0;
+    const rho = (H * H + ent * ent) / (2 * ent); return { dF, d0, hT, rho, te: Math.asin(Math.min(1, H / rho)) }; };
+  const offPerfil = h => { const A = arcoCapuz(); if (h <= A.d0) return A.dF; const s = Math.min(1, (h - A.d0) / A.rho); return A.dF - A.rho * (1 - Math.sqrt(1 - s * s)); };
+  const naVitral = ang => { const fv = FCH && FCH.vitral, am = ((ang % 360) + 360) % 360; return !!fv && am >= fv.de && am <= fv.ate; };
+  /* (o raio da fachada solta numa altura: o anel de vidro claro da volta de dentro encosta nele por dentro) */
+  const raioFachadaEm = (ang, h) => raioDe(ang, FCH.contorno) + (naVitral(ang) ? offVitral(FCH.vitral, h, FCH.h || 34) : FCH.perfil ? offPerfil(h) : 0);
+  /* o térreo recuado do perfil, com as lajes saindo em faixa e o forro em cima, até `dTopo` (a faixa de placas ou o vidro) */
+  const basePerfil = (a0, a1, p, F, hTopo, dTopo) => { const bb = FCH.perfil.base || {}, dB = bb.recuo || 0, cfo = bb.corForro || '#5e6366';
+    Pm.quad(p(a0, F(dB), 0), p(a1, F(dB), 0), p(a1, F(dB), hTopo), p(a0, F(dB), hTopo), bb.cor || '#34383b');
+    for (const [l0, l1, ls, lcor] of bb.lajes || []) { if (l1 > hTopo) continue;
+      Pm.quad(p(a0, F(dB + ls), l0), p(a1, F(dB + ls), l0), p(a1, F(dB + ls), l1), p(a0, F(dB + ls), l1), lcor);
+      Pm.quad(p(a0, F(dB), l1), p(a1, F(dB), l1), p(a1, F(dB + ls), l1), p(a0, F(dB + ls), l1), lcor);
+      Pm.quad(p(a0, F(dB + ls), l0), p(a1, F(dB + ls), l0), p(a1, F(dB), l0), p(a0, F(dB), l0), cfo); }
+    Pm.quad(p(a0, F(dB), hTopo), p(a1, F(dB), hTopo), p(a1, F(dTopo), hTopo), p(a0, F(dTopo), hTopo), cfo); };
+  function fachadaCel(a0, a1, i, p, pos, prof, lc, h1, hfa, hfb, cf2, t, ultima) {
+    /* OS PAINÉIS DE METAL DA FACHADA (o Castelão; dono, 18/11/2026: "parece um metal encaixado um no outro entre as
+       treliças"): `paineis: { alt, larg, cor, cor2, junta }` no trecho (ou em `fachada.paineis`, pro último anel) — a
+       parede de fora em fileiras de placas de `alt` × `larg` metros, em xadrez de dois tons, com a sombra da placa de
+       cima na beira de baixo de cada fileira (uma encaixada na outra, como escama) */
+    const pn = t.paineis !== undefined ? t.paineis : (ultima && ficha.fachada ? ficha.fachada.paineis : null);
+    /* A FACHADA EM TIGELA (o Castelão; dono, 22/12/2026, com as fotos aéreas: "replique fielmente"): com `fachada.bojo:
+       { m, ate }` a parede de fora do último anel não sobe a prumo — sai quase reta do chão e vai abrindo pra fora até
+       `m` metros na altura `ate` (onde encosta na beira da cobertura), como uma tigela; as placas e o vidro seguem a curva.
+       `base: [altura, cor]`: embaixo, até essa altura, o rodapé escuro das entradas (as fotos de fora) */
+    const pfF = ultima && FCH && FCH.perfil;
+    const bjF = ultima && ficha.fachada && ficha.fachada.bojo, fB = h => bjF ? 1 + bjF.m * (1 - Math.cos(Math.PI / 2 * Math.min(1, h / (bjF.ate || 38)))) / prof : 1;
+    if (pn && !pfF) { const nf = Math.max(1, Math.round(Math.max(hfa, hfb) / (pn.alt || 3))), cp = Math.max(1, Math.round((pn.larg || 3) / lc)), sai = 0.12 / prof;
+      for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf, c = bjF && bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : (r + Math.floor(i / cp)) % 2 ? pn.cor : (pn.cor2 || pn.cor);
+        Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), c);
+        Pm.quad(p(a0, fB(fa0) + sai, fa0), p(a1, fB(fb0) + sai, fb0), p(a1, fB(fb0 + 0.3) + sai, fb0 + 0.3), p(a0, fB(fa0 + 0.3) + sai, fa0 + 0.3), pn.junta || '#6d7276'); } }
+    /* O VITRAL (o Castelão; dono, 22/12/2026, com cinco fotos de fora: "Essa parte central é um vitral verde"): `vitral:
+       { base, pe, m, topo, cor, cor2, corBase, nervura: { cada, cor }, pes: { cor, abre } }` no trecho. Embaixo, até `base`,
+       o térreo recuado e escuro; dali pra cima a parede de vidro é uma ALMOFADA — sai `pe` metros pra fora da fachada,
+       estufa até `pe + m` no meio e volta pra `topo` lá em cima, rente à beira da cobertura —, verde-escura embaixo e mais
+       clara em cima (o céu no vidro), cortada pelas nervuras brancas curvas; de cada nervura descem dois pés brancos em V
+       até as sapatas no chão */
+    /* (o vitral pode vir também da ficha, `fachada.vitral: { de, ate, ... }`, valendo pra qualquer trecho do último anel nesse
+       arco — o vitral de verdade passa por cima da divisa dos lances) */
+    const fvt = ultima && ficha.fachada && ficha.fachada.vitral, amd = (((a0 + a1) / 2 % 360) + 360) % 360;
+    const vtz = t.vitral || (fvt && amd >= fvt.de && amd <= fvt.ate ? fvt : null);
+    if (vtz) { const vt = vtz, hb = vt.base || 7, nr = 14,
+      /* (o perfil do vidro é um BARRIL DEITADO — a foto da esplanada, 22/12/2026: sai `pe` m pra fora em cima do térreo,
+         estufa em arco até `pe + m` a `uc` da altura e daí rola pra dentro em quarto de elipse até `topo`, chegando deitado
+         na beira da cobertura) */
+        oF = (h, hT) => offVitral(vt, h, hT);
+      /* (com o perfil da ficha, embaixo do vidro vem o mesmo térreo recuado do resto da volta, com as lajes) */
+      if (pfF) basePerfil(a0, a1, p, d => 1 + d / prof, hb, oF(hb, hfa));
+      else { Pm.quad(p(a0, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, hb), p(a0, 1 - 1 / prof, hb), vt.corBase || '#2b2f31');
+        Pm.quad(p(a0, 1 - 1 / prof, hb), p(a1, 1 - 1 / prof, hb), p(a1, 1 + oF(hb, hfb) / prof, hb), p(a0, 1 + oF(hb, hfa) / prof, hb), vt.corBase || '#2b2f31'); }
+      for (let r = 0; r < nr; r++) { const ya0 = hb + (hfa - hb) * r / nr, ya1 = hb + (hfa - hb) * (r + 1) / nr, yb0 = hb + (hfb - hb) * r / nr, yb1 = hb + (hfb - hb) * (r + 1) / nr;
+        const k = r / (nr - 1), c = new THREE.Color(vt.cor || '#24413a').lerp(new THREE.Color(vt.cor2 || '#5d7d78'), k * k).getStyle();
+        Pm.quad(p(a0, 1 + oF(ya0, hfa) / prof, ya0), p(a1, 1 + oF(yb0, hfb) / prof, yb0), p(a1, 1 + oF(yb1, hfb) / prof, yb1), p(a0, 1 + oF(ya1, hfa) / prof, ya1), c); }
+      if (!pfF) Pm.quad(p(a0, 1 + oF(hfa, hfa) / prof, hfa), p(a1, 1 + oF(hfb, hfb) / prof, hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), vt.corBase || '#2b2f31');
+      const nv = vt.nervura || {}, cm = Math.max(1, Math.round((nv.cada || 13) / lc));
+      /* (com as placas alinhadas às treliças, a nervura branca fica no vão de cada uma, centrada: a treliça nasce na ponta de cima dela) */
+      if (t.folga != null ? t.folga : i % cm === 0) { const e = Math.min(0.45, 0.55 / lc), ac = t.folga ? (a0 + a1) / 2 : a0, w = (a1 - a0) * Math.min(0.5, 0.6 / lc),
+          ra = t.folga ? ac - w : a0, rb = t.folga ? ac + w : a0 + (a1 - a0) * e;
+        for (let r = 0; r < nr; r++) { const y0 = hb + (hfa - hb) * r / nr, y1 = hb + (hfa - hb) * (r + 1) / nr;
+          Pm.quad(p(ra, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(rb, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(rb, 1 + (oF(y1, hfa) + 0.12) / prof, y1), p(ra, 1 + (oF(y1, hfa) + 0.12) / prof, y1), nv.cor || '#e9ecec'); }
+        const ps = vt.pes || {}, q0 = pos(ac, 1 + (oF(hb, hfa) - 0.3) / prof), ab = ps.abre || 1.6, sx = (a1 - a0) / ((lc || 1)) * ab;
+        for (const sg of [-1, 1]) { const q1 = pos(ac + sg * sx, 1 + (oF(hb, hfa) + 1.2) / prof); barra([q0[0], q0[1], hb], [q1[0], q1[1], 0.6], 0.38, ps.cor || '#eef0f0', cena); }
+        const qs = pos(ac, 1 + (oF(hb, hfa) + 1.2) / prof); caixa(1.6, 0.6, 1.6, '#c9c4b8', qs[0], 0.3, -qs[1]); } }
+    else if (pfF) { const pf = pfF, fx = pf.faixa || {}, cz = pf.capuz || {}, F = d => 1 + d / prof, A = arcoCapuz(), dF = A.dF, h2 = fx.ate || 22, hB = (pf.base && pf.base.ate) || 9.5, jt = fx.junta || '#73787b';
+      basePerfil(a0, a1, p, F, hB, dF);
+      /* as faixas do perfil, de baixo pra cima: a reta até `capuz.de` e o arco em `capuz.fatias` pedaços, cortadas nas divisas
+         das fileiras de placas e em `faixa.ate` (a normal da curva leva a grade e as juntas um palmo pra fora) */
+      const nf = fx.fileiras || 2, nc = cz.fatias || 10, g = cz.grade || {}, cg = g.cor || '#9aa1a4';
+      const corte = new Set([hB, h2, A.hT]); for (let r = 1; r < nf; r++) corte.add(hB + (h2 - hB) * r / nf);
+      if (A.d0 > hB) corte.add(A.d0); for (let r = 1; r < nc; r++) corte.add(A.d0 + A.rho * Math.sin(A.te * r / nc));
+      const hs = [...corte].filter(h => h >= hB - 1e-6 && h <= A.hT + 1e-6).sort((x, y) => x - y);
+      const nor = h => { if (h <= A.d0) return [1, 0]; const t = Math.asin(Math.min(1, (h - A.d0) / A.rho)); return [Math.cos(t), Math.sin(t)]; };
+      const fora = (h, s) => { const [nx, ny] = nor(h); return [h + s * ny, offPerfil(h) + s * nx]; };
+      const fileira = h => Math.min(nf - 1, Math.floor((h - hB) / ((h2 - hB) / nf) + 1e-6));
+      let hz = 0;
+      for (let k = 0; k + 1 < hs.length; k++) { const y0 = hs[k], y1 = hs[k + 1], o0 = offPerfil(y0), o1 = offPerfil(y1), meio = (y0 + y1) / 2;
+        if (meio < h2) {
+          /* as PLACAS (no vão da treliça, recuadas e escuras, com as beiras virando pra dentro) */
+          const r = fileira(meio), pe0 = hB + (h2 - hB) * r / nf, topoFil = hB + (h2 - hB) * (r + 1) / nf, fr = fx.moldura || '#cdd1d2', em = fx.molduraAlt || 0.22;
+          /* (a MOLDURA clara de cada fileira de placas, embaixo e em cima: na foto da esplanada é o risco claro que contorna a
+             faixa e a divide no meio) */
+          const moldura = (d, aa0, aa1) => { if (Math.abs(y1 - topoFil) < 1e-6) { const [za, ea] = fora(y1 - em, d), [zb, eb] = fora(y1, d); Pm.quad(p(aa0, F(ea), za), p(aa1, F(ea), za), p(aa1, F(eb), zb), p(aa0, F(eb), zb), fr); }
+            if (Math.abs(y0 - pe0) < 1e-6) { const [za, ea] = fora(y0, d), [zb, eb] = fora(y0 + em, d); Pm.quad(p(aa0, F(ea), za), p(aa1, F(ea), za), p(aa1, F(eb), zb), p(aa0, F(eb), zb), fr); } };
+          if (t.folga) { const fu = fx.fundo || 1.6, cl = fx.corLado || '#5b6064';
+            Pm.quad(p(a0, F(o0 - fu), y0), p(a1, F(o0 - fu), y0), p(a1, F(o1 - fu), y1), p(a0, F(o1 - fu), y1), fx.corFolga || '#2b2e31');
+            moldura(0.06 - fu, a0, a1);
+            for (const aa of [a0, a1]) Pm.quad(p(aa, F(o0 - fu), y0), p(aa, F(o0), y0), p(aa, F(o1), y1), p(aa, F(o1 - fu), y1), cl);
+            if (Math.abs(y1 - h2) < 1e-6) Pm.quad(p(a0, F(o1 - fu), y1), p(a1, F(o1 - fu), y1), p(a1, F(o1), y1), p(a0, F(o1), y1), cl); }
+          else { const cp = fx.colunas || 1;
+            Pm.quad(p(a0, F(o0), y0), p(a1, F(o0), y0), p(a1, F(o1), y1), p(a0, F(o1), y1), (r + i) % 2 ? (fx.cor || '#b5babc') : (fx.cor2 || fx.cor || '#aab0b2'));
+            moldura(0.06, a0, a1);
+            /* (as juntas de pé entre as placas: `faixa.colunas` placas por pedaço, a junta da beira mais grossa) */
+            const [z0, e0] = fora(y0, 0.06), [z1, e1] = fora(y1, 0.06);
+            for (let c = 0; c < cp; c++) { const m0 = a0 + (a1 - a0) * c / cp, w = (a1 - a0) * (c ? 0.1 : 0.16) / lc;
+              Pm.quad(p(m0, F(e0), z0), p(m0 + w, F(e0), z0), p(m0 + w, F(e1), z1), p(m0, F(e1), z1), c ? jt : fr); } } }
+        else {
+          /* o CAPUZ escuro, com a grade clara dos caixilhos */
+          Pm.quad(p(a0, F(o0), y0), p(a1, F(o0), y0), p(a1, F(o1), y1), p(a0, F(o1), y1), cz.cor || '#454b4f');
+          const [z0, e0] = fora(y0, 0.08), [z1, e1] = fora(y1, 0.08);
+          for (const fm of [0, 0.5]) { const m0 = a0 + (a1 - a0) * fm, m1 = m0 + (a1 - a0) * Math.min(0.12, 0.13 / lc);
+            Pm.quad(p(m0, F(e0), z0), p(m1, F(e0), z0), p(m1, F(e1), z1), p(m0, F(e1), z1), cg); }
+          if (hz++ % (g.cada || 2) === 0) { const [zb, eb] = fora(y0 + (y1 - y0) * 0.16, 0.08);
+            Pm.quad(p(a0, F(e0), z0), p(a1, F(e0), z0), p(a1, F(eb), zb), p(a0, F(eb), zb), cg); } } } }
+    else if (bjF) { const nf = Math.max(1, Math.round(Math.max(hfa, hfb) / 3));
+      for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf;
+        Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : cf2);
+        /* (as travessas claras do vidro, de 3 em 3 m) */
+        if (r) Pm.quad(p(a0, fB(fa0) + 0.1 / prof, fa0), p(a1, fB(fb0) + 0.1 / prof, fb0), p(a1, fB(fb0) + 0.1 / prof, fb0 + 0.18), p(a0, fB(fa0) + 0.1 / prof, fa0 + 0.18), '#c9d0d4'); } }
+    /* (`faixasFundo: [[até a altura, cor], ...]`: a parede de trás em faixas de baixo pra cima — o Castelão, 22/12/2026: atrás
+       da última fileira do lance de cima, o muro claro e a viga escura em cima dele; a última faixa vai até o alto) */
+    /* (`paredeDe`: a parede começa nessa altura, e não no chão — o vidro dos camarotes do Castelão, que fica em cima da laje) */
+    else if (t.faixasFundo) { const fx = t.faixasFundo; let ya = t.paredeDe || 0, yb = t.paredeDe || 0;
+      fx.forEach(([hh, c], j) => { const ta = j === fx.length - 1 ? hfa : Math.min(hh, hfa), tb = j === fx.length - 1 ? hfb : Math.min(hh, hfb);
+        if (ta > ya || tb > yb) Pm.quad(p(a0, 1, ya), p(a1, 1, yb), p(a1, 1, tb), p(a0, 1, ta), c); ya = Math.max(ya, ta); yb = Math.max(yb, tb); }); }
+    else Pm.quad(p(a0, 1, t.paredeDe || 0), p(a1, 1, t.paredeDe || 0), p(a1, 1, hfb), p(a0, 1, hfa), cf2);
+    /* os MONTANTES do vidro (`montantes: { cada, cor }`: o camarote do Castelão, as salas separadas umas das outras) */
+    if (t.montantes) { const cm = Math.max(1, Math.round((t.montantes.cada || 4) / lc)), e = Math.max(0.12, 0.25 / lc);
+      if (i % cm === 0) Pm.quad(p(a0, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, hfa), p(a0, 1 - 0.05 / prof, hfa), t.montantes.cor || '#d8dad5'); }
+    if (!pfF) Pm.quad(p(a0, fB(hfa), hfa), p(a1, fB(hfb), hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), t.faixasFundo ? t.faixasFundo[t.faixasFundo.length - 1][1] : cf2);
+  }
   ficha.aneis.forEach((anel, ia) => {
     const rnd = semente(1234 + ia * 77 + (ficha.id || '').length * 13);
     for (const t of anel.trechos) {
@@ -437,14 +615,15 @@ export function construir(THREE, ficha) {
       const rm = (raioDe((t.de + t.ate) / 2, cd) + raioDe((t.de + t.ate) / 2, cf)) / 2;
       const arco = vao * RAD * rm;
       if (t.tipo === 'passagem') {
-        const n = Math.max(2, Math.ceil(vao / 3));
+        const n = Math.max(2, Math.ceil(vao / 3)), Gn = def(t.normal, anel.normal, false) ? colunasDe(ficha, anel, t) : null;
         for (let i = 0; i < n; i++) {
           const a0 = t.de + vao * i / n, a1 = t.de + vao * (i + 1) / n;
           /* (no anel reto a passagem segue a mesma régua das vizinhas — pelo lado, não pelo raio — pra emendar nelas sem sobra) */
           const retoP = t.reto !== false && !!(anel.reto || t.reto) && !curva(cd) && !curva(cf);
           /* (com corte reto, as duas beiras da passagem seguem as retas dos cortes) */
           const pc = temCorte(t) ? comCortes(t, radialEntre(cd, cf), 'g' + t.de + '|' + t.ate + '|' + (cd.a || 0)) : null;
-          const p = (ang, c, h) => { const q = pc ? pc(ang, c === cd ? 0 : 1) : retoP ? pontoPor(paramDe(ang, cd), c) : ponto(ang, raioDe(ang, c)); return P(q[0], q[1], h == null ? (t.alt || 0.12) : h); };
+          /* (no anel `normal`, a passagem segue as mesmas colunas em esquadro dos trechos vizinhos, pra emendar neles sem cunha) */
+          const p = (ang, c, h) => { const q = Gn ? Gn.pos(ang, c === cd ? 0 : 1) : pc ? pc(ang, c === cd ? 0 : 1) : retoP ? pontoPor(paramDe(ang, cd), c) : ponto(ang, raioDe(ang, c)); return P(q[0], q[1], h == null ? (t.alt || 0.12) : h); };
           A.quad(p(a0, cd), p(a0, cf), p(a1, cf), p(a1, cd), t.cor || CONCRETO);
           /* (a laje alta — a galeria de cima — ganha a parede de fora) */
           /* (`semParede`: a laje fica solta, sem o paredão embaixo — quem fecha a frente é a fachada de galerias) */
@@ -466,62 +645,21 @@ export function construir(THREE, ficha) {
       for (let i = 0; i < n; i++) {
         const a0 = angs[i], a1 = angs[i + 1];
         /* a mureta da frente e a parede de trás */
-        Pm.quad(p(a0, 0, 0), p(a0, 0, h0 + 1.1), p(a1, 0, h0 + 1.1), p(a1, 0, 0), t.corMureta || ficha.corMureta || '#d9d7cf');
+        /* (A FÁSCIA SUSPENSA — o Castelão, 22/12/2026, com os prints de dentro e a foto de trás do gol norte: o lance de cima não
+           tem parede até o chão; a frente dele é uma fáscia clara de uns 1,1 m, a 9,5 m do chão, por cima do fundo do lance de
+           baixo, que passa por baixo dela. `frenteDe`: a altura em que a mureta da frente começa; `muretaAlt`: quanto ela passa
+           do piso da frente (1,1 m); `rodape: [altura, cor]`: o pé escuro da mureta; `forro: { larg, cor, fundo }`: a laje de
+           baixo, plana na altura `frenteDe`, de `larg` metros pra trás — o teto escuro que se vê de dentro do lance de baixo —,
+           e com `fundo` a parede escura no fim dela, que é o que aparece pela fresta entre os dois lances) */
+        const fz = def(t.frenteDe, anel.frenteDe, 0), rdp = def(t.rodape, anel.rodape, null), fo = def(t.forro, anel.forro, null);
+        Pm.quad(p(a0, 0, fz), p(a0, 0, h0 + G.ma), p(a1, 0, h0 + G.ma), p(a1, 0, fz), t.corMureta || anel.corMureta || ficha.corMureta || '#d9d7cf');
+        if (rdp) Pm.quad(p(a0, -0.06 / prof, fz), p(a0, -0.06 / prof, fz + rdp[0]), p(a1, -0.06 / prof, fz + rdp[0]), p(a1, -0.06 / prof, fz), rdp[1]);
+        if (fo && fz > 0) { const fl = (fo.larg || 10) / prof;
+          Pm.quad(p(a0, 0, fz), p(a0, fl, fz), p(a1, fl, fz), p(a1, 0, fz), fo.cor || '#3b3d40');
+          if (fo.fundo) Pm.quad(p(a0, fl, 0), p(a1, fl, 0), p(a1, fl, fz), p(a0, fl, fz), fo.fundo); }
         if (ia === ficha.aneis.length - 1 || t.paredeAtras) {
           const par = t.parapeito == null ? 1.2 : t.parapeito, hfa = hEm(a0, h1) + par, hfb = hEm(a1, h1) + par, cf2 = t.corFachada || (ficha.fachada && ficha.fachada.cor) || '#c9c6bb';
-          /* OS PAINÉIS DE METAL DA FACHADA (o Castelão; dono, 18/11/2026: "parece um metal encaixado um no outro entre as
-             treliças"): `paineis: { alt, larg, cor, cor2, junta }` no trecho (ou em `fachada.paineis`, pro último anel) — a
-             parede de fora em fileiras de placas de `alt` × `larg` metros, em xadrez de dois tons, com a sombra da placa de
-             cima na beira de baixo de cada fileira (uma encaixada na outra, como escama) */
-          const pn = t.paineis !== undefined ? t.paineis : (ia === ficha.aneis.length - 1 && ficha.fachada ? ficha.fachada.paineis : null);
-          /* A FACHADA EM TIGELA (o Castelão; dono, 22/12/2026, com as fotos aéreas: "replique fielmente"): com `fachada.bojo:
-             { m, ate }` a parede de fora do último anel não sobe a prumo — sai quase reta do chão e vai abrindo pra fora até
-             `m` metros na altura `ate` (onde encosta na beira da cobertura), como uma tigela; as placas e o vidro seguem a curva.
-             `base: [altura, cor]`: embaixo, até essa altura, o rodapé escuro das entradas (as fotos de fora) */
-          const bjF = ia === ficha.aneis.length - 1 && ficha.fachada && ficha.fachada.bojo, fB = h => bjF ? 1 + bjF.m * (1 - Math.cos(Math.PI / 2 * Math.min(1, h / (bjF.ate || 38)))) / prof : 1;
-          if (pn) { const nf = Math.max(1, Math.round(Math.max(hfa, hfb) / (pn.alt || 3))), cp = Math.max(1, Math.round((pn.larg || 3) / G.larguraCel)), sai = 0.12 / prof;
-            for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf, c = bjF && bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : (r + Math.floor(i / cp)) % 2 ? pn.cor : (pn.cor2 || pn.cor);
-              Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), c);
-              Pm.quad(p(a0, fB(fa0) + sai, fa0), p(a1, fB(fb0) + sai, fb0), p(a1, fB(fb0 + 0.3) + sai, fb0 + 0.3), p(a0, fB(fa0 + 0.3) + sai, fa0 + 0.3), pn.junta || '#6d7276'); } }
-          /* O VITRAL (o Castelão; dono, 22/12/2026, com cinco fotos de fora: "Essa parte central é um vitral verde"): `vitral:
-             { base, pe, m, topo, cor, cor2, corBase, nervura: { cada, cor }, pes: { cor, abre } }` no trecho. Embaixo, até `base`,
-             o térreo recuado e escuro; dali pra cima a parede de vidro é uma ALMOFADA — sai `pe` metros pra fora da fachada,
-             estufa até `pe + m` no meio e volta pra `topo` lá em cima, rente à beira da cobertura —, verde-escura embaixo e mais
-             clara em cima (o céu no vidro), cortada pelas nervuras brancas curvas; de cada nervura descem dois pés brancos em V
-             até as sapatas no chão */
-          /* (o vitral pode vir também da ficha, `fachada.vitral: { de, ate, ... }`, valendo pra qualquer trecho do último anel nesse
-             arco — o vitral de verdade passa por cima da divisa dos lances) */
-          const fvt = ia === ficha.aneis.length - 1 && ficha.fachada && ficha.fachada.vitral, amd = (((a0 + a1) / 2 % 360) + 360) % 360;
-          const vtz = t.vitral || (fvt && amd >= fvt.de && amd <= fvt.ate ? fvt : null);
-          if (vtz) { const vt = vtz, hb = vt.base || 7, nr = 14,
-            /* (o perfil do vidro é um BARRIL DEITADO — a foto da esplanada, 22/12/2026: sai `pe` m pra fora em cima do térreo,
-               estufa em arco até `pe + m` a `uc` da altura e daí rola pra dentro em quarto de elipse até `topo`, chegando deitado
-               na beira da cobertura) */
-              uc = vt.uc == null ? 0.3 : vt.uc, oMax = (vt.pe || 1.5) + (vt.m || 4.5), oF = (h, hT) => { const u = Math.min(1, Math.max(0, (h - hb) / (hT - hb)));
-              return u < uc ? (vt.pe || 1.5) + (oMax - (vt.pe || 1.5)) * Math.sqrt(Math.max(0, 1 - ((uc - u) / uc) ** 2)) : (vt.topo || 3.5) + (oMax - (vt.topo || 3.5)) * Math.sqrt(Math.max(0, 1 - ((u - uc) / (1 - uc)) ** 2)); };
-            Pm.quad(p(a0, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, hb), p(a0, 1 - 1 / prof, hb), vt.corBase || '#2b2f31');
-            Pm.quad(p(a0, 1 - 1 / prof, hb), p(a1, 1 - 1 / prof, hb), p(a1, 1 + oF(hb, hfb) / prof, hb), p(a0, 1 + oF(hb, hfa) / prof, hb), vt.corBase || '#2b2f31');
-            for (let r = 0; r < nr; r++) { const ya0 = hb + (hfa - hb) * r / nr, ya1 = hb + (hfa - hb) * (r + 1) / nr, yb0 = hb + (hfb - hb) * r / nr, yb1 = hb + (hfb - hb) * (r + 1) / nr;
-              const k = r / (nr - 1), c = new THREE.Color(vt.cor || '#24413a').lerp(new THREE.Color(vt.cor2 || '#5d7d78'), k * k).getStyle();
-              Pm.quad(p(a0, 1 + oF(ya0, hfa) / prof, ya0), p(a1, 1 + oF(yb0, hfb) / prof, yb0), p(a1, 1 + oF(yb1, hfb) / prof, yb1), p(a0, 1 + oF(ya1, hfa) / prof, ya1), c); }
-            Pm.quad(p(a0, 1 + oF(hfa, hfa) / prof, hfa), p(a1, 1 + oF(hfb, hfb) / prof, hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), vt.corBase || '#2b2f31');
-            const nv = vt.nervura || {}, cm = Math.max(1, Math.round((nv.cada || 13) / G.larguraCel));
-            if (i % cm === 0) { const e = Math.min(0.45, 0.55 / G.larguraCel), am = a0 + (a1 - a0) * e;
-              for (let r = 0; r < nr; r++) { const y0 = hb + (hfa - hb) * r / nr, y1 = hb + (hfa - hb) * (r + 1) / nr;
-                Pm.quad(p(a0, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(am, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(am, 1 + (oF(y1, hfa) + 0.12) / prof, y1), p(a0, 1 + (oF(y1, hfa) + 0.12) / prof, y1), nv.cor || '#e9ecec'); }
-              const ps = vt.pes || {}, q0 = pos(a0, 1 + (oF(hb, hfa) - 0.3) / prof), ab = ps.abre || 1.6, sx = (a1 - a0) / ((G.larguraCel || 1)) * ab;
-              for (const sg of [-1, 1]) { const q1 = pos(a0 + sg * sx, 1 + (oF(hb, hfa) + 1.2) / prof); barra([q0[0], q0[1], hb], [q1[0], q1[1], 0.6], 0.38, ps.cor || '#eef0f0', cena); }
-              const qs = pos(a0, 1 + (oF(hb, hfa) + 1.2) / prof); caixa(1.6, 0.6, 1.6, '#c9c4b8', qs[0], 0.3, -qs[1]); } }
-          else if (bjF) { const nf = Math.max(1, Math.round(Math.max(hfa, hfb) / 3));
-            for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf;
-              Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : cf2);
-              /* (as travessas claras do vidro, de 3 em 3 m) */
-              if (r) Pm.quad(p(a0, fB(fa0) + 0.1 / prof, fa0), p(a1, fB(fb0) + 0.1 / prof, fb0), p(a1, fB(fb0) + 0.1 / prof, fb0 + 0.18), p(a0, fB(fa0) + 0.1 / prof, fa0 + 0.18), '#c9d0d4'); } }
-          else Pm.quad(p(a0, 1, 0), p(a1, 1, 0), p(a1, 1, hfb), p(a0, 1, hfa), cf2);
-          /* os MONTANTES do vidro (`montantes: { cada, cor }`: o camarote do Castelão, as salas separadas umas das outras) */
-          if (t.montantes) { const cm = Math.max(1, Math.round((t.montantes.cada || 4) / G.larguraCel)), e = Math.max(0.12, 0.25 / G.larguraCel);
-            if (i % cm === 0) Pm.quad(p(a0, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, hfa), p(a0, 1 - 0.05 / prof, hfa), t.montantes.cor || '#d8dad5'); }
-          Pm.quad(p(a0, fB(hfa), hfa), p(a1, fB(hfb), hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), cf2);
+          fachadaCel(a0, a1, i, p, pos, prof, G.larguraCel, h1, hfa, hfb, cf2, t, ia === ficha.aneis.length - 1 && !(ficha.fachada && ficha.fachada.contorno));
         }
       }
       /* as laterais do trecho (onde ele acaba em degrau) */
@@ -566,6 +704,18 @@ export function construir(THREE, ficha) {
       }
     }
   });
+  /* ---- A FACHADA SOLTA (o Castelão, 22/12/2026): com `fachada: { contorno, h }` a fachada corre no contorno dela, do chão
+     até `h`, com as placas, a tigela e o vitral da ficha; o último anel fica só com a parede de trás dele ---- */
+  if (ficha.fachada && ficha.fachada.contorno) { const fcd = ficha.fachada, fS = fcd.contorno, hF = fcd.h || 34, profF = 10;
+    let per = 0; for (let k = 0; k < 360; k++) { const q0 = ponto(k, raioDe(k, fS)), q1 = ponto(k + 1, raioDe(k + 1, fS)); per += Math.hypot(q1[0] - q0[0], q1[1] - q0[1]); }
+    const nF = Math.max(60, Math.round(per / ((fcd.paineis && fcd.paineis.larg) || 3.4)));
+    const posF = (ang, f) => ponto(ang, raioDe(ang, fS) + (f - 1) * profF), pF = (ang, f, h) => { const q = posF(ang, f); return P(q[0], q[1], h); };
+    /* (`celas: { folga, n }`: as placas alinhadas às treliças — o vão de `folga` metros centrado em cada uma e `n` placas entre duas) */
+    const cels = []; if (fcd.celas && fcd.pilares) { const nT = fcd.pilares.n, g = fcd.celas.folga || 2.6, m = fcd.celas.n || 4, meia = ang => g / 2 / (raioDe(ang, fS) * RAD);
+      for (let k = 0; k < nT; k++) { const aT = 360 * k / nT, aN = 360 * (k + 1) / nT, b0 = aT + meia(aT), b1 = aN - meia(aN); cels.push([aT - meia(aT), b0, true]);
+        for (let j = 0; j < m; j++) cels.push([b0 + (b1 - b0) * j / m, b0 + (b1 - b0) * (j + 1) / m, false]); } }
+    else for (let i = 0; i < nF; i++) cels.push([360 * i / nF, 360 * (i + 1) / nF, null]);
+    cels.forEach(([a0, a1, fg], i) => fachadaCel(a0, a1, i, pF, posF, profF, (a1 - a0) * RAD * raioDe((a0 + a1) / 2, fS), 0, hF, hF, fcd.cor || '#9ea3a6', fg == null ? {} : { folga: fg }, true)); }
   /* ---- as arquibancadas RETAS (um bloco reto de cadeiras: `u, v` é o meio da
      beira da frente, `ang` pra onde ela sobe, `comp` de ponta a ponta, `prof` da frente ao fundo) ---- */
   (ficha.retas || []).forEach((t, it) => {
@@ -889,7 +1039,10 @@ export function construir(THREE, ficha) {
   /* ---- a fachada de pilares (Castelão) ---- */
   const fc = ficha.fachada || {};
   if (fc.pilares) {
-    const n = fc.pilares.n, alt = fc.pilares.h, c = fc.pilares.contorno || lim.fora;
+    const n = fc.pilares.n, alt = fc.pilares.h, c = fc.pilares.contorno || fc.contorno || lim.fora;
+    /* (as barras das treliças vão em duas malhas só, a de fora e a de cima do telhado: antes cada barra era uma peça, e eram
+       milhares no GLB) */
+    const Tc = Malha(), Tk = Malha();
     for (let i = 0; i < n; i++) {
       const a = 360 * i / n, w0 = ponto(a, raioDe(a, c) + (fc.pilares.pe || 9)), w1 = ponto(a, raioDe(a, c) + (fc.pilares.topo || 1));
       /* A TRELIÇA EM ARCO (o Castelão; dono, 18/11/2026, com duas fotos aéreas: "Veja nesse ângulo pra aprimorar a
@@ -913,18 +1066,34 @@ export function construir(THREE, ficha) {
         const em = sv => { const d = sv * Ltot; let q = 1; while (q < cam.length - 1 && acum[q] < d) q++;
           const t = (d - acum[q - 1]) / ((acum[q] - acum[q - 1]) || 1), A = cam[q - 1], B = cam[q]; return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]; };
         /* (o fuso é mais largo embaixo do meio e afina até a PONTA lá em cima: `bojo`, a fração da altura onde é mais largo; em cima do vitral, `sobreVitral[4]` (0,06): larga já no pé e afinando reta até a ponta, a lança das fotos de frente) */
-        const bj = emSv ? (sv[4] == null ? 0.06 : sv[4]) : tr.bojo == null ? 0.5 : tr.bojo, larg = sv => sv <= bj ? Math.sin(Math.PI / 2 * sv / bj) : Math.cos(Math.PI / 2 * (sv - bj) / (1 - bj));
-        const corda = (sv, lado) => { const [x, y, h] = em(sv), w = hw * Math.pow(Math.max(0, larg(sv)), 0.7) * lado; return new THREE.Vector3(x + tx * w, h, -(y + ty * w)); };
+        /* (`afina`: o expoente do afinamento de cima — maior, a lança fica mais fina já desde o bojo, como na foto da esplanada) */
+        const bj = emSv ? (sv[4] == null ? 0.06 : sv[4]) : tr.bojo == null ? 0.5 : tr.bojo, af = tr.afina || 0.7, larg = sv => sv <= bj ? Math.pow(Math.sin(Math.PI / 2 * sv / bj), 0.7) : Math.pow(Math.max(0, Math.cos(Math.PI / 2 * (sv - bj) / (1 - bj))), af);
+        const corda = (sv, lado) => { const [x, y, h] = em(sv), w = hw * Math.max(0, larg(sv)) * lado; return new THREE.Vector3(x + tx * w, h, -(y + ty * w)); };
+        /* A SEÇÃO EM TRIÂNGULO (a foto da esplanada e a de frente do vitral, 22/12/2026): de frente a treliça mostra duas
+           cordas de fora, lado a lado, com o zigue-zague entre elas; de lado ela é um fuso — a terceira corda, a de dentro,
+           corre `fundo` metros pra dentro da curva (mais funda no bojo e encontrando as outras nas pontas), com o zigue-zague
+           nas duas faces do lado. `travessas`: a barra de través entre as duas cordas de fora, de tantos em tantos passos */
+        const fu = tr.fundo || 0, dentro = sv => { const [x, y, h] = em(sv), A = em(Math.max(0, sv - 0.01)), B = em(Math.min(1, sv + 0.01));
+          const T = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], N = [T[1] * 0 - T[2] * ty, T[2] * tx - T[0] * 0, T[0] * ty - T[1] * tx], nl = Math.hypot(N[0], N[1], N[2]) || 1;
+          const dd = fu * Math.max(0, larg(sv)) / nl; return new THREE.Vector3(x + N[0] * dd, h + N[2] * dd, -(y + N[1] * dd)); };
         /* (o pedaço por cima do telhado vai com a cobertura: na vista de cima do jogo ele sai vazado junto com ela, e não tapa
            a arquibancada) */
-        const barra = (A, B) => { const d = B.clone().sub(A), L = d.length(); if (L < 0.05) return;
-          const m = new THREE.Mesh(new THREE.BoxGeometry(e, L, e), mat(cor)); m.position.copy(A).add(B).multiplyScalar(0.5);
-          m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-          (Math.hypot(m.position.x, m.position.z) < rc + 2 ? coberturas : cena).add(sombra(m)); };
-        for (let j = 0; j < k; j++) { const s0 = j / k, s1 = (j + 1) / k;
-          barra(corda(s0, 1), corda(s1, 1)); barra(corda(s0, -1), corda(s1, -1)); barra(corda(s0, j % 2 ? 1 : -1), corda(s1, j % 2 ? -1 : 1)); }
+        const barra = (A, B, ee, cc) => { const d = B.clone().sub(A), L = d.length(); if (L < 0.05) return; d.divideScalar(L);
+          const r2 = (ee || e) / 2, ref = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+          const u1 = new THREE.Vector3().crossVectors(d, ref).normalize().multiplyScalar(r2), u2 = new THREE.Vector3().crossVectors(d, u1).normalize().multiplyScalar(r2);
+          const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([p1, p2]) => [A.clone().addScaledVector(u1, p1).addScaledVector(u2, p2).toArray(), B.clone().addScaledVector(u1, p1).addScaledVector(u2, p2).toArray()]);
+          const T = Math.hypot((A.x + B.x) / 2, (A.z + B.z) / 2) < rc + 2 ? Tk : Tc;
+          for (let q = 0; q < 4; q++) { const [a0, b0] = cs[q], [a1, b1] = cs[(q + 1) % 4]; T.quad(a0, a1, b1, b0, cc || cor); } };
+        const ec = e * (tr.grossa || 1), el = e * (tr.fina || 1), tv = tr.travessas || 0;
+        for (let j = 0; j < k; j++) { const s0 = j / k, s1 = (j + 1) / k, a0 = corda(s0, 1), a1 = corda(s1, 1), b0 = corda(s0, -1), b1 = corda(s1, -1);
+          barra(a0, a1, ec); barra(b0, b1, ec); barra(j % 2 ? a0 : b0, j % 2 ? b1 : a1, el);
+          if (tv && j % tv === 0 && j) barra(a0, b0, el);
+          if (fu) { const c0 = dentro(s0), c1 = dentro(s1); barra(c0, c1, ec); barra(j % 2 ? a0 : c0, j % 2 ? c1 : a1, el); barra(j % 2 ? c0 : b0, j % 2 ? b1 : c1, el); } }
         /* as AMARRAS (`amarras: [[altura, até onde], ...]`): a treliçinha deitada que prende o pilar à beira do telhado — duas
            barras em V, da treliça (na altura dada) até o ponto [pra fora do contorno] na mesma altura */
+        /* os CABOS (`cabos: [[pra fora do contorno, altura], ...]`): o tirante fino da ponta da treliça até o telhado (a foto da
+           esplanada do Castelão, 22/12/2026) */
+        for (const [drc, hc] of tr.cabos || []) { const pT = em(1), alvo = ponto(a, rc + drc); barra(new THREE.Vector3(pT[0], pT[2], -pT[1]), new THREE.Vector3(alvo[0], hc, -alvo[1]), 0.09, '#c9cccc'); }
         for (const [ha, dra] of tr.amarras || []) { let sv = 0; for (let q = 0; q <= 40; q++) if (em(q / 40)[2] <= ha) sv = q / 40;
           const [x, y] = em(sv), alvo = ponto(a, rc + dra);
           for (const lado of [1, -1]) barra(new THREE.Vector3(x + tx * hw * 0.6 * lado, ha, -(y + ty * hw * 0.6 * lado)), new THREE.Vector3(alvo[0], ha, -alvo[1])); }
@@ -935,6 +1104,7 @@ export function construir(THREE, ficha) {
       m.rotation.order = 'YXZ'; m.rotation.y = -a * RAD + Math.PI / 2; m.rotation.x = -Math.atan2(Math.hypot(w1[0] - w0[0], w1[1] - w0[1]), alt);
       cena.add(m);
     }
+    if (!Tc.vazia) cena.add(Tc.malha()); if (!Tk.vazia) coberturas.add(Tk.malha());
   }
   /* ---- A FACHADA DE GALERIAS ABERTAS (o Mangueirão; dono, 16/11/2026, com duas fotos de fora: "veja como se constrói a
      fachada do estádio, voce fez só um bloco liso"). Estádio de concreto dos anos 70 não tem parede por fora: tem ANDARES
@@ -966,11 +1136,17 @@ export function construir(THREE, ficha) {
   /* ---- O ANEL DE LUZ (o Castelão; as fotos do meio do campo): atrás da última fileira do lance de cima, a faixa de vidro
      claro em volta do estádio inteiro e, logo acima, a fileira de refletores pretos presos debaixo da cobertura.
      `anelLuz: { contorno, h: [baixo, cima], cor, n, hRef, recuo }` ---- */
+  /* (`luz`: a faixa brilha sozinha, como o céu passando pela fachada nos prints de dentro do Castelão — sem isso, debaixo da
+     cobertura, ela saía cinza-escura) */
   if (ficha.anelLuz) { const al = ficha.anelLuz, c = al.contorno, Lm = Malha(), nn = 240, [hb0, hb1] = al.h;
-    for (let k = 0; k < nn; k++) { const a0 = 360 * k / nn, a1 = 360 * (k + 1) / nn, q0 = ponto(a0, raioDe(a0, c) - 0.3), q1 = ponto(a1, raioDe(a1, c) - 0.3);
-      Lm.quad(P(q0[0], q0[1], hb0), P(q1[0], q1[1], hb0), P(q1[0], q1[1], hb1), P(q0[0], q0[1], hb1), k % 4 ? (al.cor || '#9fb0b8') : '#d4d8d6'); }
-    cena.add(Lm.malha());
-    for (let k = 0; k < (al.n || 110); k++) { const a = 360 * k / (al.n || 110), q = ponto(a, raioDe(a, c) - (al.recuo || 1.2));
+    /* (`naFachada`: o anel é a fachada solta vista por dentro — encosta nela, seguindo o capuz e o vitral, em vez de ficar a
+       prumo no `contorno`; senão, com o capuz rolando pra dentro, ele furava a fachada) */
+    const naF = al.naFachada && FCH && FCH.contorno, rL = (a, h) => naF ? raioFachadaEm(a, h) - (al.folga || 0.3) : raioDe(a, c) - 0.3, nz = naF ? 4 : 1;
+    for (let k = 0; k < nn; k++) { const a0 = 360 * k / nn, a1 = 360 * (k + 1) / nn;
+      for (let z = 0; z < nz; z++) { const y0 = hb0 + (hb1 - hb0) * z / nz, y1 = hb0 + (hb1 - hb0) * (z + 1) / nz, q00 = ponto(a0, rL(a0, y0)), q10 = ponto(a1, rL(a1, y0)), q01 = ponto(a0, rL(a0, y1)), q11 = ponto(a1, rL(a1, y1));
+        Lm.quad(P(q00[0], q00[1], y0), P(q10[0], q10[1], y0), P(q11[0], q11[1], y1), P(q01[0], q01[1], y1), k % 4 ? (al.cor || '#9fb0b8') : '#d4d8d6'); } }
+    cena.add(al.luz ? Lm.malha({ emissive: new THREE.Color(al.cor || '#9fb0b8'), emissiveIntensity: al.luz }) : Lm.malha());
+    for (let k = 0; k < (al.n || 110); k++) { const a = 360 * k / (al.n || 110), q = ponto(a, naF ? raioFachadaEm(a, al.hRef || 38) - (al.recuo || 1.2) : raioDe(a, c) - (al.recuo || 1.2));
       const m = caixa(1.1, 1.0, 0.9, '#1d1f21', q[0], al.hRef || 38, -q[1]); m.rotation.y = a * RAD; } }
   /* ---- os refletores, o placar e as peças soltas ---- */
   for (const r of ficha.refletores || []) {

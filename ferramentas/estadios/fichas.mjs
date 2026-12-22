@@ -33,16 +33,50 @@ const CAST_VAOS_BAIXO = [[36, 40], [141.5, 145.5], [223.2, 225.3, { corteDe: -CA
 const CAST_VAOS = [[236.6, 238.3, { corteDe: -CAST_VC[1], corteAte: -CAST_VC[0] }], [301.7, 303.4, { corteDe: CAST_VC[0], corteAte: CAST_VC[1] }]];
 /* (a lateral sul de quatro lances vai de vão a vão, como na foto do canto: os camarotes chegam até o vão do escanteio) */
 const CAST_SUL = [238.3, 301.7], CAST_SUL_CORTE = { corteDe: -CAST_VC[0], corteAte: CAST_VC[0] };
+/* (o vidro das salas dos camarotes, visto de dentro: quase preto, com o verde só de leve — os prints, 22/12/2026) */
+const CAST_VIDRO_SALA = '#26302e';
 /* o vidro VERDE-ESCURO dos camarotes (dono, 18/11/2026: "A fachada da parte do camarote é um vidro de cor verde escuro") */
 /* (dono, 22/12/2026, com as fotos de frente: "Essa parte central é um vitral verde" — o verde-escuro de 18/11 volta) */
 const CAST_VIDRO = '#28453e';
 /* o camarote: quatro fileiras de cadeira na frente das salas de vidro, separadas pelos montantes claros (a foto do canto sul) */
-const CAST_CAMAROTE = { cor: '#e4e6e0', cor2: '#cfd5d0', padrao: 'mosaico', mistura: 0.2, corredor: 0, vomitorios: false, paredeAtras: true, parapeito: 3.2,
-  corFachada: CAST_VIDRO, montantes: { cada: 4.5, cor: '#d9dbd6' } };
+/* (as salas são estreitas, uns 3 m cada uma — a foto da lateral oeste vista do leste, 22/12/2026) */
+const CAST_CAMAROTE = { cor: '#e4e6e0', cor2: '#cfd5d0', padrao: 'mosaico', mistura: 0.2, corredor: 0, vomitorios: false, paredeAtras: true,
+  corFachada: CAST_VIDRO_SALA, montantes: { cada: 3, cor: '#d9dbd6' } };
 /* (as bocas do lance de cima com a escada em Y — dono, 18/11/2026: "Observe que as escadas são em Y": da boca pra baixo
    desce uma escada só, e pra cima sobem duas, uma de cada lado do patamar) */
 /* (as cadeiras cinza-claro, quase brancas, das fotos do meio do campo, 22/12/2026) */
-const CAST_CIMA = { cor: '#d3d7d4', cor2: '#b9c0bd', padrao: 'mosaico', mistura: 0.3, corredor: 22, parapeito: 3, vomitorios: { f: 0.12, cada: 1, emY: true, asa: 3 } };
+/* (OS PRINTS DE DENTRO, 22/12/2026: a boca abre a uns 30% da fundura, com a caixa de uns 3 m e a PLACA VERDE de saída no
+   parapeito em cima dela; da boca pra baixo desce uma escada só e pra cima sobem duas, a uns 5 m uma da outra. Atrás da última
+   fileira, o muro claro até 25 m e a viga escura até 27,4 m) */
+const CAST_CIMA = { cor: '#d3d7d4', cor2: '#b9c0bd', padrao: 'mosaico', mistura: 0.3, parapeito: 4.1, faixasFundo: [[25, '#c4c7c3'], [27.4, '#2b2d2f']], corEscada: '#a29d93',
+  vomitorios: { f: 0.4, cada: 1, emY: true, asa: 1, larg: 3, fundo: 2.6, placa: '#1f6e4a', corParapeito: '#dcddd8', corPatamar: '#aaa59b' } };
+const CAST_FASCIA = { forma: 'raios', a: 98.3, b: 70.0, raios: [98.3, 98.3, 98.3, 98.2, 98.1, 98.0, 97.9, 97.9, 97.9, 97.8, 97.7, 97.4, 96.9, 96.1, 95.0, 93.5, 91.6, 89.5, 87.0, 84.5, 81.9, 79.4, 77.0, 75.0, 73.3, 72.0, 71.0, 70.4, 70.0, 70.0, 70.0, 70.2, 70.3, 70.6, 70.8, 71.2, 71.6, 72.2, 73.0, 74.0, 75.3, 76.9, 78.8, 80.8, 82.9, 85.2, 87.3, 89.4, 91.2, 92.8, 94.1, 95.1, 95.8, 96.2, 96.4, 96.4, 96.3, 96.2, 96.0, 95.9, 95.9, 95.9, 96.0, 96.2, 96.3, 96.4, 96.4, 96.2, 95.8, 95.1, 94.1, 92.8, 91.2, 89.4, 87.3, 85.2, 82.9, 80.8, 78.8, 76.9, 75.3, 74.0, 73.0, 72.2, 71.6, 71.2, 70.8, 70.6, 70.3, 70.2, 70.0, 70.0, 70.0, 70.4, 71.0, 72.0, 73.3, 75.0, 77.0, 79.4, 81.9, 84.5, 87.0, 89.5, 91.6, 93.5, 95.0, 96.1, 96.9, 97.4, 97.7, 97.8, 97.9, 97.9, 97.9, 98.0, 98.1, 98.2, 98.3, 98.3] };
+const CAST_VIGA = { forma: 'raios', a: 125.0, b: 99.3, raios: [125.0, 125.0, 124.8, 124.6, 124.4, 124.2, 124.0, 123.9, 123.8, 123.7, 123.6, 123.3, 122.8, 122.0, 120.8, 119.2, 117.3, 115.2, 112.8, 110.3, 108.0, 105.7, 103.8, 102.2, 101.1, 100.2, 99.7, 99.5, 99.4, 99.3, 99.3, 99.2, 99.0, 98.9, 98.8, 98.9, 99.2, 99.8, 100.8, 102.2, 104.0, 106.1, 108.5, 110.9, 113.3, 115.7, 117.7, 119.5, 120.9, 122.0, 122.7, 123.1, 123.3, 123.3, 123.2, 123.0, 122.8, 122.7, 122.6, 122.5, 122.5, 122.5, 122.6, 122.7, 122.8, 123.0, 123.2, 123.3, 123.3, 123.1, 122.7, 122.0, 120.9, 119.5, 117.7, 115.7, 113.3, 110.9, 108.5, 106.1, 104.0, 102.2, 100.8, 99.8, 99.2, 98.9, 98.8, 98.9, 99.0, 99.2, 99.3, 99.3, 99.4, 99.5, 99.7, 100.2, 101.1, 102.2, 103.8, 105.7, 108.0, 110.3, 112.8, 115.2, 117.3, 119.2, 120.8, 122.0, 122.8, 123.3, 123.6, 123.7, 123.8, 123.9, 124.0, 124.2, 124.4, 124.6, 124.8, 125.0] };
+const CAST_COB = { forma: 'raios', a: 133.7, b: 107.7, raios: [133.7, 133.7, 133.7, 133.7, 133.7, 133.7, 133.8, 133.8, 133.8, 133.8, 133.5, 133.1, 132.4, 131.3, 129.9, 128.2, 126.1, 123.8, 121.4, 118.9, 116.5, 114.3, 112.4, 110.9, 109.7, 108.8, 108.2, 107.9, 107.7, 107.7, 107.7, 107.7, 107.7, 107.8, 108.0, 108.3, 108.9, 109.8, 111.0, 112.5, 114.3, 116.3, 118.5, 120.7, 122.9, 124.9, 126.7, 128.1, 129.3, 130.1, 130.7, 131.0, 131.1, 131.1, 131.1, 131.0, 130.9, 130.8, 130.7, 130.7, 130.7, 130.7, 130.7, 130.8, 130.9, 131.0, 131.1, 131.1, 131.1, 131.0, 130.7, 130.1, 129.3, 128.1, 126.7, 124.9, 122.9, 120.7, 118.5, 116.3, 114.3, 112.5, 111.0, 109.8, 108.9, 108.3, 108.0, 107.8, 107.7, 107.7, 107.7, 107.7, 107.7, 107.9, 108.2, 108.8, 109.7, 110.9, 112.4, 114.3, 116.5, 118.9, 121.4, 123.8, 126.1, 128.2, 129.9, 131.3, 132.4, 133.1, 133.5, 133.8, 133.8, 133.8, 133.8, 133.7, 133.7, 133.7, 133.7, 133.7] };
+/* AS CURVAS MEDIDAS NOS PRINTS DE DENTRO (dono, 22/12/2026, com os 12 prints do meio do campo: "Corrija os lances de
+   arquibancada com as escadas entre os lances pra ficar batendo com os prints internos do estádio"): as 12 fotos, calibradas
+   pelas linhas do gramado, viraram uma faixa de 360° em volta do meio do campo; nela se mediu, ângulo a ângulo, a altura no céu
+   do pé da fáscia do lance de cima (que fica a 9,5 m do chão), do alto da viga atrás da última fileira (27,4 m) e da beira da
+   cobertura em cima da faixa clara (32,4 m) — e daí a distância de cada uma. Um raio a cada 3°, a partir do gol sul; leste e
+   oeste iguais, mas os cantos do lado sul são bem mais cheios que os do norte (a fáscia passa 8 m mais longe a 45° que a 135°) */
+const castMais = (c, d) => ({ forma: 'raios', a: c.a + d, b: c.b + d, raios: c.raios.map(r => Math.round((r + d) * 10) / 10) });
+/* o muro da frente do lance de baixo (a foto de trás do gol norte, 22/12/2026, calibrada pelas linhas do campo): 66 m do meio
+   do campo atrás dos gols, 46 m nas laterais e o canto de uns 20 m */
+const CAST_MURO = { a: 66, b: 46, r: 20 };
+/* AS ESCADAS DO LANCE DE BAIXO SÃO RADIAIS (os prints do meio do campo, 22/12/2026: vista do meio, cada escada sai em pé na
+   foto, o mesmo ângulo embaixo e em cima — ela abre em leque do meio do campo, não em esquadro com o muro): atrás de cada gol uma
+   a cada 9,3°, com o gol no meio de duas (±4,5°); nas laterais uma a cada 15,6°, com uma no meio do campo */
+const castLeque = (centro, ini, passo, n) => { const out = []; for (let k = 0; k < n; k++) out.push(centro + ini + passo * k, centro - ini - passo * k); return out.filter((a, i, l) => l.indexOf(a) === i); };
+const CAST_ESC_GOL = castLeque(0, 4.5, 9.3, 5).concat(castLeque(180, 4.5, 9.3, 5)), CAST_ESC_LADO = castLeque(90, 0, 15.6, 4).concat(castLeque(270, 0, 15.6, 4));
+/* AS BOCAS DO LANCE DE CIMA, nos ângulos medidos nos prints (a placa verde de cada uma): atrás do gol norte em 162,5°, 174,2°,
+   185,6° e 197,3° (o gol no meio de duas), no canto em 119,6°–152°, na lateral leste em 28,4°–105,5° (uma no meio do campo);
+   o outro lado do eixo e o sul, pelo espelho */
+const CAST_BOCAS = [5.8, 17.4, 28.2, 38.1, 49.8, 60.5, 74.8, 90].flatMap(a => [a, 180 - a, 180 + a, -a]).filter((a, i, l) => l.indexOf(a) === i);
+/* o fundo do lance de baixo: atrás dos gols os painéis BRANCOS entre postes escuros (o fundo claro na foto de trás do gol e
+   na da lateral); nas laterais, escuro */
+const CAST_BAIXO = { cor: '#dfe2dc', cor2: '#c3cbc6', padrao: 'mosaico', mistura: 0.3, vomitorios: false, paredeAtras: true, parapeito: 0.95, corEscada: '#8c6650' };
+const CAST_FUNDO_BRANCO = { corFachada: '#e8e9e5', montantes: { cada: 2.6, cor: '#3d4043' } }, CAST_FUNDO_ESCURO = { corFachada: '#3a3d40' };
+const CAST_FORRO = { larg: 12, cor: '#3b3d3f', fundo: '#232527' };
 
 export const FICHAS = {
   /* ARENA CASTELÃO (Fortaleza e Ceará) — o eixo do campo é norte-sul; o norte
@@ -58,35 +92,47 @@ export const FICHAS = {
          da parte central: "normalmente as arquibancadas inferiores de estádios de dois andares são acessadas pelo topo do
          setor"). Sem boca nenhuma (dono, 15/11/2026: tirar também as poucas que tinham ficado na frente); do pedido antigo
          dele fica o corredor do alambrado.
-         OS QUATRO ESCANTEIOS SEM ARQUIBANCADA EMBAIXO (dono, 18/11/2026, com fotos de dentro e a panorâmica; o lance de cima
-         só tem o vão nos dois cantos da lateral sul): o lance de baixo para em cada canto num vão de uns 6 m — o túnel da rampa que
-         desce até o gramado, com a escada de cada lado —, debaixo do anel de circulação, que passa por cima */
-      { dentro: { a: 60, b: 42, r: 28 }, fora: { a: 80, b: 62, r: 46 }, h: [1.2, 11], fileiras: 12,
-        trechos: CAST_CANTOS.map(([de, ate, c]) => ({ de, ate, ...c, cor: '#dfe2dc', cor2: '#c3cbc6', padrao: 'mosaico', mistura: 0.3, corredor: 18, vomitorios: false, escadaNaBorda: true }))
+         OS QUATRO ESCANTEIOS SEM ARQUIBANCADA EMBAIXO (dono, 18/11/2026, com fotos de dentro e a panorâmica; o lance de cima só
+         tem o vão nos dois cantos da lateral sul): o lance de baixo para em cada canto num vão de uns 6 m — o túnel da rampa que
+         desce até o gramado, com a escada de cada lado.
+         PELOS PRINTS DE DENTRO E PELA FOTO DE TRÁS DO GOL NORTE (dono, 22/12/2026): o muro da frente fica bem mais longe do
+         gramado (66 m e 46 m do meio do campo), cinza de 1,5 m com o pé marrom; o lance sobe reto, em esquadro com o muro, até
+         passar uns 3 m por baixo da fáscia do lance de cima, com o fundo a 7,4 m nas laterais e 8,4 m atrás dos gols (onde ficam os painéis
+         brancos); no oeste, debaixo dos camarotes, ele vai mais fundo e mais alto. As escadas, nos lugares dos prints */
+      { dentro: CAST_MURO, fora: castMais(CAST_FASCIA, 3), h: [0.5, 7.4], corredorFrente: 1.2, passoFileira: 0.8, muretaAlt: 1, rodape: [0.45, '#4b3d33'], corMureta: '#a5a8a6',
+        trechos: [
+          { de: -43.2, ate: 36, corteDe: CAST_VB[1], corteFaixa: 6, h: [0.5, 7.45], escadasEm: CAST_ESC_GOL, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
+          { de: 40, ate: 141.5, h: [0.5, 6.45], escadasEm: CAST_ESC_LADO, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO },
+          { de: 145.5, ate: 223.2, corteAte: -CAST_VB[1], corteFaixa: 6, h: [0.5, 7.45], escadasEm: CAST_ESC_GOL, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
+          { de: 225.3, ate: 314.7, corteDe: -CAST_VB[0], corteAte: CAST_VB[0], corteFaixa: 6, fora: castMais(CAST_FASCIA, 9.5), h: [0.5, 7.8], escadasEm: CAST_ESC_LADO, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO }]
           .concat(CAST_VAOS_BAIXO.map(([de, ate, c]) => ({ de, ate, ...c, tipo: 'passagem', cor: '#b9b7ae' }))) },
-      /* o anel de circulação atrás do lance de baixo, debaixo dos camarotes: o fundo dele é o VIDRO ESCURO dos camarotes,
-         com as luzes (a faixa escura entre os dois lances, na foto de frente e na panorâmica) */
-      { dentro: { a: 80, b: 62, r: 46 }, fora: { a: 84, b: 66, r: 50 }, h: [11.1, 11.1], fileiras: 2, corredorFrente: 0,
-        trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 11.1, cor: '#b3b1a8', corFachada: CAST_VIDRO }] },
       /* A LATERAL SUL TEM QUATRO LANCES (dono, 18/11/2026: "a arquibancada lateral a sul de quem está vendo a tela do jogo.
          Ela tem 4 lances de arquibancada, com as duas do meio sendo camarotes"): no meio da lateral de baixo, entre o lance
-         de baixo e o de cima, dois lances rasos de camarote — duas fileiras de cadeira na frente do vidro escuro das salas,
-         um em cima do outro, recuados (cada um 30 cm atrás do vidro do de baixo: o muro da frente dele começa no chão e,
-         no mesmo plano do vidro, tapava as salas). Na foto do canto sul (18/11/2026) cada um tem quatro fileiras na frente das salas de
-         vidro verde-escuro, uma sala separada da outra por um montante claro */
-      { dentro: { a: 84.3, b: 66.3, r: 50.3 }, fora: { a: 89, b: 71, r: 55 }, h: [12.4, 14.6], fileiras: 4, corredorFrente: 1,
-        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
-      { dentro: { a: 89.3, b: 71.3, r: 55.3 }, fora: { a: 94, b: 76, r: 60 }, h: [17.8, 20], fileiras: 4, corredorFrente: 1,
-        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
-      /* o lance de cima: as bocas abrem logo acima da frente, uma em cada escada, e a escada sobe delas (as caixas com a placa
-         verde, nas fotos de 18/11/2026); na lateral sul ele começa atrás dos camarotes, mais alto */
-      { dentro: { a: 84, b: 66, r: 50 }, fora: { a: 128, b: 108, r: 90 }, h: [14, 34], fileiras: 18,
+         de baixo e o de cima, dois lances rasos de camarote — fileiras de cadeira na frente do vidro escuro das salas, uma sala
+         separada da outra por um montante claro.
+         OS CAMAROTES EM DEGRAU (dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade"; o corte do projeto, a foto
+         da lateral vista do leste e o print do meio do campo): três lajes que vão recuando — a primeira na mesma linha da fáscia
+         do lance de cima (de 9,3 a 10,4 m), a segunda 6 m atrás (12,7 a 13,6 m), a terceira 12 m atrás (15,9 a 17,4 m) — e em
+         cima de cada uma quatro fileiras de cadeira e as salas de vidro verde até a laje de cima */
+      { dentro: CAST_FASCIA, fora: castMais(CAST_FASCIA, 5.5), normal: true, h: [9.6, 10.8], nFileiras: 4, corredorFrente: 1, frenteDe: 9.3, muretaAlt: 0.8, forro: CAST_FORRO, corMureta: '#d3d6d3',
+        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE, parapeito: 2.1, paredeDe: 9.3 }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
+      { dentro: castMais(CAST_FASCIA, 6), fora: castMais(CAST_FASCIA, 11.5), normal: true, h: [13, 14.2], nFileiras: 4, corredorFrente: 1, frenteDe: 12.7, muretaAlt: 0.6, forro: { larg: 6, cor: '#4a4c4e' }, corMureta: '#d3d6d3',
+        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE, parapeito: 1.8, paredeDe: 12.7 }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
+      /* O LANCE DE CIMA (os prints de dentro, 22/12/2026): a frente é a FÁSCIA clara suspensa, de 9,5 a 10,6 m, com a laje
+         escura por baixo; sobe em esquadro com ela, 33 fileiras até 23,3 m, e atrás da última vêm o muro claro e a viga escura
+         (até 27,4 m). As bocas nos ângulos dos prints. Os escanteios do lado dos camarotes ainda cortam o lance de cima (a
+         lateral é um bloco e o de trás do gol é outro, com o vão escuro entre eles — a foto do canto sul, 18/11/2026); o corte
+         reto fica só no trechinho do canto, pra não entortar as colunas atrás dos gols. Na lateral oeste ele começa atrás da
+         terceira laje dos camarotes: nove fileiras rasas e, no fundo, as cabines de imprensa de vidro azulado debaixo da viga */
+      { dentro: CAST_FASCIA, fora: CAST_VIGA, normal: true, h: [9.5, 23.3], nFileiras: 33, corredorFrente: 1.2, frenteDe: 9.5, muretaAlt: 1.1, forro: CAST_FORRO, corMureta: '#d5d8d5',
         trechos: [
-          /* (os escanteios cortam também o lance de cima: a lateral é um bloco e o de trás do gol é outro, com o vão escuro
-             entre eles — a foto do canto sul, 18/11/2026; o vão fica na altura do anel de circulação) */
-          { de: -56.6, ate: 236.6, corteDe: CAST_VC[1], corteAte: -CAST_VC[1], ...CAST_CIMA },
-          { de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, dentro: { a: 94.3, b: 76.3, r: 60.3 }, h: [22.6, 36], ...CAST_CIMA, corFachada: CAST_VIDRO, paineis: null },
-          ...CAST_VAOS.map(([de, ate, c]) => ({ de, ate, ...c, tipo: 'passagem', alt: 11.1, paredeAte: 36.5, cor: '#5f6262', corFachada: '#5d6265' }))] }
+          { de: -56.6, ate: -36, corteDe: CAST_VC[1], escadasEm: CAST_BOCAS, ...CAST_CIMA },
+          { de: -36, ate: 216, escadasEm: CAST_BOCAS, ...CAST_CIMA },
+          { de: 216, ate: 236.6, corteAte: -CAST_VC[1], escadasEm: CAST_BOCAS, ...CAST_CIMA },
+          { de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CIMA, dentro: castMais(CAST_FASCIA, 12), fora: castMais(CAST_FASCIA, 20), h: [16.6, 22.3], nFileiras: 9, corredorFrente: 1, frenteDe: 15.9, muretaAlt: 0.8, forro: null,
+            corredor: 13, vomitorios: { f: 0.05, cada: 1, emY: true, asa: 1.4, larg: 2.6, fundo: 1.8, placa: '#1f6e4a', corParapeito: '#e3e4e0' },
+            parapeito: 5.1, faixasFundo: [[23.2, '#9a9d9b'], [25.6, '#4d5a62'], [27.4, '#2b2d2f']], montantes: { cada: 2.4, cor: '#b9bcb9' } },
+          ...CAST_VAOS.map(([de, ate, c]) => ({ de, ate, ...c, tipo: 'passagem', alt: 9.5, paredeAte: 27.4, cor: '#5f6262', corFachada: '#3d4144' }))] }
     ],
     /* A COBERTURA É UMA PEÇA SÓ, INDEPENDENTE DOS LANCES (dono, 18/11/2026, com a foto aérea: "Veja a imagem da cobertura e
        replique fielmente"). Quando a lateral sul ganhou os camarotes, a cobertura ia junto com o lance de cima e a boca do
@@ -101,14 +147,25 @@ export const FICHAS = {
        horizonte de frente pra lateral, 42° de frente pro gol) e das treliças da beira do forro (44° e 35°), e acertando com as
        aéreas, a boca fica em 66 por 49 m de meia-medida e a beira de dentro sobe até 48 m: a cobertura é uma cúpula que sobe
        de fora pra dentro */
-    coberturasAnel: [{ dentro: { a: 66, b: 49, r: 35 }, fora: { a: 133, b: 113, r: 95 }, h: 38.5, cai: -9.5, n: 96,
+    /* (A BEIRA DE FORA DESCE: nos prints de dentro, entre a viga e a cobertura aparece a faixa clara da fachada, e a beira da
+       cobertura passa em cima dela a 32,4 m — dono, 22/12/2026. A beira de fora fica rente à fachada, a 34 m, com a testeira
+       de 1,6 m; a de dentro continua a 48 m) */
+    /* (a beira de fora da telha é a ponta de cima do capuz da fachada, 4,1 - 7 m do contorno dela, a 35,2 m — sem testeira:
+       a telha vira o capuz; a beira de dentro continua a 48 m) */
+    coberturasAnel: [{ dentro: { a: 66, b: 49, r: 35 }, fora: castMais(CAST_COB, -6.6), h: 35.2, cai: -12.8, n: 120,
       cor: '#f5f5f1', cor2: '#eef0ee', corNervura: '#e1e4e2', larguraNervura: 0.1, corBaixo: '#c2c1b8',
-      bordaDentro: { larg: 12.5, cor: '#9aa5ad', corBaixo: '#dfe3e4', luz: 0.75, grade: { voltas: 5, cor: '#f8f8f6' } }, beiral: [1.6, 0.9],
-      trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 1, voltas: [0.5] }, trelicaBorda: { alt: 3.2, cor: '#cfd1cc' } }],
+      bordaDentro: { larg: 12.5, cor: '#9aa5ad', corBaixo: '#dfe3e4', luz: 0.75, grade: { voltas: 5, cor: '#f8f8f6' } }, beiral: [0.2, 0.9],
+      trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 2, voltas: [0.5] }, trelicaBorda: { alt: 3.2, cor: '#cfd1cc' } }],
     /* o anel de vidro claro atrás da última fileira do lance de cima, com os refletores pretos em cima (as 12 fotos de dentro) */
-    anelLuz: { contorno: { a: 128, b: 108, r: 90 }, h: [34.3, 37.2], cor: '#a9bac2', n: 120, hRef: 38, recuo: 1.4 },
+    /* (pelos prints, 22/12/2026: é a fachada vista por dentro, entre o alto da viga, a 27,4 m, e a beira da cobertura, a 32,4 m;
+       as corcovas escuras em cima dela vêm a cada 6°) */
+    /* (o anel é o capuz da fachada visto por dentro: `naFachada` o encosta nele, seguindo a curva) */
+    anelLuz: { contorno: castMais(CAST_COB, -0.5), naFachada: true, h: [27.4, 32.4], cor: '#c4d2da', luz: 0.55, n: 60, hRef: 32, recuo: 1.0 },
     /* OS DOIS TELÕES pendurados debaixo da cobertura, um atrás de cada gol (as fotos do meio do campo, 22/12/2026) */
-    blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }],
+    blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true },
+      /* (o TÚNEL DOS JOGADORES, no meio da lateral oeste: a boca escura com a moldura branca, saindo da frente do lance de baixo —
+         o print do meio do campo pro oeste, 22/12/2026) */
+      { u: 0, v: -47.6, w: 7.4, d: 3.4, h: 3.4, cor: '#eef0ee' }, { u: 0, v: -46.0, w: 5.8, d: 0.3, h: 2.7, cor: '#1c1e20' }],
     /* A FACHADA (dono, 18/11/2026, com a foto de perto: "parece um metal encaixado um no outro entre as treliças. A fachada
        da parte do camarote é um vidro de cor verde escuro"): placas de metal cinza em fileiras, uma encaixada na outra; na
        lateral sul, a dos camarotes, o vidro verde-escuro. AS TRELIÇAS NÃO FAZEM CURVA ("é apontada pra cima"): cada uma sobe
@@ -120,14 +177,44 @@ export const FICHAS = {
     /* O VITRAL (dono, 22/12/2026: "Essa parte central é um vitral verde"): a lateral sul quase toda, de 213° a 327° (as fotos de
        frente mostram uns 11 vãos de vidro entre as treliças que descem até o chão nas pontas), verde-escuro quase azulado,
        clareando pro alto onde espelha o céu */
-    fachada: { vitral: { de: 213, ate: 327, base: 7, pe: 3, m: 3.5, uc: 0.3, topo: 3.8, cor: '#1a302f', cor2: '#5d7a7e', corBase: '#2a2e30', nervura: { cada: 13, cor: '#eceeee' }, pes: { abre: 1.4 } },
-      cor: '#9ea3a6', paineis: { alt: 3.2, larg: 3.4, cor: '#a7acaf', cor2: '#959a9e', junta: '#6a6f73' }, bojo: { m: 4, ate: 38, base: [6, '#3b3e41'] },
+    /* (A FACHADA SOLTA DA ARQUIBANCADA, 22/12/2026: corre no contorno dela, uns 6 m por fora da viga do lance de cima — por
+       dentro é a faixa clara dos prints —, do chão até a beira da cobertura) */
+    /* O PERFIL DA FACHADA (dono, 22/12/2026, com a foto da esplanada norte circulada: "Observe o formato dessa fachada pra
+       replicar melhor"; e o corte do projeto e o infográfico): a tigela estava errada no alto. De baixo pra cima:
+       - o TÉRREO recuado e escuro, no contorno, com a laje do primeiro piso saindo 1,4 m em faixa clara, de 4,3 a 5,6 m;
+       - o forro, a 9,5 m, e daí a FAIXA de placas de inox furadas, 5 m pra fora do contorno, em duas fileiras, até 21 m;
+         atrás de cada treliça a faixa recua num vão de 3,6 m, e entre duas treliças vão quatro pedaços de placa;
+       - a partir de 15 m a fachada começa a DEITAR pra dentro num arco de círculo, cada vez mais, até a beira da cobertura a
+         35,2 m, 7,9 m pra dentro da faixa, chegando lá a uns 43° da vertical (o perfil da ponta norte na foto de frente do
+         vitral, medido ponto a ponto; o corte do projeto). Acima das placas claras, de 21 m pra cima, é o CAPUZ escuro com
+         a grade clara dos caixilhos. Por dentro, o capuz é o anel claro dos prints;
+       - o vitral é o mesmo barril de antes, terminando na mesma beira */
+    fachada: { contorno: castMais(CAST_COB, -3.7), h: 35.2, vitral: { de: 213, ate: 327, base: 7, pe: 3, m: 3.5, uc: 0.3, topo: -2.9, cor: '#1a302f', cor2: '#5d7a7e', corBase: '#2a2e30', nervura: { cada: 13, cor: '#eceeee' }, pes: { abre: 1.4 } },
+      cor: '#9ea3a6', celas: { folga: 3.6, n: 4 },
+      /* (a baia entre duas treliças, de perto na foto da esplanada — dono, 22/12/2026: "Observe o formato dessa fachada pra
+         replicar melhor": embaixo o térreo escuro e recuado, com a laje clara do primeiro andar saindo 1,4 m (a placa verde
+         fica nela) e uma viga mais baixa; a faixa de placas furadas em duas fileiras, com a moldura clara em volta e no meio
+         e oito placas estreitas por baia; atrás de cada treliça a faixa recua e fica no escuro; e o capuz, mais escuro, com
+         os caixilhos claros) */
+      perfil: { base: { ate: 9.5, recuo: 0, cor: '#2e3235', corForro: '#575c5f', lajes: [[4.3, 5.6, 1.4, '#cbc4b4'], [3, 3.5, 0.6, '#b3ad9e']] },
+        faixa: { ate: 21, sai: 5, fileiras: 2, colunas: 2, cor: '#959a9c', cor2: '#8e9395', moldura: '#cbcfd0', junta: '#8a8f91', fundo: 1.6, corFolga: '#5b6165', corLado: '#3a3e41' },
+        capuz: { de: 15, entra: 7.9, fatias: 12, cor: '#464c50', grade: { cor: '#b5bbbd', cada: 3 } } },
       pilares: { n: 60, h: 41, pe: 15, topo: 6, esp: 1.3, fundo: 2.6, cor: '#eef0f0',
-        trelica: { larg: 3.4, passos: 22, esp: 0.4, bojo: 0.4, /* (a CURVA da treliça, pela foto da esplanada e pela da bilheteria, 22/12/2026: nasce no chão longe da fachada, sobe
+        /* (de frente, a treliça tem uns 3,6 m de largura nas duas cordas de fora; de lado, uns 3,4 m de fundo até a corda de
+           dentro — a seção em triângulo; as cordas mais grossas que o zigue-zague, e a travessa de través a cada dois passos) */
+        trelica: { larg: 3.6, fundo: 3.4, grossa: 1.25, fina: 0.65, travessas: 2, passos: 24, esp: 0.45, bojo: 0.42, afina: 1.3, /* (a CURVA da treliça, pela foto da esplanada e pela da bilheteria, 22/12/2026: nasce no chão longe da fachada, sobe
              num arco de barriga pra fora que vem chegando nela e termina em lança passando a beira do telhado) */
-          caminho: [[17, 0], [12.5, 12], [9.5, 24], [7.5, 35], [6, 45], [4, 56]], amarras: [[40, 2]],
+          /* (O ARCO, pela foto da esplanada norte — dono, 22/12/2026: "Observe bem como esses arcos da fachada do estádio são
+             curvados. Replique fielmente sem errar" — e medido DE PERFIL na ponta norte da foto de frente do vitral, onde a
+             treliça do eixo aparece de lado, na mesma escala do capuz: é UM ARCO SÓ, de barriga pra fora em relação à corda.
+             Nasce no chão uns 15 m fora do contorno (10 m fora da faixa de placas), sobe quase a prumo e vai deitando pra
+             dentro sem parar, uns 6 a 8 m fora da faixa e do capuz; passa por cima da beira do telhado a uns 41 m e termina em
+             lança POR CIMA da cobertura, a 58 m, uns 18 m pra dentro da beira; da ponta descem os cabos até o telhado. A foto
+             da esplanada, calibrada, pede o pé ainda mais longe e a ponta na mesma linha de visada. O fuso é mais largo a uns
+             40% do comprimento, na altura da faixa de placas, e afina até a ponta fina) */
+          caminho: [[15.2, 0], [14.7, 6], [13.5, 14.1], [12.1, 20.8], [10.2, 26.3], [8.5, 30.8], [6, 34.1], [2.4, 37.7], [-1.7, 41.6], [-4.5, 44.4], [-9.5, 50.2], [-14.3, 53.5], [-19, 56.9], [-21.2, 58.3]], cabos: [[-45, 44.2]],
           /* (em cima do vitral a treliça nasce na beira de cima do vidro) */
-          sobreVitral: [213, 327, 35, 3.8] } } },
+          sobreVitral: [213, 327, 33, 2.4] } } },
     entorno: [
       { tipo: 'rua', de: [-260, 150], ate: [260, 150], larg: 14 }, { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 14 },
       { tipo: 'rua', de: [-196, -200], ate: [-196, 200], larg: 14 }, { tipo: 'rua', de: [196, -200], ate: [196, 200], larg: 14 },
