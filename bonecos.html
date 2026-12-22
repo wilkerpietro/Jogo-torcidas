@@ -17,9 +17,9 @@
   #rotulos div{position:absolute;transform:translate(-50%,0);font:11px ui-monospace,monospace;letter-spacing:.08em;
     text-transform:uppercase;color:#f0d68a;text-shadow:0 1px 2px #000}
   #dica{position:fixed;left:14px;bottom:12px;font:11px ui-monospace,monospace;color:#9a968c}
-  /* a letra das camisas de organizada (a mesma do jogo) */
-  @font-face{font-family:'Anton';font-weight:400;src:url(css/fontes/anton-latin.woff2) format('woff2')}
 </style>
+<!-- as letras das camisas de organizada -->
+<link rel="stylesheet" href="css/fontes/torcida.css">
 </head>
 <body>
 <canvas id="palco"></canvas>
@@ -59,7 +59,8 @@
   const REFERENCIAS = ['remista','gavioes','mancha_verde','independente','dragoes_da_real','leoes_da_tuf','cearamor','mafia_vermelha','garra_alvinegra','faccao_jovem',
                        'inferno_coral','jovem_sport','torcida_jovem_do_galo','comando_alvirrubro','mancha_azul_do_csa',
                        'trovao_azul','bamor','os_imbativeis','young_flu','forca_jovem_vasco',
-                       'jovem_fla','torcida_jovem','furia_jovem_botafogo','galoucura','mafia_azul'].map(id=>[id,null,null]);
+                       'jovem_fla','torcida_jovem','furia_jovem_botafogo','galoucura','mafia_azul',
+                       'os_fanaticos','imperio_alviverde','furia_independente'].map(id=>[id,null,null]);
   let grupo = REFERENCIAS.slice(0, 5), pagF = 0, caminho = 3, deCostas = false;
   /* &bonde=id: 24 da mesma torcida em três filas; &mistura=0.3 é a parte
      que vai com o uniforme do time */
@@ -253,7 +254,7 @@
     const TODAS = TO.dados.torcidas.filter(t=>t.nome && t.cores && t.cores.length).map(t=>t.id);
     let pag = -1;
     bt('outras torcidas', ()=>{ bonde = null; pag = (pag+1) % Math.ceil(TODAS.length/6); grupo = TODAS.slice(pag*6, pag*6+6).map(id=>[id,null,null]); });
-    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 5; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
+    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 6; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
     const BONDES = ['leoes_da_tuf','cearamor','independente','gavioes','mancha_verde','remista','dragoes_da_real'];
     bt('bonde', ()=>{ bonde = BONDES[(BONDES.indexOf(bonde)+1) % BONDES.length]; dist = 135; });
     const mis = bt('', ()=>{ const E = B.estudo; E.comUniforme = MISTURAS[(MISTURAS.indexOf(E.comUniforme)+1) % MISTURAS.length]; });
@@ -262,7 +263,7 @@
     acender();
     document.getElementById('dica').textContent = 'arraste pra girar · rodinha aproxima';
     /* a letra chega depois da primeira pintura */
-    if(document.fonts) document.fonts.load('20px Anton').then(()=>{ B.repintarCamisas(); });
+    if(document.fonts) Promise.all(Object.values(TO.diaJogo.camisas.LETRAS).map(l => document.fonts.load('20px '+l.f.split(',')[0]))).then(()=>{ B.repintarCamisas(); });
   }
   /* arrastar gira, rodinha aproxima */
   let arr=null;

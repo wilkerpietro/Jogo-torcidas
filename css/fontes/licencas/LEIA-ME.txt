@@ -1,0 +1,9 @@
+As fontes de torcida (dono, 22/12/2026), usadas nas camisas de organizada.
+
+olde-english        Olde English, Dieter Steffmann (Typographer Mediengestaltung). Declarada "100% Free" pelo autor no dafont.com; o arquivo não traz texto de licença.
+germanica           Germanica, Peter Wiegel. OFL (germanica-OFL.txt).
+college-acentuada   College Bold, Matthew Welch, 1998, com os acentos do português feitos por ferramentas/importar_fontes.py. Licença em college.txt: deixa modificar e distribuir.
+bebas-neue-latin    Bebas Neue, Dharma Type. OFL (bebas-neue-OFL.txt).
+mostwasted          Most Wazted, Koczman Bálint. Livre, inclusive em trabalho comercial; não se vende a fonte (mostwasted.txt).
+pixo-reto           PIXO Reto, Brock Voyage Crew. "Use para criar o que quiser" (pixo-reto.txt). Não tem acento separado nem número.
+permanent-marker    Permanent Marker, Font Diner. Apache 2.0 (permanent-marker-apache.txt).
