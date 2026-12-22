@@ -17,7 +17,7 @@
    placa de vídeo; ou depois de medir, quando a briga não anda.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { corMedia } from './horizonte3d.js?v=0c1dcec9e1';
+import { corMedia } from './horizonte3d.js?v=8bc0750bd6';
 
 /* o navegador está desenhando no processador? */
 export function semPlaca() {
@@ -44,19 +44,39 @@ const VERT = `attribute vec3 cor; varying vec3 vCor; varying vec2 vUv2; varying 
 #ifdef FIO
 attribute vec3 lado; uniform float porPonto;
 #endif
+#ifdef FOLHA
+varying vec3 vLugar;
+#endif
 void main() {
   vec4 p = modelViewMatrix * vec4(position, 1.0);
 #ifdef FIO
   /* (o fio nunca fica mais fino que um ponto da tela: fino, ele vira um tracejado que pisca) */
   p.xyz += normalize((modelViewMatrix * vec4(lado, 0.0)).xyz) * max(0.0, -p.z * porPonto * 0.55 - 0.2);
 #endif
+#ifdef FOLHA
+  vLugar = (modelMatrix * vec4(position, 1.0)).xyz;
+#endif
   vCor = cor; vProf = -p.z; vUv2 = uv; gl_Position = projectionMatrix * p;
+}`;
+/* (a copa que abre em volta do líder: briga3d.js) */
+export const JANELA_GLSL = `
+bool naJanela(vec3 lugar, float fundo) {
+  if (fundo > janela.w) return false;
+  float d = distance(gl_FragCoord.xy, janela.xy) / max(1.0, janela.z);
+  vec3 q = floor(lugar / 7.0);
+  return d + fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5) * 0.35 < 1.1;
 }`;
 const FRAG = `uniform vec3 corNevoa; uniform float nevoa; varying vec3 vCor; varying vec2 vUv2; varying float vProf;
 #ifdef COM_MAPA
 uniform sampler2D mapa;
 #endif
+#ifdef FOLHA
+varying vec3 vLugar; uniform vec4 janela;${JANELA_GLSL}
+#endif
 void main() {
+#ifdef FOLHA
+  if (naJanela(vLugar, vProf)) discard;
+#endif
   vec3 c = vCor;
 #ifdef COM_MAPA
   vec4 t = texture2D(mapa, vUv2);
@@ -147,7 +167,7 @@ export function bairroLeve(volta) {
 /* `grupos`: o que assar. Troca a malha e o material de cada peça pelos de luz pintada.
    Devolve { pintar(luz), tela(cam, altura), liberar() }; `luz`: { sol, rumo, ceu, chao (cores já na força), postes: [{x,y,z}],
    poste (cor), alcance, exposicao, corNevoa, nevoa } */
-export function assar(grupos, longe) {
+export function assar(grupos, longe, janela) {
   const feitas = new Map(), mats = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
   const U0 = { corNevoa: { value: new THREE.Color() }, nevoa: { value: 0 }, porPonto: { value: 0 } }, texturas = [];
   const matDe = (m, fio) => {
@@ -161,6 +181,7 @@ export function assar(grupos, longe) {
       if (m.alphaTest || m.transparent) def.RECORTE = '';
     }
     if (fio) def.FIO = '';
+    if (janela && /^folh/.test(m.name || '')) { def.FOLHA = ''; un.janela = janela; }
     const q = new THREE.ShaderMaterial({ uniforms: un, defines: def, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, toneMapped: false });
     q.name = m.name; mats.set(k, { q, media });
     return mats.get(k);

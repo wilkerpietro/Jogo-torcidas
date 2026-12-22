@@ -76,7 +76,7 @@ export function juntar(raiz, inteiro) {
     const fam = FAMILIA.find(([r]) => r.test(nome));
     const n = o.geometry.index ? o.geometry.index.count : 0;
     /* (o lote pequeno, fora do chão e da folha recortada, vai liso com a cor média: menos desenhos) */
-    const k = inteiro && nome === 'fio' ? 'fio' : !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome;
+    const k = inteiro && (nome === 'fio' || /^folh/.test(nome)) ? nome : !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome;
     if (!lotes.has(k)) lotes.set(k, []);
     lotes.get(k).push({ o, m, nome, n });
   });

@@ -17127,6 +17127,8 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
   pra ver o bonde da torcida todo)"). A câmera de perto agora mede até onde vai o bonde em volta do líder, pra trás e pros
   lados, e recua o que faltar: de 15 até 27 m (`medirBonde`, em briga3d.js). Quem ficou a mais de 22 m do líder não conta.
   Se a casa do outro lado da rua tapa o bonde, a câmera sobe até ver por cima do telhado (`quantoSobe`).
+  A folha que fica entre a câmera e o bonde some, aos tufos, numa roda em volta dele (`copaQueAbre`): na praça, a copa da
+  árvore tapava o líder.
 
 ## O modo leve da briga em 3D, pro computador sem placa de vídeo (dono, 22/12/2026)
 
