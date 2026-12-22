@@ -365,7 +365,11 @@ export function construir(THREE, ficha) {
   ret(-C / 2, -L / 2, C / 2, L / 2); linha(0, -L / 2, 0, L / 2);
   for (const s of [-1, 1]) { ret(s * C / 2, -20.15, s * (C / 2 - 16.5), 20.15); ret(s * C / 2, -9.16, s * (C / 2 - 5.5), 9.16);
     caixa(1.6, 2.44, 7.32, '#f6f6f2', s * (C / 2 + 0.8), 1.22, 0); }
-  for (let a = 0; a < 360; a += 15) { const p = ponto(a, 9.15), q = ponto(a + 15, 9.15); linha(p[0], p[1], q[0], q[1], 0.3); }
+  /* (o círculo do meio: com `campo.linha`, a largura de verdade das outras linhas, em pedaços de 5°; sem ela, a grossa de 0,3 da
+     vista de cima do jogo. O Castelão tem a linha de 0,12 m, e o círculo saía com 0,6 m, um meio-fio branco nas fotos do meio do
+     campo) */
+  const passoC = cp.linha ? 5 : 15;
+  for (let a = 0; a < 360; a += passoC) { const p = ponto(a, 9.15), q = ponto(a + passoC, 9.15); linha(p[0], p[1], q[0], q[1], cp.linha || 0.3); }
   cena.add(M.malha());
 
   /* ---- os anéis de arquibancada ---- */

@@ -17335,6 +17335,31 @@ O terreno já estava fechado, então o chão andável e os caminhos das torcidas
 De perto, o anúncio tem a mesma divisão: a foto das torres à esquerda, o branco com a faixa verde à direita e a passarela
 embaixo. Na primeira montagem o poste tinha duas escoras até a passarela, e na foto ele sobe reto: as escoras saíram.
 
+### O Castelão fechado: as 12 vistas de dentro e o círculo do meio (22/12/2026)
+
+O dono: "me mande as imagens da area interna do castelão, acho que da pra finalizar o castelão se estiver bom, se sim vamos
+pro presidente vargas agora".
+
+- **O estádio exportado de novo** (`exportar3d.js estadio-castelao ... estadio`) saiu idêntico, byte a byte, ao da última
+  conferência: nada do estádio mudou depois dela. Os arredores mudaram, mas eles não entram nessa exportação.
+- **As 12 vistas**, cada uma com a câmera calibrada da foto dela (a mesma posição, o giro, a inclinação e a focal), batem com
+  as fotos nestes pontos:
+  - a cobertura, com a faixa translúcida e as treliças da beira;
+  - os telões, na posição e no tamanho;
+  - os dois lances, com a faixa dos camarotes entre eles e as escadas entre os setores;
+  - os vãos dos escanteios, o túnel e os camarotes da lateral oeste.
+- **O círculo do meio saía como um meio-fio branco de 0,6 m.** O desenho dele usava a linha grossa de 0,3 m de meia-largura,
+  a da vista de cima do jogo, e não a `campo.linha` da ficha (0,06 m, a de verdade), que as outras linhas já usavam.
+  - Agora o círculo usa a mesma linha das outras, em pedaços de 5° em vez de 15°, pra linha fina seguir a curva.
+  - Só o Castelão muda: é o único estádio com `campo.linha`. Os outros seguem com a linha grossa.
+- **O que ainda fica diferente**, sem mudar a forma:
+  - a grama das fotos é mais gasta e amarelada;
+  - por baixo da cobertura, as fotos mostram a estrutura, e o modelo é liso;
+  - os vãos dos escanteios saem pretos, e nas fotos a sombra deixa ver a escada;
+  - o céu branco vem da luz do render, não do modelo.
+
+Com isso o Castelão fica fechado, e o trabalho passa para o Presidente Vargas.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
