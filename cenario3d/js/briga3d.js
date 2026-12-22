@@ -48,8 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=bc11cbc14e';
-import { criarMotor } from './movimentos3d.js?v=bc11cbc14e';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=6670e1deba';
+import { criarMotor } from './movimentos3d.js?v=6670e1deba';
+import { GLTFLoader } from './GLTFLoader.js?v=6670e1deba';
+import { DRACOLoader } from './DRACOLoader.js?v=6670e1deba';
+import { CENAS } from '../dados/cenas_blender.js?v=6670e1deba';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -340,6 +343,92 @@ function montarCenario(A, foto) {
 }
 
 /* =========================================================
+   O CENÁRIO FEITO NO BLENDER (21/12/2026)
+   O dono: "É melhor usar as imagens atuais só como modelo pra se
+   inspirar em refazer a cena do zero, construindo todos os detalhes da
+   cena na mão (...). Use blender pra construí-los." As cenas saem de
+   ferramentas/blender/ (rua.py: três ruas — bairro, comércio, favela),
+   e a ficha de cada uma (dados/cenas_blender.js) traz a máscara, a
+   altura de cada célula, o piso e os postes. O modelo é um GLB com
+   Draco num módulo à parte, importado só quando a briga abre ali.
+   ========================================================= */
+const DECODER_DRACO = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
+let _carregador = null;
+function carregador() {
+  if (_carregador) return _carregador;
+  const draco = new DRACOLoader(); draco.setDecoderPath(DECODER_DRACO);
+  _carregador = new GLTFLoader(); _carregador.setDRACOLoader(draco);
+  return _carregador;
+}
+/* a grade linha a linha, `valor*vezes` (a altura em dm, o piso em cm) */
+function lerGrade(txt, cols, rows) {
+  const a = new Float32Array(cols * rows);
+  String(txt || '').split(';').forEach((linha, r) => {
+    if (r >= rows) return;
+    let k = 0;
+    for (const p of linha.split(',')) {
+      const i = p.indexOf('*'), v = +(i < 0 ? p : p.slice(0, i)), n = i < 0 ? 1 : +p.slice(i + 1);
+      a.fill(v, r * cols + k, r * cols + Math.min(cols, k + n)); k += n;
+    }
+  });
+  return a;
+}
+async function montarCenarioBlender(F, anisotropia) {
+  const mod = await import('../dados/' + F.modelo + '?v=6670e1deba');
+  const txt = atob(mod.default), bin = new Uint8Array(txt.length);
+  for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
+  const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
+  const grupo = new THREE.Group(), raiz = gltf.scene;
+  raiz.scale.setScalar(M); grupo.add(raiz);
+  const liberar = [], acesas = [], trocas = new Map();
+  /* o Lambert no lugar do PBR (o celular agradece); a lâmpada guarda o brilho pra noite */
+  const lambert = m => {
+    if (trocas.has(m)) return trocas.get(m);
+    const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map || null, side: THREE.DoubleSide, alphaTest: m.alphaTest || 0, transparent: false });
+    if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) { n.emissive.copy(m.emissive); acesas.push(n); }
+    if (n.map) { n.map.anisotropy = anisotropia; liberar.push(n.map); }
+    liberar.push(n); m.dispose(); trocas.set(m, n);
+    return n;
+  };
+  raiz.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
+    liberar.push(o.geometry);
+  });
+  raiz.updateMatrixWorld(true);
+  raiz.traverse(o => { o.matrixAutoUpdate = false; });
+  const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
+  const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
+  const cel = (g, x, z) => {
+    const k = Math.max(0, Math.min(COLS - 1, Math.floor(x / C))), r = Math.max(0, Math.min(ROWS - 1, Math.floor(z / C)));
+    return g[r * COLS + k];
+  };
+  const postes = (F.postes || []).map(([x, z, lx, lz]) => ({ x, z, lx, lz, ly: 7.25 * M }));
+  return {
+    grupo, postes, acesas,
+    alturaEm: (x, z) => cel(alt, x, z) / 10 * M,
+    pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
+    liberar() { for (const x of liberar) x.dispose(); }
+  };
+}
+/* as variações de cada cena do jogo (a "rua" tem três) */
+const VARIANTES = {};
+for (const [id, f] of Object.entries(CENAS)) (VARIANTES[f.base] = VARIANTES[f.base] || []).push(id);
+/* a ficha vira cena do jogo: o que é da cena-base (o gatilho, a saída, os textos) fica */
+function registrarCenas() {
+  const T = window.TO && TO.dados && TO.dados.cenas;
+  if (!T) return;
+  for (const [id, f] of Object.entries(CENAS)) {
+    if (T[id] || !T[f.base]) continue;
+    T[id] = Object.assign({}, T[f.base], {
+      id, blender: id, largura: f.largura, altura: f.altura, celula: f.celula, imagem: f.imagem, mascara: f.mascara,
+      spawns: f.spawns, entradas: f.entradas, fugas: f.fugas, pmPostos: f.pmPostos,
+      blocos: [], poligonos: { caminhavel: [], bloqueio: [] }, grades: [], varais: [], enfeites: [], foto: true
+    });
+  }
+}
+
+/* =========================================================
    O PALCO
    ========================================================= */
 function criarPalco(B, motor) {
@@ -357,7 +446,7 @@ function criarPalco(B, motor) {
   let texBrilho = null;
   const bonecos = B.entrarEm(cena, {
     escala: ESCALA_BONECO,
-    pos: (x, y, d) => { PB.x = x; PB.y = d && d.alt != null ? d.alt : 0; PB.z = y; return PB; },
+    pos: (x, y, d) => { PB.x = x; PB.y = (d && d.alt != null ? d.alt : 0) + (cenario && cenario.pisoEm ? cenario.pisoEm(x, y) : 0); PB.z = y; return PB; },
     rumo: d => d.rumo,
     camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight
   });
@@ -404,9 +493,35 @@ function criarPalco(B, motor) {
   }
 
   /* ---------- o cenário da cena (quando a foto chega) ---------- */
+  let pedido = null;
+  /* (a briga escolheu a cena: o modelo já começa a descomprimir enquanto o jogo monta) */
+  function pedirCenario(id) {
+    if (pedido && pedido.id === id) return;
+    const aniso = renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 4;
+    pedido = { id, p: montarCenarioBlender(CENAS[id], aniso) };
+    pedido.p.catch(() => {});
+  }
+  const semBlender = new Set();
   function trocarCenario() {
     const A = TO.diaJogo.arredores, D = A && A.D;
     if (!D || D === cenaFeita) return;
+    const F = D.blender && !semBlender.has(D.blender) && CENAS[D.blender];
+    if (F) {
+      if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
+      cenaFeita = D;
+      pedirCenario(D.blender);
+      const meu = pedido; pedido = null;
+      meu.p.then(c => {
+        if (cenaFeita !== D) { c.liberar(); return; }
+        cenario = c; cena.add(c.grupo); clima(J());
+      }).catch(e => {
+        /* sem o modelo (o decodificador não veio?): a cena sobe da foto, como as outras */
+        console.error('briga 3D, o cenário do Blender:', e);
+        semBlender.add(D.blender); if (cenaFeita === D) cenaFeita = null;
+      });
+      clima(J());
+      return;
+    }
     /* a foto (ou a pintura da cena desenhada): espera a foto carregar */
     if (D.imagem && !A.imagemOk) return;
     const foto = document.createElement('canvas'); foto.width = A.W; foto.height = A.H;
@@ -431,6 +546,7 @@ function criarPalco(B, motor) {
     sol.intensity = noite ? 0.35 : tarde ? 1.6 : 2.0;
     sol.position.set(tarde ? -1 : -0.5, tarde ? 0.45 : 1, -0.35);
     for (const l of LUZES) l.intensity = noite ? 2.4 : 0;
+    if (cenario && cenario.acesas) for (const m of cenario.acesas) m.emissiveIntensity = noite ? 1.6 : 0;
     for (const b of brilhos) b.visible = noite;
   }
   /* à noite, as cinco lâmpadas mais perto do que a câmera olha acendem */
@@ -449,7 +565,7 @@ function criarPalco(B, motor) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
       s.scale.set(2.4 * M, 2.4 * M, 1); cena.add(s); brilhos.push(s);
     }
-    P.forEach((p, i) => { brilhos[i].position.set(p.lx, 6.85 * M, p.lz); brilhos[i].visible = true; });
+    P.forEach((p, i) => { brilhos[i].position.set(p.lx, (p.ly || 6.85 * M) - 0.1 * M, p.lz); brilhos[i].visible = true; });
     for (let i = P.length; i < brilhos.length; i++) brilhos[i].visible = false;
     _lp.length = 0;
     for (const p of P) _lp.push([Math.hypot(p.lx - orb.alvo.x, p.lz - orb.alvo.z), p]);
@@ -457,7 +573,7 @@ function criarPalco(B, motor) {
     LUZES.forEach((l, i) => {
       const p = _lp[i] && _lp[i][1];
       if (!p) { l.intensity = 0; return; }
-      l.intensity = 2.4; l.position.set(p.lx, 6.5 * M, p.lz);
+      l.intensity = 2.4; l.position.set(p.lx, (p.ly || 6.85 * M) - 0.35 * M, p.lz);
     });
   }
 
@@ -665,6 +781,7 @@ function criarPalco(B, motor) {
       try { bonecos.limpar(); } catch (e) { console.error('briga 3D:', e); }
       /* o cenário fica guardado: a próxima briga no mesmo lugar abre na hora */
     },
+    pedirCenario,
     /* (os testes) */
     get _dbg() { return { cena, cam, orb, renderer, cenario, bonecos, get modo() { return modo; } }; }
   };
@@ -678,7 +795,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=bc11cbc14e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=6670e1deba&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -687,10 +804,22 @@ const pronto = (async () => {
 })().catch(e => { console.error('a briga em 3D não carregou:', e); return null; });
 
 TO.jogo3d = TO.jogo3d || {};
+const ultima = {};
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
-  const id = local === 'rua-livre' ? 'rua' : String(local || '');
-  if (!CENAS_3D.test(id)) return null;
+  let id = local === 'rua-livre' ? 'rua' : String(local || '');
+  if (!CENAS_3D.test(id) && !CENAS[id]) return null;
+  /* a cena que tem variação feita no Blender sorteia uma (sem repetir a última); `?cena3d=rua-b` escolhe */
+  registrarCenas();
+  const vs = (VARIANTES[id] || []).filter(v => TO.dados.cenas[v]);
+  if (vs.length) {
+    let pedida = null;
+    try { pedida = new URLSearchParams(location.search).get('cena3d'); } catch (e) {}
+    const resto = vs.length > 1 ? vs.filter(v => v !== ultima[id]) : vs;
+    const v = vs.includes(pedida) ? pedida : resto[Math.floor(Math.random() * resto.length)];
+    ultima[id] = v; id = v;
+    try { palco.pedirCenario(v); } catch (e) { console.error(e); }
+  }
   const D = TO.dados && TO.dados.cenas && TO.dados.cenas[id];
   if (!D || !(D.imagem || D.pintura)) return null;
   return { renderizador: palco, local: id, falhou() { console.warn('a briga em 3D não montou: a cena de cima'); } };

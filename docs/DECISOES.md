@@ -16571,6 +16571,50 @@ O que entrou:
 
 O cenário desta versão é PROVISÓRIO: a foto da cena deitada no chão, com o que não se anda subindo em volume, fachadas desenhadas e postes. Logo em seguida o dono mudou o rumo: "É melhor usar as imagens atuais só como modelo pra se inspirar em refazer a cena do zero, construindo todos os detalhes da cena na mão. Você pode usar alguns modelos do antigo mapa 3d desde que aprimore eles. Use blender pra construí-los." As cenas vão ser refeitas no Blender (o `bpy` 5.3 roda no ambiente de trabalho), e a foto fica só como referência.
 
+## As cenas feitas no Blender: a rua em três variações (dono, 21–22/12/2026)
+
+Pedidos:
+- "É melhor usar as imagens atuais só como modelo pra se inspirar em refazer a cena do zero, construindo todos os detalhes da cena na mão. Você pode usar alguns modelos do antigo mapa 3d desde que aprimore eles. Use blender pra construí-los."
+- "Baixe o Blender na sessão pra usar." Na sessão roda o Blender 5.3.1 oficial (o tarball em `/opt`, fora do repositório).
+- "Pode, mas crie pelo menos três variações de cada cena, exceto os arredores e tudo que envolve próximo de cada estádio."
+- "Lembre-se que o ambiente deve ser urbano de favela, classe baixa ou média."
+
+A rua é o piloto. As outras cenas que não são de estádio vêm depois, cada uma com três variações.
+
+As ferramentas, em `ferramentas/blender/`, rodam com `blender -b --factory-startup --python ...`:
+- `base.py`:
+  - as texturas, geradas com numpy e sem emenda: reboco, tijolo, telha, fibrocimento, asfalto, calçada, paralelepípedo, porta de enrolar, concreto, madeira, folha e a pichação;
+  - os materiais: uma textura serve várias cores;
+  - o construtor: a cena inteira num bmesh só, com as UVs do mundo;
+  - a máscara, a altura de cada célula e o piso, rasterizados das pegadas das peças;
+  - a exportação em GLB com Draco;
+  - a foto de cima em Cycles.
+- `pecas.py`: as peças, tiradas do mapa 3D antigo (`casas3d.js`) e aprimoradas:
+  - a térrea de telhado de barro;
+  - o sobrado de laje com garagem de enrolar, sacada e caixa d'água;
+  - a casa de tijolo com puxadinho e ferro de espera. Na favela ela ganha o andar de cima avançando sobre a calçada, o térreo rebocado com o resto no tijolo e a escada de fora;
+  - o ponto comercial com marquise e letreiro;
+  - a casa atrás do muro pichado com portão de lança;
+  - na rua: poste com cruzeta, transformador e o fio caído entre os postes; o ramal até as casas e o gato; carro popular, moto, árvore, lixeira, sacos de lixo, entulho, mesa de plástico do bar, engradados, toldo, placa e orelhão.
+- `rua.py` monta as três ruas. O traçado é o da cena "Rua": a rua no meio, as transversais nas pontas e os pontos do combate nos mesmos lugares, ajustados ao que dá pra andar.
+  - A, bairro popular: térreas, sobrados, muro pichado, tijolo aqui e ali, árvores, o lombadão de paralelepípedo, carros e orelhão.
+  - B, comércio de bairro: bar, adega, mercadinho, salão e oficina embaixo com a casa em cima; mesas de plástico na calçada, toldos, carros e motos.
+  - C, favela: a rua estreita e a calçada que quase não existe; casas de tijolo de 1 a 4 andares desalinhadas, com puxadinho, varal e caixa d'água; o emaranhado de fio, entulho e lixo, e duas vielas (fugas a mais).
+- `publicar.py` leva para o jogo:
+  - a foto de cima: `img/cenas/rua_X.webp`, a cena 2D quando o 3D não sobe;
+  - o modelo: `dados/cena3d_rua_X.js`, o GLB em base64 com 0,7 a 0,9 MB, importado só quando a briga abre ali;
+  - a ficha: `dados/cenas_blender.js`, com a máscara, as alturas, o piso, os postes e os pontos.
+
+No jogo (`briga3d.js`):
+- A briga na rua sorteia uma das três, sem repetir a última. `?cena3d=rua-b` escolhe uma.
+- A ficha vira `TO.dados.cenas['rua-a'|'rua-b'|'rua-c']`, juntando a cena "rua" com o gatilho, a saída e os textos.
+- O modelo começa a descomprimir quando a briga escolhe a cena. Os materiais viram Lambert (o celular agradece).
+- A câmera não atravessa parede, pela altura de cada célula.
+- O boneco pisa na calçada, pelo piso.
+- À noite acendem as lâmpadas dos postes da própria cena.
+- Se o modelo não vier (por exemplo, sem o decodificador Draco, que vem do CDN do three), a cena sobe pela foto, como as outras.
+- `DRACOLoader.js` é o do three r160, com o import apontando pro CDN.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

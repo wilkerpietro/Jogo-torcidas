@@ -1,0 +1,443 @@
+"""
+A BASE DAS CENAS NO BLENDER (dono, 21/12/2026)
+
+O dono: "É melhor usar as imagens atuais só como modelo pra se inspirar em
+refazer a cena do zero, construindo todos os detalhes da cena na mão. Você
+pode usar alguns modelos do antigo mapa 3d desde que aprimore eles. Use
+blender pra construí-los." E: "crie pelo menos três variações de cada cena,
+exceto os arredores e tudo que envolve próximo de cada estádio".
+
+Roda dentro do Blender (`blender -b --factory-startup --python ...`). Aqui:
+- as TEXTURAS, geradas com numpy (repetem sem emenda): reboco, tijolo,
+  telha, fibrocimento, asfalto, calçada, paralelepípedo, porta de enrolar,
+  concreto, madeira, folha, e a pichação (com transparência);
+- os MATERIAIS (uma textura serve várias cores: a cor multiplica);
+- o CONSTRUTOR: toda a geometria estática da cena entra num bmesh só, com
+  um material por face; no fim as UVs saem do mundo (cada material diz
+  quantos metros a textura cobre) e a cena vira um objeto — no jogo, uma
+  chamada de desenho por material;
+- o que o JOGO precisa além do modelo: a máscara de onde se anda, a altura
+  de cada célula (a câmera não atravessa parede), o piso (a calçada é
+  mais alta que a rua) e a foto de cima (a cena 2D, quando não há 3D).
+
+Unidades: metro. O tabuleiro do combate tem 1536 × 1024 px e 1 m = 13 px;
+no Blender, x = px/13 e y = −py/13 (o y do tabuleiro desce).
+"""
+import bpy, bmesh, math, os, random
+import numpy as np
+from mathutils import Vector, Matrix
+
+PX = 13.0                       # px do tabuleiro por metro
+W_PX, H_PX, CEL = 1536, 1024, 8
+W, H = W_PX / PX, H_PX / PX     # 118,2 × 78,8 m
+COLS, ROWS = W_PX // CEL, H_PX // CEL
+TEX_N = 512
+
+# ---------------------------------------------------------------------
+# o ruído que repete sem emenda
+# ---------------------------------------------------------------------
+def _ruido(n, cel, rng):
+    g = rng.random((cel, cel))
+    t = np.arange(n) / n * cel
+    i0 = np.floor(t).astype(int) % cel
+    i1 = (i0 + 1) % cel
+    f = t - np.floor(t); f = f * f * (3 - 2 * f)
+    R = g[i0, :] * (1 - f)[:, None] + g[i1, :] * f[:, None]
+    return R[:, i0] * (1 - f)[None, :] + R[:, i1] * f[None, :]
+
+def fbm(n, rng, base=4, oitavas=5, ganho=0.5):
+    s = np.zeros((n, n)); a = 1.0; tot = 0
+    for o in range(oitavas):
+        s += a * _ruido(n, base * 2 ** o, rng); tot += a; a *= ganho
+    return s / tot
+
+def _img(nome, rgb, alfa=None):
+    n = rgb.shape[0]
+    rgba = np.ones((n, n, 4), dtype=np.float32)
+    rgba[..., :3] = np.clip(rgb, 0, 1)
+    if alfa is not None: rgba[..., 3] = np.clip(alfa, 0, 1)
+    im = bpy.data.images.new(nome, n, n, alpha=alfa is not None)
+    im.pixels.foreach_set(rgba[::-1].ravel())      # o Blender guarda de baixo pra cima
+    im.file_format = 'PNG' if alfa is not None else 'JPEG'
+    im.pack()
+    return im
+
+def _cinza(v): return np.repeat(v[..., None], 3, axis=2)
+
+def _linha(arr, x0, y0, x1, y1, esp, valor=1.0):
+    n = arr.shape[0]
+    L = max(1, int(math.hypot(x1 - x0, y1 - y0)))
+    for k in range(L + 1):
+        t = k / L; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t
+        xa, xb = int(x - esp), int(x + esp) + 1; ya, yb = int(y - esp), int(y + esp) + 1
+        arr[max(0, ya):min(n, yb), max(0, xa):min(arr.shape[1], xb)] = valor
+
+def gerar_texturas(semente=7):
+    rng = np.random.default_rng(semente); N = TEX_N
+    T = {}
+    # REBOCO: claro e neutro (a cor do material pinta), manchado de chuva e de sujeira
+    v = 0.86 + 0.08 * (fbm(N, rng, 3) - 0.5) + 0.05 * (rng.random((N, N)) - 0.5)
+    mancha = np.clip(fbm(N, rng, 2, 4) - 0.55, 0, 1) * 0.5
+    escorrido = np.clip(_ruido(N, 24, rng)[:, :] - 0.6, 0, 1)
+    escorrido = np.repeat(escorrido.mean(axis=0, keepdims=True), N, axis=0) * np.linspace(0.4, 1, N)[:, None] * 0.25
+    T['reboco'] = _img('reboco', _cinza(v - mancha - escorrido))
+    # TIJOLO aparente: 16 fiadas, junta de argamassa, cada tijolo de um tom
+    rgb = np.zeros((N, N, 3)); fiada = N // 16; comp = int(N / 5)
+    yy, xx = np.mgrid[0:N, 0:N]
+    linha = yy // fiada; desl = (linha % 2) * comp // 2
+    tij = (xx + desl) // comp
+    tom = rng.random((20, 8))[linha % 20, tij % 8]
+    base = np.stack([0.62 + 0.14 * tom, 0.30 + 0.08 * tom, 0.20 + 0.05 * tom], axis=2)
+    g = fbm(N, rng, 16, 3)[..., None] * 0.15
+    junta = ((yy % fiada) < 3) | (((xx + desl) % comp) < 3)
+    rgb = base - g + 0.05
+    rgb[junta] = np.array([0.62, 0.60, 0.55]) - g[junta] * 0.5
+    T['tijolo'] = _img('tijolo', rgb)
+    # TELHA colonial: as calhas (canal) em colunas, as fiadas sobrepostas
+    col = N // 8; fil = N // 5
+    u = (xx % col) / col; w = (yy % fil) / fil
+    curva = np.sin(u * math.pi) ** 0.6
+    sombra = 0.55 + 0.45 * curva - 0.25 * (w > 0.85)
+    tom = rng.random((5, 8))[(yy // fil) % 5, (xx // col) % 8][..., None]
+    rgb = np.stack([0.64 + 0.1 * tom[..., 0], 0.32 + 0.06 * tom[..., 0], 0.20 + 0.04 * tom[..., 0]], axis=2) * sombra[..., None]
+    rgb -= (np.clip(fbm(N, rng, 3, 4) - 0.5, 0, 1) * 0.5)[..., None] * np.array([0.6, 0.6, 0.5])
+    T['telha'] = _img('telha', rgb)
+    # FIBROCIMENTO (a telha cinza ondulada)
+    onda = 0.75 + 0.2 * np.sin(xx / N * 2 * math.pi * 10)
+    v = onda * (0.78 + 0.08 * (fbm(N, rng, 4) - 0.5)) - np.clip(fbm(N, rng, 2) - 0.55, 0, 1) * 0.6
+    T['fibro'] = _img('fibro', _cinza(v))
+    # ASFALTO: grão, remendos, rachaduras
+    v = 0.26 + 0.05 * (rng.random((N, N)) - 0.5) + 0.05 * (fbm(N, rng, 6) - 0.5)
+    remendo = (fbm(N, rng, 3, 3) > 0.62) * 0.05
+    rach = np.zeros((N, N))
+    for _ in range(6):
+        x, y = rng.random() * N, rng.random() * N
+        for _ in range(12):
+            nx, ny = x + rng.normal(0, 18), y + rng.normal(0, 18)
+            _linha(rach, x, y, nx, ny, 0.3); x, y = nx, ny
+    T['asfalto'] = _img('asfalto', _cinza(v - remendo - rach * 0.05))
+    # CALÇADA: placas de concreto de 1 m, junta escura, manchas
+    pl = N // 4
+    v = 0.72 + 0.05 * (fbm(N, rng, 8) - 0.5) + 0.03 * (rng.random((N, N)) - 0.5)
+    v -= rng.random((4, 4))[(yy // pl) % 4, (xx // pl) % 4] * 0.06
+    v[((yy % pl) < 2) | ((xx % pl) < 2)] -= 0.2
+    v -= np.clip(fbm(N, rng, 3) - 0.58, 0, 1) * 0.8
+    T['calcada'] = _img('calcada', _cinza(v))
+    # PARALELEPÍPEDO: pedras em fiadas, cada uma de um tom, junta de terra
+    fil = N // 10; v = np.zeros((N, N))
+    larg = rng.integers(30, 52, size=(10, 30))
+    pedra = np.zeros((N, N), dtype=int); borda = np.zeros((N, N), dtype=bool)
+    for r in range(10):
+        x = int(rng.random() * 30); k = 0
+        cortes = []
+        while x < N + 60: cortes.append(x); x += larg[r, k % 30]; k += 1
+        y0, y1 = r * fil, (r + 1) * fil
+        for i in range(len(cortes) - 1):
+            a, b = cortes[i] % N, cortes[i + 1] % N
+            idx = (np.arange(cortes[i], cortes[i + 1]) % N)
+            pedra[y0:y1, idx] = r * 40 + i
+            borda[y0:y1, idx[:3]] = True
+        borda[y0:y0 + 3, :] = True
+    tom = rng.random(1000)[pedra % 1000]
+    v = 0.48 + 0.16 * tom + 0.06 * (fbm(N, rng, 16, 3) - 0.5)
+    rgb = np.stack([v * 1.02, v * 0.98, v * 0.92], axis=2)
+    rgb[borda] = np.array([0.22, 0.19, 0.15])
+    T['paralelepipedo'] = _img('paralelepipedo', rgb)
+    # PORTA DE ENROLAR: as lâminas de aço, riscos e ferrugem embaixo
+    v = 0.72 + 0.12 * np.sin(yy / N * 2 * math.pi * 24) + 0.04 * (fbm(N, rng, 8) - 0.5)
+    v -= np.linspace(0, 0.15, N)[:, None] * fbm(N, rng, 4)
+    T['enrolar'] = _img('enrolar', _cinza(v))
+    # CONCRETO cru
+    v = 0.62 + 0.08 * (fbm(N, rng, 6) - 0.5) + 0.05 * (rng.random((N, N)) - 0.5)
+    v -= (rng.random((N, N)) > 0.995) * 0.3
+    T['concreto'] = _img('concreto', _cinza(v))
+    # MADEIRA (a porta, a mesa do bar)
+    veio = np.sin((yy / N * 60 + fbm(N, rng, 3)[..., ] * 8)) * 0.5 + 0.5
+    v = 0.55 + 0.15 * veio
+    T['madeira'] = _img('madeira', np.stack([v * 0.72, v * 0.5, v * 0.32], axis=2))
+    # FOLHA (a copa da árvore)
+    v = fbm(N, rng, 12, 4)
+    T['folha'] = _img('folha', np.stack([0.18 + 0.2 * v, 0.32 + 0.25 * v, 0.12 + 0.1 * v], axis=2))
+    # A PICHAÇÃO: quatro assinaturas numa folha (o traço alto, reto e anguloso do picho)
+    pich = np.zeros((N, N)); cor = np.zeros((N, N, 3))
+    for q in range(4):
+        y0 = q * N // 4 + 18; altura = N // 4 - 40; x = 14.0
+        corq = [(0.05, 0.05, 0.05), (0.05, 0.05, 0.05), (0.05, 0.05, 0.05), (0.40, 0.06, 0.05)][q]
+        while x < N - 40:
+            w = 14 + rng.random() * 22; h = altura * (0.75 + rng.random() * 0.25)
+            tipo = rng.integers(0, 5)
+            pts = {0: [(0, 1), (0.2, 0), (0.8, 0), (1, 1)], 1: [(0, 1), (0, 0), (1, 0.5), (0, 0.55), (1, 1)],
+                   2: [(0, 0), (0, 1), (1, 1)], 3: [(0, 1), (0.5, 0), (1, 1), (0.25, 0.55), (0.8, 0.55)],
+                   4: [(1, 0), (0, 0), (0, 0.5), (1, 0.5), (1, 1), (0, 1)]}[int(tipo)]
+            for (a, b), (c, d) in zip(pts, pts[1:]):
+                _linha(pich, x + a * w, y0 + b * h, x + c * w, y0 + d * h, 1.6)
+            x += w + 8 + rng.random() * 6
+        cor[q * N // 4:(q + 1) * N // 4] = corq
+    T['pichacao'] = _img('pichacao', cor, pich)
+    return T
+
+# ---------------------------------------------------------------------
+# os materiais
+# ---------------------------------------------------------------------
+class Materiais:
+    """nome → material; `uv` é quantos metros a textura cobre (None: a UV vem pronta)"""
+    def __init__(self, T):
+        self.T = T; self.lista = []; self.idx = {}; self.uv = []
+    def __call__(self, nome, tex=None, cor=(1, 1, 1), metros=2.0, rug=0.9, luz=None, alfa=False, metal=0.0):
+        if nome in self.idx: return self.idx[nome]
+        m = bpy.data.materials.new(nome)
+        m.use_nodes = True
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        c = cor if len(cor) == 4 else (*cor, 1)
+        b.inputs['Base Color'].default_value = c
+        b.inputs['Roughness'].default_value = rug
+        b.inputs['Metallic'].default_value = metal
+        if tex:
+            ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = self.T[tex]
+            if cor != (1, 1, 1):
+                mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+                mix.inputs['Factor'].default_value = 1.0
+                nt.links.new(ti.outputs['Color'], mix.inputs['A']); mix.inputs['B'].default_value = c
+                nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
+            else:
+                nt.links.new(ti.outputs['Color'], b.inputs['Base Color'])
+            if alfa:
+                # (o Round no alfa: o glTF sai com alphaMode MASK — recorte, sem ordenar)
+                rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'
+                nt.links.new(ti.outputs['Alpha'], rd.inputs[0]); nt.links.new(rd.outputs[0], b.inputs['Alpha'])
+        if alfa:
+            try: m.surface_render_method = 'DITHERED'
+            except Exception: pass
+        if luz:
+            b.inputs['Emission Color'].default_value = (*luz[:3], 1)
+            b.inputs['Emission Strength'].default_value = luz[3] if len(luz) > 3 else 1.0
+        i = len(self.lista); self.lista.append(m); self.idx[nome] = i; self.uv.append(metros if tex else 1.0)
+        return i
+
+# ---------------------------------------------------------------------
+# o construtor: tudo num bmesh só
+# ---------------------------------------------------------------------
+class Construtor:
+    def __init__(self, MAT):
+        self.bm = bmesh.new(); self.MAT = MAT
+        self.uvpronta = {}               # face → [(u,v)...] (a pichação, o letreiro)
+        self.extras = []                 # objetos que entram no fim (o texto 3D)
+        self.pegadas = []                # (polígono xy, altura, bloqueia) — a máscara e a câmera
+        self.pisos = []                  # (polígono xy, altura do piso) — a calçada
+        self.postes = []                 # (x, y, xl, yl) — as luzes da noite
+        self.bm.faces.layers.int.new('fixa')
+
+    def face(self, pts, mat, uv=None):
+        vs = [self.bm.verts.new(p) for p in pts]
+        f = self.bm.faces.new(vs); f.material_index = mat
+        if uv: self.uvpronta[f] = uv
+        return f
+
+    def caixa(self, cx, cy, z0, sx, sy, sz, mat, rot=0.0, topo=True, base=False, mats=None):
+        """caixa com o centro do chão em (cx, cy, z0); `mats`: {lado: mat} (frente = −y local)"""
+        c, s = math.cos(rot), math.sin(rot)
+        def P(x, y, z): return (cx + x * c - y * s, cy + x * s + y * c, z0 + z)
+        hx, hy = sx / 2, sy / 2
+        v = [P(-hx, -hy, 0), P(hx, -hy, 0), P(hx, hy, 0), P(-hx, hy, 0),
+             P(-hx, -hy, sz), P(hx, -hy, sz), P(hx, hy, sz), P(-hx, hy, sz)]
+        m = mats or {}
+        lados = {'frente': (0, 1, 5, 4), 'dir': (1, 2, 6, 5), 'tras': (2, 3, 7, 6), 'esq': (3, 0, 4, 7)}
+        for k, (a, b, cc, d) in lados.items(): self.face([v[a], v[b], v[cc], v[d]], m.get(k, mat))
+        if topo: self.face([v[4], v[5], v[6], v[7]], m.get('topo', mat))
+        if base: self.face([v[3], v[2], v[1], v[0]], m.get('base', mat))
+
+    def cilindro(self, cx, cy, z0, r, h, mat, lados=8, r2=None, topo=True):
+        r2 = r if r2 is None else r2
+        a = [2 * math.pi * k / lados for k in range(lados)]
+        b0 = [(cx + r * math.cos(t), cy + r * math.sin(t), z0) for t in a]
+        b1 = [(cx + r2 * math.cos(t), cy + r2 * math.sin(t), z0 + h) for t in a]
+        for k in range(lados):
+            j = (k + 1) % lados
+            self.face([b0[k], b0[j], b1[j], b1[k]], mat)
+        if topo: self.face(b1, mat)
+
+    def prisma(self, pts_base, z0, h, mat, topo=True, mat_topo=None):
+        """extrusão de um polígono (anti-horário visto de cima)"""
+        n = len(pts_base)
+        for k in range(n):
+            (x0, y0), (x1, y1) = pts_base[k], pts_base[(k + 1) % n]
+            self.face([(x0, y0, z0), (x1, y1, z0), (x1, y1, z0 + h), (x0, y0, z0 + h)], mat)
+        if topo: self.face([(x, y, z0 + h) for x, y in pts_base], mat if mat_topo is None else mat_topo)
+
+    def quad(self, p0, p1, p2, p3, mat, uv=None): return self.face([p0, p1, p2, p3], mat, uv)
+
+    def tubo(self, p0, p1, r, mat, lados=4):
+        """haste entre dois pontos (o fio, o ferro, o cano)"""
+        p0, p1 = Vector(p0), Vector(p1); d = p1 - p0
+        if d.length < 1e-6: return
+        z = d.normalized(); x = z.orthogonal().normalized(); y = z.cross(x)
+        anel = lambda p: [p + (x * math.cos(2 * math.pi * k / lados) + y * math.sin(2 * math.pi * k / lados)) * r for k in range(lados)]
+        a, b = anel(p0), anel(p1)
+        for k in range(lados):
+            j = (k + 1) % lados
+            self.face([a[k], a[j], b[j], b[k]], mat)
+
+    def bloqueia(self, pts, altura=3.0):
+        self.pegadas.append((pts, altura))
+
+    def piso(self, pts, altura):
+        self.pisos.append((pts, altura))
+
+    def texto(self, txt, x, y, z, tam, rot, mat_nome, prof=0.03):
+        """o letreiro em 3D (a fonte do Blender), de pé, virado pra frente (−y local)"""
+        cu = bpy.data.curves.new('txt', 'FONT'); cu.body = txt; cu.size = tam; cu.extrude = prof
+        cu.resolution_u = 2
+        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+        ob = bpy.data.objects.new('txt', cu); bpy.context.collection.objects.link(ob)
+        ob.rotation_euler = (math.pi / 2, 0, rot); ob.location = (x, y, z)
+        mat = self.MAT.lista[mat_nome] if isinstance(mat_nome, int) else self.MAT.lista[self.MAT.idx[mat_nome]]
+        ob.data.materials.append(mat)
+        self.extras.append(ob)
+
+    def terminar(self, nome='cena'):
+        """vira objeto; as UVs do mundo; o texto junta"""
+        bm = self.bm
+        uvl = bm.loops.layers.uv.new('UVMap')
+        for f in bm.faces:
+            if f in self.uvpronta:
+                for l, uv in zip(f.loops, self.uvpronta[f]): l[uvl].uv = uv
+                continue
+            m = self.MAT.uv[f.material_index] if f.material_index < len(self.MAT.uv) else 1.0
+            n = f.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for l in f.loops:
+                p = l.vert.co
+                if ax == 2: u, v = p.x, p.y
+                elif ax == 0: u, v = p.y * (1 if n.x > 0 else -1), p.z
+                else: u, v = p.x * (-1 if n.y > 0 else 1), p.z
+                l[uvl].uv = (u / m, v / m)
+        me = bpy.data.meshes.new(nome)
+        bm.to_mesh(me); bm.free()
+        for m in self.MAT.lista: me.materials.append(m)
+        ob = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(ob)
+        if self.extras:
+            bpy.ops.object.select_all(action='DESELECT')
+            for e in self.extras:
+                e.select_set(True); bpy.context.view_layer.objects.active = e
+                bpy.ops.object.convert(target='MESH')
+            for e in self.extras: e.select_set(True)
+            ob.select_set(True); bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.join()
+        return ob
+
+# ---------------------------------------------------------------------
+# a máscara, as alturas, o piso
+# ---------------------------------------------------------------------
+def _dentro(px, py, pts):
+    d = False; n = len(pts)
+    for i in range(n):
+        x0, y0 = pts[i]; x1, y1 = pts[(i + 1) % n]
+        if (y0 > py) != (y1 > py) and px < x0 + (py - y0) / (y1 - y0) * (x1 - x0): d = not d
+    return d
+
+def grades(K):
+    """a máscara (1 anda), a altura (dm) e o piso (cm) de cada célula de 8 px"""
+    anda = np.ones((ROWS, COLS), dtype=np.uint8); alt = np.zeros((ROWS, COLS), dtype=np.int32)
+    piso = np.zeros((ROWS, COLS), dtype=np.int32)
+    cx = (np.arange(COLS) + 0.5) * CEL / PX; cy = (np.arange(ROWS) + 0.5) * CEL / PX
+    def raster(pts, fn):
+        xs = [p[0] for p in pts]; ys = [-p[1] for p in pts]
+        k0 = max(0, int(min(xs) * PX / CEL) - 1); k1 = min(COLS - 1, int(max(xs) * PX / CEL) + 1)
+        r0 = max(0, int(min(ys) * PX / CEL) - 1); r1 = min(ROWS - 1, int(max(ys) * PX / CEL) + 1)
+        for r in range(r0, r1 + 1):
+            for k in range(k0, k1 + 1):
+                if _dentro(cx[k], -cy[r], pts): fn(r, k)
+    for pts, h in K.pisos:
+        raster(pts, lambda r, k, h=h: piso.__setitem__((r, k), int(round(h * 100))))
+    for pts, h in K.pegadas:
+        def f(r, k, h=h):
+            anda[r, k] = 0; alt[r, k] = max(alt[r, k], int(round(h * 10)))
+        raster(pts, f)
+        # (o que é fino demais pra pegar o centro de uma célula ainda bloqueia a célula onde está)
+        mx = sum(p[0] for p in pts) / len(pts); my = -sum(p[1] for p in pts) / len(pts)
+        k, r = int(mx * PX / CEL), int(my * PX / CEL)
+        if 0 <= k < COLS and 0 <= r < ROWS: anda[r, k] = 0; alt[r, k] = max(alt[r, k], int(round(h * 10)))
+    return anda, alt, piso
+
+def mascara_txt(anda):
+    linhas = []
+    for r in range(ROWS):
+        runs = []; atual = 0; cont = 0
+        for k in range(COLS):
+            v = int(anda[r, k])
+            if v == atual: cont += 1
+            else: runs.append(cont); atual = v; cont = 1
+        runs.append(cont); linhas.append(','.join(map(str, runs)))
+    return ';'.join(linhas)
+
+def rle_txt(arr):
+    """linha a linha, pares valor*vezes (a altura em dm, o piso em cm)"""
+    out = []
+    for r in range(arr.shape[0]):
+        runs = []; atual = int(arr[r, 0]); cont = 0
+        for v in arr[r]:
+            v = int(v)
+            if v == atual: cont += 1
+            else: runs.append(f'{atual}*{cont}' if cont > 1 else str(atual)); atual = v; cont = 1
+        runs.append(f'{atual}*{cont}' if cont > 1 else str(atual)); out.append(','.join(runs))
+    return ';'.join(out)
+
+# ---------------------------------------------------------------------
+# a cena: limpar, exportar, a foto de cima
+# ---------------------------------------------------------------------
+def limpar():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+def exportar_glb(caminho, ob):
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.gltf(filepath=caminho, export_format='GLB', use_selection=True,
+                              export_image_format='JPEG', export_jpeg_quality=82,
+                              export_apply=True, export_yup=True, export_texcoords=True,
+                              export_normals=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
+                              export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+                              export_draco_position_quantization=14, export_draco_normal_quantization=8,
+                              export_draco_texcoord_quantization=10)
+
+def foto_de_cima(caminho, amostras=24, noite=False):
+    """a foto da cena de cima (1536 × 1024), como a de drone das cenas antigas"""
+    sc = bpy.context.scene
+    cam = bpy.data.cameras.new('cima'); cam.type = 'ORTHO'; cam.ortho_scale = W
+    co = bpy.data.objects.new('cima', cam); sc.collection.objects.link(co)
+    co.location = (W / 2, -H / 2, 80); co.rotation_euler = (0, 0, 0); sc.camera = co
+    sol = bpy.data.lights.new('sol', 'SUN'); sol.energy = 1.2 if noite else 4.2; sol.angle = 0.03
+    so = bpy.data.objects.new('sol', sol); sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(38), math.radians(-22), math.radians(30))
+    w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.55, 0.62, 0.72, 1)
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35 if noite else 0.9
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True
+    sc.render.resolution_x = W_PX; sc.render.resolution_y = H_PX; sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = 'PNG'
+    sc.view_settings.view_transform = 'Standard'
+    sc.render.filepath = caminho
+    bpy.ops.render.render(write_still=True)
+
+def vistas(prefixo, pontos, amostras=12, larg=960, alt=600):
+    """fotos de conferência da altura de quem está na rua: [(x, y, z, alvo_x, alvo_y, alvo_z), ...] em m do Blender"""
+    sc = bpy.context.scene
+    if not sc.world:
+        w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True
+        w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.62, 0.70, 0.80, 1)
+        w.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
+    if not any(o.type == 'LIGHT' for o in sc.objects):
+        sol = bpy.data.lights.new('sol', 'SUN'); sol.energy = 4.0; sol.angle = 0.03
+        so = bpy.data.objects.new('sol', sol); sc.collection.objects.link(so)
+        so.rotation_euler = (math.radians(45), math.radians(-20), math.radians(35))
+    cam = bpy.data.cameras.new('vista'); cam.lens = 24
+    co = bpy.data.objects.new('vista', cam); sc.collection.objects.link(co); sc.camera = co
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True
+    sc.render.resolution_x = larg; sc.render.resolution_y = alt; sc.render.resolution_percentage = 100
+    sc.view_settings.view_transform = 'Standard'
+    for i, (x, y, z, ax, ay, az) in enumerate(pontos):
+        co.location = (x, y, z)
+        d = Vector((ax - x, ay - y, az - z))
+        co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = '%s_%d.png' % (prefixo, i)
+        bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(co)
