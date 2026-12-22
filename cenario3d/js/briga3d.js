@@ -48,11 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8bc55babbb';
-import { criarMotor } from './movimentos3d.js?v=8bc55babbb';
-import { GLTFLoader } from './GLTFLoader.js?v=8bc55babbb';
-import { DRACOLoader } from './DRACOLoader.js?v=8bc55babbb';
-import { CENAS } from '../dados/cenas_blender.js?v=8bc55babbb';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=29c53e5c19';
+import { criarMotor } from './movimentos3d.js?v=29c53e5c19';
+import { GLTFLoader } from './GLTFLoader.js?v=29c53e5c19';
+import { DRACOLoader } from './DRACOLoader.js?v=29c53e5c19';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=29c53e5c19';
+import { CENAS } from '../dados/cenas_blender.js?v=29c53e5c19';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -419,7 +420,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=8bc55babbb');
+  const mod = await import('../dados/' + F.modelo + '?v=29c53e5c19');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -439,6 +440,7 @@ async function montarCenarioBlender(F, anisotropia) {
       return m;
     }
     const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map || null, side: THREE.DoubleSide, alphaTest: m.alphaTest || 0, transparent: false });
+    n.name = m.name;
     if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) { n.emissive.copy(m.emissive); acesas.push(n); }
     if (n.map) { n.map.anisotropy = anisotropia; liberar.push(n.map); }
     if (n.map && CHAO.test(m.name || '')) chaoSemRepeticao(n);
@@ -460,8 +462,11 @@ async function montarCenarioBlender(F, anisotropia) {
     return g[r * COLS + k];
   };
   const postes = (F.postes || []).map(([x, z, lx, lz]) => ({ x, z, lx, lz, ly: 7.25 * M }));
+  /* (o bairro continua em volta: horizonte3d.js. Os arredores de verdade têm o seu próprio tamanho) */
+  const volta = F.arredores ? null : vizinhanca(raiz, postes);
+  if (volta) { grupo.add(volta.grupo); liberar.push({ dispose: volta.liberar }); }
   return {
-    grupo, postes, acesas,
+    grupo, postes, acesas, volta,
     alturaEm: (x, z) => cel(alt, x, z) / 10 * M,
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
     liberar() { for (const x of liberar) x.dispose(); }
@@ -534,7 +539,9 @@ function registrarArredores(id, f, T) {
 function criarPalco(B, motor) {
   let montado = false, renderer = null, tela = null, cvJogo = null;
   const cena = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 260 * M);
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 330 * M);
+  /* (o anel do horizonte: só nas cenas com o bairro em volta) */
+  const fundoLonge = horizonte(285 * M); fundoLonge.grupo.visible = false; cena.add(fundoLonge.grupo);
   const hemi = new THREE.HemisphereLight('#b8c8d8', '#4a4036', 1.6);
   const sol = new THREE.DirectionalLight('#fff1dc', 2.0);
   sol.position.set(-0.5, 1, -0.35);
@@ -700,6 +707,8 @@ void main() {
     for (const l of LUZES) l.intensity = noite ? 2.4 : 0;
     if (cenario && cenario.acesas) for (const m of cenario.acesas) m.emissiveIntensity = noite ? 1.6 : 0;
     for (const b of brilhos) b.visible = noite;
+    fundoLonge.clima(cena.fog.color, noite); fundoLonge.grupo.visible = !!(cenario && cenario.volta);
+    if (cenario && cenario.volta) cenario.volta.noite(noite);
   }
   /* à noite, as cinco lâmpadas mais perto do que a câmera olha acendem */
   const _lp = [];
@@ -863,7 +872,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=8bc55babbb', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=29c53e5c19', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -893,7 +902,7 @@ void main() {
       ajustarTela();
       trocarCenario();
       if (j) {
-        seguir(j, dt);
+        seguir(j, dt); fundoLonge.seguir(cam);
         luzesDosPostes();
         try { bonecos.atualizar(j, dt); } catch (e) { console.error('briga 3D, os bonecos:', e); }
         desenharLider(j); desenharObjetivo(j); desenharMira(j);
@@ -901,7 +910,7 @@ void main() {
       if (VISUAL_NOVO) {
         /* (a sombra acompanha o que a câmera olha; os bonecos novos ganham sombra de tempos em tempos) */
         sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).addScaledVector(rumoSol, 90 * M);
-        if (++sombrasEm % 30 === 1) cena.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && !o.castShadow && !o.isSprite) o.castShadow = true; });
+        if (++sombrasEm % 30 === 1) cena.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && !o.castShadow && !o.isSprite && !o.userData.longe) o.castShadow = true; });
         if (QUALIDADE === 'alta' && borrar(dt)) return;
       }
       renderer.render(cena, cam);
@@ -962,7 +971,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=8bc55babbb&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=29c53e5c19&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);

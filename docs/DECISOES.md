@@ -17091,3 +17091,21 @@ noticiário de brigas entre IAs; materiais/loja (14 itens);
 debandada; ticker; histórico de confrontos como telas; todas as notícias
 antigas (as 9 categorias) — serão recriadas do zero, texto a texto, sob
 crivo.
+
+## A cena que continua até o horizonte (dono, 22/12/2026)
+
+O dono, na foto da rua com a PM: "observe no fundo da imagem que a cena tem um fim claro, gostaria que ela passasse a
+impressão de continuidade mesmo se for necessário ampliar o espaço dela só pra dar essa noção de profundidade".
+
+- **O que era:** a cena do Blender acaba 45 m depois do tabuleiro (a pista, 60 m); no fim da rua era céu.
+- **O bairro em volta** (`cenario3d/js/horizonte3d.js`, `vizinhanca`): a própria cena repetida nos oito lados, montada na
+  hora, sem baixar nada. Emenda sem corte porque as ruas vão retas até a beira e saem no mesmo lugar em que entram. **Cena
+  nova do Blender tem de manter isso:** a rua que toca uma beira tem de tocar a beira oposta no mesmo ponto.
+  - É uma versão leve (20 a 30 mil triângulos por pedaço, contra 67 a 143 mil): sem peça menor que 1,5 m, sem grade nem
+    esquadria, sem a face de baixo, a caixa d'água com cinco lados, e tudo junto em 7 a 13 malhas. Não faz sombra.
+  - Não se anda lá: o tabuleiro, as fugas e os pontos do combate são os mesmos.
+- **O horizonte** (`horizonte`): um anel a 285 m da câmera, que anda com ela, com o morro, os prédios e a bruma na cor da
+  névoa. À noite, as janelas acesas ao longe.
+- **Onde vale:** as três ruas, as três praças e a pista. Os arredores de estádio de verdade (`F.arredores`) ficam como
+  estão: têm tamanho próprio e são de outra frente de trabalho.
+- A câmera passou a enxergar 330 m (eram 260).
