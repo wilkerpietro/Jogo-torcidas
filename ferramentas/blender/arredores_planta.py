@@ -630,7 +630,7 @@ if PUXAR:
         _dp = [(c[0] + TX, c[1] + TY) for c in pc] + [(c[0] + TX, c[1] + TY) for c in topo[1:-1]]
         _uu = np.subtract(_dp[-1], _dp[-2]); _uu = _uu / np.linalg.norm(_uu)
         segue = LineString([tuple(_dp[-1]), tuple(np.array(_dp[-1]) + _uu * 400)])
-        g_a = segue.buffer(4.0, cap_style='flat'); g_c = segue.buffer(4.0 + calc, cap_style='flat')
+        g_a = segue.buffer(larg_c / 2, cap_style='flat'); g_c = segue.buffer(larg_c / 2 + calc, cap_style='flat')
         asfalto = unary_union([asfalto, g_a])
         calc_av = calc_av.difference(g_c); piso = piso.difference(g_c); verde = verde.difference(g_c); canteiro = canteiro.difference(g_c)
         particular = particular.difference(g_c); esplanada_srv = esplanada_srv.difference(g_c)
@@ -640,7 +640,7 @@ if PUXAR:
         pontos = [pt for pt in pontos if not g_c.contains(Point(pt['p']))]
         muros = [m2 for m in muros for m2 in ([m] if not LineString(m).intersects(g_c) else
                  [[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(g_c), 'geoms', [LineString(m).difference(g_c)]) if s_.geom_type == 'LineString'])]
-        ruas.append({'tipo': 'residential', 'nome': 'Avenida do Contorno', 'larg': 8.0, 'pts': [[round(x, 2), round(y, 2)] for x, y in segue.coords]})
+        ruas.append({'tipo': 'tertiary', 'nome': 'Avenida do Contorno', 'larg': larg_c, 'pts': [[round(x, 2), round(y, 2)] for x, y in segue.coords]})
         # (dono, 22/12/2026, com a planta riscada: "Ajuste essa parte que ficou muito incoerente com uma rua comum"). A Contorno
         # que desceu chegava na diagonal de lado, deixando uma cunha, pontas de rua e restos do terreno do norte. Fica como rua
         # comum: a diagonal segue reta pro norte; a Contorno sai dela num T e faz uma curva suave em volta do estádio até
@@ -746,7 +746,7 @@ if PUXAR:
             ruas2 = []
             for r in ruas:
                 if len(r['pts']) < 2: continue
-                g = LineString(r['pts']).difference(limpa.buffer(1.0)).difference(Q.buffer(6.0))
+                g = LineString(r['pts']).difference(limpa.buffer(1.0))
                 if r.get('nome') == 'Avenida do Contorno': g = g.difference(velho.buffer(3.0))
                 for s_ in getattr(g, 'geoms', [g]):
                     if s_.geom_type == 'LineString' and s_.length > 12: ruas2.append(dict(r, pts=[[round(x, 2), round(y, 2)] for x, y in s_.coords]))
@@ -776,6 +776,52 @@ if PUXAR:
                 cercas = [dict(c, pts=m2) for c in cercas for m2 in cort_(c['pts'])]
                 so_ruas = unary_union([so_ruas, e_a])
                 ruas.append(dict(r_, pts=[[round(x, 2), round(y, 2)] for x, y in ln_.coords]))
+            # (dono, 22/12/2026: "Deixe as ruas mais alinhadas com larguras contínuas, veja quão bugado isso está"). Os pedaços
+            # que andaram e entortaram deixavam ponta de asfalto, rua dobrada em cima de rua e largura que muda no cruzamento. Na
+            # região em volta da diagonal, o chão da rua é refeito pela linha do meio de cada rua: o pedaço repetido (uma rua por
+            # cima da outra) e a ponta solta curta saem; a Contorno tem a mesma largura do começo ao fim; o asfalto e a calçada
+            # saem de novo de cada linha, com a largura dela. O que era asfalto torto e ficou sem rua vira lote.
+            R3 = Point(*J2w).buffer(260).intersection(norte_c.buffer(larg_c)).difference(SOLIDO.buffer(12))
+            for r in ruas:
+                if r.get('nome') == 'Avenida do Contorno' and r['tipo'] not in A_PE: r['larg'] = larg_c; r['tipo'] = 'tertiary'
+            ls_ = [(r, LineString(r['pts'])) for r in ruas if len(r['pts']) > 1]
+            fora_ = [r for r, l in ls_ if not l.intersects(R3) or r['tipo'] in A_PE or r.get('tunel')]
+            cand_ = sorted([(r, l) for r, l in ls_ if l.intersects(R3) and r['tipo'] not in A_PE and not r.get('tunel')], key=lambda x: -x[1].length)
+            fica_r = []
+            for r, l in cand_:
+                if l.length < 10: continue
+                if any(l.difference(l2.buffer(max(r2['larg'], r['larg']) / 2 + 1.5)).length < 0.35 * l.length for r2, l2 in fica_r): continue
+                fica_r.append((r, l))
+            # (a ponta solta curta: uma das pontas não chega em rua nenhuma nem na beira)
+            todas_l = [l for _, l in fica_r] + [LineString(r['pts']) for r in fora_ if r['tipo'] not in A_PE]
+            def solta(l):
+                for c in (l.coords[0], l.coords[-1]):
+                    pt_ = Point(c)
+                    if not QUADRO.buffer(-5).contains(pt_): continue
+                    if all(o is l or o.distance(pt_) > 3.0 for o in todas_l): return True
+                return False
+            tira_r = [(r, l) for r, l in fica_r if l.length < 40 and solta(l)]
+            fica_r = [x for x in fica_r if x not in tira_r]
+            log('ruas refeitas pela linha do meio: %d (saem %d repetidas e %d pontas soltas)' % (len(fica_r), len(cand_) - len(fica_r) - len(tira_r), len(tira_r)))
+            ruas = fora_ + [r for r, _ in fica_r]
+            asf_R = unary_union([l.buffer(max(r['larg'] / 2, 3.0) if r['tipo'] == 'service' else r['larg'] / 2) for r, l in fica_r]).intersection(R3)
+            cal_R = unary_union([l.buffer(r['larg'] / 2 + calc) for r, l in fica_r if r['tipo'] != 'service']).intersection(R3).difference(asf_R)
+            cav_R = unary_union([l.buffer(r['larg'] / 2 + calc) for r, l in fica_r if r['tipo'] in AVENIDA]).intersection(cal_R)
+            antes_ = unary_union([asfalto, calc_rua, calc_av]).intersection(R3)
+            asfalto = unary_union([asfalto.difference(R3), asf_R])
+            calc_av = unary_union([calc_av.difference(R3).difference(asf_R), cav_R])
+            calc_rua = unary_union([calc_rua.difference(R3).difference(asf_R).difference(cav_R), cal_R.difference(cav_R)])
+            nv_ = unary_union([asf_R, cal_R])
+            livre_ = antes_.difference(nv_)
+            piso, verde, canteiro, esplanada_srv = (g.difference(nv_) for g in (piso, verde, canteiro, esplanada_srv))
+            particular = unary_union([particular.difference(nv_), livre_])
+            sat_chao = {k_: g.difference(nv_) for k_, g in sat_chao.items()}
+            so_ruas = unary_union([so_ruas.difference(R3), asf_R])
+            predios = [p for p in predios if p['g'].intersection(nv_).area < 1.0]
+            pontos = [pt for pt in pontos if not asf_R.contains(Point(pt['p']))]
+            cort_ = lambda m: [[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(asf_R), 'geoms', [LineString(m).difference(asf_R)]) if s_.geom_type == 'LineString' and s_.length > 1]
+            muros = [m2 for m in muros for m2 in cort_(m)]
+            cercas = [dict(c, pts=m2) for c in cercas for m2 in cort_(c['pts'])]
             # (os quarteirões novos: casa em fila de frente pra rua — lote de 6 a 9 m, 11 a 15 m de fundo, colada na calçada ou
             # recuada atrás do muro da garagem; o fundo é quintal. O pedaço pequeno demais pra casa vira pracinha)
             via_n = unary_union([asfalto, calc_rua, calc_av])
