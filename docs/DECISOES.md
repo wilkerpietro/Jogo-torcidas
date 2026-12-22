@@ -17275,7 +17275,8 @@ areia, atrás do gradil verde de tela soldada de 2 m, na beira da calçada de bl
   calçada vai até uma faixa de cimento no pé do gradil, e no satélite o calçamento claro vai da beira do asfalto até a
   linha do gradil. O lado da rua de cada gradil, até 9 m dele, vira calçada (1.603 m²): o bloquete e, no pé do gradil, a
   faixa de cimento de 1,2 m.
-- O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam.
+- O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam. A laje do ginásio
+  passa de cinza para branca: no satélite o telhado é branco, e o mapa também dá a ele a cor branco-azulada #dfe9ea.
 
 **As manchas pretas no chão.** O Blender pinta de preto o chão que sai duas vezes na mesma altura, e também a fresta de
 poucos centímetros entre duas lajes de calçada, porque por ela se vê o chão de baixo na sombra.
@@ -17283,7 +17284,8 @@ poucos centímetros entre duas lajes de calçada, porque por ela se vê o chão 
   por cima dela.
 - O arredondamento de 1 cm das coordenadas dobrava sobre si mesma a ponta fina de alguns polígonos, e o preenchimento
   repetia triângulos uns sobre os outros. Na saída da planta, o polígono dobrado agora é refeito e sai em pedaços
-  válidos. Eram 18 de 296; sobra 1 que só encosta em si mesmo num ponto, sem área repetida.
+  válidos. Eram 18 de 297 polígonos de chão; agora é 1 de 296, um quintal que só encosta em si mesmo num ponto, sem área
+  repetida.
 
 **O chão andável** passa de 105.041 para 97.005 células: o terreno e o pátio do CFO ficam fechados, e a calçada até o gradil
 abre. Os caminhos das torcidas até as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.

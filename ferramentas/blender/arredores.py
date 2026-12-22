@@ -449,8 +449,9 @@ for p in D['predios']:
         K.prisma(fx, h - 1.1, 1.1, M['posto_vd'], topo=False); telhado(pts, h, 'laje', rnd, M['posto_vd']); nf += 1
         continue
     if p.get('fachada') == 'mosaico':
-        # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa; a laje em cima)
-        K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['cinza_pint']); nf += 1
+        # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa; a laje em cima, branca como no
+        # satélite e na borda do telhado do Street View — a cor do telhado no mapa também é o branco-azulado #dfe9ea)
+        K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['branco_pint']); nf += 1
         continue
     if cima is baixo or n_and < 2: K.prisma(pts, 0, h, baixo, topo=False)
     else: K.prisma(pts, 0, 3.0, baixo, topo=False); K.prisma(pts, 3.0, h - 3.0, cima, topo=False)
