@@ -9,6 +9,7 @@
    vértice que existe no original, e a cabeça, as mãos e o resto do corpo têm
    conta separada: o rosto fica com quase tudo que tinha.
 
+   Os cortes de malandro são outra peça: ferramentas/cortes_malandro.mjs.
    A roupa, o tênis e os acessórios do corpo ficam como estavam.
 
    Uso (numa pasta com `npm i meshoptimizer@0.22.0`):
@@ -18,6 +19,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { MeshoptSimplifier: M } = await import(pathToFileURL(path.resolve(process.argv[2] || '.', 'node_modules/meshoptimizer/meshopt_simplifier.module.js')));
+const { fazerCortes } = await import('./cortes_malandro.mjs');
 await M.ready; M.useExperimentalFeatures = true;
 
 /* triângulos por parte da pele, e quanto fica de cada cabelo e do olho */
@@ -179,7 +181,8 @@ function pele(idx, A, N) {
 /* o GLB de novo, com as peças trocadas e sem os pedaços que ninguém usa mais */
 function refazer(alvo, fonte, N) {
   const j = alvo.j, novos = new Map();                       // accessor → {dados, tipo}
-  let antes = 0, depois = 0;
+  let antes = 0, depois = 0; const conta = [];
+  let peleFina = null, peleCheia = null;
   const C = medirCabeca(fonte); N.borda = new Proxy(BORDA, { get: (o, k) => (o[k] || 0.010) + N.folga });
   for (const no of fonte.j.nodes) {
     if (no.mesh == null || !REFAZ.test(no.name)) continue;
@@ -194,7 +197,7 @@ function refazer(alvo, fonte, N) {
       for (const k in de.attributes) A[k] = ler(fonte, de.attributes[k]);
       let idx = Uint32Array.from(ler(fonte, de.indices));
       antes += j.accessors[q.indices].count / 3;
-      if (m === 'pele') idx = pele(idx, A, N);
+      if (m === 'pele') { const cantos = I => { const T = []; for (let t = 0; t < I.length; t += 3) { const v = [0, 1, 2].map(k => ir(m0, [...A.POSITION.slice(I[t + k] * 3, I[t + k] * 3 + 3)])); if (v.some(p => p[1] > C.olhos - 0.08)) T.push(v); } return T; }; peleCheia = cantos(idx); idx = pele(idx, A, N); peleFina = cantos(idx); }
       else if (CASCA.test(no.name) || no.name === 'cabelo_comprido_nuca') {
         const c = CASCA.test(no.name) ? cabelo(no.name, idx, A, m0, C, N) : mecha(m0, C);
         /* (a peça volta pro lugar do nó dela, que nas entradas não é o do curto) */
@@ -216,6 +219,18 @@ function refazer(alvo, fonte, N) {
       q.indices = por(out, { ...fonte.j.accessors[p.indices], componentType: 5123 });
     }
   }
+  /* os cortes de malandro: peças que o original não tem, no lugar do cabelo curto */
+  const curto = j.nodes.findIndex(q => q.name === 'cabelo_curto'), pai = j.nodes.find(q => (q.children || []).includes(curto)), mc = mundo(j, curto), mat = j.materials.findIndex(m => m.name === 'cabelo');
+  for (const { nome, L, I, mix } of fazerCortes(C, [...peleFina, ...peleCheia], N.folga, N.rosto > 500 ? 'perto' : 'longe')) {
+    const { A } = guardar(L, I, mc), por = (dados, type, componentType, extra) => { j.accessors.push({ componentType, type, count: dados.length / TAM[type], ...extra }); novos.set(j.accessors.length - 1, dados); return j.accessors.length - 1; };
+    const lado = f => [0, 1, 2].map(e => f(...[...A.POSITION].filter((_, t) => t % 3 === e)));
+    let k = j.nodes.findIndex(q => q.name === nome);
+    if (k < 0) { k = j.nodes.push({ ...j.nodes[curto], name: nome, mesh: j.meshes.push({ name: nome }) - 1 }) - 1; (pai ? pai.children : j.scenes[0].nodes).push(k); }
+    j.meshes[j.nodes[k].mesh].primitives = [{ material: mat, indices: por(Uint16Array.from(I), 'SCALAR', 5123),
+      attributes: { POSITION: por(A.POSITION, 'VEC3', 5126, { min: lado(Math.min), max: lado(Math.max) }), NORMAL: por(A.NORMAL, 'VEC3', 5126), _MISTURA: por(new Float32Array(mix.flat()), 'VEC2', 5126) } }];
+    conta.push(nome.slice(7) + ' ' + I.length / 3);
+  }
+  console.log('   cortes', conta.join(', '));
   /* o que é usado, na ordem, num bloco só */
   const usa = new Set(), marca = i => { if (i != null) usa.add(i); };
   for (const m of j.meshes) for (const p of m.primitives) { marca(p.indices); Object.values(p.attributes).forEach(marca); }

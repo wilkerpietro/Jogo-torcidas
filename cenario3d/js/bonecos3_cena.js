@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=5182807e19';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=ebc46d27ca';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -148,6 +148,11 @@ let escalaDoTabuleiro = () => 1;
   const PELE   = ['#e6c3ae','#d9b393','#d0a888','#cba383','#b98f6e','#ad8463','#a17656','#825f46','#6b4a36'];
   const CALCA  = ['#2b2f3a','#1e2a44','#3a3a3a','#4a3b2a','#23262b','#565a63','#2f4a6b','#1a1a1a'];
   const CABELO = ['#111111','#2a1a10','#3b2a1a','#000000','#4a3626','#1a1a1a','#5c4030'];
+  /* OS CORTES DE MALANDRO (dono, 22/12/2026: "coloque esses cortes de cabelo de
+     malandro na cabeça dos bonecos"): a cor das luzes ou do platinado de cada
+     um; a peça vem no modelo, com a mistura por vértice em `_MISTURA`
+     (ferramentas/cortes_malandro.mjs) */
+  const CORTES = {disfarcado:'#111111', nevou:'#ece9e2', platinado:'#ddd6c4', luzes:'#cfd0d2', mechas:'#dccfae', jaca:'#111111'};
   const TENIS  = ['#f0f0f0','#111111','#e8e8e8','#2b2b2b','#d8d0c0'];
   const PRETO='#101010', BRANCO='#f4f4f4';
 
@@ -255,7 +260,8 @@ let escalaDoTabuleiro = () => 1;
     const camisa = d.cor || corLado(d.lado,false);
     const faixa  = d.cor2 || corLado(d.lado,true);
     /* cabeça: o que tem em cima dela */
-    const CABECAS = ['curto','curto','raspado','raspado','degrade','degrade','black','cacheado','topete','franja',
+    const CABECAS = ['jaca','jaca','jaca','disfarcado','disfarcado','nevou','nevou','platinado','luzes','luzes','mechas','mechas',
+                     'curto','raspado','raspado','degrade','degrade','black','cacheado','topete','franja',
                      'entradas','moicano','comprido','rabo','coque','bone','bone','bone-tras','bandana','careca'];
     const tipoCabeca = d.cabecaForcada || (d.lider ? 'bandana' : CABECAS[dado(s+'cab', CABECAS.length)]);
     const rBarba = frac(s+'bb');
@@ -428,7 +434,7 @@ let escalaDoTabuleiro = () => 1;
         .add(g.caixa, OURO, 0.9, 0.6, 0.2, 0, 5.6, 3.4);
     } else if(f.tipoCabeca==='curto'){
       cb.add(g.esfera, cabelo, 3.35*CX, 2.9, 3.25, 0, 4.2, -0.35).add(g.caixa, cabelo, 6.0*CX, 1.0, 1.4, 0, 5.3, 1.0);
-    } else if(f.tipoCabeca==='raspado'){
+    } else if(f.tipoCabeca==='raspado' || CORTES[f.tipoCabeca]){
       cb.add(g.esfera, cabelo, 3.22*CX, 2.7, 3.1, 0, 4.15, -0.3);
     } else if(f.tipoCabeca==='black'){
       cb.add(g.esfera, cabelo, 4.4*CX, 4.0, 4.3, 0, 4.9, -0.2);
@@ -758,8 +764,9 @@ let escalaDoTabuleiro = () => 1;
     if(pm){ on.add('cabelo_raspado'); return on; }
     let tc = f.tipoCabeca;
     /* o modelo leve não tem boné nem bandana: cai num penteado */
-    if((tc==='bone' || tc==='bone-tras') && !nomesGLB.has('bone_copa')) tc = 'degrade';
-    if(tc==='bandana' && !nomesGLB.has('bandana')) tc = 'raspado';
+    if((tc==='bone' || tc==='bone-tras') && !nomesGLB.has('bone_copa')) tc = 'jaca';
+    if(tc==='bandana' && !nomesGLB.has('bandana')) tc = 'jaca';
+    if(CORTES[tc]){ if(nomesGLB.has('cabelo_' + tc)) on.add('cabelo_' + tc); else tc = 'degrade'; }
     if(tc==='curto') on.add('cabelo_curto');
     else if(tc==='raspado') on.add('cabelo_raspado');
     else if(tc==='black') on.add('cabelo_black');
@@ -1012,8 +1019,8 @@ let escalaDoTabuleiro = () => 1;
        de hoje é JPEG, alfa cheio, e ali nada muda) */
     matJuntoRosto.onBeforeCompile = sh => {
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\n#ifdef USE_COLOR\n  float kPele = clamp((diffuseColor.a - 0.5) * 2.0, 0.0, 1.0);\n' +
-        '  diffuseColor.rgb = mix(diffuseColor.rgb / max(vColor, vec3(0.0001)), diffuseColor.rgb, kPele);\n  diffuseColor.a = 1.0;\n#endif');
+        '#include <color_fragment>\n#ifdef USE_COLOR\n  float kPele = clamp((diffuseColor.a / max(opacity, 0.01) - 0.5) * 2.0, 0.0, 1.0);\n' +
+        '  diffuseColor.rgb = mix(diffuseColor.rgb / max(vColor, vec3(0.0001)), diffuseColor.rgb, kPele);\n  diffuseColor.a = opacity;\n#endif' + PONTILHADO);
     };
     /* (a noite do cenário encadeia o dela depois deste) */
     return remendar(matJuntoRosto);
@@ -1027,7 +1034,14 @@ let escalaDoTabuleiro = () => 1;
      ele passa pra linear antes da luz, porque o Three r160 trabalha em
      linear. O alfa cheio é a pele, que multiplica a cor do vértice. */
   let ROUPAS = null;
+  /* QUEM ESTÁ SUMINDO (o caído, o que tapa a câmera) é pontilhado, e não
+     translúcido: na malha única do boneco a transparência mostrava o olho e a
+     boca por dentro da cabeça. Só o material de quem some leva a conta. */
+  const PONTILHADO = '\n#ifdef PONTILHADO\n  { ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0)); int k = q.x + q.y * 4;\n' +
+    '    float b = k==0?0.:k==1?8.:k==2?2.:k==3?10.:k==4?12.:k==5?4.:k==6?14.:k==7?6.:k==8?3.:k==9?11.:k==10?1.:k==11?9.:k==12?15.:k==13?7.:k==14?13.:5.;\n' +
+    '    if(opacity < (b + 0.5) / 16.0) discard; }\n#endif';
   const SRGB_LINEAR = 'vec3 panoLinear( vec3 c ){ return mix( c / 12.92, pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, c ) ); }\n';
+  /* (o boneco na frente da câmera fica transparente: o alfa da textura é o do desenho, sem a opacidade) */
   function roupas(){
     if(ROUPAS) return ROUPAS;
     const F = window.TO && TO.diaJogo && TO.diaJogo.roupas3;
@@ -1038,8 +1052,8 @@ let escalaDoTabuleiro = () => 1;
       m.name = 'junto';
       m.onBeforeCompile = sh => {
         sh.fragmentShader = sh.fragmentShader.replace('void main() {', SRGB_LINEAR + 'void main() {').replace('#include <color_fragment>',
-          '#include <color_fragment>\n#ifdef USE_COLOR\n  float kPele = clamp((diffuseColor.a - 0.5) * 2.0, 0.0, 1.0);\n' +
-          '  diffuseColor.rgb = mix(panoLinear(clamp(diffuseColor.rgb / max(vColor, vec3(0.0001)), 0.0, 1.0)), diffuseColor.rgb, kPele);\n  diffuseColor.a = 1.0;\n#endif');
+          '#include <color_fragment>\n#ifdef USE_COLOR\n  float kPele = clamp((diffuseColor.a / max(opacity, 0.01) - 0.5) * 2.0, 0.0, 1.0);\n' +
+          '  diffuseColor.rgb = mix(panoLinear(clamp(diffuseColor.rgb / max(vColor, vec3(0.0001)), 0.0, 1.0)), diffuseColor.rgb, kPele);\n  diffuseColor.a = opacity;\n#endif' + PONTILHADO);
       };
       return remendar(m);
     }});
@@ -1059,11 +1073,11 @@ let escalaDoTabuleiro = () => 1;
     modelo.traverse(o=>{ if(o.isMesh && o.visible && o.geometry && o.geometry.getAttribute('position')) pecas.push(o); });
     return {base, pecas};
   }
-  function juntarPecas(modelo, chave, org){
+  function juntarPecas(modelo, chave, org, cores){
     const {base, pecas} = pecasDe(modelo);
     if(!base) return null;
     let geo = geomJuntas.get(chave);
-    if(!geo){ geo = geometriaJunta(base, pecas, org); guardar(geomJuntas, chave, geo); }
+    if(!geo){ geo = geometriaJunta(base, pecas, org, cores); guardar(geomJuntas, chave, geo); }
     const junto = new THREE.SkinnedMesh(geo, org ? roupas().material : materialJunto());
     junto.name = 'junto';
     junto.frustumCulled = false;
@@ -1085,14 +1099,15 @@ let escalaDoTabuleiro = () => 1;
   /* (e a peça que é variante — o penteado, o boné — leva o número dela nos bits de cima) */
   const idsDeVariante = new Map();
   const idDaVariante = nome => { let k = idsDeVariante.get(nome); if(!k){ k = idsDeVariante.size + 1; idsDeVariante.set(nome, k); } return k; };
-  function geometriaJunta(base, pecas, org){
+  function geometriaJunta(base, pecas, org, cores){
     const idxOsso = new Map(base.skeleton.bones.map((b,i)=>[b.name, i]));
     let geo;
     {
       const P=[], N=[], C=[], SI=[], SW=[], IDX=[], UV=[], Z=[];
       const invBase = new THREE.Matrix4().copy(base.matrixWorld).invert();
       const m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3();
-      const cor = new THREE.Color();
+      const cor = new THREE.Color(), corPele = new THREE.Color(), corLuz = new THREE.Color(), corV = new THREE.Color(), MI = [];
+      if(cores){ corPele.set(cores.pele); corLuz.set(cores.luz); }
       let deslocamento = 0;
       const fila = org ? roupas().filaDe(pecas, org, base) : pecas.map(o => ({o, g:o.geometry, casa:[0, 0, 1, 1]}));
       for(const {o, g, uv, casa, pano} of fila){
@@ -1121,13 +1136,16 @@ let escalaDoTabuleiro = () => 1;
         /* (a zona de cor da peça, pro boneco de peças: a pele, a calça, o tênis, o cabelo e o boné mudam de boneco pra boneco) */
         const nomeM = o.material && o.material.name;
         const zona = (pano ? ZONAS_DE_ROUPA[pano] : (org && ZONAS_DE_DEBRUM[nomeM]) || ZONAS_DE_COR[nomeM] || 0) + 16 * (VARIANTE.test(o.name) ? idDaVariante(o.name) : 0);
+        /* (o corte de malandro: o degradê puxa pra pele, as luzes pra cor delas) */
+        const mis = g.getAttribute('_mistura');
         for(let i=0;i<nV;i++){
-          Z.push(zona);
+          Z.push(zona); MI.push(mis ? mis.getX(i) : 0, mis ? mis.getY(i) : 0);
           v.fromBufferAttribute(pos, i); if(pendurada) v.applyMatrix4(m4);
           P.push(v.x, v.y, v.z);
           if(nor){ n.fromBufferAttribute(nor, i); if(pendurada) n.applyMatrix3(m3).normalize(); N.push(n.x, n.y, n.z); }
           else N.push(0, 1, 0);
-          if(col) C.push(col.getX(i), col.getY(i), col.getZ(i)); else C.push(cor.r, cor.g, cor.b);
+          if(mis){ corV.copy(cor).lerp(corLuz, mis.getY(i)).lerp(corPele, mis.getX(i)); C.push(corV.r, corV.g, corV.b); }
+          else if(col) C.push(col.getX(i), col.getY(i), col.getZ(i)); else C.push(cor.r, cor.g, cor.b);
           const pu = uvA ? uvA.getX(i) : UV_BRANCO[0], pv = uvA ? uvA.getY(i) : UV_BRANCO[1];
           UV.push(ux + pu*uw, uy + pv*uh);
           if(pendurada){ SI.push(Math.max(0, osso), 0, 0, 0); SW.push(1, 0, 0, 0); }
@@ -1149,6 +1167,7 @@ let escalaDoTabuleiro = () => 1;
       geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4));
       geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
       geo.setAttribute('zona', new THREE.Uint16BufferAttribute(Z, 1));
+      geo.setAttribute('mistura', new THREE.Float32BufferAttribute(MI, 2));
       geo.setIndex(IDX);
       geo.computeBoundingSphere();
     }
@@ -1174,7 +1193,7 @@ let escalaDoTabuleiro = () => 1;
               faixa2: pm ? '#c9d64a' : (f.cor3 || f.faixa),
               gola: comGola ? f.faixa : camisaCor, punho: comGola ? f.faixa : camisaCor,
               punho2: des === 'gola-dupla' ? (f.cor3 || f.faixa) : comGola ? f.faixa : camisaCor,
-              calca: pm ? '#1b2620' : f.calca, tenis: pm ? '#111' : f.tenis, cabelo:f.cabelo,
+              calca: pm ? '#1b2620' : f.calca, tenis: pm ? '#111' : f.tenis, cabelo:f.cabelo, luz:CORTES[f.tipoCabeca] || f.cabelo,
               bone: f.corBone, sola:'#2a2a2a'};
   /* a camisa de organizada tem sempre o debrum */
   if(org && org.camisa){ cores.gola = org.gola; cores.punho = org.punho; cores.punho2 = org.punho2; }
@@ -1213,7 +1232,7 @@ let escalaDoTabuleiro = () => 1;
     if(cfg.juntarPecas){
       chave = [pm?'pm':'', [...on].sort().join(','), f.desenho||0,
                cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', org ? org.chave : ''].join('|');
-      try{ junto = juntarPecas(modelo, chave, org); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
+      try{ junto = juntarPecas(modelo, chave, org, cores); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
     }
     /* escala: o GLB tem 1,75 m; o corpo de caixas tinha 34 na escala 1 */
     modelo.scale.setScalar(ALTURA_CAIXAS/ALTURA_GLB);
@@ -1286,9 +1305,10 @@ let escalaDoTabuleiro = () => 1;
     if(!geo){
       try{
         const m = SkeletonUtils.clone(modeloLonge);
-        vestir(m, nv.f, nv.pm, variantesDe(nv.f, nv.pm, nv.org), coresDe(nv.f, nv.pm, nv.org), 'longe');
+        const cores = coresDe(nv.f, nv.pm, nv.org);
+        vestir(m, nv.f, nv.pm, variantesDe(nv.f, nv.pm, nv.org), cores, 'longe');
         const {base, pecas} = pecasDe(m);
-        geo = base ? geometriaJunta(base, pecas, nv.org) : null;
+        geo = base ? geometriaJunta(base, pecas, nv.org, cores) : null;
         if(geo) guardar(geomJuntasLonge, nv.chave, geo);
       }catch(err){ console.warn('nível de longe: '+(err && err.message)); geo = null; }
     }
@@ -2491,7 +2511,12 @@ let escalaDoTabuleiro = () => 1;
         o.material = m;
       });
     }
-    for(const m of c.matsProprios){ m.transparent = opac < 1; m.opacity = opac; }
+    for(const m of c.matsProprios){
+      m.opacity = opac;
+      if(m.name !== 'junto' || !texRosto){ m.transparent = opac < 1; continue; }
+      const some = opac < 1;
+      if(some !== !!(m.defines && m.defines.PONTILHADO !== undefined)){ m.defines = {...m.defines}; if(some) m.defines.PONTILHADO = ''; else delete m.defines.PONTILHADO; m.needsUpdate = true; }
+    }
     c.opac = opac;
   }
 
@@ -3575,6 +3600,8 @@ void main() {`)
   vPeleRoupa = aC1;
   if ( zona > 6.5 ) vColor.rgb = vec3( 1.0 );
   else if ( zona > 0.5 ) vColor.rgb = zona < 1.5 ? aC1 : zona < 2.5 ? aC2 : zona < 3.5 ? aC3 : zona < 4.5 ? aC4 : zona < 5.5 ? aC5 : aC6;
+  /* (o corte de malandro: a 4ª cor é a das luzes, a 3ª a da pele; no resto a mistura é zero) */
+  if ( zona < 6.5 ) vColor.rgb = mix( mix( vColor.rgb, aC4, aZona.z ), aC3, aZona.y );
   {
     vec3 pn = normal;
     #ifdef USE_INSTANCING
@@ -3705,7 +3732,7 @@ void main() {`)
     const uvDe = org ? uvDaRoupa(c.nivel.perto, casasDe(org)) : null;
     const molde = cabelo || org ? [] : [4, 5, 3].map(k => new THREE.Color(hexes[k] || '#000'));
     const daCamisa = new Set(['pelvis', 'tronco', 'ombroD', 'ombroE', 'cotoveloD', 'cotoveloE']);
-    const g = c.nivel.perto, sk = c.junto.skeleton, pos = g.getAttribute('position'), col = g.getAttribute('color');
+    const g = c.nivel.perto, sk = c.junto.skeleton, pos = g.getAttribute('position'), col = g.getAttribute('color'), mis = cabelo ? g.getAttribute('mistura') : null;
     const mats = sk.boneInverses.map(bi => new THREE.Matrix4().multiplyMatrices(bi, c.junto.bindMatrix));
     const por = new Map(), v = new THREE.Vector3();
     const cabeca = c._grupoDaCabeca;
@@ -3758,12 +3785,12 @@ void main() {`)
           if(est) assar(i, v); else v.fromBufferAttribute(pos, i).applyMatrix4(mats[osso]);
           o.P.push(v.x, v.y, v.z);
           if(col) o.C.push(col.getX(i), col.getY(i), col.getZ(i)); else o.C.push(0.8, 0.8, 0.8);
-          o.Z.push(zv, pano ? pano.uv[q][0] : 0, pano ? pano.uv[q][1] : 0);
+          o.Z.push(zv, pano ? pano.uv[q][0] : mis ? mis.getX(i) : 0, pano ? pano.uv[q][1] : mis ? mis.getY(i) : 0);
         }
         o.I.push(n);
       }
     }
-    const S = {partes:[], n:0, cap:64, cena:scene, casas: org ? casasDaInstancia(64) : null, c:Array.from({length:cabelo ? 2 : 6}, () => coresDaInstancia(64))};
+    const S = {partes:[], n:0, cap:64, cena:scene, casas: org ? casasDaInstancia(64) : null, c:Array.from({length:cabelo ? 4 : 6}, () => coresDaInstancia(64))};
     for(const [osso, o] of por){
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3));
@@ -3816,7 +3843,7 @@ void main() {`)
       const org = nv.org, cores = coresDe(nv.f, nv.pm, org), cz = new THREE.Color();
       const rgbDe = l => { const o = new Float32Array(l.length * 3); l.forEach((h, k) => { cz.set(h || '#888888'); o[k * 3] = cz.r; o[k * 3 + 1] = cz.g; o[k * 3 + 2] = cz.b; }); return o; };
       /* (o corpo: a pele, a calça, o tênis, a camisa, a faixa e a 3ª cor; o cabelo: o cabelo e o boné) */
-      const hc = coresDoCorpo(cores, org), hk = [cores.cabelo, cores.bone];
+      const hc = coresDoCorpo(cores, org), hk = [cores.cabelo, cores.bone, cores.pele, cores.luz];
       q = nv.pecas = {hc, hk, rc:rgbDe(hc), rk:rgbDe(hk),
         /* (um corpo pra todo mundo — o desenho da camisa é o do primeiro que chegou —, e um pro PM) */
         corpo: corpoDe(nv.pm, org), casas: org ? casasDe(org) : null,
@@ -3870,7 +3897,7 @@ void main() {`)
     if(!e || (ROUPAS && e.v !== ROUPAS.versao)){
       const f = fichaDe(d, i), org = roupaDe(f, pm), cores = coresDe(f, pm, org), cz = new THREE.Color();
       const rgbDe = l => { const o = new Float32Array(l.length * 3); l.forEach((h, k) => { cz.set(h || '#888888'); o[k * 3] = cz.r; o[k * 3 + 1] = cz.g; o[k * 3 + 2] = cz.b; }); return o; };
-      const hc = coresDoCorpo(cores, org), hk = [cores.cabelo, cores.bone];
+      const hc = coresDoCorpo(cores, org), hk = [cores.cabelo, cores.bone, cores.pele, cores.luz];
       e = d._est = {f, v: ROUPAS ? ROUPAS.versao : 0, kc: corpoDe(pm, org), casas: org ? casasDe(org) : null, hc, hk, rc:rgbDe(hc), rk:rgbDe(hk), vars:[...variantesDe(f, pm, org)]};
     }
     const falta = k => conjuntos.get(k + '|2') === undefined;
