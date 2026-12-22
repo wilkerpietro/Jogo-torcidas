@@ -48,13 +48,13 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=122de2f8a5';
-import { criarMotor } from './movimentos3d.js?v=122de2f8a5';
-import { GLTFLoader } from './GLTFLoader.js?v=122de2f8a5';
-import { DRACOLoader } from './DRACOLoader.js?v=122de2f8a5';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve } from './leve3d.js?v=122de2f8a5';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=122de2f8a5';
-import { CENAS } from '../dados/cenas_blender.js?v=122de2f8a5';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=0c1dcec9e1';
+import { criarMotor } from './movimentos3d.js?v=0c1dcec9e1';
+import { GLTFLoader } from './GLTFLoader.js?v=0c1dcec9e1';
+import { DRACOLoader } from './DRACOLoader.js?v=0c1dcec9e1';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve } from './leve3d.js?v=0c1dcec9e1';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=0c1dcec9e1';
+import { CENAS } from '../dados/cenas_blender.js?v=0c1dcec9e1';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -430,7 +430,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=122de2f8a5');
+  const mod = await import('../dados/' + F.modelo + '?v=0c1dcec9e1');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -771,7 +771,7 @@ void main() {
     if (cenario && cenario.volta) cenario.volta.noite(noite);
   }
   function bonecosDoNivel() {
-    /* (no leve: doze bonecos inteiros, os mais perto da câmera, na malha simples; o resto em peças, com a pose de cada um) */
+    /* (no leve: sete bonecos inteiros, os mais perto da câmera, na malha simples; o resto em peças, com a pose de cada um) */
     if (QUALIDADE !== 'leve') return;
     B.cfg.nivelLeve = true; B.cfg.tetoFiguras = 7; B.cfg.pecasTri = 0.6;
   }
@@ -856,8 +856,9 @@ void main() {
       const x = d.x - l.x, z = d.y - l.y; if (x * x + z * z > 484 * M * M) continue;
       a = Math.max(a, x * sx + z * sz); b = Math.max(b, Math.abs(x * sz - z * sx));
     }
-    const k = 1 - Math.exp(-dt * 1.2);
-    bondeAtras += (a - bondeAtras) * k; bondeLado += (b - bondeLado) * k;
+    /* (abre depressa, pra ninguém ficar de fora; fecha devagar) */
+    const k = v => 1 - Math.exp(-dt * (v > 0 ? 5 : 0.8));
+    bondeAtras += (a - bondeAtras) * k(a - bondeAtras); bondeLado += (b - bondeLado) * k(b - bondeLado);
   }
   /* A CASA NO CAMINHO: longe assim, a câmera passa por cima da casa do outro lado, e o telhado tapava o bonde. Ela sobe o
      que for preciso pra ver, por cima, o líder e o bonde (o fundo e os dois lados dele); se nem de cima dá, chega mais perto */
@@ -866,9 +867,9 @@ void main() {
     for (let s = 1; s <= 24; s++) { const t = s / 24, a = x + (cx - x) * t, b = z + (cz - z) * t; if (cenario.alturaEm(a, b) + 0.4 * M > y + (cy - y) * t) return true; }
     return false;
   }
-  function quantoSobe(dist, atras) {
+  function quantoSobe(dist, atras, l) {
     const A = orb.alvo, sx = Math.sin(orb.az), sz = Math.cos(orb.az), y = A.y;
-    const pts = [[A.x, A.z], [A.x + sx * atras, A.z + sz * atras]];
+    const pts = [l ? [l.x, l.y] : [A.x, A.z], [A.x + sx * atras, A.z + sz * atras]];
     for (const l of [-0.7, 0.7]) pts.push([A.x + sx * atras * 0.5 + sz * bondeLado * l, A.z + sz * atras * 0.5 - sx * bondeLado * l]);
     /* (o ponto que já está encostado numa parede não conta) */
     const val = pts.filter(q => cenario.alturaEm(q[0], q[1]) < 0.5 * M);
@@ -911,16 +912,18 @@ void main() {
     const sx = tr > 0.03 ? (Math.random() * 2 - 1) * 0.25 * M * tr : 0, sz = tr > 0.03 ? (Math.random() * 2 - 1) * 0.25 * M * tr : 0;
     const dist = Math.max(V.dist, distBonde) * orb.zoom;
     if (modo !== 'perto' || !cenario) subidaQuer = 0;
-    else if (++subidaEm % 6 === 1) subidaQuer = quantoSobe(dist, Math.max(0, bondeAtras - recuo));
+    else if (++subidaEm % 6 === 1) subidaQuer = quantoSobe(dist, Math.max(0, bondeAtras - recuo), l);
     if (nova) subida = subidaQuer; else subida += (subidaQuer - subida) * (1 - Math.exp(-dt * 2.5));
     const el = orb.el + subida;
     const ox = Math.sin(orb.az) * Math.cos(el), oy = Math.sin(el), oz = Math.cos(orb.az) * Math.cos(el);
     /* a parede no caminho: a câmera chega mais perto */
-    let livre = dist;
+    /* (o ponto que ela olha fica atrás do líder, e pode cair dentro de um quiosque: a parede só conta depois de sair dele) */
+    let livre = dist, saiu = false;
     if (cenario) {
       for (let s = 1; s <= 24; s++) {
         const t = dist * s / 24, x = orb.alvo.x + ox * t, y = orb.alvo.y + oy * t, z = orb.alvo.z + oz * t;
-        if (cenario.alturaEm(x, z) + 0.4 * M > y) { livre = Math.max(1.2 * M, t - 0.6 * M); break; }
+        if (cenario.alturaEm(x, z) + 0.4 * M <= y) saiu = true;
+        else if (saiu) { livre = Math.max(1.2 * M, t - 0.6 * M); break; }
       }
     }
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
@@ -1019,7 +1022,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=122de2f8a5', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=0c1dcec9e1', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1120,7 +1123,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=122de2f8a5&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=0c1dcec9e1&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

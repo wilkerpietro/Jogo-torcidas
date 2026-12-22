@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=122de2f8a5';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=0c1dcec9e1';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3576,6 +3576,9 @@ let escalaDoTabuleiro = () => 1;
      da instância (medido: 38 mil a mais, 9 ms) */
   /* (o terceiro é o da ESTÁTUA: o boneco pequeno na tela, parado na pose de repouso — abaixo) */
   const PECAS_TRI = [{tri:700, erro:0.010}, {tri:420, erro:0.022}, {tri:240, erro:0.05}];
+  /* (o erro da cabeça em metros; o simplificador quer a fração do tamanho da malha toda) */
+  const CABECA_TRI = [{tri:340, erro:0.004}, {tri:240, erro:0.008}, {tri:160, erro:0.02}];
+  const ESCALA_ERRO = P => { let a = Infinity, b = -Infinity; for(let i = 1; i < P.length; i += 3){ if(P[i] < a) a = P[i]; if(P[i] > b) b = P[i]; } return 1 / Math.max(0.01, b - a); };
   /* quantos bonecos de peças ficam no nível de perto (depois das figuras inteiras) */
   const PECAS_PERTO = 50;
   /* AS PEÇAS DE CADA NÍVEL. Medido sem placa de vídeo: o que custa na
@@ -3734,8 +3737,19 @@ void main() {`)
     const P = pos.array instanceof Float32Array ? pos.array : Float32Array.from(pos.array);
     let fino = idx;
     try{
-      const alvo = Math.min(idx.length, PECAS_TRI[nivel].tri * (cfg.pecasTri || 1) * 3);
-      fino = simplificador.simplify(idx, P, 3, alvo, PECAS_TRI[nivel].erro / (cfg.pecasTri || 1))[0];
+      /* A CABEÇA SE AFINA À PARTE (22/12/2026, "os cabelos bugaram"): o cabelo
+         fica a uns 2 cm do couro, e o erro que serve pro corpo deixava o couro
+         furar o cabelo. A cabeça e as variantes (o penteado, o boné) têm um
+         erro de milímetros; o corpo, o do nível dele */
+      const cab = sk.bones.findIndex(b => b.name === 'cabeca'), daCabeca = [], doCorpo = [], E = PECAS_TRI[nivel].erro;
+      const pesa = i => { let w = 0; for(const [o, q] of [[si.getX(i), sw.getX(i)], [si.getY(i), sw.getY(i)], [si.getZ(i), sw.getZ(i)], [si.getW(i), sw.getW(i)]]) if(o === cab) w += q; return w; };
+      for(let t = 0; t + 2 < idx.length; t += 3){
+        const a = idx[t], b = idx[t+1], d = idx[t+2];
+        ((zo.getX(a) >> 4) || pesa(a) + pesa(b) + pesa(d) > 1.5 ? daCabeca : doCorpo).push(a, b, d);
+      }
+      const menos = (l, tri, erro) => l.length ? simplificador.simplify(Uint32Array.from(l), P, 3, Math.min(l.length, tri * 3), erro)[0] : [];
+      const h = menos(daCabeca, CABECA_TRI[nivel].tri, CABECA_TRI[nivel].erro * ESCALA_ERRO(P)), c0 = menos(doCorpo, PECAS_TRI[nivel].tri * (cfg.pecasTri || 1), E);
+      fino = new Uint32Array(h.length + c0.length); fino.set(h); fino.set(c0, h.length);
     }catch(err){ console.warn('boneco de peças: '+(err && err.message)); return null; }
     if(!fino || fino.length < 9) return null;
     /* A ESTÁTUA PELA GRADE (22/12/2026): as emendas da roupa seguram o

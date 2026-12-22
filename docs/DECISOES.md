@@ -17145,4 +17145,8 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
   8, vai direto pro leve. Nunca sobe sozinha. O nível fica guardado por 7 dias. `?qualidade=leve|baixa|media|alta` fixa.
 - **A estátua (o boneco com menos de 15 pontos de altura), em todos os níveis:** as emendas da roupa seguravam o
   simplificador em até 1.700 triângulos; agora os cantos se juntam numa grade de 5 cm, e ela fica com uns 600.
-- A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo.
+- **"Os cabelos bugaram"** (o dono, no mesmo dia, com 14 quadros por segundo no computador dele): o afinamento do boneco de
+  peças deixava errar 3 cm, e o cabelo fica a 2 do couro. A cabeça e o penteado se afinam à parte, com erro de milímetros
+  (`CABECA_TRI`); o corpo voltou ao erro de antes.
+- A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo, e o botão
+  "Outra cena" passa pelas três ruas, as três praças e a pista (`?cena3d=praca-a|praca-b|praca-c|pista`).
