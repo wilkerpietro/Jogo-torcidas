@@ -16894,7 +16894,16 @@ Pedido do dono: "deixar a CAMISA DOS BONECOS com cara de camisa de TORCIDA ORGAN
 
 **Fonte possível de uniformes, ainda não usada:** o dono pediu os uniformes principais do FootyLogos.com (Séries A, B e D). Foram baixados 42 e entregues a ele, fora do repositório. São texturas de 512 × 512 no molde do Dream League Soccer, com patrocinador e com a marca do site fora das peças; o site avisa que baixar não dá licença de uso. Para o jogo, só o Noroeste cobriria uma falta do zip dele.
 
-**Ainda por fazer depois da escolha:** levar para `cenario3d/js/bonecos3_cena.js` e `cenario3d/js/bonecos3.js`, ligar no jogo e medir o fps no celular. O `index.html` desenha com o boneco do `cenario3d` (`bonecos3_global.js` troca o `TO.diaJogo.bonecos3`); o `js/diajogo/bonecos3.js`, onde a prova está, é o das bancadas.
+**NO JOGO (dono, 22/12/2026: "Vamos colocar tudo no jogo substituindo os bonecos").** As roupas novas entraram no jogo de verdade (`cenario3d/jogo.html`): na briga em terceira pessoa, na cena vista de cima, na multidão leve dos aparelhos sem placa de vídeo e nas fotos dos posts, do troféu e do jornal. A proporção é a da proposta: a coleção da torcida, um em cada cinco com o uniforme do time e três em cada dez de calça.
+
+- **Um arquivo só pros dois bonecos:** `js/diajogo/roupas3.js` (o atlas, o corte na malha e a escolha da peça) serve a vitrine e o jogo. `camisas_org.js` desenha, `roupas3.js` veste. A vitrine saiu igual, pixel a pixel, depois da separação.
+- **De que torcida é o boneco:** o disco do jogo traz o nome (as fotos, o id). A torcida do jogador vale com o nome que ele tiver. Banda, segurança, imprensa e PM não são de torcida e ficam como eram.
+- **O atlas entre as cenas:** cabem umas cinco torcidas; na cena nova, se sobrarem 17 casas ou menos, ele se esvazia e quem estava de pé nasce de novo (`conferirRoupas`).
+- **A cor:** o Three do jogo trabalha em linear; o pano é convertido no desenho (`panoLinear`). A cópia do material (`esmaecer`, que o jogo faz de todo boneco) precisa levar o remendo junto (`copiaDoMaterial`): sem isso a camisa saía na cor da pele.
+- **A multidão leve:** seis formas (regata, camisa ou moletom, com calção ou calça); cada boneco diz em que casa do atlas está a roupa dele. São 16 atributos por vértice, o limite do WebGL: não cabe mais nenhum. O afinador trabalha na malha sem as emendas do pano (`soldado`) e a UV volta depois (`uvDaRoupa`).
+- **As fotos** esperam o escudo e a letra chegarem, até 2,5 s, e saem de novo.
+- **Medido** (sem placa de vídeo, 40 contra 40, briga em 3D): 126 chamadas de desenho antes, 116 a 123 depois; 237 mil triângulos antes, 241 mil depois; a animação igual. A primeira pintura de uma torcida custa uns 30 ms, uma vez por cena. **No celular de verdade ainda não foi medido.**
+- **Fora:** `index.html?2d`, `desenvolvimento.html` e a cidade 3D (`cenario3d/js/bonecos3.js`), que o jogo não abre mais, seguem com a roupa lisa.
 
 **Pra ver:** `bonecos.html?camisas` (botões dos caminhos, costas, outras torcidas, a coleção de uma torcida, bonde, em movimento, a parte de baixo e a parte com uniforme).
 

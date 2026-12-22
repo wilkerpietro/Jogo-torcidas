@@ -166,15 +166,21 @@ TO.diaJogo.camisas = (function(){
   /* as imagens chegam depois: o pedaço é pintado já, sem elas, e outra
      vez quando chegam */
   const imagens = new Map();
+  let faltam = 0;
+  /* a raiz do projeto, seja qual for a página (o jogo mora em cenario3d/) */
+  const RAIZ = document.currentScript && document.currentScript.src ? new URL('../../', document.currentScript.src).href : '';
   function imagem(caminho, aoChegar, fonte){
     let r = imagens.get(caminho);
     if(!r){
       const im = new Image();
       r = {im, ok:false, espera:[]};
       imagens.set(caminho, r);
-      im.onload = ()=>{ r.ok = true; const e = r.espera; r.espera = null; for(const f of e) f(); };
-      im.onerror = ()=>{ r.espera = null; };
-      im.src = (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || fonte || caminho;
+      const embutida = (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || null, doArquivo = fonte || RAIZ + caminho;
+      faltam++;
+      im.onload = ()=>{ faltam--; r.ok = true; const e = r.espera; r.espera = null; for(const f of new Set(e)) f(); };
+      /* o arquivo primeiro (o embutido pode ser de antes do recorte do fundo) */
+      im.onerror = ()=>{ if(embutida && im.src !== embutida){ im.src = embutida; return; } faltam--; r.espera = null; };
+      im.src = doArquivo;
     }
     if(r.ok) return r.im;
     if(r.espera && aoChegar) r.espera.push(aoChegar);
@@ -1429,5 +1435,5 @@ TO.diaJogo.camisas = (function(){
     ctx.save(); ctx.clearRect(x, y, lado*2, lado); ctx.globalAlpha = 128/255; ctx.drawImage(pano, x, y); ctx.restore();
   }
 
-  return {colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO};
+  return {pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO};
 })();
