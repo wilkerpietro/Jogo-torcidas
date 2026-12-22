@@ -99,7 +99,9 @@ function medidasDe(ficha, anel, t, arco, prof) {
   const N = t.nFileiras || anel.nFileiras || Math.max(2, Math.round((prof - frente) / (t.passoFileira || anel.passoFileira || ficha.passoFileira || PASSO_FILEIRA)));
   const larguraCel = arco / n, passo = (prof - frente) / N, fc = Math.min(0.6, frente / prof);
   const corr = t.corredor === 0 ? 0 : Math.max(6, Math.round((t.corredor || 16) / larguraCel));
-  const esc = Math.max(1, Math.round(1.3 / larguraCel));
+  /* (`larguraEscada`, 1,3 m: a largura da escada na beira de dentro — nos cantos de raio curto, de célula fina, ela tem de ser
+     menor, que as células se abrem em leque pra trás; o Presidente Vargas, 22/12/2026) */
+  const esc = Math.max(1, Math.round(def(t.larguraEscada, anel.larguraEscada, 1.3) / larguraCel));
   /* os vomitórios: em escadas alternadas; sem escada, de 30 em 30 m */
   const vs = def(t.vomitorios, anel.vomitorios, ficha.vomitorios, {});
   const vomCentros = [], vomMeia = Math.max(1, ((vs && vs.larg) || 3.8) / larguraCel / 2), vomRows = Math.max(2, Math.round(((vs && vs.fundo) || 3.8) / passo));
@@ -124,9 +126,12 @@ function medidasDe(ficha, anel, t, arco, prof) {
      com as escadas entre os lances pra ficar batendo com os prints internos"): com `escadasEm: [ângulos]` no trecho ou no anel,
      cada escada sai na coluna desse ângulo (na beira de dentro), em vez de a cada `corredor` metros; com vomitório ligado, toda
      escada dessas tem a sua boca */
+  /* (`vomitorios.nasEscadas: [índices]`: a boca só nessas escadas, contadas de 0 na ordem dos ângulos do trecho — o Presidente
+     Vargas, 22/12/2026: no satélite as bocas não caem em escadas alternadas certinhas; sem ela, a cada `cada` escadas) */
   let escCels = null;
   const usarEscadas = cels => { escCels = cels; vomCentros.length = 0;
-    if (vs !== false && frente > 0 && N >= 6) { const cada = (vs && vs.cada) || 1; cels.forEach((c, j) => { if (j % cada === cada - 1) vomCentros.push(c + esc / 2); }); } };
+    if (vs !== false && frente > 0 && N >= 6) { const cada = (vs && vs.cada) || 1, quais = vs && vs.nasEscadas;
+      cels.forEach((c, j) => { if (quais ? quais.includes(j) : j % cada === cada - 1) vomCentros.push(c + esc / 2); }); } };
   return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
     /* a cor do fundo da boca e do parapeito em cima dela (`vomitorios.cor`, `vomitorios.corParapeito`: as bocas vermelhas do Mineirão) */
     vomCor: (vs && vs.cor) || '#232427', vomParapeito: (vs && vs.corParapeito) || '#dddbd2',
@@ -680,10 +685,25 @@ export function construir(THREE, ficha) {
     /* (`faixasFundo: [[até a altura, cor], ...]`: a parede de trás em faixas de baixo pra cima — o Castelão, 22/12/2026: atrás
        da última fileira do lance de cima, o muro claro e a viga escura em cima dele; a última faixa vai até o alto) */
     /* (`paredeDe`: a parede começa nessa altura, e não no chão — o vidro dos camarotes do Castelão, que fica em cima da laje) */
-    else if (t.faixasFundo) { const fx = t.faixasFundo; let ya = t.paredeDe || 0, yb = t.paredeDe || 0;
+    /* (com `terreo`, a parede começa no alto dele) */
+    else if (t.faixasFundo) { const fx = t.faixasFundo, pd = t.paredeDe != null ? t.paredeDe : t.terreo ? (t.terreo.ate || 3.6) : 0; let ya = pd, yb = pd;
       fx.forEach(([hh, c], j) => { const ta = j === fx.length - 1 ? hfa : Math.min(hh, hfa), tb = j === fx.length - 1 ? hfb : Math.min(hh, hfb);
         if (ta > ya || tb > yb) Pm.quad(p(a0, 1, ya), p(a1, 1, yb), p(a1, 1, tb), p(a0, 1, ta), c); ya = Math.max(ya, ta); yb = Math.max(yb, tb); }); }
-    else Pm.quad(p(a0, 1, t.paredeDe || 0), p(a1, 1, t.paredeDe || 0), p(a1, 1, hfb), p(a0, 1, hfa), cf2);
+    else { const pd = t.paredeDe != null ? t.paredeDe : t.terreo ? (t.terreo.ate || 3.6) : 0; Pm.quad(p(a0, 1, pd), p(a1, 1, pd), p(a1, 1, hfb), p(a0, 1, hfa), cf2); }
+    /* O TÉRREO ABERTO (o Presidente Vargas; dono, 22/12/2026: "vamos pro presidente vargas agora" — nas fotos da rua, debaixo
+       das placas da fachada vem a galeria aberta: os pilares de concreto na linha da fachada e, atrás deles, o fundo na sombra,
+       debaixo da arquibancada. Não é uma faixa pintada — o dono já tinha estranhado a faixa preta lisa, 17/11/2026):
+       `terreo: { ate, recuo, cor, corForro, pilares: { passo, larg, cor } }` no trecho — até `ate` metros, a parede do fundo
+       `recuo` metros pra dentro, o forro em cima e um pilar quadrado a cada `passo` metros da beira de fora (contados pela
+       beira de fora, que no canto abre: lá a célula é bem mais larga fora do que dentro) */
+    if (t.terreo) { const tr = t.terreo, hT = tr.ate || 3.6, fr = 1 - (tr.recuo || 3) / prof, pl = tr.pilares || {}, passo = pl.passo || 6, lg = pl.larg || 0.7;
+      Pm.quad(p(a0, fr, 0), p(a1, fr, 0), p(a1, fr, hT), p(a0, fr, hT), tr.cor || '#5b5f61');
+      Pm.quad(p(a0, fr, hT), p(a1, fr, hT), p(a1, 1, hT), p(a0, 1, hT), tr.corForro || '#73777a');
+      if (i === 0 || t._pilares == null) t._pilares = passo / 2;
+      const q0 = pos(a0, 1), q1 = pos(a1, 1), L = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]);
+      while (t._pilares < L) { const am = a0 + (a1 - a0) * t._pilares / L, qa = pos(am, 1 - lg / 2 / prof), qi = pos(am, 0), qf = pos(am, 1);
+        const m = caixa(lg, hT, lg, pl.cor || '#b9b7af', qa[0], hT / 2, -qa[1]); m.rotation.y = Math.atan2(qf[1] - qi[1], qf[0] - qi[0]); t._pilares += passo; }
+      t._pilares -= L; }
     /* os MONTANTES do vidro (`montantes: { cada, cor }`: o camarote do Castelão, as salas separadas umas das outras) */
     /* (`montantes.larg`: a largura em metros, 0,25 por padrão — os dos camarotes do Castelão são finos, uns 2 px a 70 m no
        print do meio do campo, 22/12/2026) */
@@ -1256,6 +1276,33 @@ export function construir(THREE, ficha) {
     const [u, v, h, pe = 0] = r, g = pe ? coberturas : cena; caixa(0.9, h - pe, 0.9, '#8d9093', u, pe + (h - pe) / 2, -v, g);
     const p = caixa(6, 3.4, 0.7, '#d9dcdf', u, h + 1.2, -v, g); p.rotation.y = Math.atan2(v, -u) + Math.PI / 2;
   }
+  /* AS TORRES DE LUZ DE CONCRETO (o Presidente Vargas; dono, 22/12/2026 — nas fotos da rua cada torre são duas PERNAS de
+     concreto, mais largas e mais abertas embaixo, com um vão no meio por onde sobe a escadinha, e lá em cima o QUADRO dos
+     refletores, da largura das pernas, com as fileiras de luzes viradas pro campo): `torres: [{ u, v, h, cabeca, larg,
+     fileiras, cor, corLuz }]` — `h` o alto, `cabeca` a altura do quadro, `larg` de perna a perna lá em cima */
+  for (const tw of ficha.torres || []) {
+    const Tm = Malha(), cr = tw.cor || '#d6d3c9', H = tw.h || 42, hc = tw.cabeca || 10, lw = tw.larg || 6, hp = H - hc;
+    /* (o quadro de frente pro meio do campo: `s` corre de perna a perna, `f` pra dentro do campo) */
+    const L = Math.hypot(tw.u, tw.v) || 1, fx = -tw.u / L, fy = -tw.v / L, tx = -fy, ty = fx;
+    const pt = (s, f, h) => P(tw.u + tx * s + fx * f, tw.v + ty * s + fy * f, h);
+    /* (um tronco de pirâmide de base retangular, `[s0, s1, f0, f1]` embaixo e em cima) */
+    const tronco = (b, c, h0, h1, k) => { const cb = [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]], cc = [[c[0], c[2]], [c[1], c[2]], [c[1], c[3]], [c[0], c[3]]];
+      for (let j = 0; j < 4; j++) { const j2 = (j + 1) % 4; Tm.quad(pt(cb[j][0], cb[j][1], h0), pt(cb[j2][0], cb[j2][1], h0), pt(cc[j2][0], cc[j2][1], h1), pt(cc[j][0], cc[j][1], h1), k); }
+      Tm.quad(pt(cc[0][0], cc[0][1], h1), pt(cc[1][0], cc[1][1], h1), pt(cc[2][0], cc[2][1], h1), pt(cc[3][0], cc[3][1], h1), k); };
+    /* (o meio de cada perna e a meia largura dela na altura h: 1,8 × 2,2 m no chão, 0,9 × 1,1 no pé do quadro) */
+    const meio = (sg, h) => sg * (lw / 2 + 0.7 - 1.15 * Math.min(1, h / hp)), mw = h => 0.9 - 0.45 * Math.min(1, h / hp), mf = h => 1.1 - 0.55 * Math.min(1, h / hp);
+    for (const sg of [-1, 1]) {
+      tronco([meio(sg, 0) - mw(0), meio(sg, 0) + mw(0), -mf(0), mf(0)], [meio(sg, hp) - mw(hp), meio(sg, hp) + mw(hp), -mf(hp), mf(hp)], 0, hp, cr);
+      tronco([meio(sg, hp) - mw(hp), meio(sg, hp) + mw(hp), -mf(hp), mf(hp)], [meio(sg, hp) - 0.4, meio(sg, hp) + 0.4, -0.5, 0.5], hp, H, cr); }
+    /* as travessas entre as pernas, e a de baixo do quadro */
+    for (const hh of [hp * 0.4, hp * 0.75, hp]) { const s = meio(1, hh) - mw(hh); tronco([-s, s, -0.35, 0.35], [-s, s, -0.35, 0.35], hh - 0.6, hh, cr); }
+    /* o quadro: as fileiras de refletores (a cara clara pro campo) e a travessa do alto */
+    const nf = tw.fileiras || 5, s0 = meio(1, hp) - 0.4, alto = hc - 1.4;
+    for (let r = 0; r < nf; r++) { const y0 = hp + 0.5 + alto * r / nf, y1 = y0 + alto / nf * 0.66;
+      tronco([-s0, s0, -0.45, 0.55], [-s0, s0, -0.45, 0.55], y0, y1, tw.corLuz || '#eef1f2'); }
+    tronco([-s0 - 0.8, s0 + 0.8, -0.5, 0.5], [-s0 - 0.8, s0 + 0.8, -0.5, 0.5], H - 0.7, H, cr);
+    cena.add(Tm.malha());
+  }
   /* os pórticos de luz (Morumbi): dois pilares e a treliça deitada em cima, rente à beira de fora */
   for (const pp of ficha.porticos || []) {
     const r = raioDe(pp.ang, lim.fora) + (pp.dr == null ? 2 : pp.dr), c = ponto(pp.ang, r), a = pp.ang * RAD, tx = -Math.sin(a), ty = Math.cos(a), cr = pp.cor || '#e6e8ea';
@@ -1288,6 +1335,15 @@ export function construir(THREE, ficha) {
   }
   for (const b of ficha.blocos || []) {
     const grupo = b.cobertura ? coberturas : cena;
+    /* `xis: { n, colunas, esp, cor }`: em vez da caixa cheia, o quadro de barras com a grade de xis na face larga (`d` × `h`,
+       `colunas` × `n` xis) — a treliça branca dos dois lados da tribuna do Presidente Vargas, nas fotos da rua (22/12/2026) */
+    if (b.xis) { const g = (b.giro || 0) * RAD, ex = Math.sin(g), ey = -Math.cos(g), n = b.xis.n || 3, nc = b.xis.colunas || 1, e = b.xis.esp || 0.3, c = b.xis.cor || b.cor || '#f1f1ee', y0 = b.y || 0, D = b.d / 2;
+      const q = (s, h) => [b.u + ex * s, b.v + ey * s, y0 + h];
+      for (let j = 0; j <= nc; j++) barra(q(-D + b.d * j / nc, 0), q(-D + b.d * j / nc, b.h), e * (j % nc ? 1.1 : 1.6), c, grupo);
+      for (let k = 0; k <= n; k++) barra(q(-D, b.h * k / n), q(D, b.h * k / n), e * 1.2, c, grupo);
+      for (let j = 0; j < nc; j++) { const s0 = -D + b.d * j / nc, s1 = -D + b.d * (j + 1) / nc;
+        for (let k = 0; k < n; k++) { barra(q(s0, b.h * k / n), q(s1, b.h * (k + 1) / n), e, c, grupo); barra(q(s1, b.h * k / n), q(s0, b.h * (k + 1) / n), e, c, grupo); } }
+      continue; }
     const m = caixa(b.w, b.h, b.d, b.cor || '#c9c6bb', b.u, (b.y || 0) + b.h / 2, -b.v, grupo); if (b.giro) m.rotation.y = b.giro * RAD;
     /* o letreiro pintado em cima (a cobertura da Neo Química Arena) */
     if (b.texto) {
@@ -1416,6 +1472,33 @@ export function construir(THREE, ficha) {
       const o = sombra(new THREE.Mesh(new THREE.CylinderGeometry(e.r * 0.16, e.r * 0.16, 1.2, 12), mat('#bfc2c4'))); o.position.set(e.u, e.h * 1.5, -e.v); cena.add(o);
     } else if (e.tipo === 'grama') {
       const m = caixa(e.w, 0.12, e.d, e.cor || '#6f9a55', e.u, 0.04, -e.v); if (e.giro) m.rotation.y = e.giro * RAD;
+    } else if (e.tipo === 'predios') {
+      /* OS PRÉDIOS DO MAPA (o Presidente Vargas, 22/12/2026): `lista` de [u, v, w, d, giro, h], o retângulo de cada prédio do
+         OpenStreetMap em volta do estádio, todos numa malha só (uma chamada de desenho pra centenas de casas). Até 9 m é casa:
+         parede clara e telhado de barro (às vezes de fibrocimento); daí pra cima, prédio: parede cinza-clara, a faixa escura
+         das janelas a cada andar (3,1 m) e a laje cinza. Um 7º valor 'g' faz GALPÃO (o ginásio, a quadra coberta): parede clara
+         lisa, sem as janelas, e o telhado de metal */
+      const Pr = Malha(), PAREDE = ['#ebe6da', '#efe3c4', '#e6d3bb', '#dde3e5', '#f0dbd3', '#d8cfbd', '#f2f0ea'], BARRO = ['#c4643f', '#b9583a', '#cf7550', '#a95234'];
+      for (const [u, v, w, d, g, h, tp] of e.lista) {
+        const c = Math.cos(g * RAD), s = Math.sin(g * RAD), galpao = tp === 'g', casa = h < 9 && !galpao;
+        const cantos = f => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [u + c * x * (w / 2 + f) - s * y * (d / 2 + f), v + s * x * (w / 2 + f) + c * y * (d / 2 + f)]);
+        const cs = cantos(0), fx = cantos(0.06), parede = galpao ? '#e8e8e3' : casa ? PAREDE[Math.floor(rnd() * PAREDE.length)] : ['#d9d9d4', '#e4e1da', '#cfd3d6'][Math.floor(rnd() * 3)];
+        const teto = galpao ? '#b9bcbd' : casa ? (rnd() < 0.75 ? BARRO[Math.floor(rnd() * BARRO.length)] : '#9c9e9c') : '#a9aba9';
+        for (let i = 0; i < 4; i++) { const [a0, b0] = [cs[i], cs[(i + 1) % 4]];
+          Pr.quad(P(a0[0], a0[1], 0), P(b0[0], b0[1], 0), P(b0[0], b0[1], h), P(a0[0], a0[1], h), parede);
+          if (!casa && !galpao) { const [a1, b1] = [fx[i], fx[(i + 1) % 4]]; for (let y = 3.1; y < h - 1.2; y += 3.1) Pr.quad(P(a1[0], a1[1], y), P(b1[0], b1[1], y), P(b1[0], b1[1], y + 1.1), P(a1[0], a1[1], y + 1.1), '#66727b'); } }
+        Pr.quad(P(cs[0][0], cs[0][1], h), P(cs[1][0], cs[1][1], h), P(cs[2][0], cs[2][1], h), P(cs[3][0], cs[3][1], h), teto);
+      }
+      if (!Pr.vazia) cena.add(Pr.malha());
+    } else if (e.tipo === 'ruas') {
+      /* AS RUAS DO MAPA numa malha só (o Presidente Vargas, 22/12/2026): `lista` de [largura, [[u, v], ...]], a linha do meio de
+         cada rua do OpenStreetMap; cada trecho é esticado meia largura nas duas pontas, pra fechar as dobras */
+      const Ru = Malha(), cr = e.cor || '#5d5e61';
+      for (const [lg, pts] of e.lista) for (let i = 1; i < pts.length; i++) {
+        const [u0, v0] = pts[i - 1], [u1, v1] = pts[i], L = Math.hypot(u1 - u0, v1 - v0); if (L < 0.01) continue;
+        const tu = (u1 - u0) / L, tv = (v1 - v0) / L, nu = -tv * lg / 2, nv = tu * lg / 2, a0 = [u0 - tu * lg / 2, v0 - tv * lg / 2], a1 = [u1 + tu * lg / 2, v1 + tv * lg / 2];
+        Ru.quad(P(a0[0] + nu, a0[1] + nv, 0.015), P(a1[0] + nu, a1[1] + nv, 0.015), P(a1[0] - nu, a1[1] - nv, 0.015), P(a0[0] - nu, a0[1] - nv, 0.015), cr); }
+      if (!Ru.vazia) { const m = Ru.malha(); m.castShadow = false; cena.add(m); }
     } else if (e.tipo === 'estacionamento') {
       caixa(e.w, 0.1, e.d, e.cor || '#66676a', e.u, 0.03, -e.v);
       const CARROS = ['#d9d9d6', '#2f3033', '#8f9396', '#b8322e', '#27507f', '#e9e9e6'];

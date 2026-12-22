@@ -13,8 +13,9 @@
    os FERROS DE PROTEÇÃO brancos, e cada boca é uma caixa cor de areia com a
    escada em Y — uma desce pelo meio, duas sobem pelos lados. Na beira do
    gramado, o ALAMBRADO DE VIDRO; no alto da arquibancada, a GRADE de arame;
-   por fora, os painéis cinza com a faixa azul (pelas fotos da rua que o dono mandou depois: eu tinha posto uma
-   beira azul no alto e um muro azul de listra laranja, das fotos de 2011).
+   por fora, a FACHADA DE PLACAS EM FAIXAS em cima do TÉRREO ABERTO (22/12/2026, pelos 67 panoramas do Street View em
+   volta: a galeria de pilares de concreto até uns 3,6 m e, dali pra cima, a placa cinza-clara, a FAIXA de cor, uma
+   faixa clara e o cinza do alto — a faixa é AZUL na metade do lado do ginásio e AMARELA na metade do placar).
    · EMBAIXO, no meio, a TRIBUNA: o telhado de aço, inclinado, com a frente no
      alto (e nela o letreiro O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.) e o fundo
      em cima de duas colunas redondas de concreto, com o arco branco por cima;
@@ -24,31 +25,69 @@
      pilares azuis, a faixa amarela, as grades cor de madeira, os muros azuis
      dos lados e a escadaria vermelha;
    · À DIREITA, no alto do fundo, o placar;
-   · quatro torres de luz altas, de concreto, duas de cada lado.
+   · quatro torres de luz altas, de concreto, duas de cada lado: duas pernas
+     largas embaixo, com o vão no meio, e o quadro dos refletores em cima.
+   PELO SATÉLITE (22/12/2026): as bocas e as escadas de cada lado, e a tribuna
+   no meio da lateral de baixo, de u -17 a 17.
    ESTIMADO: as alturas (o alto da arquibancada a 10,6 m, a frente do telhado a
-   22); a posição das bocas e das escadas; as medidas da entrada (a foto é de
+   22, as torres a 42 — nos panoramas, de 41 a 44); a cor da faixa no lado de
+   cima à direita (nenhuma rua vê: lá atrás só tem casas; pus a divisa do azul
+   com o amarelo no meio da lateral de cima); as medidas da entrada (a foto é de
    perto e de lado); a altura de cada faixa do muro de fora e do vidro. As letras da
    entrada são soltas, brancas, contra o céu: aqui ficaram numa placa azul. As cadeiras estão desbotadas (na aérea do dono são
    de um azul claro): pus um azul médio. As bandeirinhas
-   da beira e a rampa curva da entrada não entraram.
+   da beira não entraram; a rampa em U atrás da tribuna entrou em 22/12/2026, em três caixas.
    AS TORCIDAS (escolha minha): a da casa atrás do gol da esquerda, com apoio
    na lateral de cima e na outra ponta dela; a visitante atrás do gol da
    direita, o do placar. */
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
-const AZUL = '#3470c4', AZUL2 = '#4a86d6', AMARELO = '#dcae2f', BRANCO = '#efefea', AREIA = '#d8b45c', PAINEL = '#b9bcbb', FAIXA = '#4d79c9';
+const AMARELO = '#dcae2f', AREIA = '#d8b45c', PAINEL = '#b9bcbb';
+/* A FACHADA DE FORA, MEDIDA NOS PANORAMAS (22/12/2026): a tira de cada foto no rumo da fachada mais perto, com a régua das
+   alturas pela distância — de baixo pra cima, o térreo aberto até uns 3,6 m, a placa clara de baixo, a FAIXA de cor (uns
+   1,5 m), uma faixa clara e o cinza do alto até o parapeito. Do lado azul a faixa de cima da cor é azul-clara; do amarelo,
+   cinza-clara. As alturas de cada foto variam meio metro (o GPS do carro erra uns metros e a régua vai junto): ficou a média */
+const FX_AZUL = [[4.8, '#a9b7c6'], [6.4, '#3f6fb9'], [8.2, '#8fb0d6'], [99, '#a2abae']];
+const FX_AMARELO = [[4.8, '#a9adab'], [6.4, '#dca23c'], [8.2, '#bfc5c6'], [99, '#a2abae']];
+/* o térreo: a galeria aberta, com os pilares de concreto na linha da fachada (de 6 em 6 m, pelas fotos dos cantos) */
+const TERREO = { ate: 3.6, recuo: 3.2, cor: '#55595b', corForro: '#6f7275', pilares: { passo: 6.2, larg: 0.55, cor: '#a9a79f' } };
+/* AS BOCAS NO SATÉLITE (22/12/2026, com o satélite 3,2 m deslocado pro lado do placar em relação ao gramado do mapa): cada
+   boca é a caixa cor de areia do Y com o buraco escuro; entre elas, escadas sem boca. Em cima: escadas em u 50, 34, 18,5, 0,
+   -18, -34 e -50, com boca em 50, 18,5, -18 e -50; em baixo, à esquerda da tribuna, -49 e -33, e à direita, 30 e 49, todas
+   com boca; nos fundos, escadas em v 24,5, 2 e -20, com boca nas duas de fora */
+const VOM = { f: 0.34, cada: 2, larg: 2.6, fundo: 3.4, emY: true, asa: 3.6, corParapeito: AREIA };
+/* (nos quatro cantos, uma boca no meio da curva, mais no alto — a uns três quartos da fundura, pelo satélite: o par de patamares
+   terracota mede uns 10,5 m de ponta a ponta. A largura e a asa vão em metros da BEIRA DE DENTRO, onde a célula do canto tem
+   0,27 m; na fundura da boca ela já tem uns 0,9 m: a boca fica com 3 m e cada patamar com 4. Com as medidas das retas, o Y
+   pegava a curva inteira) */
+const VOM_CANTO = { ...VOM, f: 0.66, em: [0.5], larg: 0.5, asa: 1.0 };
+const BOCAS = (pts, nas) => ({ escadasEm: pts.map(([u, v]) => A(u, v)), vomitorios: { ...VOM, nasEscadas: nas } });
 /* os contornos: todos de canto redondo com o mesmo centro (54, 38) */
 const C = d => ({ a: 60 + d, b: 44 + d, r: 6 + d });
-const CADEIRA = mais => ({ cor: AZUL, cor2: AZUL2, padrao: 'mosaico', mistura: 0.4, corEscada: AMARELO, corredor: 12, vomitorios: false, paredeAtras: false, ...mais });
-/* A VOLTA de um anel de beira `d`: as quatro retas (a de baixo em três pedaços, com a tribuna no meio) e os quatro cantos */
-const VOLTA = (d, reta, mais = {}) => { const a = 60 + d, b = 44 + d, canto = { ...reta, corredor: 0, vomitorios: false, grade: reta.grade && { ...reta.grade, f: 0.5 } };
+/* (as cadeiras: no satélite, azul-claro desbotado com muita cadeira quase branca — a mediana dá #869faf, as claras #aec7d7;
+   eu tinha posto um azul médio, #3470c4 com #4a86d6) */
+const CADEIRA = mais => ({ cor: '#5d8ccc', cor2: '#b4cbe6', padrao: 'mosaico', mistura: 0.45, corEscada: AMARELO, corredor: 12, vomitorios: false, paredeAtras: false, ...mais });
+/* A VOLTA de um anel de beira `d`: as quatro retas (a de cima em dois pedaços, na divisa do azul com o amarelo; a de baixo em
+   três, com a tribuna no meio, de u -17 a 17 — no satélite o telhado dela é centrado no gramado) e os quatro cantos. `por`:
+   o que muda em cada pedaço (as escadas, as bocas e a cor da faixa) */
+/* (nos cantos, de raio 6 m por dentro e 27,5 m por fora, a célula de 0,27 m na beira de dentro dá uns 0,75 m no meio da fundura,
+   como nas retas; com a de 0,75 m eram 13 células, de 3 m cada lá atrás) */
+const VOLTA = (d, reta, mais = {}, por = {}) => { const a = 60 + d, b = 44 + d, canto = { ...reta, corredor: 0, vomitorios: false, grade: reta.grade && { ...reta.grade, f: 0.5 }, celula: 0.27, larguraEscada: 0.3 };
+  const L = (k, t) => ({ ...t, ...(por[k] || {}) });
   return [
-    { de: A(a, -38) - 360, ate: A(a, 38), ...reta }, { de: A(a, 38), ate: A(54, b), ...canto },
-    { de: A(54, b), ate: A(-54, b), ...reta }, { de: A(-54, b), ate: A(-a, 38), ...canto },
-    { de: A(-a, 38), ate: A(-a, -38), ...reta }, { de: A(-a, -38), ate: A(-54, -b), ...canto },
-    { de: A(-54, -b), ate: A(-19, -b), ...reta }, { de: A(-19, -b), ate: A(16, -b), ...reta, ...mais }, { de: A(16, -b), ate: A(54, -b), ...reta },
-    { de: A(54, -b), ate: A(a, -38), ...canto }
+    L('dir', { de: A(a, -38) - 360, ate: A(a, 38), ...reta }), L('cantoCD', { de: A(a, 38), ate: A(54, b), ...canto }),
+    L('cimaD', { de: A(54, b), ate: A(9, b), ...reta }), L('cimaE', { de: A(9, b), ate: A(-54, b), ...reta }), L('cantoCE', { de: A(-54, b), ate: A(-a, 38), ...canto }),
+    L('esq', { de: A(-a, 38), ate: A(-a, -38), ...reta }), L('cantoBE', { de: A(-a, -38), ate: A(-54, -b), ...canto }),
+    L('baixoE', { de: A(-54, -b), ate: A(-17, -b), ...reta }), L('tribuna', { de: A(-17, -b), ate: A(17, -b), ...reta, ...mais }), L('baixoD', { de: A(17, -b), ate: A(54, -b), ...reta }),
+    L('cantoBD', { de: A(54, -b), ate: A(a, -38), ...canto })
   ]; };
+
+/* (as ruas — [largura, a linha do meio] — e os prédios — [u, v, w, d, giro, altura], o retângulo de cada um — do mapa, no quadro
+   da ficha; ferramenta: o recorte do .osm.mjs do estádio. Os três condomínios do lado do placar vêm no mapa como um prédio
+   do tamanho do lote, com a altura da torre: no lugar deles, as cinco torres medidas no satélite. Dados do OpenStreetMap,
+   © colaboradores do OpenStreetMap, licença ODbL) */
+const RUAS = [[14,[[55,151],[27,170]]],[14,[[-72,228],[-49,211],[-21,192],[-12,186],[22,163]]],[8,[[-170,6],[-175,3],[-197,-12],[-225,-29],[-234,-35],[-264,-55],[-270,-59],[-276,-62],[-302,-80],[-311,-86],[-315,-88],[-357,-115],[-361,-118]]],[10,[[122,-241],[40,-174],[-14,-128]]],[8,[[-392,-432],[-337,-398],[-309,-382],[-284,-368],[-248,-345],[-215,-326],[-185,-308],[-180,-305],[-134,-279],[-72,-241],[-6,-202],[40,-174]]],[8,[[-14,-128],[-10,-125],[16,-107]]],[8,[[16,-107],[-34,-104],[-43,-103]]],[8,[[-314,94],[-311,88],[-292,59],[-237,-30],[-234,-35]]],[8,[[2,-496],[-66,-387],[-67,-386],[-134,-279],[-169,-222],[-202,-168],[-268,-62],[-270,-59]]],[8,[[-201,-85],[-160,-56],[-155,-52],[-130,-28]]],[8,[[-169,-222],[-214,-249],[-242,-266],[-282,-290],[-302,-302],[-343,-326]]],[8,[[-256,82],[-259,80],[-288,62],[-292,59]]],[8,[[-228,162],[-231,165],[-285,222],[-313,249]]],[8,[[-146,213],[-153,220],[-175,239],[-238,294],[-308,354]]],[8,[[-393,44],[-391,40],[-316,-78],[-311,-86],[-309,-88],[-247,-194],[-214,-249],[-180,-305],[-113,-412]]],[10,[[139,-257],[122,-241]]],[7,[[149,-236],[143,-242],[140,-247],[139,-250],[138,-252],[139,-257]]],[14,[[-288,111],[-280,117],[-151,200],[-144,205],[-98,235],[-93,238],[-88,241]]],[10,[[-288,111],[-295,116]]],[14,[[-94,246],[-104,239],[-146,213],[-155,207],[-160,204],[-163,202],[-168,199],[-186,187],[-228,162],[-284,123],[-291,119],[-295,116]]],[14,[[-94,246],[-88,241]]],[10,[[-890,768],[-883,764],[-800,710],[-782,698],[-750,677],[-710,651],[-698,643],[-631,600],[-619,592],[-596,577],[-495,509],[-493,508],[-440,473],[-414,456],[-408,452],[-405,450],[-389,440],[-324,396],[-290,376],[-190,308],[-112,257],[-101,250],[-98,248],[-94,246]]],[14,[[-393,44],[-370,59],[-350,72],[-314,94],[-299,104],[-293,108],[-288,111]]],[10,[[-603,-410],[-466,-327],[-458,-322],[-451,-318],[-404,-290],[-393,-282],[-375,-272],[-298,-225],[-247,-194],[-202,-168],[-178,-153],[-140,-129],[-69,-87],[-65,-84]]],[10,[[-140,-129],[-72,-241],[-6,-350],[-6,-352],[47,-433],[51,-440]]],[8,[[-270,-59],[-274,-52],[-344,61],[-344,62],[-347,66],[-350,72]]],[10,[[319,-306],[310,-302],[180,-228],[166,-228],[149,-236]]],[14,[[-16,240],[8,282],[11,288],[13,292]]],[14,[[-6,303],[-16,296],[-64,265],[-82,253],[-86,251],[-89,249],[-94,246]]],[10,[[149,-236],[134,-240],[122,-241]]],[8,[[55,151],[48,146]]],[14,[[27,170],[3,186],[-1,189],[-5,195],[-8,199],[-10,204],[-13,209],[-14,216],[-16,224],[-16,240]]],[8,[[16,-107],[121,-34],[134,-26],[214,30],[219,34]]],[5,[[-12,186],[-30,160],[-34,160],[-36,160],[-38,163],[-38,165],[-37,167],[-21,192]]],[10,[[-295,116],[-301,121],[-366,177],[-373,183],[-384,192],[-420,226],[-449,249],[-450,250],[-469,265],[-479,274],[-491,284],[-524,312],[-581,364],[-659,430],[-724,484],[-776,527],[-829,572],[-847,587],[-870,606],[-877,612],[-957,680],[-961,683]]],[14,[[-295,116],[-304,111],[-397,50]]],[14,[[48,146],[219,34],[273,-2],[352,-55]]],[14,[[22,163],[48,146]]],[14,[[358,-48],[55,151]]],[8,[[48,146],[-43,87],[-158,14],[-160,13],[-162,11],[-170,6]]],[14,[[-88,241],[-79,247],[-12,290],[-5,295],[1,299]]],[10,[[-14,-128],[-25,-119],[-43,-103],[-47,-100],[-65,-84],[-106,-49],[-130,-28],[-165,2],[-170,6],[-256,82],[-284,107],[-287,110],[-288,111]]],[5,[[-25,-119],[-64,-144],[-74,-129]]],[14,[[-88,241],[-82,237],[-72,228]]],[5,[[-168,199],[-190,230],[-208,217],[-186,187]]],[5,[[-163,202],[-185,231],[-175,239]]],[8,[[196,-96],[196,-99],[198,-102],[220,-119]]],[8,[[273,-2],[267,-11],[266,-12]]],[8,[[266,-12],[261,-19],[258,-23],[257,-27],[261,-31],[271,-37],[274,-40],[274,-44],[259,-64],[255,-67],[251,-66],[240,-59],[235,-58],[230,-60],[202,-90],[196,-96]]],[8,[[62,-307],[-6,-202]]],[5,[[129,-21],[102,1],[86,15]]],[5,[[86,37],[113,14],[128,0]]],[5,[[113,14],[102,1]]],[5,[[129,-21],[134,-26]]]];
+const PREDIOS = [[-11.5,-232.5,29.5,5.5,-59,4],[-6.5,-226,20.5,10.5,-59,4],[24.5,-221.5,18.5,5.5,32,3.5],[35,-226.5,25,13.5,31,4],[49.5,-228,5,3.5,-53,3],[63.5,-220.5,20.5,7,49,6],[69,-223.5,19,5.5,50,4],[-126,-193.5,28,6,32,6.5],[-83,-180.5,33,5.5,32,4],[-80,-185,26,6,32,3.5],[-79,-191.5,20.5,6,31,6.5],[-77.5,-199.5,22,9.5,31,7],[-74,-208.5,19,9.5,31,4],[-65.5,-219.5,17.5,14.5,31,9],[-64.5,-191,9.5,8.5,32,5.5],[-59.5,-199,5.5,5.5,-83,3.5],[-55,-208.5,5.5,5,-59,7.5],[-54.5,-205.5,25.5,11,-58,6],[-50,-197.5,34.5,5.5,-58,4],[-43,-198,33.5,6,-58,3.5],[-38,-195.5,32.5,5.5,-58,3.5],[-33,-193.5,31,5.5,-58,4],[-27.5,-191.5,20.5,5.5,-59,4],[-22,-190,21.5,5.5,-59,7],[-20.5,-188,27.5,22,-60,4],[-8.5,-180.5,19.5,6,-58,3],[10.5,-210.5,16.5,6.5,-59,4.5],[15.5,-219.5,7.5,6,-59,6.5],[16.5,-209,24,6,-59,10],[22,-206.5,22.5,5.5,-59,8],[26,-202.5,22.5,6,-58,9],[33.5,-188.5,23,7.5,31,9],[38,-193.5,24.5,6,32,6.5],[41.5,-197.5,26.5,5.5,33,6.5],[45,-202,27.5,6,32,4.5],[49.5,-205.5,26.5,7.5,37,4.5],[53.5,-209.5,18.5,4,40,4],[54.5,-214,24,4.5,42,4],[60,-216.5,28,7,42,9.5],[-175.5,-142.5,4,4,30,7],[-146,-160,27,26.5,-59,7.5],[-138,-176.5,22.5,9.5,32,4],[-131.5,-165,7,3.5,32,2.5],[-120,-142.5,22.5,9.5,-58,4.5],[-111,-156,12,10.5,31,7.5],[-108,-141,34,10,-58,7],[-91,-169.5,23.5,11,31,6.5],[-84,-175,29,5.5,32,6],[-78.5,-141,15.5,4,31,3],[-76,-144,16.5,3.5,31,6],[-74,-147,14.5,3.5,31,3.5],[-72.5,-150,15,3.5,31,3.5],[-66.5,-152,5,2.5,-58,2.5],[-61.5,-164.5,20.5,10.5,30,20],[-56.5,-152,13.5,5,31,3.5],[-43,-177,6,5.5,31,3],[-32.5,-161.5,15.5,10.5,30,3.5],[-30,-172,22,8.5,30,4.5],[-17.5,-160.5,11,3.5,32,4],[-15.5,-152,17.5,10.5,30,4.5],[-13.5,-141,6,3.5,30,4],[-5.5,-160.5,32.5,12,33,4.5],[-3,-178,20.5,6,-59,6.5],[4,-163.5,22,4.5,33,3.5],[11,-173.5,22.5,6,31,4],[16.5,-177.5,28,7.5,32,7],[50,-144.5,27.5,17,49,9.5],[67,-159,27.5,17,50,10],[-192.5,-117,55.5,15,-60,12.5],[-175.5,-123.5,35.5,6.5,-59,7.5],[-171.5,-119,31.5,5.5,-58,4.5],[-171,-102,3.5,3.5,32,3],[-161.5,-116.5,23.5,10,-58,10.5],[-152,-111.5,24,11,-59,3.5],[-104,-130,21,5.5,-58,3.5],[-98.5,-128.5,28,6,-58,6.5],[-94.5,-122.5,18,8,-59,5.5],[-87.5,-134,8,3.5,32,3],[-86.5,-119,18.5,9.5,-57,5.5],[-82,-135,15.5,3.5,32,3],[-80,-137.5,15,4,31,3],[-63.5,-126.5,13,6,32,3.5],[-61,-131,12,5,34,6.5],[-59,-136,11,6,34,3.5],[-51.5,-131,5.5,3.5,-55,3.5],[-50.5,-116.5,18,6,34,6.5],[-46.5,-121,22,6,34,15.5],[-41.5,-124.5,21.5,6,33,4],[-36,-137,34,11.5,30,6],[35,-114.5,26.5,8.5,-35,3.5],[45.5,-111.5,22.5,10,-42,4],[48,-104,21.5,5.5,-42,6],[53.5,-101,22.5,6,-42,7.5],[59,-113.5,5.5,5.5,50,4],[70.5,-121.5,27.5,17,49,8],[87.5,-135.5,27.5,17,49,9.5],[107.5,-112,27.5,17,49,9.5],[207.5,-110,44,24.5,-39,6],[-215.5,-81,24.5,10,-58,12.5],[-206,-68.5,18,12,-56,4],[-199,-63.5,18,6,-56,6.5],[-194,-60,18,6,-56,6.5],[-188.5,-97.5,22,10.5,-53,4],[-186.5,-86,10.5,5.5,-58,3],[-174,-100,11.5,3.5,32,3.5],[-171.5,-86,24,13,-57,4],[-163.5,-80,21.5,5,-56,6.5],[-161,-97,11,5.5,32,2.5],[-159,-76.5,22.5,5.5,-56,7],[-151.5,-74,22,10.5,-55,4],[-140,-99,32,22,-58,6.5],[-132,-70,11,3.5,-57,5.5],[-122,-94,22.5,11,-58,4.5],[-115,-65.5,30,8,31,7.5],[-109,-70,28.5,6.5,30,4],[-104.5,-75,20.5,6.5,31,4],[-99,-80.5,28,8,31,6],[-95,-89.5,24.5,10,31,7],[62,-97,19.5,9.5,-42,4.5],[71,-89.5,18,11.5,-54,7],[79.5,-81.5,12.5,12,-55,6.5],[85,-75.5,15,4,-54,4.5],[90.5,-98,27.5,17,49,9.5],[101,-62.5,11,6.5,-56,4],[111,-74.5,27.5,17,50,9.5],[128,-88.5,28,17,50,9.5],[-208.5,-56.5,5.5,4.5,-58,4],[-199,-38,31.5,24.5,34,7.5],[-186.5,-55,18,13,-56,4.5],[-181,-32,14,6.5,-56,3.5],[-176,-48,18,12,-56,3.5],[-166.5,-41,17.5,12,-55,4],[-155.5,-27.5,22,7.5,35,4],[-134.5,-59.5,30,27.5,42,12.5],[-97,-37,29,10,-41,3.5],[94.5,-27,29,10.5,35,3],[113,-53,22.5,9,35,3.5],[125.5,-40,6.5,2,35,2.5],[133,-35,9,2,35,2.5],[-191,-14.5,8,2.5,33,3.5],[-180,-16,25,13.5,34,7],[-166.5,-8,6,2.5,42,3],[-116,5,50.5,47,-57,14.5,"g"],[129,-6.5,5,4.5,36,10.5],[145,1.5,17.5,7,-42,3],[154,11,22,9.5,-34,4],[160.5,-17.5,6,3.5,-43,3],[-130,40.5,12.5,4,32,3],[100,52.5,27,17,55,7],[103,37.5,6.5,6,53,4.5],[120.5,32,11.5,6.5,57,3.5],[121,44,15.5,6,56,3.5],[123,20,6,2.5,51,3],[137,23.5,18.5,7.5,-33,4.5],[141.5,54,30,17,57,8],[186,21.5,6.5,4,56,3],[-223.5,68.5,41.5,15,-57,6.5],[-161,73.5,11,3.5,33,3.5],[-143,63,32.5,19.5,33,22],[-34,80.5,28.5,10.5,33,3],[-13,87.5,14.5,10.5,-58,4],[3,96.5,24,15,34,9.5],[70.5,92,48,11,56,4.5],[71,72,10.5,5,-35,2.5],[74,84.5,7.5,4,57,3],[85,95.5,24.5,10,56,4.5],[92.5,74.5,51.5,23,56,10.5],[111.5,75.5,21,9,56,4.5],[117.5,88.5,7,5,56,3],[125.5,75,21,10.5,55,4],[131,63,27,11,57,4.5],[215.5,81,26,9,-33,4.5],[-165.5,108.5,9,6.5,34,3.5],[-81,106,39,23.5,-57,4.5],[-47,125,52,51.5,-56,9,"g"],[41,123.5,27.5,13,56,7],[54,118,21,8,57,4],[59.5,113.5,22,6.5,57,4],[67.5,108.5,22.5,10,57,4.5],[-51,162.5,13.5,9,-56,2.5],[-42,179,33,6,56,3],[-13.5,147,24.5,17,-33,7.5],[-9,168,17,13,56,9],[7,141,28.5,16.5,56,5.5],[84.5,170.5,80,37,-34,8.5],[111,153,9.5,8,56,3.5],[-90,214.5,22.5,21,-35,7],[-78,194.5,7,6,54,4],[-68.5,184,5.5,3.5,-40,2.5],[-64,201,20.5,15.5,-34,8.5],[-53,188,30.5,6,56,4],[141,-47.5,22,20,-39,76.5],[183,-69,22,20,-39,76.5],[193,-16,24,22,51,76],[234,-15.5,24,22,51,76],[171,36,26,22,-35,73.5]];
 
 export default {
   id: 'estadio-presidente-vargas', nome: 'Presidente Vargas', clubes: ['ferroviario', 'floresta'], norte: 163.5, vazado: 0.3, folga: 24,
@@ -65,53 +104,77 @@ export default {
        altura, numa caixa cor de areia com um patamar de cada lado: a escada do meio desce, e do alto de cada patamar sobe
        outra; os ferros brancos correm na fileira do alto das caixas. No meio da lateral de baixo, o telhado da tribuna. */
     { dentro: C(0), fora: C(21.5), reto: true, h: [0.9, 10.6], fileiras: 23, corredorFrente: 1,
-      trechos: VOLTA(0, CADEIRA({ corredor: 16, vomitorios: { f: 0.34, cada: 2, larg: 2.6, fundo: 3.4, emY: true, asa: 3.6, corParapeito: AREIA }, grade: { cor: '#f1f1ee' },
-          paredeAtras: true, corFachada: PAINEL, corLado: AREIA, parapeito: 0.3, gradeFundo: { alt: 2.6, cor: '#eef0f0' } }),
-        { cobertura: { h: 15.5, larg: 21, avanco: 11, cai: -6.5, cor: '#f1f1ed', cor2: '#e6e6e1', listras: true, corBaixo: '#8d9296', trelica: false, pilares: false, pelaColuna: true } }) },
+      trechos: VOLTA(0, CADEIRA({ corredor: 16, vomitorios: VOM, grade: { cor: '#f1f1ee' },
+          paredeAtras: true, corFachada: PAINEL, corLado: AREIA, parapeito: 0.3, gradeFundo: { alt: 2.6, cor: '#eef0f0' }, terreo: TERREO, faixasFundo: FX_AZUL }),
+        { cobertura: { h: 15.5, larg: 21, avanco: 11, cai: -6.5, cor: '#f1f1ed', cor2: '#e6e6e1', listras: true, corBaixo: '#8d9296', trelica: false, pilares: false, pelaColuna: true } },
+        { dir: { ...BOCAS([[60, -20], [60, 2], [60, 24.5]], [0, 2]), faixasFundo: FX_AMARELO },
+          cimaD: { ...BOCAS([[50, 44], [34, 44], [18.5, 44]], [0, 2]), faixasFundo: FX_AMARELO }, cimaE: BOCAS([[0, 44], [-18, 44], [-34, 44], [-50, 44]], [1, 3]),
+          esq: BOCAS([[-60, 24.5], [-60, 2], [-60, -20]], [0, 2]), baixoE: BOCAS([[-49, -44], [-33, -44]], [0, 1]),
+          baixoD: { ...BOCAS([[30, -44], [49, -44]], [0, 1]), faixasFundo: FX_AMARELO },
+          cantoCD: { vomitorios: VOM_CANTO, faixasFundo: FX_AMARELO }, cantoCE: { vomitorios: VOM_CANTO }, cantoBE: { vomitorios: VOM_CANTO },
+          cantoBD: { vomitorios: VOM_CANTO, faixasFundo: FX_AMARELO } }) },
     /* a grama em volta do campo, até o muro baixo (vem DEPOIS da arquibancada: o alambrado nasce na beira do primeiro anel) */
     { dentro: { a: 55.5, b: 37, r: 0.5 }, fora: C(0), reto: true, h: [0.12, 0.12], fileiras: 2, corredorFrente: 0,
       trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#4f9a55' }] },
-    /* O MURO DE FORA (dono, 17/11/2026, com duas fotos da rua: "O estádio por fora tem essa fachada"): os painéis cinza, a
-       faixa azul e o cinza de novo, até o chão (o vão aberto dos pilares, no térreo, eu tinha feito como uma faixa escura; o
-       dono: "Não entendi essa faixa preta na fachada de fora" — saiu). São três muros finos, um na frente do
-       outro e cada um mais baixo (o muro da frente de cada um sobe 1 m acima dele e encosta no de trás do anterior: leva a cor
-       do anterior e fica mais baixo que ele, senão as duas cores brigam na mesma parede). A grade de arame fica no alto. */
-    ...[[21.5, 10.9, PAINEL, PAINEL], [21.8, 6.2, FAIXA, PAINEL], [22.1, 4.6, PAINEL, FAIXA]].map(([d, alto, cor, frente]) => ({ dentro: C(d), fora: C(d + 0.3), reto: true, h: [alto - 0.1, alto], fileiras: 1, corredorFrente: 0,
-      trechos: [{ de: 0, ate: 360, cor, cor2: cor, padrao: 'mosaico', mistura: 0, semCadeiras: true, espelhoPintado: true, corredor: 0, vomitorios: false,
-        paredeAtras: true, corFachada: cor, corLado: cor, parapeito: 0, corMureta: frente }] }))
+    /* (a beira de fora do estádio, pro resto do gerador — a esplanada, os arredores — sem desenhar nada: a fachada é o fundo
+       do anel das cadeiras. Até 22/12/2026 aqui ficavam os TRÊS MUROS FINOS do "muro de fora" de 17/11, um na frente do
+       outro, que faziam as faixas; nas fotos dos cantos o térreo é uma galeria aberta, e a faixa preta que o dono estranhou
+       naquele dia era o vão dela pintado liso — agora o térreo é aberto de verdade, com os pilares, e a faixa de cor vem das
+       placas) */
+    { dentro: C(21.5), fora: C(21.5), trechos: [{ de: 0, ate: 360, tipo: 'vazio' }] }
   ],
   fachada: { cor: PAINEL },
-  refletores: [[-35, 71, 44], [30, 71, 44], [-33, -69, 44], [31, -69, 44]],
+  /* as torres de concreto (eram postes finos com uma placa em cima) */
+  torres: [[-35, 71], [30, 71], [-33, -69], [31, -69]].map(([u, v]) => ({ u, v, h: 42, cabeca: 10, larg: 6, fileiras: 5 })),
   /* o arco branco por cima do telhado, de uma coluna redonda de concreto à outra */
-  arcos: [{ de: [-17.5, -66], ate: [14.5, -66], pe: 17.4, topo: 24.5, base: 18.2, n: 10, esp: 0.5, cor: '#f3f3ef', pilar: { r: 1.2, cor: '#bdbcb5' } }],
+  arcos: [{ de: [-16, -66], ate: [16, -66], pe: 17.4, topo: 24.5, base: 18.2, n: 10, esp: 0.5, cor: '#f3f3ef', pilar: { r: 1.2, cor: '#bdbcb5' } }],
   blocos: [
-    /* a TRIBUNA: o prédio da entrada atrás da arquibancada e os dois andares de cabines envidraçadas no alto dela */
-    { u: -1.5, v: -71, w: 36, d: 11, h: 11, cor: '#efefea' },
-    /* a ENTRADA, pra rua: as grades cor de madeira, a faixa amarela, os oito pilares azuis, a marquise branca e o letreiro em cima */
-    { u: -1.5, v: -76.6, w: 31, d: 0.3, h: 5.6, y: 1.2, cor: '#c88a4c' }, { u: -1.5, v: -76.7, w: 31, d: 0.35, h: 1, y: 6.8, cor: '#e7c63a' },
-    ...Array.from({ length: 8 }, (_, i) => ({ u: -16.5 + i * 30 / 7, v: -77.2, w: 0.9, d: 0.9, h: 9.4, cor: '#2f62b0' })),
-    { u: -1.5, v: -78.6, w: 39, d: 6.4, h: 0.6, y: 9.4, cor: '#f3f3ef' },
-    { u: -1.5, v: -80.6, w: 0.3, d: 31, h: 1.7, y: 10, cor: '#3a6fc0', giro: -90, texto: 'ESTÁDIO PRESIDENTE VARGAS', corTexto: '#ffffff', textoFace: true, textoLargura: 0.94, textoAltura: 0.62 },
-    /* os muros azuis dos dois lados dela e a escadaria vermelha, em dois degraus largos */
-    { u: -27, v: -76, w: 15, d: 0.5, h: 6.4, cor: '#2f62b0' }, { u: 24, v: -76, w: 15, d: 0.5, h: 6.4, cor: '#2f62b0' },
-    { u: -1.5, v: -80, w: 46, d: 6.4, h: 0.6, cor: '#b3342c' }, { u: -1.5, v: -78.6, w: 42, d: 3.4, h: 1.2, cor: '#b3342c' },
-    { u: -1.5, v: -64.8, w: 30, d: 2.8, h: 5.8, y: 10.8, cor: '#e4e6e6' },
-    ...[11.6, 14.4].map(y => ({ u: -1.5, v: -63.3, w: 29, d: 0.2, h: 1.7, y, cor: '#5b7184' })),
+    /* a TRIBUNA: o prédio atrás da arquibancada, debaixo do telhado, e os dois andares de cabines envidraçadas no alto dela */
+    { u: 0, v: -71, w: 36, d: 11, h: 11, cor: '#efefea' },
+    /* A ENTRADA, NA CALÇADA DA MARECHAL DEODORO (o satélite, 22/12/2026: a marquise vai de u -19 a 14 e de v -92 a -97,5, e a
+       escada desce dela até a calçada; eu tinha posto o prédio colado na tribuna, 15 m pra dentro). Entre ela e a tribuna, o
+       PÁTIO, a 1,2 m do chão (os sete degraus da foto da escada), com a árvore e o pé da rampa. Na fachada, de baixo pra cima,
+       pelas fotos da rua: as grades cor de madeira, a faixa amarela, a parede branca, os oito pilares azuis até a marquise
+       branca e o letreiro em cima dela */
+    { u: 0, v: -87, w: 34, d: 20, h: 1.2, cor: '#b2afa7' },
+    { u: 0, v: -93, w: 31, d: 0.3, h: 3.2, y: 1.2, cor: '#c88a4c' }, { u: 0, v: -93.1, w: 31, d: 0.35, h: 0.7, y: 4.4, cor: '#e7c63a' },
+    { u: 0, v: -92.9, w: 31, d: 0.3, h: 3.3, y: 5.1, cor: '#efefea' },
+    ...Array.from({ length: 8 }, (_, i) => ({ u: -15 + i * 30 / 7, v: -93.6, w: 0.9, d: 0.9, h: 7.2, y: 1.2, cor: '#2f62b0' })),
+    { u: 0, v: -95, w: 37, d: 5.5, h: 0.5, y: 8.4, cor: '#f3f3ef' },
+    { u: 0, v: -96.6, w: 0.3, d: 31, h: 1.7, y: 8.9, cor: '#3a6fc0', giro: -90, texto: 'ESTÁDIO PRESIDENTE VARGAS', corTexto: '#ffffff', textoFace: true, textoLargura: 0.94, textoAltura: 0.62 },
+    /* os muros azuis dos dois lados dela, na linha das grades, e a escadaria até a calçada, cinza de concreto nos panoramas de
+       2023 e 2024 (o vermelho que eu tinha posto é o piso da esplanada dos dois lados da tribuna, no satélite) */
+    { u: -19.5, v: -93, w: 7, d: 0.5, h: 6.6, cor: '#2f62b0' }, { u: 18.5, v: -93, w: 5, d: 0.5, h: 6.6, cor: '#2f62b0' },
+    { u: 0, v: -99, w: 34, d: 4, h: 0.4, cor: '#b2afa7' }, { u: 0, v: -98.2, w: 34, d: 2.4, h: 0.8, cor: '#b2afa7' },
+    /* A TRELIÇA BRANCA dos dois lados da tribuna (os panoramas da Padre Francisco Pinto e da Costa Sousa, 22/12/2026): um
+       painel alto de xis brancos encostado em cada ponta do prédio dela, virado pras ruas dos lados */
+    ...[-18.3, 18.3].map(u => ({ u, v: -69.5, w: 0.4, d: 7, h: 15, y: 1, cor: '#f2f2ee', xis: { n: 5, colunas: 2, esp: 0.28 } })),
+    /* A RAMPA EM U (o satélite, 22/12/2026): do pátio, em u 3, ela corre pro lado do placar até a volta, em u 36, e volta mais
+       alta até a ponta da tribuna — no panorama da Costa Sousa, o parapeito curvo de concreto */
+    { u: 19, v: -87, w: 32, d: 4, h: 2.4, cor: '#c6c4bc' }, { u: 27, v: -80, w: 20, d: 4, h: 4.6, cor: '#c6c4bc' },
+    { u: 36, v: -83.5, w: 3, d: 11, h: 3.4, cor: '#c6c4bc' },
+    { u: 0, v: -64.8, w: 30, d: 2.8, h: 5.8, y: 10.8, cor: '#e4e6e6' },
+    ...[11.6, 14.4].map(y => ({ u: 0, v: -63.3, w: 29, d: 0.2, h: 1.7, y, cor: '#5b7184' })),
     /* o letreiro na testeira da frente do telhado */
-    { u: -1.5, v: -44.4, w: 0.3, d: 36, h: 1.7, y: 20.4, cor: '#f1f1ed', giro: 90, texto: 'O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.', corTexto: '#1f3f7a', textoFace: true, textoLargura: 0.8, textoAltura: 0.55, cobertura: true },
+    { u: 0, v: -44.4, w: 0.3, d: 36, h: 1.7, y: 20.4, cor: '#f1f1ed', giro: 90, texto: 'O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.', corTexto: '#1f3f7a', textoFace: true, textoLargura: 0.8, textoAltura: 0.55, cobertura: true },
     /* o túnel, no meio, e os dois bancos de reserva ao pé dela */
-    { u: -1.5, v: -43.2, w: 6, d: 2, h: 1.7, cor: '#eeeeea' },
-    { u: -15, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' }, { u: 12, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' },
+    { u: 0, v: -43.2, w: 6, d: 2, h: 1.7, cor: '#eeeeea' },
+    { u: -13.5, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' }, { u: 13.5, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' },
     /* o placar, no alto do fundo da direita */
     { u: 82.6, v: 0, w: 1, d: 11, h: 4.6, y: 11, cor: '#15171b' }
   ],
   /* a câmera da aérea de referência: do alto, por trás do fundo da direita, com a tribuna à esquerda */
   vista: [185, 120, 20, 0, 0, 0],
+  /* O ENTORNO PELO MAPA (22/12/2026): as ruas e os prédios do OpenStreetMap, em vez das duas ruas retas e das fileiras de
+     casas de antes (a rua de baixo passava onde fica a entrada). O quarteirão do estádio é um losango: a Marechal Deodoro e a
+     Costa Sousa embaixo, a Paulino Nogueira e a Avenida dos Expedicionários em cima; do lado do placar, as torres de 25
+     andares dos condomínios, que aparecem por cima da arquibancada */
   entorno: [
-    { tipo: 'rua', de: [-170, -96], ate: [170, -84], larg: 12 }, { tipo: 'rua', de: [104, -170], ate: [96, 170], larg: 10 },
-    { tipo: 'predio', u: -128, v: 10, w: 60, d: 70, h: 12, cor: '#d2d2cc' }, { tipo: 'predio', u: -60, v: 108, w: 70, d: 40, h: 12, cor: '#cfd2d4' },
-    { tipo: 'estacionamento', u: 116, v: 18, w: 34, d: 60 }, { tipo: 'casas', u: 0, v: -116, nu: 12, nv: 1, passo: 15 },
-    { tipo: 'casas', u: 130, v: -80, nu: 2, nv: 3, passo: 15 }
+    { tipo: 'ruas', lista: RUAS }, { tipo: 'predios', lista: PREDIOS },
+    { tipo: 'estacionamento', u: 112, v: 18, w: 34, d: 60 },
+    /* as árvores grandes do satélite: a do pátio da entrada, as da praça do outro lado da rua e as das pontas do quarteirão */
+    { tipo: 'arvores', u: -15, v: -85, w: 3, d: 3, n: 1 }, { tipo: 'arvores', u: -8, v: -116, w: 14, d: 8, n: 3 },
+    { tipo: 'arvores', u: 106, v: -35, w: 8, d: 8, n: 2 }, { tipo: 'arvores', u: -86, v: -33, w: 8, d: 10, n: 2 }
   ],
   jogo: { mandante1: [164, 196], mandante2: [76, 104], mandante3: [112, 134], visitante: [-16, 16], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },

@@ -17360,6 +17360,72 @@ pro presidente vargas agora".
 
 Com isso o Castelão fica fechado, e o trabalho passa para o Presidente Vargas.
 
+## O Presidente Vargas em 3D pelo Street View e pelo satélite (dono, 22/12/2026)
+
+O dono: "se sim vamos pro presidente vargas agora". O caminho é o mesmo do Castelão: o estádio conferido com o satélite e
+com o Street View, depois os arredores de verdade. O Street View (67 panoramas em volta, de 2016 a 2024) e o satélite servem
+só de referência e ficam fora do repositório.
+
+### O estádio, conferido (22/12/2026)
+
+A conferência põe lado a lado a vista de cima e o satélite, e 25 vistas do modelo com o panorama tirado do mesmo ponto, no
+mesmo rumo e com a mesma abertura.
+
+- **A fachada de fora**, medida nos panoramas. A régua das alturas vem da distância de cada foto; o GPS do carro erra uns
+  metros, as alturas variam meio metro de uma foto pra outra, e ficou a média.
+  - O térreo é uma galeria aberta até 3,6 m, com pilares de concreto de 6 em 6 m na linha da fachada e a parede escura 3 m
+    pra dentro. A faixa preta que o dono estranhou em 17/11 era esse vão, pintado liso; agora ele é aberto de verdade.
+  - Acima dele vêm as placas: a clara de baixo, a faixa de cor (1,5 m), uma faixa clara e o cinza até o parapeito, a uns
+    10,5 m. Em cima fica a tela branca.
+  - **A cor da faixa muda por lado.** É azul na metade do ginásio (a ponta da esquerda, os cantos dela e a lateral de cima
+    até o meio) e amarela na metade do placar. Do lado azul, a faixa de cima é azul-clara; do amarelo, cinza-clara.
+  - Saíram os três muros finos que faziam as faixas.
+- **As torres de luz** eram postes finos com uma placa. Agora são torres de concreto de duas pernas que afinam pra cima, com
+  travessas e o quadro das luzes no alto (5 fileiras), a 42 m (medi de 41 a 44 m).
+- **As bocas, pelo satélite** (ele vem 3,2 m deslocado pro lado do placar em relação ao gramado do mapa):
+  - As escadas e as bocas estão nos lugares medidos. Em cima, escadas em u 50, 34, 18,5, 0, −18, −34 e −50, com boca em
+    quatro delas; nos fundos, em v 24,5, 2 e −20, com boca nas duas de fora; embaixo, duas de cada lado da tribuna.
+  - Nos quatro cantos há uma boca no meio da curva, a uns três quartos da fundura, com o par de patamares de uns 10,5 m.
+    Pra caber, o canto ganhou célula mais fina: com a de 0,75 m eram 13 células, de 3 m cada lá atrás, e o Y pegava a
+    curva inteira.
+  - A tribuna é centrada no gramado; eu a tinha posto 1,5 m pro lado.
+  - As cadeiras ficaram mais claras. No satélite elas são azul-claro desbotado, com muita cadeira quase branca.
+- **A entrada vai até a calçada.**
+  - No satélite, a marquise vai de v −92 a −97,5, e a escada desce dela até a calçada da Marechal Deodoro. Eu tinha posto o
+    prédio colado na tribuna, 15 m pra dentro.
+  - Entre os dois fica o pátio, a 1,2 m do chão (os sete degraus das fotos), com a árvore e o pé da rampa.
+  - A escadaria é cinza, de concreto. O vermelho que eu tinha posto é o piso da esplanada dos dois lados da tribuna.
+- **A rampa em U** atrás da tribuna (pelo satélite e pelo parapeito curvo de concreto do panorama da Costa Sousa) e a
+  **treliça branca** dos dois lados da tribuna (pelos panoramas das duas ruas do lado).
+- **O entorno pelo mapa.**
+  - As ruas e os prédios do OpenStreetMap em volta entram no lugar das duas ruas retas e das fileiras de casas. A rua de
+    baixo passava onde fica a entrada.
+  - O quarteirão é um losango: a Marechal Deodoro e a Costa Sousa embaixo, a Paulino Nogueira e a Avenida dos
+    Expedicionários em cima.
+  - Do lado do placar ficam as torres de 25 andares dos condomínios, que aparecem por cima da arquibancada nos panoramas.
+    O mapa dá cada condomínio como um prédio do tamanho do lote, com a altura da torre; no lugar deles entram as cinco
+    torres medidas no satélite.
+
+O gerador (`estadio_lowpoly.mjs`) ganhou:
+- `terreo: { ate, recuo, cor, corForro, pilares }` no trecho com fachada (a galeria aberta);
+- `torres: [{ u, v, h, cabeca, larg, fileiras }]` (a torre de concreto de duas pernas);
+- `vomitorios.nasEscadas` (a boca só nas escadas escolhidas) e `larguraEscada` no trecho;
+- `xis` no bloco (o quadro de barras com a grade de xis);
+- os tipos de entorno `predios` e `ruas`, cada um numa malha só: centenas de prédios saem numa chamada de desenho.
+
+Os outros estádios não mudam.
+
+**O que ainda fica diferente** é dos arredores. O modelo ainda tem a esplanada dos arredores padrão (os ambulantes, as
+árvores, a ciclovia). Na rua de verdade há o muro alto de reboco, o gradil branco com as placas de saída de emergência e as
+entradas dos setores. Isso vem com os arredores de verdade.
+
+Estimado:
+- as alturas (a das torres de luz e a do alto da fachada);
+- a divisa do azul com o amarelo na lateral de cima, que nenhuma rua vê (as casas tapam): ficou no meio dela;
+- as medidas da entrada e da rampa;
+- as cinco torres dos condomínios (a posição e a base pelo satélite, a altura pelo mapa);
+- a cor das caixas das bocas: no satélite elas saem terracota, e ficou a cor de areia da foto de perto do dono.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
