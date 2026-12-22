@@ -14,10 +14,10 @@
    DOMContentLoaded: quem usa (a ponte, numa cena aberta pelo jogador)
    chega muito depois.
    ========================================================= */
-import { montar, desenharDeCima, desenharVitrine, limparDeCima, fotoDoTrofeu, fotoDaBriga, fotoDaCena, perdeu, porCenario, bonecos } from './bonecos3_cena.js?v=ebc46d27ca';
-import { cenarioDaFesta } from './festa3d.js?v=ebc46d27ca';
-import { cenarioDaSede } from './sede3d_cena.js?v=ebc46d27ca';
-import { montarSede } from './sede3d.js?v=ebc46d27ca';
+import { montar, desenharDeCima, desenharVitrine, limparDeCima, fotoDoTrofeu, fotoDaBriga, fotoDaCena, perdeu, porCenario, bonecos } from './bonecos3_cena.js?v=d3effb32d2';
+import { cenarioDaFesta } from './festa3d.js?v=d3effb32d2';
+import { cenarioDaSede } from './sede3d_cena.js?v=d3effb32d2';
+import { montarSede } from './sede3d.js?v=d3effb32d2';
 
 window.TO = window.TO || {};
 TO.diaJogo = TO.diaJogo || {};

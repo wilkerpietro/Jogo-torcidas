@@ -10,6 +10,7 @@
    conta separada: o rosto fica com quase tudo que tinha.
 
    Os cortes de malandro são outra peça: ferramentas/cortes_malandro.mjs.
+   A textura da pele é img/pele_tatuada.jpg (ferramentas/pintar_tatuagens.mjs).
    A roupa, o tênis e os acessórios do corpo ficam como estavam.
 
    Uso (numa pasta com `npm i meshoptimizer@0.22.0`):
@@ -178,6 +179,36 @@ function pele(idx, A, N) {
   console.log('   pele', JSON.stringify(conta));
   return Uint32Array.from(saida);
 }
+/* O LUGAR DAS TATUAGENS (dono, 22/12/2026: "faz as tatuagens de pescoço e
+   braço"): cada vértice do braço e do pescoço ganha em `_TATUAGEM` a parte (1 o
+   braço direito, 2 o esquerdo, 3 o pescoço) e a volta e a altura dele, de 0 a
+   1. A emenda da volta — por dentro do braço, na garganta — tem vértice em
+   dobro. O jogo põe esse lugar na casa do desenho que o boneco tiver. */
+function tatuar(idx, A) {
+  const n = A.POSITION.length / 3, P = i => [A.POSITION[i * 3], A.POSITION[i * 3 + 1], A.POSITION[i * 3 + 2]], PI = Math.PI;
+  const osso = i => { let b = 0; for (let e = 1; e < 4; e++) if (A.WEIGHTS_0[i * 4 + e] > A.WEIGHTS_0[i * 4 + b]) b = e; return A.JOINTS_0[i * 4 + b]; };
+  /* o eixo de cada parte: uma reta (x e z pela altura) */
+  const reta = L => { const m = [0, 1, 2].map(k => L.reduce((v, p) => v + p[k], 0) / L.length), d = L.reduce((v, p) => v + (p[1] - m[1]) ** 2, 0); const c = [0, 2].map(k => L.reduce((v, p) => v + (p[1] - m[1]) * (p[k] - m[k]), 0) / d); return y => [m[0] + c[0] * (y - m[1]), m[2] + c[1] * (y - m[1])]; };
+  const usados = [...new Set(idx)].map(i => ({ i, p: P(i), o: osso(i) })), eixo = [null, ...[[4, 5], [7, 8]].map(o => reta(usados.filter(u => o.includes(u.o)).map(u => u.p))), y => [0, -0.050 + (y - 1.47) * 0.15]];
+  const mao = [6, 9], noPescoco = p => Math.abs(p[0]) < 0.1 && p[1] > 1.405 && p[1] < 1.50 + Math.max(0, 0.02 - p[2]) * 0.62;
+  const parte = t => { const v = [0, 1, 2].map(k => idx[t + k]), p = v.map(P), y = (p[0][1] + p[1][1] + p[2][1]) / 3; if (p.every(q => Math.abs(q[0]) > 0.12 && q[1] > 0.835) && y > 0.875 && v.some(i => !mao.includes(osso(i)))) return p[0][0] < 0 ? 1 : 2; return p.every(noPescoco) ? 3 : 0; };
+  const faixa = [null, [1.215, 0.865], [1.215, 0.865], [1.58, 1.42]], novo = new Map(), ordem = [], tat = [], out = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const q = parte(t), v = [0, 1, 2].map(k => idx[t + k]);
+    /* (a volta, contada da emenda: cresce pra direita de quem olha de fora) */
+    let u = v.map(i => { if (!q) return 0; const p = P(i), e = eixo[q](p[1]), a = Math.atan2(p[0] - e[0], p[2] - e[1]), de = q === 1 ? PI / 2 : q === 2 ? -PI / 2 : 0; return ((a - de) / (2 * PI) + 2) % 1; });
+    if (Math.max(...u) - Math.min(...u) > 0.5) { u = u.map(e => e < 0.5 ? e + 1 : e); const f = u[0] + u[1] + u[2] > 3 ? 1 : 0; u = u.map(e => Math.min(1, Math.max(0, e - f))); }   // (a faixa que cruza a emenda encosta nela: a casa do lado é outro desenho)
+    v.forEach((i, k) => {
+      const alto = q ? Math.min(1, Math.max(0, (faixa[q][0] - P(i)[1]) / (faixa[q][0] - faixa[q][1]))) : 0, id = [i, q, u[k].toFixed(4)].join();
+      if (!novo.has(id)) { novo.set(id, ordem.length); ordem.push(i); tat.push(q, u[k], alto); }
+      out.push(novo.get(id));
+    });
+  }
+  const B = {}; for (const k in A) { const d = A[k].length / n; B[k] = new A[k].constructor(ordem.length * d); ordem.forEach((i, t) => { for (let e = 0; e < d; e++) B[k][t * d + e] = A[k][i * d + e]; }); }
+  B._TATUAGEM = Float32Array.from(tat);
+  console.log('   tatuagem: triângulos por parte', [1, 2, 3].map(q => { let c = 0; for (let t = 0; t < idx.length; t += 3) if (parte(t) === q) c++; return c; }).join(', '), '· vértices', new Set(idx).size, '→', ordem.length);
+  return { idx: Uint32Array.from(out), A: B };
+}
 /* o GLB de novo, com as peças trocadas e sem os pedaços que ninguém usa mais */
 function refazer(alvo, fonte, N) {
   const j = alvo.j, novos = new Map();                       // accessor → {dados, tipo}
@@ -197,7 +228,7 @@ function refazer(alvo, fonte, N) {
       for (const k in de.attributes) A[k] = ler(fonte, de.attributes[k]);
       let idx = Uint32Array.from(ler(fonte, de.indices));
       antes += j.accessors[q.indices].count / 3;
-      if (m === 'pele') { const cantos = I => { const T = []; for (let t = 0; t < I.length; t += 3) { const v = [0, 1, 2].map(k => ir(m0, [...A.POSITION.slice(I[t + k] * 3, I[t + k] * 3 + 3)])); if (v.some(p => p[1] > C.olhos - 0.08)) T.push(v); } return T; }; peleCheia = cantos(idx); idx = pele(idx, A, N); peleFina = cantos(idx); }
+      if (m === 'pele') { const cantos = I => { const T = []; for (let t = 0; t < I.length; t += 3) { const v = [0, 1, 2].map(k => ir(m0, [...A.POSITION.slice(I[t + k] * 3, I[t + k] * 3 + 3)])); if (v.some(p => p[1] > C.olhos - 0.08)) T.push(v); } return T; }; peleCheia = cantos(idx); idx = pele(idx, A, N); peleFina = cantos(idx); ({ idx, A } = tatuar(idx, A)); }
       else if (CASCA.test(no.name) || no.name === 'cabelo_comprido_nuca') {
         const c = CASCA.test(no.name) ? cabelo(no.name, idx, A, m0, C, N) : mecha(m0, C);
         /* (a peça volta pro lugar do nó dela, que nas entradas não é o do curto) */
@@ -216,6 +247,7 @@ function refazer(alvo, fonte, N) {
         const id = q.attributes[k] = por(arr, a);
         if (k === 'POSITION') { const L = [0, 1, 2].map(e => [...arr].filter((_, t) => t % 3 === e)); j.accessors[id].min = L.map(l => Math.min(...l)); j.accessors[id].max = L.map(l => Math.max(...l)); }
       }
+      if (A._TATUAGEM) { const arr = new Float32Array(ordem.length * 3); ordem.forEach((i, t) => arr.set(A._TATUAGEM.subarray(i * 3, i * 3 + 3), t * 3)); q.attributes._TATUAGEM = por(arr, { componentType: 5126, type: 'VEC3' }); }
       q.indices = por(out, { ...fonte.j.accessors[p.indices], componentType: 5123 });
     }
   }
@@ -243,7 +275,7 @@ function refazer(alvo, fonte, N) {
   });
   for (const m of j.meshes) for (const p of m.primitives) { p.indices = mapa.get(p.indices); for (const k in p.attributes) p.attributes[k] = mapa.get(p.attributes[k]); }
   for (const s of j.skins) if (s.inverseBindMatrices != null) s.inverseBindMatrices = mapa.get(s.inverseBindMatrices);
-  for (const im of j.images) { const v = alvo.j.bufferViews[im.bufferView]; im.bufferView = por(Buffer.from(alvo.bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength))); }
+  for (const im of j.images) { const v = alvo.j.bufferViews[im.bufferView]; if (im === j.images[0]) { im.bufferView = por(fs.readFileSync(path.join(RAIZ, 'img/pele_tatuada.jpg'))); im.mimeType = 'image/jpeg'; continue; } im.bufferView = por(Buffer.from(alvo.bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength))); }
   j.bufferViews = views; j.buffers = [{ byteLength: o }];
   j.asset.extras = { ...j.asset.extras, cabeca: 'ferramentas/afinar_cabeca.mjs' };
   let t = Buffer.from(JSON.stringify(j)); t = Buffer.concat([t, Buffer.alloc((4 - t.length % 4) % 4, 32)]);

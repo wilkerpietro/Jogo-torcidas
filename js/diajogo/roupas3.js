@@ -174,7 +174,8 @@ TO.diaJogo.roupas3 = function(THREE, H){
       const v = [0,1,2].map(k => idx ? idx.getX(t+k) : t+k);
       const [ax,ay,bx,by,cx,cy] = v.flatMap(i => [pos.getX(i), pos.getY(i)]);
       const costas = (bx-ax)*(cy-ay) - (by-ay)*(cx-ax) < 0;
-      const manga = (Math.abs(ax)+Math.abs(bx)+Math.abs(cx))/3 > 0.14 && (ay+by+cy)/3 < 1.30 && v.reduce((a,i)=>a+peso(i), 0) > 1.5;
+      /* (o triângulo comprido do lado do ombro também: a ponta dele caía no desenho do tronco e sujava o braço da regata) */
+      const fora = (Math.abs(ax)+Math.abs(bx)+Math.abs(cx))/3, manga = fora > 0.14 && ((ay+by+cy)/3 < 1.30 || (fora > 0.19 && Math.min(ay, by, cy) < 1.27)) && v.reduce((a,i)=>a+peso(i), 0) > 1.5;
       for(const i of v){
         const k = i*4 + (costas?2:0) + (manga?1:0);
         let m = novo.get(k);

@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=ebc46d27ca';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=d3effb32d2';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -153,6 +153,20 @@ let escalaDoTabuleiro = () => 1;
      um; a peça vem no modelo, com a mistura por vértice em `_MISTURA`
      (ferramentas/cortes_malandro.mjs) */
   const CORTES = {disfarcado:'#111111', nevou:'#ece9e2', platinado:'#ddd6c4', luzes:'#cfd0d2', mechas:'#dccfae', jaca:'#111111'};
+  /* AS TATUAGENS (dono, 22/12/2026: "faz as tatuagens de pescoço e braço"): as
+     casas dos desenhos na textura da pele, em 0–1 (ferramentas/casas_tatuagem.mjs,
+     em pixels de 512). O vértice do braço e do pescoço diz em `_TATUAGEM` a parte
+     e o lugar dele na casa; quem não tem tatuagem fica com a pele lisa. */
+  const TATUAGENS = {braco:[[86,50,117,160],[205,50,117,160],[86,212,117,160],[205,212,117,160]],
+                     pescoco:[[86,375,236,67],[4,445,188,65],[195,445,186,65]]};
+  for(const k in TATUAGENS) TATUAGENS[k] = TATUAGENS[k].map(c => c.map(v => v/512));
+  /* (por parte: 1 o braço direito, 2 o esquerdo, 3 o pescoço; 0 = sem, 1 em diante = o desenho) */
+  function tatuagensDe(s, d){
+    if(d.tatuagens) return d.tatuagens;
+    if(!d.torcida) return [0,0,0,0];
+    const braco = l => frac(s+'tb'+l) < 0.36 ? 1 + dado(s+'td'+l, TATUAGENS.braco.length) : 0;
+    return [0, braco('D'), braco('E'), frac(s+'tp') < 0.28 ? 1 + dado(s+'tn', TATUAGENS.pescoco.length) : 0];
+  }
   const TENIS  = ['#f0f0f0','#111111','#e8e8e8','#2b2b2b','#d8d0c0'];
   const PRETO='#101010', BRANCO='#f4f4f4';
 
@@ -288,7 +302,7 @@ let escalaDoTabuleiro = () => 1;
       anel: frac(s+'an') < 0.25,
       cachecol: frac(s+'ca') < 0.14,
       meia: frac(s+'me') < 0.45,
-      tatuagem: frac(s+'ta') < 0.18,
+      tatuagem: frac(s+'ta') < 0.18, tatuagens: tatuagensDe(s, d),
       sobrancelha: 0.10 + frac(s+'sb')*0.28,   // inclinação (zangado)
       cabecaX: 0.92 + frac(s+'cx')*0.16,
       queixo: 0.85 + frac(s+'qx')*0.3,
@@ -1073,11 +1087,11 @@ let escalaDoTabuleiro = () => 1;
     modelo.traverse(o=>{ if(o.isMesh && o.visible && o.geometry && o.geometry.getAttribute('position')) pecas.push(o); });
     return {base, pecas};
   }
-  function juntarPecas(modelo, chave, org, cores){
+  function juntarPecas(modelo, chave, org, cores, tat){
     const {base, pecas} = pecasDe(modelo);
     if(!base) return null;
     let geo = geomJuntas.get(chave);
-    if(!geo){ geo = geometriaJunta(base, pecas, org, cores); guardar(geomJuntas, chave, geo); }
+    if(!geo){ geo = geometriaJunta(base, pecas, org, cores, tat); guardar(geomJuntas, chave, geo); }
     const junto = new THREE.SkinnedMesh(geo, org ? roupas().material : materialJunto());
     junto.name = 'junto';
     junto.frustumCulled = false;
@@ -1099,7 +1113,7 @@ let escalaDoTabuleiro = () => 1;
   /* (e a peça que é variante — o penteado, o boné — leva o número dela nos bits de cima) */
   const idsDeVariante = new Map();
   const idDaVariante = nome => { let k = idsDeVariante.get(nome); if(!k){ k = idsDeVariante.size + 1; idsDeVariante.set(nome, k); } return k; };
-  function geometriaJunta(base, pecas, org, cores){
+  function geometriaJunta(base, pecas, org, cores, tat){
     const idxOsso = new Map(base.skeleton.bones.map((b,i)=>[b.name, i]));
     let geo;
     {
@@ -1137,7 +1151,7 @@ let escalaDoTabuleiro = () => 1;
         const nomeM = o.material && o.material.name;
         const zona = (pano ? ZONAS_DE_ROUPA[pano] : (org && ZONAS_DE_DEBRUM[nomeM]) || ZONAS_DE_COR[nomeM] || 0) + 16 * (VARIANTE.test(o.name) ? idDaVariante(o.name) : 0);
         /* (o corte de malandro: o degradê puxa pra pele, as luzes pra cor delas) */
-        const mis = g.getAttribute('_mistura');
+        const mis = g.getAttribute('_mistura'), ta = tat && uvA ? g.getAttribute('_tatuagem') : null;
         for(let i=0;i<nV;i++){
           Z.push(zona); MI.push(mis ? mis.getX(i) : 0, mis ? mis.getY(i) : 0);
           v.fromBufferAttribute(pos, i); if(pendurada) v.applyMatrix4(m4);
@@ -1146,7 +1160,11 @@ let escalaDoTabuleiro = () => 1;
           else N.push(0, 1, 0);
           if(mis){ corV.copy(cor).lerp(corLuz, mis.getY(i)).lerp(corPele, mis.getX(i)); C.push(corV.r, corV.g, corV.b); }
           else if(col) C.push(col.getX(i), col.getY(i), col.getZ(i)); else C.push(cor.r, cor.g, cor.b);
-          const pu = uvA ? uvA.getX(i) : UV_BRANCO[0], pv = uvA ? uvA.getY(i) : UV_BRANCO[1];
+          let pu = uvA ? uvA.getX(i) : UV_BRANCO[0], pv = uvA ? uvA.getY(i) : UV_BRANCO[1];
+          if(ta && ta.getX(i) > 0 && tat[ta.getX(i)]){
+            const k = ta.getX(i), q = TATUAGENS[k === 3 ? 'pescoco' : 'braco'][tat[k] - 1];
+            pu = q[0] + q[2]*ta.getY(i); pv = q[1] + q[3]*ta.getZ(i);
+          }
           UV.push(ux + pu*uw, uy + pv*uh);
           if(pendurada){ SI.push(Math.max(0, osso), 0, 0, 0); SW.push(1, 0, 0, 0); }
           else {
@@ -1231,8 +1249,8 @@ let escalaDoTabuleiro = () => 1;
     let junto = null, chave = null;
     if(cfg.juntarPecas){
       chave = [pm?'pm':'', [...on].sort().join(','), f.desenho||0,
-               cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', org ? org.chave : ''].join('|');
-      try{ junto = juntarPecas(modelo, chave, org, cores); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
+               cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', org ? org.chave : '', pm || !f.tatuagens ? '' : f.tatuagens.join('')].join('|');
+      try{ junto = juntarPecas(modelo, chave, org, cores, pm ? null : f.tatuagens); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
     }
     /* escala: o GLB tem 1,75 m; o corpo de caixas tinha 34 na escala 1 */
     modelo.scale.setScalar(ALTURA_CAIXAS/ALTURA_GLB);
@@ -1308,7 +1326,7 @@ let escalaDoTabuleiro = () => 1;
         const cores = coresDe(nv.f, nv.pm, nv.org);
         vestir(m, nv.f, nv.pm, variantesDe(nv.f, nv.pm, nv.org), cores, 'longe');
         const {base, pecas} = pecasDe(m);
-        geo = base ? geometriaJunta(base, pecas, nv.org, cores) : null;
+        geo = base ? geometriaJunta(base, pecas, nv.org, cores, nv.pm ? null : nv.f.tatuagens) : null;
         if(geo) guardar(geomJuntasLonge, nv.chave, geo);
       }catch(err){ console.warn('nível de longe: '+(err && err.message)); geo = null; }
     }
