@@ -52,7 +52,7 @@ import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8bc0750bd6';
 import { criarMotor } from './movimentos3d.js?v=8bc0750bd6';
 import { GLTFLoader } from './GLTFLoader.js?v=8bc0750bd6';
 import { DRACOLoader } from './DRACOLoader.js?v=8bc0750bd6';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, JANELA_GLSL } from './leve3d.js?v=8bc0750bd6';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=8bc0750bd6';
 import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=8bc0750bd6';
 import { CENAS } from '../dados/cenas_blender.js?v=8bc0750bd6';
 
@@ -770,7 +770,8 @@ void main() {
         }
         const longe = cenario.voltaLeve = cenario.volta ? bairroLeve(cenario.volta) : null;
         const leve = cenario.leve = assar(longe ? [feito ? centro : cenario.raizBlender, longe.grupo] : [feito ? centro : cenario.raizBlender], cenario.longeDaRua(), janela);
-        cenario.liberar = () => { antes(); leve.liberar(); if (longe) longe.liberar(); if (feito) for (const x of feito.limpar) x.dispose(); };
+        const folhas = cenario.folhas = feito ? tufosDeFolha(centro) : null;
+        cenario.liberar = () => { antes(); leve.liberar(); if (folhas) folhas.liberar(); if (longe) longe.liberar(); if (feito) for (const x of feito.limpar) x.dispose(); };
       }
       const chave = noite ? 'noite' : tarde ? 'tarde' : 'dia';
       if (cenario.leveEm !== chave) {
@@ -1092,7 +1093,7 @@ void main() {
         if (renderer.shadowMap.enabled && ++sombrasEm % 30 === 1) cena.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && !o.castShadow && !o.isSprite && !o.userData.longe) o.castShadow = true; });
         if (QUALIDADE === 'alta' && borrar(dt)) return;
       }
-      if (cenario && cenario.leve) { cenario.leve.tela(cam, renderer.domElement.height); if (cenario.voltaLeve) cenario.voltaLeve.ver(cam, (noite ? 110 : 175) * M); }
+      if (cenario && cenario.leve) { cenario.leve.tela(cam, renderer.domElement.height); if (cenario.folhas) cenario.folhas.ver(cam, janela.value.w); if (cenario.voltaLeve) cenario.voltaLeve.ver(cam, (noite ? 110 : 175) * M); }
       renderer.render(cena, cam);
     },
     vetorDoTeclado(t) {

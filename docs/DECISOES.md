@@ -17150,5 +17150,8 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
 - **"Os cabelos bugaram"** (o dono, no mesmo dia, com 14 quadros por segundo no computador dele): o afinamento do boneco de
   peças deixava errar 3 cm, e o cabelo fica a 2 do couro. A cabeça e o penteado se afinam à parte, com erro de milímetros
   (`CABECA_TRI`); o corpo voltou ao erro de antes.
+- **A briga debaixo da árvore** (mesmo dia): com a câmera na altura da copa, a folha enchia a tela e o quadro ia de ~115 pra
+  até ~290 ms na praça A. No leve, a folha é dividida em tufos de 5 m, e o tufo bem mais perto da câmera do que o líder
+  nem se desenha (`tufosDeFolha`). Nos outros níveis ela só some no ponto.
 - A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo, e o botão
   "Outra cena" passa pelas três ruas, as três praças e a pista (`?cena3d=praca-a|praca-b|praca-c|pista`).
