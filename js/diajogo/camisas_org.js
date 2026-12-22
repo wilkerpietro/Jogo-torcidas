@@ -20,7 +20,7 @@ TO.diaJogo = TO.diaJogo || {};
 TO.diaJogo.camisas = (function(){
   const LADO = 54, TOPO = 148;                  // cm
   const FONTE = 'Anton, Impact, "Arial Black", "Inter Black", sans-serif';
-  const MODELOS = ['faixas', 'mascotes', 'arco', 'brasao', 'peito', 'sigla', 'cruz', 'ano', 'numero', 'raglan', 'verticais', 'centro', 'marca', 'tarja', 'emblema', 'fita', 'lema', 'trio', 'retro', 'polo'];
+  const MODELOS = ['faixas', 'mascotes', 'arco', 'brasao', 'peito', 'sigla', 'cruz', 'ano', 'numero', 'raglan', 'verticais', 'centro', 'marca', 'tarja', 'emblema', 'fita', 'lema', 'trio', 'retro', 'polo', 'patrulha', 'bloco', 'pichado', 'placa'];
   /* as torcidas de que o dono mandou foto: o modelo e o corte são os da
      camisa delas. `tinta` é a cor da estampa quando a paleta do jogo não
      dá a da foto; `troca` põe a 3ª cor na faixa de cima. */
@@ -44,7 +44,14 @@ TO.diaJogo.camisas = (function(){
     bamor:           {modelo:'lema',     corte:'regata',   ombro:'#1B3FA8', lema:'BONDE DO TAZ', frase:'CERCA TUDO E MONITORA'},
     os_imbativeis:   {modelo:'trio',     corte:'regata',   par:['#CC1414', '#101010'], frase:'OS BONS SÃO IMBATÍVEIS'},
     young_flu:       {modelo:'retro',    corte:'camiseta', par:['#7A1228', '#0D731A']},
-    forca_jovem_vasco: {modelo:'polo',   corte:'camiseta', linhas:['FORÇA', 'JOVEM']}
+    forca_jovem_vasco: {modelo:'polo',   corte:'camiseta', linhas:['FORÇA', 'JOVEM']},
+    jovem_fla:       {modelo:'patrulha', corte:'camiseta', par:['#CC1414', '#101010'], linhas:['TORCIDA', 'JOVEM']},
+    torcida_jovem:   {modelo:'polo',     corte:'camiseta', linhas:['TORCIDA JOVEM', ''], noPeito:'escudo'},
+    furia_jovem_botafogo: {modelo:'bloco', corte:'camiseta', tinta:'#FFFFFF', linhas:['FÚRIA', 'JOVEM']},
+    galoucura:       {modelo:'pichado',  corte:'regata',   gola:'v', frase:'NÃO PRECISA GOSTAR MAS TEM QUE RESPEITAR'},
+    /* o modelo é o da Comando Guerreiro Eldorado, que não existe no jogo:
+       fica com a Máfia Azul, do mesmo clube e das mesmas cores */
+    mafia_azul:      {modelo:'placa',    corte:'regata',   gola:'v'}
   };
 
   function hash(txt){
@@ -207,6 +214,33 @@ TO.diaJogo.camisas = (function(){
     for(const s of [-1,1]){
       c.fillStyle = cor; c.fillRect(s>0 ? 12.4 : -18, Y(127), 5.6, 35);
       if(friso){ c.fillStyle = friso; c.fillRect(s>0 ? 12.7 : -13.4, Y(127), 0.7, 35); }
+    }
+  }
+  /* a tinta que escorre do número: só nasce onde o número tem tinta embaixo,
+     o que muda de algarismo pra algarismo (por isso ele é medido à parte) */
+  function escorrido(c, txt, x, y, tam, largMax, cor, semente){
+    const E = 8, m = document.createElement('canvas'); m.width = 30*E; m.height = 30*E;
+    const q = m.getContext('2d'); q.setTransform(E, 0, 0, E, 15*E, 15*E); letra(q, txt, 0, 0, tam, largMax, '#000');
+    const d = q.getImageData(0, 0, m.width, m.height).data, tinta = (i, j) => d[(j*m.width+i)*4+3] > 128;
+    let fim = m.height-1; while(fim > 0){ let tem = false; for(let i=0;i<m.width && !tem;i++) tem = tinta(i, fim); if(tem) break; fim--; }
+    const linha = fim - Math.round(E*0.5), cols = []; for(let i=0;i<m.width;i++) if(tinta(i, linha)) cols.push(i);
+    c.fillStyle = cor;
+    for(let k=0;k<7 && cols.length;k++){
+      const h0 = hash(semente+'|e'+k), px = cols[Math.floor((k+0.5)/7*cols.length)]/E-15+x, y0 = linha/E-15+y, h = 1.5+(h0>>4)%5*0.8, w = 0.32+(h0>>7)%3*0.08;
+      c.fillRect(px-w, y0, w*2, h); c.beginPath(); c.arc(px, y0+h, w*1.35, 0, 7); c.fill();
+    }
+  }
+  /* o painel do lado com a sigla ou o nome subindo por ele */
+  function lateraisEscritas(c, cor, tinta, txt){
+    laterais(c, cor, null);
+    for(const s of [-1,1]){ c.save(); c.translate(s*14.5, Y(110.5)); c.rotate(s*Math.PI/2); letra(c, txt, 0, 0, 3.4, 29, tinta); c.restore(); }
+  }
+  /* o brasão espalhado do ombro ao peito, em carreiras desencontradas */
+  function espalhado(c, brasao, ate){
+    if(!brasao) return;
+    for(let l=0; 146-l*4.6 > ate; l++) for(let k=-6;k<=6;k++){
+      const x = k*5 + (l%2 ? 2.5 : 0), h = 146-l*4.6;
+      if(h > 130 || Math.abs(x) < 15) figura(c, brasao, x, Y(h), 3.5);   // no punho a projeção estica
     }
   }
   /* a manga raglã: a cor do ombro nasce na gola */
@@ -393,8 +427,37 @@ TO.diaJogo.camisas = (function(){
       figura(c, brasao, -9.6, Y(100.5), 5);
     } else if(modelo === 'polo'){
       const [a, b] = o.linhas || [n1, n2];
-      figura(c, brasao, 7.2, Y(123.6), 6.6);
+      figura(c, o.noPeito === 'escudo' ? escudo : brasao, 7.2, Y(123.6), 6.6);
       arco(c, a, 7.2, Y(123.6), 4.9, 2.1, 2.3, txt); arco(c, b, 7.2, Y(123.6), 4.9, 2.1, 2.3, txt, null, true);
+    } else if(modelo === 'patrulha'){
+      /* o brasão espalhado em cima, o nome em duas linhas e as faixas do
+         clube embaixo, com o escudo sobre elas */
+      const [a, b] = par(o), [l1, l2] = o.linhas || [n1, n2];
+      espalhado(c, brasao, 119);
+      c.fillStyle = a; c.fillRect(-30, Y(117.4), 60, 3.6); c.fillStyle = b; c.fillRect(-30, Y(113.8), 60, 3.6);
+      c.fillStyle = c1; c.fillRect(-30, Y(110.2), 60, 20);
+      arco(c, l1, 0, Y(96), 32.6, 4.6, 0.66, a, null); arco(c, l1, 0, Y(96), 32.6, 4.6, 0.66, b, c1);
+      if(l2) letraCheia(c, l2, 0, Y(122), 4.2, 15, b, c1, a);
+      figura(c, escudo, 0, Y(113.8), 9);
+    } else if(modelo === 'bloco'){
+      const [l1, l2] = o.linhas || [n1, n2];
+      arco(c, l1, 0, Y(100), 26.8, 6, 0.72, txt, maisClara(c1, luz(c1) > 0.5 ? -0.3 : 0.2));
+      letra(c, String(ano).slice(-2), 0, Y(120.6), 5.8, 7, txt, maisClara(c1, luz(c1) > 0.5 ? -0.3 : 0.2), 1.2);
+      figura(c, escudo, -6.6, Y(120.6), 5.6); figura(c, brasao, 6.6, Y(120.6), 6);
+      if(l2) letra(c, l2, 0, Y(115.6), 2.6, 12, txt);
+    } else if(modelo === 'pichado'){
+      figura(c, brasao, -7, Y(125.8), 6.8); figura(c, escudo, 7, Y(125.8), 6.6);
+      const s2 = String(ano).slice(-2);
+      letra(c, s2, 0, Y(113.6), 15, 20, txt);
+      escorrido(c, s2, 0, Y(113.6), 15, 20, txt, t.id);
+      figura(c, escudo, 9, Y(99), 3.4);
+    } else if(modelo === 'placa'){
+      const claro = maisClara(txt, 0.55);
+      lateraisEscritas(c, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF', sigla);
+      figura(c, brasao, -6.6, Y(125.4), 7); figura(c, escudo, 6.6, Y(125.4), 6.8);
+      c.fillStyle = claro; for(const h of [118.6, 115.4, 112.2]) c.fillRect(-12.4, Y(h), 24.8, 1.6);
+      letra(c, String(ano), 0, Y(115), 9.4, 20, txt, c1, 2.2); letra(c, String(ano), 0, Y(115), 9.4, 20, txt, claro, 0.7);
+      letra(c, frase || String(nome).toUpperCase(), 0, Y(107.4), 2.7, 19, txt);
     } else {
       figura(c, brasao, 0, Y(117), 20);
       for(const s of [-1,1]) estrela(c, s*12, Y(117), 1.6, txt);
@@ -427,19 +490,40 @@ TO.diaJogo.camisas = (function(){
       pergaminho(c, frase || 'AMOR ETERNO', Y(102.2), 21, 3.8, -0.9, o.ombro || txt, c1);
       return;
     }
+    if(modelo === 'patrulha'){
+      const [a, b] = par(o);
+      espalhado(c, brasao, 119);
+      c.fillStyle = a; c.fillRect(-30, Y(117.4), 60, 3.6); c.fillStyle = b; c.fillRect(-30, Y(113.8), 60, 3.6);
+      c.fillStyle = c1; c.fillRect(-30, Y(110.2), 60, 20);
+      c.beginPath(); c.arc(0, Y(119), 12.6, 0, 7); c.fill();
+      figura(c, brasao, 0, Y(119), 24);
+      return;
+    }
+    if(modelo === 'bloco'){
+      const [l1, l2] = o.linhas || linhasDoNome(nome), fora = maisClara(c1, luz(c1) > 0.5 ? -0.3 : 0.2);
+      arco(c, l1, 0, Y(104), 28.4, 7, 0.74, txt, fora);
+      figura(c, brasao, 0, Y(117.4), 17.5);
+      letra(c, l2 || sigla, 0, Y(104), 7, 23, txt, fora, 1.6);
+      return;
+    }
+    if(modelo === 'placa'){
+      lateraisEscritas(c, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF', sigla);
+      figura(c, brasao, 0, Y(116), 23.5);
+      return;
+    }
     if(modelo === 'retro'){ const [a, b] = par(o); arcoDuplo(c, String(nome).toUpperCase(), Y(111), 20, 5.6, 1.1, a, b); return; }
     if(modelo === 'polo'){
       arco(c, String(nome).toUpperCase(), 0, Y(94), 36, 4.4, 0.6, txt); figura(c, brasao, 0, Y(115.5), 17);
       return;
     }
-    if(/^(fita|lema|trio)$/.test(modelo)){
+    if(/^(fita|lema|trio|pichado)$/.test(modelo)){
       /* o brasão no meio e a frase da casa em duas linhas embaixo dele */
       const tom = modelo === 'trio' ? par(o)[0] : o.ombro || txt, b = [c3, c2, '#101010'].find(x => x !== tom && x !== c1) || borda;
       if(modelo === 'fita') for(const s of [-1,1]){
         c.fillStyle = txt; c.fillRect(s>0 ? 16.2 : -30, Y(134), 13.8, 6);
         letra(c, String(o.ano).slice(-2), s*20.6, Y(131), 4.8, 6, legivel(txt, c1));
       }
-      const alto = modelo === 'trio' ? String(o.ano) : modelo === 'lema' ? String(nome).toUpperCase() : null;
+      const alto = modelo === 'trio' ? String(o.ano) : modelo !== 'fita' ? String(nome).toUpperCase() : null;
       if(alto) arco(c, alto, 0, Y(108), 24.4, 5.2, 0.8, tom, c1);
       figura(c, brasao, 0, Y(alto ? 118.4 : 120), alto ? 18.5 : 21);
       const [f1, f2] = linhasDoNome(frase || nome);
@@ -510,7 +594,7 @@ TO.diaJogo.camisas = (function(){
                escudo: modo === 'cores' ? null : imagem(`img/escudos/clube-${t.clubeId}.png`, aoChegar)};
     const regata = o.regata = corte(t, opc) === 'regata';
     const deb = debrum(cores, t.id), deb2 = cores.cor3 && cores.cor3 !== deb ? cores.cor3 : null;
-    const gola = hash(t.id+'|gola') % 2 ? 'v' : 'careca';
+    const gola = o.gola || (hash(t.id+'|gola') % 2 ? 'v' : 'careca');
     for(const lado2 of [0,1]){
       const pano = document.createElement('canvas'), pele = document.createElement('canvas');
       pano.width = pano.height = pele.width = pele.height = lado;
@@ -534,7 +618,7 @@ TO.diaJogo.camisas = (function(){
         c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'destination-out'; c.drawImage(pele, 0, 0);
       } else {
         /* a manga da camiseta é lisa: a estampa não passa do ombro */
-        if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema|fita)$/.test(o.modelo)) for(const s of [-1,1]){
+        if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema|fita|patrulha)$/.test(o.modelo)) for(const s of [-1,1]){
           c.fillStyle = c1; c.fillRect(s>0 ? 16.2 : -30, -1, 13.8, Y(126)+1);
         }
       }
