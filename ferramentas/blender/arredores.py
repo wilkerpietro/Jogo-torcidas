@@ -238,7 +238,14 @@ def telhado(pts, h, tipo, rnd, mat_parede):
     n = len(pts); A = area(pts)
     cx = sum(p[0] for p in pts) / n; cy = sum(p[1] for p in pts) / n
     if tipo == 'laje':
-        K.face([(x, y, h) for x, y in pts], M['laje'])
+        # (a laje em triângulos virados pra cima: o polígono torto do mapa, feito face única, saía preto visto de cima)
+        vs = [K.bm.verts.new((x, y, h)) for x, y in pts]
+        es = [K.bm.edges.new((vs[i], vs[(i + 1) % n])) for i in range(n)]
+        r_ = bmesh.ops.triangle_fill(K.bm, use_beauty=True, use_dissolve=False, edges=es)
+        for f in r_['geom']:
+            if isinstance(f, bmesh.types.BMFace):
+                f.material_index = M['laje']; f.normal_update()
+                if f.normal.z < 0: f.normal_flip()
         for i in range(n):
             (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
             L = math.hypot(bx - ax, by - ay)

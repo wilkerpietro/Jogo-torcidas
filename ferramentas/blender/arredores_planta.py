@@ -1072,7 +1072,7 @@ log('variações:', ', '.join(repr(k) for k in variantes))
 
 # (o Street View em volta do estádio: terra e areia batida, capim seco, a esplanada de concreto — não gramado. A grama do
 # mapa e a do satélite que ficam a menos de 150 m do estádio viram o chão de terra; a ilha da rotatória continua grama)
-_terra = SOLIDO.buffer(150)
+_terra = SOLIDO.buffer(150).difference(Point(0, 0).buffer(80))   # (o gramado do campo, lá dentro, fica)
 verde = verde.difference(_terra)
 sat_chao['sat_grama'] = sat_chao['sat_grama'].difference(_terra)
 # (o Centro de Formação Olímpica, do outro lado da Alberto Craveiro: a fachada de placas verdes, brancas e cinza)
