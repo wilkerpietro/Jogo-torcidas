@@ -3701,9 +3701,9 @@ header.capa-cidade{background-size:cover; background-position:center;
    ========================================================= */
 #djPalco.comandos #djComandos{display:none !important}
 /* O JOYSTICK DE VOLTA (13/12/2026): nos três comandos o pad volta, só com
-   a bola e as duas ações que o líder guardou — chamar e bomba (bater é
-   sozinho); o resto do pad some */
-#djPalco.comandos #djPad .pad-q, #djPalco.comandos #djPad .pad-f, #djPalco.comandos #djPad .pad-2,
+   a bola e as ações do líder — bater (de volta em 22/12/2026), chamar e
+   bomba; o resto do pad some */
+#djPalco.comandos #djPad .pad-f, #djPalco.comandos #djPad .pad-2,
 #djPalco.comandos #djPad .pad-r, #djPalco.comandos #djPad .pad-v, #djPalco.comandos #djPad .pad-x,
 #djPalco.comandos #djPad .pad-enter{display:none !important}
 #djCmd .cmd-bomba.on{background:#c9761e; border-color:#e8a04a; color:#15140f}
@@ -3725,6 +3725,21 @@ header.capa-cidade{background-size:cover; background-position:center;
 @keyframes cmdPisca{50%{opacity:.55}}
 #djCmd .cmd:disabled{opacity:.35; cursor:default}
 #djCmd .cmd-pausa, #djCmd .cmd-entrar{min-width:0; font-size:13px}
+#djCmd .cmd-bater{background:#5a2620; border-color:#a4493b; touch-action:manipulation}
+#djCmd .cmd-bater:active{background:#b8483a}
+/* O APERTO (22/12/2026): os botões em sequência, no meio da tela, acima dos comandos */
+#djAperto{position:absolute; left:50%; bottom:24%; transform:translateX(-50%); z-index:7; width:min(320px, calc(100% - 32px));
+  display:flex; flex-direction:column; align-items:center; gap:7px; padding:14px 18px; cursor:pointer;
+  background:rgba(12,12,14,.88); border:2px solid #d9705f; border-radius:8px; color:var(--texto);
+  touch-action:manipulation; user-select:none; -webkit-user-select:none}
+#djAperto[hidden]{display:none}
+#djAperto b{font:700 22px var(--mono); letter-spacing:.05em; color:#f0d68a}
+#djAperto span{font-size:14px}
+#djAperto i{display:block; width:100%; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.14)}
+#djAperto i u{display:block; height:100%; width:0}
+#djAperto .feito{height:14px} #djAperto .feito u{background:#7fc2a0}
+#djAperto .tempo{height:4px} #djAperto .tempo u{background:#d9705f}
+#djAperto.bate{border-color:#f0d68a}
 #djFaixa .fx-balanca{gap:7px; flex:0 1 auto}
 #djFaixa .fx-balanca[hidden]{display:none}
 .fx-balanca .rot{font-size:11px; letter-spacing:.08em; white-space:nowrap; opacity:.9}
@@ -3745,7 +3760,7 @@ header.capa-cidade{background-size:cover; background-position:center;
   #djCmd .cmd-pausa{flex:0 0 52px}
   /* (no celular chamar e bomba ficam no pad, do lado da bola: a bomba de
      lá é a de segurar e arrastar) */
-  #djPalco.com-pad #djCmd .cmd-chamar, #djPalco.com-pad #djCmd .cmd-bomba{display:none}
+  #djPalco.com-pad #djCmd .cmd-bater, #djPalco.com-pad #djCmd .cmd-chamar, #djPalco.com-pad #djCmd .cmd-bomba{display:none}
   #djPalco.comandos .dj-pad{flex-direction:row; align-items:center; gap:10px}
   #djPalco.comandos .pad-linhas{flex:1 1 auto; flex-direction:row}
   #djPalco.comandos .pad-linhas .pad-acoes{flex:1 1 0}

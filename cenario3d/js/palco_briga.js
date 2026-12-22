@@ -66,6 +66,7 @@ const noiteLigada = () => { try { return localStorage.getItem('briga3d-dia') !==
    e o bonde deles vem pra cima),
    aoLimpar(), semGrades (o boneco não desenha as grades do combate) e
    comDia(discos) (os bonecos do dia de jogo que ficam em volta) } */
+import { criarBarras } from './barras_vida.js?v=e37a74a893';
 export function palcoDeBriga(o) {
   const { C, M } = o, K = o.escala || 1, NOITE = noiteLigada(), VIS = NOITE ? VISTAS_NOITE : (o.vistas || VISTAS);
   /* A HORA NO RELÓGIO DA BRIGA (o HUD do jogo de feed, ponte.js): a da
@@ -214,7 +215,8 @@ export function palcoDeBriga(o) {
   }
   /* O NOME DO LÍDER em cima da cabeça, com a barra de vida (a camada 2D
      da cena, que fazia isso, não existe no palco da cidade) */
-  let rotulo = null;
+  let rotulo = null, barras = null;
+  const PB = {}, cabeca = d => { const q = pos(d.x, d.y, d, PB); if (q) q.y += 2.02 * M; return q; };
   const PL = {}, QL = {};
   function desenharLider() {
     const l = lider();
@@ -528,6 +530,7 @@ export function palcoDeBriga(o) {
         if (!montado) return;
         grupo = new THREE.Group(); grupo.name = 'palco da briga';
         C.vida.cena.add(grupo);
+        barras = criarBarras(THREE, M); grupo.add(barras.malha);
       }).catch(() => {});
       if (NOITE && C.vida.cenaNoturna) { C.vida.cenaNoturna(NOITE_CENA); ligarVinheta(true); }
       rotulo = document.createElement('div');
@@ -543,6 +546,7 @@ export function palcoDeBriga(o) {
       desenharPanos(j);
       desenharObjetivo(j);
       desenharLider();
+      if (barras) barras.desenhar(j, cabeca);
       desenharMira(j);
       if (NOITE) { try { desenharNoite(j); } catch (e) { console.error('palco da briga, a noite:', e); } }
       if (o.aCadaQuadro) { try { o.aCadaQuadro(j, THREE, grupo); } catch (e) { console.error('palco da briga:', e); } }

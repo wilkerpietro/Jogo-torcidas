@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=8bc0750bd6';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=e37a74a893';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -1742,6 +1742,28 @@ let escalaDoTabuleiro = () => 1;
     }
   }
 
+  /* O PASSO DE BRIGA (22/12/2026, a briga em bloco): andando de frente pro
+     rival — de lado, pra trás ou entrando —, a guarda fica no alto e só as
+     pernas trabalham: passo curto e rápido, na direção de verdade (o ciclo
+     anda pra trás quando ele recua), o joelho dobrado e o tronco pesando pro
+     lado do movimento. Antes ele "marchava" pra frente, de braço balançando,
+     enquanto o corpo ia de lado */
+  function passoDeBriga(p, f, vel, dt, t){
+    const e = f.estilo, sy = Math.sin(f.yaw), cy = Math.cos(f.yaw), v = Math.max(vel, 1);
+    const fr = (f.vx*sy + f.vz*cy)/v, la = (f.vx*cy - f.vz*sy)/v;      // pra frente e pro lado, de -1 a 1
+    guarda(p, f, t);
+    const forte = Math.min(1, vel/70);
+    f.cicloB = (f.cicloB||0) + dt*(7.5 + 5*forte)*(fr < -0.25 ? -1 : 1);
+    const c = f.cicloB, s = Math.sin(c), amp = (0.20 + 0.34*forte)*(0.35 + 0.65*Math.abs(fr));
+    /* os pés já abertos em base; o passo vai por cima */
+    p.coxa = [-0.26 + s*amp, 0.24 - s*amp];
+    const ergue = 0.30 + 0.35*forte;
+    p.joelho = [0.42 + ergue*Math.max(0, -Math.cos(c)), 0.40 + ergue*Math.max(0, Math.cos(c))];
+    p.y = -1.9 + 0.8*Math.abs(s) - (e.pesado?0.5:0);
+    p.tomba = -0.13*la + 0.03*Math.sin(c); p.inclina += 0.10*fr*(0.5 + forte); p.gira += 0.10*la + 0.06*s;
+    p.olhaY = -0.10*la;
+  }
+
   /* TORCER (retaguarda, longe da briga): braço no alto bombando,
      palmas baixas, palmas altas, pulando, apontando. As palmas foram
      pedido do dono (06/09/2026) — o "braços abertos" saiu. */
@@ -2788,6 +2810,9 @@ let escalaDoTabuleiro = () => 1;
       const andando = passo(p, f, vel / (d.passada || 1), dt, corre, emBriga ? 20 : 6);
       /* (o que o movimento gravado lê: `cfg.gravado`, mais abaixo) */
       f._andando = andando; f._corre = corre; f._vel = vel;
+      /* (na luta, o passo é o de briga: escrito aqui, sem o andar gravado) */
+      const naLuta = !corre && vel >= 9 && J.t - (d.passoDeLuta ?? -99) < 0.2;
+      f._naLuta = naLuta;
       /* o jeito do dia de jogo (a festa na sede, o bonde, a fila): no relógio de verdade, mesmo na multidão leve */
       const jeito = d.jeito;
       if(!andando) parado(p, f, jeito ? tAnim : ti);
@@ -2835,6 +2860,7 @@ let escalaDoTabuleiro = () => 1;
       else if(d.tirando && !andando){ socorrerPose(p, f, t); rapidez = 12; f.ataque = null; f.provoca = null; }
       else if(f.provoca){ provocar(p, f, t, dt); rapidez = 10; f.ataque = null; }
       else if(d.apanhou > 0 && !andando){ cobrirSe(p, f, t); rapidez = 16; f.ataque = null; }
+      else if(naLuta){ passoDeBriga(p, f, vel, dt, t); rapidez = 16; f.ataque = null; }
       else if(d.hostil > 0 && !andando && !corre){ guarda(p, f, ti); rapidez = 12; f.ataque = null; }
       else if(!andando && d.linha==='retaguarda' && !J.paz && !leve){ torcer(p, f, t, dt); rapidez = 9; f.ataque = null; }
       else { f.ataque = null; rapidez = andando ? 14 : jeito ? 8 : 5; }

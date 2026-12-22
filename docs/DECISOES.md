@@ -17207,3 +17207,31 @@ Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a lut
 - **Muito menor não tem briga, nem cena** (dono, 22/12/2026): "a MOF, se tiver 30 membros, contra a TUF, ela não vai procurar briga se a TUF tiver 120 membros [...] não precisa nem criar, nem a cena existir, porque não vai ter briga". Hoje a cena ainda pode abrir e acabar em "Eles correram" (`MINORIA`, 40%), e o piso de 55% de 18/11/2026 (`PISO_ATAQUE`) acerta os números pra cena existir. **Decisão do dono, no mesmo dia, depois de ver como está: "essa regra já está boa. Da forma que está, pode manter, não precisa mexer".** Ficam iguais `MINORIA`, `PISO_ATAQUE`, o corte de metade em `ataquesContraNos` e o prestígio da fuga.
 - **Toda cena que abre é pra brigar** (dono, 22/12/2026): "eu quero que toda cena que abra no jogo seja em prol de brigar e que ninguém fique esperando decisão de que vai ter briga ou não". Caiu a proposta de o rival menor ir embora se o jogador ficar no SEGURA. No lugar (falta o ok): o menor aguarda recuado só por uns 8 s e, se ninguém for nele, ele vem. Ainda sem código.
 - **Contra o menor, a iniciativa é do jogador** (dono, 22/12/2026): "se eu for o que optou por [...] iniciar a briga, se eu estiver maior, obviamente eu vou tomar as rédeas da briga e o menor vai esperar. E se ele tomar baixas rápido, aí sim ele vai recuar conforme já está acontecendo hoje. Nessa parte, eu não tenho muito o que reclamar". Caiu o relógio de 8 s: o menor atacado por nós espera até a gente ir. A fuga dele por baixas (`P.debandada`) fica como está. Leitura minha, falta o ok: se foi o rival que começou a briga, ele vem pra cima mesmo menor. Ainda sem código.
+
+### O que foi feito: a briga em bloco, o Bater de volta, o aperto e as barrinhas (22/12/2026)
+
+**O ok do dono**: "Tudo certo. Eu gostei, li tudo e aprovei. Agora, o que me incomoda [...] é a mecânica da briga em si [...] a forma que eles se distanciam, se aproximam de forma aleatória, deve ser mais viva". E o limite: "como a torcida organizada briga em conjunto, não pode ficar algo tão disperso. Os bonecos podem tomar decisão por si só. Mas a decisão de recuar, de atacar, de ir para cima, normalmente na briga ela ocorre em conjunto".
+
+Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Estádio, arredores, sede com porta e abrigo não usam a briga em bloco.
+
+- **O começo** (`comecoDaBriga`): rival com 80% da nossa gente ou mais vem pra cima; o menor que nós atacamos espera em bloco, os fortes na frente; se foi o rival que começou, ele vem mesmo menor. A regra do muito menor não mudou.
+- **As ondas** (`passoDaOnda`): choque, um lado recua inteiro e de frente, os dois voltam. Caiu um forte da frente (`sentirQueda`): o bonde revida ou recua junto.
+- **O detalhe é de cada um** (`passoDaLuta`): mede de lado, entra, dá os golpes, sai. No máximo dois em cima de cada um; no presidente, um só, pra ser duelo.
+- **O fundo** tem lugar fixo atrás da própria frente (antes sorteava um lugar novo a cada 3 a 8 s: era o vai e volta sem motivo).
+- **O passo de briga** (`passoDeBriga`, em `bonecos3_cena.js`): de lado e pra trás com a guarda alta, no lugar do andar pra frente deslizando.
+- **O Chamar em bloco**: quem cede recua junto e de frente. Antes virava as costas por 2,5 s, e só isso decidia a briga na praça. Quem atendeu volta pro fundo quando o chamado acaba, e o rival só chama depois do primeiro contato.
+
+**O Bater voltou** ("eu acho hoje que a gente deve voltar com o comando de bater"): desfaz o "Sem bater. Isso vai automático" de 13/12/2026. Tecla Q, botão no painel, botão no pad do celular. Sem apertar, o presidente segue batendo sozinho. Vale em toda cena com os comandos, estádio incluído. A mira prefere quem está com menos vida.
+
+**O aperto** (`APERTO`): apertar em sequência, "até 3 vezes numa mesma briga em momentos tensos", sempre num duelo do presidente. Soltar (agarraram: 9 toques em 2,6 s), levantar (caiu, com o jogador agindo: 6 em 2,0 s) e derrubar (acertou um rival com menos de 45% da vida: 10 em 2,6 s). Entre um e outro, 8 s. Durante o aperto o presidente leva 40% do dano e o bonde segue a ordem que tinha.
+
+**As barrinhas** (`barras_vida.js`): em cima de quem já apanhou; rival em vermelho (amarelo abaixo de 35%), nosso em verde; o alvo do presidente fica maior e com borda dourada. Uma chamada de desenho só.
+
+**Medido** (20 contra 20 na bancada, brigas inteiras simuladas; amostras de 8 a 11, então é faixa e não conta exata; as da rua A, da rua B e da pista são de pouco antes do último ajuste, que suavizou o recuo do lado mais fraco):
+- Contato aos 10 a 11 s contra rival parecido (era de 16 a 22 s). Contra o menor que espera, 20 s.
+- Com forças iguais e o jogador simulado agindo: 7 vitórias de 11 na praça A e 7 de 9 na rua B. Antes da correção do Chamar, forças iguais davam 1 de 10 na rua A, sem o jogador agir.
+- Com o elenco do teste, uns 5 a 7% mais fraco: 5 de 9 na rua A, 6 de 8 na pista, 2 de 11 na praça A, 1 de 10 na praça B. Lugar aberto pune mais quem é mais fraco.
+- Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
+- Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
+
+**Falta**: a PM que só chega quando a briga demora ou tem ferido demais e dispersa pela distância; o resgate; motos e cavalaria. Se os arredores entram na briga em bloco, o dono não disse: ficaram como estavam.

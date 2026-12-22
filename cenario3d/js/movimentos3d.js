@@ -231,6 +231,7 @@ export function criarMotor(MOVIMENTOS, OSSOS){
     }
     if(d.segurando || d.seguradoPor || d.chamou > J.t - 1.3 || (J.reuniao && J.falante) || d.socorrendo || d.tirando || f.provoca) return null;
     if((d.defendendo > 0 || d.apanhou > 0) && !f._andando) return null;
+    if(f._naLuta) return null;             // o passo de briga (de lado, pra trás) é da pose escrita
     if(f._andando){
       c.modelo.getWorldScale(_s);
       const v = (f._vel || 0) / (_s.x || 1);                 // m/s do boneco
