@@ -43,6 +43,8 @@ S = d['escala']; WA, HA = d['largura'], d['altura']
 COLS, ROWS = WA // CEL, HA // CEL
 QUADRO = box(cu - U, cv - V, cu + U, cv + V)
 GRANDE = QUADRO.buffer(30, join_style='mitre')
+if '--sem-puxar' not in sys.argv:       # (o pedaço do noroeste anda pro sudeste: o canto de cima dele vem de fora do quadro)
+    GRANDE = unary_union([GRANDE, box(cu - U - 30, cv - V - 30, cu + U + 30, cv + V + 120)])
 calc = d['calcada']
 px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
 log = lambda *a: print(*a, flush=True)
@@ -116,6 +118,71 @@ for p in P['predios']:
                     'g': g.simplify(0.15)})
 log('prédios:', len(predios), '| telhados:', {k: sum(1 for p in predios if p['telhado'] == k) for k in ('laje', 'telha', 'fibro')})
 casas = unary_union([p['g'] for p in predios])
+import math
+
+# ---------------- AS CASAS QUE O MAPA NÃO TEM (o satélite mostra) ----------------
+# (dono, 22/12/2026: "As casas também não preencheram direito os espaços"). O mapa tem só parte das casas; o satélite mostra o
+# quarteirão cheio. Em cada quarteirão, de frente pra rua, a cada lote de 6 a 9 m: se o satélite mostra telhado ali (a telha
+# de cerâmica, laranja, ou o telhado claro de laje e fibrocimento junto com ela) e o mapa não tem prédio, entra uma casa do
+# tamanho do lote (uns 11 a 17 m de fundo), colada na calçada ou recuada atrás do muro da garagem.
+import random as _random
+from shapely.geometry.polygon import orient as _orient
+_I = SAT.astype(int); _lum = _I.mean(-1); _sat = _I.max(-1) - _I.min(-1)
+TELHA_SAT = ((_I[..., 0] - _I[..., 1]) > 35) & ((_I[..., 0] - _I[..., 2]) > 55) & (_lum < 190)
+CLARO_SAT = (_sat < 25) & (_lum > 150)
+
+
+def fracao(g, mk):
+    pts = [((u - (cu - U)) * 2, ((cv + V) - v) * 2) for u, v in g.exterior.coords]
+    xs = [a for a, _ in pts]; ys = [b for _, b in pts]
+    x0, x1 = int(max(0, min(xs))), int(min(SAT.shape[1] - 1, max(xs))); y0, y1 = int(max(0, min(ys))), int(min(SAT.shape[0] - 1, max(ys)))
+    if x1 - x0 < 2 or y1 - y0 < 2: return 0.0
+    m = Image.new('L', (x1 - x0 + 1, y1 - y0 + 1), 0); ImageDraw.Draw(m).polygon([(a - x0, b - y0) for a, b in pts], fill=255)
+    m = np.asarray(m) > 0
+    return float(mk[y0:y1 + 1, x0:x1 + 1][m].mean()) if m.sum() > 8 else 0.0
+
+
+_rng = _random.Random(11)
+ocup = casas.buffer(0.4)
+_quart = QUADRO.difference(via.buffer(0.05)).difference(piso)
+novas = 0
+for b in getattr(_quart, 'geoms', [_quart]):
+    if b.area < 80 or b.distance(SOLIDO) < 25 or b.geom_type != 'Polygon': continue
+    b = _orient(b.simplify(0.5), 1.0); cs = list(b.exterior.coords)
+    for (ax, ay), (bx, by) in zip(cs, cs[1:]):
+        L = math.hypot(bx - ax, by - ay)
+        if L < 5: continue
+        ex, ey = (bx - ax) / L, (by - ay) / L; nx, ny = -ey, ex                 # (pra dentro do quarteirão)
+        mx, my = (ax + bx) / 2 - nx * 2.5, (ay + by) / 2 - ny * 2.5
+        if not via.contains(Point(mx, my)): continue                             # (a beira não dá pra rua)
+        s = 0.0
+        while s < L - 4:
+            w = min(_rng.uniform(6, 9), L - s)
+            if L - s - w < 4: w = L - s
+            if w > 13: w = w / 2
+            p0 = (ax + ex * s, ay + ey * s); p1 = (ax + ex * (s + w), ay + ey * (s + w)); s += w
+            fundo = _rng.uniform(11, 17)
+            lote = Polygon([p0, p1, (p1[0] + nx * fundo, p1[1] + ny * fundo), (p0[0] + nx * fundo, p0[1] + ny * fundo)]).intersection(b)
+            if lote.is_empty or lote.area < 30 or lote.intersection(ocup).area > 0.25 * lote.area: continue
+            if lote.geom_type != 'Polygon': continue
+            ft = fracao(lote, TELHA_SAT); fc = fracao(lote, CLARO_SAT)
+            if not (ft >= 0.4 or (ft >= 0.15 and ft + fc >= 0.7)): continue
+            recuo = 0.0 if _rng.random() < 0.6 or fundo < 12 else 2.8
+            casa = Polygon([(p0[0] + ex * 0.1 + nx * recuo, p0[1] + ey * 0.1 + ny * recuo), (p1[0] - ex * 0.1 + nx * recuo, p1[1] - ey * 0.1 + ny * recuo),
+                            (p1[0] - ex * 0.1 + nx * fundo, p1[1] - ey * 0.1 + ny * fundo), (p0[0] + ex * 0.1 + nx * fundo, p0[1] + ey * 0.1 + ny * fundo)])
+            casa = casa.intersection(b).difference(ocup)
+            if casa.geom_type == 'MultiPolygon': casa = max(casa.geoms, key=lambda x: x.area)
+            if casa.is_empty or casa.geom_type != 'Polygon' or casa.area < 25: continue
+            casa = casa.simplify(0.15)
+            dois = _rng.random() < 0.3
+            k, cor = telhado(casa)
+            if k is None: k = 'telha'
+            if ft >= 0.4: k = 'telha'
+            predios.append({'osm': None, 'tipo': 'house', 'nome': '', 'altura': 6.2 if dois else 3.2, 'andares': 2 if dois else 1,
+                            'telhado': k, 'cor_telhado': cor, 'rua': '', 'uso': '', 'loja': '', 'g': casa, 'satelite': True})
+            ocup = unary_union([ocup, casa.buffer(0.3)]); novas += 1
+casas = unary_union([p['g'] for p in predios])
+log('casas do satélite: %d novas (o mapa não tinha) → %d prédios' % (novas, len(predios)))
 
 # ---------------- OS QUARTEIRÕES: público ou particular ----------------
 quarteiroes = GRANDE.difference(via.buffer(0.05))
@@ -323,141 +390,292 @@ log('esplanada (vias de serviço perto do estádio): %.0f m²' % esplanada_srv.a
 log('fachadas pra rua:', sum(len(p['frente']) for p in predios), 'paredes em', sum(1 for p in predios if p['frente']), 'prédios')
 log('detalhe: %d faixas, %d postes de rede (%d do mapa), %d vãos de fio' % (len(faixas), len(rede), sum(1 for pt in P['pontos'] if pt['k'] == 'poste_rede'), len(fios)))
 
-# ---------------- PUXAR A CIDADE ATÉ O ESTÁDIO ----------------
-# (dono, 22/12/2026: "Reduza o mapa do Castelão pro estádio ficar todo sem essa esplanada e a entrada do estádio ser toda na
-# calçada"). Em cada rumo a partir do meio do estádio, a faixa entre a parede (+ a calçada de CALC_EST m) e o primeiro asfalto
-# de rua de verdade some, e o que está além anda pra dentro esse tanto. O corte é suavizado entre rumos vizinhos (sem passar
-# do que cada rumo tem), pra rua não quebrar. O prédio anda inteiro (não entorta); o ponto que cai na faixa sai.
+# ---------------- TRAZER O NOROESTE PRA PERTO DO ESTÁDIO ----------------
+# (dono, 22/12/2026, com a planta riscada: "deixe de distorcer tanto as ruas, a rotatória não ficou esteticamente agradável";
+# "A parte leste do mapa não precisa de alterações. Traga somente a parte amarela pra mais perto, acho que encaixa bem").
+# O pedaço do noroeste — o bairro, a Av. do Contorno e a calçada dela, do lado de cima da Alberto Craveiro — anda INTEIRO,
+# sem entortar, deslizando ao longo da Alberto Craveiro (a Contorno é perpendicular a ela: o cruzamento continua inteiro),
+# até a calçada da Contorno ficar a CALC_EST m da parede do estádio. O que estava debaixo de onde ele chega (o
+# estacionamento, a ponta oeste do terreno do norte, a esplanada do noroeste) sai. O leste, a rotatória e o sudoeste ficam
+# onde estão. A ponta de cima da Contorno se liga de novo ao trecho dela que ficou, por uma curva. A beira oeste que fica
+# vazia sai do mapa.
 import math
 PUXAR = '--sem-puxar' not in sys.argv
 CALC_EST = 6.0
-from shapely.ops import transform as _transf
-from shapely.geometry import LinearRing
-centro = SOLIDO.centroid; CX, CY = centro.x, centro.y
-NB = 720
-anel_rua = so_ruas.intersection(QUADRO)
-Rb = np.zeros(NB); Eb = np.zeros(NB)
-for k in range(NB):
-    a = 2 * math.pi * k / NB; dx, dy = math.cos(a), math.sin(a)
-    raio = LineString([(CX, CY), (CX + dx * 2000, CY + dy * 2000)])
-    ib = raio.intersection(SOLIDO.exterior)
-    pts = [g for g in getattr(ib, 'geoms', [ib]) if g.geom_type == 'Point']
-    Rb[k] = max(math.hypot(g.x - CX, g.y - CY) for g in pts) if pts else 0
-    fora = LineString([(CX + dx * Rb[k], CY + dy * Rb[k]), (CX + dx * 2000, CY + dy * 2000)]).intersection(anel_rua)
-    ds = []
-    for g in getattr(fora, 'geoms', [fora]):
-        if g.is_empty: continue
-        for c in (g.coords if g.geom_type == 'LineString' else [(g.x, g.y)] if g.geom_type == 'Point' else []):
-            ds.append(math.hypot(c[0] - CX, c[1] - CY))
-    Eb[k] = (min(ds) - Rb[k]) if ds else 0.0
-sh = np.clip(Eb - CALC_EST, 0, 220) if PUXAR else np.zeros(NB)
-# (dono: "deixe de distorcer tanto as ruas, a rotatória não ficou esteticamente agradável": o corte muda devagar de um rumo
-# pro outro — a rua só faz curva suave e a rotatória anda quase inteira; o que sobrar entre o estádio e a rua vira calçada)
-import os as _os
-ERO = int(float(_os.environ.get('PUXA_ERO', '25')) * NB / 360); SIG = float(_os.environ.get('PUXA_SIG', '14')) * NB / 360
-bruto = sh.copy()
-ero = np.array([sh[[(k + j) % NB for j in range(-ERO, ERO + 1)]].min() for k in range(NB)])
-J = int(3 * SIG); ker = np.exp(-0.5 * (np.arange(-J, J + 1) / SIG) ** 2); ker /= ker.sum()
-sh = np.array([sum(ero[(k + j) % NB] * ker[j + J] for j in range(-J, J + 1)) for k in range(NB)])
-sobra = np.clip(bruto - sh, 0, None)
-log('puxada: sobra entre o estádio e a rua — mediana %.0f m, 90%% até %.0f m' % (np.median(sobra), np.percentile(sobra, 90)))
-log('puxada: corte de %.0f a %.0f m (média %.0f m)' % (sh.min(), sh.max(), sh.mean()))
+from shapely import affinity
+from shapely.prepared import prep as _prep
 
 
-def _bin(x, y):
-    a = math.atan2(y - CY, x - CX) % (2 * math.pi); f = a / (2 * math.pi) * NB; k = int(f) % NB; t = f - int(f)
-    return k, (k + 1) % NB, t
+def rua_por_nome(nome, filtro):
+    return [r for r in d['ruas'] if r.get('nome', '') == nome and filtro(r['pts'])]
 
 
-def polar(x, y):
-    k0, k1, t = _bin(x, y)
-    return Rb[k0] * (1 - t) + Rb[k1] * t + CALC_EST, sh[k0] * (1 - t) + sh[k1] * t
-
-
-def na_faixa(x, y):
-    ini, c = polar(x, y); r = math.hypot(x - CX, y - CY)
-    return ini < r < ini + c - 0.01
-
-
-def puxa(x, y, *z):
-    ini, c = polar(x, y); r = math.hypot(x - CX, y - CY)
-    if r <= ini or r == 0: return (x, y)
-    r2 = ini if r < ini + c else r - c
-    return (CX + (x - CX) * r2 / r, CY + (y - CY) * r2 / r)
-
-
-angs = [2 * math.pi * k / NB for k in range(NB)]
-faixa_corte = Polygon([(CX + math.cos(a) * (Rb[k] + CALC_EST + sh[k] + 0.02), CY + math.sin(a) * (Rb[k] + CALC_EST + sh[k] + 0.02)) for k, a in enumerate(angs)],
-                      [[(CX + math.cos(a) * (Rb[k] + CALC_EST), CY + math.sin(a) * (Rb[k] + CALC_EST)) for k, a in enumerate(angs)]]).buffer(0)
-
-
-def PG(g, passo=3.0):
-    """o polígono ou a linha: tira a faixa, põe ponto a cada `passo` m (a puxada entorta de leve) e puxa"""
-    if g is None or g.is_empty: return g
-    g = g.difference(faixa_corte)
-    if g.is_empty: return g
-    return _transf(puxa, g.segmentize(passo)).buffer(0) if g.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else _transf(puxa, g.segmentize(passo))
-
-
-def PL(pts):
-    """a linha (lista de pontos) puxada: os pedaços que sobram fora da faixa"""
-    if len(pts) < 2: return []
-    g = PG(LineString(pts))
-    return [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(g, 'geoms', [g]) if s_.geom_type == 'LineString' and len(s_.coords) > 1]
+def mais_perto(pts, alvo):
+    return min(range(len(pts)), key=lambda i: (pts[i][0] - alvo[0]) ** 2 + (pts[i][1] - alvo[1]) ** 2)
 
 
 if PUXAR:
+    # a Alberto Craveiro do lado norte (a pista de cima) dá o rumo: a reta que passa pelos pontos dela no oeste
+    alb = [c for r in rua_por_nome('Avenida Alberto Craveiro', lambda p: True) for c in r['pts'] if c[0] < -100]
+    contorno = [r for r in rua_por_nome('Avenida do Contorno', lambda p: min(c[0] for c in p) < -150)]
+    # (a pista de cima da Alberto e a pista de fora da Contorno: as de 14 m e 13,2/10 m, achadas pelo lado)
+    A = np.array(alb, float); m0 = A.mean(0); _, _, vt = np.linalg.svd(A - m0); dx, dy = vt[0]
+    if dx < 0: dx, dy = -dx, -dy                                         # (pro leste-sudeste, rumo ao estádio)
+    nx_, ny_ = -dy, dx                                                   # (o lado de cima da avenida)
+    lado_alb = lambda c: (c[0] - m0[0]) * nx_ + (c[1] - m0[1]) * ny_
+    # a linha de corte: a pista de cima da Alberto (do oeste até a Contorno) e a pista de dentro da Contorno (a do leste)
+    pista_alb = max((r for r in rua_por_nome('Avenida Alberto Craveiro', lambda p: max(c[0] for c in p) < -380)),
+                    key=lambda r: np.mean([lado_alb(c) for c in r['pts']]))
+    pista_con = max((r for r in contorno if min(c[1] for c in r['pts']) < 60 and max(c[1] for c in r['pts']) > 200),
+                    key=lambda r: np.mean([c[0] * dx + c[1] * dy for c in r['pts']]))
+    alto = [r for r in contorno if len(r['pts']) > 3 and max(c[1] for c in r['pts']) > cv + V]
+    alto = alto[0]['pts'] if alto else []
+    pa = sorted(pista_alb['pts'], key=lambda c: c[0])                   # (oeste → leste)
+    pc = sorted(pista_con['pts'], key=lambda c: c[1])                   # (sul → norte)
+    J = pc[0]
+    # (a Contorno do alto: do fim da pista até onde ela sai do quadro por cima)
+    i0 = mais_perto(alto, pc[-1]) if alto else 0
+    sai = next((i for i in range(i0, len(alto)) if alto[i][1] > cv + V + 4), None) if alto else None
+    topo = alto[i0:sai + 1] if sai is not None else []
+    corte = [(pa[0][0] - dx * 600, pa[0][1] - dy * 600)] + [tuple(c) for c in pa if c[0] < J[0]] + [tuple(J)] + \
+            [tuple(c) for c in pc[1:]] + [tuple(c) for c in topo[1:]]
+    corte.append((corte[-1][0], corte[-1][1] + 2000))
+    CH0 = Polygon(corte + [(corte[0][0] - 2000, corte[-1][1]), (corte[0][0] - 2000, corte[0][1])]).buffer(0)
+    larg_c = max(r['larg'] for r in contorno)
+    faixa_con = LineString([tuple(c) for c in pc] + [tuple(c) for c in topo[1:]]).buffer(larg_c / 2 + calc + 1.0, cap_style='flat')
+    cima = Polygon([(m0[0] - dx * 3000, m0[1] - dy * 3000), (m0[0] + dx * 3000, m0[1] + dy * 3000),
+                    (m0[0] + dx * 3000 + nx_ * 3000, m0[1] + dy * 3000 + ny_ * 3000), (m0[0] - dx * 3000 + nx_ * 3000, m0[1] - dy * 3000 + ny_ * 3000)])
+    CH = unary_union([CH0, faixa_con.intersection(cima)]).buffer(0)
+    # (o pedaço pega do quadro e de mais 120 m por cima: o que entra no canto de cima vem de fora do quadro velho)
+    FONTE = box(cu - U - 30, cv - V - 30, cu + U + 30, cv + V + 120)
+    CHf = CH.intersection(FONTE)
+    lo, hi = 0.0, 400.0
+    for _ in range(30):
+        D = (lo + hi) / 2
+        if affinity.translate(CHf, D * dx, D * dy).distance(SOLIDO) >= CALC_EST: lo = D
+        else: hi = D
+    D = lo; TX, TY = D * dx, D * dy
+    log('noroeste: anda %.0f m rumo (%.2f, %.2f) — a calçada da Contorno a %.0f m da parede' % (D, dx, dy, CALC_EST))
+    F = affinity.translate(CHf, TX, TY)
+    CHp, Fp = _prep(CH), _prep(F)
+    mv = lambda g: affinity.translate(g, TX, TY)
+
+    def no_pedaco(x, y): return CHp.contains(Point(x, y))
+
+    def coberto(x, y): return not no_pedaco(x, y) and Fp.contains(Point(x, y))
+
+    def puxa(x, y, *z):
+        return (x + TX, y + TY) if no_pedaco(x, y) else (x, y)
+
+    def PG(g):
+        """a camada: o que fica (menos o que o pedaço cobre) + o pedaço andado"""
+        if g is None or g.is_empty: return g
+        fica = g.difference(CH).difference(F); vem = mv(g.intersection(CH))
+        out = unary_union([x for x in (fica, vem) if not x.is_empty])
+        return out.buffer(0) if out.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else out
+
+    def PL(pts):
+        if len(pts) < 2: return []
+        g = PG(LineString(pts))
+        return [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(g, 'geoms', [g]) if s_.geom_type == 'LineString' and len(s_.coords) > 1]
+
+    # (o quadro novo: a beira oeste anda com o pedaço; o resto fica)
+    W_OLD = (U, V, cu, cv)
+    x0n, x1n = cu - U + TX, cu + U
+    U_n = math.floor((x1n - x0n) / 2); cu_n = round(x1n - U_n, 1)
+    log('quadro: %.0f × %.0f m → %.0f × %.0f m' % (2 * U, 2 * V, 2 * U_n, 2 * V))
+
     asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas = \
         (PG(g) for g in (asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas))
     sat_chao = {k: PG(g) for k, g in sat_chao.items()}
-    # (a calçada do estádio: da parede até a rua, onde ficam os portões)
-    calc_est = SOLIDO.buffer(CALC_EST + 4).difference(SOLIDO).difference(asfalto).difference(calc_av)
-    # (a sobra: o anel entre a calçada do estádio e o asfalto, rumo a rumo, também é calçada — a praça de cimento da frente)
-    anel_sobra = Polygon([(CX + math.cos(a) * (Rb[k] + CALC_EST + sobra[k] + 2), CY + math.sin(a) * (Rb[k] + CALC_EST + sobra[k] + 2)) for k, a in enumerate(angs)]).buffer(0)
-    calc_est = unary_union([calc_est, anel_sobra.difference(SOLIDO).difference(asfalto).difference(calc_av)])
-    calc_rua = unary_union([calc_rua, calc_est])
-    for k in list(sat_chao): sat_chao[k] = sat_chao[k].difference(calc_est)
-    piso = piso.difference(calc_est); esplanada_srv = esplanada_srv.difference(calc_est)
-    calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
-    # os prédios andam inteiros (o meio deles manda)
     novos = []
     for p in predios:
         c = p['g'].centroid
-        if na_faixa(c.x, c.y): continue
-        nx_, ny_ = puxa(c.x, c.y); p['g'] = _transf(lambda x, y, *z: (x + nx_ - c.x, y + ny_ - c.y), p['g'])
-        if p['g'].intersects(SOLIDO.buffer(CALC_EST)): continue
+        if no_pedaco(c.x, c.y): p['g'] = mv(p['g'])
+        elif p['g'].intersects(F): continue
         novos.append(p)
-    log('prédios: %d → %d (os da esplanada saem)' % (len(predios), len(novos))); predios = novos
-    casas = unary_union([p['g'] for p in predios])
-    calc_rua = calc_rua.difference(casas.buffer(0.3)); calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
-    particular = particular.difference(calc_est)
+    # (os prédios de fora do quadro velho que entram pelo canto de cima)
+    vistos = {p['osm'] for p in predios if p.get('osm')}
+    for p in P['predios']:
+        if p['tipo'] in FORA or len(p['pts']) < 3 or p.get('osm') in vistos: continue
+        g = Polygon(p['pts']).buffer(0)
+        if g.is_empty or g.area < 6 or GRANDE.intersects(g) or not CHf.contains(g.centroid): continue
+        if isinstance(g, MultiPolygon): g = max(g.geoms, key=lambda x: x.area)
+        h = num(p.get('altura')); n = num(p.get('andares'))
+        if h is None: h = (n or (4 if p['tipo'] in ('apartments', 'residential') and g.area > 250 else 1)) * 3.0 + 0.6
+        if h < 2.6: h = 3.2
+        novos.append({'osm': p.get('osm'), 'tipo': p['tipo'], 'nome': p.get('nome', ''), 'altura': round(h, 1), 'andares': max(1, int(round(h / 3))),
+                      'telhado': 'telha' if h < 7 else 'laje', 'cor_telhado': None, 'rua': p.get('rua', ''), 'uso': p.get('uso', ''),
+                      'loja': p.get('loja', ''), 'g': mv(g.simplify(0.15))})
+    log('prédios: %d → %d (saem os de baixo do pedaço, entram os de cima do quadro velho)' % (len(predios), len(novos))); predios = novos
     muros = [m2 for m in muros for m2 in PL(m)]
     cercas = [dict(c, pts=m2) for c in cercas for m2 in PL(c['pts'])]
-    pontos = [dict(pt, p=[round(v, 2) for v in puxa(*pt['p'])]) for pt in pontos if not na_faixa(*pt['p'])]
-    faixas = [dict(f, p=[round(v, 2) for v in puxa(*f['p'])]) for f in faixas if not na_faixa(*f['p'])]
-    vivos = [i for i, pr in enumerate(postes_rede) if not na_faixa(*pr['p'])]; idx = {o: n for n, o in enumerate(vivos)}
+    pontos = [dict(pt, p=[round(v, 2) for v in puxa(*pt['p'])]) for pt in pontos if not coberto(*pt['p'])]
+    faixas = [dict(f, p=[round(v, 2) for v in puxa(*f['p'])]) for f in faixas if not coberto(*f['p'])]
+    vivos = [i for i, pr in enumerate(postes_rede) if not coberto(*pr['p'])]; idx = {o: n for n, o in enumerate(vivos)}
     postes_rede = [dict(postes_rede[i], p=[round(v, 2) for v in puxa(*postes_rede[i]['p'])]) for i in vivos]
-    fios = [[idx[a], idx[b]] for a, b in fios if a in idx and b in idx]
+    fios = [[idx[a], idx[b]] for a, b in fios if a in idx and b in idx
+            and math.dist(postes_rede[idx[a]]['p'], postes_rede[idx[b]]['p']) < 60]
     ruas = [dict(r, pts=m2) for r in ruas for m2 in PL(r['pts'])]
+
+    # a Contorno de cima: a ponta que andou se liga de novo ao trecho que ficou, por uma curva (Bézier com o rumo das duas)
+    b_i = None
+    if len(topo) > 1:
+        fim = topo[-2]; a0 = (fim[0] + TX, fim[1] + TY)
+        ta = np.subtract(topo[-2], topo[-3] if len(topo) > 2 else pc[-1]); ta = ta / np.linalg.norm(ta)
+        # (o trecho que ficou: o primeiro ponto da Contorno do alto, depois da saída, que está dentro do quadro novo e fora do pedaço)
+        resto = [c for c in alto[sai:] if not no_pedaco(*c)]
+        b_i = next((i for i, c in enumerate(resto) if c[1] < cv + V - 6 and not Fp.contains(Point(c))), None)
+        if b_i is not None:
+            b0 = resto[b_i]; tb = np.subtract(resto[min(b_i + 1, len(resto) - 1)], b0); tb = tb / (np.linalg.norm(tb) or 1)
+            L = math.dist(a0, b0)
+            P0, P1, P2, P3 = np.array(a0), np.array(a0) + ta * L / 3, np.array(b0) - tb * L / 3, np.array(b0)
+            liga = [tuple(((1 - s) ** 3) * P0 + 3 * ((1 - s) ** 2) * s * P1 + 3 * (1 - s) * s * s * P2 + s ** 3 * P3) for s in np.linspace(0, 1, 24)]
+            g_a = LineString(liga).buffer(larg_c / 2, cap_style='round'); g_c = LineString(liga).buffer(larg_c / 2 + calc, cap_style='round')
+            asfalto = unary_union([asfalto, g_a])
+            for nome_ in ('calc_av', 'piso', 'verde', 'canteiro', 'particular', 'esplanada_srv'):
+                globals()[nome_] = globals()[nome_].difference(g_c)
+            calc_rua = unary_union([calc_rua.difference(g_c), g_c.difference(asfalto)])
+            sat_chao = {k: g.difference(g_c) for k, g in sat_chao.items()}
+            predios = [p for p in predios if not p['g'].intersects(g_c)]
+            pontos = [pt for pt in pontos if not g_c.contains(Point(pt['p']))]
+            muros = [m2 for m in muros for m2 in ([m] if not LineString(m).intersects(g_c) else
+                     [[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(g_c), 'geoms', [LineString(m).difference(g_c)]) if s_.geom_type == 'LineString'])]
+            ruas.append({'tipo': 'tertiary', 'nome': 'Avenida do Contorno', 'larg': larg_c, 'pts': [[round(x, 2), round(y, 2)] for x, y in liga]})
+            so_ruas = unary_union([so_ruas, g_a])
+            log('Contorno religada: %.0f m de curva' % L)
+    # ---- (2) O TERRENO DO NORTE SAI (dono, 22/12/2026, com a planta riscada: "Agora remova essa parte aqui adaptando a avenida
+    # do contorno"). O terreno entre a Contorno de cima, a rua de serviço e a Deputado some: a faixa de cima (a Contorno e as casas
+    # do lado de lá) desce até a calçada da Contorno ficar a CALC_EST m do estádio. No oeste ela desliza ao longo da Contorno
+    # diagonal (o cruzamento continua inteiro), no leste ao longo da Deputado (o leste fica onde está); no meio o rumo vira de
+    # um pro outro devagar (a faixa abre uns 20% de lado, casas e ruas junto, sem buraco entre elas). A beira de cima que fica
+    # sem nada sai do mapa.
+    TOPO_N = None
+    if '--sem-norte' not in sys.argv and len(topo) > 1 and b_i is not None:
+        cont = [tuple(c) for c in liga] + [tuple(c) for c in resto[b_i + 1:]]
+        J2 = np.array(cont[0], float)
+        ud = np.subtract(pc[-1], pc[0]); ud = ud / np.linalg.norm(ud)           # (a diagonal, de baixo pra cima)
+        dW = -ud
+        dep = np.array([c for r in d['ruas'] if 'Deputado' in r.get('nome', '') for c in r['pts'] if 30 < c[1] < cv + V + 20 and c[0] > 150], float)
+        mE = dep.mean(0); _, _, vt2 = np.linalg.svd(dep - mE); dE = vt2[0] * (1 if vt2[0][1] < 0 else -1)
+        largE = max(r['larg'] for r in d['ruas'] if 'Deputado' in r.get('nome', ''))
+        cE = cont[-1]
+        Bp0 = Polygon([tuple(J2 + ud * 700)] + cont + [tuple(np.array(cE) - dE * 700)]).buffer(0)
+        B = unary_union([Bp0, LineString(cont).buffer(larg_c / 2 + calc + 1.0, cap_style='flat')])
+        corrE = unary_union([LineString(r['pts']).buffer(largE / 2 + calc + 1.0) for r in d['ruas'] if 'Deputado' in r.get('nome', '') and len(r['pts']) > 1])
+        corrW = LineString([tuple(J2 + ud * (larg_c / 2 + calc + 3)), tuple(J2 + ud * 700)]).buffer(larg_c / 2 + calc + 1.0, cap_style='flat')
+        B = B.difference(corrE).difference(corrW).intersection(FONTE)
+        if B.geom_type == 'MultiPolygon': B = max(B.geoms, key=lambda x: x.area)
+
+        def campo(x, y, D):
+            x = np.asarray(x, float); y = np.asarray(y, float)
+            a = np.abs((x - J2[0]) * ud[1] - (y - J2[1]) * ud[0]); b = np.abs((x - mE[0]) * dE[1] - (y - mE[1]) * dE[0])
+            s = a / (a + b + 1e-9)
+            vx = (1 - s) * dW[0] + s * dE[0]; vy = (1 - s) * dW[1] + s * dE[1]; n = np.hypot(vx, vy)
+            return x + D * vx / n, y + D * vy / n
+
+        def entorta(g, D, passo=None):
+            if passo: g = g.segmentize(passo)
+            return shapely.transform(g, lambda c: np.column_stack(campo(c[:, 0], c[:, 1], D)))
+        import shapely
+        borda_s = LineString(cont).buffer(larg_c / 2 + calc, cap_style='flat').intersection(B)
+        lo, hi = 0.0, 300.0
+        for _ in range(28):
+            D2 = (lo + hi) / 2
+            if entorta(borda_s, D2, 3.0).distance(SOLIDO) >= CALC_EST: lo = D2
+            else: hi = D2
+        D2 = lo
+        log('norte: a faixa de cima desce %.0f m (rumo da diagonal %s → rumo da Deputado %s)' % (D2, np.round(dW, 2), np.round(dE, 2)))
+        Bp = _prep(B); F2 = entorta(B, D2, 3.0).buffer(0); F2p = _prep(F2)
+        no_b = lambda x, y: Bp.contains(Point(x, y))
+        cob2 = lambda x, y: not no_b(x, y) and F2p.contains(Point(x, y))
+        anda2 = lambda x, y: tuple(float(v) for v in campo(x, y, D2)) if no_b(x, y) else (x, y)
+        puxa1 = puxa
+        def puxa(x, y, *z): return anda2(*puxa1(x, y))
+        coberto1 = coberto
+        def coberto(x, y): return coberto1(x, y)
+
+        def PG2(g):
+            if g is None or g.is_empty: return g
+            fica = g.difference(B).difference(F2); vem = entorta(g.intersection(B), D2, 3.0)
+            if g.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection'): vem = vem.buffer(0)
+            out = unary_union([x for x in (fica, vem) if not x.is_empty])
+            return out.buffer(0) if out.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else out
+
+        def PL2(pts):
+            if len(pts) < 2: return []
+            g = PG2(LineString(pts))
+            return [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(g, 'geoms', [g]) if s_.geom_type == 'LineString' and len(s_.coords) > 1]
+
+        asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas = \
+            (PG2(g) for g in (asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas))
+        sat_chao = {k: PG2(g) for k, g in sat_chao.items()}
+        novos = []
+        for p in predios:
+            c = p['g'].centroid
+            if no_b(c.x, c.y): p['g'] = entorta(p['g'], D2).buffer(0)
+            elif p['g'].intersects(F2): continue
+            novos.append(p)
+        log('prédios: %d → %d (saem os do terreno do norte)' % (len(predios), len(novos))); predios = novos
+        muros = [m2 for m in muros for m2 in PL2(m)]
+        cercas = [dict(c, pts=m2) for c in cercas for m2 in PL2(c['pts'])]
+        pontos = [dict(pt, p=[round(v, 2) for v in anda2(*pt['p'])]) for pt in pontos if not cob2(*pt['p'])]
+        faixas = [dict(f, p=[round(v, 2) for v in anda2(*f['p'])]) for f in faixas if not cob2(*f['p'])]
+        vivos = [i for i, pr in enumerate(postes_rede) if not cob2(*pr['p'])]; idx = {o: n for n, o in enumerate(vivos)}
+        postes_rede = [dict(postes_rede[i], p=[round(v, 2) for v in anda2(*postes_rede[i]['p'])]) for i in vivos]
+        fios = [[idx[a], idx[b]] for a, b in fios if a in idx and b in idx and math.dist(postes_rede[idx[a]]['p'], postes_rede[idx[b]]['p']) < 60]
+        ruas = [dict(r, pts=m2) for r in ruas for m2 in PL2(r['pts'])]
+        # (a diagonal da Contorno segue reta pro norte, do cruzamento novo até a beira de cima: vira a rua entre as casas do oeste
+        # e as que desceram — onde antes a Contorno dobrava pro leste)
+        segue = LineString([tuple(J2), tuple(J2 + ud * 400)])
+        g_a = segue.buffer(4.0, cap_style='flat'); g_c = segue.buffer(4.0 + calc, cap_style='flat')
+        asfalto = unary_union([asfalto, g_a])
+        calc_av = calc_av.difference(g_c); piso = piso.difference(g_c); verde = verde.difference(g_c); canteiro = canteiro.difference(g_c)
+        particular = particular.difference(g_c); esplanada_srv = esplanada_srv.difference(g_c)
+        calc_rua = unary_union([calc_rua.difference(g_c), g_c.difference(asfalto)])
+        sat_chao = {k: g.difference(g_c) for k, g in sat_chao.items()}
+        predios = [p for p in predios if not p['g'].intersects(g_a)]
+        pontos = [pt for pt in pontos if not g_c.contains(Point(pt['p']))]
+        muros = [m2 for m in muros for m2 in ([m] if not LineString(m).intersects(g_c) else
+                 [[list(c) for c in s_.coords] for s_ in getattr(LineString(m).difference(g_c), 'geoms', [LineString(m).difference(g_c)]) if s_.geom_type == 'LineString'])]
+        ruas.append({'tipo': 'residential', 'nome': 'Avenida do Contorno', 'larg': 8.0, 'pts': [[round(x, 2), round(y, 2)] for x, y in segue.coords]})
+        # (a beira de cima: até onde a faixa que desceu ainda tem chão)
+        xs = np.linspace(B.bounds[0], B.bounds[2], 60)
+        _, ys = campo(xs, np.full_like(xs, FONTE.bounds[3]), D2)
+        TOPO_N = float(min(cv + V, ys.min() - 10))
+        log('norte: a beira de cima do mapa fica em v = %.0f (era %.0f)' % (TOPO_N, cv + V))
+    # (a calçada do estádio: da parede até a rua, onde ficam os portões)
+    calc_est = SOLIDO.buffer(CALC_EST + 4).difference(SOLIDO).difference(asfalto).difference(calc_av)
+    calc_rua = unary_union([calc_rua, calc_est])
+    sat_chao = {k: g.difference(calc_est) for k, g in sat_chao.items()}
+    piso = piso.difference(calc_est); esplanada_srv = esplanada_srv.difference(calc_est); particular = particular.difference(calc_est)
+    casas = unary_union([p['g'] for p in predios])
+    calc_rua = calc_rua.difference(casas.buffer(0.3))
+    # (o chão sem nada entre o estádio e as ruas em volta — a sobra da esplanada que a Contorno não cobriu — vira calçada de
+    # cimento: a entrada do estádio fica toda na calçada)
+    tudo = unary_union([asfalto, calc_av, calc_rua, piso, verde, canteiro, esplanada_srv, casas] + list(sat_chao.values()))
+    vazio = SOLIDO.buffer(45).difference(SOLIDO).difference(tudo.buffer(0.05))
+    vazio = unary_union([g for g in getattr(vazio, 'geoms', [vazio]) if g.area > 20])
+    if not vazio.is_empty: calc_rua = unary_union([calc_rua, vazio]); log('calçada da sobra perto do estádio: %.0f m²' % vazio.area)
+    calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
     portoes = [dict(g, u=round(puxa(g['u'], g['v'])[0], 2), v=round(puxa(g['u'], g['v'])[1], 2)) for g in d.get('portoes', [])]
     filas_uv = [dict(f, pts=[list(puxa(*c)) for c in f['pts']]) for f in d.get('filas', [])]
     pm_uv = [list(puxa(*c)) for c in d.get('pm', [])]
-    # o quadro novo: o maior retângulo que cabe na borda velha puxada (sem sobrar chão vazio)
-    def lado(a, b, eixo, f):
-        l = _transf(puxa, LineString([a, b]).segmentize(4.0)); return f(c[eixo] for c in l.coords)
-    x0_, x1_, y0_, y1_ = cu - U, cu + U, cv - V, cv + V
-    lado_l = lado((x0_, y0_), (x0_, y1_), 0, max); lado_r = lado((x1_, y0_), (x1_, y1_), 0, min)
-    lado_b = lado((x0_, y0_), (x1_, y0_), 1, max); lado_t = lado((x0_, y1_), (x1_, y1_), 1, min)
-    W_OLD = (U, V, cu, cv)
-    cu_n, cv_n = round((lado_l + lado_r) / 2, 1), round((lado_b + lado_t) / 2, 1)
-    U_n, V_n = math.floor((lado_r - lado_l) / 2), math.floor((lado_t - lado_b) / 2)
-    log('quadro: %.0f × %.0f m → %.0f × %.0f m' % (2 * U, 2 * V, 2 * U_n, 2 * V_n))
-    # (os px velhos do combate → u, v → puxa → px novos)
     px_velho = px_uv
-    U, V, cu, cv = U_n, V_n, cu_n, cv_n
+    U, cu = U_n, cu_n
+    if TOPO_N is not None:
+        V_n = math.floor((TOPO_N - (cv - V)) / 2); cv = round((cv - V) + V_n, 1); V = V_n
+    log('quadro final: %.0f × %.0f m' % (2 * U, 2 * V))
     QD = {'u': U, 'v': V, 'cu': cu, 'cv': cv}
     WA, HA = int(round(2 * U * S)), int(round(2 * V * S)); COLS, ROWS = WA // CEL, HA // CEL
     QUADRO = box(cu - U, cv - V, cu + U, cv + V); GRANDE = QUADRO.buffer(30, join_style='mitre')
+    # (tudo cortado no quadro novo com a folga: o que sobrou de fora não vai pro Blender)
+    asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv = \
+        (g.intersection(GRANDE) for g in (asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv))
+    calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
+    sat_chao = {k: g.intersection(GRANDE) for k, g in sat_chao.items()}
+    predios = [p for p in predios if GRANDE.intersects(p['g'])]; casas = unary_union([p['g'] for p in predios])
+    pontos = [pt for pt in pontos if GRANDE.contains(Point(pt['p']))]
     px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
     uv_px = lambda u, v: (round(WA / 2 + (u - cu) * S), round(HA / 2 - (v - cv) * S))
     def mover_px(m, de=px_velho, esc=1.0):
