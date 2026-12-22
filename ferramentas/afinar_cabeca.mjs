@@ -22,8 +22,8 @@ await M.ready; M.useExperimentalFeatures = true;
 
 /* triângulos por parte da pele, e quanto fica de cada cabelo e do olho */
 const NIVEIS = {
-  bonecoPertoGLB: { rosto: 900, nuca: 360, maos: 520, corpo: 420, cabelo: 1, olho: 1, folga: 0.002 },
-  bonecoLongeGLB: { rosto: 380, nuca: 230, maos: 200, corpo: 230, cabelo: 0.6, olho: 0.45, folga: 0.0045 }
+  bonecoPertoGLB: { rosto: 900, nuca: 360, maos: 520, corpo: 420, cabelo: 1, olho: 1, folga: 0.0015 },
+  bonecoLongeGLB: { rosto: 380, nuca: 230, maos: 200, corpo: 230, cabelo: 0.62, olho: 0.45, folga: 0.004 }
 };
 const REFAZ = /^(corpo|cabelo_|barba_|rosto_|bone|bandana|touca|oculos)/;
 
@@ -44,15 +44,116 @@ function afinar(idx, A, alvo, pesoUV, trava) {
   }
   return M.simplifyWithAttributes(idx, A.POSITION, 3, at, k, [0.12, 0.12, 0.12, pesoUV, pesoUV].slice(0, k), trava, Math.round(alvo) * 3, 1, [])[0];
 }
-/* os fiapos do cabelo: pedaços soltos que sobraram no nariz e na orelha */
-function semFiapos(idx, P) {
-  const n = P.length / 3, dono = new Map(), pai = Array.from({ length: n }, (_, i) => i), raiz = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
-  for (let i = 0; i < n; i++) { const k = [0, 1, 2].map(e => Math.round(P[i * 3 + e] * 1e4)).join(); if (dono.has(k)) pai[raiz(i)] = raiz(dono.get(k)); else dono.set(k, i); }
-  for (let t = 0; t < idx.length; t += 3) { pai[raiz(idx[t])] = raiz(idx[t + 1]); pai[raiz(idx[t + 2])] = raiz(idx[t + 1]); }
-  const conta = new Map(); for (let t = 0; t < idx.length; t += 3) conta.set(raiz(idx[t]), (conta.get(raiz(idx[t])) || 0) + 1);
-  const maior = Math.max(...conta.values());
-  return idx.filter((_, k) => conta.get(raiz(idx[k - k % 3])) > maior * 0.15);
+/* =======================================================
+   O CABELO SEM BURACO (dono, 22/12/2026: "tente resolver esse problema de
+   buraco no cabelo dos bonecos"). No original o cabelo é uma casca dupla
+   recortada pela face da malha: a borda sai em degraus, as entradas eram dois
+   quadrados cortados da testa e o comprido, uma caixa solta com um vão. Aqui
+   fica só o lado de fora da casca, cortado numa linha lisa em volta da
+   cabeça, e a borda desce até dentro da pele, fechada. As coordenadas são as
+   do boneco em repouso, em metros: y pra cima, +z na frente.
+   ======================================================= */
+const mult = (a, b) => { const o = []; for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + l] * b[c * 4 + k]; o[c * 4 + l] = v; } return o; };
+function local(n) {
+  if (n.matrix) return n.matrix;
+  const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [sx, sy, sz] = n.scale || [1, 1, 1], [tx, ty, tz] = n.translation || [0, 0, 0];
+  return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0, 2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+    2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
 }
+function mundo(j, i) { let m = local(j.nodes[i]), f = i; for (;;) { const p = j.nodes.findIndex(n => (n.children || []).includes(f)); if (p < 0) return m; m = mult(local(j.nodes[p]), m); f = p; } }
+/* (os nós daqui só giram e andam: a volta é a transposta) */
+const ir = (m, v, w = 1) => [0, 1, 2].map(l => m[l] * v[0] + m[4 + l] * v[1] + m[8 + l] * v[2] + m[12 + l] * w);
+const voltar = (m, v, w = 1) => { const d = [0, 1, 2].map(l => v[l] - m[12 + l] * w); return [0, 1, 2].map(c => m[c * 4] * d[0] + m[c * 4 + 1] * d[1] + m[c * 4 + 2] * d[2]); };
+const passo = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* o meio da cabeça e a altura dos olhos */
+function medirCabeca(fonte) {
+  const j = fonte.j, no = n => j.nodes.findIndex(q => q.name === n), io = no('rosto_olhos'), mo = mundo(j, io);
+  const P = ler(fonte, j.meshes[j.nodes[io].mesh].primitives[0].attributes.POSITION); let olhos = 0, n = 0;
+  for (let i = 0; i < P.length; i += 3) { olhos += ir(mo, [P[i], P[i + 1], P[i + 2]])[1]; n++; }
+  olhos /= n;
+  const c = j.meshes[j.nodes[no('corpo')].mesh].primitives.find(p => j.materials[p.material].name === 'pele'), Q = ler(fonte, c.attributes.POSITION);
+  let z0 = 9, z1 = -9; for (let i = 0; i < Q.length; i += 3) if (Q[i + 1] > olhos + 0.03) { z0 = Math.min(z0, Q[i + 2]); z1 = Math.max(z1, Q[i + 2]); }
+  return { olhos, z: (z0 + z1) / 2, atras: z0 };
+}
+/* a altura da linha do cabelo no ângulo `a` (0 = testa, pi = nuca) */
+function linha(nome, a, C) {
+  const f = Math.max(0, Math.cos(a)), t = Math.max(0, -Math.cos(a)), s = Math.abs(a);
+  let h = 0.071 * f + 0.022 * (1 - f) - 0.021 * t;
+  if (nome === 'cabelo_franja') h = 0.049 * f + 0.022 * (1 - f) - 0.021 * t;
+  if (nome === 'cabelo_comprido') h = 0.071 * f + 0.022 * (1 - f) - 0.045 * t;
+  /* as entradas: sobem dos dois lados da testa, em curva, e o bico fica no meio */
+  if (nome === 'cabelo_entradas') h += 0.034 * passo(s, 0.14, 0.52) * (1 - passo(s, 0.62, 1.15));
+  return C.olhos + h;
+}
+function cabelo(nome, idx, A, m, C, N) {
+  const n = A.POSITION.length / 3, V = [], L = [];
+  for (let i = 0; i < n; i++) { const p = ir(m, [...A.POSITION.slice(i * 3, i * 3 + 3)]), q = ir(m, [...A.NORMAL.slice(i * 3, i * 3 + 3)], 0); V.push([p, q]); }
+  /* um vértice por lugar */
+  const lugar = new Map(), de = V.map(([p, q], i) => { const k = p.map(e => Math.round(e * 2e4)).join(); if (!lugar.has(k)) { lugar.set(k, L.length); L.push([p, [0, 0, 0]]); } return lugar.get(k); });
+  const meio = [0, C.olhos + 0.035, C.z];
+  let T = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const v = [de[idx[t]], de[idx[t + 1]], de[idx[t + 2]]], [a, b, c] = v.map(i => L[i][0]), u = b.map((e, k) => e - a[k]), w = c.map((e, k) => e - a[k]);
+    const nf = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], g = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3 - meio[k]);
+    /* só o lado de fora */
+    if ((nf[0] * g[0] + nf[1] * g[1] + nf[2] * g[2]) / (Math.hypot(...nf) * Math.hypot(...g) + 1e-12) < -0.25) continue;
+    T.push(v); for (const i of v) for (let k = 0; k < 3; k++) L[i][1][k] += nf[k];
+  }
+  for (const l of L) { const h = Math.hypot(...l[1]) || 1; l[1] = l[1].map(e => e / h); l[0] = l[0].map((e, k) => e + l[1][k] * N.folga); }
+  /* o corte liso: cada triângulo que a linha atravessa é dividido nela */
+  const acima = i => { const p = L[i][0]; return p[1] - linha(nome, Math.atan2(p[0], p[2] - C.z), C); }, corte = new Map();
+  const cortar = (i, k) => { const id = i < k ? i + '|' + k : k + '|' + i; if (!corte.has(id)) { const a = acima(i), b = acima(k), t = a / (a - b), e = (x, y) => x.map((q, o) => q + (y[o] - q) * t); const q = e(L[i][1], L[k][1]), h = Math.hypot(...q) || 1; corte.set(id, L.length); L.push([e(L[i][0], L[k][0]), q.map(o => o / h)]); } return corte.get(id); };
+  const F = [];
+  for (const v of T) {
+    const d = v.map(i => acima(i) >= 0), q = d.filter(Boolean).length;
+    if (q === 3) F.push(...v);
+    else if (q) {
+      const p = []; for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; if (d[k]) p.push(a); if (d[k] !== d[(k + 1) % 3]) p.push(cortar(a, b)); }
+      for (let k = 1; k + 1 < p.length; k++) F.push(p[0], p[k], p[k + 1]);
+    }
+  }
+  let I = maiorPedaco(F, L.length);
+  const alvo = Math.round(I.length / 3 * N.cabelo);
+  const P = new Float32Array(L.flatMap(l => l[0])), Q = new Float32Array(L.flatMap(l => l[1]));
+  I = [...afinar(Uint32Array.from(I), { POSITION: P, NORMAL: Q }, alvo, 1, null)];
+  /* a borda desce até dentro da pele: fecha a casca por baixo */
+  const arestas = new Map(); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) arestas.set(I[t + k] + '|' + I[t + (k + 1) % 3], [I[t + k], I[t + (k + 1) % 3]]);
+  const dentro = new Map(), fundo = i => { if (!dentro.has(i)) { const [p, q] = L[i], x = p[0], z = p[2] - C.z, r = Math.hypot(x, z) || 1; dentro.set(i, L.length); L.push([[p[0] - x / r * N.borda[nome] , p[1] - 0.002, p[2] - z / r * N.borda[nome]], [q[0] * 0.4, -0.9, q[2] * 0.4]]); } return dentro.get(i); };
+  for (const [id, [a, b]] of arestas) { if (arestas.has(b + '|' + a)) continue; const a2 = fundo(a), b2 = fundo(b); I.push(b, a, a2, b, a2, b2); }
+  return guardar(L, I, m);
+}
+/* (o pedaço de cima da cabeça; os outros são fiapos da orelha) */
+function maiorPedaco(F, n) {
+  const pai = Array.from({ length: n }, (_, i) => i), raiz = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
+  for (let t = 0; t < F.length; t += 3) { pai[raiz(F[t])] = raiz(F[t + 1]); pai[raiz(F[t + 2])] = raiz(F[t + 1]); }
+  const conta = new Map(); for (let t = 0; t < F.length; t += 3) conta.set(raiz(F[t]), (conta.get(raiz(F[t])) || 0) + 1);
+  const maior = [...conta].sort((a, b) => b[1] - a[1])[0][0];
+  return F.filter((_, k) => raiz(F[k - k % 3]) === maior);
+}
+/* A MECHA DO CABELO COMPRIDO: uma cortina curva em volta da nuca, de uma
+   orelha à outra, por fora e por dentro */
+function mecha(m, C) {
+  const L = [], I = [], NA = 12, NY = 4, A0 = 1.78, rx = 0.074, rz = Math.abs(C.atras - C.z) - 0.010;
+  for (const lado of [1, -1]) {
+    const ini = L.length, g = lado > 0 ? 0 : 0.012;
+    for (let a = 0; a <= NA; a++) for (let y = 0; y <= NY; y++) {
+      const an = A0 + (2 * Math.PI - 2 * A0) * a / NA, t = y / NY, meio = 1 - Math.abs(a / NA * 2 - 1), sx = Math.sin(an), cz = Math.cos(an);
+      const k = (1 - 0.26 * t + 0.14 * t * t) * (1 - 0.16 * (1 - t) ** 3) - (1 - passo(meio, 0, 0.3)) * 0.05, h = C.olhos + 0.018 - t * (0.105 + 0.030 * passo(meio, 0, 0.7)) - (a % 2 && y === NY ? 0.006 : 0);
+      L.push([[sx * (rx * k - g), h, C.z + cz * (rz * k - g)], [sx * lado, 0.1, cz * lado]]);
+    }
+    for (let a = 0; a < NA; a++) for (let y = 0; y < NY; y++) { const o = ini + a * (NY + 1) + y, d = o + NY + 1; if (lado > 0) I.push(o, o + 1, d, d, o + 1, d + 1); else I.push(o, d, o + 1, d, d + 1, o + 1); }
+  }
+  /* as beiradas: embaixo e dos dois lados */
+  const M = (NA + 1) * (NY + 1), fechar = (a, b) => I.push(a, a + M, b, b, a + M, b + M, a, b, a + M, b, b + M, a + M);
+  for (let a = 0; a < NA; a++) fechar(a * (NY + 1) + NY, (a + 1) * (NY + 1) + NY);
+  for (let y = 0; y < NY; y++) { fechar(y, y + 1); fechar(NA * (NY + 1) + y, NA * (NY + 1) + y + 1); }
+  return guardar(L, I, m);
+}
+const guardar = (L, I, m) => ({ idx: Uint32Array.from(I), A: { POSITION: new Float32Array(L.flatMap(l => voltar(m, l[0]))), NORMAL: new Float32Array(L.flatMap(l => { const h = Math.hypot(...l[1]) || 1; return voltar(m, l[1].map(e => e / h), 0); })) } });
+/* quais são cascas em volta da cabeça (o resto do cabelo é enfeite: a crista, o coque, o rabo) */
+const CASCA = /^cabelo_(curto|raspado|black|cacheado|degrade|topete|franja|entradas|moicano|comprido|rabo|coque)$/;
+const BORDA = { cabelo_black: 0.034, cabelo_cacheado: 0.020, cabelo_franja: 0.015, cabelo_comprido: 0.013 };
+
 /* a pele, parte por parte: o vértice que duas partes dividem não se mexe */
 function pele(idx, A, N) {
   const y = i => A.POSITION[i * 3 + 1], z = i => A.POSITION[i * 3 + 2], x = i => A.POSITION[i * 3], n = A.POSITION.length / 3;
@@ -79,31 +180,36 @@ function pele(idx, A, N) {
 function refazer(alvo, fonte, N) {
   const j = alvo.j, novos = new Map();                       // accessor → {dados, tipo}
   let antes = 0, depois = 0;
+  const C = medirCabeca(fonte); N.borda = new Proxy(BORDA, { get: (o, k) => (o[k] || 0.010) + N.folga });
   for (const no of fonte.j.nodes) {
     if (no.mesh == null || !REFAZ.test(no.name)) continue;
     const meu = j.nodes.find(q => q.name === no.name); if (!meu) continue;
-    /* (a mecha comprida nasceu no meio do pescoço, na frente da orelha: vai pra trás dele) */
-    if (no.name === 'cabelo_comprido_nuca') meu.translation = [no.translation[0], no.translation[1], no.translation[2] - 0.045];
     const P = fonte.j.meshes[no.mesh].primitives, Q = j.meshes[meu.mesh].primitives, nome = (q, p) => q.materials[p.material].name;
     for (const p of P) {
       const m = nome(fonte.j, p), q = Q.find(e => nome(j, e) === m);
       if (!q || (no.name === 'corpo' && m !== 'pele')) continue;
-      const A = {}; for (const k in p.attributes) A[k] = ler(fonte, p.attributes[k]);
-      let idx = Uint32Array.from(ler(fonte, p.indices));
+      /* (as entradas saem do cabelo curto: o delas já vem com os quadrados cortados) */
+      let A = {}, de = p, m0 = mundo(fonte.j, fonte.j.nodes.indexOf(no));
+      if (no.name === 'cabelo_entradas') { const k = fonte.j.nodes.findIndex(e => e.name === 'cabelo_curto'); de = fonte.j.meshes[fonte.j.nodes[k].mesh].primitives[0]; m0 = mundo(fonte.j, k); }
+      for (const k in de.attributes) A[k] = ler(fonte, de.attributes[k]);
+      let idx = Uint32Array.from(ler(fonte, de.indices));
       antes += j.accessors[q.indices].count / 3;
       if (m === 'pele') idx = pele(idx, A, N);
-      else { if (/^cabelo_/.test(no.name)) idx = semFiapos(idx, A.POSITION);
-        const r = m === 'olho' ? N.olho : N.cabelo; if (r < 1 && idx.length > 180) idx = afinar(idx, A, idx.length / 3 * r, 1, null); }
+      else if (CASCA.test(no.name) || no.name === 'cabelo_comprido_nuca') {
+        const c = CASCA.test(no.name) ? cabelo(no.name, idx, A, m0, C, N) : mecha(m0, C);
+        /* (a peça volta pro lugar do nó dela, que nas entradas não é o do curto) */
+        idx = c.idx; A = c.A;
+        if (no.name === 'cabelo_entradas') { const m1 = mundo(fonte.j, fonte.j.nodes.indexOf(no)); for (const k in A) for (let i = 0; i < A[k].length; i += 3) A[k].set(voltar(m1, ir(m0, [...A[k].slice(i, i + 3)], k === 'POSITION' ? 1 : 0), k === 'POSITION' ? 1 : 0), i); }
+        for (const k of Object.keys(p.attributes)) if (!A[k]) delete p.attributes[k];
+      } else { const r = m === 'olho' ? N.olho : N.cabelo; if (r < 1 && idx.length > 180) idx = afinar(idx, A, idx.length / 3 * r, 1, null); }
       depois += idx.length / 3;
-      /* (a cabeça e o cabelo afinados se cruzavam, e a pele furava o raspado: o cabelo sai uns milímetros) */
-      if (/^cabelo_/.test(no.name) && !/nuca/.test(no.name)) A.POSITION = A.POSITION.map((v, i) => v + A.NORMAL[i] * N.folga);
-      const novo = new Map(), de = [], out = new Uint16Array(idx.length);
-      idx.forEach((i, t) => { if (!novo.has(i)) { novo.set(i, de.length); de.push(i); } out[t] = novo.get(i); });
+      const novo = new Map(), ordem = [], out = new Uint16Array(idx.length);
+      idx.forEach((i, t) => { if (!novo.has(i)) { novo.set(i, ordem.length); ordem.push(i); } out[t] = novo.get(i); });
       q.attributes = {};
       const por = (dados, molde) => { j.accessors.push({ ...molde, count: dados.length / TAM[molde.type], min: undefined, max: undefined, bufferView: undefined, byteOffset: undefined }); novos.set(j.accessors.length - 1, dados); return j.accessors.length - 1; };
       for (const k in p.attributes) {
-        const a = fonte.j.accessors[p.attributes[k]], d = TAM[a.type], arr = new A[k].constructor(de.length * d);
-        de.forEach((i, t) => { for (let e = 0; e < d; e++) arr[t * d + e] = A[k][i * d + e]; });
+        const a = fonte.j.accessors[p.attributes[k]], d = TAM[a.type], arr = new A[k].constructor(ordem.length * d);
+        ordem.forEach((i, t) => { for (let e = 0; e < d; e++) arr[t * d + e] = A[k][i * d + e]; });
         const id = q.attributes[k] = por(arr, a);
         if (k === 'POSITION') { const L = [0, 1, 2].map(e => [...arr].filter((_, t) => t % 3 === e)); j.accessors[id].min = L.map(l => Math.min(...l)); j.accessors[id].max = L.map(l => Math.max(...l)); }
       }
