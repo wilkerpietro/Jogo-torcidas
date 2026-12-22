@@ -174,6 +174,50 @@ def gerar_texturas(semente=7):
             x += w + 8 + rng.random() * 6
         cor[q * N // 4:(q + 1) * N // 4] = corq
     T['pichacao'] = _img('pichacao', cor, pich)
+    # TERRA batida (a beira da avenida, o canteiro): o marrom, o pedregulho, o tufo de mato
+    v = fbm(N, rng, 5)
+    rgb = np.stack([0.50 + 0.12 * v, 0.40 + 0.10 * v, 0.29 + 0.08 * v], axis=2)
+    rgb -= (rng.random((N, N)) > 0.985)[..., None] * 0.18
+    mato = np.clip(fbm(N, rng, 7, 4) - 0.56, 0, 1) * 3
+    rgb = rgb * (1 - mato[..., None]) + mato[..., None] * np.array([0.35, 0.42, 0.20])
+    T['terra'] = _img('terra', rgb)
+    # GRAFITE (o muro pintado da avenida): painéis lado a lado, cada um de uma mão — o fundo
+    # chapado, as letras de bolha com o contorno preto e a sombra, o brilho branco, o
+    # boneco; a tinta descascando e o rodapé encardido. Repete na horizontal a cada 9 m
+    PAL = np.array([[0.13, 0.30, 0.72], [0.10, 0.45, 0.80], [0.48, 0.18, 0.55], [0.92, 0.50, 0.12],
+                    [0.95, 0.80, 0.18], [0.14, 0.55, 0.38], [0.80, 0.16, 0.20], [0.20, 0.70, 0.85], [0.92, 0.92, 0.88]])
+    rgb = np.zeros((N, N, 3)); cortes = [0, int(N * 0.38), int(N * 0.7), N]
+    for a, b in zip(cortes, cortes[1:]):
+        fundo = PAL[rng.integers(0, 3)] if rng.random() < 0.6 else PAL[rng.integers(0, len(PAL))]
+        grad = np.linspace(0.85, 1.1, N)[:, None, None]
+        rgb[:, a:b] = fundo * grad
+        # as letras: bolhas encadeadas numa linha, com contorno e sombra
+        letra = np.zeros((N, b - a), dtype=bool); cont = np.zeros_like(letra); somb = np.zeros_like(letra)
+        yy2, xx2 = np.mgrid[0:N, 0:b - a]
+        cy = N * rng.uniform(0.4, 0.55); x = 10.0
+        while x < b - a - 30:
+            rx, ry = rng.uniform(6, 10), rng.uniform(60, 110)
+            dd = ((xx2 - x) / rx) ** 2 + ((yy2 - cy - rng.normal(0, 8)) / ry) ** 2
+            letra |= dd < 1; cont |= (dd >= 1) & (dd < 1.35)
+            somb |= (((xx2 - x - 4) / rx) ** 2 + ((yy2 - cy - 12) / ry) ** 2) < 1.35
+            x += rx * 1.5
+        cor_l = PAL[rng.integers(3, len(PAL))]
+        bloco = rgb[:, a:b]
+        bloco[somb & ~letra & ~cont] *= 0.45
+        bloco[cont] = 0.05
+        bloco[letra] = cor_l * (0.85 + 0.25 * np.linspace(1, 0, N)[:, None][np.nonzero(letra)[0]])
+        rgb[:, a:b] = bloco
+        rgb[:, b - 3:b] = 0.06
+    br = np.zeros((N, N))
+    for _ in range(10):
+        x0, y0 = rng.random() * N, rng.random() * N * 0.8
+        _linha(br, x0, y0, x0 + rng.normal(0, 5), y0 + rng.normal(0, 18), 1.5)
+    rgb = np.where(br[..., None] > 0, 0.95, rgb)
+    desc = np.clip(fbm(N, rng, 10, 4) - 0.62, 0, 1) * 4
+    rgb = rgb * (1 - desc[..., None]) + desc[..., None] * 0.72
+    rgb = rgb * (0.92 + 0.08 * fbm(N, rng, 8)[..., None])
+    rgb[N - 36:] = rgb[N - 36:] * 0.55 + 0.15
+    T['grafite'] = _img('grafite', rgb)
     return T
 
 # ---------------------------------------------------------------------
@@ -303,6 +347,7 @@ class Construtor:
                 for l, uv in zip(f.loops, self.uvpronta[f]): l[uvl].uv = uv
                 continue
             m = self.MAT.uv[f.material_index] if f.material_index < len(self.MAT.uv) else 1.0
+            mu, mv = m if isinstance(m, tuple) else (m, m)
             n = f.normal
             ax = max(range(3), key=lambda i: abs(n[i]))
             for l in f.loops:
@@ -310,7 +355,7 @@ class Construtor:
                 if ax == 2: u, v = p.x, p.y
                 elif ax == 0: u, v = p.y * (1 if n.x > 0 else -1), p.z
                 else: u, v = p.x * (-1 if n.y > 0 else 1), p.z
-                l[uvl].uv = (u / m, v / m)
+                l[uvl].uv = (u / mu, v / mv)
         me = bpy.data.meshes.new(nome)
         bm.to_mesh(me); bm.free()
         for m in self.MAT.lista: me.materials.append(m)

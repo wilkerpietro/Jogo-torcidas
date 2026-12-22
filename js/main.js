@@ -3034,7 +3034,7 @@
       return F.previaDaBriga(e, {torcidaId:ev.torcida, atacamos:false, estrada:true, tipoDefesa:'emboscada',
         local:{cena:atq.cena || 'emb-onibus', cidade:atq.mapa || ev.cidade || null, chave:atq.chave || null}});
     return F.previaDaBriga(e, {torcidaId:ev.torcida, atacamos:false, tipoDefesa:atq.alvo || ev.ponto,
-      local:{cena:atq.cena || (ev.ponto === 'concentracao' ? 'praca' : 'rua'), bairro:atq.bairro || '',
+      local:{cena:atq.cena || (ev.ponto === 'concentracao' ? 'praca' : ev.ponto === 'pista' ? 'pista' : 'rua'), bairro:atq.bairro || '',
              cidade:atq.mapa || null, estadio:atq.estadio || null}});
   }
 

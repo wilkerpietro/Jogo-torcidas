@@ -728,7 +728,7 @@ TO.praca = (function(){
     const cores = M().coresDaTorcida(o);
     const nossaCor = M().coresDaTorcida(E.torcida);
     const local = onde === 'praca' ? 'praca'
-                : onde === 'pista' ? ruaDaClasse(null) : 'arredores';
+                : onde === 'pista' ? (TO.dados.cenas && TO.dados.cenas.pista ? 'pista' : ruaDaClasse(null)) : 'arredores';
     /* o nome da cidade já vem resolvido no jogo da semana; `cidade()`
        indexa por id de cidade e o `mapa` da torcida nem sempre é um */
     const cidade = j.cidadeAdv || (M().cidade(o.mapa)||{}).nome || o.cidade || '';

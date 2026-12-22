@@ -1336,7 +1336,7 @@ TO.relacoes = (function(){
      jogo em casa. */
   const ALVOS = [
     {id:'concentracao', peso:2, cena:'praca'},      // dia de jogo em casa
-    {id:'pista',        peso:2, cena:'rua'}         // a caminho do estádio
+    {id:'pista',        peso:2, cena:'pista'}       // a caminho do estádio (a avenida duplicada, 22/12/2026)
   ];
 
   function diaDoAtaque(E, id){

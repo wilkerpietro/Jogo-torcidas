@@ -16615,6 +16615,37 @@ No jogo (`briga3d.js`):
 - Se o modelo não vier (por exemplo, sem o decodificador Draco, que vem do CDN do three), a cena sobe pela foto, como as outras.
 - `DRACOLoader.js` é o do three r160, com o import apontando pro CDN.
 
+## A pista: a avenida duplicada do dia de jogo (dono, 22/12/2026)
+
+Pedido: duas fotos da Av. Gen. Osório de Paiva (Fortaleza) e "Crie uma cena de rua duplicada que pode ser uma cena de pista em dia de jogo". É a "pista" do jogo: o ataque "Na pista" (a avenida de acesso, com o bonde deles em movimento) e a surpresa do dia de jogo em casa na pista, que até aqui abriam na rua comum. Uma cena só: a pista é da vizinhança do estádio, a parte que o dono deixou fora das três variações.
+
+`ferramentas/blender/pista.py` monta a cena, a partir das fotos:
+- As duas pistas de 9,5 m, cada uma com duas faixas.
+- O canteiro central de 5 m:
+  - meio-fio pintado de branco, terra com mato, coqueiros e árvore rala;
+  - os postes altos de LED de braço curvo, duplos, a cada 30 m;
+  - o retorno com faixa de pedestre no meio.
+- De um lado, o comércio:
+  - galpão, depósito, loja com marquise e sobrado; carros e motos parados na calçada;
+  - poste de concreto com a fiação e ponto de ônibus.
+- Do outro, a beira de terra e o muro comprido grafitado (azul, com letras de bolha), com o terreno baldio e os galpões atrás.
+- O dia de jogo: ambulantes com guarda-sol, isopor e engradados na calçada e no canteiro; entulho e lixo na beira.
+- A avenida passa das pontas do tabuleiro e some na névoa.
+
+O combate:
+- Dá pra andar na largura inteira da avenida: pista, canteiro, calçada e beira.
+- As fugas são as pontas das quatro mãos, a rua lateral do comércio e a rua de terra que entra pelo vão do muro.
+- O mandante sai do oeste e o objetivo é a ponta leste, como na rua; a boca é maior (raio 90).
+- A PM fica no retorno e nas duas beiras.
+
+Peças novas em `pecas.py`: poste de LED, coqueiro, galpão, muro grafitado, ponto de ônibus e ambulante; carro e moto aceitam a altura da calçada. Texturas novas em `base.py`: terra e grafite. O material aceita escala diferente na horizontal e na vertical, que o grafite usa (9 × 3 m).
+
+No jogo:
+- A ficha tem `familia: 'pista'` (não entra no sorteio da rua) e `textos`: o nome "Pista", "Na pista" e a saída "Ponta da avenida".
+- O palco 3D registra as cenas do Blender assim que carrega, e a pista abre também no 2D, pela foto de cima.
+- `praca.js` (o encontro da viagem na pista), `relacoes.js` (a surpresa "pista") e `main.js` (a defesa na pista) passam a abrir `'pista'`.
+- `montarCena` cai na rua se a pista não estiver registrada.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

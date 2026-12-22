@@ -86,7 +86,14 @@ def materiais_padrao(MAT):
     M['lona_az'] = MAT('lona_az', None, (0.12, 0.30, 0.62))
     M['lona_vm'] = MAT('lona_vm', None, (0.70, 0.14, 0.12))
     M['lona_vd'] = MAT('lona_vd', None, (0.12, 0.45, 0.25))
-    M['terra'] = MAT('terra', 'concreto', (0.55, 0.42, 0.30), 2.0)
+    M['terra'] = MAT('terra', 'terra', (1, 1, 1), 4.0)
+    M['grafite'] = MAT('grafite', 'grafite', (1, 1, 1), (9.0, 3.0))
+    M['meiofio_br'] = MAT('meiofio_br', 'concreto', (1.0, 1.0, 0.98), 1.0)
+    M['laranja'] = MAT('laranja', None, (0.92, 0.38, 0.12), rug=0.5)
+    M['palha'] = MAT('palha', None, (0.45, 0.48, 0.22))
+    M['folha_esc'] = MAT('folha_esc', 'folha', (0.75, 0.85, 0.7), 2.0)
+    M['isopor'] = MAT('isopor', None, (0.95, 0.95, 0.93))
+    M['vidro_cl'] = MAT('vidro_cl', None, (0.45, 0.55, 0.6), rug=0.2)
     M['lixo'] = MAT('lixo', None, (0.05, 0.05, 0.06), rug=0.4)
     M['roupa'] = [MAT('roupa%d' % i, None, c) for i, c in enumerate(
         [(0.8, 0.1, 0.1), (0.1, 0.3, 0.7), (0.9, 0.85, 0.2), (0.95, 0.95, 0.95), (0.2, 0.6, 0.3), (0.9, 0.4, 0.6)])]
@@ -368,9 +375,9 @@ def fio(K, M, a, b, flecha=0.6, n=8):
         t = k / n; p = pa.lerp(pb, t); p.z -= flecha * 4 * t * (1 - t)
         K.tubo(ant, p, 0.012, M['fio'], 3); ant = p
 
-def carro(K, M, x, y, rumo, cor, velho=False):
+def carro(K, M, x, y, rumo, cor, velho=False, oz=0.0):
     """o carro popular (4,0 × 1,65 m): a caixa de baixo, a cabine de vidro, as rodas, os faróis"""
-    Q = Quadro(K, x, y, rumo)
+    Q = Quadro(K, x, y, rumo, oz)
     L, Wd = 4.0, 1.65
     # (no quadro do carro: x ao comprido, y de lado)
     Q.caixa(0, 0, 0.32, L, Wd, 0.55, cor)
@@ -388,15 +395,15 @@ def carro(K, M, x, y, rumo, cor, velho=False):
         for sy in (-1, 1):
             c = Q.p(sx * 1.3, sy * (Wd / 2 - 0.02))
             d = Q.p(sx * 1.3, sy * (Wd / 2 + 0.2))
-            K.tubo((c[0], c[1], 0.3), (d[0], d[1], 0.3), 0.3, M['pneu'], 8)
+            K.tubo((c[0], c[1], c[2] + 0.3), (d[0], d[1], d[2] + 0.3), 0.3, M['pneu'], 8)
     for sy in (-0.55, 0.55):
         Q.caixa(L / 2 + 0.005, sy, 0.62, 0.02, 0.32, 0.14, M['farol'])
         Q.caixa(-L / 2 - 0.005, sy, 0.62, 0.02, 0.3, 0.12, M['lanterna'])
     pts = [Q.p(-L / 2, -Wd / 2)[:2], Q.p(L / 2, -Wd / 2)[:2], Q.p(L / 2, Wd / 2)[:2], Q.p(-L / 2, Wd / 2)[:2]]
     K.bloqueia(pts, 1.4)
 
-def moto(K, M, x, y, rumo, cor):
-    Q = Quadro(K, x, y, rumo)
+def moto(K, M, x, y, rumo, cor, oz=0.0):
+    Q = Quadro(K, x, y, rumo, oz)
     for sx in (-0.65, 0.65):
         a = Q.p(sx, -0.05, 0.32); b = Q.p(sx, 0.05, 0.32)
         K.tubo(a, b, 0.3, M['pneu'], 8)
@@ -480,3 +487,94 @@ def orelhao(K, M, x, y, rumo=0.0):
     K.cilindro(x, y, 0, 0.05, 1.5, M['ferro'], lados=4)
     K.cilindro(x, y, 1.3, 0.45, 1.0, M['lona_az'], lados=8, r2=0.38)
     K.bloqueia([(x - 0.35, y - 0.35), (x + 0.35, y - 0.35), (x + 0.35, y + 0.35), (x - 0.35, y + 0.35)], 2.3)
+
+
+# ---------------------------------------------------------------------
+# a avenida (a pista do dia de jogo, 22/12/2026)
+# ---------------------------------------------------------------------
+def poste_led(K, M, x, y, rumos, h=11.0):
+    """o poste alto do canteiro: a haste fina de aço e o braço curvo com a luminária de LED
+    (uma pra cada rumo: o duplo tem dois). Devolve nada; guarda as lâmpadas em K.postes"""
+    K.cilindro(x, y, 0, 0.13, h, M['aluminio'], lados=8, r2=0.07)
+    K.cilindro(x, y, 0, 0.22, 0.6, M['concreto'], lados=8, r2=0.2)
+    for r in rumos:
+        ux, uy = math.cos(r), math.sin(r)
+        pts = [(x, y, h - 0.6), (x + ux * 0.5, y + uy * 0.5, h + 0.05), (x + ux * 1.3, y + uy * 1.3, h + 0.35), (x + ux * 2.1, y + uy * 2.1, h + 0.4)]
+        for a, b in zip(pts, pts[1:]): K.tubo(a, b, 0.05, M['aluminio'], 5)
+        lx, ly = x + ux * 2.3, y + uy * 2.3
+        K.caixa(lx, ly, h + 0.28, 0.85, 0.32, 0.14, M['laranja'], rot=r)
+        K.quad((lx - 0.36 * ux + 0.13 * uy, ly - 0.36 * uy - 0.13 * ux, h + 0.27), (lx + 0.36 * ux + 0.13 * uy, ly + 0.36 * uy - 0.13 * ux, h + 0.27),
+               (lx + 0.36 * ux - 0.13 * uy, ly + 0.36 * uy + 0.13 * ux, h + 0.27), (lx - 0.36 * ux - 0.13 * uy, ly - 0.36 * uy + 0.13 * ux, h + 0.27), M['lampada'])
+        K.postes.append((x, y, lx, ly, h + 0.2))
+    K.bloqueia([(x - 0.3, y - 0.3), (x + 0.3, y - 0.3), (x + 0.3, y + 0.3), (x - 0.3, y + 0.3)], h)
+
+def palmeira(K, M, x, y, rnd, h=None):
+    """o coqueiro do canteiro: o tronco fino que entorta, a coroa de folhas caídas"""
+    h = h or rnd.uniform(6.5, 9.0)
+    ix, iy = rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6)
+    ant = (x, y, 0.0)
+    for k in range(1, 7):
+        t = k / 6
+        p = (x + ix * t * t, y + iy * t * t, h * t)
+        K.tubo(ant, p, 0.16 - 0.05 * t, M['tronco'], 6); ant = p
+    cx, cy, cz = ant
+    for k in range(9):
+        a = k * 2 * math.pi / 9 + rnd.random() * 0.3
+        ux, uy = math.cos(a), math.sin(a); L = rnd.uniform(2.6, 3.4)
+        vx, vy = -uy * 0.35, ux * 0.35
+        meio = (cx + ux * L * 0.5, cy + uy * L * 0.5, cz + 0.5)
+        ponta = (cx + ux * L, cy + uy * L, cz - 1.2)
+        K.quad((cx, cy, cz), (meio[0] + vx, meio[1] + vy, meio[2]), (meio[0], meio[1], meio[2] + 0.05), (meio[0] - vx, meio[1] - vy, meio[2]), M['folha_esc'])
+        K.quad((meio[0] - vx, meio[1] - vy, meio[2]), (meio[0], meio[1], meio[2] + 0.05), (meio[0] + vx, meio[1] + vy, meio[2]), ponta, M['folha_esc'])
+    K.bloqueia([(x - 0.3, y - 0.3), (x + 0.3, y - 0.3), (x + 0.3, y + 0.3), (x - 0.3, y + 0.3)], h)
+
+def galpao(Q, M, w, d, cor, rnd, nome=None):
+    """o galpão / depósito da avenida: alto, a porta de enrolar grande, o telhado de fibrocimento
+    de uma água escondido atrás da platibanda, o nome pintado na fachada"""
+    h = rnd.uniform(5.5, 7.0)
+    Q.caixa(w / 2, d / 2, 0, w, d, h, M['cru'], mats={'frente': cor})
+    pw = min(5.0, w * 0.55)
+    enrolar(Q, M, w * 0.4, pw, 4.0, aberta=rnd.choice([0.0, 0.0, 1.0]), mat=rnd.choice(['enrolar', 'enrolar_az']))
+    porta(Q, M, w * 0.4 + pw / 2 + 1.0, 0.85, 2.1, 'ferro_br')
+    Q.quad((0, 0.3, h - 0.3), (w, 0.3, h - 0.3), (w, d, h - 1.2), (0, d, h - 1.2), M['fibro'])
+    if nome:
+        Q.caixa(w / 2, -0.05, 4.4, min(w - 0.6, 7.5), 0.08, 0.9, M['branco'])
+        Q.texto(nome, w / 2, -0.11, 4.85, 0.55, M['lona_az'], 0.04)
+    if rnd.random() < 0.6: pichar(Q, M, w * 0.8, 0.4, min(w * 0.35, 3.0), 0.8, rnd.randrange(4))
+    Q.bloqueia(0, 0, w, d, h + 0.5)
+    return h + 0.5
+
+def muro_grafite(K, M, x0, x1, y, h=2.8, rnd=None):
+    """o muro comprido grafitado (a face pra +y é a da avenida), com pilar a cada 3 m"""
+    K.caixa((x0 + x1) / 2, y + 0.1, 0, x1 - x0, 0.2, h, M['cru'], mats={'tras': M['grafite']})
+    K.caixa((x0 + x1) / 2, y + 0.1, h, x1 - x0 + 0.05, 0.28, 0.08, M['concreto'])
+    x = x0
+    while x <= x1 + 0.01:
+        K.caixa(x, y + 0.1, 0, 0.3, 0.32, h + 0.1, M['cru'], mats={'tras': M['grafite'] if rnd and rnd.random() < 0.7 else M['cru']})
+        x += 3.0
+    K.bloqueia([(x0, y), (x1, y), (x1, y + 0.3), (x0, y + 0.3)], h)
+
+def abrigo_onibus(K, M, x, y, rumo):
+    """o ponto de ônibus: as duas colunas, a cobertura, o fundo de vidro e o banco"""
+    Q = Quadro(K, x, y, rumo)
+    for sx in (-1.4, 1.4): Q.caixa(sx, 0.7, 0, 0.1, 0.1, 2.5, M['aluminio'])
+    Q.caixa(0, 0.45, 2.5, 3.4, 1.6, 0.08, M['aluminio'])
+    Q.quad((-1.4, 0.72, 0.3), (1.4, 0.72, 0.3), (1.4, 0.72, 2.3), (-1.4, 0.72, 2.3), M['vidro_cl'])
+    Q.caixa(0, 0.5, 0.42, 2.4, 0.35, 0.06, M['madeira'])
+    for sx in (-1.0, 1.0): Q.caixa(sx, 0.5, 0, 0.06, 0.3, 0.42, M['ferro'])
+    K.bloqueia([Q.p(-1.5, 0.3)[:2], Q.p(1.5, 0.3)[:2], Q.p(1.5, 0.8)[:2], Q.p(-1.5, 0.8)[:2]], 2.6)
+
+def ambulante(K, M, x, y, rnd):
+    """o ambulante do dia de jogo: o guarda-sol, o isopor, a caixa de bebida e a cadeira"""
+    K.cilindro(x, y, 0, 0.025, 2.1, M['ferro'], lados=4)
+    cores = rnd.sample([M['plastico_vm'], M['plastico_am'], M['lona_az'], M['branco'], M['lona_vd']], 2)
+    n = 8; r = 1.1
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        K.face([(x, y, 2.35), (x + r * math.cos(a0), y + r * math.sin(a0), 1.95), (x + r * math.cos(a1), y + r * math.sin(a1), 1.95)], cores[k % 2])
+    K.caixa(x + 0.5, y + 0.2, 0, 0.7, 0.45, 0.5, M['isopor'])
+    K.caixa(x + 0.5, y + 0.2, 0.5, 0.74, 0.49, 0.05, M['lona_az'])
+    engradados(K, M, x - 0.5, y + 0.3, 2)
+    K.caixa(x - 0.3, y - 0.5, 0.42, 0.42, 0.42, 0.04, M['plastico_br'])
+    K.caixa(x - 0.3, y - 0.3, 0.42, 0.42, 0.04, 0.42, M['plastico_br'])
+    K.bloqueia([(x - 0.9, y - 0.8), (x + 0.9, y - 0.8), (x + 0.9, y + 0.6), (x - 0.9, y + 0.6)], 1.0)

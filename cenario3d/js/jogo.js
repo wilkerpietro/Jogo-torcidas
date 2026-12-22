@@ -19336,7 +19336,7 @@ TO.relacoes = (function(){
      jogo em casa. */
   const ALVOS = [
     {id:'concentracao', peso:2, cena:'praca'},      // dia de jogo em casa
-    {id:'pista',        peso:2, cena:'rua'}         // a caminho do estádio
+    {id:'pista',        peso:2, cena:'pista'}       // a caminho do estádio (a avenida duplicada, 22/12/2026)
   ];
 
   function diaDoAtaque(E, id){
@@ -24735,7 +24735,7 @@ TO.praca = (function(){
     const cores = M().coresDaTorcida(o);
     const nossaCor = M().coresDaTorcida(E.torcida);
     const local = onde === 'praca' ? 'praca'
-                : onde === 'pista' ? ruaDaClasse(null) : 'arredores';
+                : onde === 'pista' ? (TO.dados.cenas && TO.dados.cenas.pista ? 'pista' : ruaDaClasse(null)) : 'arredores';
     /* o nome da cidade já vem resolvido no jogo da semana; `cidade()`
        indexa por id de cidade e o `mapa` da torcida nem sempre é um */
     const cidade = j.cidadeAdv || (M().cidade(o.mapa)||{}).nome || o.cidade || '';
@@ -67721,7 +67721,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       return F.previaDaBriga(e, {torcidaId:ev.torcida, atacamos:false, estrada:true, tipoDefesa:'emboscada',
         local:{cena:atq.cena || 'emb-onibus', cidade:atq.mapa || ev.cidade || null, chave:atq.chave || null}});
     return F.previaDaBriga(e, {torcidaId:ev.torcida, atacamos:false, tipoDefesa:atq.alvo || ev.ponto,
-      local:{cena:atq.cena || (ev.ponto === 'concentracao' ? 'praca' : 'rua'), bairro:atq.bairro || '',
+      local:{cena:atq.cena || (ev.ponto === 'concentracao' ? 'praca' : ev.ponto === 'pista' ? 'pista' : 'rua'), bairro:atq.bairro || '',
              cidade:atq.mapa || null, estadio:atq.estadio || null}});
   }
 
@@ -77192,6 +77192,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
        emprestado pro cartão volta antes (10/10/2026) */
     if(!(m.config && m.config.assistir)) pararArquibancada();
     const o = opc(E());
+    /* (a pista é cena do Blender, registrada pelo palco 3D: sem ela, a rua de sempre) */
+    if(m.config && m.config.local === 'pista' && !(TO.dados.cenas || {}).pista) m.config.local = 'rua';
     const local = String((m.config||{}).local || '');
     /* OS ARREDORES DE VERDADE: a briga nos arredores abre nos quarteirões do estádio do mandante, se ele já tem */
     if(m.config && (!local || local === 'arredores') && !m.config.estadioLP){
