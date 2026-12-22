@@ -17,6 +17,8 @@
   #rotulos div{position:absolute;transform:translate(-50%,0);font:11px ui-monospace,monospace;letter-spacing:.08em;
     text-transform:uppercase;color:#f0d68a;text-shadow:0 1px 2px #000}
   #dica{position:fixed;left:14px;bottom:12px;font:11px ui-monospace,monospace;color:#9a968c}
+  /* a letra das camisas de organizada (a mesma do jogo) */
+  @font-face{font-family:'Anton';font-weight:400;src:url(css/fontes/anton-latin.woff2) format('woff2')}
 </style>
 </head>
 <body>
@@ -33,6 +35,11 @@
 <script src="dados/boneco_leve_glb.js"></script>
 <!-- ?modelo=detalhado abre o modelo pesado da escultura (fora do empacotado) -->
 <script>if(/modelo=detalhado/.test(location.search)){ window.MODELO_BONECO='detalhado'; document.write('<script src="dados/boneco_glb.js"><\/script>'); }</script>
+<script src="dados/torcidas.js"></script>
+<script src="dados/times.js"></script>
+<script src="dados/uniformes.js"></script>
+<script src="js/mundo/mundo.js"></script>
+<script src="js/diajogo/camisas_org.js"></script>
 <script src="js/diajogo/bonecos3.js"></script>
 <script>
 (function(){
@@ -44,6 +51,26 @@
      escreveria; a animação só lê */
   const CABELOS = ['curto','raspado','degrade','black','cacheado','topete','franja','entradas','moicano','comprido','rabo','coque','careca'];
   const SO_CABELOS = new URLSearchParams(location.search).has('cabelos');
+  /* ?camisas — a prova das camisas de organizada (22/12/2026): seis torcidas
+     lado a lado; ?caminho=1|2|3 (0 é o jogo de hoje), &costas,
+     &torcidas=id,id… e &atlas=1024 (a textura do jogo; aqui a vitrine usa 2048) */
+  const CAMISAS = new URLSearchParams(location.search).has('camisas');
+  const CAMINHOS = [['hoje','nao'], ['1 · corte e cores','cores'], ['2 · estampa','estampa'], ['3 · os dois','completa'], ['uniforme do time','time']];
+  const REFERENCIAS = ['remista','gavioes','mancha_verde','independente','dragoes_da_real','leoes_da_tuf','cearamor','mafia_vermelha','garra_alvinegra','faccao_jovem',
+                       'inferno_coral','jovem_sport','torcida_jovem_do_galo','comando_alvirrubro','mancha_azul_do_csa'].map(id=>[id,null,null]);
+  let grupo = REFERENCIAS.slice(0, 5), pagF = 0, caminho = 3, deCostas = false;
+  /* &bonde=id: 24 da mesma torcida em três filas; &mistura=0.3 é a parte
+     que vai com o uniforme do time */
+  let bonde = null; const MISTURAS = [0, 0.2, 0.35, 0.5];
+  if(CAMISAS){
+    const q = new URLSearchParams(location.search);
+    B.estudo.atlasLado = parseInt(q.get('atlas'), 10) || 2048;
+    if(q.has('caminho')) caminho = parseInt(q.get('caminho'), 10) || 0;
+    if(q.has('torcidas')) grupo = q.get('torcidas').split(',').map(id=>[id,null,null]);
+    deCostas = q.has('costas');
+    bonde = q.get('bonde');
+    B.estudo.comUniforme = parseFloat(q.get('mistura')) || 0;
+  }
   let ESTADOS = SO_CABELOS ? CABELOS.map(c=>[c, (d,t)=>{ d.cabecaForcada=c; }]) : [
     ['parado',   (d,t)=>{}],
     ['andar',    (d,t)=>{ anda(d,t,60); }],
@@ -102,6 +129,20 @@
   const PARC = new URLSearchParams(location.search);
   let discos = [], pms = [], tr1 = null, tr2 = null;
   function montarEstados(){
+  if(CAMISAS){
+    pms = [];
+    const cols = bonde ? 8 : grupo.length;
+    discos = (bonde ? Array.from({length:24}, ()=>[bonde, null, null]) : grupo).map(([id, modelo, corte], i)=>{
+      const px = (i%cols - (cols-1)/2)*(bonde ? 17 : grupo.length > 7 ? 18 : 21) + (bonde && Math.floor(i/cols)%2 ? 8 : 0), pz = bonde ? (Math.floor(i/cols)-1)*20 : 0;
+      const t = TO.mundo.torcida(id), c = TO.mundo.coresDaTorcida(t), modo = CAMINHOS[caminho][1];
+      return {nome: bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
+        r:7, hp:150, hpMax:150, caido:false, preso:false, rumo:0, linha:'frente', esquivou:0, cabecaForcada: bonde ? null : ['curto','degrade','raspado','cacheado','topete','careca'][i%6],
+        camisaOrg: modo === 'nao' ? null : {modo, modelo, corte}, rumoFixo: deCostas ? Math.PI : 0, fn:()=>{}};
+    });
+    for(const d of discos) Object.defineProperty(d, 'vivo', {get(){ return true; }});
+    J.discos = discos; J.policiais = pms;
+    return;
+  }
   const PASSO = TRIO ? 62 : 46, cols = SO_CABELOS ? 7 : TRIO ? 6 : 8;
   discos = []; pms = [];
   ESTADOS.forEach(([nome, fn], i)=>{
@@ -133,7 +174,9 @@
 
   let ang = 0.4, dist = 330, distIso = 125, auto = true, isolado = null, ant = performance.now();
   /* ?estado=parado&ang=0&dist=40&alt=30&mira=28 — câmera fixa, pra capturar o rosto de perto */
+  if(CAMISAS){ ang = 0; auto = false; dist = 84; }
   const PAR = new URLSearchParams(location.search);
+  if(CAMISAS && PAR.has('dist')) dist = parseFloat(PAR.get('dist'));
   const parN = (k, d)=> PAR.has(k) ? parseFloat(PAR.get(k)) : d;
   const alvoDe = ()=> isolado ? {x:isolado.x, z:isolado.y} : {x:0, z:0};
   function quadro(agora){
@@ -149,13 +192,13 @@
       d.golpe=0; d.hostil=0; d.apanhou=0; d.atordoado=0; d.arremesso=null; d.fugindo=false; d.fugaBomba=null; d._cacando=false; d.tremor=0; d.linha='frente'; d._alvo=null; d.defendendo=0; d.inimigoPerto=999; d.derrubado=0; d.segurando=null; d.seguradoPor=null; d.chamou=-9;
       if(d.esquivou>0) d.esquivou=Math.max(0,d.esquivou-dt);
       if(d.fn) d.fn(d, J.t);
-      if(d.fn.toString().indexOf('anda')<0 && !d.par) { d.x = d.x0; d.rumo = 0; }
+      if(d.fn.toString().indexOf('anda')<0 && !d.par) { d.x = d.x0; d.rumo = d.rumoFixo || 0; }
     }
     for(const p of pms) p.fn(p, J.t);
     if(auto) ang += dt*0.25;
     const alvo = alvoDe();
     B.desenharVitrine(J, {dt, angulo:ang, dist: isolado ? parN('dist', distIso) : dist,
-      altura: isolado ? parN('alt', 48*distIso/125) : 150, alvo, mira: isolado ? parN('mira', 16) : 8});
+      altura: isolado ? parN('alt', 48*distIso/125) : CAMISAS ? parN('alt', bonde ? 60 : 24) : 150, alvo, mira: isolado || CAMISAS ? parN('mira', CAMISAS ? 19 : 16) : 8});
     rotular();
   }
   window.__vitrine = {J, discos, passo: passoVitrine};
@@ -164,7 +207,7 @@
   let rot = [];
   function montarRotulos(){
     caixa.innerHTML = '';
-    rot = discos.concat(pms).map(d=>{ const e=document.createElement('div'); e.textContent=(d.nome===''?'':(d.nome||'PM')).toUpperCase(); caixa.appendChild(e); return e; });
+    rot = discos.concat(pms).map(d=>{ const e=document.createElement('div'); e.textContent=(d.nome===''||bonde?'':(d.nome||'PM')).toUpperCase(); caixa.appendChild(e); return e; });
   }
   montarRotulos();
   function rotular(){
@@ -199,6 +242,26 @@
     });
   }
   montarBotoes();
+  if(CAMISAS){
+    [...topo.querySelectorAll('button')].forEach(b=>b.remove());
+    const refazer = ()=>{ isolado = null; montarEstados(); montarRotulos(); acender(); };
+    const bt = (txt, fn)=>{ const b = document.createElement('button'); b.textContent = txt; b.onclick = ()=>{ fn(); refazer(); }; topo.appendChild(b); return b; };
+    const bc = CAMINHOS.map(([txt], i)=> bt(txt, ()=>{ caminho = i; }));
+    const lado = bt('costas', ()=>{ deCostas = !deCostas; });
+    const TODAS = TO.dados.torcidas.filter(t=>t.nome && t.cores && t.cores.length).map(t=>t.id);
+    let pag = -1;
+    bt('outras torcidas', ()=>{ bonde = null; pag = (pag+1) % Math.ceil(TODAS.length/6); grupo = TODAS.slice(pag*6, pag*6+6).map(id=>[id,null,null]); });
+    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 3; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
+    const BONDES = ['leoes_da_tuf','cearamor','independente','gavioes','mancha_verde','remista','dragoes_da_real'];
+    bt('bonde', ()=>{ bonde = BONDES[(BONDES.indexOf(bonde)+1) % BONDES.length]; dist = 135; });
+    const mis = bt('', ()=>{ const E = B.estudo; E.comUniforme = MISTURAS[(MISTURAS.indexOf(E.comUniforme)+1) % MISTURAS.length]; });
+    const acender = ()=>{ bc.forEach((b,i)=>b.classList.toggle('on', i===caminho)); lado.classList.toggle('on', deCostas);
+      mis.textContent = 'com uniforme: '+Math.round(B.estudo.comUniforme*100)+'%'; };
+    acender();
+    document.getElementById('dica').textContent = 'arraste pra girar · rodinha aproxima';
+    /* a letra chega depois da primeira pintura */
+    if(document.fonts) document.fonts.load('20px Anton').then(()=>{ B.repintarCamisas(); });
+  }
   /* arrastar gira, rodinha aproxima */
   let arr=null;
   cv.addEventListener('pointerdown', e=>{ arr={x:e.clientX, a:ang}; auto=false; cv.setPointerCapture(e.pointerId); });

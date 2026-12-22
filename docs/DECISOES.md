@@ -16833,6 +16833,38 @@ portões, as árvores e os postes, e as grades do jogo (onde se anda, a altura d
 O script confere célula a célula que cada bonde chega da saída dele até a entrada: no Castelão, os seis chegam, andando de
 309 a 388 m.
 
+## As camisas de torcida organizada (dono, 22/12/2026)
+
+Pedido do dono: "deixar a CAMISA DOS BONECOS com cara de camisa de TORCIDA ORGANIZADA". Ele mandou fotos de camisas de verdade como referência de estilo (as fotos não entram no repositório). **Estado: prova na vitrine, esperando o dono escolher.** O jogo continua com a camisa de antes (`estudo.camisaOrg = 'nao'`), e nenhuma página do jogo carrega ainda os arquivos novos.
+
+**O que o dono já decidiu**
+
+- **Uniforme do time no meio da torcida:** "alguns bonecos da torcida podem usar o uniforme do time pra não ficar uma padronização chata". A arte veio dele, no zip "uniformes 2027".
+- **Escudo no uniforme:** "os bonecos que vestem camisa do time deve ter o escudo do time no peito". Fica do lado do coração.
+
+**O que falta ele escolher**
+
+- O caminho: 1 (só corte e cores), 2 (só estampa, na camiseta de sempre) ou 3 (os dois).
+- A parte da torcida que vai com o uniforme (`estudo.comUniforme`).
+
+**Como funciona**
+
+- **Uma textura só pra cena.** O atlas (`ATLAS`, em `js/diajogo/bonecos3.js`) leva o rosto e um pedaço por camisa, com frente e costas. São 16 casas; cada organizada ocupa uma e cada uniforme de clube, outra. Sem casa livre, a torcida veste a camisa de antes. O lado é 1024, o mesmo da textura do rosto que já existia (o rosto cai de 1024 para 341 px); a vitrine usa 2048. O boneco continua numa malha e numa chamada de desenho.
+- **A camisa não tem UV no GLB**, então ela é projetada de frente e de costas na pose de repouso (`panoProjetado`). Não foi preciso refazer o boneco no Blender. O custo é que, bem na lateral do tronco, o desenho estica: ali só vai cor lisa.
+- **A regata é pintada.** Cavas e decote são pele na textura: o alfa 255 multiplica a cor da pele do boneco e o 128 é a cor do pano, a mesma regra da textura do rosto.
+- **O desenho** está em `js/diajogo/camisas_org.js`, em centímetros, com os dados do jogo: nome, sigla, ano, cores, o brasão de `img/escudos/torcida-<id>.png` e o escudo do clube. São quinze modelos, tirados das fotos: `faixas`, `mascotes`, `arco`, `brasao`, `peito`, `sigla`, `cruz`, `ano`, `numero`, `raglan`, `verticais`, `centro`, `marca`, `tarja` e `emblema`.
+- **As quinze torcidas com foto** têm modelo fixo (`FIXOS`): Remista, Gaviões, Mancha Verde, Independente, Dragões da Real, Leões da TUF, Cearamor, Máfia Vermelha, Garra Alvinegra, Facção Jovem, Inferno Coral, Jovem Sport, Torcida Jovem do Galo, Comando Alvirrubro e Mancha Azul do CSA. Os desenhos de personagem que tomam as costas das camisas de verdade não foram copiados: ali entra o brasão grande. As outras são sorteadas pelo id, e a camisa é a mesma em todo save. A frase das costas é a da foto; sem foto, "AMOR ETERNO" ou o nome da torcida.
+- **Os uniformes** são gerados por `ferramentas/importar_uniformes.py <zip>` em `dados/uniformes.js`: só a arte plana, sem sombra nem contorno. São 89 clubes. Dezenove clubes com torcida não estão no zip (America/RJ, Americano, Baraúnas, Central, Fluminense de Feira, Goytacaz, Guarany de Sobral, Mamoré, Noroeste, Paulista, Pelotas, Portuguesa Santista, Ríver, Salgueiro, Santo André, São Caetano, São Raimundo, União Rondonópolis e Ypiranga/PE): a torcida deles vai toda com a da organizada.
+- **O calção** segue a regra de 06/09/2026, também em quem veste o uniforme, porque é ele que separa as torcidas na cena.
+
+**Medido na prova:** na câmera de cima sem zoom, nome e brasão não se leem. O que aparece é o corte da regata, as faixas largas e o uniforme listrado. A estampa aparece com zoom, nas fotos e no troféu.
+
+**Corrigido no caminho:** o boneco que esmaece usa uma cópia do material, e a cópia perdia o ajuste do shader do rosto (`esmaecer`).
+
+**Ainda por fazer depois da escolha:** levar para `cenario3d/js/bonecos3_cena.js` e `cenario3d/js/bonecos3.js`, ligar no jogo e medir o fps no celular. O `index.html` desenha com o boneco do `cenario3d` (`bonecos3_global.js` troca o `TO.diaJogo.bonecos3`); o `js/diajogo/bonecos3.js`, onde a prova está, é o das bancadas.
+
+**Pra ver:** `bonecos.html?camisas` (botões dos caminhos, costas, outras torcidas, bonde e a parte com uniforme).
+
 ## O Castelão em 3D pelo Street View e pelas fotos do dono (dono, 22/12/2026)
 
 O dono pediu, em sequência: "Deixe as ruas mais alinhadas com larguras contínuas", "Corrija as câmeras e o chão", "Ficou

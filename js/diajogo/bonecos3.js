@@ -160,6 +160,7 @@ TO.diaJogo.bonecos3 = (function(){
       corBone: estudo.boneCor2 && d.cor2 ? d.cor2
              : frac(s+'bc') < 0.55 ? camisa : (frac(s+'bc2') < 0.5 ? PRETO : '#e8e2d0'),
       desenho: desenhoDaTorcida(d, TO.diaJogo.J), cor3: d.cor3 || null,
+      torcida: d.torcida || null, org: d.camisaOrg || null,
       barba: rBarba < 0.55 ? 0 : rBarba < 0.72 ? 1 : rBarba < 0.86 ? 2 : 3,   // 0 nada, 1 cavanhaque, 2 cheia, 3 bigode
       oculos: frac(s+'oc') < 0.80 ? 0 : frac(s+'oc2') < 0.5 ? 1 : 2,       // 0 nada, 1 de grau, 2 escuros
       brinco: frac(s+'br') < 0.18,
@@ -662,7 +663,12 @@ TO.diaJogo.bonecos3 = (function(){
      `calcao` e `anel` em 'auto' aplicam a regra; os outros valores
      seguem existindo pra bancada. `desenho` e `boneCor2` continuam
      desligados até o dono escolher as variações de camisa. */
-  const estudo = {desenho:'auto', boneCor2:false, anel:'auto', calcao:'auto'};
+  /* `camisaOrg` (22/12/2026): a camisa de torcida organizada, à espera da
+     escolha do dono — 'nao' (o jogo de hoje), 'cores', 'estampa' ou
+     'completa' (js/diajogo/camisas_org.js). `atlasLado` é a textura.
+     `comUniforme` é a parte da torcida (0 a 1) que vai com o uniforme do
+     clube em vez da camisa da organizada, sorteada por boneco. */
+  const estudo = {desenho:'auto', boneCor2:false, anel:'auto', calcao:'auto', camisaOrg:'nao', comUniforme:0, atlasLado:1024};
 
   /* A PALETA DA CENA: por torcida, a cor do calção e a do anel, e se
      a cena tem primária repetida. Lê os bondes da configuração
@@ -852,12 +858,109 @@ TO.diaJogo.bonecos3 = (function(){
     matJuntoRosto.onBeforeCompile = sh => {
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
         '#ifdef USE_COLOR\n  float kPele = clamp((diffuseColor.a - 0.5) * 2.0, 0.0, 1.0);\n' +
-        '  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vColor, kPele);\n  diffuseColor.a = 1.0;\n#endif');
+        '  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vColor, kPele);\n  diffuseColor.a = opacity;\n#endif');
     };
     return matJuntoRosto;
   }
   const UV_BRANCO = [0.02, 0.5];      // a nuca: branco, alfa cheio
-  function juntarPecas(modelo, chave){
+
+  /* =======================================================
+     O ATLAS DAS CAMISAS DE ORGANIZADA (estudo, 22/12/2026)
+     Uma textura só pra cena: o rosto (que já existia) e um pedaço por
+     torcida, com a frente e as costas. O boneco continua numa malha e
+     numa chamada de desenho; o que muda é a UV da camisa, projetada de
+     frente e de costas na pose de repouso — a camisa do GLB não tem UV
+     própria. A grade é de 3 × 6; o rosto ocupa duas casas e sobram 16
+     torcidas. Acabou o espaço, a torcida veste a camisa de sempre.
+     ======================================================= */
+  const ATLAS = {cv:null, ctx:null, tex:null, mat:null, casas:new Map(), livres:[]};
+  function iniciarAtlas(){
+    if(ATLAS.cv) return true;
+    if(!texRosto || !texRosto.image || !texRosto.image.width) return false;
+    const L = estudo.atlasLado, casa = Math.floor(L/6);
+    ATLAS.lado = L; ATLAS.casa = casa;
+    ATLAS.cv = document.createElement('canvas'); ATLAS.cv.width = ATLAS.cv.height = L;
+    ATLAS.ctx = ATLAS.cv.getContext('2d');
+    ATLAS.ctx.drawImage(texRosto.image, 0, 0, casa*2, casa*2);
+    for(let l=0;l<6;l++) for(let c=0;c<3;c++) if(c || l>1) ATLAS.livres.push([c*casa*2, l*casa]);
+    ATLAS.tex = new THREE.CanvasTexture(ATLAS.cv);
+    ATLAS.tex.flipY = texRosto.flipY; ATLAS.tex.encoding = THREE.LinearEncoding; ATLAS.tex.anisotropy = 4;
+    ATLAS.mat = materialJunto().clone();
+    ATLAS.mat.onBeforeCompile = materialJunto().onBeforeCompile;
+    ATLAS.mat.map = ATLAS.tex; ATLAS.mat.name = 'junto';
+    return true;
+  }
+  /* a camisa da torcida da ficha: {x, y} da casa no atlas, o corte e a
+     chave — ou null (sem estudo, sem dados, sem espaço) */
+  function camisaOrgDe(f){
+    const C = TO.diaJogo.camisas; let opc = f.org || (estudo.camisaOrg !== 'nao' ? {modo:estudo.camisaOrg} : null);
+    if(!C || !opc || !f.torcida || !cfg.juntarPecas) return null;
+    const t = ((TO.dados && TO.dados.torcidas) || []).find(x => x.id === f.torcida);
+    if(!t || !iniciarAtlas()) return null;
+    const u = C.uniforme(t);
+    if(opc.modo === 'time' ? !u : false) return null;
+    if(u && opc.modo !== 'time' && frac(f.sem+'un') < estudo.comUniforme) opc = {modo:'time'};
+    const cores = {cor:f.camisa, cor2:f.faixa, cor3:f.cor3};
+    const chave = [t.id, opc.modo, opc.modelo||'', opc.corte||'', f.camisa, f.faixa, f.cor3||''].join('|');
+    let casa = ATLAS.casas.get(chave);
+    if(!casa){
+      if(!ATLAS.livres.length) return null;
+      const [x, y] = ATLAS.livres.shift();
+      casa = {x, y, chave, regata: C.corte(t, opc) === 'regata', pintar:null,
+              gola: C.debrum(cores, t.id), punho: C.debrum(cores, t.id), punho2: null};
+      casa.punho2 = f.cor3 && f.cor3 !== casa.gola && !(C.FIXOS[t.id]||{}).tinta ? f.cor3 : casa.gola;
+      if(opc.modo === 'time') Object.assign(casa, {gola:u.gola, punho:u.punho, punho2:u.punho2});
+      ATLAS.casas.set(chave, casa);
+      const pintar = ()=>{ C.pintar(ATLAS.ctx, x, y, ATLAS.casa, t, cores, opc, pintar); ATLAS.tex.needsUpdate = true; };
+      casa.pintar = pintar; pintar();
+    }
+    return casa;
+  }
+  function repintarCamisas(){ for(const c of ATLAS.casas.values()) c.pintar(); }
+  /* o pano com a UV da projeção: cada triângulo é da frente ou das costas
+     pela normal, e do braço pelo osso; o vértice da divisa se duplica.
+     Embaixo da axila a manga e o tronco têm o mesmo x, então a manga é
+     empurrada pra fora do tronco no desenho. */
+  const panosOrg = new WeakMap();
+  function panoProjetado(o){
+    const g = o.geometry;
+    let n = panosOrg.get(g); if(n) return n;
+    const pos = g.getAttribute('position'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'), idx = g.getIndex();
+    const braco = o.skeleton.bones.map(b => /^(ombro|cotovelo|mao)/.test(b.name));
+    const peso = i => [si.getX(i),si.getY(i),si.getZ(i),si.getW(i)].reduce((a,b,k)=>a + (braco[b] ? [sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)][k] : 0), 0);
+    const {LADO, TOPO} = TO.diaJogo.camisas;
+    const novo = new Map(), de = [], uv = [], tri = [];
+    const nT = idx ? idx.count : pos.count;
+    for(let t=0;t<nT;t+=3){
+      const v = [0,1,2].map(k => idx ? idx.getX(t+k) : t+k);
+      const [ax,ay,bx,by,cx,cy] = v.flatMap(i => [pos.getX(i), pos.getY(i)]);
+      const costas = (bx-ax)*(cy-ay) - (by-ay)*(cx-ax) < 0;
+      const manga = (Math.abs(ax)+Math.abs(bx)+Math.abs(cx))/3 > 0.14 && (ay+by+cy)/3 < 1.30 && v.reduce((a,i)=>a+peso(i), 0) > 1.5;
+      for(const i of v){
+        const k = i*4 + (costas?2:0) + (manga?1:0);
+        let m = novo.get(k);
+        if(m === undefined){
+          m = de.length; novo.set(k, m); de.push(i);
+          let x = pos.getX(i)*100, y = pos.getY(i)*100;
+          if(manga){ x = Math.sign(x)*Math.max(17.8, Math.abs(x)); y = Math.max(127.4, y); }
+          const u = 0.5 + (costas ? -x : x)/LADO;
+          uv.push((Math.min(0.995, Math.max(0.005, u)) + (costas?1:0))/2, Math.min(0.995, Math.max(0.005, (TOPO - y)/LADO)));
+        }
+        tri.push(m);
+      }
+    }
+    n = new THREE.BufferGeometry();
+    for(const nome of ['position','normal','skinIndex','skinWeight']){
+      const a = g.getAttribute(nome), d = a.itemSize, arr = new a.array.constructor(de.length*d);
+      de.forEach((i,m)=>{ for(let k=0;k<d;k++) arr[m*d+k] = a.array[i*d+k]; });
+      n.setAttribute(nome, new THREE.BufferAttribute(arr, d, a.normalized));
+    }
+    n.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    n.setIndex(tri);
+    panosOrg.set(g, n);
+    return n;
+  }
+  function juntarPecas(modelo, chave, org){
     const base = (()=>{ let b=null; modelo.traverse(o=>{ if(!b && o.isSkinnedMesh) b=o; }); return b; })();
     if(!base) return null;
     modelo.updateMatrixWorld(true);
@@ -873,9 +976,15 @@ TO.diaJogo.bonecos3 = (function(){
       const cor = new THREE.Color();
       let deslocamento = 0;
       for(const o of pecas){
-        const g = o.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal');
+        /* na camisa de organizada o pano lê a casa da torcida no atlas; a
+           gola e o punho só entram nela na regata, onde viram pele */
+        const nomeM = o.material && o.material.name;
+        const noPano = !!org && o.isSkinnedMesh && (/^(camisa|faixa2?)$/.test(nomeM) || (org.regata && /^(gola|punho2?)$/.test(nomeM)));
+        const g = noPano ? panoProjetado(o) : o.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal');
         const col = g.getAttribute('color'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight');
-        const uvA = (texRosto && o.material && o.material.map === texRosto) ? g.getAttribute('uv') : null;
+        const uvA = noPano || (texRosto && o.material && o.material.map === texRosto) ? g.getAttribute('uv') : null;
+        /* (u, v) da peça → (u, v) do atlas: a casa da torcida ou o rosto */
+        const [ux, uy, uw, uh] = !org ? [0,0,1,1] : (noPano ? [org.x, org.y, ATLAS.casa*2, ATLAS.casa] : [0, 0, ATLAS.casa*2, ATLAS.casa*2]).map(q => q/ATLAS.lado);
         const idx = g.getIndex();
         const nV = pos.count;
         /* transformação: peça pendurada em osso vai pro espaço do corpo */
@@ -892,14 +1001,15 @@ TO.diaJogo.bonecos3 = (function(){
         if(o.isSkinnedMesh && o.skeleton !== base.skeleton){
           remap = o.skeleton.bones.map(b => idxOsso.has(b.name) ? idxOsso.get(b.name) : 0);
         }
-        if(o.material && o.material.color) cor.copy(o.material.color); else cor.set('#cccccc');
+        if(noPano) cor.set(org.pele); else if(o.material && o.material.color) cor.copy(o.material.color); else cor.set('#cccccc');
         for(let i=0;i<nV;i++){
           v.fromBufferAttribute(pos, i); if(pendurada) v.applyMatrix4(m4);
           P.push(v.x, v.y, v.z);
           if(nor){ n.fromBufferAttribute(nor, i); if(pendurada) n.applyMatrix3(m3).normalize(); N.push(n.x, n.y, n.z); }
           else N.push(0, 1, 0);
           if(col) C.push(col.getX(i), col.getY(i), col.getZ(i)); else C.push(cor.r, cor.g, cor.b);
-          if(uvA) UV.push(uvA.getX(i), uvA.getY(i)); else UV.push(UV_BRANCO[0], UV_BRANCO[1]);
+          const pu = uvA ? uvA.getX(i) : UV_BRANCO[0], pv = uvA ? uvA.getY(i) : UV_BRANCO[1];
+          UV.push(ux + pu*uw, uy + pv*uh);
           if(pendurada){ SI.push(Math.max(0, osso), 0, 0, 0); SW.push(1, 0, 0, 0); }
           else {
             const a = si.getX(i), b = si.getY(i), c = si.getZ(i), d = si.getW(i);
@@ -923,7 +1033,7 @@ TO.diaJogo.bonecos3 = (function(){
       geomJuntas.set(chave, geo);
       if(geomJuntas.size > 400){ const k0 = geomJuntas.keys().next().value; geomJuntas.get(k0).dispose(); geomJuntas.delete(k0); }
     }
-    const junto = new THREE.SkinnedMesh(geo, materialJunto());
+    const junto = new THREE.SkinnedMesh(geo, org ? ATLAS.mat : materialJunto());
     junto.name = 'junto';
     junto.frustumCulled = false;
     junto.bind(base.skeleton, base.bindMatrix);
@@ -958,6 +1068,11 @@ TO.diaJogo.bonecos3 = (function(){
                    punho2: des === 'gola-dupla' ? (f.cor3 || f.faixa) : comGola ? f.faixa : camisaCor,
                    calca: pm ? '#1b2620' : f.calca, tenis: pm ? '#111' : f.tenis, cabelo:f.cabelo,
                    bone: f.corBone, sola:'#2a2a2a'};
+    const casaOrg = pm ? null : camisaOrgDe(f);
+    const org = casaOrg && {x:casaOrg.x, y:casaOrg.y, regata:casaOrg.regata, pele:f.pele};
+    if(casaOrg){                       // a camiseta de organizada tem sempre o debrum
+      cores.gola = casaOrg.gola; cores.punho = casaOrg.punho; cores.punho2 = casaOrg.punho2;
+    }
     const matsFig = new Map();
     modelo.traverse(o=>{
       if(!o.isMesh) return;
@@ -979,8 +1094,8 @@ TO.diaJogo.bonecos3 = (function(){
     let junto = null;
     if(cfg.juntarPecas){
       const chave = [pm?'pm':'', [...on].sort().join(','), f.desenho||0,
-                     cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||''].join('|');
-      try{ junto = juntarPecas(modelo, chave); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
+                     cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', casaOrg ? casaOrg.chave : ''].join('|');
+      try{ junto = juntarPecas(modelo, chave, org); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
     }
     /* escala: o GLB tem 1,75 m; o corpo de caixas tinha 34 na escala 1 */
     modelo.scale.setScalar(ALTURA_CAIXAS/ALTURA_GLB);
@@ -1897,7 +2012,9 @@ TO.diaJogo.bonecos3 = (function(){
       c.raiz.traverse(o=>{
         if(!o.isMesh || o === c.sombra || o === c.anel || o === c.anelFundo) return;
         let m = vistos.get(o.material);
-        if(!m){ m = o.material.clone(); m._propria = true; vistos.set(o.material, m); c.matsProprios.push(m); }
+        if(!m){ m = o.material.clone(); m._propria = true;
+          m.onBeforeCompile = o.material.onBeforeCompile;      // o clone do three não leva o remendo do shader
+          vistos.set(o.material, m); c.matsProprios.push(m); }
         o.material = m;
       });
     }
@@ -3282,7 +3399,7 @@ TO.diaJogo.bonecos3 = (function(){
     });
   }
 
-  return {montar, desenharDeCima, desenharVitrine, limparDeCima, fotoDoTrofeu, fotoDaBriga, fotoDaCena, estudo, DESENHOS, paletaDaCena, anelDe, desenhoDaTorcida,
+  return {montar, desenharDeCima, desenharVitrine, limparDeCima, fotoDoTrofeu, fotoDaBriga, fotoDaCena, estudo, repintarCamisas, DESENHOS, paletaDaCena, anelDe, desenhoDaTorcida,
           cfg, dprAtual, conta, get dprNivel(){ return dprNivel; }, get estatMalha(){ return estatMalha; },
           get escalaDeCima(){ return escalaDeCima; }, set escalaDeCima(v){ escalaDeCima=v; },
           get ativo(){ return ativo; },
