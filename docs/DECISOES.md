@@ -17109,3 +17109,5 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
 - **Onde vale:** as três ruas, as três praças e a pista. Os arredores de estádio de verdade (`F.arredores`) ficam como
   estão: têm tamanho próprio e são de outra frente de trabalho.
 - A câmera passou a enxergar 330 m (eram 260).
+- **Medir no celular:** `cenario3d/teste_briga.html` cai direto numa briga de 20 contra 20 na rua, mostra os quadros por
+  segundo e liga e desliga o bairro do fundo. Não grava save. `?cena3d=rua-b`, `&n=40` e `&qualidade=baixa` mudam o teste.
