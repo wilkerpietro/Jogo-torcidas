@@ -933,13 +933,16 @@ TO.diaJogo.camisas = (function(){
                à barra (59), y de 0 a 37;
        a canela da calça, deitada, embaixo (y 37–54): o lado em 0–54 e a
                frente/costas em 54–108, da barra (59) ao tornozelo (5).
-     A COR DE FUNDO é a do jogo (`base`, a regra de 06/09/2026 que separa as
-     torcidas na cena); a estampa é que se adapta a ela. */
+     TODO calção de torcida é estilizado (dono, 22/12/2026: "os calções devem
+     ser todos estilizados da forma que te mandei podendo ser calção ou
+     calça"). A cor de fundo é a do jogo (`base`, a regra de 06/09/2026 que
+     separa as torcidas na cena); quem tem foto usa a cor da foto, menos
+     quando a cena já trocou a cor dela por causa de outra torcida igual. */
   const BAIXO = {TOPO:96, BARRA:59, FRENTE:[0,41], COSTAS:[41,41], LADO:[82,26], CANELA_L:0, CANELA_F:54, MEIO:45.5};
   const CALCOES = ['nba', 'painel', 'praia', 'viva'];
   const CALCAO_FIXO = {
-    gang_da_ilha:   {modelo:'nba',    letra:'college', lateral:'GANG', tinta:'#F0C22C'},
-    independente:   {modelo:'painel', lateral:'INDEPENDENTE'},
+    gang_da_ilha:   {modelo:'nba',    letra:'college', lateral:'GANG', tinta:'#F0C22C', base:'#141414', fundo:'#141414'},
+    independente:   {modelo:'painel', lateral:'INDEPENDENTE', base:'#141414'},
     terror_bicolor: {modelo:'viva',   letra:'fraktur', lateral:'1914', friso:'#F5B800'}
   };
   function calcaoDaTorcida(id){ return CALCAO_FIXO[id] ? CALCAO_FIXO[id].modelo : CALCOES[hash(id+'|calcao') % CALCOES.length]; }
@@ -950,6 +953,7 @@ TO.diaJogo.camisas = (function(){
   }
   function pintarBaixo(ctx, x, y, lado, t, cores, base, aoChegar){
     const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id);
+    if(fx.base && base === cores.cor) base = fx.base;
     const brasao = imagem(`img/escudos/torcida-${t.id}.png`, aoChegar), escudo = imagem(`img/escudos/clube-${t.clubeId}.png`, aoChegar);
     /* as cores da casa que se veem em cima do fundo */
     const cand = [cores.cor, cores.cor2, cores.cor3].filter((c, i, a) => c && a.indexOf(c) === i && Math.abs(luz(c)-luz(base)) > 0.14);
@@ -957,6 +961,9 @@ TO.diaJogo.camisas = (function(){
     [letraNome, letraAno] = letraDe(t); if(fx.letra) letraNome = letraAno = LETRAS[fx.letra];
     const nome = String(t.nome).replace(/^Torcida | d[oa] .*$/g, '').toUpperCase(), sigla = String(t.siglaTorcida || t.sigla || '').toUpperCase();
     const lateral = fx.lateral || (nome.split(' ')[0].length <= 8 ? nome.split(' ')[0] : sigla);
+    /* o contorno só entra se destaca da letra; e o nome comprido vai só com a primeira palavra */
+    const contornoDe = (cor, ...L) => L.find(q => q && Math.abs(luz(q)-luz(cor)) > 0.3) || null;
+    const nomeCurto = nome.length > 12 ? lateral : nome;
     const pano = document.createElement('canvas'); pano.width = lado*2; pano.height = lado;
     const c = pano.getContext('2d'), E = lado/LADO;
     c.setTransform(E, 0, 0, E, 0, 0); c.fillStyle = base; c.fillRect(0, 0, 108, 54);
@@ -967,19 +974,22 @@ TO.diaJogo.camisas = (function(){
     const cos = c.createLinearGradient(0, 0, 0, 3.4); cos.addColorStop(0, 'rgba(0,0,0,.28)'); cos.addColorStop(1, 'rgba(0,0,0,.06)');
     if(modelo === 'nba'){
       /* o painel de outra cor do lado, os dois fios e o nome empilhado */
-      const fundo = a, tin = fx.tinta || legivel(fundo, a, b), fio = b === fundo ? '#FFFFFF' : b;
+      const fundo = fx.fundo || a, tin = fx.tinta || legivel(fundo, a, b), fio = [cand[0] === fundo ? b : fx.fundo ? cand[0] : b, '#FFFFFF'].find(q => q !== fundo);
       dosDois(()=>{ c.fillStyle = fundo; c.fillRect(-7, 0, 14, 92); c.fillStyle = fio; for(const s of [-1,1]) c.fillRect(s*6.6-0.4, 0, 0.8, 92); });
-      parte(BAIXO.LADO, ()=> empilhada(c, lateral, 0, 6, 35, 7, 9.6, tin, fio));
-      parte(BAIXO.FRENTE, ()=>{ figura(c, brasao, 8, 28.4, 6.4); figura(c, escudo, 14.4, 28.6, 5.6); });
+      parte(BAIXO.LADO, ()=> empilhada(c, lateral, 0, 5, 36, 7, 9.6, tin, lateral.length < 6 ? contornoDe(tin, fio) : null));
+      parte(BAIXO.FRENTE, ()=>{ figura(c, brasao, -9.6, 24, 12); figura(c, brasao, 7.6, 28.4, 6.4); figura(c, escudo, 13.6, 28.6, 5.6); });
     } else if(modelo === 'painel'){
       /* o painel claro debruado, com o nome deitado, e o brasão na coxa */
-      const claro = luz(base) > 0.5 ? a : '#F4F2EC', borda = claro === a ? b : a;
+      const claro = luz(base) > 0.5 ? a : '#F4F2EC', borda = [a, b, ...cand].find(q => q !== claro && Math.abs(luz(q)-luz(claro)) > 0.14) || b;
       dosDois(()=>{ c.fillStyle = borda; c.fillRect(-7.4, 0, 14.8, 92); c.fillStyle = claro; c.fillRect(-5.4, 0, 10.8, 92); });
       parte(BAIXO.LADO, ()=>{ c.translate(0, 20.5); c.rotate(Math.PI/2); letra(c, lateral.length > 4 ? lateral : nome, 0, 0, 6.6, 29, legivel(claro, borda, base), null); });
-      parte(BAIXO.FRENTE, ()=>{ figura(c, brasao, 10, 26, 9.6); for(const s of [-1,1]) estrela(c, 10+s*5.8, 26-s*3.4, 1.1, '#E8B820'); });
+      parte(BAIXO.FRENTE, ()=>{ figura(c, brasao, 9.6, 24.6, 12); figura(c, escudo, -9.6, 28, 6.6); });
     } else if(modelo === 'praia'){
-      /* liso: o nome inclinado numa perna e o brasão na outra */
-      parte(BAIXO.FRENTE, ()=>{ c.save(); c.translate(-10.4, 29.6); c.rotate(0.12); letra(c, nome, 0, 0, 4.4, 15.6, a, b, 0.8); c.restore(); figura(c, brasao, 10.4, 29, 7.4); });
+      /* o nome grande e inclinado perto da barra numa perna, o brasão na
+         outra e os dois fios do lado; na calça, o nome desce pela canela */
+      dosDois(()=>{ for(const [x, q] of [[-3.4, a], [1.4, b]]){ c.fillStyle = q; c.fillRect(x, 0, 2, 92); } });
+      parte(BAIXO.FRENTE, ()=>{ c.save(); c.translate(-8.7, 28.4); c.rotate(0.16); letra(c, nomeCurto, 0, 0, 7, 12.4, a, contornoDe(a, b), 1.1); c.restore(); figura(c, brasao, 9.8, 26, 12); });
+      canela(BAIXO.CANELA_L, ()=>{ c.fillStyle = base; c.fillRect(-5, 42, 10, 40); c.save(); c.translate(0, 62); c.rotate(Math.PI/2); letra(c, nomeCurto, 0, 0, 8, 34, a, contornoDe(a, b), 1.1); c.restore(); });
     } else {
       /* o lado de outra cor, com o vivo em curva, o ano empilhado e o brasão na canela */
       const claro = a, tin = legivel(claro, base, b), vivo2 = b;
@@ -992,8 +1002,10 @@ TO.diaJogo.camisas = (function(){
       canela(BAIXO.CANELA_F, ()=>{ for(const [cor, g] of [[vivo2, 0], [claro, 0.9]]){   // +x é o lado de fora da perna
         c.fillStyle = cor; c.beginPath(); c.moveTo(3.8+g, 36); c.quadraticCurveTo(2+g, 47, -9, 54+g*1.3); c.lineTo(-9, 92); c.lineTo(9, 92); c.lineTo(9, 36); c.fill(); } });
       parte(BAIXO.LADO, ()=> empilhada(c, fx.lateral || String(t.fundacao || lateral), 0, 4, 36, 8, 9, tin, null));
+      parte(BAIXO.FRENTE, ()=> figura(c, brasao, 9.4, 27, 7.4));
       canela(BAIXO.CANELA_L, ()=> figura(c, brasao, 0, 66, 14.6));
     }
+    if(modelo !== 'viva') parte(BAIXO.COSTAS, ()=>{ figura(c, brasao, 9.4, 27, 7); letra(c, sigla, -9.4, 29, 4, 8.5, a, null); });
     if(modelo === 'nba' || modelo === 'painel') canela(BAIXO.CANELA_L, ()=> figura(c, brasao, 0, 62, 10.4));
     for(const P of [BAIXO.FRENTE, BAIXO.COSTAS, BAIXO.LADO]) parte(P, ()=>{ c.fillStyle = cos; c.fillRect(-21, 0, 42, 3.4); });   // o cós
     for(const x0 of [BAIXO.CANELA_L, BAIXO.CANELA_F]) canela(x0, ()=>{ c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-9, 86, 18, 6); });  // o elástico

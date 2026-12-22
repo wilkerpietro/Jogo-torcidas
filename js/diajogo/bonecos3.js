@@ -668,7 +668,7 @@ TO.diaJogo.bonecos3 = (function(){
      'completa' (js/diajogo/camisas_org.js). `atlasLado` é a textura.
      `comUniforme` é a parte da torcida (0 a 1) que vai com o uniforme do
      clube em vez da camisa da organizada, sorteada por boneco. */
-  const estudo = {desenho:'auto', boneCor2:false, anel:'auto', calcao:'auto', camisaOrg:'nao', comUniforme:0, calcaoOrg:'nao', comCalca:0, atlasLado:2048};
+  const estudo = {desenho:'auto', boneCor2:false, anel:'auto', calcao:'auto', camisaOrg:'nao', comUniforme:0, calcaoOrg:'sim', comCalca:0.3, atlasLado:2048};
 
   /* A PALETA DA CENA: por torcida, a cor do calção e a do anel, e se
      a cena tem primária repetida. Lê os bondes da configuração
@@ -872,8 +872,9 @@ TO.diaJogo.bonecos3 = (function(){
      frente e de costas na pose de repouso — a camisa do GLB não tem UV
      própria. A grade é de 4 × 8; o rosto ocupa duas casas e sobram 30.
      Uma torcida completa usa seis: moletom, regata, duas camisas, o
-     uniforme do time e a parte de baixo. As últimas seis casas são
-     reservadas: quem chega depois ganha uma camisa só, em vez de nenhuma.
+     uniforme do time e a parte de baixo. As últimas dez casas são
+     reservadas: quem chega depois ganha uma camisa e o calção de torcida,
+     em vez de nada.
      ======================================================= */
   const ATLAS = {cv:null, ctx:null, tex:null, mat:null, casas:new Map(), livres:[]};
   function iniciarAtlas(){
@@ -913,7 +914,7 @@ TO.diaJogo.bonecos3 = (function(){
     let casa = ATLAS.casas.get(chave);
     if(!casa){
       const minhas = [...ATLAS.casas.values()].filter(q => q.dono === t.id);
-      if(minhas.length && ATLAS.livres.length <= 6) return vestir(minhas[Math.floor(frac(f.sem+'rep')*minhas.length)]);
+      if(minhas.length && ATLAS.livres.length <= 10) return vestir(minhas[Math.floor(frac(f.sem+'rep')*minhas.length)]);
       if(!ATLAS.livres.length) return null;
       const [x, y] = ATLAS.livres.shift();
       casa = {x, y, chave, dono:t.id, regata: C.corte(t, opc) === 'regata', moletom: C.corte(t, opc) === 'moletom', pintar:null,
@@ -927,17 +928,17 @@ TO.diaJogo.bonecos3 = (function(){
     return vestir(casa);
   }
   /* o calção de torcida, ou a calça comprida: {x, y, chave, calca}. A casa é
-     a mesma pros dois. As últimas seis casas ficam pras camisas: na cena
-     cheia, é o calção que volta a ser liso. */
+     a mesma pros dois. Quem está com camisa de torcida NUNCA fica de calção
+     liso (dono, 22/12/2026), e por isso ele pode usar a reserva do atlas. */
   function baixoOrgDe(f){
-    const C = TO.diaJogo.camisas, quer = f.baixo || (estudo.calcaoOrg !== 'nao' ? 'auto' : null);
+    const C = TO.diaJogo.camisas, quer = f.baixo || (estudo.camisaOrg !== 'nao' && estudo.calcaoOrg !== 'nao' ? 'auto' : null);
     if(!C || !quer || !f.torcida || !cfg.juntarPecas) return null;
     const t = ((TO.dados && TO.dados.torcidas) || []).find(x => x.id === f.torcida);
     if(!t || !iniciarAtlas()) return null;
     const chave = ['baixo', t.id, f.calca, f.camisa, f.faixa, f.cor3||''].join('|');
     let casa = ATLAS.casas.get(chave);
     if(!casa){
-      if(ATLAS.livres.length <= 6) return null;
+      if(!ATLAS.livres.length) return null;
       const [x, y] = ATLAS.livres.shift(), cores = {cor:f.camisa, cor2:f.faixa, cor3:f.cor3};
       casa = {x, y, chave};
       casa.pintar = ()=>{ C.pintarBaixo(ATLAS.ctx, x, y, ATLAS.casa, t, cores, f.calca, casa.pintar); ATLAS.tex.needsUpdate = true; };

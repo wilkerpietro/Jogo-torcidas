@@ -69,7 +69,7 @@
   /* &mexe: em vez de parados, eles andam, correm, chutam, sentam... */
   let movendo = new URLSearchParams(location.search).has('mexe');
   const GESTOS = ['andar','correr','chutar','sentado','socar'].map(n => (d,t)=>{ d.sentado = false; ESTADOS.find(e=>e[0]===n)[1](d,t); if(/andar|correr/.test(n)) d.x = d.x0 + (d.x-d.x0)*0.2; });
-  let baixo = 'mistura'; const BAIXOS = ['mistura','calcao','calca','liso'];
+  let baixo = 'mistura'; const BAIXOS = ['mistura','calcao','calca'];
   let bonde = null; const MISTURAS = [0, 0.2, 0.35, 0.5];
   if(CAMISAS){
     const q = new URLSearchParams(location.search);
@@ -81,7 +81,7 @@
     /* &colecao=id: as peças de uma torcida só, lado a lado */
     if(q.has('colecao')) colecao = q.get('colecao');
     B.estudo.comUniforme = parseFloat(q.get('mistura')) || 0;
-    /* &baixo=liso|calcao|calca|mistura: a parte de baixo (1 em cada 5 de calça na mistura) */
+    /* &baixo=liso|calcao|calca|mistura: a parte de baixo (1 em cada 3 de calça na mistura) */
     baixo = q.get('baixo') || 'mistura';
   }
   let ESTADOS = SO_CABELOS ? CABELOS.map(c=>[c, (d,t)=>{ d.cabecaForcada=c; }]) : [
@@ -152,7 +152,7 @@
       return {nome: pc ? ({moletom: pc[1] ? 'moletom com capuz' : 'moletom', regata:'camiseta', camisa1:'camisa 1', camisa2:'camisa 2', time:'uniforme'})[pc[0]] : bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
         r:7, hp:150, hpMax:150, caido:false, preso:false, rumo:0, linha:'frente', esquivou:0, cabecaForcada: bonde ? null : ['curto','degrade','raspado','cacheado','topete','careca'][i%6],
         camisaOrg: modo === 'nao' ? null : pc ? (pc[0] === 'time' ? {modo:'time'} : {modo:'completa', peca:pc[0], capuz: pc[1] || false}) : bonde ? {modo} : {modo, modelo: modelo || (modo === 'completa' ? TO.diaJogo.camisas.modeloDe(id) : null), corte},
-        baixoOrg: modo === 'nao' || baixo === 'liso' ? null : pc ? pc[2] : baixo === 'mistura' ? (i%5 === 4 ? 'calca' : 'calcao') : baixo, rumoFixo: deCostas ? Math.PI : 0,
+        baixoOrg: modo === 'nao' || baixo === 'liso' ? null : pc ? pc[2] : baixo === 'mistura' ? (i%3 === 1 ? 'calca' : 'calcao') : baixo, rumoFixo: deCostas ? Math.PI : 0,
         fn: movendo ? GESTOS[i%GESTOS.length] : ()=>{}};
     });
     for(const d of discos) Object.defineProperty(d, 'vivo', {get(){ return true; }});
