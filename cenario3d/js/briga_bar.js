@@ -35,8 +35,8 @@
    calçada e dentro do lote do bar — e só o que se alcança andando de quem
    briga.
    ========================================================= */
-import { planoDoBar } from './casas3d.js?v=c784966510';
-import { fugasNaRua, fugasNosEixos, pontaSemCruzamento } from './fuga_rua.js?v=c784966510';
+import { planoDoBar } from './casas3d.js?v=aa1e0093ba';
+import { fugasNaRua, fugasNosEixos, pontaSemCruzamento } from './fuga_rua.js?v=aa1e0093ba';
 
 const TAB = { W: 1536, H: 1024, CEL: 8 };
 const ESCALA = Math.sqrt(0.3);          // unidade de mundo por px (a mesma da caminhada)

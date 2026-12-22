@@ -28,8 +28,8 @@
    corpo cabe) no que o lugar deixa (a quadra da praça, o lote da sede, a
    rua e a calçada) — e só o que se alcança andando de quem briga.
    ========================================================= */
-import { ROTAS_ESTADIOS } from './rotas_estadios.js?v=c784966510';
-import { fugasNaRua } from './fuga_rua.js?v=c784966510';
+import { ROTAS_ESTADIOS } from './rotas_estadios.js?v=aa1e0093ba';
+import { fugasNaRua } from './fuga_rua.js?v=aa1e0093ba';
 
 const TAB = { W: 1536, H: 1024, CEL: 8 };
 const ESCALA = Math.sqrt(0.3);          // unidade de mundo por px (a mesma da caminhada)

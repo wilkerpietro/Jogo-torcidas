@@ -47984,6 +47984,7 @@ TO.diaJogo.combate = (function(){
   }
 
   const RAIO_BOMBA = 92;   // raio de dano da bomba, em px de cena
+  const BOMBA_CHEIA = 4, BOMBA_PERTO = 0.6, BOMBA_RESTO = 0.12;   // na briga em bloco: quantos ela pega em cheio, a parte do dano deles e a dos outros
   class Projetil{
     constructor(x,y,ax,ay,tipo,lado){
       this.x=x; this.y=y; this.ox=x; this.oy=y; this.tipo=tipo; this.lado=lado;
@@ -53508,6 +53509,9 @@ TO.diaJogo.combate = (function(){
       if(J.recuoVisitante){ J.recuoVisitante = false; logar(J, _t('Com a PM no meio, os visitantes ficaram do lado deles.'), 'pm'); }
       return;
     }
+    /* NEM DA DUPLA DE RONDA, NA BRIGA EM BLOCO DA RUA (22/12/2026): só o rival virava as costas, 9 s ou mais, apanhando de
+       graça; onde a ronda ficava perto (rua) a gente ganhava parado, e onde ficava longe (praça) perdia */
+    if(J.comandos && emBloco(J)){ J.recuoVisitante = false; return; }
     if(!J.recuoVisitante && J.alerta>78 && sob>0.22){
       J.recuoVisitante=true; J.recuoVisitanteAte=J.t+9;
       logar(J,_t('Os visitantes recuaram.'),'pm');
@@ -53548,12 +53552,18 @@ TO.diaJogo.combate = (function(){
           break;}
       } else {
         p.explosao=0; som(J,'bomba'); tremerCamera(J,1);
+        /* NO BLOCO, UNS COBREM OS OUTROS (22/12/2026): a bomba foi calibrada com o bonde espalhado; com o bloco junto ela
+           pegava dez de uma vez e decidia a briga sozinha. Os mais perto levam mais; os outros, uma parte pequena,
+           um susto curto, e seguem no lugar deles. Vale pros dois lados */
+        const cheios = J._viva ? new Set(alvos.filter(d=>U.dist2(d.x,d.y,p.x,p.y) < RAIO_BOMBA*RAIO_BOMBA)
+          .sort((a,b)=>U.dist2(a.x,a.y,p.x,p.y)-U.dist2(b.x,b.y,p.x,p.y)).slice(0, BOMBA_CHEIA)) : null;
         for(const d of alvos){
           const dist=U.dist(d.x,d.y,p.x,p.y);
           if(dist<RAIO_BOMBA){
-            d.hp-=(58-dist*0.4)*P.dano; d.atordoado=1.1; d.tremor=6; d.apanhou=0.5; d.linha='frente'; atacado(J,d);
-            const a=Math.atan2(d.y-p.y,d.x-p.x);
-            d.vx=Math.cos(a)*150; d.vy=Math.sin(a)*150;
+            const longe = !!cheios && !cheios.has(d);
+            d.hp-=(58-dist*0.4)*P.dano*(longe ? BOMBA_RESTO : cheios ? BOMBA_PERTO : 1); d.atordoado = longe ? Math.max(d.atordoado||0, 0.35) : 1.1; d.tremor=6; d.apanhou=0.5; if(!longe) d.linha='frente'; atacado(J,d);
+            const a=Math.atan2(d.y-p.y,d.x-p.x), k = longe ? 60 : 150;
+            d.vx=Math.cos(a)*k; d.vy=Math.sin(a)*k;
             if(d.hp<=0) derrubar(J,d);
           }
         }
@@ -53962,7 +53972,9 @@ TO.diaJogo.combate = (function(){
       let melhor=null, maior=0;
       /* (na sede, a bomba deles é pra porta: `bombaNaPorta`) */
       /* (a bomba nossa é do jogador, no botão: o nosso braço só taca pedra — O JOYSTICK DE VOLTA, 13/12/2026) */
-      const paiol = daIA ? J.bombasRival : 0;
+      /* BOMBA PUXA BOMBA (22/12/2026): na briga em bloco o rival joga a primeira quando quer, e depois uma por uma: a
+         segunda dele só depois da nossa segunda. Cada bomba sem resposta valia uns 40 pontos de chance, e quem guardava as suas perdia por isso */
+      const paiol = !daIA || (J._viva && J.armas[lado].bomba >= Math.max(1, J.armas[nosso].bomba)) ? 0 : J.bombasRival;
       if(paiol>0 && !D.bombaSoNaPorta && J.t >= (J.cdBraco[lado]||0)) for(const a of alvos){
         const da=U.dist(b.x,b.y,a.x,a.y);
         if(da > P.alcanceBomba*0.6 || da < RAIO_BOMBA*0.8) continue;

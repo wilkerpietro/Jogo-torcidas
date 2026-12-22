@@ -17229,7 +17229,7 @@ Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Sede com po
 
 **Medido** (20 contra 20 na bancada, brigas inteiras simuladas; amostras de 8 a 11, então é faixa e não conta exata; as da rua A, da rua B e da pista são de pouco antes do último ajuste, que suavizou o recuo do lado mais fraco):
 - Contato aos 10 a 11 s contra rival parecido (era de 16 a 22 s). Contra o menor que espera, 20 s.
-- Com forças iguais e o jogador simulado agindo: 7 vitórias de 11 na praça A e 7 de 9 na rua B. Antes da correção do Chamar, forças iguais davam 1 de 10 na rua A, sem o jogador agir.
+- Com forças iguais e o jogador simulado agindo: 7 vitórias de 11 na praça A e 7 de 9 na rua B. Antes da correção do Chamar, forças iguais davam 1 de 10 na rua A, sem o jogador agir. *(Medido com um erro no teste: as bombas do jogador simulado não acertavam ninguém. Os números que valem estão em "O equilíbrio da briga em bloco".)*
 - Com o elenco do teste, uns 5 a 7% mais fraco: 5 de 9 na rua A (e 1 de 6 numa repetição já com a versão final), 6 de 8 na pista, 2 de 11 na praça A, 1 de 10 na praça B. Lugar aberto pune mais quem é mais fraco.
 - Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
 - Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
@@ -17262,8 +17262,25 @@ O dono: "Agora faz a parte da polícia". O desenho é o que já estava aprovado:
 - **A tela**: "PM NO MEIO", depois "PM DISPERSA" (com os metros que faltam, quando faltam). O aviso "PM em cima do seu bonde" não sai enquanto ela separa. No celular em pé, o aviso comprido não é mais cortado.
 
 **Medido** (bancada, brigas inteiras simuladas; amostras de 5 a 7 por lugar, então é faixa):
-- Soco aos 10 a 12 s, viatura chamada quase sempre entre 31 e 36 s, chegada entre 48 e 56 s, fim por separação entre 76 e 87 s. Na rua e na pista, versão final: 10 de 24 brigas acabaram separadas; as outras, na fuga de um lado.
+- Soco aos 10 a 12 s, viatura chamada quase sempre entre 31 e 34 s, chegada entre 48 e 54 s, fim por separação entre 70 e 80 s.
 - Com a PM no meio, há soco em 0 a 8% do tempo na maioria das brigas. Na versão anterior, na praça A, ia de 4 a 42%, com o vão aberto quase o tempo todo.
-- **Praça A com forças iguais**: 18 de 64 vitórias, contra 25 de 64 na versão anterior medida no mesmo dia. A diferença cabe no acaso, mas pode ser real; e a praça já era pior que as ruas (12 de 12 nas ruas B e C). Trocar o rumo ou a bomba da ronda não mudou o número. Fica para olhar.
-- Na praça a PM quase nunca separa: um lado corre antes, por volta dos 40 s.
+- *(Os placares e a conta de separações desta seção foram refeitos em "O equilíbrio da briga em bloco": o teste tinha um erro na mira da bomba.)*
+- Refeito com o equilíbrio novo (30 e 40 de cada lado, rua B, praça B e pista): 7 de 23 brigas acabam separadas pela PM; nas outras um lado corre, em geral entre 43 e 60 s, por perto da hora em que ela chega.
 - Estádio, arredores, bar e estrada: placares na mesma faixa. Nos arredores a cena segue acabando na entrada, sem linha no meio. Não foi visto dentro de um dia de jogo completo.
+
+### O equilíbrio da briga em bloco (22/12/2026)
+
+O dono: "Equilibre", depois de saber que na praça, com forças iguais, o jogador simulado perdia muito. A medição achou três coisas, e a primeira era do teste, não do jogo.
+
+- **O erro do teste**: as bombas do jogador simulado saíam com a mira no formato errado e não acertavam ninguém; as do rival acertavam. O botão de bomba do jogo sempre mirou certo. O "18 de 64 na praça A" saiu daí.
+- **O rival virava as costas para a dupla de ronda** (`iaRecuo`): na rua a ronda fica perto e só ele recuava, 9 s ou mais, apanhando de graça. Dava para ganhar na rua parado (12 de 14). Na briga de rua em bloco ele não recua mais por causa dela.
+- **A bomba decidia sozinha**: calibrada para gente espalhada, ela pegava dez do bloco de uma vez. Na briga em bloco (`BOMBA_CHEIA`, `BOMBA_PERTO`, `BOMBA_RESTO`) os quatro mais perto levam 60% do dano, com o susto inteiro; os outros levam 12%, um susto curto, e seguem no lugar deles. Igual para os dois lados.
+- **Bomba puxa bomba** (`iaArremesso`): o rival joga a primeira quando quer; depois, uma por uma, só responde às nossas.
+- Vale onde a briga é em bloco, estádio e arredores incluídos, menos o recuo da ronda, que é só da rua.
+
+**Medido** (20 contra 20, forças iguais, versão final). "Mais ou menos" é quem bate a cada 1,2 s e joga uma bomba torta por briga; "bem" é quase perfeito e joga as quatro.
+- Mais ou menos: 60 de 144 (42%). Praças A e B: 26 de 72. Ruas A, B e C e pista: 34 de 72. A praça ainda é um pouco mais dura.
+- Bem: 30 de 36. Parado: 4 de 18.
+- Com o elenco do teste, uns 5 a 7% mais fraco: 12 de 18 na praça A jogando bem; mais ou menos (uma regra antes da última), 0 de 16 na praça A e 5 de 16 na rua A. Diferença pequena de elenco pesa muito.
+- Estádio e arredores: na mesma faixa de antes (4 brigas por cena).
+- Não foi visto dentro de um dia de jogo completo.
