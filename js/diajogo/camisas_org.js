@@ -20,7 +20,7 @@ TO.diaJogo = TO.diaJogo || {};
 TO.diaJogo.camisas = (function(){
   const LADO = 54, TOPO = 148;                  // cm
   const FONTE = 'Anton, Impact, "Arial Black", "Inter Black", sans-serif';
-  const MODELOS = ['faixas', 'mascotes', 'arco', 'brasao', 'peito', 'sigla', 'cruz', 'ano', 'numero', 'raglan', 'verticais', 'centro', 'marca', 'tarja', 'emblema'];
+  const MODELOS = ['faixas', 'mascotes', 'arco', 'brasao', 'peito', 'sigla', 'cruz', 'ano', 'numero', 'raglan', 'verticais', 'centro', 'marca', 'tarja', 'emblema', 'fita', 'lema', 'trio', 'retro', 'polo'];
   /* as torcidas de que o dono mandou foto: o modelo e o corte são os da
      camisa delas. `tinta` é a cor da estampa quando a paleta do jogo não
      dá a da foto; `troca` põe a 3ª cor na faixa de cima. */
@@ -39,7 +39,12 @@ TO.diaJogo.camisas = (function(){
     jovem_sport:     {modelo:'centro',   corte:'regata',   par:['#101010', '#CC1414'], frase:'SPORT PRO QUE DER E VIER'},
     torcida_jovem_do_galo: {modelo:'marca', corte:'regata', frase:'SOBERANIA, FORÇA E PODER'},
     comando_alvirrubro: {modelo:'tarja', corte:'camiseta', frase:'CRB ATÉ A MORTE'},
-    mancha_azul_do_csa: {modelo:'emblema', corte:'camiseta', ombro:'#1B3FA8', frase:'A ESSÊNCIA CONTINUA A MESMA'}
+    mancha_azul_do_csa: {modelo:'emblema', corte:'camiseta', ombro:'#1B3FA8', frase:'A ESSÊNCIA CONTINUA A MESMA'},
+    trovao_azul:     {modelo:'fita',     corte:'camiseta', frase:'SOU TROVÃO ATÉ MORRER'},
+    bamor:           {modelo:'lema',     corte:'regata',   ombro:'#1B3FA8', lema:'BONDE DO TAZ', frase:'CERCA TUDO E MONITORA'},
+    os_imbativeis:   {modelo:'trio',     corte:'regata',   par:['#CC1414', '#101010'], frase:'OS BONS SÃO IMBATÍVEIS'},
+    young_flu:       {modelo:'retro',    corte:'camiseta', par:['#7A1228', '#0D731A']},
+    forca_jovem_vasco: {modelo:'polo',   corte:'camiseta', linhas:['FORÇA', 'JOVEM']}
   };
 
   function hash(txt){
@@ -224,6 +229,27 @@ TO.diaJogo.camisas = (function(){
       for(let i=0;i<4;i++){ const y = Y(fim)+0.7+i*1.9, h = 1.2; c.beginPath(); c.moveTo(x0, y+1.2); c.lineTo(x0+larg, y); c.lineTo(x0+larg, y+h); c.lineTo(x0, y+h+1.2); c.fill(); }
     });
   }
+  /* a letra de duas cores: a de cima e a de baixo, cortadas na altura `y`
+     (ou no raio `r`, quando o nome vai em arco) */
+  function letraDupla(c, txt, x, y, tam, largMax, a, b){
+    letra(c, txt, x, y, tam, largMax, a);
+    c.save(); c.beginPath(); c.rect(-30, y+0.2, 60, tam); c.clip(); letra(c, txt, x, y, tam, largMax, b); c.restore();
+  }
+  function arcoDuplo(c, txt, y, r, tam, abre, a, b){
+    arco(c, txt, 0, y, r, tam, abre, a);
+    c.save(); c.beginPath(); c.arc(0, y, r, 0, 7); c.clip(); arco(c, txt, 0, y, r, tam, abre, b); c.restore();
+  }
+  /* letra de contorno duplo: a cor, um filete do pano e a outra cor por fora */
+  function letraCheia(c, txt, x, y, tam, largMax, cor, pano, fora){
+    letra(c, txt, x, y, tam, largMax, cor, fora, tam*0.36); letra(c, txt, x, y, tam, largMax, cor, pano, tam*0.17);
+  }
+  /* a faixa do peito que continua, mais alta, nas mangas */
+  function fita(c, cor, filete, y, alt){
+    for(const [k, g] of [[filete, 0.6], [cor, 0]]){
+      c.fillStyle = k; c.fillRect(-16.2, Y(y)-g, 32.4, alt+g*2);
+      for(const s of [-1,1]) c.fillRect(s>0 ? 16.2 : -30, Y(134)-g, 13.8, alt+g*2);
+    }
+  }
   function marcaDagua(c, im, c1, x, y, lado, forca){
     if(!im) return;
     c.save(); c.globalAlpha = forca; figura(c, chapado(im, luz(c1) > 0.5 ? '#303030' : luz(c1) < 0.12 ? '#E8E8E8' : '#101010'), x, y, lado); c.restore();
@@ -333,6 +359,42 @@ TO.diaJogo.camisas = (function(){
       figura(c, escudo, -6.6, Y(121), 7); figura(c, brasao, 6.6, Y(121), 7.4);
       letra(c, String(ano).slice(-2), 0, Y(121), 7.4, 7, om, c1, 1.6);
       for(const s of [-1,1]){ c.strokeStyle = om; c.lineWidth = 0.6; c.beginPath(); c.moveTo(s*14, Y(112)); c.lineTo(s*10, Y(93)); c.stroke(); c.strokeStyle = c2; c.beginPath(); c.moveTo(s*14.4, Y(108)); c.lineTo(s*11.4, Y(93)); c.stroke(); }
+    } else if(modelo === 'fita'){
+      const s2 = String(ano).slice(-2), cor = legivel(txt, c1);
+      marcaDagua(c, brasao, c1, 0, Y(108.5), 24, 0.3);
+      fita(c, txt, borda2(c1, txt), 127.4, 6);
+      figura(c, brasao, -9.6, Y(124.4), 5.4); letra(c, String(ano), 0, Y(124.4), 4.8, 11, cor); figura(c, escudo, 9.6, Y(124.4), 5.4);
+      for(const s of [-1,1]) letra(c, s2, s*20.6, Y(131), 4.8, 6, cor);
+    } else if(modelo === 'lema'){
+      const tom = o.ombro || txt, b = c3 !== c1 && Math.abs(luz(c3)-luz(tom)) > 0.08 ? c3 : borda;
+      marcaDagua(c, brasao, c1, 0, Y(104), 21, 0.2);
+      if(n2){ letraCheia(c, n1, 0, Y(125), 4.2, 15, tom, c1, b); letraCheia(c, n2, 0, Y(119.8), 4.2, 15, tom, c1, b); }
+      else letraCheia(c, n1, 0, Y(122.4), 6.8, 15, tom, c1, b);
+      figura(c, escudo, -11.2, Y(122.4), 6); figura(c, brasao, 11.2, Y(122.4), 6.6);
+      letra(c, o.lema || `DESDE ${ano}`, 0, Y(116.2), 2.8, 18, b, c1, 0.7);
+    } else if(modelo === 'trio'){
+      const [a, b] = par(o);
+      c.fillStyle = b; c.fillRect(-30, Y(123.6), 60, 8.2); c.fillStyle = a; c.fillRect(-30, Y(122.2), 60, 5.4);
+      for(const x of [-9.4, 0, 9.4]){
+        c.fillStyle = c1; c.beginPath(); c.arc(x, Y(119.5), x ? 4.5 : 5, 0, 7); c.fill();
+        figura(c, x ? brasao : escudo, x, Y(119.5), x ? 8.4 : 8);
+      }
+    } else if(modelo === 'retro'){
+      const [a, b] = par(o), cinza = luz(c1) > 0.5 ? '#8A8D92' : '#C9CDD2';
+      for(const y of [129.4, 114.6]){
+        c.fillStyle = cinza; c.fillRect(-12.4, Y(y)-0.45, 10, 0.9); c.fillRect(2.4, Y(y)-0.45, 10, 0.9);
+        estrela(c, 0, Y(y), 1.5, cinza);
+      }
+      [...String(ano)].forEach((d, i)=>{
+        const x = -8.7 + i*5.9;
+        for(const [q, h] of [[0, 2.6], [1, 1], [2, -1.6], [3, -3]]){ c.fillStyle = h > 0 ? a : b; c.fillRect(x-3-(q%2)*0.4, Y(122+h)-0.3, 1.4, 0.6); }
+        letraDupla(c, d, x, Y(122), 10.6, 5, a, b);
+      });
+      figura(c, brasao, -9.6, Y(100.5), 5);
+    } else if(modelo === 'polo'){
+      const [a, b] = o.linhas || [n1, n2];
+      figura(c, brasao, 7.2, Y(123.6), 6.6);
+      arco(c, a, 7.2, Y(123.6), 4.9, 2.1, 2.3, txt); arco(c, b, 7.2, Y(123.6), 4.9, 2.1, 2.3, txt, null, true);
     } else {
       figura(c, brasao, 0, Y(117), 20);
       for(const s of [-1,1]) estrela(c, s*12, Y(117), 1.6, txt);
@@ -363,6 +425,25 @@ TO.diaJogo.camisas = (function(){
       arco(c, String(nome).replace(/^Torcida | do CSA$/g, '').toUpperCase(), 0, Y(88), 42, 6.6, o.regata ? 0.42 : 0.56, o.ombro || txt, c1);
       figura(c, brasao, 0, Y(114.6), 20.5);
       pergaminho(c, frase || 'AMOR ETERNO', Y(102.2), 21, 3.8, -0.9, o.ombro || txt, c1);
+      return;
+    }
+    if(modelo === 'retro'){ const [a, b] = par(o); arcoDuplo(c, String(nome).toUpperCase(), Y(111), 20, 5.6, 1.1, a, b); return; }
+    if(modelo === 'polo'){
+      arco(c, String(nome).toUpperCase(), 0, Y(94), 36, 4.4, 0.6, txt); figura(c, brasao, 0, Y(115.5), 17);
+      return;
+    }
+    if(/^(fita|lema|trio)$/.test(modelo)){
+      /* o brasão no meio e a frase da casa em duas linhas embaixo dele */
+      const tom = modelo === 'trio' ? par(o)[0] : o.ombro || txt, b = [c3, c2, '#101010'].find(x => x !== tom && x !== c1) || borda;
+      if(modelo === 'fita') for(const s of [-1,1]){
+        c.fillStyle = txt; c.fillRect(s>0 ? 16.2 : -30, Y(134), 13.8, 6);
+        letra(c, String(o.ano).slice(-2), s*20.6, Y(131), 4.8, 6, legivel(txt, c1));
+      }
+      const alto = modelo === 'trio' ? String(o.ano) : modelo === 'lema' ? String(nome).toUpperCase() : null;
+      if(alto) arco(c, alto, 0, Y(108), 24.4, 5.2, 0.8, tom, c1);
+      figura(c, brasao, 0, Y(alto ? 118.4 : 120), alto ? 18.5 : 21);
+      const [f1, f2] = linhasDoNome(frase || nome);
+      letraCheia(c, f1, 0, Y(106.2), 4.2, 23, tom, c1, b); letraCheia(c, f2, 0, Y(100.8), 4.2, 23, tom, c1, b);
       return;
     }
     if(modelo === 'cruz') cruz(c, txt, borda2(c1, txt), 130);
@@ -453,7 +534,7 @@ TO.diaJogo.camisas = (function(){
         c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'destination-out'; c.drawImage(pele, 0, 0);
       } else {
         /* a manga da camiseta é lisa: a estampa não passa do ombro */
-        if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema)$/.test(o.modelo)) for(const s of [-1,1]){
+        if(modo === 'cores' || !/^(mascotes|cruz|raglan|emblema|fita)$/.test(o.modelo)) for(const s of [-1,1]){
           c.fillStyle = c1; c.fillRect(s>0 ? 16.2 : -30, -1, 13.8, Y(126)+1);
         }
       }

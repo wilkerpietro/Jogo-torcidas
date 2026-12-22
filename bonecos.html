@@ -57,7 +57,8 @@
   const CAMISAS = new URLSearchParams(location.search).has('camisas');
   const CAMINHOS = [['hoje','nao'], ['1 · corte e cores','cores'], ['2 · estampa','estampa'], ['3 · os dois','completa'], ['uniforme do time','time']];
   const REFERENCIAS = ['remista','gavioes','mancha_verde','independente','dragoes_da_real','leoes_da_tuf','cearamor','mafia_vermelha','garra_alvinegra','faccao_jovem',
-                       'inferno_coral','jovem_sport','torcida_jovem_do_galo','comando_alvirrubro','mancha_azul_do_csa'].map(id=>[id,null,null]);
+                       'inferno_coral','jovem_sport','torcida_jovem_do_galo','comando_alvirrubro','mancha_azul_do_csa',
+                       'trovao_azul','bamor','os_imbativeis','young_flu','forca_jovem_vasco'].map(id=>[id,null,null]);
   let grupo = REFERENCIAS.slice(0, 5), pagF = 0, caminho = 3, deCostas = false;
   /* &bonde=id: 24 da mesma torcida em três filas; &mistura=0.3 é a parte
      que vai com o uniforme do time */
@@ -251,7 +252,7 @@
     const TODAS = TO.dados.torcidas.filter(t=>t.nome && t.cores && t.cores.length).map(t=>t.id);
     let pag = -1;
     bt('outras torcidas', ()=>{ bonde = null; pag = (pag+1) % Math.ceil(TODAS.length/6); grupo = TODAS.slice(pag*6, pag*6+6).map(id=>[id,null,null]); });
-    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 3; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
+    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 4; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
     const BONDES = ['leoes_da_tuf','cearamor','independente','gavioes','mancha_verde','remista','dragoes_da_real'];
     bt('bonde', ()=>{ bonde = BONDES[(BONDES.indexOf(bonde)+1) % BONDES.length]; dist = 135; });
     const mis = bt('', ()=>{ const E = B.estudo; E.comUniforme = MISTURAS[(MISTURAS.indexOf(E.comUniforme)+1) % MISTURAS.length]; });
