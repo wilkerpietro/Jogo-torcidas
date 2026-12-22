@@ -1084,22 +1084,81 @@ for p in predios:
     c_ = p['g'].centroid
     if p['g'].area > 3000 and -270 <= c_.x <= -90 and -310 <= c_.y <= -140: p['fachada'] = 'mosaico'
 log('Centro de Formação Olímpica: %d prédios de placas, %d puxadinhos da frente tirados' % (sum(1 for p in predios if p.get('fachada')), _n_sai - len(predios)))
-# (a trincheira do túnel na Paulino Rocha: o guarda-corpo de pilarete de concreto e dois tubos, na beira da pista de 2 faixas)
-_tun = unary_union([LineString(r['pts']) for r in ruas if ('Túnel' in (r.get('nome') or '') or r.get('tunel')) and len(r['pts']) > 1])
-for r in ruas:
-    if not r.get('trincheira') or _tun.is_empty: continue
-    l_ = LineString(r['pts']); lados = []
-    for lado in ('left', 'right'):
-        try: o_ = l_.parallel_offset(r['larg'] / 2 + 0.4, lado, join_style=2)
-        except Exception: continue
-        o_ = max(getattr(o_, 'geoms', [o_]), key=lambda g: g.length) if not o_.is_empty else o_
-        if not o_.is_empty: lados.append((o_.distance(_tun), o_))
-    if not lados: continue
-    o_ = min(lados, key=lambda x: x[0])[1].difference(unary_union([faixa(r2['pts'], r2['larg'] / 2 + 1) for r2 in ruas if r2 is not r and r2['tipo'] not in A_PE and not r2.get('tunel') and not r2.get('trincheira') and len(r2['pts']) > 1]))
-    for g_ in getattr(o_, 'geoms', [o_]):
-        if g_.geom_type == 'LineString' and g_.length > 5: cercas.append({'tipo': 'guarda_corpo_cc', 'pts': [[round(x, 2), round(y, 2)] for x, y in g_.coords]})
+# (O POSTO DA PAULINO ROCHA, do outro lado da avenida, em frente ao estádio — o Street View: a cobertura amarela com a faixa
+# azul em cima das bombas, a loja de faixa verde ao lado, o pátio de concreto. No mapa a cobertura vinha como um prédio fechado
+# de 7 m (o contorno e a parte dele); vira a cobertura em pilares, e a lojinha ao lado, a loja do posto)
+postos = []
+_cob_osm = (1169856507, 1169834732)
+_cob = [p for p in predios if p.get('osm') in _cob_osm]
+if _cob:
+    _gc = max((p['g'] for p in _cob if p.get('osm') == 1169834732), key=lambda g: g.area, default=_cob[0]['g']).simplify(0.6)
+    predios = [p for p in predios if p.get('osm') not in _cob_osm]
+    _loja = next((p for p in predios if p.get('osm') == 1169834733), None)
+    if _loja:
+        _loja['fachada'] = 'posto_loja'; _loja['altura'] = 4.2; _loja['telhado'] = 'laje'
+        _loja['faixa_pts'] = [[round(x, 2), round(y, 2)] for x, y in _loja['g'].buffer(0.25, join_style=2).exterior.coords[:-1]]
+    _ruas_l = unary_union([LineString(r['pts']) for r in ruas if (r.get('nome') or '').endswith('Paulino Rocha') and len(r['pts']) > 1])
+    _rr = _gc.minimum_rotated_rectangle; _cs = list(_rr.exterior.coords)[:4]
+    _e = sorted([(math.dist(_cs[i], _cs[i + 1]), _cs[i], _cs[i + 1]) for i in range(3)], key=lambda t: -t[0])[0]
+    _ux, _uy = (_e[2][0] - _e[1][0]) / _e[0], (_e[2][1] - _e[1][1]) / _e[0]
+    _c = _gc.centroid; _L = _e[0]; _W = _rr.area / _L
+    pil_, ilh_ = [], []
+    for fl in (-1 / 3, 0, 1 / 3):
+        for fw in (-0.22, 0.22):
+            x_ = _c.x + _ux * fl * _L - _uy * fw * _W; y_ = _c.y + _uy * fl * _L + _ux * fw * _W
+            if _gc.buffer(-1).contains(Point(x_, y_)): pil_.append([round(x_, 2), round(y_, 2)]); ilh_.append([round(x_, 2), round(y_, 2), round(math.atan2(_uy, _ux), 3)])
+    _q = _np_pts(_gc.exterior, _ruas_l)[0] if not _ruas_l.is_empty else _c
+    _patio = _gc.buffer(7, join_style=2).difference(unary_union([asfalto, calc_rua, calc_av])).difference(unary_union([p['g'] for p in predios]))
+    _patio = max(getattr(_patio, 'geoms', [_patio]), key=lambda g: g.area)
+    postos.append({'cobertura': [[round(x, 2), round(y, 2)] for x, y in _gc.exterior.coords[:-1]], 'pilares': pil_, 'ilhas': ilh_,
+                   'totem': [round(_q.x, 2), round(_q.y, 2)], 'patio': [[round(x, 2), round(y, 2)] for x, y in _patio.exterior.coords[:-1]]})
+    log('posto: cobertura de %.0f m², %d pilares, pátio de %.0f m²' % (_gc.area, len(pil_), _patio.area))
+# A TRINCHEIRA DO TÚNEL (dono, 22/12/2026, com a foto aérea da rotatória: as pistas do meio da Paulino Rocha — as do Túnel
+# Jornalista Demócrito Dummar — descem entre paredes de concreto, cortam a ilha da rotatória ao meio e passam por baixo do
+# anel, que vira duas pontes curtas). A profundidade vai pela distância ao meio da rotatória (medido no mapa): 6,5 m até 55 m
+# dele e sobe em rampa até o nível da rua a 180 m. O buraco sai do chão (o asfalto, a grama, o canteiro, a calçada), as pontes
+# ficam; na beira, o guarda-corpo de pilarete e dois tubos.
+ROT_C, TR_FUNDO, TR_R0, TR_R1 = (25.0, -262.0), 6.5, 55.0, 180.0
+fundo_tr = lambda x, y: TR_FUNDO * min(1.0, max(0.0, (TR_R1 - math.hypot(x - ROT_C[0], y - ROT_C[1])) / (TR_R1 - TR_R0)))
+_tun_r = [r for r in ruas if 'Túnel' in (r.get('nome') or '') and len(r['pts']) > 1]
+_zona = Point(*ROT_C).buffer(TR_R1 - 4)
+trincheira = None
+if _tun_r:
+    _tb = unary_union([faixa(r['pts'], r['larg'] / 2) for r in _tun_r]).intersection(_zona)
+    _anel = [r for r in ruas if r not in _tun_r and r['tipo'] not in A_PE and len(r['pts']) > 1 and all(math.hypot(x - ROT_C[0], y - ROT_C[1]) < 75 for x, y in r['pts'])]
+    _ponte = unary_union([faixa(r['pts'], r['larg'] / 2 + 0.6) for r in _anel]).intersection(_tb) if _anel else Polygon()
+    # (as outras ruas de nível — as pistas de fora da Paulino Rocha — não afundam: o buraco fica entre elas)
+    _nivel = unary_union([faixa(r['pts'], r['larg'] / 2) for r in ruas if r not in _tun_r and r not in _anel and r['tipo'] not in A_PE and len(r['pts']) > 1])
+    # (as duas mãos do túnel lado a lado: a frestinha de chão entre elas some — o fundo é um buraco só, com a mureta no meio)
+    _piso = _tb.buffer(1.5, join_style=2).buffer(-1.5, join_style=2).intersection(_zona).difference(_nivel).buffer(-0.3).buffer(0.3)
+    _corte = _piso.difference(_ponte)
+    _corte = unary_union([g for g in getattr(_corte, 'geoms', [_corte]) if g.area > 30])
+    for nome_ in ('asfalto', 'calcada', 'calc_rua', 'calc_av', 'piso', 'canteiro', 'verde', 'esplanada_srv'):
+        if nome_ in globals() and globals()[nome_] is not None: globals()[nome_] = globals()[nome_].difference(_corte).buffer(0)
+    for k_ in list(sat_chao): sat_chao[k_] = sat_chao[k_].difference(_corte).buffer(0)
+    pontos[:] = [p for p in pontos if not _corte.buffer(0.8).contains(Point(p['p']))]
+    faixas[:] = [f_ for f_ in faixas if not _corte.contains(Point(f_['p']))]
+    cercas[:] = [c for c in cercas if c.get('tipo') != 'guarda_corpo_cc']
+    # (o guarda-corpo: na beira do buraco onde ele já tem mais de 1 m, menos na boca das pontes)
+    _beira = _corte.boundary.difference(_ponte.buffer(1.0))
+    for g_ in getattr(_beira, 'geoms', [_beira]):
+        if g_.geom_type != 'LineString': continue
+        cs_ = [c for c in g_.coords]; run = []
+        for c in cs_:
+            if fundo_tr(*c) > 1.0: run.append(c)
+            else:
+                if len(run) > 2 and LineString(run).length > 6: cercas.append({'tipo': 'guarda_corpo_cc', 'pts': [[round(x, 2), round(y, 2)] for x, y in LineString(run).simplify(0.2).coords]})
+                run = []
+        if len(run) > 2 and LineString(run).length > 6: cercas.append({'tipo': 'guarda_corpo_cc', 'pts': [[round(x, 2), round(y, 2)] for x, y in LineString(run).simplify(0.2).coords]})
+    for r in _tun_r: r['tunel'] = True          # (no Blender: sem faixa pintada de nível; a trincheira pinta as dela lá embaixo)
+    trincheira = {'centro': list(ROT_C), 'fundo': TR_FUNDO, 'r0': TR_R0, 'r1': TR_R1,
+                  'piso': polis(_piso, 5), 'corte': polis(_corte, 5), 'pontes': polis(_ponte, 2),
+                  'eixos': [[[round(x, 2), round(y, 2)] for x, y in LineString(r['pts']).intersection(_zona).coords] for r in _tun_r
+                            if LineString(r['pts']).intersection(_zona).geom_type == 'LineString']}
+    log('trincheira: buraco de %.0f m², %d pontes (%.0f m²), %d guarda-corpos' % (_corte.area, len(getattr(_ponte, 'geoms', [_ponte])), _ponte.area,
+                                                                                sum(1 for c in cercas if c.get('tipo') == 'guarda_corpo_cc')))
 # ---------------- O QUE SE ANDA ----------------
-bloq = unary_union([casas.buffer(0.15), particular, soma(LineString(c['pts']).buffer(0.3) for c in cercas),
+bloq = unary_union([casas.buffer(0.15), particular, (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
                     soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas])
 anda_g = QUADRO.difference(bloq)
 
@@ -1192,7 +1251,7 @@ saida = {
     'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel', 'pistas', 'trincheira') if k in r} for r in ruas],
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,
     'predios': [{k: v for k, v in p.items() if k != 'g'} | {'pts': [[round(x, 2), round(y, 2)] for x, y in p['g'].exterior.coords[:-1]]} for p in predios],
-    'muros': muros, 'cercas': cercas, 'pontos': pontos, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
+    'muros': muros, 'cercas': cercas, 'pontos': pontos, 'postos': postos, 'trincheira': trincheira, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
     'portoes': portoes, 'filas': filas_uv, 'pm': pm_uv, 'variantes': variantes,
     'grades': {'mascara': mascara(anda), 'alturas': rle(alt), 'pisos': rle(pisos)},
     'cena': cena, 'conferencia': conferencia,

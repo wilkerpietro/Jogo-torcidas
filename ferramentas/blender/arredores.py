@@ -64,6 +64,12 @@ M['grade_tex'] = MAT('grade_ferro', 'grade', (1, 1, 1), 1.0, alfa=True, rug=0.6,
 M['mosaico'] = MAT('mosaico_cfo', 'mosaico', (1, 1, 1), 14.0, rug=0.5)
 M['verde_pint'] = MAT('reboco_verde_azulado', 'reboco', (0.16, 0.36, 0.38), 3.0)
 M['preto_pint'] = MAT('reboco_preto', 'reboco', (0.10, 0.10, 0.11), 3.0)
+# (o posto: o amarelo e o azul da cobertura, o verde da loja, o forro claro com as luzes)
+M['posto_am'] = MAT('posto_amarelo', None, (0.96, 0.74, 0.05), rug=0.45)
+M['posto_az'] = MAT('posto_azul', None, (0.04, 0.22, 0.58), rug=0.45)
+M['posto_vd'] = MAT('posto_verde', None, (0.12, 0.62, 0.22), rug=0.45)
+M['posto_forro'] = MAT('posto_forro', None, (0.93, 0.93, 0.91), rug=0.6, luz=(1, 1, 0.95, 0.6))
+M['branco_pint'] = MAT('reboco_branco', 'reboco', (0.93, 0.93, 0.91), 3.0)
 K = B.Construtor(MAT)
 
 
@@ -121,7 +127,12 @@ def chao(polis, z, mat):
 
 # o chão de baixo (o que não é rua nem calçada: o terreno de areia batida da foto)
 x1, y1 = T(q['cu'] + q['u'] + 30, q['cv'] - q['v'] - 30); xa, ya = T(q['cu'] - q['u'] - 30, q['cv'] + q['v'] + 30)
-K.quad((xa, y1, -0.04), (x1, y1, -0.04), (x1, ya, -0.04), (xa, ya, -0.04), M['areia'])
+TRI = D.get('trincheira')
+if TRI and TRI.get('corte'):
+    # (o chão de baixo com o buraco da trincheira)
+    chao([{'fora': [[q['cu'] - q['u'] - 30, q['cv'] - q['v'] - 30], [q['cu'] + q['u'] + 30, q['cv'] - q['v'] - 30], [q['cu'] + q['u'] + 30, q['cv'] + q['v'] + 30],
+                     [q['cu'] - q['u'] - 30, q['cv'] + q['v'] + 30]], 'furos': [c['fora'] for c in TRI['corte']]}], -0.04, M['areia'])
+else: K.quad((xa, y1, -0.04), (x1, y1, -0.04), (x1, ya, -0.04), (xa, ya, -0.04), M['areia'])
 C = D['chao']
 print('chão do satélite:', chao(C.get('sat_grama', []), 0.022, M['grama']), chao(C.get('sat_asfalto', []), 0.018, M['asfalto']),
       chao(C.get('sat_concreto', []), 0.026, M['esplanada']), flush=True)
@@ -129,6 +140,76 @@ print('esplanada:', chao(C.get('esplanada', []), 0.0, M['esplanada']), flush=Tru
 print('chão:', chao(C['asfalto'], 0.0, M['asfalto']), chao(C['calcada'], 0.15, M['calcada']), chao(C['calcada_av'], 0.15, M['bloquete']),
       chao(C['piso'], 0.04, M['esplanada']), chao(C['verde'], 0.02, M['grama']), chao(C['canteiro'], 0.03, M['grama']),
       chao(C['quintal'], 0.06, M['quintal']), 'triângulos', flush=True)
+# A TRINCHEIRA DO TÚNEL (a planta dá o buraco, o fundo inteiro, as pontes do anel da rotatória e os eixos das duas mãos):
+# o fundo de asfalto em rampa, as paredes de concreto, a mureta do meio, as faixas pintadas lá embaixo, a laje das pontes
+def fundo_tr(x, y):
+    if not TRI: return 0.0
+    cx, cy = T(*TRI['centro']); dd = math.hypot(x - cx, y - cy)
+    return TRI['fundo'] * min(1.0, max(0.0, (TRI['r1'] - dd) / (TRI['r1'] - TRI['r0'])))
+def _amostra(pts, passo):
+    out = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); k = max(1, int(math.ceil(L / passo)))
+        out += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(1, k + 1)]
+    return out
+if TRI:
+    nt0 = len(K.bm.faces); cx_, cy_ = T(*TRI['centro']); r_lim = TRI['r1'] - 4
+    eixos = [_amostra(TL(e), 2.0) for e in TRI['eixos'] if len(e) > 1]
+    for E in eixos:
+        for a, b in zip(E, E[1:]):
+            if min(math.hypot(a[0] - cx_, a[1] - cy_), math.hypot(b[0] - cx_, b[1] - cy_)) > r_lim: continue
+            L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * 9.0, (b[0] - a[0]) / L * 9.0
+            za, zb = -fundo_tr(*a), -fundo_tr(*b)
+            K.quad((a[0] - nx, a[1] - ny, za), (b[0] - nx, b[1] - ny, zb), (b[0] + nx, b[1] + ny, zb), (a[0] + nx, a[1] + ny, za), M['asfalto'])
+            # (a faixa tracejada entre as duas faixas de cada mão e as linhas contínuas da beira)
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; px, py = -uy, ux
+            for off, trac in ((0.0, int(math.hypot(a[0], a[1]) / 2) % 4 < 2), (3.6, True), (-3.6, True)):
+                if not trac: continue
+                w = 0.07 if off == 0 else 0.09
+                K.quad((a[0] + px * (off - w), a[1] + py * (off - w), za + 0.015), (b[0] + px * (off - w), b[1] + py * (off - w), zb + 0.015),
+                       (b[0] + px * (off + w), b[1] + py * (off + w), zb + 0.015), (a[0] + px * (off + w), a[1] + py * (off + w), za + 0.015), M['faixa'])
+    # (as paredes: a volta do fundo inteiro, de 1,5 em 1,5 m, do alto da calçada até o fundo)
+    for pl in TRI['piso']:
+        for anel in [pl['fora']] + pl.get('furos', []):
+            pts = _amostra(TL(anel + [anel[0]]), 1.5)
+            for a, b in zip(pts, pts[1:]):
+                za, zb = fundo_tr(*a), fundo_tr(*b)
+                if max(za, zb) < 0.05: continue
+                K.quad((a[0], a[1], 0.16), (b[0], b[1], 0.16), (b[0], b[1], -zb - 0.05), (a[0], a[1], -za - 0.05), M['meiofio'])
+    # (a mureta do meio, entre as duas mãos)
+    if len(eixos) >= 2:
+        E0, E1 = eixos[0], eixos[1]; meio = []
+        for a in E0[::2]:
+            if math.hypot(a[0] - cx_, a[1] - cy_) > r_lim: continue
+            b = min(E1, key=lambda c: (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2)
+            if math.hypot(b[0] - a[0], b[1] - a[1]) < 20: meio.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+        for a, b in zip(meio, meio[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L < 0.5 or L > 8: continue
+            m_ = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            K.caixa(m_[0], m_[1], -fundo_tr(*m_), L + 0.05, 0.5, 0.9, M['meiofio'], rot=math.atan2(b[1] - a[1], b[0] - a[0]))
+    # (as pontes: a laje de concreto por baixo do asfalto do anel)
+    for pl in TRI['pontes']:
+        pts = TL(pl['fora'])
+        if area(pts) < 0: pts = pts[::-1]
+        K.prisma(pts, -1.3, 1.26, M['meiofio'], topo=False)
+        vs = [K.bm.verts.new((x, y, -1.3)) for x, y in pts]
+        from mathutils import geometry as _geo
+        for tri in _geo.tessellate_polygon([[Vector((x, y, -1.3)) for x, y in pts]]):
+            try: f = K.bm.faces.new([vs[i] for i in tri])
+            except ValueError: continue
+            f.material_index = M['meiofio']; f.normal_update()
+            if f.normal.z > 0: f.normal_flip()
+    # (uns carros passando lá embaixo)
+    rt = random.Random(77); ncar = 0
+    for k, E in enumerate(eixos):
+        for i in range(8, len(E) - 2, 23):
+            a, b = E[i], E[i + 1]
+            if math.hypot(a[0] - cx_, a[1] - cy_) > r_lim - 10 or rt.random() < 0.35: continue
+            L = math.hypot(b[0] - a[0], b[1] - a[1]); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; lado = rt.choice((-1.8, 1.8))
+            P.carro(K, M, a[0] - uy * lado, a[1] + ux * lado, math.atan2(uy, ux), rt.choice(M['carro']), oz=-fundo_tr(*a)); ncar += 1
+    print('trincheira: %d faces, %d carros lá embaixo' % (len(K.bm.faces) - nt0, ncar), flush=True)
+
 # o meio-fio: a beira da calçada que desce até o asfalto
 for l in D['meiofio']:
     pts = TL(l)
@@ -243,7 +324,7 @@ def telhado(pts, h, tipo, rnd, mat_parede):
         # (as partes do mesmo prédio no mapa se sobrepõem na mesma altura: duas lajes no mesmo plano fazem uma tapar a luz
         # da outra e o telhado sai preto. Cada laje sobe uns centímetros diferentes, escondidos pela platibanda)
         global _n_laje
-        _n_laje += 1; hl = h + 0.05 * (_n_laje % 5)
+        _n_laje += 1; hl = h + 0.013 + 0.023 * (_n_laje % 6)   # (passo que nunca bate com a altura de outra parte, que vem de 0,1 em 0,1 m)
         vs = [K.bm.verts.new((x, y, hl)) for x, y in pts]
         for tri in geometry.tessellate_polygon([[Vector((x, y, hl)) for x, y in pts]]):
             try:
@@ -310,6 +391,12 @@ for p in D['predios']:
         r = rnd.random()
         baixo = rnd.choice(REBOCOS) if r < 0.62 else M['cru'] if r < 0.74 else M['descascado'] if r < 0.86 else M['tijolo']
         cima = M['tijolo'] if (n_and >= 2 and rnd.random() < 0.35 and h < 10) else baixo
+    if p.get('fachada') == 'posto_loja':
+        # (a loja do posto: a caixa branca de vidro na frente e a faixa verde lá em cima)
+        K.prisma(pts, 0, h - 1.1, M['branco_pint'], topo=False); fx = TL(p['faixa_pts'])
+        if area(fx) < 0: fx = fx[::-1]
+        K.prisma(fx, h - 1.1, 1.1, M['posto_vd'], topo=False); telhado(pts, h, 'laje', rnd, M['posto_vd']); nf += 1
+        continue
     if p.get('fachada') == 'mosaico':
         # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa; a laje em cima)
         K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['cinza_pint']); nf += 1
@@ -332,6 +419,31 @@ for p in D['predios']:
         fachada(pts, i, h, n_and, rnd, comercio, baixo, cima)
     nf += 1
 print('prédios:', nf, '| faces até aqui:', len(K.bm.faces), flush=True)
+
+# O POSTO (a cobertura em pilares, as ilhas com as bombas, o pátio de concreto e o totem, sem marca)
+def _tri(pts, z, mat, cima=True):
+    from mathutils import geometry
+    vs = [K.bm.verts.new((x, y, z)) for x, y in pts]
+    for tri in geometry.tessellate_polygon([[Vector((x, y, z)) for x, y in pts]]):
+        try: f = K.bm.faces.new([vs[i] for i in tri])
+        except ValueError: continue
+        f.material_index = mat; f.normal_update()
+        if (f.normal.z < 0) == cima: f.normal_flip()
+for po in D.get('postos', []):
+    pa = TL(po['patio']); _tri(pa, 0.07, M['meiofio'])
+    cb = TL(po['cobertura'])
+    if area(cb) < 0: cb = cb[::-1]
+    K.prisma(cb, 5.4, 0.22, M['posto_az'], topo=False); K.prisma(cb, 5.62, 0.75, M['posto_am'], topo=False)
+    _tri(cb, 5.4, M['posto_forro'], cima=False); _tri(cb, 6.37, M['laje'])
+    for x, y in TL(po['pilares']): K.caixa(x, y, 0, 0.55, 0.55, 5.4, M['branco_pint'])
+    for x, y, r in po['ilhas']:
+        x, y = T(x, y); Q = P.Quadro(K, x, y, r)
+        Q.caixa(0, 0, 0, 5.2, 1.3, 0.22, M['meiofio'])
+        for dx in (-1.4, 1.4):
+            Q.caixa(dx, 0, 0.22, 0.85, 0.55, 1.55, M['branco_pint']); Q.caixa(dx, 0, 1.77, 0.9, 0.6, 0.3, M['posto_am'])
+    tx, ty = T(*po['totem']); Q = P.Quadro(K, tx, ty, 0)
+    Q.caixa(0, 0, 0, 0.5, 0.5, 6.0, M['branco_pint']); Q.caixa(0, 0, 6.0, 2.2, 0.5, 2.6, M['posto_az']); Q.caixa(0, 0, 7.4, 2.25, 0.55, 0.9, M['posto_am'])
+    print('posto montado', flush=True)
 
 # ---------------------------------------------------------------------
 # OS MUROS DA FRENTE (rua de casa): um lote a cada 7–12 m, cada um do seu jeito

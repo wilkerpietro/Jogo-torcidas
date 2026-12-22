@@ -34,7 +34,9 @@ const CAST_VAOS = [[236.6, 238.3, { corteDe: -CAST_VC[1], corteAte: -CAST_VC[0] 
 /* (a lateral sul de quatro lances vai de vão a vão, como na foto do canto: os camarotes chegam até o vão do escanteio) */
 const CAST_SUL = [238.3, 301.7], CAST_SUL_CORTE = { corteDe: -CAST_VC[0], corteAte: CAST_VC[0] };
 /* o vidro VERDE-ESCURO dos camarotes (dono, 18/11/2026: "A fachada da parte do camarote é um vidro de cor verde escuro") */
-const CAST_VIDRO = '#1f3a31';
+/* (dono, 22/12/2026, com as fotos aéreas: "replique fielmente" — de fora o vidro da faixa dos camarotes é AZULADO, espelhando o
+   céu, não verde) */
+const CAST_VIDRO = '#35506a';
 /* o camarote: quatro fileiras de cadeira na frente das salas de vidro, separadas pelos montantes claros (a foto do canto sul) */
 const CAST_CAMAROTE = { cor: '#e4e6e0', cor2: '#cfd5d0', padrao: 'mosaico', mistura: 0.2, corredor: 0, vomitorios: false, paredeAtras: true, parapeito: 3.2,
   corFachada: CAST_VIDRO, montantes: { cada: 4.5, cor: '#d9dbd6' } };
@@ -49,7 +51,7 @@ export const FICHAS = {
   'estadio-castelao': {
     id: 'estadio-castelao', alambrado: false, muro: false, nome: 'Arena Castelão', clubes: ['fortaleza', 'ceara'], norte: 185.0, vazado: 0.2,
     chao: { cor: '#8f8d86', esplanada: { a: 182, b: 156, forma: 'elipse' }, corEsplanada: '#d6cfb9' },
-    campo: { corMargem: '#4c9656' },
+    campo: { corMargem: '#5d8a47', faixas: { n: 20, cores: ['#6a9a52', '#5e8c48'] } },
     corMureta: '#e4e2da',
     aneis: [
       /* o lance de baixo: entra-se por CIMA, pelo anel de circulação atrás da última fileira (dono, 15/11/2026, com o corte
@@ -92,17 +94,30 @@ export const FICHAS = {
        acinzentadas na beira de dentro (um quarto da largura), a boca oval por cima da frente do lance de cima e a beira de
        fora rente à fachada, com as treliças brancas logo por fora. Ela SOBE da beira de fora (38,5 m, logo acima do vidro) pra
        de dentro (44 m), como na foto de lado */
-    coberturasAnel: [{ dentro: { a: 82, b: 62, r: 48 }, fora: { a: 133, b: 113, r: 95 }, h: 38.5, cai: -5.5, n: 96,
-      cor: '#f5f5f1', cor2: '#eef0ee', corNervura: '#e1e4e2', larguraNervura: 0.1, corBaixo: '#d9dcd8',
-      bordaDentro: { larg: 13, cor: '#9aa5ad' }, beiral: [1.6, 0.9] }],
+    /* A BOCA É BEM MENOR (dono, 22/12/2026, com as 12 fotos do meio do campo e as aéreas: "Dentro do estádio tá Bugado"): a
+       cobertura não para em cima da frente do lance de cima — ela avança até quase em cima da frente do lance de baixo, e do
+       meio do campo o forro cinza com as treliças ocupa o alto da vista inteira. Nas fotos aéreas a boca tem uns 53% do
+       comprimento e 45% da largura do estádio; medindo nas fotos do meio do campo o ângulo da beira da boca (48° acima do
+       horizonte de frente pra lateral, 42° de frente pro gol) e das treliças da beira do forro (44° e 35°), e acertando com as
+       aéreas, a boca fica em 66 por 49 m de meia-medida e a beira de dentro sobe até 48 m: a cobertura é uma cúpula que sobe
+       de fora pra dentro */
+    coberturasAnel: [{ dentro: { a: 66, b: 49, r: 35 }, fora: { a: 133, b: 113, r: 95 }, h: 38.5, cai: -9.5, n: 96,
+      cor: '#f5f5f1', cor2: '#eef0ee', corNervura: '#e1e4e2', larguraNervura: 0.1, corBaixo: '#c2c1b8',
+      bordaDentro: { larg: 15, cor: '#9aa5ad', corBaixo: '#e4e6e3' }, beiral: [1.6, 0.9],
+      trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 1, voltas: [0.2] } }],
+    /* OS DOIS TELÕES pendurados debaixo da cobertura, um atrás de cada gol (as fotos do meio do campo, 22/12/2026) */
+    blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }],
     /* A FACHADA (dono, 18/11/2026, com a foto de perto: "parece um metal encaixado um no outro entre as treliças. A fachada
        da parte do camarote é um vidro de cor verde escuro"): placas de metal cinza em fileiras, uma encaixada na outra; na
        lateral sul, a dos camarotes, o vidro verde-escuro. AS TRELIÇAS NÃO FAZEM CURVA ("é apontada pra cima"): cada uma sobe
        reta do chão, por fora da fachada, mais larga embaixo do meio, passa rente à beira do telhado e termina numa ponta uns 14 m
-       acima dele, presa à beira por uma treliçinha deitada */
-    fachada: { cor: '#9ea3a6', paineis: { alt: 3.2, larg: 3.4, cor: '#a7acaf', cor2: '#959a9e', junta: '#6a6f73' },
+       acima dele, presa à beira por uma treliçinha deitada.
+       A FACHADA EM TIGELA (dono, 22/12/2026, com três fotos aéreas: "replique fielmente"): a parede sai quase a prumo do chão e
+       abre pra fora até encostar na beira da cobertura (4 m a mais na altura dela), e as treliças vêm junto, a uns 6 m do
+       vidro — de longe elas desenham o arco da tigela; a ponta continua passando a beira do telhado */
+    fachada: { cor: '#9ea3a6', paineis: { alt: 3.2, larg: 3.4, cor: '#a7acaf', cor2: '#959a9e', junta: '#6a6f73' }, bojo: { m: 4, ate: 38, base: [6, '#3b3e41'] },
       pilares: { n: 60, h: 41, pe: 15, topo: 6, esp: 1.3, fundo: 2.6, cor: '#eef0f0',
-        trelica: { larg: 3.4, passos: 22, esp: 0.4, bojo: 0.4, caminho: [[11, 0], [6.5, 53]], amarras: [[38, 4]] } } },
+        trelica: { larg: 3.4, passos: 22, esp: 0.4, bojo: 0.4, caminho: [[7, 0], [6.5, 12], [7.5, 24], [9.5, 36], [10, 44], [8, 53]], amarras: [[38, 4]] } } },
     entorno: [
       { tipo: 'rua', de: [-260, 150], ate: [260, 150], larg: 14 }, { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 14 },
       { tipo: 'rua', de: [-196, -200], ate: [-196, 200], larg: 14 }, { tipo: 'rua', de: [196, -200], ate: [196, 200], larg: 14 },
