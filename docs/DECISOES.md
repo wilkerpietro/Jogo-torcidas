@@ -17230,7 +17230,7 @@ Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Estádio, a
 **Medido** (20 contra 20 na bancada, brigas inteiras simuladas; amostras de 8 a 11, então é faixa e não conta exata; as da rua A, da rua B e da pista são de pouco antes do último ajuste, que suavizou o recuo do lado mais fraco):
 - Contato aos 10 a 11 s contra rival parecido (era de 16 a 22 s). Contra o menor que espera, 20 s.
 - Com forças iguais e o jogador simulado agindo: 7 vitórias de 11 na praça A e 7 de 9 na rua B. Antes da correção do Chamar, forças iguais davam 1 de 10 na rua A, sem o jogador agir.
-- Com o elenco do teste, uns 5 a 7% mais fraco: 5 de 9 na rua A, 6 de 8 na pista, 2 de 11 na praça A, 1 de 10 na praça B. Lugar aberto pune mais quem é mais fraco.
+- Com o elenco do teste, uns 5 a 7% mais fraco: 5 de 9 na rua A (e 1 de 6 numa repetição já com a versão final), 6 de 8 na pista, 2 de 11 na praça A, 1 de 10 na praça B. Lugar aberto pune mais quem é mais fraco.
 - Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
 - Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
 
