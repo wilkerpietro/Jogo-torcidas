@@ -34,15 +34,15 @@ const CAST_VAOS = [[236.6, 238.3, { corteDe: -CAST_VC[1], corteAte: -CAST_VC[0] 
 /* (a lateral sul de quatro lances vai de vão a vão, como na foto do canto: os camarotes chegam até o vão do escanteio) */
 const CAST_SUL = [238.3, 301.7], CAST_SUL_CORTE = { corteDe: -CAST_VC[0], corteAte: CAST_VC[0] };
 /* o vidro VERDE-ESCURO dos camarotes (dono, 18/11/2026: "A fachada da parte do camarote é um vidro de cor verde escuro") */
-/* (dono, 22/12/2026, com as fotos aéreas: "replique fielmente" — de fora o vidro da faixa dos camarotes é AZULADO, espelhando o
-   céu, não verde) */
-const CAST_VIDRO = '#35506a';
+/* (dono, 22/12/2026, com as fotos de frente: "Essa parte central é um vitral verde" — o verde-escuro de 18/11 volta) */
+const CAST_VIDRO = '#28453e';
 /* o camarote: quatro fileiras de cadeira na frente das salas de vidro, separadas pelos montantes claros (a foto do canto sul) */
 const CAST_CAMAROTE = { cor: '#e4e6e0', cor2: '#cfd5d0', padrao: 'mosaico', mistura: 0.2, corredor: 0, vomitorios: false, paredeAtras: true, parapeito: 3.2,
   corFachada: CAST_VIDRO, montantes: { cada: 4.5, cor: '#d9dbd6' } };
 /* (as bocas do lance de cima com a escada em Y — dono, 18/11/2026: "Observe que as escadas são em Y": da boca pra baixo
    desce uma escada só, e pra cima sobem duas, uma de cada lado do patamar) */
-const CAST_CIMA = { cor: '#c2c9c4', cor2: '#a3aea9', padrao: 'mosaico', mistura: 0.3, corredor: 22, parapeito: 3, vomitorios: { f: 0.12, cada: 1, emY: true, asa: 3 } };
+/* (as cadeiras cinza-claro, quase brancas, das fotos do meio do campo, 22/12/2026) */
+const CAST_CIMA = { cor: '#d3d7d4', cor2: '#b9c0bd', padrao: 'mosaico', mistura: 0.3, corredor: 22, parapeito: 3, vomitorios: { f: 0.12, cada: 1, emY: true, asa: 3 } };
 
 export const FICHAS = {
   /* ARENA CASTELÃO (Fortaleza e Ceará) — o eixo do campo é norte-sul; o norte
@@ -51,7 +51,7 @@ export const FICHAS = {
   'estadio-castelao': {
     id: 'estadio-castelao', alambrado: false, muro: false, nome: 'Arena Castelão', clubes: ['fortaleza', 'ceara'], norte: 185.0, vazado: 0.2,
     chao: { cor: '#8f8d86', esplanada: { a: 182, b: 156, forma: 'elipse' }, corEsplanada: '#d6cfb9' },
-    campo: { corMargem: '#5d8a47', faixas: { n: 20, cores: ['#6a9a52', '#5e8c48'] } },
+    campo: { corMargem: '#66774f', faixas: { n: 20, cores: ['#71825a', '#677850'] }, linha: 0.06 },
     corMureta: '#e4e2da',
     aneis: [
       /* o lance de baixo: entra-se por CIMA, pelo anel de circulação atrás da última fileira (dono, 15/11/2026, com o corte
@@ -103,8 +103,10 @@ export const FICHAS = {
        de fora pra dentro */
     coberturasAnel: [{ dentro: { a: 66, b: 49, r: 35 }, fora: { a: 133, b: 113, r: 95 }, h: 38.5, cai: -9.5, n: 96,
       cor: '#f5f5f1', cor2: '#eef0ee', corNervura: '#e1e4e2', larguraNervura: 0.1, corBaixo: '#c2c1b8',
-      bordaDentro: { larg: 15, cor: '#9aa5ad', corBaixo: '#e4e6e3' }, beiral: [1.6, 0.9],
-      trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 1, voltas: [0.2] } }],
+      bordaDentro: { larg: 12.5, cor: '#9aa5ad', corBaixo: '#dfe3e4', luz: 0.75, grade: { voltas: 5, cor: '#f8f8f6' } }, beiral: [1.6, 0.9],
+      trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 1, voltas: [0.5] }, trelicaBorda: { alt: 3.2, cor: '#cfd1cc' } }],
+    /* o anel de vidro claro atrás da última fileira do lance de cima, com os refletores pretos em cima (as 12 fotos de dentro) */
+    anelLuz: { contorno: { a: 128, b: 108, r: 90 }, h: [34.3, 37.2], cor: '#a9bac2', n: 120, hRef: 38, recuo: 1.4 },
     /* OS DOIS TELÕES pendurados debaixo da cobertura, um atrás de cada gol (as fotos do meio do campo, 22/12/2026) */
     blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }],
     /* A FACHADA (dono, 18/11/2026, com a foto de perto: "parece um metal encaixado um no outro entre as treliças. A fachada
@@ -115,9 +117,17 @@ export const FICHAS = {
        A FACHADA EM TIGELA (dono, 22/12/2026, com três fotos aéreas: "replique fielmente"): a parede sai quase a prumo do chão e
        abre pra fora até encostar na beira da cobertura (4 m a mais na altura dela), e as treliças vêm junto, a uns 6 m do
        vidro — de longe elas desenham o arco da tigela; a ponta continua passando a beira do telhado */
-    fachada: { cor: '#9ea3a6', paineis: { alt: 3.2, larg: 3.4, cor: '#a7acaf', cor2: '#959a9e', junta: '#6a6f73' }, bojo: { m: 4, ate: 38, base: [6, '#3b3e41'] },
+    /* O VITRAL (dono, 22/12/2026: "Essa parte central é um vitral verde"): a lateral sul quase toda, de 213° a 327° (as fotos de
+       frente mostram uns 11 vãos de vidro entre as treliças que descem até o chão nas pontas), verde-escuro quase azulado,
+       clareando pro alto onde espelha o céu */
+    fachada: { vitral: { de: 213, ate: 327, base: 7, pe: 3, m: 3.5, uc: 0.3, topo: 3.8, cor: '#1a302f', cor2: '#5d7a7e', corBase: '#2a2e30', nervura: { cada: 13, cor: '#eceeee' }, pes: { abre: 1.4 } },
+      cor: '#9ea3a6', paineis: { alt: 3.2, larg: 3.4, cor: '#a7acaf', cor2: '#959a9e', junta: '#6a6f73' }, bojo: { m: 4, ate: 38, base: [6, '#3b3e41'] },
       pilares: { n: 60, h: 41, pe: 15, topo: 6, esp: 1.3, fundo: 2.6, cor: '#eef0f0',
-        trelica: { larg: 3.4, passos: 22, esp: 0.4, bojo: 0.4, caminho: [[7, 0], [6.5, 12], [7.5, 24], [9.5, 36], [10, 44], [8, 53]], amarras: [[38, 4]] } } },
+        trelica: { larg: 3.4, passos: 22, esp: 0.4, bojo: 0.4, /* (a CURVA da treliça, pela foto da esplanada e pela da bilheteria, 22/12/2026: nasce no chão longe da fachada, sobe
+             num arco de barriga pra fora que vem chegando nela e termina em lança passando a beira do telhado) */
+          caminho: [[17, 0], [12.5, 12], [9.5, 24], [7.5, 35], [6, 45], [4, 56]], amarras: [[40, 2]],
+          /* (em cima do vitral a treliça nasce na beira de cima do vidro) */
+          sobreVitral: [213, 327, 35, 3.8] } } },
     entorno: [
       { tipo: 'rua', de: [-260, 150], ate: [260, 150], larg: 14 }, { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 14 },
       { tipo: 'rua', de: [-196, -200], ate: [-196, 200], larg: 14 }, { tipo: 'rua', de: [196, -200], ate: [196, 200], larg: 14 },

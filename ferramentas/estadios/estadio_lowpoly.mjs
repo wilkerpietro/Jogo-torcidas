@@ -310,7 +310,9 @@ export function construir(THREE, ficha) {
     M.quad(P(u0, -L / 2, 0.1), P(u1, -L / 2, 0.1), P(u1, L / 2, 0.1), P(u0, L / 2, 0.1), i % 2 ? CF[1] : CF[0]);
   }
   /* as linhas */
-  const linha = (u0, v0, u1, v1, e) => { e = e || 0.35; const du = u1 - u0, dv = v1 - v0, q = Math.hypot(du, dv) || 1, nx = -dv / q * e, ny = du / q * e;
+  /* (`campo.linha`: a meia-largura das linhas; 0,35 por padrão, grossa pra aparecer na vista de cima do jogo — o Castelão usa a
+     de verdade, pelas fotos do meio do campo) */
+  const linha = (u0, v0, u1, v1, e) => { e = e || cp.linha || 0.35; const du = u1 - u0, dv = v1 - v0, q = Math.hypot(du, dv) || 1, nx = -dv / q * e, ny = du / q * e;
     M.quad(P(u0 - nx, v0 - ny, 0.13), P(u1 - nx, v1 - ny, 0.13), P(u1 + nx, v1 + ny, 0.13), P(u0 + nx, v0 + ny, 0.13), '#f3f3ee'); };
   const ret = (u0, v0, u1, v1) => { linha(u0, v0, u1, v0); linha(u1, v0, u1, v1); linha(u1, v1, u0, v1); linha(u0, v1, u0, v0); };
   ret(-C / 2, -L / 2, C / 2, L / 2); linha(0, -L / 2, 0, L / 2);
@@ -481,6 +483,35 @@ export function construir(THREE, ficha) {
             for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf, c = bjF && bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : (r + Math.floor(i / cp)) % 2 ? pn.cor : (pn.cor2 || pn.cor);
               Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), c);
               Pm.quad(p(a0, fB(fa0) + sai, fa0), p(a1, fB(fb0) + sai, fb0), p(a1, fB(fb0 + 0.3) + sai, fb0 + 0.3), p(a0, fB(fa0 + 0.3) + sai, fa0 + 0.3), pn.junta || '#6d7276'); } }
+          /* O VITRAL (o Castelão; dono, 22/12/2026, com cinco fotos de fora: "Essa parte central é um vitral verde"): `vitral:
+             { base, pe, m, topo, cor, cor2, corBase, nervura: { cada, cor }, pes: { cor, abre } }` no trecho. Embaixo, até `base`,
+             o térreo recuado e escuro; dali pra cima a parede de vidro é uma ALMOFADA — sai `pe` metros pra fora da fachada,
+             estufa até `pe + m` no meio e volta pra `topo` lá em cima, rente à beira da cobertura —, verde-escura embaixo e mais
+             clara em cima (o céu no vidro), cortada pelas nervuras brancas curvas; de cada nervura descem dois pés brancos em V
+             até as sapatas no chão */
+          /* (o vitral pode vir também da ficha, `fachada.vitral: { de, ate, ... }`, valendo pra qualquer trecho do último anel nesse
+             arco — o vitral de verdade passa por cima da divisa dos lances) */
+          const fvt = ia === ficha.aneis.length - 1 && ficha.fachada && ficha.fachada.vitral, amd = (((a0 + a1) / 2 % 360) + 360) % 360;
+          const vtz = t.vitral || (fvt && amd >= fvt.de && amd <= fvt.ate ? fvt : null);
+          if (vtz) { const vt = vtz, hb = vt.base || 7, nr = 14,
+            /* (o perfil do vidro é um BARRIL DEITADO — a foto da esplanada, 22/12/2026: sai `pe` m pra fora em cima do térreo,
+               estufa em arco até `pe + m` a `uc` da altura e daí rola pra dentro em quarto de elipse até `topo`, chegando deitado
+               na beira da cobertura) */
+              uc = vt.uc == null ? 0.3 : vt.uc, oMax = (vt.pe || 1.5) + (vt.m || 4.5), oF = (h, hT) => { const u = Math.min(1, Math.max(0, (h - hb) / (hT - hb)));
+              return u < uc ? (vt.pe || 1.5) + (oMax - (vt.pe || 1.5)) * Math.sqrt(Math.max(0, 1 - ((uc - u) / uc) ** 2)) : (vt.topo || 3.5) + (oMax - (vt.topo || 3.5)) * Math.sqrt(Math.max(0, 1 - ((u - uc) / (1 - uc)) ** 2)); };
+            Pm.quad(p(a0, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, 0), p(a1, 1 - 1 / prof, hb), p(a0, 1 - 1 / prof, hb), vt.corBase || '#2b2f31');
+            Pm.quad(p(a0, 1 - 1 / prof, hb), p(a1, 1 - 1 / prof, hb), p(a1, 1 + oF(hb, hfb) / prof, hb), p(a0, 1 + oF(hb, hfa) / prof, hb), vt.corBase || '#2b2f31');
+            for (let r = 0; r < nr; r++) { const ya0 = hb + (hfa - hb) * r / nr, ya1 = hb + (hfa - hb) * (r + 1) / nr, yb0 = hb + (hfb - hb) * r / nr, yb1 = hb + (hfb - hb) * (r + 1) / nr;
+              const k = r / (nr - 1), c = new THREE.Color(vt.cor || '#24413a').lerp(new THREE.Color(vt.cor2 || '#5d7d78'), k * k).getStyle();
+              Pm.quad(p(a0, 1 + oF(ya0, hfa) / prof, ya0), p(a1, 1 + oF(yb0, hfb) / prof, yb0), p(a1, 1 + oF(yb1, hfb) / prof, yb1), p(a0, 1 + oF(ya1, hfa) / prof, ya1), c); }
+            Pm.quad(p(a0, 1 + oF(hfa, hfa) / prof, hfa), p(a1, 1 + oF(hfb, hfb) / prof, hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), vt.corBase || '#2b2f31');
+            const nv = vt.nervura || {}, cm = Math.max(1, Math.round((nv.cada || 13) / G.larguraCel));
+            if (i % cm === 0) { const e = Math.min(0.45, 0.55 / G.larguraCel), am = a0 + (a1 - a0) * e;
+              for (let r = 0; r < nr; r++) { const y0 = hb + (hfa - hb) * r / nr, y1 = hb + (hfa - hb) * (r + 1) / nr;
+                Pm.quad(p(a0, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(am, 1 + (oF(y0, hfa) + 0.12) / prof, y0), p(am, 1 + (oF(y1, hfa) + 0.12) / prof, y1), p(a0, 1 + (oF(y1, hfa) + 0.12) / prof, y1), nv.cor || '#e9ecec'); }
+              const ps = vt.pes || {}, q0 = pos(a0, 1 + (oF(hb, hfa) - 0.3) / prof), ab = ps.abre || 1.6, sx = (a1 - a0) / ((G.larguraCel || 1)) * ab;
+              for (const sg of [-1, 1]) { const q1 = pos(a0 + sg * sx, 1 + (oF(hb, hfa) + 1.2) / prof); barra([q0[0], q0[1], hb], [q1[0], q1[1], 0.6], 0.38, ps.cor || '#eef0f0', cena); }
+              const qs = pos(a0, 1 + (oF(hb, hfa) + 1.2) / prof); caixa(1.6, 0.6, 1.6, '#c9c4b8', qs[0], 0.3, -qs[1]); } }
           else if (bjF) { const nf = Math.max(1, Math.round(Math.max(hfa, hfb) / 3));
             for (let r = 0; r < nf; r++) { const fa0 = hfa * r / nf, fa1 = hfa * (r + 1) / nf, fb0 = hfb * r / nf, fb1 = hfb * (r + 1) / nf;
               Pm.quad(p(a0, fB(fa0), fa0), p(a1, fB(fb0), fb0), p(a1, fB(fb1), fb1), p(a0, fB(fa1), fa1), bjF.base && fa1 <= bjF.base[0] + 0.5 ? bjF.base[1] : cf2);
@@ -626,12 +657,30 @@ export function construir(THREE, ficha) {
        a faixa translúcida (de dentro do estádio ela é clara, o céu passa por ela) e `trelicasBaixo: { alt, cor, cada, voltas }`
        pendura as treliças: uma viga radial em cada `cada` divisa, da boca até a beira de fora, e as vigas de volta nas
        frações `voltas` (a treliça grande na beira da faixa translúcida) */
-    if (cb.corBaixo && fd && cb.bordaDentro.corBaixo) faixa(0, fd, cb.bordaDentro.corBaixo, null, -0.4);
+    if (cb.corBaixo && fd && cb.bordaDentro.corBaixo) {
+      /* (`bordaDentro.luz`: a faixa translúcida acende por baixo — é o céu passando pelo policarbonato; sai numa malha à parte, de
+         material que brilha sozinho) */
+      if (cb.bordaDentro.luz) { const Lz = Malha();
+        for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1]; Lz.quad(pt(a0, 0, -0.4), pt(a0, fd, -0.4), pt(a1, fd, -0.4), pt(a1, 0, -0.4), cb.bordaDentro.corBaixo); }
+        coberturas.add(Lz.malha({ emissive: new THREE.Color(cb.bordaDentro.corBaixo), emissiveIntensity: cb.bordaDentro.luz })); }
+      else faixa(0, fd, cb.bordaDentro.corBaixo, null, -0.4); }
     if (cb.trelicasBaixo) { const tb = cb.trelicasBaixo, hh = tb.alt || 2, ct = tb.cor || '#6b6d69', cada = tb.cada || 1, m = 8;
       for (let i = 0; i < (inteiro ? n : n + 1); i += cada) { const a = angs[i];
         for (let j = 0; j < m; j++) R.quad(pt(a, j / m, -0.45), pt(a, (j + 1) / m, -0.45), pt(a, (j + 1) / m, -0.45 - hh), pt(a, j / m, -0.45 - hh), ct); }
       for (const f of tb.voltas || []) for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1];
         R.quad(pt(a0, f, -0.45), pt(a1, f, -0.45), pt(a1, f, -0.45 - hh * 1.4), pt(a0, f, -0.45 - hh * 1.4), ct); } }
+    /* A TRELIÇA DA BORDA (as fotos do meio do campo): a viga grande de treliça que corre na beira do forro, onde começa a faixa
+       translúcida — duas cordas de volta e o zigue-zague entre elas. `trelicaBorda: { f, alt, cor }` (f: a fração da boca pra
+       fora; sem ela, a beira da faixa de dentro). E a GRADE BRANCA da faixa translúcida: `bordaDentro.grade: { voltas, cor }` */
+    if (cb.trelicaBorda) { const tb = cb.trelicaBorda, f = tb.f == null ? fd : tb.f, hh = tb.alt || 3, ct = tb.cor || '#c9cbc6', e = 0.12;
+      for (const dh of [-0.5, -0.5 - hh]) for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1];
+        R.quad(pt(a0, f, dh), pt(a1, f, dh), pt(a1, f, dh - 0.35), pt(a0, f, dh - 0.35), ct); }
+      for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1], am = (a0 + a1) / 2;
+        for (const [x0, x1, s0] of [[a0, am, 1], [am, a1, -1]]) { const yA = s0 > 0 ? -0.5 : -0.5 - hh, yB = s0 > 0 ? -0.5 - hh : -0.5;
+          R.quad(pt(x0, f, yA), pt(x0 + (x1 - x0) * e, f, yA), pt(x1, f, yB), pt(x1 - (x1 - x0) * e, f, yB), ct); } } }
+    if (fd && cb.bordaDentro.grade) { const gd = cb.bordaDentro.grade, cg = gd.cor || '#f2f3f1', k = gd.voltas || 3;
+      for (let j = 1; j <= k; j++) faixa(fd * j / (k + 1) - 0.004, fd * j / (k + 1) + 0.004, cg, null, -0.5);
+      for (let i = 0; i < n; i++) { const a = angs[i], e = 0.25; R.quad(pt(a - e, 0, -0.5), pt(a - e, fd, -0.5), pt(a + e, fd, -0.5), pt(a + e, 0, -0.5), cg); } }
     /* (`dh` no anel: negativo pendura a faixa por baixo da cobertura — a passarela de luz da Fonte Nova) */
     for (const an of cb.aneis || []) faixa(an.f, an.f + an.larg / prof, an.cor, null, an.dh == null ? 0.2 : an.dh);
     /* as nervuras entre os gomos */
@@ -851,13 +900,20 @@ export function construir(THREE, ficha) {
          zigue-zague entre elas. */
       if (fc.pilares.trelica) { const tr = fc.pilares.trelica, k = tr.passos || 16, hw = (tr.larg || 2.6) / 2, e = tr.esp || 0.35, cor = fc.pilares.cor || '#f4f4ef';
         const tx = -Math.sin(a * RAD), ty = Math.cos(a * RAD), rc = raioDe(a, c);
-        const cam = (tr.caminho || [[fc.pilares.pe || 9, 0], [fc.pilares.topo || 1, alt]]).map(([dr, h]) => { const q = ponto(a, rc + dr); return [q[0], q[1], h]; });
+        /* (`sobreVitral: [de, ate, altura, pe, bojo]`: em cima do vitral a treliça não desce até o chão — nasce na beira de cima do
+           vidro, na `altura`, a `pe` metros do contorno, e daí segue o caminho; as fotos de frente do vitral) */
+        let cm0 = tr.caminho || [[fc.pilares.pe || 9, 0], [fc.pilares.topo || 1, alt]];
+        const sv = tr.sobreVitral, emSv = sv && ((((a - sv[0]) % 360) + 360) % 360) <= sv[1] - sv[0];
+        if (emSv) { const hS = sv[2]; let q = 1; while (q < cm0.length - 1 && cm0[q][1] < hS) q++;
+          const A = cm0[q - 1], B = cm0[q], tt = (hS - A[1]) / ((B[1] - A[1]) || 1);
+          cm0 = [[sv[3] == null ? A[0] + (B[0] - A[0]) * tt : sv[3], hS], ...cm0.slice(q).filter(([, h]) => h > hS + 6)]; }
+        const cam = cm0.map(([dr, h]) => { const q = ponto(a, rc + dr); return [q[0], q[1], h]; });
         const acum = [0]; for (let q = 1; q < cam.length; q++) acum.push(acum[q - 1] + Math.hypot(cam[q][0] - cam[q - 1][0], cam[q][1] - cam[q - 1][1], cam[q][2] - cam[q - 1][2]));
         const Ltot = acum[acum.length - 1] || 1;
         const em = sv => { const d = sv * Ltot; let q = 1; while (q < cam.length - 1 && acum[q] < d) q++;
           const t = (d - acum[q - 1]) / ((acum[q] - acum[q - 1]) || 1), A = cam[q - 1], B = cam[q]; return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]; };
-        /* (o fuso é mais largo embaixo do meio e afina até a PONTA lá em cima: `bojo`, a fração da altura onde é mais largo) */
-        const bj = tr.bojo == null ? 0.5 : tr.bojo, larg = sv => sv <= bj ? Math.sin(Math.PI / 2 * sv / bj) : Math.cos(Math.PI / 2 * (sv - bj) / (1 - bj));
+        /* (o fuso é mais largo embaixo do meio e afina até a PONTA lá em cima: `bojo`, a fração da altura onde é mais largo; em cima do vitral, `sobreVitral[4]` (0,06): larga já no pé e afinando reta até a ponta, a lança das fotos de frente) */
+        const bj = emSv ? (sv[4] == null ? 0.06 : sv[4]) : tr.bojo == null ? 0.5 : tr.bojo, larg = sv => sv <= bj ? Math.sin(Math.PI / 2 * sv / bj) : Math.cos(Math.PI / 2 * (sv - bj) / (1 - bj));
         const corda = (sv, lado) => { const [x, y, h] = em(sv), w = hw * Math.pow(Math.max(0, larg(sv)), 0.7) * lado; return new THREE.Vector3(x + tx * w, h, -(y + ty * w)); };
         /* (o pedaço por cima do telhado vai com a cobertura: na vista de cima do jogo ele sai vazado junto com ela, e não tapa
            a arquibancada) */
@@ -907,6 +963,15 @@ export function construir(THREE, ficha) {
       faixaV(d.fora, 0, d.h - 0.7, d.h + gdd, d.cor || '#eeede7'); faixaV(d.fora, -0.3, 0, d.h - 0.7, d.corVao || '#3f4144'); }
     if (!Gm.vazia) cena.add(Gm.malha());
   }
+  /* ---- O ANEL DE LUZ (o Castelão; as fotos do meio do campo): atrás da última fileira do lance de cima, a faixa de vidro
+     claro em volta do estádio inteiro e, logo acima, a fileira de refletores pretos presos debaixo da cobertura.
+     `anelLuz: { contorno, h: [baixo, cima], cor, n, hRef, recuo }` ---- */
+  if (ficha.anelLuz) { const al = ficha.anelLuz, c = al.contorno, Lm = Malha(), nn = 240, [hb0, hb1] = al.h;
+    for (let k = 0; k < nn; k++) { const a0 = 360 * k / nn, a1 = 360 * (k + 1) / nn, q0 = ponto(a0, raioDe(a0, c) - 0.3), q1 = ponto(a1, raioDe(a1, c) - 0.3);
+      Lm.quad(P(q0[0], q0[1], hb0), P(q1[0], q1[1], hb0), P(q1[0], q1[1], hb1), P(q0[0], q0[1], hb1), k % 4 ? (al.cor || '#9fb0b8') : '#d4d8d6'); }
+    cena.add(Lm.malha());
+    for (let k = 0; k < (al.n || 110); k++) { const a = 360 * k / (al.n || 110), q = ponto(a, raioDe(a, c) - (al.recuo || 1.2));
+      const m = caixa(1.1, 1.0, 0.9, '#1d1f21', q[0], al.hRef || 38, -q[1]); m.rotation.y = a * RAD; } }
   /* ---- os refletores, o placar e as peças soltas ---- */
   for (const r of ficha.refletores || []) {
     /* com o quarto número (a altura do pé), o poste nasce em cima da cobertura em vez de vir do chão (dono, 14/11/2026:

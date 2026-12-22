@@ -16833,6 +16833,99 @@ portões, as árvores e os postes, e as grades do jogo (onde se anda, a altura d
 O script confere célula a célula que cada bonde chega da saída dele até a entrada: no Castelão, os seis chegam, andando de
 309 a 388 m.
 
+## O Castelão em 3D pelo Street View e pelas fotos do dono (dono, 22/12/2026)
+
+O dono pediu, em sequência: "Deixe as ruas mais alinhadas com larguras contínuas", "Corrija as câmeras e o chão", "Ficou
+errado a Alberto craveiro, Paulino Rocha, pra terem dimensões e casas reais, corrija", "Olhe direito pras fotos que tirou do
+street view pra deixar similar cada detalhe", "Corrija o posto, a trincheira e os telhados pretos", "Dentro do estádio tá
+Bugado também" (com as 12 fotos do meio do campo, em sentido horário a partir do gol norte) e "Segue mais fotos do estádio
+visto de fora, replique fielmente" (três fotos aéreas). As fotos e o Street View servem só de referência e ficam fora do
+repositório.
+
+**As ruas do noroeste.** As ruas que batiam no Contorno inclinado viraram ruas comuns que o atravessam em cruzamentos de
+verdade. O asfalto e a calçada são refeitos a partir do eixo de cada rua, com uma largura só do começo ao fim. As ruas
+repetidas e as pontas soltas saíram. Os quarteirões vazios ganharam casas geminadas em lotes de 6 a 9 m.
+
+**As duas avenidas, conferidas com 8 panoramas do Street View** (cada um olhando para a esquerda, para a frente e para a
+direita, com o render no mesmo ponto embaixo):
+- **Alberto Craveiro:** 3 faixas por mão (10,5 m), canteiro central largo de concreto com mudas novas (cada uma com o
+  cercadinho de madeira) e postes de 13 em 13 m. Do outro lado fica o Centro de Formação Olímpica, com a fachada de placas
+  verdes, brancas e cinza; os puxadinhos da frente dele saíram.
+- **Paulino Rocha:** 3 faixas por mão, com canteiro estreito no meio. As pistas de fora têm 2 faixas na beira da trincheira.
+  Na frente dos terrenos, o muro alto pichado (2,8 a 3,4 m), em reboco manchado, verde-azulado ou preto.
+- **As faixas pintadas:** tracejado de 4 m com vão de 6 m entre as faixas, e linha contínua nas beiras.
+- **Em volta do estádio:** terra e areia batida a até 150 m, como no Street View. O gramado fica só no campo e nas ilhas da
+  rotatória.
+
+**A trincheira do túnel.** As pistas do Túnel Jornalista Demócrito Dummar (o meio da Paulino Rocha) descem entre paredes de
+concreto:
+- A profundidade é de 6,5 m até 55 m do meio da rotatória e sobe em rampa até o nível da rua a 180 m.
+- Cortam a ilha da rotatória ao meio e passam por baixo do anel, que vira duas pontes (a laje de concreto por baixo do
+  asfalto).
+- Embaixo: a mureta do meio, as faixas pintadas e uns carros. Na beira: o guarda-corpo de pilarete e dois tubos.
+- O buraco não é andável.
+
+**O posto da Paulino Rocha.** No mapa, a cobertura das bombas vinha como um prédio fechado de 7 m. Agora é:
+- a cobertura em pilares, amarela com a faixa azul e o forro claro;
+- as ilhas com as bombas e o pátio de concreto;
+- a loja branca com a faixa verde;
+- o totem, sem marca.
+
+**Os telhados pretos.** As lajes de partes do mesmo prédio ficavam no mesmo plano e saíam pretas no render. Cada laje agora
+sobe uns centímetros diferentes, escondidos pela platibanda, e é montada em triângulos virados para cima.
+
+**O estádio, na ficha** (`ferramentas/estadios/fichas.mjs`, que vale também para o estádio do jogo):
+- **A cobertura é uma cúpula com a boca menor.** A boca tem 66 por 49 m de meia-medida, contra 82 por 62 antes, e a beira de
+  dentro sobe até 48 m. A medida veio do ângulo da beira da boca nas fotos do meio do campo e da proporção da boca nas
+  aéreas.
+- **O forro:** cinza-claro, com as treliças radiais e a viga de volta na beira da faixa translúcida, que por baixo sai clara.
+- **Os dois telões**, pendurados atrás dos gols.
+- **O vidro dos camarotes é azulado.** De fora ele espelha o céu; antes era verde-escuro, pela foto de perto de 18/11.
+- **A fachada em tigela.** Sai quase reta do chão e abre 4 m para fora até encostar na beira da cobertura. Embaixo fica o
+  rodapé escuro das entradas, até 6 m.
+- **As treliças acompanham a curva da fachada**, a uns 6 m do vidro. Isto revê a decisão de 18/11 ("é apontada pra cima"):
+  nas fotos aéreas novas elas desenham o arco.
+- **O gramado:** 20 faixas de corte, num verde mais apagado.
+
+Para isso o gerador (`estadio_lowpoly.mjs`) ganhou três opções:
+- `bordaDentro.corBaixo` e `trelicasBaixo` na cobertura em anel;
+- `fachada.bojo: { m, ate, base }`;
+- `campo.faixas: { n, cores }`.
+
+Os outros estádios não mudam.
+
+**O vitral e as treliças, pelas cinco fotos de fora seguintes** ("Essa parte central é um vitral verde", "Veja a curvatura
+das treliças pra replicar igual"):
+- **O vitral verde.** A lateral dos camarotes voltou ao verde-escuro, mais claro no alto, onde reflete o céu. O vidro tem
+  perfil de barril deitado:
+  - sai 3 m para fora em cima do térreo escuro e recuado (7 m);
+  - estufa até 6,5 m a 30% da altura;
+  - rola para dentro em quarto de elipse e chega deitado na beira da cobertura.
+
+  As nervuras brancas curvas ficam a cada 13 m. De cada uma descem dois pés em V até as sapatas no chão.
+- **As treliças.** Em volta do estádio elas nascem no chão, a 17 m da fachada, e sobem num arco de barriga para fora que
+  vai chegando nela. Terminam em lança, passando a beira do telhado. Em cima do vitral elas não descem até o chão: nascem no
+  alto do vidro, como lança larga embaixo e fina na ponta.
+
+**Por dentro, pelas 12 fotos do meio do campo** ("deixe com uma fidelidade 100% idêntica"):
+- **A faixa translúcida da beira da cobertura** tem 12,5 m e é clara por baixo, porque o céu passa por ela. Leva a grade
+  branca de 5 voltas e as radiais, e a viga de treliça na beira dela.
+- **O vitral vai de 213° a 327°**, a lateral sul quase inteira, passando por cima da divisa dos lances (`fachada.vitral` na
+  ficha). O verde é mais escuro e quase azulado.
+- **O telhado de contorno côncavo** (em L ou em U), que saía preto no render dos arredores, vira uma água quase deitada.
+- **O anel de vidro claro atrás da última fileira**, com a fileira de refletores pretos logo acima.
+- **As cadeiras** são cinza bem claro.
+- **O gramado**, num verde mais apagado.
+- **As linhas do campo** ficam com a largura de verdade, 12 cm (`campo.linha`). Só no Castelão; os outros estádios seguem
+  com 0,7 m para aparecerem na vista de cima do jogo.
+
+O gerador ganhou mais estas opções:
+- `vitral` no trecho do anel;
+- `sobreVitral` na treliça;
+- `trelicaBorda` e `bordaDentro.grade` / `bordaDentro.luz` na cobertura em anel;
+- `anelLuz` na ficha;
+- `campo.linha`.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -24,7 +24,7 @@ O QUE AS FOTOS DO STREET VIEW MOSTRAM, e o que entra:
 import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh
-from mathutils import Vector
+from mathutils import Vector, geometry
 import base as B
 import pecas as P
 
@@ -314,6 +314,17 @@ def fachada(pts, i, h, n_and, rnd, comercio, mat_baixo, mat_cima):
 
 
 _n_laje = 0
+def _convexo(pts):
+    sg = 0
+    for i in range(len(pts)):
+        (ax, ay), (bx, by), (cx, cy) = pts[i], pts[(i + 1) % len(pts)], pts[(i + 2) % len(pts)]
+        c = (bx - ax) * (cy - by) - (by - ay) * (cx - bx)
+        if abs(c) < 1e-6: continue
+        if sg == 0: sg = 1 if c > 0 else -1
+        elif (c > 0) != (sg > 0): return False
+    return True
+
+
 def telhado(pts, h, tipo, rnd, mat_parede):
     """o telhado: a laje com platibanda e caixa d'água; a telha ou o amianto em duas águas (o lote retangular) ou em pirâmide"""
     from mathutils import geometry
@@ -366,6 +377,16 @@ def telhado(pts, h, tipo, rnd, mat_parede):
         K.face([(x, y, h) for x, y in pts], M['madeira'])          # (o forro, visto de baixo do beiral)
         P.telhado_duas_aguas(Q, M, w, d, h, inclin=0.3 if tipo == 'telha' else 0.18, beiral=0.4, mat='telha' if tipo == 'telha' else 'fibro', oitao='cru')
         return h + d / 2 * 0.3
+    # (o contorno CÔNCAVO — em L, em U: a pirâmide até o meio dobraria por cima de si e o telhado sairia preto; vai uma água só,
+    # quase deitada, triangulada no contorno de verdade)
+    if not _convexo(pts):
+        z0 = h + 0.05; vs = [K.bm.verts.new((x, y, z0 + 0.04 * ((x - pts[0][0]) * 0.6 + (y - pts[0][1]) * 0.8) / max(1.0, math.sqrt(abs(A))))) for x, y in pts]
+        for tri in geometry.tessellate_polygon([[Vector((x, y, z0)) for x, y in pts]]):
+            try: f = K.bm.faces.new([vs[i] for i in tri])
+            except ValueError: continue
+            f.material_index = mat; f.normal_update()
+            if f.normal.z < 0: f.normal_flip()
+        return h + 0.3
     # (o contorno torto: a pirâmide até o meio, baixa)
     hz = min(2.2, math.sqrt(max(A, 1)) * 0.18)
     for i in range(n):
