@@ -17150,6 +17150,9 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
 - **"Os cabelos bugaram"** (o dono, no mesmo dia, com 14 quadros por segundo no computador dele): o afinamento do boneco de
   peças deixava errar 3 cm, e o cabelo fica a 2 do couro. A cabeça e o penteado se afinam à parte, com erro de milímetros
   (`CABECA_TRI`); o corpo voltou ao erro de antes.
+- **A briga debaixo da árvore** (mesmo dia): com a câmera na altura da copa, a folha enchia a tela e o quadro ia de ~115 pra
+  até ~290 ms na praça A. No leve, a folha é dividida em tufos de 5 m, e o tufo bem mais perto da câmera do que o líder
+  nem se desenha (`tufosDeFolha`). Nos outros níveis ela só some no ponto.
 - A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo, e o botão
   "Outra cena" passa pelas três ruas, as três praças e a pista (`?cena3d=praca-a|praca-b|praca-c|pista`).
 
@@ -17252,7 +17255,7 @@ O dono, perguntado sobre os arredores: "Entram também, inclusive as brigas dent
 
 O dono: "Agora faz a parte da polícia". O desenho é o que já estava aprovado: a PM entra quando a briga demora ou tem ferido demais, fecha a passagem, os bondes ficam de longe arremessando, ela dispersa com efeito moral, e acaba quando não dá mais para arremessar. Substitui os 35 s de 23/11/2026. Sem arma de fogo, sem resgate, moto ou cavalaria.
 
-- **A chamada** (`CHAMA_PM`, `brigaEscalou`): 22 s de soco seguidos, ou 12% de todo mundo no chão (no mínimo 4). Era no primeiro caído ou no primeiro degrau da PM. Chega de 15 a 21 s depois (era de 26 a 36 s). Vale nas cenas dos três comandos; nas outras, o gatilho antigo.
+- **A chamada** (`CHAMA_PM`, `brigaEscalou`): 22 s de soco seguidos, ou 12% de todo mundo no chão (no mínimo 4). Era no primeiro caído ou no primeiro degrau da PM. Chega de 15 a 21 s depois (era de 26 a 36 s). Vale nas cenas dos três comandos; nas outras, o gatilho antigo. *(No mesmo dia passou a 16 s de soco e chegada de 10 a 16 s: ver "A polícia mais cedo".)*
 - **A dupla de ronda** na briga de rua só apita e pede reforço até a viatura chegar: antes a bomba de efeito moral caía uns 5 s depois do choque. No estádio e nos arredores a PM já está em peso e segue como era.
 - **A linha fecha a passagem** (`larguraDaLinha`): de parede a parede, um PM a cada 44 px (3,4 m), até 12. A ponta não é mais vão, a não ser que faltem PMs. Quem ficou do lado errado volta para o dele.
 - **O vão** (`vaoDaLinha`): 4 s aberto, no máximo dois por briga, com 8 s de descanso. O PM só larga o posto para algemar quem está a 3 m.
@@ -17296,3 +17299,9 @@ O dono: "A bomba deve dar bastante dano mesmo, retorne com isso, mas pode ter do
 - **O rival mira pior na briga em bloco** (erro de 62 px, era 34): com o miolo forte, ele acertava o meio do bonde quase sempre. O dano dele é o mesmo do nosso. "Bomba puxa bomba" continua.
 
 **Medido** (20 contra 20, forças iguais): cada bomba tira do bonde o equivalente a 1,2 a 2 pessoas, contra 0,6 na versão anterior. Mais ou menos: 38 de 90 (42%), igual a antes. Bem: 17 de 18 na praça A. Parado: 3 de 18 na rua A.
+
+### A polícia mais cedo (22/12/2026)
+
+O dono, avisado de que ela chegava quando um lado já corria: "Pode incluir a correção das folhas e a polícia mais cedo". A chamada sai com 16 s de soco (eram 22) e a viatura leva de 10 a 16 s (eram 15 a 21). O gatilho dos feridos não mudou.
+
+**Medido** (forças iguais, jogando mais ou menos): ela chega entre 36 e 43 s (era perto de 50) e separa 22 de 29 brigas (praças A e B, rua B e pista). Placar: 27 vitórias em 54. Jogando bem, 18 de 18 na praça A. A correção das folhas (`tufosDeFolha`) veio do ramo das camisas.

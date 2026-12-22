@@ -52834,7 +52834,7 @@ TO.diaJogo.combate = (function(){
                   segura:9, abre:8, gas:3.2, bombas:3, maximo:6, alem:20, teto:26, metade:320};
   /* QUANDO A VIATURA É CHAMADA (dono, 22/12/2026: a PM entra "quando a briga demora ou tem ferido demais"): `dura`
      segundos de soco, ou `feridos` de cada cem no chão (e no mínimo `minimo`). Era já no primeiro caído */
-  const CHAMA_PM = {dura:22, feridos:0.12, minimo:4, de:15, ate:21};      // e de `de` a `ate` segundos pra chegar
+  const CHAMA_PM = {dura:16, feridos:0.12, minimo:4, de:10, ate:16};      // e de `de` a `ate` segundos pra chegar
   function brigaEscalou(J){
     const total = (J.total.mandante||0) + (J.total.visitante||0);
     if(J.caidos.mandante + J.caidos.visitante >= Math.max(Math.min(CHAMA_PM.minimo, total), total*CHAMA_PM.feridos)) return true;

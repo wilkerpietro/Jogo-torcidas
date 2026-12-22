@@ -17,7 +17,7 @@
    placa de vídeo; ou depois de medir, quando a briga não anda.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { corMedia } from './horizonte3d.js?v=8ce1d1c503';
+import { corMedia } from './horizonte3d.js?v=34c236722e';
 
 /* o navegador está desenhando no processador? */
 export function semPlaca() {
@@ -62,6 +62,8 @@ void main() {
 export const JANELA_GLSL = `
 bool naJanela(vec3 lugar, float fundo) {
   if (fundo > janela.w) return false;
+  /* (a câmera dentro da copa: a folha colada nela some inteira, na tela toda) */
+  if (fundo < janela.w * 0.55) return true;
   float d = distance(gl_FragCoord.xy, janela.xy) / max(1.0, janela.z);
   vec3 q = floor(lugar / 7.0);
   return d + fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5) * 0.35 < 1.1;
@@ -161,6 +163,35 @@ export function bairroLeve(volta) {
     grupo,
     ver(cam, ate) { for (const o of blocos) { const e = o.geometry.boundingSphere; c.copy(e.center).add(o.position); o.visible = Math.hypot(c.x - cam.position.x, c.z - cam.position.z) - e.radius < ate; } },
     liberar() { mat.dispose(); for (const g of geos) g.dispose(); }
+  };
+}
+
+/* A FOLHA POR TUFO DE 5 M (22/12/2026): com a briga debaixo da árvore, a folha perto da câmera enchia a tela e custava de 100 a
+   190 ms por quadro, mesmo sumindo no ponto (`naJanela`): sem placa de vídeo, o ponto já foi calculado. O tufo que está bem mais
+   perto da câmera do que o bonde nem se desenha */
+export function tufosDeFolha(grupo) {
+  const blocos = [], geos = [], c = new THREE.Vector3(), LADO = 65;
+  for (const o of grupo.children.filter(q => q.isMesh && /^folh/.test(q.material.name || ''))) {
+    const g = o.geometry, p = g.attributes.position, ix = g.index, sacos = new Map();
+    for (let i = 0; i < ix.count; i += 3) {
+      const a = ix.getX(i), b = ix.getX(i + 1), d = ix.getX(i + 2), k = Math.floor((p.getX(a) + p.getX(b) + p.getX(d)) / 3 / LADO) + ',' + Math.floor((p.getZ(a) + p.getZ(b) + p.getZ(d)) / 3 / LADO);
+      if (!sacos.has(k)) sacos.set(k, []);
+      sacos.get(k).push(a, b, d);
+    }
+    for (const I of sacos.values()) {
+      /* (os mesmos vértices: só o índice é do tufo) */
+      const q = new THREE.BufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]);
+      q.setIndex(I);
+      const cx = new THREE.Box3(); for (const i of I) cx.expandByPoint(c.fromBufferAttribute(p, i));
+      q.boundingBox = cx; q.boundingSphere = cx.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(q, o.material); m.name = o.name; m.renderOrder = o.renderOrder; m.userData.longe = true; o.parent.add(m); geos.push(q); blocos.push(m);
+    }
+    o.visible = false;
+  }
+  return {
+    /* `ate`: a distância da câmera até o líder */
+    ver(cam, ate) { for (const o of blocos) { const e = o.geometry.boundingSphere; o.visible = !(ate > 0) || c.copy(e.center).applyMatrix4(o.matrixWorld).distanceTo(cam.position) > ate * 0.62 + e.radius * 0.3; } },
+    liberar() { for (const g of geos) g.dispose(); }
   };
 }
 
