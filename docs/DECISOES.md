@@ -17123,3 +17123,26 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
 - **"Os bonecos saíram sem as logos e os desenhos":** só no link de teste do ramo (raw.githack.com), que busca as imagens
   em outro servidor; o navegador não deixa essa imagem entrar na textura 3D. As camisas e as faixas agora pedem a imagem
   com `crossOrigin`. No endereço oficial (GitHub Pages) as imagens são do mesmo servidor e isso não acontece.
+- **O bonde todo na tela** (mesmo dia, com o print do computador dele: "preciso que fique mais longe do boneco ainda (dê
+  pra ver o bonde da torcida todo)"). A câmera de perto agora mede até onde vai o bonde em volta do líder, pra trás e pros
+  lados, e recua o que faltar: de 15 até 27 m (`medirBonde`, em briga3d.js). Quem ficou a mais de 22 m do líder não conta.
+  Se a casa do outro lado da rua tapa o bonde, a câmera sobe até ver por cima do telhado (`quantoSobe`).
+
+## O modo leve da briga em 3D, pro computador sem placa de vídeo (dono, 22/12/2026)
+
+- O computador do dono fazia 1 quadro por segundo: ali quem desenha é o processador. Medido aqui do mesmo jeito (desenho no
+  processador, 1680 × 890, 20 contra 20, rua-a): de ~1.250 ms por quadro pra ~75. O que ele viu na prova do meio do
+  caminho foi serrilha ("tente recuperar quadros sem aplicar essa serrilha"), então as beiras continuam suavizadas.
+- **O que muda** (`cenario3d/js/leve3d.js`):
+  - a luz do sol, do céu e dos postes é calculada uma vez, por canto de parede, e o material fica o mais simples possível.
+    Perde-se o relevo do reboco e do tijolo, o reflexo e a sombra das casas (o boneco fica com o disco escuro no pé);
+  - a cena vira poucas malhas, pintadas da rua pra dentro; o ferro curto das grades sai;
+  - o bairro em volta fica em cor lisa, em 3 × 3 blocos por lado, e só se desenha o que a câmera vê antes da névoa;
+  - 7 bonecos inteiros e o resto em peças; 3/4 dos pontos da tela, subindo sozinho até todos se sobrar folga;
+  - à noite, a roda de luz no chão é um desenho, e o boneco tem uma luz só pra ele.
+- **Quem liga:** o jogo, na hora, quando o navegador diz que não há placa de vídeo. Nos outros aparelhos a briga começa no
+  visual completo e desce um nível (alta → média → baixa → leve) se ficar uns 3 segundos abaixo de 22 quadros; abaixo de
+  8, vai direto pro leve. Nunca sobe sozinha. O nível fica guardado por 7 dias. `?qualidade=leve|baixa|media|alta` fixa.
+- **A estátua (o boneco com menos de 15 pontos de altura), em todos os níveis:** as emendas da roupa seguravam o
+  simplificador em até 1.700 triângulos; agora os cantos se juntam numa grade de 5 cm, e ela fica com uns 600.
+- A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo.

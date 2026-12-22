@@ -29,15 +29,16 @@ const CHAO = /^(asfalto|calcada|intertravado|terra|grama|paralelepipedo|quadra|q
 const nomeDe = m => String(m.name || '').replace(/\.\d+$/, '');
 
 /* a cor média de uma textura (linear) */
-function corMedia(mapa) {
+export function corMedia(mapa) {
   const c = new THREE.Color(1, 1, 1);
   if (!mapa || !mapa.image) return c;
   try {
     const cv = document.createElement('canvas'); cv.width = cv.height = 8;
     const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(mapa.image, 0, 0, 8, 8);
     const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
-    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-    c.setRGB(r / 16320, g / 16320, b / 16320, THREE.SRGBColorSpace);
+    let n = 0;                                                        /* (o vazado da folha não conta) */
+    for (let i = 0; i < d.length; i += 4) { const w = d[i + 3] / 255; n += w * 255; r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; }
+    if (n) c.setRGB(r / n, g / n, b / n, THREE.SRGBColorSpace);
   } catch (e) { /* (sem a imagem na mão: branco, a cor do material manda) */ }
   return c;
 }
@@ -60,20 +61,22 @@ function pecas(g, mw) {
 }
 const maiorLado = b => Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
 
-/* `raiz`: o modelo já na escala do jogo; `postes`: os da ficha. Devolve { grupo, noite(b), liberar } */
-export function vizinhanca(raiz, postes) {
-  const grupo = new THREE.Group(), lotes = new Map(), limpar = [], medias = new Map();
+/* O modelo em poucas malhas: { malhas: [[geometria, material, nome]], chao, limpar }. Sem `inteiro`, a versão leve do bairro em
+   volta; com ele, a da própria cena no modo leve (leve3d.js): só saem o ferro curto da janela (de longe é serrilha) e a face
+   de baixo, e o fio fica numa malha à parte */
+export function juntar(raiz, inteiro) {
+  const lotes = new Map(), limpar = [], medias = new Map();
   const media = t => { if (!medias.has(t)) medias.set(t, corMedia(t)); return medias.get(t); };
   let chao = null;
   raiz.traverse(o => {
     if (!o.isMesh || Array.isArray(o.material)) return;
     const m = o.material, nome = nomeDe(m);
     if (nome === 'asfalto') { const b = new THREE.Box3().setFromObject(o); chao = chao ? chao.union(b) : b; }
-    if (MIUDO.test(nome)) return;
+    if (inteiro ? nome === 'lampada' : MIUDO.test(nome)) return;
     const fam = FAMILIA.find(([r]) => r.test(nome));
     const n = o.geometry.index ? o.geometry.index.count : 0;
     /* (o lote pequeno, fora do chão e da folha recortada, vai liso com a cor média: menos desenhos) */
-    const k = !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome;
+    const k = inteiro && nome === 'fio' ? 'fio' : !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome;
     if (!lotes.has(k)) lotes.set(k, []);
     lotes.get(k).push({ o, m, nome, n });
   });
@@ -82,12 +85,12 @@ export function vizinhanca(raiz, postes) {
   const v = new THREE.Vector3(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), nm = new THREE.Matrix3(), malhas = [];
   for (const [k, L] of lotes) {
     /* a textura do lote é a de quem tem mais malha; os outros se tingem pela diferença da média */
-    const base = L.reduce((a, b) => (b.n > a.n ? b : a)), mb = k === 'liso' ? LISO : base.m, junto = k === 'liso' || L.length > 1;
+    const base = L.reduce((a, b) => (b.n > a.n ? b : a)), solto = k === 'liso' || k === 'fio', mb = solto ? LISO : base.m, junto = solto || L.length > 1;
     const P = [], N = [], U = [], C = [], I = [];
     for (const { o, m, nome } of L) {
       const g = o.geometry; if (!g.index) continue;
       const cor = m.color.clone();
-      if (k === 'liso') { if (m.map) cor.multiply(media(m.map)); }
+      if (solto) { if (m.map) cor.multiply(media(m.map)); }
       else if (m !== mb) { const a = media(m.map), b = media(mb.map); cor.setRGB(cor.r * a.r / Math.max(b.r, 0.02), cor.g * a.g / Math.max(b.g, 0.02), cor.b * a.b / Math.max(b.b, 0.02)); }
       const S = CHAO.test(nome) ? null : pecas(g, o.matrixWorld);
       if (nome === 'azul_caixa') {
@@ -110,11 +113,11 @@ export function vizinhanca(raiz, postes) {
       const fora = (a, b, c) => {
         if (tudo) return false;
         const cx = S.caixas.get(S.de[a]);
-        if (maiorLado(cx) < 19) return true;
+        if (maiorLado(cx) < (inteiro ? (nome === 'ferro' ? 21 : 0) : 19)) return true;
         va.fromBufferAttribute(p, a).applyMatrix4(o.matrixWorld); vb.fromBufferAttribute(p, b).applyMatrix4(o.matrixWorld); vc.fromBufferAttribute(p, c).applyMatrix4(o.matrixWorld);
         const y = (va.y + vb.y + vc.y) / 3, ny = Math.abs(vb.sub(va).cross(vc.sub(va)).normalize().y);
         if (ny > 0.95) return cx.max.y - cx.min.y > 0.5 && y < (cx.max.y + cx.min.y) / 2;
-        return nome === 'laje' && cx.max.y - cx.min.y < 4;
+        return !inteiro && nome === 'laje' && cx.max.y - cx.min.y < 4;
       };
       nm.getNormalMatrix(o.matrixWorld);
       const por = i => {
@@ -138,12 +141,19 @@ export function vizinhanca(raiz, postes) {
     let mat = mb;                                                     /* (o chão usa o material da própria cena: a mancha dele segue pelo mundo) */
     if (junto) {
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-      mat = k === 'liso' ? LISO : mb.clone(); mat.vertexColors = true; mat.color.set('#ffffff'); mat.normalMap = null;
+      mat = solto ? LISO : mb.clone(); mat.vertexColors = true; mat.color.set('#ffffff'); mat.normalMap = null;
       if (mat.emissive) mat.emissive.set('#000000');
       limpar.push(mat);
     }
-    g.computeBoundingSphere(); limpar.push(g); malhas.push([g, mat]);
+    g.computeBoundingSphere(); limpar.push(g); malhas.push([g, mat, k]);
   }
+  return { malhas, chao, limpar };
+}
+
+/* `raiz`: o modelo já na escala do jogo; `postes`: os da ficha. Devolve { grupo, noite(b), liberar } */
+export function vizinhanca(raiz, postes) {
+  const feito = juntar(raiz, false); if (!feito) return null;
+  const { malhas, chao, limpar } = feito, grupo = new THREE.Group();
   const W = chao.max.x - chao.min.x, H = chao.max.z - chao.min.z, luz = [];
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     if (!i && !j) continue;

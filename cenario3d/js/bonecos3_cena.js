@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=09bcc1adb8';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=122de2f8a5';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3734,10 +3734,32 @@ void main() {`)
     const P = pos.array instanceof Float32Array ? pos.array : Float32Array.from(pos.array);
     let fino = idx;
     try{
-      const alvo = Math.min(idx.length, PECAS_TRI[nivel].tri * 3);
-      fino = simplificador.simplify(idx, P, 3, alvo, PECAS_TRI[nivel].erro)[0];
+      const alvo = Math.min(idx.length, PECAS_TRI[nivel].tri * (cfg.pecasTri || 1) * 3);
+      fino = simplificador.simplify(idx, P, 3, alvo, PECAS_TRI[nivel].erro / (cfg.pecasTri || 1))[0];
     }catch(err){ console.warn('boneco de peças: '+(err && err.message)); return null; }
     if(!fino || fino.length < 9) return null;
+    /* A ESTÁTUA PELA GRADE (22/12/2026): as emendas da roupa seguram o
+       simplificador em 1.200 a 1.700 triângulos, com qualquer erro. O
+       boneco pequeno na tela (15 pontos de altura, 12 cm por ponto) junta
+       os cantos que caem no mesmo cubo de 5 cm; a zona de cada triângulo
+       é a de antes de juntar, e a roupa continua a dele */
+    let zonas = null;
+    if(nivel === 2){
+      const cubos = new Map(), de = i => {
+        const k = (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/0.05) + '|' + Math.floor(P[i*3+1]/0.05) + '|' + Math.floor(P[i*3+2]/0.05);
+        if(!cubos.has(k)) cubos.set(k, i);
+        return cubos.get(k);
+      };
+      const I = [], vistos = new Set(); zonas = [];
+      for(let t = 0; t + 2 < fino.length; t += 3){
+        const a = de(fino[t]), b = de(fino[t+1]), d = de(fino[t+2]);
+        if(a === b || b === d || a === d) continue;
+        const k = [a, b, d].sort((x, y) => x - y).join('|');
+        if(vistos.has(k)) continue;
+        vistos.add(k); I.push(a, b, d); zonas.push([zo.getX(fino[t]), zo.getX(fino[t+1]), zo.getX(fino[t+2])]);
+      }
+      fino = I;
+    }
     const nomeDe = new Map(sk.bones.map((b, k) => [b.name, k]));
     const grupo = sk.bones.map((b, k) => { const pai = JUNTA_COM[nivel][b.name]; return pai != null && nomeDe.has(pai) ? nomeDe.get(pai) : k; });
     c._grupoDaCabeca = nomeDe.has('cabeca') ? grupo[nomeDe.get('cabeca')] : -1;
@@ -3748,7 +3770,7 @@ void main() {`)
       for(let k = 0; k < 3; k++){
         const i = fino[t + k];
         peso[si.getX(i)] += sw.getX(i); peso[si.getY(i)] += sw.getY(i); peso[si.getZ(i)] += sw.getZ(i); peso[si.getW(i)] += sw.getW(i);
-        z[k] = zo.getX(i);
+        z[k] = zonas ? zonas[t / 3][k] : zo.getX(i);
       }
       let b = 0;
       for(let k = 1; k < peso.length; k++) if(peso[k] > peso[b]) b = k;

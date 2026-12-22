@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=09bcc1adb8">
-<link rel="stylesheet" href="css/jogo3d.css?v=09bcc1adb8">
-<link rel="stylesheet" href="css/portal.css?v=09bcc1adb8">
-<link rel="stylesheet" href="css/telas3d.css?v=09bcc1adb8">
-<link rel="stylesheet" href="../css/fontes/torcida.css?v=09bcc1adb8">
+<link rel="stylesheet" href="css/jogo.css?v=122de2f8a5">
+<link rel="stylesheet" href="css/jogo3d.css?v=122de2f8a5">
+<link rel="stylesheet" href="css/portal.css?v=122de2f8a5">
+<link rel="stylesheet" href="css/telas3d.css?v=122de2f8a5">
+<link rel="stylesheet" href="../css/fontes/torcida.css?v=122de2f8a5">
 <style>
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -23,7 +23,7 @@ html, body { height: 100%; margin: 0; }
 </head>
 <body class="jogo3d">
 <!-- O TESTE DE BRIGA (22/12/2026): cai direto numa briga na rua, pra medir no celular. Não grava save.
-     ?cena3d=rua-a|rua-b|rua-c   &n=20 (quantos de cada lado)   &qualidade=baixa|media|alta -->
+     ?cena3d=rua-a|rua-b|rua-c   &n=20 (quantos de cada lado)   &qualidade=leve|baixa|media|alta -->
 <div id="medidor"><span id="fps">carregando…</span><button id="fundo" hidden>Fundo: ligado</button><a id="outra" href="#">Outra rua</a></div>
 <script>
 /* o teste não encosta no save de ninguém: nada é gravado neste navegador */
@@ -55,11 +55,11 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
   (function conta(t) {
     if (!aberto && palco && palco._dbg.cenario) { aberto = true; bt.hidden = false; q = 0; t0 = t; }
     q++;
-    if (aberto && t - t0 >= 2000) { fps.textContent = Math.round(q * 1000 / (t - t0)) + ' quadros por segundo'; q = 0; t0 = t; }
+    if (aberto && t - t0 >= 2000) { fps.textContent = Math.round(q * 1000 / (t - t0)) + ' quadros/s · ' + palco._dbg.nivel; q = 0; t0 = t; }
     requestAnimationFrame(conta);
   })(t0);
 })();
 </script>
-<script type="module" src="js/jogo2d.js?v=09bcc1adb8"></script>
+<script type="module" src="js/jogo2d.js?v=122de2f8a5"></script>
 </body>
 </html>

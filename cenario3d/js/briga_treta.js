@@ -26,7 +26,7 @@
    cabe) dentro do beco (a meia largura dele) ou do campinho (e a volta
    dele, até o muro das casas) — só o que se alcança andando de quem briga.
    ========================================================= */
-import { fugasNosEixos, pontaSemCruzamento } from './fuga_rua.js?v=09bcc1adb8';
+import { fugasNosEixos, pontaSemCruzamento } from './fuga_rua.js?v=122de2f8a5';
 
 const TAB = { W: 1536, H: 1024, CEL: 8 };
 const ESCALA = Math.sqrt(0.3);          // unidade de mundo por px (a mesma da caminhada)
