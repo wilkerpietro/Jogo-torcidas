@@ -151,6 +151,19 @@ def gerar_texturas(semente=7):
     v = 0.62 + 0.08 * (fbm(N, rng, 6) - 0.5) + 0.05 * (rng.random((N, N)) - 0.5)
     v -= (rng.random((N, N)) > 0.995) * 0.3
     T['concreto'] = _img('concreto', _cinza(v))
+    # MOSAICO de placas (a fachada do Centro de Formação Olímpica, no Street View): fiadas de placas retangulares verdes,
+    # verde-escuras, brancas e cinza, cada fiada com o seu passo
+    rgb = np.zeros((N, N, 3)); cores = np.array([[0.20, 0.52, 0.30], [0.10, 0.34, 0.20], [0.90, 0.91, 0.90], [0.74, 0.76, 0.76], [0.52, 0.55, 0.56], [0.90, 0.91, 0.90]])
+    fil = N // 12
+    for f in range(12):
+        x = 0; passo = int(N / rng.integers(5, 10))
+        while x < N:
+            w = int(passo * rng.uniform(0.6, 1.4)); c = cores[rng.integers(0, len(cores))]
+            rgb[f * fil:(f + 1) * fil, x:x + w] = c * (0.95 + 0.1 * rng.random())
+            x += w
+        rgb[f * fil:f * fil + 2, :] = 0.35; 
+    rgb[:, ::max(1, N // 48)] *= 0.85
+    T['mosaico'] = _img('mosaico', np.clip(rgb, 0, 1))
     # MADEIRA (a porta, a mesa do bar)
     veio = np.sin((yy / N * 60 + fbm(N, rng, 3)[..., ] * 8)) * 0.5 + 0.5
     v = 0.55 + 0.15 * veio

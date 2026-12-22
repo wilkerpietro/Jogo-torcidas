@@ -61,6 +61,9 @@ M['placa_vm'] = MAT('placa_vermelha', None, (0.75, 0.06, 0.06), rug=0.5)
 M['sinal_vd'] = MAT('sinal_verde', None, (0.1, 0.8, 0.3), luz=(0.1, 1, 0.3, 2.0))
 M['pichacao'] = MAT('pichacao', 'pichacao', (1, 1, 1), alfa=True)
 M['grade_tex'] = MAT('grade_ferro', 'grade', (1, 1, 1), 1.0, alfa=True, rug=0.6, metal=0.3)
+M['mosaico'] = MAT('mosaico_cfo', 'mosaico', (1, 1, 1), 14.0, rug=0.5)
+M['verde_pint'] = MAT('reboco_verde_azulado', 'reboco', (0.16, 0.36, 0.38), 3.0)
+M['preto_pint'] = MAT('reboco_preto', 'reboco', (0.10, 0.10, 0.11), 3.0)
 K = B.Construtor(MAT)
 
 
@@ -137,7 +140,31 @@ for l in D['meiofio']:
 # ---------------------------------------------------------------------
 def dentro_quadro(x, y): return 0 <= x <= LARG_M and -ALT_M <= y <= 0
 
+def _linha(pts, off, traco, vao, w=0.07):
+    # (uma linha pintada paralela ao eixo, a `off` m dele: tracejada (traco, vao) ou contínua (vao = 0))
+    resto = 0.0
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 0.1: continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy, ux
+        ox, oy = nx * off, ny * off
+        t = resto if vao > 0 else 0.0
+        while t < L:
+            t1 = min(L, t + (traco if vao > 0 else L))
+            p0 = (a[0] + ux * t + ox, a[1] + uy * t + oy); p1 = (a[0] + ux * t1 + ox, a[1] + uy * t1 + oy)
+            if dentro_quadro(*p0):
+                K.quad((p0[0] - nx * w, p0[1] - ny * w, 0.012), (p1[0] - nx * w, p1[1] - ny * w, 0.012), (p1[0] + nx * w, p1[1] + ny * w, 0.012), (p0[0] + nx * w, p0[1] + ny * w, 0.012), M['faixa'])
+            t += (traco + vao) if vao > 0 else L
+        resto = (t - L) if vao > 0 else 0.0
+
 for r in D['ruas']:
+    if r.get('pistas') and not r.get('tunel') and len(r['pts']) > 1:
+        # (a pista de mão única da Alberto Craveiro e da Paulino Rocha, no Street View: a faixa tracejada entre as faixas de
+        # rolamento e a linha contínua das duas beiras)
+        pts = TL(r['pts']); n = r['pistas']; lg = r['larg']
+        for k in range(1, n): _linha(pts, -lg / 2 + k * lg / n, 4.0, 6.0, 0.06)
+        for sg in (-1, 1): _linha(pts, sg * (lg / 2 - 0.35), 1, 0, 0.08)
+        continue
     if r['tipo'] not in ('trunk', 'primary', 'secondary', 'tertiary') or r.get('tunel') or len(r['pts']) < 2: continue
     pts = TL(r['pts']); resto = 0.0
     for a, b in zip(pts, pts[1:]):
@@ -271,6 +298,10 @@ for p in D['predios']:
         r = rnd.random()
         baixo = rnd.choice(REBOCOS) if r < 0.62 else M['cru'] if r < 0.74 else M['descascado'] if r < 0.86 else M['tijolo']
         cima = M['tijolo'] if (n_and >= 2 and rnd.random() < 0.35 and h < 10) else baixo
+    if p.get('fachada') == 'mosaico':
+        # (o Centro de Formação Olímpica: a caixa revestida de placas, sem janela de casa; a laje em cima)
+        K.prisma(pts, 0, h, M['mosaico'], topo=False); telhado(pts, h, 'laje', rnd, M['cinza_pint']); nf += 1
+        continue
     if cima is baixo or n_and < 2: K.prisma(pts, 0, h, baixo, topo=False)
     else: K.prisma(pts, 0, 3.0, baixo, topo=False); K.prisma(pts, 3.0, h - 3.0, cima, topo=False)
     tipo = 'fibro' if galpao else p['telhado']
@@ -342,7 +373,56 @@ def muro(pts, rnd):
             pos += L
 
 
-for i, m in enumerate(D['muros']): muro(TL(m), random.Random(i * 31 + 5))
+# (o muro de frente pra Alberto Craveiro e pra Paulino Rocha, no Street View: o muro alto e comprido do terreno grande —
+# concreto manchado, pintado de verde-petróleo ou de preto —, coberto de pichação e quase sem portão)
+_eixos_av = [TL(r['pts']) for r in D['ruas'] if r.get('pistas') and len(r['pts']) > 1]
+def _perto_av(pts, lim=16.0):
+    mx, my = pts[len(pts) // 2]
+    for e in _eixos_av:
+        for a, b in zip(e, e[1:]):
+            dx, dy = b[0] - a[0], b[1] - a[1]; L2 = dx * dx + dy * dy
+            t = 0 if L2 < 1e-6 else max(0, min(1, ((mx - a[0]) * dx + (my - a[1]) * dy) / L2))
+            if math.hypot(mx - a[0] - dx * t, my - a[1] - dy * t) < lim: return True
+    return False
+
+def muro_alto(pts, rnd):
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    segs = [s_ for s_ in segs if s_[2] > 0.05]
+    total = sum(s_[2] for s_ in segs)
+    if total < 1.5: return
+    lotes = []; t = 0.0
+    while t < total - 0.5:
+        w = rnd.uniform(14, 32); lotes.append((t, min(total, t + w))); t += w
+    est = [(rnd.choice([M['descascado'], M['descascado'], M['cinza_pint'], M['cru'], M['verde_pint'], M['preto_pint']]), rnd.uniform(2.8, 3.4)) for _ in lotes]
+    pos = 0.0
+    for a, b, L in segs:
+        ang = math.atan2(b[1] - a[1], b[0] - a[0]); Q = P.Quadro(K, a[0], a[1], ang)
+        for k, (l0, l1) in enumerate(lotes):
+            s0, s1 = max(l0, pos), min(l1, pos + L)
+            if s1 - s0 < 0.05: continue
+            mat, hm = est[k]; x0, x1 = s0 - pos, s1 - pos
+            Q.caixa((x0 + x1) / 2, 0.1, 0, x1 - x0, 0.2, hm, M['cru'], mats={'frente': mat})
+            x = x0 + rnd.uniform(0.5, 2.5)
+            while x < x1 - 2.0:
+                if rnd.random() < 0.7: P.pichar(Q, M, x + 1.0, rnd.uniform(0.4, 1.0), rnd.uniform(1.6, 3.0), rnd.uniform(0.8, 1.4), rnd.randrange(4))
+                x += rnd.uniform(2.5, 5.0)
+        pos += L
+    for k, (l0, l1) in enumerate(lotes):
+        if l1 - l0 < 10 or rnd.random() > 0.2: continue
+        meio = (l0 + l1) / 2; pos = 0.0
+        for a, b, L in segs:
+            if pos <= meio <= pos + L and L > 5:
+                Q = P.Quadro(K, a[0], a[1], math.atan2(b[1] - a[1], b[0] - a[0]))
+                P.enrolar(Q, M, min(max(meio - pos, 2.0), L - 2.0), min(3.6, L - 1.0), 2.6, mat=rnd.choice(['portao_cz', 'ferro_br']))
+                break
+            pos += L
+
+_n_alto = 0
+for i, m in enumerate(D['muros']):
+    pts_ = TL(m)
+    if len(pts_) > 1 and _perto_av(pts_): muro_alto(pts_, random.Random(i * 31 + 5)); _n_alto += 1
+    else: muro(pts_, random.Random(i * 31 + 5))
+print('muros altos de avenida:', _n_alto, flush=True)
 print('muros:', len(D['muros']), '| faces:', len(K.bm.faces), flush=True)
 
 # ---------------------------------------------------------------------
@@ -367,6 +447,13 @@ for c in D['cercas']:
             while t <= L:
                 K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.14, 0.14, 1.1, M['madeira'], rot=ang); t += 2.0
             for z in (0.5, 0.95): K.caixa(mx, my, z, L, 0.07, 0.1, M['madeira'], rot=ang)
+        elif c['tipo'] == 'guarda_corpo_cc':
+            # (a beira da trincheira do túnel: pilarete de concreto a cada 2,5 m e dois tubos cinza)
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.22, 0.22, 1.15, M['concreto'], rot=ang); t += 2.5
+            K.caixa(mx, my, 0, L, 0.3, 0.25, M['concreto'], rot=ang)
+            for z in (0.6, 1.0): K.tubo((a[0], a[1], z), (b[0], b[1], z), 0.05, M['grade_cinza'], 6)
         elif c['tipo'] == 'wall':
             K.caixa(mx, my, 0, L, 0.2, 2.5, M['cru'], rot=ang, mats={'frente': M['descascado'], 'tras': M['descascado']})
         else:
