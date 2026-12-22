@@ -1,0 +1,588 @@
+"""
+OS ARREDORES DE UM ESTÁDIO EM 3D, DE VERDADE (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos
+desenvolvido pra aprimorar eles e transformar em cena 3d"; "Lembre-se de redesenhar as ruas do Castelão com o detalhismo
+que você tirou das fotos do street view")
+
+    blender -b --factory-startup --python ferramentas/blender/arredores.py -- planta.json estadio.glb SAIDA/ [--vistas]
+
+`planta.json` sai do arredores_planta.py (o chão, os prédios do mapa onde estão, os muros, as cercas, os postes, a
+fiação, as faixas, as árvores, as grades do jogo); `estadio.glb` é o estádio da ficha posto em pé pela bancada (o quadro
+em metros, o meio do campo no zero). Sai, como as outras cenas do Blender (publicar.py), `estadio_<id>.glb`, `.json` e
+`.png`.
+
+O QUE AS FOTOS DO STREET VIEW MOSTRAM, e o que entra:
+  AVENIDA (Paulino Rocha, Alberto Craveiro, Contorno, a rotatória): o passeio e a ciclovia de bloquete vermelho com o
+    meio-fio branco; o canteiro do meio com coqueiro; o poste alto de aço com o braço de LED; o guarda-corpo de madeira
+    na frente do terreno vazio (o chão de areia batida); a faixa tracejada branca; a faixa de pedestre; o ponto de ônibus.
+  RUA DE CASA (Inês Brasil, Professor José Silveira, Regina de Fátima): o muro alto da frente (pintado, cru manchado,
+    descascado, de bloco, às vezes grafitado ou pichado) com o portão de garagem branco de lâmina e a portinha de ferro;
+    a casa de um ou dois andares atrás, o de cima muitas vezes no tijolo; o poste de concreto com a cruzeta e o feixe de
+    fios (os da luz e os cabos pretos da internet); a calçada de cimento; o carro parado na beira.
+  O ENTORNO DO ESTÁDIO: a grade alta cinza com a mureta, a esplanada de concreto, o pórtico de cada portão.
+  O COMÉRCIO: a porta de enrolar, o letreiro; o galpão de telhado de amianto atrás da platibanda.
+"""
+import sys, os, json, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, bmesh
+from mathutils import Vector
+import base as B
+import pecas as P
+
+args = sys.argv[sys.argv.index('--') + 1:]
+PLANTA, ESTADIO, SAIDA = args[0], args[1], args[2]
+D = json.load(open(PLANTA))
+q = D['quadro']; X0, Y0 = q['cu'] - q['u'], q['cv'] + q['v']
+LARG_M, ALT_M = 2 * q['u'], 2 * q['v']
+T = lambda u, v: (u - X0, v - Y0)                       # quadro (u, v) → Blender (x, y): x = px/13, y = −py/13
+TL = lambda pts: [T(*p) for p in pts]
+rnd0 = random.Random(2212)
+print('ARREDORES', D['id'], '%.0f × %.0f m' % (LARG_M, ALT_M), flush=True)
+
+B.limpar()
+TX = B.gerar_texturas(7)
+MAT = B.Materiais(TX)
+M = P.materiais_padrao(MAT)
+M['asfalto'] = MAT('asfalto', 'asfalto', (1, 1, 1), 6.0)
+M['calcada'] = MAT('calcada', 'calcada', (1, 1, 1), 4.0)
+M['bloquete'] = MAT('calcada_bloquete', 'bloquete_vermelho', (1, 1, 1), 2.0)
+M['esplanada'] = MAT('concreto_esplanada', 'concreto', (0.86, 0.85, 0.82), 3.0)
+M['areia'] = MAT('terra_areia', 'terra', (1.12, 1.02, 0.86), 5.0)
+M['quintal'] = MAT('terra_quintal', 'terra', (0.85, 0.80, 0.72), 4.0)
+M['meiofio'] = MAT('meiofio', 'concreto', (0.95, 0.95, 0.93), 1.0)
+M['faixa'] = MAT('faixa', None, (0.92, 0.92, 0.90), rug=0.7)
+M['descascado'] = MAT('descascado', 'descascado', (1, 1, 1), 2.5)
+M['cinza_pint'] = MAT('reboco_cinza', 'reboco', (0.58, 0.60, 0.62), 3.0)
+M['grade_cinza'] = MAT('grade_cinza', None, (0.42, 0.44, 0.46), rug=0.5, metal=0.5)
+M['tela_cinza'] = MAT('tela_cinza', 'tela', (0.55, 0.57, 0.6), 1.0, alfa=True)
+M['portao_br'] = MAT('portao_branco', 'enrolar', (0.97, 0.97, 0.96), 1.2, rug=0.5)
+M['portao_cz'] = MAT('portao_cinza', 'enrolar', (0.55, 0.57, 0.6), 1.2, rug=0.5)
+M['cabo'] = MAT('cabo', None, (0.02, 0.02, 0.02))
+M['placa_vm'] = MAT('placa_vermelha', None, (0.75, 0.06, 0.06), rug=0.5)
+M['sinal_vd'] = MAT('sinal_verde', None, (0.1, 0.8, 0.3), luz=(0.1, 1, 0.3, 2.0))
+M['pichacao'] = MAT('pichacao', 'pichacao', (1, 1, 1), alfa=True)
+M['grade_tex'] = MAT('grade_ferro', 'grade', (1, 1, 1), 1.0, alfa=True, rug=0.6, metal=0.3)
+K = B.Construtor(MAT)
+
+
+def janela(Q, M, x, z, w, h, grade=True, venez=False, **kw):
+    """a janela leve dos arredores (milhares delas): o vidro, a moldura de quatro tiras, o peitoril e a grade num quadro só
+    (a textura de barras recortada)"""
+    Q.quad((x - w / 2, -0.01, z), (x + w / 2, -0.01, z), (x + w / 2, -0.01, z + h), (x - w / 2, -0.01, z + h), M['madeira' if venez else 'vidro'])
+    e = 0.05; m = M['aluminio']
+    for (a0, a1, b0, b1) in ((x - w / 2 - e, x + w / 2 + e, z + h, z + h + e), (x - w / 2 - e, x - w / 2, z, z + h), (x + w / 2, x + w / 2 + e, z, z + h)):
+        Q.quad((a0, -0.02, b0), (a1, -0.02, b0), (a1, -0.02, b1), (a0, -0.02, b1), m)
+    Q.caixa(x, -0.07, z - 0.07, w + 0.16, 0.14, 0.07, M['concreto'])
+    if grade:
+        Q.quad((x - w / 2, -0.1, z), (x + w / 2, -0.1, z), (x + w / 2, -0.1, z + h), (x - w / 2, -0.1, z + h), M['grade_tex'])
+
+
+def portao_lanca(Q, M, x, w, h=2.0, y=0.0):
+    Q.quad((x - w / 2, y, 0.05), (x + w / 2, y, 0.05), (x + w / 2, y, h), (x - w / 2, y, h), M['grade_tex'])
+    Q.caixa(x, y, h, w, 0.05, 0.06, M['ferro'])
+
+
+P.janela = janela; P.portao_lanca = portao_lanca           # (as peças que chamam a janela por dentro também ficam leves)
+REBOCOS = [M['reboco%d' % i] for i in range(len(P.CORES_REBOCO))]
+
+
+def area(pts):
+    return sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts))) / 2
+
+
+def dentro(x, y, pts):
+    return B._dentro(x, y, pts)
+
+
+# ---------------------------------------------------------------------
+# O CHÃO: o polígono com furos vira triângulos (o scanfill do Blender), virado pra cima
+# ---------------------------------------------------------------------
+def chao(polis, z, mat):
+    n = 0
+    for p in polis:
+        aneis = [p['fora']] + p.get('furos', [])
+        es = []
+        for a in aneis:
+            if len(a) < 3: continue
+            vs = [K.bm.verts.new((*T(*c), z)) for c in a]
+            es += [K.bm.edges.new((vs[i], vs[(i + 1) % len(vs)])) for i in range(len(vs))]
+        if not es: continue
+        r = bmesh.ops.triangle_fill(K.bm, use_beauty=True, use_dissolve=False, edges=es)
+        fs = [g for g in r['geom'] if isinstance(g, bmesh.types.BMFace)]
+        for f in fs:
+            f.material_index = mat
+            f.normal_update()
+            if f.normal.z < 0: f.normal_flip()
+        n += len(fs)
+    return n
+
+
+# o chão de baixo (o que não é rua nem calçada: o terreno de areia batida da foto)
+x1, y1 = T(q['cu'] + q['u'] + 30, q['cv'] - q['v'] - 30); xa, ya = T(q['cu'] - q['u'] - 30, q['cv'] + q['v'] + 30)
+K.quad((xa, y1, -0.04), (x1, y1, -0.04), (x1, ya, -0.04), (xa, ya, -0.04), M['areia'])
+C = D['chao']
+print('chão do satélite:', chao(C.get('sat_grama', []), 0.022, M['grama']), chao(C.get('sat_asfalto', []), 0.018, M['asfalto']),
+      chao(C.get('sat_concreto', []), 0.026, M['esplanada']), flush=True)
+print('esplanada:', chao(C.get('esplanada', []), 0.0, M['esplanada']), flush=True)
+print('chão:', chao(C['asfalto'], 0.0, M['asfalto']), chao(C['calcada'], 0.15, M['calcada']), chao(C['calcada_av'], 0.15, M['bloquete']),
+      chao(C['piso'], 0.04, M['esplanada']), chao(C['verde'], 0.02, M['grama']), chao(C['canteiro'], 0.03, M['grama']),
+      chao(C['quintal'], 0.06, M['quintal']), 'triângulos', flush=True)
+# o meio-fio: a beira da calçada que desce até o asfalto
+for l in D['meiofio']:
+    pts = TL(l)
+    for a, b in zip(pts, pts[1:]):
+        K.quad((a[0], a[1], 0.0), (b[0], b[1], 0.0), (b[0], b[1], 0.16), (a[0], a[1], 0.16), M['meiofio'])
+
+# ---------------------------------------------------------------------
+# A SINALIZAÇÃO NO ASFALTO: a faixa tracejada da avenida, a faixa de pedestre
+# ---------------------------------------------------------------------
+def dentro_quadro(x, y): return 0 <= x <= LARG_M and -ALT_M <= y <= 0
+
+for r in D['ruas']:
+    if r['tipo'] not in ('trunk', 'primary', 'secondary', 'tertiary') or r.get('tunel') or len(r['pts']) < 2: continue
+    pts = TL(r['pts']); resto = 0.0
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 0.1: continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy * 0.07, ux * 0.07
+        t = resto
+        while t < L:
+            t1 = min(L, t + 3.0)
+            p0 = (a[0] + ux * t, a[1] + uy * t); p1 = (a[0] + ux * t1, a[1] + uy * t1)
+            if dentro_quadro(*p0):
+                K.quad((p0[0] - nx, p0[1] - ny, 0.012), (p1[0] - nx, p1[1] - ny, 0.012), (p1[0] + nx, p1[1] + ny, 0.012), (p0[0] + nx, p0[1] + ny, 0.012), M['faixa'])
+            t += 7.0
+        resto = t - L
+for f in D['faixas']:
+    x, y = T(*f['p']); ux, uy = math.cos(f['rumo']), math.sin(f['rumo']); nx, ny = -uy, ux
+    meia = f['larg'] / 2 - 0.3; s = -meia
+    while s < meia - 0.3:
+        cx, cy = x + nx * (s + 0.25), y + ny * (s + 0.25)
+        a = (cx - nx * 0.25 - ux * 1.6, cy - ny * 0.25 - uy * 1.6); b = (cx + nx * 0.25 - ux * 1.6, cy + ny * 0.25 - uy * 1.6)
+        c = (cx + nx * 0.25 + ux * 1.6, cy + ny * 0.25 + uy * 1.6); d = (cx - nx * 0.25 + ux * 1.6, cy - ny * 0.25 + uy * 1.6)
+        K.quad((*a, 0.013), (*b, 0.013), (*c, 0.013), (*d, 0.013), M['faixa'])
+        s += 0.95
+
+# ---------------------------------------------------------------------
+# OS PRÉDIOS DO MAPA, ONDE ESTÃO
+# ---------------------------------------------------------------------
+def fachada(pts, i, h, n_and, rnd, comercio, mat_baixo, mat_cima):
+    """a parede `i` (de pts[i] a pts[i+1]) dá pra rua: a porta, a janela, o portão, a porta de enrolar, por andar"""
+    (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+    L = math.hypot(bx - ax, by - ay); ang = math.atan2(by - ay, bx - ax)
+    Q = P.Quadro(K, ax, ay, ang)
+    # (o térreo)
+    if comercio:
+        n = max(1, int((L - 0.6) / 3.4)); w = (L - 0.6) / n
+        for k in range(n):
+            P.enrolar(Q, M, 0.3 + w * (k + 0.5), w - 0.4, 2.6, aberta=rnd.choice([0.0, 0.0, 1.0, 0.4]), mat=rnd.choice(['enrolar', 'enrolar', 'enrolar_az']))
+        if L > 3 and rnd.random() < 0.6:
+            Q.caixa(L / 2, -0.06, 2.75, min(L - 0.4, 6.0), 0.1, 0.7, rnd.choice([M['branco'], M['lona_vm'], M['lona_az'], M['amarelo']]))
+        if rnd.random() < 0.4: P.toldo(Q, M, L / 2, min(L - 0.6, 5.0), 2.55, mat=rnd.choice(['lona_az', 'lona_vm', 'lona_vd']))
+    else:
+        x = 0.9
+        while x < L - 0.8:
+            r = rnd.random()
+            if r < 0.3 and x < L - 3.2:
+                P.enrolar(Q, M, x + 1.3, 2.6, 2.3, mat=rnd.choice(['portao_br', 'portao_br', 'portao_cz'])); x += 3.4
+            elif r < 0.55:
+                P.porta(Q, M, x + 0.45, 0.85, 2.1, rnd.choice(['madeira', 'ferro_br', 'ferro'])); x += 1.7
+            else:
+                janela(Q, M, x + 0.6, 1.0, 1.2, 1.1, grade=True, venez=rnd.random() < 0.3); x += 2.2
+        if rnd.random() < 0.4: P.pichar(Q, M, L * rnd.uniform(0.3, 0.7), 0.4, min(L * 0.6, 3.0), 0.7, rnd.randrange(4))
+    # (os andares de cima)
+    for a in range(1, n_and):
+        z = 3.0 * a
+        Q.caixa(L / 2, -0.04, z - 0.12, L + 0.04, 0.1, 0.16, M['laje'])
+        x = 1.0
+        while x < L - 1.0:
+            if a == 1 and rnd.random() < 0.15 and L - x > 3.5:
+                # (a sacada com o gradil)
+                Q.caixa(x + 1.5, -0.45, z - 0.12, 3.0, 0.9, 0.14, M['laje'])
+                for k in range(9): Q.caixa(x + 0.05 + 2.9 * k / 8, -0.88, z + 0.02, 0.025, 0.025, 0.95, M['ferro'])
+                Q.caixa(x + 1.5, -0.88, z + 0.95, 3.0, 0.05, 0.05, M['ferro'])
+                P.porta(Q, M, x + 1.5, 0.9, 2.1, 'vidro'); x += 3.8; continue
+            janela(Q, M, x + 0.6, z + 1.0, 1.2, 1.1, grade=(a < 2 and rnd.random() < 0.5)); x += 2.6 if h < 12 else 2.0
+    if h > 3.5 and rnd.random() < 0.25: P.pichar(Q, M, L * 0.5, 3.2, min(L * 0.5, 2.6), 0.5, rnd.randrange(4))
+
+
+def telhado(pts, h, tipo, rnd, mat_parede):
+    """o telhado: a laje com platibanda e caixa d'água; a telha ou o amianto em duas águas (o lote retangular) ou em pirâmide"""
+    from mathutils import geometry
+    n = len(pts); A = area(pts)
+    cx = sum(p[0] for p in pts) / n; cy = sum(p[1] for p in pts) / n
+    if tipo == 'laje':
+        K.face([(x, y, h) for x, y in pts], M['laje'])
+        for i in range(n):
+            (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+            L = math.hypot(bx - ax, by - ay)
+            if L < 0.2: continue
+            K.caixa((ax + bx) / 2, (ay + by) / 2, h, L, 0.14, 0.6, mat_parede, rot=math.atan2(by - ay, bx - ax))
+        if A > 25 and dentro(cx, cy, pts):
+            Q = P.Quadro(K, cx, cy, rnd.random() * 3)
+            for k in range(1 if A < 150 else 2): P.caixa_dagua(Q, M, k * 1.8, 0, h)
+        return h + 0.6
+    mat = M['telha'] if tipo == 'telha' else M['fibro']
+    # (o retângulo que melhor cobre o contorno: se cobre bem, duas águas com a cumeeira no lado comprido)
+    melhor = None
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+        L = math.hypot(bx - ax, by - ay)
+        if L < 0.5: continue
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        us = [(x - ax) * ux + (y - ay) * uy for x, y in pts]; vs = [-(x - ax) * uy + (y - ay) * ux for x, y in pts]
+        ar = (max(us) - min(us)) * (max(vs) - min(vs))
+        if melhor is None or ar < melhor[0]: melhor = (ar, ax, ay, ux, uy, min(us), max(us), min(vs), max(vs))
+    ar, ax, ay, ux, uy, u0, u1, v0, v1 = melhor
+    if A / ar > 0.86 and min(u1 - u0, v1 - v0) < 16:
+        w, d = u1 - u0, v1 - v0
+        ang = math.atan2(uy, ux)
+        if d > w:
+            # (a cumeeira vai no lado comprido)
+            ox, oy = ax + ux * u1 + (-uy) * v0, ay + uy * u1 + ux * v0
+            Q = P.Quadro(K, ox, oy, ang + math.pi / 2); w, d = d, w
+        else:
+            ox, oy = ax + ux * u0 + (-uy) * v0, ay + uy * u0 + ux * v0
+            Q = P.Quadro(K, ox, oy, ang)
+        K.face([(x, y, h) for x, y in pts], M['madeira'])          # (o forro, visto de baixo do beiral)
+        P.telhado_duas_aguas(Q, M, w, d, h, inclin=0.3 if tipo == 'telha' else 0.18, beiral=0.4, mat='telha' if tipo == 'telha' else 'fibro', oitao='cru')
+        return h + d / 2 * 0.3
+    # (o contorno torto: a pirâmide até o meio, baixa)
+    hz = min(2.2, math.sqrt(max(A, 1)) * 0.18)
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+        K.face([(ax, ay, h), (bx, by, h), (cx, cy, h + hz)], mat)
+    return h + hz
+
+
+GALPAO = ('industrial', 'warehouse', 'commercial', 'retail', 'supermarket', 'hangar', 'service')
+nf = 0; tri0 = 0
+for p in D['predios']:
+    pts = TL(p['pts'])
+    if area(pts) < 0: pts = pts[::-1]
+    if not any(-20 <= x <= LARG_M + 20 and -ALT_M - 20 <= y <= 20 for x, y in pts): continue
+    rnd = random.Random(int(p.get('osm') or 0) or len(pts) * 7919)
+    h = float(p['altura']); n_and = max(1, int(round(h / 3.0)))
+    A = area(pts)
+    galpao = (p['tipo'] in GALPAO or p['telhado'] == 'fibro') and A > 250
+    comercio = bool(p.get('loja') or p.get('uso')) or p['tipo'] in ('commercial', 'retail', 'kiosk') or (A < 250 and rnd.random() < 0.12)
+    # (a parede: o reboco pintado de bairro, o cru manchado, o descascado; o de cima, às vezes no tijolo; o galpão, cinza)
+    if galpao: baixo = rnd.choice([M['cru'], M['cinza_pint'], M['reboco7'], M['descascado']]); cima = baixo
+    else:
+        r = rnd.random()
+        baixo = rnd.choice(REBOCOS) if r < 0.62 else M['cru'] if r < 0.74 else M['descascado'] if r < 0.86 else M['tijolo']
+        cima = M['tijolo'] if (n_and >= 2 and rnd.random() < 0.35 and h < 10) else baixo
+    if cima is baixo or n_and < 2: K.prisma(pts, 0, h, baixo, topo=False)
+    else: K.prisma(pts, 0, 3.0, baixo, topo=False); K.prisma(pts, 3.0, h - 3.0, cima, topo=False)
+    tipo = 'fibro' if galpao else p['telhado']
+    if h >= 9: tipo = 'laje'
+    telhado(pts, h, tipo, rnd, baixo)
+    # (a fachada: só a que dá pra rua tem porta e janela; o prédio alto ganha janela em toda a volta)
+    frentes = p.get('frente', [])
+    if h >= 9: frentes = [i for i in range(len(pts)) if math.hypot(pts[(i + 1) % len(pts)][0] - pts[i][0], pts[(i + 1) % len(pts)][1] - pts[i][1]) > 3]
+    for i in frentes:
+        if galpao:
+            (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+            L = math.hypot(bx - ax, by - ay); Q = P.Quadro(K, ax, ay, math.atan2(by - ay, bx - ax))
+            if L > 6: P.enrolar(Q, M, L * 0.4, min(5.0, L * 0.5), 4.0, aberta=rnd.choice([0, 0, 1]), mat=rnd.choice(['enrolar', 'enrolar_az']))
+            if rnd.random() < 0.5: P.pichar(Q, M, L * 0.75, 0.4, min(L * 0.3, 3.0), 0.8, rnd.randrange(4))
+            continue
+        fachada(pts, i, h, n_and, rnd, comercio, baixo, cima)
+    nf += 1
+print('prédios:', nf, '| faces até aqui:', len(K.bm.faces), flush=True)
+
+# ---------------------------------------------------------------------
+# OS MUROS DA FRENTE (rua de casa): um lote a cada 7–12 m, cada um do seu jeito
+# ---------------------------------------------------------------------
+def muro(pts, rnd):
+    # (a linha inteira, andando: cada lote com a cor, a altura e o portão dele)
+    segs = []
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L > 0.05: segs.append((a, b, L))
+    total = sum(s[2] for s in segs)
+    if total < 1.5: return
+    lotes = []; t = 0.0
+    while t < total - 0.5:
+        w = rnd.uniform(7, 12); lotes.append((t, min(total, t + w))); t += w
+    # (cada lote: o material, a altura)
+    estilos = []
+    for _ in lotes:
+        r = rnd.random()
+        mat = rnd.choice(REBOCOS) if r < 0.4 else M['cinza_pint'] if r < 0.52 else M['cru'] if r < 0.68 else M['descascado'] if r < 0.8 else M['bloco'] if r < 0.9 else M['grafite']
+        estilos.append((mat, rnd.uniform(2.1, 2.7)))
+    pos = 0.0
+    for a, b, L in segs:
+        ang = math.atan2(b[1] - a[1], b[0] - a[0]); Q = P.Quadro(K, a[0], a[1], ang)
+        for k, (l0, l1) in enumerate(lotes):
+            s0, s1 = max(l0, pos), min(l1, pos + L)
+            if s1 - s0 < 0.05: continue
+            mat, hm = estilos[k]
+            x0, x1 = s0 - pos, s1 - pos
+            Q.caixa((x0 + x1) / 2, 0.08, 0, x1 - x0, 0.16, hm, M['cru'], mats={'frente': mat})
+            Q.caixa((x0 + x1) / 2, 0.08, hm, x1 - x0 + 0.02, 0.24, 0.07, M['concreto'])
+        pos += L
+    # (o portão e a porta de cada lote, no segmento em que cai o meio dele)
+    for k, (l0, l1) in enumerate(lotes):
+        if l1 - l0 < 4.5: continue
+        meio = (l0 + l1) / 2; pos = 0.0
+        for a, b, L in segs:
+            if pos <= meio <= pos + L and L > 3.6:
+                ang = math.atan2(b[1] - a[1], b[0] - a[0]); Q = P.Quadro(K, a[0], a[1], ang)
+                xm = min(max(meio - pos, 1.6), L - 1.6); r = rnd.random()
+                if r < 0.62:
+                    w = min(2.8, L - 0.6)
+                    P.enrolar(Q, M, xm, w, min(2.1, estilos[k][1] - 0.15), mat=rnd.choice(['portao_br', 'portao_br', 'portao_cz', 'ferro_br']))
+                elif r < 0.85:
+                    portao_lanca(Q, M, xm, min(2.6, L - 0.6), 1.9, y=-0.05)
+                if L > 6 and rnd.random() < 0.7:
+                    P.porta(Q, M, min(L - 0.6, xm + 2.1), 0.8, 2.0, rnd.choice(['ferro_br', 'ferro']))
+                if rnd.random() < 0.45: P.pichar(Q, M, max(1.2, xm - 1.8), 0.5, 2.0, 0.8, rnd.randrange(4))
+                Q.caixa(max(0.5, xm - 2.0), -0.06, 1.3, 0.35, 0.12, 0.45, M['cru'])        # (a caixa do medidor de luz)
+                break
+            pos += L
+
+
+for i, m in enumerate(D['muros']): muro(TL(m), random.Random(i * 31 + 5))
+print('muros:', len(D['muros']), '| faces:', len(K.bm.faces), flush=True)
+
+# ---------------------------------------------------------------------
+# AS CERCAS: a grade do estádio, o guarda-corpo de madeira do terreno, o muro, o gradil do jogo
+# ---------------------------------------------------------------------
+for c in D['cercas']:
+    pts = TL(c['pts'])
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 0.1: continue
+        ang = math.atan2(b[1] - a[1], b[0] - a[0]); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if c['tipo'] == 'grade_estadio':
+            K.caixa(mx, my, 0, L, 0.2, 0.45, M['concreto'], rot=ang)
+            K.quad((a[0], a[1], 0.45), (b[0], b[1], 0.45), (b[0], b[1], 2.8), (a[0], a[1], 2.8), M['tela_cinza'])
+            K.tubo((a[0], a[1], 2.8), (b[0], b[1], 2.8), 0.04, M['grade_cinza'], 4)
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.08, 0.08, 2.85, M['grade_cinza'], rot=ang); t += 2.5
+        elif c['tipo'] == 'guarda_corpo':
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.14, 0.14, 1.1, M['madeira'], rot=ang); t += 2.0
+            for z in (0.5, 0.95): K.caixa(mx, my, z, L, 0.07, 0.1, M['madeira'], rot=ang)
+        elif c['tipo'] == 'wall':
+            K.caixa(mx, my, 0, L, 0.2, 2.5, M['cru'], rot=ang, mats={'frente': M['descascado'], 'tras': M['descascado']})
+        else:
+            Q = P.Quadro(K, a[0], a[1], ang); portao_lanca(Q, M, L / 2, L, 2.2)
+print('cercas:', len(D['cercas']), '| faces:', len(K.bm.faces), flush=True)
+
+# ---------------------------------------------------------------------
+# OS PORTÕES DO ESTÁDIO: o pórtico com o nome, as catracas, a bilheteria
+# ---------------------------------------------------------------------
+for g in D['portoes']:
+    x, y = T(g['u'], g['v']); dx, dy = g.get('dir', [1, 0]); larg = g.get('larg', 9)
+    ang = math.atan2(-dx, dy)                     # (o `dir` do portão é o rumo de quem entra: a frente do pórtico olha pro outro lado)
+    Q = P.Quadro(K, x, y, ang)
+    for sx in (-larg / 2 - 0.3, larg / 2 + 0.3): Q.caixa(sx, 0, 0, 0.6, 0.6, 4.6, M['concreto'])
+    Q.caixa(0, 0, 4.6, larg + 1.6, 0.7, 0.9, M['branco'])
+    Q.texto(g.get('nome', 'PORTÃO'), 0, -0.38, 5.05, 0.55, M['lona_az'], 0.05)
+    for k in range(-2, 3):
+        Q.caixa(k * 1.4, 1.8, 0, 0.25, 0.7, 1.0, M['aluminio']); Q.tubo((k * 1.4, 1.5, 0.9), (k * 1.4 + 0.6, 1.5, 0.9), 0.03, M['aluminio'])
+    Q.caixa(larg / 2 + 3.2, 0.5, 0, 2.6, 2.0, 2.6, M['branco']); Q.caixa(larg / 2 + 3.2, 0.5, 2.6, 3.0, 2.4, 0.15, M['concreto'])
+    Q.quad((larg / 2 + 2.2, -0.51, 1.0), (larg / 2 + 4.2, -0.51, 1.0), (larg / 2 + 4.2, -0.51, 1.9), (larg / 2 + 2.2, -0.51, 1.9), M['vidro_cl'])
+    Q.texto('BILHETERIA', larg / 2 + 3.2, -0.52, 2.25, 0.22, M['lona_az'], 0.02)
+
+# ---------------------------------------------------------------------
+# A RUA: as árvores, os coqueiros, os postes, a fiação, as placas, o ponto de ônibus, os carros parados
+# ---------------------------------------------------------------------
+segs_rua = []
+for r in D['ruas']:
+    if len(r['pts']) < 2 or r.get('tunel'): continue
+    pts = TL(r['pts'])
+    for a, b in zip(pts, pts[1:]): segs_rua.append((a, b, r))
+
+
+def rua_perto(x, y):
+    melhor = None
+    for a, b, r in segs_rua:
+        dx, dy = b[0] - a[0], b[1] - a[1]; L2 = dx * dx + dy * dy
+        t = 0 if L2 < 1e-6 else max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2))
+        px, py = a[0] + dx * t, a[1] + dy * t; dd = math.hypot(x - px, y - py)
+        if melhor is None or dd < melhor[0]: melhor = (dd, px, py, r, math.atan2(dy, dx))
+    return melhor
+
+
+for i, pt in enumerate(D['pontos']):
+    x, y = T(*pt['p']); r = random.Random(i * 13 + 1); k = pt['k']
+    if not (-10 <= x <= LARG_M + 10 and -ALT_M - 10 <= y <= 10): continue
+    if k == 'arvore':
+        if r.random() < 0.25: P.arvore_grande(K, M, x, y, r)
+        else: P.arvore(K, M, x, y, h=r.uniform(4.5, 7.0), r=r.uniform(1.8, 2.8))
+    elif k == 'palmeira': P.palmeira(K, M, x, y, r)
+    elif k == 'poste_luz':
+        m = rua_perto(x, y); rumo = math.atan2(m[2] - y, m[1] - x) if m and m[0] > 0.5 else 0.0
+        dupla = m and m[3]['tipo'] in ('trunk', 'primary') and m[0] > 4
+        P.poste_led(K, M, x, y, [rumo, rumo + math.pi] if dupla else [rumo])
+    elif k in ('placa_pare', 'placa'):
+        K.cilindro(x, y, 0.15, 0.03, 2.3, M['aluminio'], lados=4)
+        m = rua_perto(x, y); ang = (m[4] if m else 0)
+        Q = P.Quadro(K, x, y, ang)
+        if k == 'placa_pare': Q.cilindro(0, -0.05, 2.3, 0.38, 0.03, M['placa_vm'], lados=8)
+        else: Q.caixa(0, -0.05, 2.1, 0.6, 0.03, 0.6, M['branco'])
+    elif k == 'semaforo':
+        K.cilindro(x, y, 0.15, 0.08, 4.6, M['ferro'], lados=6)
+        m = rua_perto(x, y); rumo = math.atan2(m[2] - y, m[1] - x) if m else 0
+        bx, by = x + math.cos(rumo) * 3.0, y + math.sin(rumo) * 3.0
+        K.tubo((x, y, 4.5), (bx, by, 4.6), 0.05, M['ferro'])
+        K.caixa(bx, by, 3.6, 0.35, 0.3, 1.0, M['preto'], rot=rumo); K.caixa(bx, by - 0.16, 3.7, 0.2, 0.02, 0.2, M['sinal_vd'], rot=rumo)
+    elif k == 'ponto_onibus':
+        m = rua_perto(x, y)
+        if m:
+            ang = math.atan2(m[2] - y, m[1] - x); P.abrigo_onibus(K, M, x, y, ang + math.pi / 2)
+# (os postes de rede: o de concreto com a cruzeta; a fiação de três fios e o feixe dos cabos pretos)
+pontas = []
+for i, pr in enumerate(D['postes_rede']):
+    x, y = T(*pr['p'])
+    pts = P.poste(K, M, x, y, pr['rumo'], trafo=(i % 5 == 2))
+    pontas.append(pts)
+for i, j in D['fios']:
+    a, b = pontas[i], pontas[j]
+    ai = sorted(a, key=lambda p: (p[0] - b[1][0]) ** 2 + (p[1] - b[1][1]) ** 2)
+    for p, q2 in zip(a, b if math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) <= math.hypot(a[0][0] - b[2][0], a[0][1] - b[2][1]) else b[::-1]):
+        P.fio(K, M, p, q2, flecha=0.5, n=6)
+    # (os cabos de telefone e internet, mais baixos e mais caídos: o feixe preto da foto)
+    (ax, ay, _), (bx, by, _) = a[1], b[1]
+    for z, fl in ((6.6, 0.9), (6.3, 1.1), (6.0, 1.0)):
+        P.fio(K, M, (ax, ay, z), (bx, by, z), flecha=fl, n=6)
+print('rua: %d pontos, %d postes de rede, %d vãos de fio | faces: %d' % (len(D['pontos']), len(D['postes_rede']), len(D['fios']), len(K.bm.faces)), flush=True)
+
+# os carros parados na beira das ruas de casa (uns 35%, a cada 14 m)
+CORES_CARRO = M['carro']; nc = 0
+for r in D['ruas']:
+    if r['tipo'] not in ('residential', 'living_street', 'tertiary', 'unclassified') or len(r['pts']) < 2: continue
+    pts = TL(r['pts']); rr = random.Random(len(pts) * 101 + int(abs(pts[0][0]) * 10)); resto = 5.0
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 1: continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; t = resto
+        while t < L - 2:
+            if rr.random() < 0.35:
+                lado = rr.choice((-1, 1)); off = r['larg'] / 2 - 1.1
+                cx, cy = a[0] + ux * t - uy * off * lado, a[1] + uy * t + ux * off * lado
+                if dentro_quadro(cx, cy):
+                    if rr.random() < 0.85: P.carro(K, M, cx, cy, math.atan2(uy, ux) + (0 if lado > 0 else math.pi), rr.choice(CORES_CARRO), velho=rr.random() < 0.4)
+                    else: P.moto(K, M, cx, cy, math.atan2(uy, ux), rr.choice(CORES_CARRO))
+                    nc += 1
+            t += 14.0
+        resto = t - L
+print('carros:', nc, '| faces:', len(K.bm.faces), flush=True)
+
+ob = K.terminar('arredores')
+
+# ---------------------------------------------------------------------
+# O ESTÁDIO (o da ficha, posto em pé pela bancada): a arquibancada mais leve, as cores repetidas num material só
+# ---------------------------------------------------------------------
+antes = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=ESTADIO)
+novos = [o for o in bpy.data.objects if o not in antes and o.type == 'MESH']
+for o in list(novos):
+    bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    ex = max(b.x for b in bb) - min(b.x for b in bb); ey = max(b.y for b in bb) - min(b.y for b in bb); ez = max(b.z for b in bb) - min(b.z for b in bb)
+    if ex > 300 or ey > 300 or (ez < 0.05 and ex * ey > 20000):     # (o chão do gerador: o chão é o nosso)
+        bpy.data.objects.remove(o); novos.remove(o)
+for o in novos:
+    if len(o.data.polygons) > 100000:
+        md = o.modifiers.new('leve', 'DECIMATE'); md.ratio = 0.14
+# (as quatro malhas grandes trazem a cor em cada vértice; as 4 mil pecinhas, a cor no material: todas passam a ter a cor
+# no vértice, e o estádio inteiro fica com um material só)
+ref = next((o.data.color_attributes['Color'] for o in novos if 'Color' in o.data.color_attributes), None)
+dom, typ = (ref.domain, ref.data_type) if ref else ('CORNER', 'BYTE_COLOR')
+for o in novos:
+    if 'Color' in o.data.color_attributes: continue
+    m = o.data.materials[0] if o.data.materials else None
+    c = (0.8, 0.8, 0.8)
+    if m and m.use_nodes and m.node_tree.nodes.get('Principled BSDF'): c = tuple(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3])
+    at = o.data.color_attributes.new('Color', typ, dom)
+    for d_ in at.data: d_.color = (*c, 1.0)
+bpy.ops.object.select_all(action='DESELECT')
+for o in novos: o.select_set(True)
+bpy.context.view_layer.objects.active = novos[0]
+bpy.ops.object.convert(target='MESH')
+bpy.ops.object.join()
+est = bpy.context.view_layer.objects.active; est.name = 'estadio'
+for p_ in est.data.polygons: p_.material_index = 0
+est.data.materials.clear()
+mest = bpy.data.materials.new('estadio_cor'); mest.use_nodes = True
+nt = mest.node_tree; bs = nt.nodes['Principled BSDF']; at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'Color'
+nt.links.new(at.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.75
+est.data.materials.append(mest)
+novos_mats = [mest]
+est.location = (est.location.x - X0, est.location.y - Y0, est.location.z)
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+print('estádio: %d triângulos, %d materiais' % (sum(len(p.vertices) - 2 for p in est.data.polygons), len(novos_mats)), flush=True)
+
+# ---------------------------------------------------------------------
+# OS PEDAÇOS (o jogo só desenha o que a câmera vê): o entorno em quadrados de 96 m
+# ---------------------------------------------------------------------
+TAM = 96.0
+bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+bpy.ops.object.mode_set(mode='EDIT')
+pedacos = []
+nx_, ny_ = int(math.ceil((LARG_M + 60) / TAM)), int(math.ceil((ALT_M + 60) / TAM))
+for ix in range(nx_):
+    for iy in range(ny_):
+        bm = bmesh.from_edit_mesh(ob.data)
+        x0, y0 = -30 + ix * TAM, 30 - (iy + 1) * TAM
+        alg = False
+        for f in bm.faces:
+            c = f.calc_center_median(); s = (x0 <= c.x < x0 + TAM or (ix == nx_ - 1 and c.x >= x0) or (ix == 0 and c.x < x0)) and \
+                (y0 <= c.y < y0 + TAM or (iy == 0 and c.y >= y0) or (iy == ny_ - 1 and c.y < y0))
+            f.select_set(s); alg = alg or s
+        bmesh.update_edit_mesh(ob.data)
+        if alg and not (ix == nx_ - 1 and iy == ny_ - 1): bpy.ops.mesh.separate(type='SELECTED')
+bpy.ops.object.mode_set(mode='OBJECT')
+partes = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('arredores')]
+for k, o in enumerate(partes): o.name = 'pedaco_%02d' % k
+print('pedaços:', len(partes), flush=True)
+
+# ---------------------------------------------------------------------
+# A FICHA DO JOGO (as grades vêm da planta) e o modelo
+# ---------------------------------------------------------------------
+S = D['escala']; px = lambda x, y: (round(x * S), round(-y * S))
+cena = D['cena']
+postes = []
+for o in [pp for pp in K.postes]:
+    x, y, lx, ly = o[:4]
+    if dentro_quadro(x, y): postes.append([*px(x, y), *px(lx, ly)])
+nome = D['id'].replace('estadio-', 'estadio_')
+dados = dict(id=D['id'] + '-3d', base=D['id'], familia='arredores-' + D['id'], nome=D['nome'], largura=D['largura'], altura=D['altura'], celula=D['celula'],
+             mascara=D['grades']['mascara'], alturas=D['grades']['alturas'], pisos=D['grades']['pisos'], postes=postes,
+             spawns=cena['spawns'], entradas=cena['entradas'], fugas=cena.get('fugas', []), pmPostos=cena.get('pmPostos', []),
+             filas=cena.get('filas', []), grades=cena.get('grades', []), assentos=cena.get('assentos', []), escala=S, arredores=True)
+with open(os.path.join(SAIDA, nome + '.json'), 'w') as f: json.dump(dados, f, ensure_ascii=False)
+bpy.ops.object.select_all(action='DESELECT')
+for o in partes + [est]: o.select_set(True)
+bpy.context.view_layer.objects.active = est
+bpy.ops.export_scene.gltf(filepath=os.path.join(SAIDA, nome + '.glb'), export_format='GLB', use_selection=True,
+                          export_image_format='JPEG', export_jpeg_quality=82, export_apply=True, export_yup=True,
+                          export_texcoords=True, export_normals=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
+                          export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+                          export_draco_position_quantization=14, export_draco_normal_quantization=8, export_draco_texcoord_quantization=10)
+tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in partes + [est])
+print('TRIANGULOS', tri, '| glb %.1f MB' % (os.path.getsize(os.path.join(SAIDA, nome + '.glb')) / 1e6), flush=True)
+
+if '--vistas' in sys.argv:
+    # (fotos de conferência, da altura de quem anda: uma rua de casa, a avenida, o portão)
+    vs = []
+    alvos = [(e['x'], e['y']) for e in cena['entradas']] + [(sp['x'], sp['y']) for sp in cena['spawns'][::2]]
+    for (x, y) in alvos[:6]:
+        bx, by = x / S, -y / S
+        m = rua_perto(bx, by)
+        cx, cy = (m[1], m[2]) if m and m[0] < 30 else (bx, by)
+        vs.append((cx + 3, cy + 3, 1.7, cx - 20, cy - 8, 2.5))
+    for (u, v, au, av) in [(-200, -250, -180, -230), (150, -260, 100, -250)]:
+        x, y = T(u, v); m = rua_perto(x, y)
+        if m: vs.append((m[1], m[2], 1.7, m[1] + 25 * math.cos(m[4]), m[2] + 25 * math.sin(m[4]), 2.2))
+    B.vistas(os.path.join(SAIDA, 'vista_' + nome), vs, amostras=int(os.environ.get('AMOSTRAS', '10')))
+if '--sem-foto' not in sys.argv:
+    # a foto de cima (a cena 2D quando o 3D não sobe): um quarto do tamanho do tabuleiro
+    B.W, B.H, B.W_PX, B.H_PX = LARG_M, ALT_M, D['largura'] // 4, D['altura'] // 4
+    B.foto_de_cima(os.path.join(SAIDA, nome + '.png'), amostras=int(os.environ.get('AMOSTRAS', '16')))
+print('PRONTO', D['id'])

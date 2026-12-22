@@ -469,18 +469,62 @@ async function montarCenarioBlender(F, anisotropia) {
 }
 /* as variações de cada cena do jogo (a "rua" tem três) */
 const VARIANTES = {};
-for (const [id, f] of Object.entries(CENAS)) { const k = f.familia || f.base; (VARIANTES[k] = VARIANTES[k] || []).push(id); }
+for (const [id, f] of Object.entries(CENAS)) { if (f.arredores) continue; const k = f.familia || f.base; (VARIANTES[k] = VARIANTES[k] || []).push(id); }
 /* a ficha vira cena do jogo: o que é da cena-base (o gatilho, a saída, os textos) fica */
 function registrarCenas() {
   const T = window.TO && TO.dados && TO.dados.cenas;
   if (!T) return;
   for (const [id, f] of Object.entries(CENAS)) {
+    if (f.arredores) { registrarArredores(id, f, T); continue; }
     if (T[id] || !T[f.base]) continue;
     T[id] = Object.assign({}, T[f.base], {
       id, blender: id, largura: f.largura, altura: f.altura, celula: f.celula, imagem: f.imagem, mascara: f.mascara,
       spawns: f.spawns, entradas: f.entradas, fugas: f.fugas, pmPostos: f.pmPostos,
       blocos: [], poligonos: { caminhavel: [], bloqueio: [] }, grades: [], varais: [], enfeites: [], foto: true
     }, f.textos || {});
+  }
+}
+
+/* OS ARREDORES DE VERDADE EM 3D (o Castelão, 22/12/2026): a cena do Blender (o chão, os prédios do mapa onde estão, o estádio)
+   vale pra cada variação da cena de fora do estádio (quem é mandante muda os bondes, as entradas e as fugas). Os marcadores
+   vêm da cena 2D de verdade, ampliados pros 13 px/m do 3D e postos na célula andável mais perto da planta nova (que é mais
+   fiel: não se anda no terreno das casas nem através de cerca). O resto da cena (soFora, os textos) fica como é. */
+function gradeDeAndar(txt, cols) {
+  const linhas = String(txt || '').split(';'), g = new Uint8Array(linhas.length * cols);
+  linhas.forEach((l, r) => { let k = 0, v = 0; for (const n of l.split(',')) { const c = +n || 0; if (v) g.fill(1, r * cols + k, r * cols + k + c); k += c; v ^= 1; } });
+  return g;
+}
+function registrarArredores(id, f, T) {
+  const AR = (TO.dados && TO.dados.arredoresReais) || {};
+  const C = f.celula, cols = Math.round(f.largura / C), rows = Math.round(f.altura / C);
+  let anda = null;
+  const livre = p => {
+    anda = anda || gradeDeAndar(f.mascara, cols);
+    const c0 = Math.floor(p.x / C), r0 = Math.floor(p.y / C), ok = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols && anda[r * cols + c];
+    if (ok(r0, c0)) return p;
+    for (let raio = 1; raio < 60; raio++)
+      for (let dr = -raio; dr <= raio; dr++)
+        for (let dc = -raio; dc <= raio; dc++) {
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== raio || !ok(r0 + dr, c0 + dc)) continue;
+          return Object.assign({}, p, { x: (c0 + dc + 0.5) * C, y: (r0 + dr + 0.5) * C });
+        }
+    return p;
+  };
+  for (const [k, R] of Object.entries(AR)) {
+    if (k.split('@')[0] !== f.base) continue;
+    const nome = id + k.slice(f.base.length);
+    if (T[nome]) continue;
+    const e = M / (R.escala || M), xy = v => Math.round(v * e);
+    const ponto = p => Object.assign({}, p, { x: xy(p.x), y: xy(p.y) }, p.raio ? { raio: xy(p.raio) } : {});
+    T[nome] = Object.assign({}, R, {
+      blender: id, largura: f.largura, altura: f.altura, celula: C, escala: M, imagem: f.imagem, mascara: f.mascara,
+      spawns: (R.spawns || []).map(p => livre(ponto(p))), entradas: (R.entradas || []).map(p => livre(ponto(p))),
+      fugas: (R.fugas || []).map(p => livre(ponto(p))), pmPostos: (R.pmPostos || []).map(p => livre(ponto(p))),
+      assentos: R.assentos ? R.assentos.map(ponto) : R.assentos,
+      filas: (R.filas || []).map(q => Object.assign({}, q, { pontos: (q.pontos || []).map(([x, y]) => [xy(x), xy(y)]), espessura: xy(q.espessura || 8) })),
+      grades: (R.grades || []).map(g => Object.assign({}, g, { de: ponto(g.de), ate: ponto(g.ate), espessura: xy(g.espessura || 8) })),
+      poligonos: { caminhavel: [], bloqueio: [] }, blocos: [], foto: true
+    });
   }
 }
 
@@ -931,6 +975,17 @@ const ultima = {};
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
+  /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
+  if ((!id || id === 'arredores') && config && config.estadioLP) {
+    registrarCenas();
+    const lp = String(config.estadioLP), base = lp.split('@')[0];
+    const achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
+    const nome = achada && achada[0] + lp.slice(base.length);
+    if (nome && TO.dados.cenas[nome]) {
+      try { palco.pedirCenario(achada[0]); } catch (e) { console.error(e); }
+      return { renderizador: palco, local: nome, falhou() { console.warn('os arredores em 3D não montaram: a cena de cima'); } };
+    }
+  }
   if (!CENAS_3D.test(id) && !CENAS[id]) return null;
   /* a cena que tem variação feita no Blender sorteia uma (sem repetir a última); `?cena3d=rua-b` escolhe */
   registrarCenas();

@@ -230,6 +230,11 @@ def gerar_texturas(semente=7):
     m = 24
     a1 = ((xx + yy) % m) < 2; a2 = ((xx - yy) % m) < 2
     T['tela'] = _img('tela', np.full((N, N, 3), 0.35), (a1 | a2).astype(float))
+    # A GRADE DE FERRO (a da janela, o portão de lança): barras em pé a cada 13 cm e uma deitada no meio, recortadas no alfa —
+    # um quadro só no lugar de dezenas de barras (os arredores dos estádios têm milhares de janelas)
+    yy, xx = np.mgrid[0:N, 0:N]
+    barra = ((xx % (N * 0.13)) < N * 0.022) | (np.abs(yy - N * 0.5) < N * 0.014)
+    T['grade'] = _img('grade', np.full((N, N, 3), 0.12), barra.astype(float))
     # A FLOR (a buganvília): o verde da folha salpicado de rosa
     v = fbm(N, rng, 12, 4); fl = fbm(N, rng, 20, 3) > 0.52
     rgb = np.stack([0.20 + 0.2 * v, 0.36 + 0.2 * v, 0.14 + 0.1 * v], axis=2)

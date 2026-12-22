@@ -22,7 +22,7 @@ confere, célula a célula, que cada bonde chega da saída dele até a entrada.
 
   python3 ferramentas/blender/arredores_planta.py dados.json pontos.mjs satelite.jpg solido.json planta.json [CEL=16]
 """
-import json, sys
+import json, sys, zlib
 from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw
@@ -37,7 +37,7 @@ SAT = np.asarray(Image.open(sys.argv[3]).convert('RGB'))
 SOLIDO = Polygon(json.load(open(sys.argv[4]))).buffer(0)
 SAIDA = sys.argv[5]
 CEL = int(sys.argv[6]) if len(sys.argv) > 6 else 16
-q = d['quadro']; cu, cv, U, V = q.get('cu', 0), q.get('cv', 0), q['u'], q['v']
+QD = q = d['quadro']; cu, cv, U, V = q.get('cu', 0), q.get('cv', 0), q['u'], q['v']
 S = d['escala']; WA, HA = d['largura'], d['altura']
 COLS, ROWS = WA // CEL, HA // CEL
 QUADRO = box(cu - U, cv - V, cu + U, cv + V)
@@ -258,17 +258,142 @@ def mascara(arr):
 meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
 pontos = []
 for pt in P['pontos']:
-    if pt['k'] in ('arvore', 'poste_luz', 'poste_rede', 'semaforo', 'ponto_onibus', 'banco', 'lixeira', 'hidrante', 'orelhao', 'placa_pare', 'placa', 'faixa'):
+    if pt['k'] in ('arvore', 'poste_luz', 'semaforo', 'ponto_onibus', 'banco', 'lixeira', 'hidrante', 'orelhao', 'placa_pare', 'placa', 'outdoor'):
         g = Point(pt['p'])
         if not GRANDE.contains(g) or casas.contains(g) or SOLIDO.contains(g): continue
         if pt['k'] == 'arvore' and asfalto.contains(g): continue
         pontos.append({'k': pt['k'], 'p': pt['p']})
+# ---------------- O DETALHE DAS RUAS (o que o Street View mostra) ----------------
+# (dono, 22/12/2026: "Lembre-se de redesenhar as ruas do Castelão com o detalhismo que você tirou das fotos do street view")
+AVENIDA = ('trunk', 'primary', 'secondary', 'tertiary')
+# a calçada de avenida é de bloquete vermelho (a ciclovia e o passeio da Paulino Rocha, da Alberto Craveiro); a de rua de casa, cimento
+calc_av = soma(faixa(r['pts'], r['larg'] / 2 + calc) for r in ruas if r['tipo'] in AVENIDA and not r.get('tunel')).difference(asfalto).intersection(calcada)
+calc_rua = calcada.difference(calc_av)
+# o muro: a rua fica à direita de quem anda pela linha (a fachada do muro olha pra −y do quadro do pedaço, como as casas)
+def pela_direita(m):
+    l = LineString(m)
+    if l.length < 0.5: return m
+    meio = l.interpolate(0.5, normalized=True); a = l.interpolate(max(0, l.length / 2 - 0.3)); b = l.interpolate(min(l.length, l.length / 2 + 0.3))
+    dx, dy = b.x - a.x, b.y - a.y; n = (dx * dx + dy * dy) ** 0.5 or 1
+    dir_ = Point(meio.x + dy / n * 1.2, meio.y - dx / n * 1.2)
+    return m if via.contains(dir_) else m[::-1]
+muros = [pela_direita(m) for m in muros]
+# cada cerca: a grade alta do estádio (perto dele) ou o guarda-corpo de madeira dos terrenos vazios da avenida
+perto_est = SOLIDO.buffer(70)
+for c in cercas:
+    if c['tipo'] == 'fence': c['tipo'] = 'grade_estadio' if LineString(c['pts']).intersects(perto_est) else 'guarda_corpo'
+# a faixa de pedestre: o rumo e a largura da rua mais perto
+def rua_perto(pt, so=None):
+    melhor = None
+    for r in ruas:
+        if len(r['pts']) < 2 or r.get('tunel') or (so and r['tipo'] not in so): continue
+        l = LineString(r['pts']); dd = l.distance(pt)
+        if melhor is None or dd < melhor[0]: melhor = (dd, r, l)
+    return melhor
+faixas, palmeiras, arvores = [], [], []
+for pt in P['pontos']:
+    g = Point(pt['p'])
+    if not GRANDE.contains(g): continue
+    if pt['k'] == 'faixa':
+        m = rua_perto(g)
+        if not m or m[0] > 6: continue
+        _, r, l = m; t = l.project(g); a = l.interpolate(max(0, t - 0.5)); b = l.interpolate(min(l.length, t + 0.5))
+        import math as _m
+        faixas.append({'p': [round(g.x, 2), round(g.y, 2)], 'rumo': round(_m.atan2(b.y - a.y, b.x - a.x), 3), 'larg': r['larg']})
+# a árvore no canteiro do meio da avenida é coqueiro (a rotatória, o canteiro da Paulino Rocha); as outras, castanhola e oiti
+canteiro = soma(faixa(r['pts'], r['larg'] / 2 + 7) for r in ruas if r['tipo'] in ('trunk', 'primary')).difference(calcada).difference(piso)
+for pt in pontos:
+    if pt['k'] == 'arvore' and canteiro.contains(Point(pt['p'])): pt['k'] = 'palmeira'
+# os postes de rede do mapa e, onde a rua de casa não tem nenhum, um a cada 32 m na calçada (o lado da rua troca a cada quarteirão)
+rede = [Point(pt['p']) for pt in P['pontos'] if pt['k'] == 'poste_rede' and QUADRO.contains(Point(pt['p']))]
+for r in ruas:
+    if r['tipo'] not in ('residential', 'living_street', 'tertiary', 'unclassified') or len(r['pts']) < 2 or r.get('tunel'): continue
+    l = LineString(r['pts']).intersection(QUADRO)
+    for s in getattr(l, 'geoms', [l]):
+        if s.geom_type != 'LineString' or s.length < 20: continue
+        if sum(1 for q in rede if s.distance(q) < r['larg'] / 2 + 4) >= s.length / 45: continue
+        lado = 1 if (zlib.crc32(r.get('nome', '').encode()) & 1) else -1; pos = 6.0
+        while pos < s.length - 4:
+            a = s.interpolate(pos - 0.5); b = s.interpolate(pos + 0.5); dx, dy = b.x - a.x, b.y - a.y; n = (dx * dx + dy * dy) ** 0.5 or 1
+            off = r['larg'] / 2 + 0.45
+            c0 = s.interpolate(pos); q = Point(c0.x - dy / n * off * lado, c0.y + dx / n * off * lado)
+            if not casas.contains(q) and not any(q.distance(o) < 12 for o in rede): rede.append(q)
+            pos += 32
+# a fiação: cada poste de rede liga no mais perto da mesma rua (a corrente de postes), até 48 m
+fios = []
+rp = [(q, rua_perto(q)) for q in rede]
+usados = set()
+for i, (q, m) in enumerate(rp):
+    viz = sorted(((q.distance(o), j) for j, (o, mo) in enumerate(rp) if j != i and mo and m and mo[1] is m[1]), key=lambda x: x[0])[:2]
+    for dd, j in viz:
+        if dd > 48 or (min(i, j), max(i, j)) in usados: continue
+        usados.add((min(i, j), max(i, j))); fios.append([i, j])
+postes_rede = [{'p': [round(q.x, 2), round(q.y, 2)], 'rumo': 0.0} for q in rede]
+for k, (q, m) in enumerate(rp):
+    if m:
+        l = m[2]; t = l.project(q); c = l.interpolate(t); import math as _m
+        postes_rede[k]['rumo'] = round(_m.atan2(c.y - q.y, c.x - q.x), 3)        # (a luminária aponta pra rua)
+# a fachada de cada prédio: o contorno no sentido anti-horário e as paredes que dão pra rua (a 4 m da calçada ou do piso), onde
+# entram a porta, a janela, o portão e a porta de enrolar; as de fundo ficam lisas
+from shapely.geometry.polygon import orient
+rua_ou_piso = unary_union([via, piso]).buffer(0.5)
+for p in predios:
+    g = orient(p['g'], 1.0); p['g'] = g
+    cs = list(g.exterior.coords)[:-1]; fr = []
+    for i in range(len(cs)):
+        (x0, y0), (x1, y1) = cs[i], cs[(i + 1) % len(cs)]
+        L = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        if L < 2.2: continue
+        nx, ny = (y1 - y0) / L, -(x1 - x0) / L
+        if rua_ou_piso.contains(Point((x0 + x1) / 2 + nx * 4, (y0 + y1) / 2 + ny * 4)): fr.append(i)
+    p['frente'] = fr
+# O CHÃO DO SATÉLITE: o terreno aberto que o mapa não marca (o estacionamento, o gramado, o calçamento em volta do estádio)
+# sai da cor do satélite, em quadrados de 2 m, com o filtro da maioria pra não sair sarapintado
+blk = SAT[:SAT.shape[0] // 4 * 4, :SAT.shape[1] // 4 * 4].reshape(SAT.shape[0] // 4, 4, SAT.shape[1] // 4, 4, 3).mean(axis=(1, 3))
+R_, G_, B_ = blk[..., 0], blk[..., 1], blk[..., 2]
+lum = (R_ + G_ + B_) / 3; sat_ = blk.max(axis=2) - blk.min(axis=2)
+cls = np.zeros(lum.shape, np.uint8)                                          # 0: areia batida
+cls[(G_ > R_ + 3) & (G_ >= B_)] = 1                                          # 1: grama, mato
+cls[(lum < 105) & (sat_ < 32) & (cls == 0)] = 2                              # 2: asfalto (o estacionamento)
+cls[(lum > 150) & (sat_ < 30) & (cls == 0)] = 3                              # 3: concreto, calçamento
+for _ in range(2):
+    cont = np.zeros(cls.shape + (4,), np.int32)
+    pad = np.pad(cls, 1, mode='edge')
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            sl = pad[1 + dy:1 + dy + cls.shape[0], 1 + dx:1 + dx + cls.shape[1]]
+            for k in range(4): cont[..., k] += (sl == k)
+    cls = cont.argmax(axis=2).astype(np.uint8)
+livre_sat = QUADRO.difference(unary_union([via, piso, casas, particular, verde]))
+sat_chao = {}
+for k, nome in ((1, 'sat_grama'), (2, 'sat_asfalto'), (3, 'sat_concreto')):
+    caixas = []
+    for r in range(cls.shape[0]):
+        row = cls[r] == k; c = 0
+        while c < len(row):
+            if row[c]:
+                c0 = c
+                while c < len(row) and row[c]: c += 1
+                u0 = (cu - U) + c0 * 2; u1 = (cu - U) + c * 2; v1 = (cv + V) - r * 2; v0 = v1 - 2
+                caixas.append(box(u0, v0, u1, v1))
+            else: c += 1
+    g = unary_union(caixas).buffer(0.6).buffer(-0.6).simplify(0.8).intersection(livre_sat) if caixas else Polygon()
+    sat_chao[nome] = g
+log('chão do satélite: grama %.0f m², asfalto %.0f m², concreto %.0f m²' % tuple(sat_chao[k].area for k in ('sat_grama', 'sat_asfalto', 'sat_concreto')))
+# (as vias de serviço em volta do estádio são o calçamento de concreto da esplanada, não asfalto: o satélite mostra)
+so_ruas = soma(faixa(r['pts'], r['larg'] / 2) for r in ruas if r['tipo'] not in ('service',) + A_PE and not r.get('tunel'))
+esplanada_srv = asfalto.difference(so_ruas.buffer(0.2)).intersection(SOLIDO.buffer(160))
+log('esplanada (vias de serviço perto do estádio): %.0f m²' % esplanada_srv.area)
+log('fachadas pra rua:', sum(len(p['frente']) for p in predios), 'paredes em', sum(1 for p in predios if p['frente']), 'prédios')
+log('detalhe: %d faixas, %d postes de rede (%d do mapa), %d vãos de fio' % (len(faixas), len(rede), sum(1 for pt in P['pontos'] if pt['k'] == 'poste_rede'), len(fios)))
+
 saida = {
-    'id': d['id'], 'nome': d['nome'], 'quadro': q, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
-    'chao': {'asfalto': polis(asfalto), 'calcada': polis(calcada), 'piso': polis(piso),
-             'verde': polis(verde.intersection(GRANDE)), 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2)},
+    'id': d['id'], 'nome': d['nome'], 'quadro': QD, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
+    'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
+             'verde': polis(verde.intersection(GRANDE)), **{k: polis(g, 3) for k, g in sat_chao.items()}, 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2)},
     'meiofio': linhas(meiofio),
-    'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts') if k in r} for r in ruas],
+    'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel') if k in r} for r in ruas],
+    'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,
     'predios': [{k: v for k, v in p.items() if k != 'g'} | {'pts': [[round(x, 2), round(y, 2)] for x, y in p['g'].exterior.coords[:-1]]} for p in predios],
     'muros': muros, 'cercas': cercas, 'pontos': pontos, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
     'portoes': d.get('portoes', []), 'filas': d.get('filas', []), 'pm': d.get('pm', []),
