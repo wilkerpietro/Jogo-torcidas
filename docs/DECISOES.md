@@ -16688,6 +16688,31 @@ O que mudou:
 
 As sete cenas foram regeradas e publicadas.
 
+## Os arredores dos estádios em 3D: as decisões do dono e o piloto no Castelão (dono, 22/12/2026)
+
+Pedido: "veja os projetos dos arredores que já tínhamos desenvolvido pra aprimorar eles e transformar em cena 3d".
+
+As respostas do dono:
+- **Tamanho:** o mapa inteiro, tudo detalhado. A chegada inteira fica em 3D, das pontas da rua até o portão.
+- **Piloto:** o Castelão.
+- **Estádio:** o low-poly que já existe, exportado do gerador (`exportar3d.js`). O entorno é feito no Blender.
+- **Melhorias (todas):**
+  - portão de verdade, com pórtico, marquise, catraca, bilheteria e funil;
+  - polícia completa, com viaturas, cavalaria e choque;
+  - rua de dia de jogo, com ambulantes, bares, carros, bandeiras e torcedores comuns;
+  - casas no estilo novo.
+- **Fidelidade:** "Busque imagens no street view de cada ponto pra fazer de forma mais fiel". As imagens vêm da Map Tiles API do Google (Street View e satélite), com a chave guardada no ambiente como segredo de rede (`tile.googleapis.com`, cabeçalho `X-Goog-Api-Key`). Servem só de referência e ficam fora do repositório, como as fotos.
+- **As casas na posição real.** O dono: "Na verdade as casas devem existir na posição a vida real, você tá fazendo casas sem parar na beira da estrada, eu não entendi isso, abandone seus conceitos antigos".
+  - Saem os lotes inventados do 2D (um a cada 7 a 12 m dos dois lados de cada rua).
+  - Entram só as construções do mapa, com o contorno do OpenStreetMap e a altura dele, conferidas no Street View e no satélite.
+  - Onde o mapa não tem a construção, ela é desenhada à mão no lugar em que está no satélite.
+- **Onde se anda (proposta minha, a conferir):** no 3D, anda-se em todo chão aberto de verdade (esplanada, estacionamento, terreno), e não só na rua e no anel do estádio. Bloqueia o que bloqueia na vida real: construção, muro e grade.
+
+O que já existe:
+- **`window.dadosArredores(id, px)`** (bancada): tira da cena de fora as ruas, os prédios e as áreas do mapa, o chão andável, os portões, as grades, as filas e a PM. Com `px`, vêm também a máscara e os marcadores no tamanho de verdade, a 13 px/m como as outras cenas 3D. O Castelão fica com 9.984 × 8.728 px.
+- **`ferramentas/blender/arredores_planta.py`**: com o shapely, faz os polígonos do chão (asfalto, calçada, piso e verde) e as linhas do meio-fio.
+- **O estádio exportado:** 400 mil triângulos, dos quais 316 mil são a arquibancada. O chão de 1.400 m do gerador fica de fora.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

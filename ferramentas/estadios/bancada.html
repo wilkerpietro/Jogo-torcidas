@@ -198,6 +198,24 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
   let s = ''; const b = new Uint8Array(bin); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
   return { glb: btoa(s), malhas: raiz.children.length, quadro: ar.quadro, portoes: (ar.portoes || []).map(g => ({ n: g.n, nome: g.nome, u: g.u, v: g.v })) };
 };
+/* OS ARREDORES EM 3D, FEITOS NO BLENDER (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos desenvolvido pra
+   aprimorar eles e transformar em cena 3d"): tudo o que o gerador sabe da cena de fora — as ruas, os lotes das casas, os
+   prédios e as áreas do mapa, o chão andável, os portões, as grades, as filas, a PM —, em metros do quadro da ficha, pro
+   ferramentas/blender/arredores.py montar a cena 3D em cima do mesmo mapa. Com `px` (px por metro da cena 3D, 13 como as
+   outras cenas do palco), vêm também a máscara e os marcadores da cena no tamanho de verdade. */
+window.dadosArredores = function (id, px) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
+  const ar = ficha.arredores, prep = preparar(ficha), cu = ar.quadro.cu || 0, cq = ar.quadro.cv || 0, s = px || 13;
+  const WA = Math.round(2 * ar.quadro.u * s / CEL) * CEL, HA = Math.round(2 * ar.quadro.v * s / CEL) * CEL;
+  const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
+  return { id, nome: ficha.nome, soFora: !!ar.soFora, padrao: !!ar.padrao, quadro: ar.quadro, largura: WA, altura: HA, escala: s, calcada: prep.calc,
+    ruas: prep.ruas.map(r => ({ nome: r.nome || '', tipo: r.tipo, larg: r.larg, ponte: !!r.ponte, tunel: !!r.tunel, pts: r.pts })),
+    lotes: prep.lotes, predios: prep.osm.predios.filter(p => p.tipo !== 'stadium').map(p => Object.assign({}, p, (ar.predios && ar.predios[p.nome]) || {})),
+    areas: prep.osm.areas, pisos: ar.pisos || [], portoes: ar.portoes || [], grades: ar.grades || [], filas: ar.filas || [], pm: ar.pm || [], muros: ar.muros || [],
+    limite: ar.limite || null, entorno: ar.entorno || [], corQuadra: ar.corQuadra || null,
+    mascara: px ? mascaraArredores(prep, paraMetros, WA, HA, CEL) : null,
+    cena: px ? Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) : null };
+};
 window.FICHAS = Object.keys(FICHAS);
 window.COM_ARREDORES = Object.keys(FICHAS).filter(id => FICHAS[id].arredores);
 window.pronto = true;
