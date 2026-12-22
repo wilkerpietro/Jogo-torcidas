@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=aa1e0093ba';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=8ce1d1c503';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2855,6 +2855,8 @@ let escalaDoTabuleiro = () => 1;
           v = {faisca};
           const zona = new THREE.Mesh(g.anel, new THREE.MeshBasicMaterial({color:'#e25028', transparent:true, opacity:0.4, depthWrite:false, side:THREE.DoubleSide}));
           zona.rotation.x = -Math.PI/2; zona.scale.setScalar(raioBomba); zona.visible = false; scene.add(zona);
+          /* o círculo do meio, onde ela machuca mais (acompanha o de fora) */
+          const miolo = new THREE.Mesh(g.anel, zona.material); miolo.scale.setScalar(((TO.diaJogo.combate && TO.diaJogo.combate.MIOLO_BOMBA) || 46)/raioBomba); zona.add(miolo);
           v.zona = zona;
         }
         grupo.add(corpo);

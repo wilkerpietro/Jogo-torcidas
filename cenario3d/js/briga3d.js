@@ -48,14 +48,14 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=aa1e0093ba';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=aa1e0093ba';
-import { criarMotor } from './movimentos3d.js?v=aa1e0093ba';
-import { GLTFLoader } from './GLTFLoader.js?v=aa1e0093ba';
-import { DRACOLoader } from './DRACOLoader.js?v=aa1e0093ba';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, JANELA_GLSL } from './leve3d.js?v=aa1e0093ba';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=aa1e0093ba';
-import { CENAS } from '../dados/cenas_blender.js?v=aa1e0093ba';
+import { criarBarras } from './barras_vida.js?v=8ce1d1c503';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8ce1d1c503';
+import { criarMotor } from './movimentos3d.js?v=8ce1d1c503';
+import { GLTFLoader } from './GLTFLoader.js?v=8ce1d1c503';
+import { DRACOLoader } from './DRACOLoader.js?v=8ce1d1c503';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, JANELA_GLSL } from './leve3d.js?v=8ce1d1c503';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=8ce1d1c503';
+import { CENAS } from '../dados/cenas_blender.js?v=8ce1d1c503';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -445,7 +445,7 @@ function copaQueAbre(mat) {
   mat.customProgramCacheKey = () => 'copaQueAbre';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=aa1e0093ba');
+  const mod = await import('../dados/' + F.modelo + '?v=8ce1d1c503');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1003,6 +1003,10 @@ void main() {
     const zona = new THREE.Mesh(new THREE.CircleGeometry(1, 48), cor('#e25028', 0.2));
     const aro = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), cor('#ff7846', 0.9));
     for (const m of [zona, aro]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 12; }
+    /* o miolo: o círculo do meio, onde a bomba machuca muito mais (acompanha o tamanho da zona) */
+    const fm = (TO.diaJogo.ponte.mioloBomba || 46) / (TO.diaJogo.ponte.raioBomba || 92);
+    const miolo = new THREE.Mesh(new THREE.CircleGeometry(fm, 40), cor('#e01c14', 0.42)), aroM = new THREE.Mesh(new THREE.RingGeometry(fm * 0.93, fm, 48), cor('#ffd04a', 0.9));
+    miolo.position.z = 0.02; aroM.position.z = 0.03; miolo.renderOrder = aroM.renderOrder = 13; zona.add(miolo, aroM);
     const R = (TO.diaJogo.ponte.alcanceBomba || 210), pts = [];
     for (let i = 0; i <= 72; i++) pts.push(new THREE.Vector3(Math.cos(i / 72 * 2 * Math.PI) * R, 0, Math.sin(i / 72 * 2 * Math.PI) * R));
     const alcance = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, dashSize: 0.35 * M, gapSize: 0.45 * M, depthWrite: false, fog: false }));
@@ -1022,10 +1026,13 @@ void main() {
     if (!m || !l || !l.lider) { if (mira) { mira.g.visible = false; mira.dica.hidden = true; } return; }
     if (!mira) mira = montarMira();
     mira.g.visible = true;
-    const raio = Pt.raioBomba || 92, pul = 0.5 + 0.5 * Math.sin(performance.now() / 140), y = 0.08 * M;
+    const raio = Pt.raioBomba || 92, pul = 0.5 + 0.5 * Math.sin(performance.now() / 140);
+    /* (no piso mais alto da roda: na praça e na calçada, mais altas que a rua, a zona ficava enterrada) */
+    const chao = (x, z, r) => { let a = 0; if (cenario && cenario.pisoEm) for (let i = 0; i < 9; i++) a = Math.max(a, cenario.pisoEm(x + (i ? Math.cos(i * 0.785) * r : 0), z + (i ? Math.sin(i * 0.785) * r : 0)) || 0); return a; };
+    const y = chao(m.x, m.y, raio * 0.8) + 0.08 * M;
     mira.zona.position.set(m.x, y, m.y); mira.zona.scale.set(raio, raio, 1); mira.zona.material.opacity = 0.14 + 0.1 * pul;
     mira.aro.position.set(m.x, y + 0.01, m.y); mira.aro.scale.set(raio, raio, 1); mira.aro.material.opacity = 0.65 + 0.3 * pul;
-    mira.alcance.position.set(l.x, y, l.y);
+    mira.alcance.position.set(l.x, chao(l.x, l.y, (Pt.alcanceBomba || 210) * 0.95) + 0.08 * M, l.y);
     const P = mira.arco.geometry.attributes.position, y0 = 1.5 * M, dist = Math.hypot(m.x - l.x, m.y - l.y), h = Math.max(1.2 * M, dist * 0.3);
     for (let i = 0; i <= 32; i++) { const k = i / 32; P.setXYZ(i, l.x + (m.x - l.x) * k, y0 + (y - y0) * k + 4 * h * k * (1 - k), l.y + (m.y - l.y) * k); }
     P.needsUpdate = true; mira.arco.geometry.computeBoundingSphere(); mira.arco.computeLineDistances();
@@ -1053,7 +1060,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=aa1e0093ba', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=8ce1d1c503', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1154,7 +1161,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=aa1e0093ba&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=8ce1d1c503&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

@@ -66,7 +66,7 @@ const noiteLigada = () => { try { return localStorage.getItem('briga3d-dia') !==
    e o bonde deles vem pra cima),
    aoLimpar(), semGrades (o boneco não desenha as grades do combate) e
    comDia(discos) (os bonecos do dia de jogo que ficam em volta) } */
-import { criarBarras } from './barras_vida.js?v=aa1e0093ba';
+import { criarBarras } from './barras_vida.js?v=8ce1d1c503';
 export function palcoDeBriga(o) {
   const { C, M } = o, K = o.escala || 1, NOITE = noiteLigada(), VIS = NOITE ? VISTAS_NOITE : (o.vistas || VISTAS);
   /* A HORA NO RELÓGIO DA BRIGA (o HUD do jogo de feed, ponte.js): a da
@@ -259,6 +259,10 @@ export function palcoDeBriga(o) {
     const zona = new THREE.Mesh(new THREE.CircleGeometry(1, 48), cor('#e25028', 0.2));
     const aro = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), cor('#ff7846', 0.9));
     for (const m of [zona, aro]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 12; }
+    /* o miolo: o círculo do meio, onde a bomba machuca muito mais (acompanha o tamanho da zona) */
+    const fm = (TO.diaJogo.ponte.mioloBomba || 46) / (TO.diaJogo.ponte.raioBomba || 92);
+    const miolo = new THREE.Mesh(new THREE.CircleGeometry(fm, 40), cor('#e01c14', 0.42)), aroM = new THREE.Mesh(new THREE.RingGeometry(fm * 0.93, fm, 48), cor('#ffd04a', 0.9));
+    miolo.position.z = 0.02; aroM.position.z = 0.03; miolo.renderOrder = aroM.renderOrder = 13; zona.add(miolo, aroM);
     const V = (x, z) => new THREE.Vector3(x, 0, z);
     const xis = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V(-1, -1), V(1, 1), V(1, -1), V(-1, 1)]),
                                        new THREE.LineBasicMaterial({ color: '#ffdc5a', transparent: true, depthWrite: false }));

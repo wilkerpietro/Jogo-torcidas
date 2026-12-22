@@ -17274,7 +17274,7 @@ O dono: "Equilibre", depois de saber que na praça, com forças iguais, o jogado
 
 - **O erro do teste**: as bombas do jogador simulado saíam com a mira no formato errado e não acertavam ninguém; as do rival acertavam. O botão de bomba do jogo sempre mirou certo. O "18 de 64 na praça A" saiu daí.
 - **O rival virava as costas para a dupla de ronda** (`iaRecuo`): na rua a ronda fica perto e só ele recuava, 9 s ou mais, apanhando de graça. Dava para ganhar na rua parado (12 de 14). Na briga de rua em bloco ele não recua mais por causa dela.
-- **A bomba decidia sozinha**: calibrada para gente espalhada, ela pegava dez do bloco de uma vez. Na briga em bloco (`BOMBA_CHEIA`, `BOMBA_PERTO`, `BOMBA_RESTO`) os quatro mais perto levam 60% do dano, com o susto inteiro; os outros levam 12%, um susto curto, e seguem no lugar deles. Igual para os dois lados.
+- **A bomba decidia sozinha**: calibrada para gente espalhada, ela pegava dez do bloco de uma vez. Na briga em bloco (`BOMBA_CHEIA`, `BOMBA_PERTO`, `BOMBA_RESTO`) os quatro mais perto levam 60% do dano, com o susto inteiro; os outros levam 12%, um susto curto, e seguem no lugar deles. Igual para os dois lados. *(Desfeito no mesmo dia: ver "A bomba com dois círculos".)*
 - **Bomba puxa bomba** (`iaArremesso`): o rival joga a primeira quando quer; depois, uma por uma, só responde às nossas.
 - Vale onde a briga é em bloco, estádio e arredores incluídos, menos o recuo da ronda, que é só da rua.
 
@@ -17284,3 +17284,15 @@ O dono: "Equilibre", depois de saber que na praça, com forças iguais, o jogado
 - Com o elenco do teste, uns 5 a 7% mais fraco: 12 de 18 na praça A jogando bem; mais ou menos (uma regra antes da última), 0 de 16 na praça A e 5 de 16 na rua A. Diferença pequena de elenco pesa muito.
 - Estádio e arredores: na mesma faixa de antes (4 brigas por cena).
 - Não foi visto dentro de um dia de jogo completo.
+
+### A bomba com dois círculos (22/12/2026)
+
+O dono: "A bomba deve dar bastante dano mesmo, retorne com isso, mas pode ter dois diâmetros de dano dentro dela sendo que o diâmetro central da mais dano". Substitui a divisão por cabeça ("os quatro mais perto") da seção anterior. Vale em toda briga e para os dois lados.
+
+- **O miolo** (`MIOLO_BOMBA`, 46 px, 3,5 m de raio): de 95 de dano no centro a 74 na borda, de uns 160 a 230 de vida; tonto por 1,1 s e jogado longe. Era 58 no centro.
+- **O círculo de fora** (até `RAIO_BOMBA`, 92 px, 7 m): de 34 a 22 de dano, tonto por 0,6 s. Na briga em bloco, quem está nele segue no lugar.
+- **O desenho**: os dois círculos aparecem na mira e na bomba acesa no chão.
+- **A mira estava enterrada** na praça e na calçada, que são mais altas que a rua: só o arco aparecia. Agora ela fica por cima do piso (`pisoEm`).
+- **O rival mira pior na briga em bloco** (erro de 62 px, era 34): com o miolo forte, ele acertava o meio do bonde quase sempre. O dano dele é o mesmo do nosso. "Bomba puxa bomba" continua.
+
+**Medido** (20 contra 20, forças iguais): cada bomba tira do bonde o equivalente a 1,2 a 2 pessoas, contra 0,6 na versão anterior. Mais ou menos: 38 de 90 (42%), igual a antes. Bem: 17 de 18 na praça A. Parado: 3 de 18 na rua A.

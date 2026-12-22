@@ -47984,7 +47984,7 @@ TO.diaJogo.combate = (function(){
   }
 
   const RAIO_BOMBA = 92;   // raio de dano da bomba, em px de cena
-  const BOMBA_CHEIA = 4, BOMBA_PERTO = 0.6, BOMBA_RESTO = 0.12;   // na briga em bloco: quantos ela pega em cheio, a parte do dano deles e a dos outros
+  const MIOLO_BOMBA = 46;  // o círculo do meio (3,5 m), onde ela machuca muito mais
   class Projetil{
     constructor(x,y,ax,ay,tipo,lado){
       this.x=x; this.y=y; this.ox=x; this.oy=y; this.tipo=tipo; this.lado=lado;
@@ -53552,17 +53552,15 @@ TO.diaJogo.combate = (function(){
           break;}
       } else {
         p.explosao=0; som(J,'bomba'); tremerCamera(J,1);
-        /* NO BLOCO, UNS COBREM OS OUTROS (22/12/2026): a bomba foi calibrada com o bonde espalhado; com o bloco junto ela
-           pegava dez de uma vez e decidia a briga sozinha. Os mais perto levam mais; os outros, uma parte pequena,
-           um susto curto, e seguem no lugar deles. Vale pros dois lados */
-        const cheios = J._viva ? new Set(alvos.filter(d=>U.dist2(d.x,d.y,p.x,p.y) < RAIO_BOMBA*RAIO_BOMBA)
-          .sort((a,b)=>U.dist2(a.x,a.y,p.x,p.y)-U.dist2(b.x,b.y,p.x,p.y)).slice(0, BOMBA_CHEIA)) : null;
+        /* OS DOIS CÍRCULOS (dono, 22/12/2026: "a bomba deve dar bastante dano mesmo [...] dois diâmetros de dano, sendo que
+           o central dá mais"): no miolo a pancada é forte e a pessoa fica tonta; em volta, até o raio, machuca menos */
         for(const d of alvos){
           const dist=U.dist(d.x,d.y,p.x,p.y);
           if(dist<RAIO_BOMBA){
-            const longe = !!cheios && !cheios.has(d);
-            d.hp-=(58-dist*0.4)*P.dano*(longe ? BOMBA_RESTO : cheios ? BOMBA_PERTO : 1); d.atordoado = longe ? Math.max(d.atordoado||0, 0.35) : 1.1; d.tremor=6; d.apanhou=0.5; if(!longe) d.linha='frente'; atacado(J,d);
-            const a=Math.atan2(d.y-p.y,d.x-p.x), k = longe ? 60 : 150;
+            const meio = dist < MIOLO_BOMBA;
+            d.hp-=(meio ? 95 - dist*0.45 : 34 - (dist-MIOLO_BOMBA)*0.25)*P.dano;
+            d.atordoado = Math.max(d.atordoado||0, meio ? 1.1 : 0.6); d.tremor=6; d.apanhou=0.5; if(meio || !J._viva) d.linha='frente'; atacado(J,d);
+            const a=Math.atan2(d.y-p.y,d.x-p.x), k = meio ? 150 : 90;
             d.vx=Math.cos(a)*k; d.vy=Math.sin(a)*k;
             if(d.hp<=0) derrubar(J,d);
           }
@@ -53997,7 +53995,8 @@ TO.diaJogo.combate = (function(){
 
       /* mira torta: ele erra mais que o jogador, e erro de bomba é o
          que impede que um único braço decida a briga sozinho */
-      const erro = tipo==='bomba' ? 34 : 22;
+      /* (na briga em bloco a bomba deles sai mais torta: com o miolo forte, a mira de 34 px acertava o meio do bonde sempre) */
+      const erro = tipo==='bomba' ? (J._viva ? 62 : 34) : 22;
       const ax = alvo.x + U.entre(-erro,erro), ay = alvo.y + U.entre(-erro,erro);
       if(tipo==='bomba'){ if(daIA) J.bombasRival--; else J.bombas--; J.cdBraco[lado] = J.t + P.cdBomba*1.5; }
       /* cada braço tem a cadência dele, bem mais lenta que a do jogador:
@@ -54224,6 +54223,7 @@ TO.diaJogo.combate = (function(){
       c.strokeStyle=`rgba(226,80,40,${0.3+0.4*k})`;
       c.beginPath(); c.arc(p.x,p.y,RAIO_BOMBA,0,7); c.stroke(); c.setLineDash([]);
       c.fillStyle=`rgba(226,80,40,${0.05+0.08*k})`; c.fill();
+      c.beginPath(); c.arc(p.x,p.y,MIOLO_BOMBA,0,7); c.fillStyle=`rgba(226,40,30,${0.12+0.16*k})`; c.fill();
       c.fillStyle='rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(p.x,p.y+3,6,3,0,0,7); c.fill();
       c.fillStyle='#c8562f'; c.beginPath(); c.arc(p.x,p.y-2,7,0,7); c.fill();
       if(Math.sin(p.t*(30+k*70))>0){
@@ -54829,7 +54829,7 @@ TO.diaJogo.combate = (function(){
           /* o simulador precisa das MESMAS fichas que a cena geraria:
              simular não pode dar ao rival um bonde diferente */
           fichasDoPerfil, fichasDaZona,
-          naFrente, rumoPara, RAIO_BOMBA, podeArremessar, bater, defender, DUR_GOLPE, CAIDO_FICA, CAIDO_SOME,
+          naFrente, rumoPara, RAIO_BOMBA, MIOLO_BOMBA, podeArremessar, bater, defender, DUR_GOLPE, CAIDO_FICA, CAIDO_SOME,
           soltarDefesa, agarrar, podeAgarrar, chamar, partir, perfilDe, CD_CHAMAR,
           ladoDoJogador, ladoDeles, OUTRO_LADO,
           arremessar, alternarRecuo, noPortao, entrarNoEstadio,
@@ -57995,6 +57995,7 @@ TO.diaJogo.tres = (function(){
           soltar(p.x+2.5, 12, p.y, {tipo:'fumo', vy:10, dur:0.5, tam:2, cresce:8, cor:[0.55,0.55,0.55]});
         }
         planos.anel(p.x, 0.7, p.y, raio-2, raio+1, [0.9,0.3,0.15,0.25+0.45*k], 32);
+        { const m = TO.diaJogo.combate.MIOLO_BOMBA || 46; planos.anel(p.x, 0.7, p.y, m-2, m+1, [1,0.2,0.1,0.35+0.5*k], 24); }
         planos.elipse(p.x, 0.45, p.y, 6, 4, [0,0,0,0.28], 6);
         continue;
       }
@@ -59075,6 +59076,7 @@ TO.diaJogo.ponte = (function(){
     c.fillStyle=`rgba(226,80,40,${0.10+0.08*puls})`;
     c.beginPath(); c.arc(mira.x,mira.y,raio,0,7); c.fill();
     c.lineWidth=2; c.strokeStyle=`rgba(255,120,70,${0.7+0.3*puls})`; c.stroke();
+    c.fillStyle=`rgba(226,40,30,${0.22+0.10*puls})`; c.beginPath(); c.arc(mira.x,mira.y,C.MIOLO_BOMBA||46,0,7); c.fill(); c.stroke();
     c.strokeStyle='rgba(255,220,90,.95)'; c.lineWidth=1.5;
     c.beginPath(); c.moveTo(mira.x-7,mira.y-7); c.lineTo(mira.x+7,mira.y+7);
     c.moveTo(mira.x+7,mira.y-7); c.lineTo(mira.x-7,mira.y+7); c.stroke();
@@ -60759,6 +60761,7 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
           get mira(){ return mira && !ED.ativo ? mira : null; },
           get alcanceBomba(){ return P.alcanceBomba; },
           get raioBomba(){ return C.RAIO_BOMBA || 92; },
+          get mioloBomba(){ return C.MIOLO_BOMBA || 46; },
           abrirMira: ()=>abrirMira(null), soltarBomba, cancelarMira,
           alternarVelocidade,
           get zoom(){return zoom;},
