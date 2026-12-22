@@ -60,10 +60,16 @@
                        'inferno_coral','jovem_sport','torcida_jovem_do_galo','comando_alvirrubro','mancha_azul_do_csa',
                        'trovao_azul','bamor','os_imbativeis','young_flu','forca_jovem_vasco',
                        'jovem_fla','torcida_jovem','furia_jovem_botafogo','galoucura','mafia_azul',
-                       'os_fanaticos','imperio_alviverde','furia_independente'].map(id=>[id,null,null]);
+                       'os_fanaticos','imperio_alviverde','furia_independente',
+                       'mancha_azul','gavioes_alvinegros','torcida_jovem_do_gremio','camisa_12_do_inter','terror_bicolor','gang_da_ilha'].map(id=>[id,null,null]);
   let grupo = REFERENCIAS.slice(0, 5), pagF = 0, caminho = 3, deCostas = false;
   /* &bonde=id: 24 da mesma torcida em três filas; &mistura=0.3 é a parte
      que vai com o uniforme do time */
+  let colecao = null; const PECAS = [['moletom',false,'calca'],['moletom',true,'calcao'],['regata',null,'calcao'],['camisa1',null,'calcao'],['camisa2',null,'calca'],['time',null,'calcao']];
+  /* &mexe: em vez de parados, eles andam, correm, chutam, sentam... */
+  let movendo = new URLSearchParams(location.search).has('mexe');
+  const GESTOS = ['andar','correr','chutar','sentado','socar'].map(n => (d,t)=>{ d.sentado = false; ESTADOS.find(e=>e[0]===n)[1](d,t); if(/andar|correr/.test(n)) d.x = d.x0 + (d.x-d.x0)*0.2; });
+  let baixo = 'mistura'; const BAIXOS = ['mistura','calcao','calca','liso'];
   let bonde = null; const MISTURAS = [0, 0.2, 0.35, 0.5];
   if(CAMISAS){
     const q = new URLSearchParams(location.search);
@@ -72,7 +78,11 @@
     if(q.has('torcidas')) grupo = q.get('torcidas').split(',').map(id=>[id,null,null]);
     deCostas = q.has('costas');
     bonde = q.get('bonde');
+    /* &colecao=id: as peças de uma torcida só, lado a lado */
+    if(q.has('colecao')) colecao = q.get('colecao');
     B.estudo.comUniforme = parseFloat(q.get('mistura')) || 0;
+    /* &baixo=liso|calcao|calca|mistura: a parte de baixo (1 em cada 5 de calça na mistura) */
+    baixo = q.get('baixo') || 'mistura';
   }
   let ESTADOS = SO_CABELOS ? CABELOS.map(c=>[c, (d,t)=>{ d.cabecaForcada=c; }]) : [
     ['parado',   (d,t)=>{}],
@@ -134,13 +144,16 @@
   function montarEstados(){
   if(CAMISAS){
     pms = [];
-    const cols = bonde ? 8 : grupo.length;
-    discos = (bonde ? Array.from({length:24}, ()=>[bonde, null, null]) : grupo).map(([id, modelo, corte], i)=>{
+    const cols = bonde ? 8 : colecao ? PECAS.length : grupo.length;
+    discos = (colecao && !bonde ? PECAS.map(()=>[colecao, null, null]) : bonde ? Array.from({length:24}, ()=>[bonde, null, null]) : grupo).map(([id, modelo, corte], i)=>{
       const px = (i%cols - (cols-1)/2)*(bonde ? 17 : grupo.length > 7 ? 18 : 21) + (bonde && Math.floor(i/cols)%2 ? 8 : 0), pz = bonde ? (Math.floor(i/cols)-1)*20 : 0;
       const t = TO.mundo.torcida(id), c = TO.mundo.coresDaTorcida(t), modo = CAMINHOS[caminho][1];
-      return {nome: bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
+      const pc = colecao && !bonde ? PECAS[i] : null;
+      return {nome: pc ? ({moletom: pc[1] ? 'moletom com capuz' : 'moletom', regata:'camiseta', camisa1:'camisa 1', camisa2:'camisa 2', time:'uniforme'})[pc[0]] : bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
         r:7, hp:150, hpMax:150, caido:false, preso:false, rumo:0, linha:'frente', esquivou:0, cabecaForcada: bonde ? null : ['curto','degrade','raspado','cacheado','topete','careca'][i%6],
-        camisaOrg: modo === 'nao' ? null : {modo, modelo, corte}, rumoFixo: deCostas ? Math.PI : 0, fn:()=>{}};
+        camisaOrg: modo === 'nao' ? null : pc ? (pc[0] === 'time' ? {modo:'time'} : {modo:'completa', peca:pc[0], capuz: pc[1] || false}) : bonde ? {modo} : {modo, modelo: modelo || (modo === 'completa' ? TO.diaJogo.camisas.modeloDe(id) : null), corte},
+        baixoOrg: modo === 'nao' || baixo === 'liso' ? null : pc ? pc[2] : baixo === 'mistura' ? (i%5 === 4 ? 'calca' : 'calcao') : baixo, rumoFixo: deCostas ? Math.PI : 0,
+        fn: movendo ? GESTOS[i%GESTOS.length] : ()=>{}};
     });
     for(const d of discos) Object.defineProperty(d, 'vivo', {get(){ return true; }});
     J.discos = discos; J.policiais = pms;
@@ -253,12 +266,15 @@
     const lado = bt('costas', ()=>{ deCostas = !deCostas; });
     const TODAS = TO.dados.torcidas.filter(t=>t.nome && t.cores && t.cores.length).map(t=>t.id);
     let pag = -1;
-    bt('outras torcidas', ()=>{ bonde = null; pag = (pag+1) % Math.ceil(TODAS.length/6); grupo = TODAS.slice(pag*6, pag*6+6).map(id=>[id,null,null]); });
-    bt('as das fotos', ()=>{ bonde = null; pagF = (pagF+1) % 6; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
+    bt('outras torcidas', ()=>{ bonde = colecao = null; pag = (pag+1) % Math.ceil(TODAS.length/6); grupo = TODAS.slice(pag*6, pag*6+6).map(id=>[id,null,null]); });
+    bt('as das fotos', ()=>{ bonde = colecao = null; pagF = (pagF+1) % 7; grupo = REFERENCIAS.slice(pagF*5, pagF*5+5); });
     const BONDES = ['leoes_da_tuf','cearamor','independente','gavioes','mancha_verde','remista','dragoes_da_real'];
-    bt('bonde', ()=>{ bonde = BONDES[(BONDES.indexOf(bonde)+1) % BONDES.length]; dist = 135; });
+    bt('a coleção', ()=>{ bonde = null; const L = REFERENCIAS.map(q=>q[0]); colecao = L[(L.indexOf(colecao)+1) % L.length]; });
+    bt('bonde', ()=>{ colecao = null; bonde = BONDES[(BONDES.indexOf(bonde)+1) % BONDES.length]; dist = 135; });
     const mis = bt('', ()=>{ const E = B.estudo; E.comUniforme = MISTURAS[(MISTURAS.indexOf(E.comUniforme)+1) % MISTURAS.length]; });
-    const acender = ()=>{ bc.forEach((b,i)=>b.classList.toggle('on', i===caminho)); lado.classList.toggle('on', deCostas);
+    bt('em movimento', ()=>{ movendo = !movendo; });
+    const bx = bt('', ()=>{ baixo = BAIXOS[(BAIXOS.indexOf(baixo)+1) % BAIXOS.length]; });
+    const acender = ()=>{ bx.textContent = 'parte de baixo: '+{mistura:'mistura', calcao:'calção', calca:'calça', liso:'lisa'}[baixo]; bc.forEach((b,i)=>b.classList.toggle('on', i===caminho)); lado.classList.toggle('on', deCostas);
       mis.textContent = 'com uniforme: '+Math.round(B.estudo.comUniforme*100)+'%'; };
     acender();
     document.getElementById('dica').textContent = 'arraste pra girar · rodinha aproxima';
