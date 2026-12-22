@@ -17206,6 +17206,73 @@ saía 5% maior e cortava uns 15 m de cada beira. Agora a escala vem da largura (
   com árvores no fundo da trincheira, as pontes e os postes.
 - No `sv_1`, na ponte do lado do estádio, o modelo ainda difere. Na foto, uma mureta branca acompanha a beira de fora do
   anel antes da ponte, e o modelo não tem essa mureta. A ponte do modelo também começa uns 10 m depois do ponto do Google.
+  As duas coisas foram acertadas na seção seguinte.
+
+### A mureta e a ponte do lado do estádio, o terreno baldio fechado e o CFO só com o ginásio (22/12/2026)
+
+O dono aprovou: "Sim, coloque a mureta e acerte a ponte." Depois mandou dois prints do Street View (que ficam fora do
+repositório): "esse terreno ao lado da rotatória é assim, veja que tem uma proteção que impede andar da rotatória pra lá" e
+"no CFO não tem essas casas na beira da pista, é só o ginásio mesmo". Por fim: "pode continuar com a ponte, a mureta e o
+CFO".
+
+**A trincheira, medida de novo.** No print do satélite alinhado, o perfil de claro e escuro de lado a lado da trincheira foi
+tirado de 5 em 5 m, ao longo dela, dentro da ilha e fora dela.
+- As duas paredes ficam a 18,5 m e a 16,9 m do eixo: 35,4 m de vão. As duas mãos do túnel do mapa davam uns 30,5 m, com o meio
+  0,7 m deslocado para o lado do bico da Paulino Rocha.
+- A faixa de cada mão cresce 2,6 m de cada lado e o buraco anda 0,7 m. Os eixos das mãos ficam onde estavam, e o fundo de
+  asfalto no Blender vai a 10,5 m de cada eixo (eram 9 m).
+- O buraco passa de 9.882 para 10.990 m². A ilha perde a beira que caiu no buraco: ficam 3.017 m² de capim e 898 m² de
+  terra, com 7 palmeiras-azuis, 13 moitas e 12 árvores.
+
+**A ponte do lado do estádio.** No mesmo print, medido de raio em raio a partir do meio da rotatória, a mureta branca de fora
+corre a 69,9 m do meio. O anel do mapa acabava a 64,8 m, e por isso a ponte começava uns 6 m antes do canto de verdade da
+trincheira.
+- A laje agora vai até a mureta, com o asfalto do anel mais largo por cima do buraco: são 249 m² a mais de laje.
+- O canto da laje com a parede da trincheira cai em (83,0; −223,0). No print, ele fica em (83,2; −222,6).
+- O parapeito saía dobrado pela beira da laje por causa de uma lasca de largura zero que sobrava do buraco. O buraco agora
+  é limpo dessa lasca, e ficam os 4 parapeitos certos.
+
+**O bico e a mureta.** No print, de metro em metro, e no `sv_1`:
+- Entre o anel e a pista da Paulino Rocha que desce para ele fica o bico de concreto claro, com meio-fio branco e uns 12 m
+  de comprimento.
+- Na beira do anel corre a mureta branca. Ela é a mesma do parapeito da ponte: dobra no canto da trincheira e desce 10,5 m
+  até o fim do bico. Atrás dela, na beira do buraco, fica o guarda-corpo cinza da trincheira.
+- O mapa dava ali um canteiro de grama com borda de bloquete, uns 4 m para dentro do anel e 10 m mais comprido.
+- Agora o bico é calçada de cimento (134 m²), e o resto do canteiro velho (99 m²) é o asfalto do anel e da Paulino Rocha,
+  que no print chegam na mureta e no meio-fio do bico.
+- A mureta é peça nova (`mureta_anel`): a parede branca de 1 m do parapeito, sem guarda-corpo em cima.
+- Saiu um dos triângulos das entradas: ficam 5 (1.154 m²).
+
+**Os postes altos do anel.** Com a trincheira mais larga, 3 dos lugares de poste caíam na beira dela e sumiam. Agora o lugar
+que cai ali anda pela volta, de 4 em 4 m, até sair da beira. O lugar que cai no asfalto das entradas continua sem poste.
+Ficam 12 postes.
+
+**O terreno baldio** entre a Paulino Rocha e a Juscelino Kubitschek, na saída da rotatória (12.249 m²):
+- No Street View de set/2024 o chão é capim seco cor de palha, com manchas de chão pelado, as moitas e as árvores dos
+  cantos.
+- Na beira da calçada de bloquete corre o guarda-corpo de pilar cinza quadrado de 1,2 m, a cada 2,6 m, com três tubos
+  deitados. É peça nova (`guarda_corpo_tubo`) e fecha o terreno inteiro: 436 m, a 0,3 m para dentro dele.
+- O terreno não se anda: entra no que bloqueia o chão andável.
+- O chão sai da cor do satélite, a 0,5 m. O cinza sem cor é o chão pelado e a trilha (2.190 m², o chão batido de baixo). O
+  pardo-alaranjado é o capim seco (10.059 m², material novo `capim_palha`). As manchas verdes viram 10 moitas e 7 árvores,
+  cada uma no seu lugar.
+- A Rua Pedro Veríssimo de serviço do mapa, que cortava o terreno ao meio, no satélite é uma trilha de chão batido entre
+  duas fileiras de toco. A rua sai; o trecho residencial dela, a leste, fica.
+
+**O CFO só com o ginásio.** No Street View da rotatória de jan/2025, na frente do ginásio fica o pátio vazio de concreto e
+areia, atrás do gradil verde de tela soldada de 2 m, na beira da calçada de bloquete.
+- O mapa dava ali uma "parte" de 2,8 m de altura cobrindo o pátio inteiro, que saía como um prédio baixo de placas. Ela
+  sai, e o pátio (5.895 m²) fica com o cimentado do quintal e não se anda, porque fica fechado pelo gradil.
+- Na beira da calçada, o mapa dava o muro alto de lote em lote, com as portas de enrolar e as pichações: a fileira de casas
+  que não existe. Sai o muro que corre junto do gradil (60% ou mais dele a menos de 15 m), e do que só encosta sai o pedaço
+  a menos de 12 m. Foram 4 muros.
+- As 6 cercas do mapa em volta do CFO viram o gradil verde (655 m). São as que passam a menos de 60 m do ginásio e as
+  emendadas nelas, ponta com ponta. O gradil é peça nova (`gradil_verde`): a tela soldada verde-oliva de 2 m (textura nova
+  `tela_soldada`, o fio em pé a cada 6 cm e o deitado a cada 25 cm) e o montante a cada 2,5 m.
+- O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam.
+
+**O chão andável** passa de 105.041 para 96.306 células, com o terreno e o pátio do CFO fechados. Os caminhos das torcidas até
+as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

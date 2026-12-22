@@ -1141,7 +1141,13 @@ _tun_r = [r for r in ruas if 'Túnel' in (r.get('nome') or '') and len(r['pts'])
 _zona = Point(*ROT_C).buffer(TR_R1 - 4)
 trincheira = None
 if _tun_r:
-    _tb = unary_union([faixa(r['pts'], r['larg'] / 2) for r in _tun_r]).intersection(_zona)
+    # (A LARGURA DO BURACO, medida no print do satélite alinhado — o perfil de claro e escuro de lado a lado, de 5 em 5 m ao
+    # longo da trincheira, dentro da ilha e fora dela: as duas paredes ficam a 18,5 m e a 16,9 m do eixo, 35,4 m de vão; as
+    # duas mãos do túnel do mapa davam uns 30,5 m, com o meio 0,7 m para o lado do bico da Paulino Rocha. A faixa de cada mão
+    # cresce 2,6 m de cada lado e o buraco anda 0,7 m para a parede de cima; os eixos das mãos ficam onde estão)
+    from shapely.affinity import translate as _transl
+    _TR_A, _TR_N = (0.6884, 0.7253), (0.7253, -0.6884)       # (o rumo do eixo e o lado do bico, a parede de baixo)
+    _tb = _transl(unary_union([faixa(r['pts'], r['larg'] / 2 + 2.6) for r in _tun_r]), -0.7 * _TR_N[0], -0.7 * _TR_N[1]).intersection(_zona)
     _anel = [r for r in ruas if r not in _tun_r and r['tipo'] not in A_PE and len(r['pts']) > 1 and all(math.hypot(x - ROT_C[0], y - ROT_C[1]) < 75 for x, y in r['pts'])]
     # (as outras ruas de nível — as pistas de fora da Paulino Rocha — não afundam: o buraco fica entre elas)
     _nivel = unary_union([faixa(r['pts'], r['larg'] / 2) for r in ruas if r not in _tun_r and r not in _anel and r['tipo'] not in A_PE and len(r['pts']) > 1])
@@ -1150,12 +1156,23 @@ if _tun_r:
     # canteiro do meio fica lá embaixo, baixo, entre as duas pistas)
     _piso = _tb.buffer(2.7, join_style=2).buffer(-2.7, join_style=2).intersection(_zona).difference(_nivel).buffer(-0.3).buffer(0.3)
     # (a ponte é o anel inteiro por cima do buraco, com o canteiro do meio: antes saíam duas lajes por ponte, com o vão no meio)
-    _ponte = unary_union([faixa(r['pts'], r['larg'] / 2 + 0.6) for r in _anel]).intersection(_piso) if _anel else Polygon()
-    _corte = _piso.difference(_ponte)
+    # (A PONTE DO LADO DO ESTÁDIO, no mesmo print, de raio em raio a partir do meio da rotatória: a mureta branca de fora corre
+    # a 69,9 m do meio — o anel do mapa acabava a 64,8 m, e a ponte começava 6 m antes do canto de verdade da trincheira. A
+    # laje vai até a mureta, com o asfalto do anel mais largo por cima do buraco, como no Street View de set/2024)
+    _st = lambda s, t: (67.05 + _TR_A[0] * s + _TR_N[0] * t, -215.3 + _TR_A[1] * s + _TR_N[1] * t)   # (s ao longo do eixo, t de lado)
+    _laje_se = Point(*ROT_C).buffer(69.9, quad_segs=64).difference(Point(*ROT_C).buffer(63.0, quad_segs=64)).intersection(
+        Polygon([_st(-20, -30), _st(20, -30), _st(20, 30), _st(-20, 30)]))
+    _ponte = unary_union([faixa(r['pts'], r['larg'] / 2 + 0.6) for r in _anel] + [_laje_se]).intersection(_piso) if _anel else Polygon()
+    _corte = _piso.difference(_ponte).buffer(-0.02).buffer(0.02)    # (sem a lasca de largura zero na beira da laje com a parede)
     _corte = unary_union([g for g in getattr(_corte, 'geoms', [_corte]) if g.area > 30])
     for nome_ in ('asfalto', 'calcada', 'calc_rua', 'calc_av', 'piso', 'canteiro', 'verde', 'esplanada_srv'):
         if nome_ in globals() and globals()[nome_] is not None: globals()[nome_] = globals()[nome_].difference(_corte).buffer(0)
     for k_ in list(sat_chao): sat_chao[k_] = sat_chao[k_].difference(_corte).buffer(0)
+    _laje_se = _laje_se.intersection(_piso).difference(_corte)
+    asfalto = unary_union([asfalto, _laje_se])
+    for nome_ in ('calcada', 'calc_rua', 'calc_av', 'piso', 'canteiro', 'verde', 'esplanada_srv'): globals()[nome_] = globals()[nome_].difference(_laje_se).buffer(0)
+    for k_ in list(sat_chao): sat_chao[k_] = sat_chao[k_].difference(_laje_se).buffer(0)
+    log('ponte do lado do estádio até a mureta de 69,9 m: mais %.0f m² de laje' % _laje_se.area)
     pontos[:] = [p for p in pontos if not _corte.buffer(0.8).contains(Point(p['p']))]
     faixas[:] = [f_ for f_ in faixas if not _corte.contains(Point(f_['p']))]
     cercas[:] = [c for c in cercas if c.get('tipo') != 'guarda_corpo_cc']
@@ -1190,6 +1207,29 @@ if _tun_r:
                             if LineString(r['pts']).intersection(_zona).geom_type == 'LineString']}
     log('trincheira: buraco de %.0f m², %d pontes (%.0f m²), %d guarda-corpos' % (_corte.area, len(getattr(_ponte, 'geoms', [_ponte])), _ponte.area,
                                                                                 sum(1 for c in cercas if c.get('tipo') == 'guarda_corpo_cc')))
+# O BICO DA PAULINO ROCHA COM O ANEL, NA PONTE DO LADO DO ESTÁDIO (dono, 22/12/2026: "coloque a mureta e acerte a ponte"). No
+# print alinhado, de metro em metro, e no Street View de set/2024: entre o anel e a pista da Paulino Rocha que desce para ele
+# fica o bico de concreto claro de meio-fio branco, de 12 m, e na beira do anel a mureta branca de 1 m — a mesma do parapeito
+# da ponte, que dobra no canto da trincheira e desce 10,5 m até o fim do bico; atrás dela, na beira do buraco, o guarda-corpo
+# cinza. O mapa dava ali um canteiro de grama com borda de bloquete 4 m para dentro do anel e 10 m mais comprido: o resto dele
+# é o asfalto do anel e da Paulino Rocha, que no print chegam na mureta e no meio-fio do bico
+if trincheira:
+    _bico = Polygon([(83.2, -222.6), (84.0, -228.0), (84.9, -233.1), (90.3, -234.5), (94.6, -210.6)]).difference(_corte.buffer(0.05)).buffer(0)
+    _cx_b = Polygon([(74, -213), (93.8, -213), (92.7, -248), (74, -248)]).difference(Point(*ROT_C).buffer(60))
+    _velho = _cx_b.difference(asfalto).difference(_corte.buffer(0.05)).buffer(0)
+    _asf_b = _velho.difference(_bico)
+    asfalto = unary_union([asfalto, _asf_b]).difference(_bico)
+    for nome_ in ('calcada', 'calc_rua', 'calc_av', 'piso', 'canteiro', 'verde', 'esplanada_srv', 'particular'):
+        globals()[nome_] = globals()[nome_].difference(_velho).difference(_bico).buffer(0)
+    for k_ in list(sat_chao): sat_chao[k_] = sat_chao[k_].difference(_velho).difference(_bico).buffer(0)
+    calc_rua = unary_union([calc_rua, _bico]); calcada = unary_union([calcada, _bico])   # (o bico tem meio-fio: é calçada de cimento)
+    pontos[:] = [p for p in pontos if not _asf_b.contains(Point(p['p']))]
+    faixas[:] = [f_ for f_ in faixas if not _velho.contains(Point(f_['p']))]
+    # (a mureta sai do canto da laje com a trincheira, onde acaba o parapeito, e desce pela beira do anel até o fim do bico)
+    _c0 = _np_pts(_ponte.boundary, Point(83.2, -222.6))[0]
+    cercas.append({'tipo': 'mureta_anel', 'pts': [[round(_c0.x, 2), round(_c0.y, 2)], [84.0, -228.0], [84.9, -233.1]]})
+    log('bico do anel com a Paulino Rocha: %.0f m² de concreto, %.0f m² do canteiro velho viram pista; mureta de %.1f m'
+        % (_bico.area, _asf_b.area, LineString(cercas[-1]['pts']).length))
 # A ILHA DA ROTATÓRIA PELO SATÉLITE E PELAS FOTOS (dono, 22/12/2026). A ilha era um gramado verde-vivo cheio de coqueiro. No
 # satélite, nos dois drones e no Street View de dez/2024 ela é capim ralo com manchas de terra vermelha, e em cima ficam as
 # palmeiras-azuis (a palmeira-de-bismarck: a estrela azul-prateada de 5 a 7 m vista de cima), as moitas verde-escuras e umas
@@ -1299,16 +1339,146 @@ if not _ilha.is_empty:
     for r_ in (ILHA_R + 1.2, ROT_R + ROT_L / 2 + 1.3):
         n_ = max(4, int(round(2 * math.pi * r_ / 40.0)))
         for k_ in range(n_):
-            a_ = 2 * math.pi * (k_ + 0.5) / n_
-            p_ = Point(ROT_C[0] + r_ * math.cos(a_), ROT_C[1] + r_ * math.sin(a_))
-            if _fora_tr.contains(p_) or (r_ > ROT_R and not calcada.contains(p_)): continue
+            # (o lugar que cai na beira da trincheira anda pela volta, de 4 em 4 m, até sair dela; o que cai no asfalto das
+            # entradas fica sem poste)
+            for dd_ in (0, 4, -4, 8, -8, 12, -12):
+                a_ = 2 * math.pi * (k_ + 0.5) / n_ + dd_ / r_
+                p_ = Point(ROT_C[0] + r_ * math.cos(a_), ROT_C[1] + r_ * math.sin(a_))
+                if r_ > ROT_R and not calcada.contains(p_) and not _fora_tr.contains(p_): p_ = None; break
+                if not (_fora_tr.contains(p_) or (r_ > ROT_R and not calcada.contains(p_))): break
+            else: continue
+            if p_ is None: continue
             if any(pt['k'] == 'poste_luz' and math.hypot(pt['p'][0] - p_.x, pt['p'][1] - p_.y) < 12 for pt in pontos): continue
             pontos.append({'k': 'poste_luz', 'p': [round(p_.x, 2), round(p_.y, 2)]}); n_po += 1
     log('rotatória: %d postes altos em volta do anel' % n_po)
 
+# O TERRENO BALDIO DA SAÍDA DA ROTATÓRIA, ENTRE A PAULINO ROCHA E A JUSCELINO KUBITSCHEK (dono, 22/12/2026, com o Street View
+# de set/2024: "esse terreno ao lado da rotatória é assim, veja que tem uma proteção que impede andar da rotatória pra lá"). O
+# capim seco cor de palha com as manchas de chão pelado, as árvores dos cantos; na beira da calçada de bloquete, o
+# guarda-corpo de pilar cinza com três tubos, que fecha o terreno inteiro — não se entra nele. A Rua Pedro Veríssimo de
+# serviço do mapa, que o cortava ao meio, no satélite é uma trilha de chão batido entre duas fileiras de toco: sai a rua
+from shapely.ops import linemerge as _lm2
+_pv = [r for r in ruas if (r.get('nome') or '') == 'Rua Pedro Veríssimo' and r['tipo'] == 'service']
+_asf_pv = soma(faixa(r['pts'], max(r['larg'] / 2, 3.0) + 0.3) for r in _pv).difference(
+    soma(faixa(r['pts'], r['larg'] / 2) for r in ruas if r not in _pv and r['tipo'] not in A_PE and len(r['pts']) > 1))
+_barra = unary_union([asfalto.difference(_asf_pv), calc_rua, calc_av, casas.buffer(0.3), particular, SOLIDO] + ([_corte] if trincheira else []))
+_livre_t = GRANDE.difference(_barra)
+terreno = unary_union([g_ for g_ in getattr(_livre_t, 'geoms', [_livre_t]) if g_.geom_type == 'Polygon'
+                       and (g_.contains(Point(153, -224)) or g_.contains(Point(162, -282)))])
+terreno_capim = Polygon()
+if not terreno.is_empty:
+    _idpv = {id(r) for r in _pv}; ruas = [r for r in ruas if id(r) not in _idpv]
+    asfalto = asfalto.difference(terreno).buffer(0); esplanada_srv = esplanada_srv.difference(terreno).buffer(0)
+    piso, verde, canteiro = (g_.difference(terreno).buffer(0) for g_ in (piso, verde, canteiro))
+    for k_ in list(sat_chao): sat_chao[k_] = sat_chao[k_].difference(terreno).buffer(0)
+    faixas[:] = [f_ for f_ in faixas if not terreno.contains(Point(f_['p']))]
+    _vivos = [i for i, pr in enumerate(postes_rede) if not terreno.buffer(-0.5).contains(Point(pr['p']))]
+    _ix = {o: n for n, o in enumerate(_vivos)}; _n_pr = len(postes_rede) - len(_vivos)
+    postes_rede = [postes_rede[i] for i in _vivos]; fios = [[_ix[a], _ix[b]] for a, b in fios if a in _ix and b in _ix]
+    # (o chão pela cor do satélite, a 0,5 m: o cinza sem cor é o chão pelado e a trilha — fica o chão batido de baixo —; o
+    # pardo-alaranjado é o capim seco; o verde, as árvores e moitas, no lugar de cada mancha)
+    _u0, _v0 = d['quadro']['cu'] - d['quadro']['u'], d['quadro']['cv'] + d['quadro']['v']
+    _b = terreno.bounds
+    xa_, ya_ = int((_b[0] - _u0) * 2) - 2, int((_v0 - _b[3]) * 2) - 2
+    xb_, yb_ = int((_b[2] - _u0) * 2) + 3, int((_v0 - _b[1]) * 2) + 3
+    _sub = SAT[ya_:yb_, xa_:xb_].astype(float)
+    _R, _G, _Bc = _sub[..., 0], _sub[..., 1], _sub[..., 2]; _lum = (_R + _G + _Bc) / 3
+    _im = Image.new('L', (_sub.shape[1], _sub.shape[0]), 0); _dr = ImageDraw.Draw(_im)
+    _px = lambda c: [((x - _u0) * 2 - xa_, (_v0 - y) * 2 - ya_) for x, y in c]
+    for g_ in getattr(terreno, 'geoms', [terreno]):
+        _dr.polygon(_px(g_.exterior.coords), fill=1)
+        for h_ in g_.interiors: _dr.polygon(_px(h_.coords), fill=0)
+    _den = np.asarray(_im).astype(bool)
+    def _media2(a_, k_=2):
+        p_ = np.pad(a_, k_, mode='edge'); o_ = np.zeros_like(a_)
+        for dy_ in range(-k_, k_ + 1):
+            for dx_ in range(-k_, k_ + 1): o_ += p_[k_ + dy_:k_ + dy_ + a_.shape[0], k_ + dx_:k_ + dx_ + a_.shape[1]]
+        return o_ / (2 * k_ + 1) ** 2
+    _verd = _den & (_G - _R > 14) & (_G - _Bc > 4)
+    _pel = _den & (_media2(_R - _Bc) < 22) & (_media2(_lum) > 120) & ~_verd
+    _cx_ = []
+    for i in range(_pel.shape[0]):
+        j = 0
+        while j < _pel.shape[1]:
+            if _pel[i, j]:
+                j0 = j
+                while j < _pel.shape[1] and _pel[i, j]: j += 1
+                _cx_.append(box(_u0 + (xa_ + j0) / 2, _v0 - (ya_ + i) / 2 - 0.5, _u0 + (xa_ + j) / 2, _v0 - (ya_ + i) / 2))
+            else: j += 1
+    _pelado = unary_union(_cx_).buffer(0.75).buffer(-1.5).buffer(0.75).intersection(terreno) if _cx_ else Polygon()
+    _pelado = unary_union([g_ for g_ in getattr(_pelado, 'geoms', [_pelado]) if g_.geom_type == 'Polygon' and g_.area >= 12])
+    terreno_capim = terreno.difference(_pelado).buffer(0)
+    _seen = np.zeros(_verd.shape, bool); n_mo = n_ar = 0
+    for i0 in range(_verd.shape[0]):
+        for j0 in range(_verd.shape[1]):
+            if not _verd[i0, j0] or _seen[i0, j0]: continue
+            q_ = deque([(i0, j0)]); _seen[i0, j0] = True; px_ = []
+            while q_:
+                a_, b_ = q_.popleft(); px_.append((a_, b_))
+                for da in (-1, 0, 1):
+                    for db in (-1, 0, 1):
+                        na, nb = a_ + da, b_ + db
+                        if 0 <= na < _verd.shape[0] and 0 <= nb < _verd.shape[1] and _verd[na, nb] and not _seen[na, nb]:
+                            _seen[na, nb] = True; q_.append((na, nb))
+            px_ = np.array(px_, float); a_t = len(px_) / 4
+            if a_t < 2.5: continue
+            ci, cj = px_.mean(axis=0); u_, v_ = _u0 + (xa_ + cj + 0.5) / 2, _v0 - (ya_ + ci + 0.5) / 2
+            if not terreno.buffer(-0.8).contains(Point(u_, v_)): continue
+            if a_t < 14: pontos.append({'k': 'moita', 'p': [round(u_, 2), round(v_, 2)], 'r': round(min(2.0, max(0.8, math.sqrt(a_t / math.pi))), 1)}); n_mo += 1
+            else: pontos.append({'k': 'arvore_ilha', 'p': [round(u_, 2), round(v_, 2)], 'r': round(min(4.5, max(1.8, math.sqrt(a_t / math.pi))), 1)}); n_ar += 1
+    # (o guarda-corpo: a beira do terreno que dá para a calçada ou para a rua, 0,3 m para dentro dele)
+    _rua_t = unary_union([asfalto, calc_rua, calc_av]).buffer(0.9)
+    _b_t = terreno.buffer(-0.3, join_style=2).boundary.intersection(_rua_t)
+    _b_t = _lm2(_b_t) if _b_t.geom_type == 'MultiLineString' else _b_t
+    n_gc = 0; l_gc = 0.0
+    for g_ in getattr(_b_t, 'geoms', [_b_t]):
+        if g_.geom_type != 'LineString' or g_.length < 2.5: continue
+        cercas.append({'tipo': 'guarda_corpo_tubo', 'pts': [[round(x, 2), round(y, 2)] for x, y in g_.simplify(0.2).coords]}); n_gc += 1; l_gc += g_.length
+    log('terreno baldio da Paulino Rocha com a JK: %.0f m² (%.0f de capim seco, %.0f pelado), %d moitas e %d árvores do satélite, '
+        'guarda-corpo de tubo em %d trechos (%.0f m); sai a Rua Pedro Veríssimo de serviço e %d poste(s) dela'
+        % (terreno.area, terreno_capim.area, terreno.area - terreno_capim.area, n_mo, n_ar, n_gc, l_gc, _n_pr))
+# O CENTRO DE FORMAÇÃO OLÍMPICA É SÓ O GINÁSIO (dono, 22/12/2026, com o Street View da rotatória de jan/2025: "no CFO não tem
+# essas casas na beira da pista, é só o ginásio mesmo"). Na frente do ginásio fica o pátio vazio de concreto e areia atrás do
+# gradil verde de tela soldada, de 2 m, na beira da calçada de bloquete. O mapa dava ali uma "parte" de 2,8 m de altura
+# cobrindo o pátio inteiro (saía como um prédio baixo de placas), e na beira da calçada o muro alto de lote em lote, com as
+# portas de enrolar e as pichações — a fileira de casas que não existe. Sai a parte baixa, sai o muro; a cerca do mapa em
+# volta do CFO vira o gradil verde, e o pátio, fechado por ele, não se anda
+_cfo_box = box(-270, -310, -60, -140)
+_baixos = [p for p in predios if p['g'].area > 3000 and (p.get('altura') or 9) < 4 and _cfo_box.contains(p['g'].centroid)]
+cfo_patio = unary_union([p['g'] for p in _baixos]) if _baixos else Polygon()
+if _baixos:
+    _idb = {id(p) for p in _baixos}; predios = [p for p in predios if id(p) not in _idb]; casas = unary_union([p['g'] for p in predios])
+    cfo_patio = cfo_patio.difference(casas.buffer(0.2)).buffer(0)
+_ginasio = max((p['g'] for p in predios if p.get('fachada') == 'mosaico' and _cfo_box.contains(p['g'].centroid)), key=lambda g: g.area, default=None)
+n_gv = 0; l_gv = 0.0; n_mu = 0
+if _ginasio is not None:
+    # (a cerca do mapa em volta do CFO: as que passam a menos de 60 m do ginásio e as emendadas nelas, ponta com ponta)
+    _gc_i = [i for i, c in enumerate(cercas) if c['tipo'] == 'guarda_corpo']
+    _sel = {i for i in _gc_i if LineString(cercas[i]['pts']).distance(_ginasio) < 60}
+    while True:
+        _novos = {j for j in _gc_i if j not in _sel and any(min(math.dist(cercas[j]['pts'][e], cercas[i]['pts'][f]) for e in (0, -1) for f in (0, -1)) < 8 for i in _sel)}
+        if not _novos: break
+        _sel |= _novos
+    for i in _sel: cercas[i]['tipo'] = 'gradil_verde'; n_gv += 1; l_gv += LineString(cercas[i]['pts']).length
+    _gl = unary_union([LineString(cercas[i]['pts']) for i in _sel]) if _sel else None
+    # (o muro de lote da beira da pista: sai inteiro o que corre junto do gradil — 60% ou mais dele a menos de 15 m —; do que
+    # só encosta, sai o pedaço a menos de 12 m e a sobra curta, de menos de 15 m, que ficaria solta)
+    if _gl is not None:
+        _perto = _gl.buffer(12); _junto = _gl.buffer(15); _fica = []
+        for m in muros:
+            L_ = LineString(m)
+            if L_.length < 0.5 or not L_.intersects(_perto): _fica.append(m); continue
+            n_mu += 1
+            if L_.intersection(_junto).length >= 0.6 * L_.length: continue
+            resto = L_.difference(_perto)
+            _fica += [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(resto, 'geoms', [resto]) if s_.geom_type == 'LineString' and s_.length > 15]
+        muros = _fica
+log('CFO só com o ginásio: %d parte(s) baixa(s) cobrindo o pátio tirada(s) (%.0f m² de pátio fechado), %d muro(s) de lote da beira tirado(s) ou encurtado(s), '
+    'gradil verde em %.0f m (%d cercas do mapa)' % (len(_baixos), cfo_patio.area, n_mu, l_gv, n_gv))
+
 # ---------------- O QUE SE ANDA ----------------
 bloq = unary_union([casas.buffer(0.15), particular, (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
-                    soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas])
+                    soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas, terreno, cfo_patio])
 anda_g = QUADRO.difference(bloq)
 
 
@@ -1456,7 +1626,8 @@ saida = {
     'id': d['id'], 'nome': d['nome'], 'quadro': QD, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
     'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
              'verde': polis(verde.intersection(GRANDE)), **{k: polis(g, 3) for k, g in sat_chao.items()}, 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2),
-             'bloco_estadio': polis(bloco_est.intersection(GRANDE), 2), 'ilha_capim': polis(ilha_capim, 2), 'ilha_terra': polis(ilha_terra, 2)},
+             'bloco_estadio': polis(bloco_est.intersection(GRANDE), 2), 'ilha_capim': polis(ilha_capim, 2), 'ilha_terra': polis(ilha_terra, 2),
+             'terreno_capim': polis(terreno_capim, 2), 'patio_cfo': polis(cfo_patio, 2)},
     'meiofio': linhas(meiofio),
     'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel', 'pistas', 'trincheira') if k in r} for r in ruas],
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,

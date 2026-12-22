@@ -243,6 +243,8 @@ def gerar_texturas(semente=7):
     m = 24
     a1 = ((xx + yy) % m) < 2; a2 = ((xx - yy) % m) < 2
     T['tela'] = _img('tela', np.full((N, N, 3), 0.35), (a1 | a2).astype(float))
+    # A TELA SOLDADA DO GRADIL (o do CFO, no Street View da rotatória): o fio em pé a cada 6 cm e o deitado a cada 25 cm
+    T['tela_soldada'] = _img('tela_soldada', np.full((N, N, 3), 0.35), (((xx % 32) < 3) | ((yy % 128) < 4)).astype(float))
     # A GRADE DE FERRO (a da janela, o portão de lança): barras em pé a cada 13 cm e uma deitada no meio, recortadas no alfa —
     # um quadro só no lugar de dezenas de barras (os arredores dos estádios têm milhares de janelas)
     yy, xx = np.mgrid[0:N, 0:N]

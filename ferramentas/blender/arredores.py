@@ -80,6 +80,11 @@ M['posto_az'] = MAT('posto_azul', None, (0.04, 0.22, 0.58), rug=0.45)
 M['posto_vd'] = MAT('posto_verde', None, (0.12, 0.62, 0.22), rug=0.45)
 M['posto_forro'] = MAT('posto_forro', None, (0.93, 0.93, 0.91), rug=0.6, luz=(1, 1, 0.95, 0.6))
 M['branco_pint'] = MAT('reboco_branco', 'reboco', (0.93, 0.93, 0.91), 3.0)
+# (o terreno baldio da saída da rotatória, no Street View de set/2024: o capim seco cor de palha; o CFO: o gradil de tela
+# soldada verde-oliva, com os montantes da mesma cor)
+M['palha'] = MAT('capim_palha', 'grama', (2.9, 1.75, 3.9), 1.4) if B.FOTO else MAT('capim_palha', 'folha', (1.6, 1.35, 0.85), 3.0)
+M['tela_verde'] = MAT('tela_verde', 'tela_soldada', (0.30, 0.58, 0.32), 1.0, alfa=True)
+M['grade_verde'] = MAT('grade_verde', None, (0.09, 0.17, 0.10), rug=0.5, metal=0.3)
 K = B.Construtor(MAT)
 
 
@@ -154,6 +159,8 @@ print('chão:', chao(C['asfalto'], 0.0, M['asfalto']), chao(C['calcada'], 0.15, 
 # capim seco com as manchas de terra vermelha que o satélite mostra)
 print('quarteirão do estádio:', chao(C.get('bloco_estadio', []), -0.02, M['esplanada']), '| ilha da rotatória:',
       chao(C.get('ilha_capim', []), 0.03, M['capim']), chao(C.get('ilha_terra', []), 0.036, M['terra_ilha']), flush=True)
+# (o terreno baldio: o capim seco por cima do chão batido, que fica nas manchas peladas; o pátio do CFO, o cimentado do quintal)
+print('terreno baldio:', chao(C.get('terreno_capim', []), 0.03, M['palha']), '| pátio do CFO:', chao(C.get('patio_cfo', []), 0.06, M['quintal']), flush=True)
 # A TRINCHEIRA DO TÚNEL (a planta dá o buraco, o fundo inteiro, as pontes do anel da rotatória e os eixos das duas mãos):
 # o fundo de asfalto em rampa, as paredes de concreto, a mureta do meio, as faixas pintadas lá embaixo, a laje das pontes
 def fundo_tr(x, y):
@@ -172,7 +179,7 @@ if TRI:
     for E in eixos:
         for a, b in zip(E, E[1:]):
             if min(math.hypot(a[0] - cx_, a[1] - cy_), math.hypot(b[0] - cx_, b[1] - cy_)) > r_lim: continue
-            L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * 9.0, (b[0] - a[0]) / L * 9.0
+            L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * 10.5, (b[0] - a[0]) / L * 10.5   # (as paredes a 35,4 m)
             za, zb = -fundo_tr(*a), -fundo_tr(*b)
             K.quad((a[0] - nx, a[1] - ny, za), (b[0] - nx, b[1] - ny, zb), (b[0] + nx, b[1] + ny, zb), (a[0] + nx, a[1] + ny, za), M['asfalto'])
             # (a faixa tracejada entre as duas faixas de cada mão e as linhas contínuas da beira)
@@ -632,6 +639,22 @@ for c in D['cercas']:
             while t <= L:
                 K.caixa(a[0] + ux * t, a[1] + uy * t, 1.0, 0.07, 0.07, 0.62, mt_, rot=ang); t += 1.8
             for z in (1.3, 1.58): K.tubo((a[0], a[1], z), (b[0], b[1], z), 0.035, tb_, 6)
+        elif c['tipo'] == 'mureta_anel':
+            # (a mureta branca da beira do anel antes da ponte do lado do estádio: a mesma do parapeito, sem guarda-corpo em cima)
+            K.caixa(mx, my, 0, L + 0.04, 0.28, 1.0, M['branco_pint'], rot=ang)
+        elif c['tipo'] == 'guarda_corpo_tubo':
+            # (o guarda-corpo do terreno baldio, no Street View de set/2024: o pilar cinza quadrado de 1,2 m a cada 2,6 m e os
+            # três tubos deitados)
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.12, 0.12, 1.2, M['grade_cinza'], rot=ang); t += 2.6
+            for z in (0.35, 0.72, 1.08): K.tubo((a[0], a[1], z), (b[0], b[1], z), 0.03, M['grade_cinza'], 6)
+        elif c['tipo'] == 'gradil_verde':
+            # (o gradil do CFO, no Street View da rotatória: a tela soldada verde de 2 m no chão e o montante a cada 2,5 m)
+            K.quad((a[0], a[1], 0.02), (b[0], b[1], 0.02), (b[0], b[1], 2.0), (a[0], a[1], 2.0), M['tela_verde'])
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.06, 0.06, 2.05, M['grade_verde'], rot=ang); t += 2.5
         elif c['tipo'] == 'wall':
             K.caixa(mx, my, 0, L, 0.2, 2.5, M['cru'], rot=ang, mats={'frente': M['descascado'], 'tras': M['descascado']})
         else:
