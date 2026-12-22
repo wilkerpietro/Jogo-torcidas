@@ -17193,3 +17193,13 @@ Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a lut
 6. O resgate: dois puxam o caído pra trás.
 7. O fim com a PM levando cada lado pra uma ponta.
 8. Motos na pista e cavalaria nos arredores do estádio.
+
+### O que o dono explicou da briga de verdade (22/12/2026, por áudio), e o que muda no plano
+
+- **O estádio fica como está**: "da forma que está hoje no estádio, a briga já está boa, porque existe a provocação e quando a provocação escala, isso gera a briga". O plano não mexe nele. Proposta (falta o ok): levar a mesma ideia, provocação que escala, pras brigas de rua, praça e pista.
+- **Dois blocos, duas linhas**: os mais fortes e corajosos na frente ditam o ritmo dos de trás, que têm menos coragem.
+- **Caiu um forte, o bonde sente**: tenta revidar logo; se não consegue, recua. O recuo é definitivo (está mais fraco) ou estratégico (se reposiciona e volta).
+- **Pedra e bomba** fazem parte. **Tiro existe em alguns estados, mas o jogo não retrata.**
+- **A PM** entra quando a briga demora ou tem ferido demais. Os membros saem do foco, os bondes ficam de longe tacando pedra e bomba, a PM dispersa mais com efeito moral, e a briga encerra quando não há mais distância pra arremessar.
+- **Onde acontece**: na ida ao estádio, na concentração, nos arredores, no metrô; fora de jogo, na rua, no bar ou contra a sede. Atacar a sede é covardia muito mal vista entre as torcidas; acontece, mas não em todo estado.
+- **No plano**: a proposta 3 (ondas) passa a nascer da queda de um forte, e não de um relógio. A 4 (vários focos) sai: a briga dele é de dois blocos. Na 2 e na 7, o fim viria da distância entre os bondes, no lugar dos 35 s de separação decididos em 23/11/2026 (falta o ok).
