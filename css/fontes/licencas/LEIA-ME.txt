@@ -7,3 +7,6 @@ bebas-neue-latin    Bebas Neue, Dharma Type. OFL (bebas-neue-OFL.txt).
 mostwasted          Most Wazted, Koczman Bálint. Livre, inclusive em trabalho comercial; não se vende a fonte (mostwasted.txt).
 pixo-reto           PIXO Reto, Brock Voyage Crew. "Use para criar o que quiser" (pixo-reto.txt). Não tem acento separado nem número.
 permanent-marker    Permanent Marker, Font Diner. Apache 2.0 (permanent-marker-apache.txt).
+ultra-latin         Ultra, Brian J. Bonislawsky (Astigmatic). Apache 2.0 (o texto é o mesmo de permanent-marker-apache.txt).
+
+A Westwood LET (Letraset, 1990) NÃO está aqui: é paga. Só o letreiro pronto da Independente, em img/letreiros/, foi feito com ela, por decisão do dono.

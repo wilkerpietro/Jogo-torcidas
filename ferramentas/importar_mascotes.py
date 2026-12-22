@@ -4,9 +4,10 @@
     python3 -I ferramentas/importar_mascotes.py <pasta com uma subpasta por torcida>
 
 Grava img/mascotes/<id>-<n>.webp e a lista em dados/mascotes.js. A tabela
-diz de quem é cada pasta e onde cada desenho vai: `costas` (as peças da
-coleção, na ordem) e `coxa` (o calção e a calça: rostos e emblemas, que se
-leem pequenos). Desenho fora da tabela não entra.
+diz de quem é cada pasta e a ordem dos desenhos nas costas das peças da
+coleção; a última lista guarda os rostos e emblemas pequenos, que não são
+mais usados (o calção e a calça só levam o nome e o escudo). Desenho fora
+da tabela não entra.
 """
 import json, os, sys, unicodedata
 from PIL import Image
@@ -58,7 +59,6 @@ TABELA = {   # pasta: (id da torcida, costas, coxa)
     'tubaroes da fiel': ('tubaroes_da_fiel', [1], []),
 }
 LADO = 360      # px do lado maior: nas costas ele ocupa uns 150 no atlas
-LADO_COXA = 160
 
 
 def simples(s):
@@ -97,18 +97,17 @@ def main(pasta):
     for base, dirs, _ in os.walk(pasta):
         for d in dirs:
             if simples(d) not in TABELA: continue
-            tid, costas, coxa = TABELA[simples(d)]
-            for tipo, nums, lado in (('', costas, LADO), ('c', coxa, LADO_COXA)):
-                for n in nums:
-                    im = limpar(Image.open(os.path.join(base, d, f'{n}.png')))
-                    im.thumbnail((lado, lado), Image.LANCZOS)
-                    destino = os.path.join(saida, f'{tid}-{n}{tipo}.webp')
-                    im.save(destino, quality=86, method=4)
-                    total += os.path.getsize(destino)
-            lista[tid] = {'costas': costas, 'coxa': coxa}
+            tid, costas, _ = TABELA[simples(d)]
+            for n in costas:
+                im = limpar(Image.open(os.path.join(base, d, f'{n}.png')))
+                im.thumbnail((LADO, LADO), Image.LANCZOS)
+                destino = os.path.join(saida, f'{tid}-{n}.webp')
+                im.save(destino, quality=86, method=4)
+                total += os.path.getsize(destino)
+            lista[tid] = {'costas': costas}
     faltam = sorted(v[0] for v in TABELA.values() if v[0] not in lista)
     gravar(raiz, lista)
-    print(len(lista), 'torcidas,', sum(len(v['costas']) + len(v['coxa']) for v in lista.values()), 'arquivos,', total // 1024, 'KB; faltam:', faltam)
+    print(len(lista), 'torcidas,', sum(len(v['costas']) for v in lista.values()), 'arquivos,', total // 1024, 'KB; faltam:', faltam)
 
 
 def gravar(raiz, lista):

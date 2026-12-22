@@ -906,15 +906,14 @@ TO.diaJogo.bonecos3 = (function(){
     /* a peça da coleção da torcida: o moletom, a regata ou uma das camisas */
     if(opc.modo === 'completa' && !opc.modelo && !opc.corte){
       const peca = opc.peca || C.pecaDe(frac(f.sem+'peca'));
-      opc = {...C.colecaoDe(t.id)[peca], modo:'completa', capuz:opc.capuz};
+      opc = {...C.colecaoDe(t.id)[peca], modo:'completa'};
     }
     const cores = {cor:f.camisa, cor2:f.faixa, cor3:f.cor3};
-    const vestir = casa => casa.moletom ? {...casa, capuz: opc.capuz !== undefined ? opc.capuz : frac(f.sem+'cz') < 0.35} : casa;
     const chave = [t.id, opc.modo, opc.modelo||'', opc.corte||'', f.camisa, f.faixa, f.cor3||''].join('|');
     let casa = ATLAS.casas.get(chave);
     if(!casa){
       const minhas = [...ATLAS.casas.values()].filter(q => q.dono === t.id);
-      if(minhas.length && ATLAS.livres.length <= 10) return vestir(minhas[Math.floor(frac(f.sem+'rep')*minhas.length)]);
+      if(minhas.length && ATLAS.livres.length <= 10) return minhas[Math.floor(frac(f.sem+'rep')*minhas.length)];
       if(!ATLAS.livres.length) return null;
       const [x, y] = ATLAS.livres.shift();
       casa = {x, y, chave, dono:t.id, regata: C.corte(t, opc) === 'regata', moletom: C.corte(t, opc) === 'moletom', pintar:null,
@@ -925,7 +924,7 @@ TO.diaJogo.bonecos3 = (function(){
       const pintar = ()=>{ C.pintar(ATLAS.ctx, x, y, ATLAS.casa, t, cores, opc, pintar); ATLAS.tex.needsUpdate = true; };
       casa.pintar = pintar; pintar();
     }
-    return vestir(casa);
+    return casa;
   }
   /* o calção de torcida, ou a calça comprida: {x, y, chave, calca}. A casa é
      a mesma pros dois. Quem está com camisa de torcida NUNCA fica de calção
@@ -1039,43 +1038,28 @@ TO.diaJogo.bonecos3 = (function(){
     }
     return n;
   }
-  /* O CAPUZ, em metros e na pose de repouso: caído nas costas (um rolo em
-     volta do pescoço, grosso atrás) ou na cabeça (um ovo aberto na cara). */
-  const capuzes = {};
-  function capuzDe(naCabeca, ossos){
-    const kC = naCabeca ? 'sobe' : 'cai'; if(capuzes[kC]) return capuzes[kC];
-    const P = [], N = [], UV = [], SI = [], SW = [], I = [], LADO = TO.diaJogo.camisas.LADO;
-    const osso = n => Math.max(0, ossos.findIndex(b => b.name === n)), tronco = osso('tronco'), cabeca = osso('cabeca');
-    const por = (p, u, v, o1, forro) => { P.push(...p); UV.push(forro ? (0.5 + 6/LADO)/2 : (0.5 + u*4.6/LADO)/2, forro ? 0.8/LADO : (0.4 + v*5.2)/LADO); SI.push(o1,0,0,0); SW.push(1,0,0,0); return P.length/3-1; };
-    const grade = (nu, nv, fn, o1, forro) => {
-      const ini = P.length/3;
-      for(let a=0;a<=nu;a++) for(let b=0;b<=nv;b++){ const [p, u, v] = fn(a/nu, b/nv); por(p, u, v, o1, forro); }
-      for(let a=0;a<nu;a++) for(let b=0;b<nv;b++){ const q = ini+a*(nv+1)+b; I.push(q, q+nv+1, q+1, q+1, q+nv+1, q+nv+2); }
-    };
-    /* o rolo: ângulo 0 atrás, ±150° na frente */
-    const g1 = naCabeca ? 0.020 : 0.056, baixa = naCabeca ? 0.004 : 0.040;
-    grade(12, 7, (a, b)=>{
-      const t = (a-0.5)*5.4, tras = Math.max(0, Math.cos(t*0.62)), R = 0.013 + (g1-0.013)*tras*tras, w = -b*6.2832;
-      const rx = 0.088 + R*0.55, rz = 0.078 + R*0.75, cx = Math.sin(t)*rx, cz = -0.040 - Math.cos(t)*rz, cy = 1.452 - baixa*tras*tras - 0.030*Math.max(0, -Math.cos(t));
-      const ox = Math.sin(t), oz = -Math.cos(t);
-      return [[cx + ox*Math.cos(w)*R, cy + Math.sin(w)*R*(naCabeca ? 1 : 1.25), cz + oz*Math.cos(w)*R], (a-0.5)*2, b];
-    }, tronco);
-    if(naCabeca){
-      /* a saia do capuz: do queixo ao ombro, presa em cima à cabeça e embaixo ao tronco */
-      const ini = P.length/3;
-      grade(3, 14, (a, b)=>{ const t = -b*6.2832, R = 0.078 + a*0.030 + a*a*0.012; return [[Math.sin(t)*R*1.05, 1.545 - a*0.095, -0.034 - Math.cos(t)*R*(Math.cos(t) > 0 ? 1.12 : 0.92)], Math.sin(t), 0.9]; }, cabeca);
-      for(let k=ini, n=0; k<P.length/3; k++, n++){ const a = Math.floor(n/15)/3; SI[k*4+1] = tronco; SW[k*4] = 1-a; SW[k*4+1] = a; }
-      const C0 = [0, 1.632, -0.026], ovo = (al, be, k, dz) => [C0[0] + Math.sin(al)*Math.cos(be)*0.116*k, C0[1] + Math.sin(al)*Math.sin(be)*(Math.sin(be) < 0 ? 0.168 : 0.158)*k, C0[2] + Math.cos(al)*0.142*k + dz];
-      const A0 = 1.02;
-      grade(6, 14, (a, b)=>{ const al = A0 + a*(Math.PI-A0), be = b*6.2832; return [ovo(al, be, 1, 0), Math.sin(al)*Math.cos(be), a]; }, cabeca);
-      grade(1, 14, (a, b)=>[ovo(A0, -b*6.2832, 1 - a*0.10, -a*0.02), 0, 0], cabeca);              // a beirada
-      grade(4, 14, (a, b)=>{ const al = A0 + a*(Math.PI-A0); return [ovo(al, -b*6.2832, 0.95, 0), 0, 0]; }, cabeca, true);   // o forro
+  /* A GOLA DO MOLETOM: um rolo de malha em volta do pescoço, em metros e na
+     pose de repouso. Sem capuz (dono, 22/12/2026: "vamos deixar todos os
+     moletons sem capuz, com capuz ficou feio"). */
+  let golaMoletom = null;
+  function golaDoMoletom(ossos){
+    if(golaMoletom) return golaMoletom;
+    const P = [], UV = [], SI = [], SW = [], I = [], LADO = TO.diaJogo.camisas.LADO, NU = 18, NV = 6;
+    const tronco = Math.max(0, ossos.findIndex(b => b.name === 'tronco'));
+    for(let a=0;a<=NU;a++) for(let b=0;b<=NV;b++){
+      const t = a/NU*6.2832, w = -b/NV*6.2832, ox = Math.sin(t), oz = -Math.cos(t), R = 0.011, frente = Math.max(0, -Math.cos(t));
+      const cx = ox*0.086, cz = -0.036 + oz*0.076, cy = 1.440 - 0.030*frente, f3 = frente**3;
+      /* na frente a gola desce e abre um pouco: o decote da malha é em bico, e sem isso aparecia pele */
+      const desce = Math.max(0, -Math.sin(w))*f3;
+      P.push(cx + ox*Math.cos(w)*R, cy + Math.sin(w)*R*1.5 - desce*0.030, cz + oz*Math.cos(w)*R + desce*0.018 + f3*0.004);
+      UV.push((0.5 + ox*4.4/LADO)/2, (0.6 + b/NV*4.8)/LADO); SI.push(tronco,0,0,0); SW.push(1,0,0,0);
     }
+    for(let a=0;a<NU;a++) for(let b=0;b<NV;b++){ const q = a*(NV+1)+b; I.push(q, q+NV+1, q+1, q+1, q+NV+1, q+NV+2); }
     const n = new THREE.BufferGeometry();
     n.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); n.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
     n.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); n.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
     n.setIndex(I); n.computeVertexNormals();
-    return capuzes[kC] = n;
+    return golaMoletom = n;
   }
   /* O CALÇÃO E A CALÇA na projeção de três lados (frente, costas e o lado de
      fora, onde vai o nome empilhado).
@@ -1117,7 +1101,9 @@ TO.diaJogo.bonecos3 = (function(){
           SI.push(q, jo, pe, 0); SW.push(1-j, j*(1-t), j*t, 0);
           /* no lado, a largura do painel acompanha a da perna */
           const ac = parte === 2 ? -s*8.05*Math.sin(an)/Math.sin(L) : s*v.p[0]*100 - 11.2;
-          UV.push(((parte === 2 ? B.CANELA_L : B.CANELA_F) + Math.max(0.3, Math.min(53.7, B.BARRA - y*100)))/108, (B.MEIO + Math.max(-8.2, Math.min(8.2, ac)))/54);
+          /* a frente da canela direita tem lugar próprio: é onde vai o escudo */
+          if(s < 0 && parte === 0) UV.push((B.CANELA_D[0] + B.CANELA_D[1]/2 + Math.max(-9.8, Math.min(9.8, v.p[0]*100 + 11.2)))/108, Math.max(0.3, Math.min(36.7, (B.BARRA - y*100)*37/54))/54);
+          else UV.push(((parte === 2 ? B.CANELA_L : B.CANELA_F) + Math.max(0.3, Math.min(53.7, B.BARRA - y*100)))/108, (B.MEIO + Math.max(-8.2, Math.min(8.2, ac)))/54);
         }
         for(let a=0;a<H.length-1;a++) for(let k=0;k<n;k++){
           const o = ini + a*(n+1) + k, d = o+n+1;
@@ -1157,7 +1143,7 @@ TO.diaJogo.bonecos3 = (function(){
         if(m === undefined){
           m = de.length; novo.set(k, m); de.push(i); P.push(...p[q]); N.push(...V[q].n);
           const x = p[q][0]*100, h = p[q][1]*100, z = p[q][2]*100;
-          const [x0, w] = [B.FRENTE, B.COSTAS, B.LADO][parte], de0 = parte === 2 ? -s*(z+0.8) : parte ? -x : x;
+          const [x0, w] = [B.FRENTE, B.COSTAS, B.LADO][parte], de0 = parte === 2 ? -s*(z+0.8) : parte || calca ? Math.abs(x) : x;   // só a frente do calção tem lado: o escudo
           uv.push(lim((x0 + w/2 + Math.max(-w/2+0.3, Math.min(w/2-0.3, de0)))/108), lim(Math.max(0.2, Math.min(36.7, B.TOPO - h))/54));
         }
         tri.push(m);
@@ -1214,7 +1200,7 @@ TO.diaJogo.bonecos3 = (function(){
         else fila.push([o]);
       }
       if(baixo && baixo.calca) fila.push([base, pernasDaCalca(ossosBase)]);
-      if(org && org.moletom) fila.push([base, capuzDe(org.capuz, ossosBase), null, org]);
+      if(org && org.moletom) fila.push([base, golaDoMoletom(ossosBase), null, org]);
       for(const [o, gBaixo, gResto, casaDele] of fila){
         /* na camisa de organizada o pano lê a casa da torcida no atlas; a
            gola e o punho só entram nela na regata, onde viram pele */
@@ -1291,7 +1277,7 @@ TO.diaJogo.bonecos3 = (function(){
     const raiz = new THREE.Group();
     const modelo = THREE.SkeletonUtils.clone(modeloGLB);
     const on = variantesDe(f, pm), casaOrg = pm ? null : camisaOrgDe(f);
-    if(casaOrg && casaOrg.moletom) for(const v of [...on]) if(/^(cordao|corrente|relogio|pulseira)/.test(v) || (casaOrg.capuz && /^(cabelo|bone|bandana)/.test(v))) on.delete(v);
+    if(casaOrg && casaOrg.moletom) for(const v of [...on]) if(/^(cordao|corrente|relogio|pulseira)/.test(v)) on.delete(v);
     /* A GOLA E O PUNHO SÃO MATERIAIS DO MODELO (06/10/2026): gola careca
        pequena em volta do pescoço e punho na boca da manga. Camisa de
        'gola' pinta os dois na 2ª cor; 'gola-dupla', o punho em duas
@@ -1310,7 +1296,7 @@ TO.diaJogo.bonecos3 = (function(){
                    calca: pm ? '#1b2620' : f.calca, tenis: pm ? '#111' : f.tenis, cabelo:f.cabelo,
                    bone: f.corBone, sola:'#2a2a2a'};
     const baixo = pm ? null : baixoOrgDe(f);
-    const org = (casaOrg || baixo) && {...(casaOrg ? {x:casaOrg.x, y:casaOrg.y, regata:casaOrg.regata, moletom:casaOrg.moletom, capuz:casaOrg.capuz} : {}), camisa:!!casaOrg, baixo, pele:f.pele};
+    const org = (casaOrg || baixo) && {...(casaOrg ? {x:casaOrg.x, y:casaOrg.y, regata:casaOrg.regata, moletom:casaOrg.moletom} : {}), camisa:!!casaOrg, baixo, pele:f.pele};
     if(casaOrg){                       // a camiseta de organizada tem sempre o debrum
       cores.gola = casaOrg.gola; cores.punho = casaOrg.punho; cores.punho2 = casaOrg.punho2;
     }
@@ -1335,7 +1321,7 @@ TO.diaJogo.bonecos3 = (function(){
     let junto = null;
     if(cfg.juntarPecas){
       const chave = [pm?'pm':'', [...on].sort().join(','), f.desenho||0,
-                     cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', casaOrg ? casaOrg.chave + (casaOrg.capuz ? '|capuz' : '') : '', baixo ? baixo.chave : ''].join('|');
+                     cores.pele, cores.camisa, cores.faixa, cores.calca, cores.tenis, cores.cabelo, cores.bone, f.cor3||'', casaOrg ? casaOrg.chave : '', baixo ? baixo.chave : ''].join('|');
       try{ junto = juntarPecas(modelo, chave, org); }catch(err){ console.warn('juntarPecas: '+(err && err.message)); junto = null; }
     }
     /* escala: o GLB tem 1,75 m; o corpo de caixas tinha 34 na escala 1 */

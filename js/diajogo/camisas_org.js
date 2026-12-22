@@ -33,6 +33,11 @@ TO.diaJogo.camisas = (function(){
     fraktur:   {f:'"UnifrakturCook", '+FONTE, k:1.2, titulo:true},
     marcador:  {f:'"Permanent Marker", '+FONTE, k:1.12},
     grafite:   {f:'"Mostwasted", '+FONTE, k:1.35, grosso:0.03},
+    /* a da Independente: letras gordas e tortas, uma de cada cor, com contorno
+       branco. O dono pediu a Westwood LET, que é paga e não pode ir no
+       repositório: o nome e o ano dela são um letreiro pronto, em imagem
+       (LETREIRO); o resto do texto vai na Ultra, que é livre */
+    talhada:   {f:'"Ultra", '+FONTE, k:1.08, talho:['#CC1414', '#141414']},
     pixo:      {f:'"Pixo Reto", '+FONTE, k:1.1, grosso:0.05}
   };
   /* quem não tem foto sorteia pelo id: [a do nome, a do ano] */
@@ -59,6 +64,20 @@ TO.diaJogo.camisas = (function(){
     c.fillStyle = cor; c.fillText(txt, 0, y);
     if(L.grosso){ c.strokeStyle = cor; c.lineWidth = tam*L.grosso; c.strokeText(txt, 0, y); }
   }
+  /* onde está cada palavra em img/letreiros/independente.webp: a linha e o
+     começo e a largura de cada letra, em pixels */
+  const LETREIRO = {'INDEPENDENTE':{y:0, h:51, w:469, x:[[3,24],[27.5,41],[69,43.5],[113,37],[150.5,38.5],[189.5,37],[227,41],[268.5,43.5],[312.5,37],[350,41],[391.5,37],[429,37]]}, '1972':{y:65, h:51, w:146.5, x:[[3,26],[29.5,41.5],[71.5,36],[108,35.5]]}};
+  let letreiroIm = null;
+  /* a palavra inteira, com a maiúscula na altura `alt` */
+  function letreiro(c, txt, alt, largMax){
+    const q = letreiroIm && LETREIRO[txt]; if(!q) return false;
+    const h = alt*1.34, w = Math.min(largMax*1.04, q.w*h/q.h); c.imageSmoothingQuality = 'high';
+    c.drawImage(letreiroIm, 0, q.y, q.w, q.h, -w/2, -h/2, w, h); return true;
+  }
+  function talhar(c, L, tam, ch, i, y, passo){
+    if(passo){ c.fillStyle = L.talho[i%2]; c.fillText(ch, 0, y); }
+    else { c.strokeStyle = '#FFFFFF'; c.lineJoin = 'miter'; c.miterLimit = 3; c.lineWidth = tam*0.26; c.strokeText(ch, 0, y); }
+  }
   const MODELOS = ['faixas', 'mascotes', 'arco', 'brasao', 'peito', 'sigla', 'cruz', 'ano', 'numero', 'raglan', 'verticais', 'centro', 'marca', 'tarja', 'emblema', 'fita', 'lema', 'trio', 'retro', 'polo', 'patrulha', 'bloco', 'pichado', 'placa', 'listrada', 'camuflada', 'dupla', 'salpicada', 'medalha', 'coluna', 'fachada', 'letreiro', 'pala'];
   /* os que só a torcida da foto veste, fora do sorteio */
   const SO_DA_FOTO = ['mastro', 'correntes', 'louros', 'uniao', 'arame', 'trilho', 'patch', 'azulejo', 'beisebol', 'tribo'];
@@ -70,7 +89,7 @@ TO.diaJogo.camisas = (function(){
                       bandeira:'para', fitas:['POR AMOR AO', 'CLUBE DO REMO']},
     gavioes:         {modelo:'arco',     corte:'camiseta'},
     mancha_verde:    {modelo:'mascotes', corte:'camiseta'},
-    independente:    {modelo:'faixas',   corte:'regata'},
+    independente:    {modelo:'faixas',   corte:'regata', letra:'talhada'},
     dragoes_da_real: {modelo:'brasao',   corte:'regata'},
     leoes_da_tuf:    {modelo:'peito',    corte:'camiseta', troca:true, listras:true, letraAno:'college', frase:'FORÇA DA GALERA'},
     cearamor:        {modelo:'sigla',    corte:'camiseta', tinta:'#FFFFFF', frase:'VIBRAÇÃO, UNIÃO & PODER'},
@@ -190,7 +209,15 @@ TO.diaJogo.camisas = (function(){
     c.save();
     const L = qual(txt, tam), dy = armar(c, L, tam); if(L.titulo) txt = emTitulo(txt);
     const w = c.measureText(txt).width, k = Math.min(1, largMax / w);
-    c.translate(x, y); c.scale(k, 1);
+    c.translate(x, y);
+    if(L.talho && letreiro(c, txt, dy*2, largMax)){ c.restore(); return; }
+    c.scale(k, 1);
+    if(L.talho){
+      /* letra por letra: primeiro todos os contornos, depois a tinta */
+      const W = [...txt].map(ch => c.measureText(ch).width);
+      for(const passo of [0,1]){ let q = -w/2; [...txt].forEach((ch, i)=>{ c.save(); c.translate(q+W[i]/2, i%2 ? tam*0.05 : -tam*0.05); c.rotate(i%2 ? 0.07 : -0.06); talhar(c, L, tam, ch, i, dy, passo); c.restore(); q += W[i]; }); }
+      c.restore(); return;
+    }
     if(contorno){ c.strokeStyle = contorno; c.lineWidth = (grossura || tam*0.24) + (L.grosso || 0)*tam; c.strokeText(txt, 0, dy); }
     tinta(c, L, tam, cor, txt, dy);
     c.restore();
@@ -202,15 +229,19 @@ TO.diaJogo.camisas = (function(){
     c.save();
     const F = qual(txt, tam), dy = armar(c, F, tam); if(F.titulo) txt = emTitulo(txt);
     const folga = tam*0.09, L = [...txt].map(ch => c.measureText(ch).width + folga);
+    const pronta = F.talho && letreiroIm && LETREIRO[txt], hp = dy*2*1.34;
+    if(pronta) pronta.x.forEach((q, i)=>{ L[i] = q[1]*hp/pronta.h; });
     const total = L.reduce((a,b)=>a+b, 0), k = Math.min(1, abre*r/total);
-    for(const passo of contorno ? [0,1] : [1]){
+    for(const passo of contorno || F.talho ? [0,1] : [1]){
       let s = -total*k/2;
       [...txt].forEach((ch,i)=>{
         const a = (s + L[i]*k/2)/r; s += L[i]*k;
         c.save(); c.translate(x, y);
         if(embaixo){ c.rotate(-a); c.translate(0, r); } else { c.rotate(a); c.translate(0, -r); }
         c.scale(k, 1);
-        if(passo) tinta(c, F, tam, cor, ch, dy);
+        if(pronta){ if(passo){ c.imageSmoothingQuality = 'high'; c.drawImage(letreiroIm, pronta.x[i][0], pronta.y, pronta.x[i][1], pronta.h, -L[i]/2, -hp/2, L[i], hp); } }
+        else if(F.talho){ c.rotate(i%2 ? 0.07 : -0.06); talhar(c, F, tam, ch, i, dy, passo); }
+        else if(passo) tinta(c, F, tam, cor, ch, dy);
         else { c.strokeStyle = contorno; c.lineWidth = tam*(0.24+(F.grosso || 0)); c.strokeText(ch, 0, dy); }
         c.restore();
       });
@@ -231,7 +262,7 @@ TO.diaJogo.camisas = (function(){
      nos uniformes como foto dos mascotes, outras logos e desenhos pra dar
      mais profundidade"). A lista é dados/mascotes.js. Cada peça da coleção
      leva um desenho diferente, enquanto houver; sem desenho, vai o brasão. */
-  function mascotesDe(id){ return (TO.dados && TO.dados.mascotes && TO.dados.mascotes[id]) || {costas:[], coxa:[]}; }
+  function mascotesDe(id){ return (TO.dados && TO.dados.mascotes && TO.dados.mascotes[id]) || {costas:[]}; }
   function mascote(id, i, aoChegar){ const L = mascotesDe(id).costas; return L.length ? imagem(`img/mascotes/${id}-${L[i % L.length]}.webp`, aoChegar) : null; }
   /* adesivo: o desenho com um contorno da cor `cor`, pra não sumir no pano */
   const adesivos = new Map();
@@ -1123,9 +1154,8 @@ TO.diaJogo.camisas = (function(){
 
   /* ---------- O MOLETOM ----------
      O mesmo quadrado da camisa, com duas zonas a mais: a manga comprida é a
-     tira de cada lado (x de 17,4 a 27, do ombro ao punho em 88 cm), e o
-     capuz é o retalho em cima da gola, na frente (x ±5, y de 0 a 6), com o
-     forro escuro ao lado. */
+     tira de cada lado (x de 17,4 a 27, do ombro ao punho em 88 cm), e a
+     malha da gola é o retalho em cima do decote, na frente (x ±5, y de 0 a 6). */
   function bandeiraBrasil(c, x, y, w){
     const h = w*0.68; c.fillStyle = '#1E9C46'; c.fillRect(x-w/2, y-h/2, w, h);
     c.fillStyle = '#F7D117'; c.beginPath(); c.moveTo(x-w*0.42, y); c.lineTo(x, y-h*0.4); c.lineTo(x+w*0.42, y); c.lineTo(x, y+h*0.4); c.fill();
@@ -1137,18 +1167,16 @@ TO.diaJogo.camisas = (function(){
     const contorno = [c3, c2, '#FFFFFF', '#101010'].find(q => q && q !== txt && Math.abs(luz(q)-luz(txt)) > 0.2);
     const l = o.linhas || linhasDoNome(nome), curto = String(nome).replace(/^Torcida | d[oa] .*$/g, '').toUpperCase();
     const mangas = fn => { for(const s of [-1,1]){ c.save(); c.beginPath(); c.rect(s>0 ? 17 : -27, Y(133), 10, 46); c.clip(); c.translate(s*22.2, 0); fn(s); c.restore(); } };
-    const capuz = fn => { if(atras) return; c.save(); c.beginPath(); c.rect(-5, 0, 10, 6); c.clip(); fn(); c.restore(); };
     if(modelo === 'comando'){
       /* liso, com o nome descendo pela manga e o brasão tomando as costas */
       mangas(()=>{ c.translate(0, Y(112)); c.rotate(Math.PI/2); letra(c, curto, 0, 0, 5.4, 32, txt, contorno, 0.7); });
       if(atras) destaque(c, o, Y(117.5), 26);
       else { figura(c, brasao, 7, Y(126), 7.4); letra(c, String(ano), -7, Y(126), 4, 8, txt); }
     } else if(modelo === 'ninja'){
-      /* a malha de escamas, a manga em duas cores e a listra que sobe pro capuz */
+      /* a malha de escamas, a manga em duas cores e a listra dupla nas costas */
       c.save(); c.strokeStyle = maisClara(c1, luz(c1) < 0.12 ? 0.22 : -0.16); c.lineWidth = 0.35;
       for(let q=-22;q<22;q++){ c.beginPath(); c.moveTo(q*3, Y(148)); c.lineTo(q*3+28, Y(120)); c.moveTo(q*3, Y(148)); c.lineTo(q*3-28, Y(120)); c.stroke(); } c.restore();
       mangas(s=>{ c.fillStyle = a; c.fillRect(-5, Y(128), 10, 50); c.fillStyle = b; c.fillRect(s>0 ? -5 : 1.6, Y(128), 3.4, 50); figura(c, o.masc2 ? adesivo(o.masc2, '#FFFFFF') : brasao, s*0.6, Y(112), 8.8); });
-      capuz(()=>{ c.fillStyle = a; c.fillRect(-1.5, 0, 1.5, 6); c.fillStyle = b; c.fillRect(0, 0, 1.5, 6); });
       if(atras){
         c.fillStyle = a; c.fillRect(-5, -1, 5, 60); c.fillStyle = b; c.fillRect(0, -1, 5, 60);
         arco(c, curto, 0, Y(100), 31, 5, 0.86, txt === a ? a : txt, c1); destaque(c, o, Y(116.4), 20);
@@ -1171,13 +1199,13 @@ TO.diaJogo.camisas = (function(){
     if(!atras){
       if(o.listras) faixasDoPeito(c, o, 119.4);
       else if(o.agua && modelo !== 'faixa') molhar(c, o, c1, 0, Y(119), 19, 0.26);
-      /* o bolso e os cordões */
+      /* o bolso */
       c.strokeStyle = sombra; c.lineWidth = 0.5; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(-6.6, Y(109.6)); c.lineTo(6.6, Y(109.6)); c.lineTo(10.6, Y(103)); c.lineTo(10.6, Y(98.4)); c.lineTo(-10.6, Y(98.4)); c.lineTo(-10.6, Y(103)); c.closePath(); c.stroke();
       if(modelo === 'sede') letra(c, String(ano), 0, Y(104), 5, 12, txt);
-      c.strokeStyle = legivel(c1, '#F4F2EC', '#202020'); c.lineWidth = 0.55;
-      for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*3, Y(138)); c.quadraticCurveTo(s*3.6, Y(133), s*2.8, Y(128.6)); c.stroke(); }
-      c.fillStyle = maisClara(c1, luz(c1) < 0.12 ? 0.06 : -0.55); c.fillRect(5.2, 0, 1.6, 1.6);     // o forro do capuz
+      /* a malha da gola: o retalho em cima do decote */
+      c.fillStyle = c1; c.fillRect(-5.4, -1, 10.8, 7.2); c.fillStyle = sombra; c.fillRect(-5.4, -1, 10.8, 7.2);
+      for(let k=-8;k<=8;k++) c.fillRect(k*0.6-0.12, -1, 0.24, 7.2);
     }
     c.fillStyle = sombra; c.fillRect(-17, Y(97.6), 34, 5); mangas(()=> c.fillRect(-5, Y(91.4), 10, 6));   // a sanfona
   }
@@ -1232,7 +1260,7 @@ TO.diaJogo.camisas = (function(){
     if(modo !== 'cores'){ o.masc = mascote(t.id, vez, aoChegar); o.masc2 = mascotesDe(t.id).costas.length > 1 ? mascote(t.id, vez+1, aoChegar) : null; o.agua = o.masc2 || o.masc; if(o.rosto && mascotesDe(t.id).costas.length) o.rostoIm = imagem(`img/mascotes/${o.rosto[0]}.webp`, aoChegar); }
     const regata = o.regata = corte(t, opc) === 'regata', casaco = corte(t, opc) === 'moletom';
     const deb = debrum(cores, t.id), deb2 = cores.cor3 && cores.cor3 !== deb ? cores.cor3 : null;
-    [letraNome, letraAno] = letraDe(t);
+    [letraNome, letraAno] = letraDe(t); letreiroIm = letraNome.talho && modo !== 'cores' ? imagem('img/letreiros/independente.webp', aoChegar) : null;
     const gola = o.gola || (hash(t.id+'|gola') % 2 ? 'v' : 'careca');
     for(const lado2 of [0,1]){
       const pano = document.createElement('canvas'), pele = document.createElement('canvas');
@@ -1281,18 +1309,20 @@ TO.diaJogo.camisas = (function(){
        frente  0–41 | costas 41–82 | lado 82–108, da cintura (96 cm do chão)
                à barra (59), y de 0 a 37;
        a canela da calça, deitada, embaixo (y 37–54): o lado em 0–54 e a
-               frente/costas em 54–108, da barra (59) ao tornozelo (5).
+               frente/costas em 54–108, da barra (59) ao tornozelo (5);
+       as costas são iguais dos dois lados e usam só a metade 61,5–82: na
+       outra (41–61,5) vai a frente da canela direita, com o escudo.
      TODO calção de torcida é estilizado (dono, 22/12/2026: "os calções devem
      ser todos estilizados da forma que te mandei podendo ser calção ou
      calça"). A cor de fundo é a do jogo (`base`, a regra de 06/09/2026 que
      separa as torcidas na cena); quem tem foto usa a cor da foto, menos
      quando a cena já trocou a cor dela por causa de outra torcida igual. */
-  const BAIXO = {TOPO:96, BARRA:59, FRENTE:[0,41], COSTAS:[41,41], LADO:[82,26], CANELA_L:0, CANELA_F:54, MEIO:45.5};
+  const BAIXO = {TOPO:96, BARRA:59, FRENTE:[0,41], COSTAS:[41,41], LADO:[82,26], CANELA_L:0, CANELA_F:54, CANELA_D:[41,20.5], MEIO:45.5};
   const CALCOES = ['nba', 'painel', 'praia', 'viva'];
   const CALCAO_FIXO = {
     gang_da_ilha:   {modelo:'nba',    letra:'college', lateral:'GANG', tinta:'#F0C22C', base:'#141414', fundo:'#141414'},
-    independente:   {modelo:'painel', lateral:'INDEPENDENTE', base:'#141414'},
-    terror_bicolor: {modelo:'viva',   letra:'fraktur', lateral:'1914', friso:'#F5B800'}
+    independente:   {modelo:'painel', letra:'talhada', lateral:'INDEPENDENTE', base:'#141414'},
+    terror_bicolor: {modelo:'viva',   letra:'fraktur', friso:'#F5B800'}
   };
   function calcaoDaTorcida(id){ return CALCAO_FIXO[id] ? CALCAO_FIXO[id].modelo : CALCOES[hash(id+'|calcao') % CALCOES.length]; }
   /* as letras empilhadas, uma embaixo da outra */
@@ -1303,46 +1333,49 @@ TO.diaJogo.camisas = (function(){
   function pintarBaixo(ctx, x, y, lado, t, cores, base, aoChegar){
     const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id);
     if(fx.base && base === cores.cor) base = fx.base;
-    const brasao = imagem(`img/escudos/torcida-${t.id}.png`, aoChegar), escudo = imagem(`img/escudos/clube-${t.clubeId}.png`, aoChegar);
-    const mc = mascotesDe(t.id), arqCoxa = mc.coxa.length ? `${t.id}-${mc.coxa[0]}c` : mc.costas.length ? `${t.id}-${mc.costas[0]}` : null, bruto = arqCoxa && imagem(`img/mascotes/${arqCoxa}.webp`, aoChegar);
+    const brasao = imagem(`img/escudos/torcida-${t.id}.png`, aoChegar);
     /* as cores da casa que se veem em cima do fundo */
     const cand = [cores.cor, cores.cor2, cores.cor3].filter((c, i, a) => c && a.indexOf(c) === i && Math.abs(luz(c)-luz(base)) > 0.14);
     const a = cand[0] || legivel(base), b = fx.friso || cand.find(c => c !== a) || (luz(base) > 0.5 ? '#101010' : '#FFFFFF');
     [letraNome, letraAno] = letraDe(t); if(fx.letra) letraNome = letraAno = LETRAS[fx.letra];
-    const nome = String(t.nome).replace(/^Torcida | d[oa] .*$/g, '').toUpperCase(), sigla = String(t.siglaTorcida || t.sigla || '').toUpperCase();
-    const lateral = fx.lateral || (nome.split(' ')[0].length <= 8 ? nome.split(' ')[0] : sigla);
-    const coxa = bruto ? adesivo(bruto, luz(base) > 0.5 ? '#141414' : '#FFFFFF') : brasao, extra = bruto ? 1.18 : 1;   // o desenho grande da coxa
-    /* o contorno só entra se destaca da letra; e o nome comprido vai só com a primeira palavra */
+    letreiroIm = letraNome.talho ? imagem('img/letreiros/independente.webp', aoChegar) : null;
+    const inteiro = String(t.nome).replace(/^Torcida /, ''), nome = fx.lateral || (inteiro.length <= 16 ? inteiro : inteiro.replace(/ d[oa] .*$/, '')).toUpperCase();
+    /* o contorno só entra se destaca da letra */
     const contornoDe = (cor, ...L) => L.find(q => q && Math.abs(luz(q)-luz(cor)) > 0.3) || null;
-    const nomeCurto = nome.length > 12 ? lateral : nome;
     const pano = document.createElement('canvas'); pano.width = lado*2; pano.height = lado;
     const c = pano.getContext('2d'), E = lado/LADO;
     c.setTransform(E, 0, 0, E, 0, 0); c.fillStyle = base; c.fillRect(0, 0, 108, 54);
     /* cada parte com o zero no meio, em cima; a canela segue o mesmo y */
     const parte = ([x0, w], fn)=>{ c.save(); c.beginPath(); c.rect(x0, 0, w, 37); c.clip(); c.translate(x0+w/2, 0); fn(false); c.restore(); };
     const canela = (x0, fn)=>{ c.save(); c.beginPath(); c.rect(x0, 37, 54, 17); c.clip(); c.transform(0, 1, 1, 0, x0, BAIXO.MEIO); c.translate(0, -37); fn(true); c.restore(); };
+    /* a frente da canela direita da calça, em pé na metade livre das costas */
+    const canelaD = fn => { const [x0, w] = BAIXO.CANELA_D; c.save(); c.beginPath(); c.rect(x0, 0, w, 37); c.clip(); c.translate(x0+w/2, 0); c.scale(1, 37/54); c.translate(0, -37); fn(); c.restore(); };
+    /* O NOME, deitado ou empilhado, numa largura `larg` do lado: o curto vai
+       letra embaixo de letra, o comprido desce deitado em duas linhas */
+    const nomeDoLado = (larg, tin, borda) => parte(BAIXO.LADO, ()=>{
+      if(nome.length <= 7 && modelo !== 'painel') return empilhada(c, nome, 0, 5, 36, 7, larg*0.8, tin, nome.length < 6 ? borda : null);
+      const L = nome.length > 13 ? linhasDoNome(nome) : [nome], k = L[1] ? larg*0.42 : Math.min(7, larg*0.62);
+      c.translate(0, 20.4); c.rotate(Math.PI/2);
+      L.filter(Boolean).forEach((l, i, T)=> letra(c, l, 0, T.length > 1 ? (i-0.5)*k*1.12 : 0, k, 30, tin, T.length > 1 ? null : borda, k*0.2));
+    });
     const dosDois = fn => { parte(BAIXO.LADO, fn); canela(BAIXO.CANELA_L, fn); };
     const cos = c.createLinearGradient(0, 0, 0, 3.4); cos.addColorStop(0, 'rgba(0,0,0,.28)'); cos.addColorStop(1, 'rgba(0,0,0,.06)');
     if(modelo === 'nba'){
       /* o painel de outra cor do lado, os dois fios e o nome empilhado */
       const fundo = fx.fundo || a, tin = fx.tinta || legivel(fundo, a, b), fio = [cand[0] === fundo ? b : fx.fundo ? cand[0] : b, '#FFFFFF'].find(q => q !== fundo);
       dosDois(()=>{ c.fillStyle = fundo; c.fillRect(-7, 0, 14, 92); c.fillStyle = fio; for(const s of [-1,1]) c.fillRect(s*6.6-0.4, 0, 0.8, 92); });
-      parte(BAIXO.LADO, ()=> empilhada(c, lateral, 0, 5, 36, 7, 9.6, tin, lateral.length < 6 ? contornoDe(tin, fio) : null));
-      parte(BAIXO.FRENTE, ()=>{ figura(c, coxa, -9.6, 24, 12*extra); figura(c, brasao, 7.6, 28.4, 6.4); figura(c, escudo, 13.6, 28.6, 5.6); });
+      nomeDoLado(12, tin, contornoDe(tin, fio));
     } else if(modelo === 'painel'){
       /* o painel claro debruado, com o nome deitado, e o brasão na coxa */
       const claro = luz(base) > 0.5 ? a : '#F4F2EC', borda = [a, b, ...cand].find(q => q !== claro && Math.abs(luz(q)-luz(claro)) > 0.14) || b;
       dosDois(()=>{ c.fillStyle = borda; c.fillRect(-7.4, 0, 14.8, 92); c.fillStyle = claro; c.fillRect(-5.4, 0, 10.8, 92); });
-      parte(BAIXO.LADO, ()=>{ c.translate(0, 20.5); c.rotate(Math.PI/2); letra(c, lateral.length > 4 ? lateral : nome, 0, 0, 6.6, 29, legivel(claro, borda, base), null); });
-      parte(BAIXO.FRENTE, ()=>{ figura(c, coxa, 9.6, 24.6, 12*extra); figura(c, escudo, -9.6, 28, 6.6); });
+      nomeDoLado(10.4, legivel(claro, borda, base), null);
     } else if(modelo === 'praia'){
-      /* o nome grande e inclinado perto da barra numa perna, o brasão na
-         outra e os dois fios do lado; na calça, o nome desce pela canela */
-      dosDois(()=>{ for(const [x, q] of [[-3.4, a], [1.4, b]]){ c.fillStyle = q; c.fillRect(x, 0, 2, 92); } });
-      parte(BAIXO.FRENTE, ()=>{ c.save(); c.translate(-8.7, 28.4); c.rotate(0.16); letra(c, nomeCurto, 0, 0, 7, 12.4, a, contornoDe(a, b), 1.1); c.restore(); figura(c, coxa, 9.6, 25, 12*extra); });
-      canela(BAIXO.CANELA_L, ()=>{ c.fillStyle = base; c.fillRect(-5, 42, 10, 40); c.save(); c.translate(0, 62); c.rotate(Math.PI/2); letra(c, nomeCurto, 0, 0, 8, 34, a, contornoDe(a, b), 1.1); c.restore(); });
+      /* o lado da cor do pano, com o nome entre dois fios */
+      dosDois(()=>{ for(const [x, q] of [[-7.4, a], [6, b]]){ c.fillStyle = q; c.fillRect(x, 0, 1.4, 92); } });
+      nomeDoLado(11.4, a, contornoDe(a, b));
     } else {
-      /* o lado de outra cor, com o vivo em curva, o ano empilhado e o brasão na canela */
+      /* o lado de outra cor, com o vivo em curva */
       const claro = a, tin = legivel(claro, base, b), vivo2 = b;
       dosDois(()=>{ c.fillStyle = claro; c.fillRect(-13, 0, 26, 92); });
       for(const [P, s2] of [[BAIXO.FRENTE, 1], [BAIXO.COSTAS, 1]]) parte(P, ()=>{
@@ -1350,16 +1383,22 @@ TO.diaJogo.camisas = (function(){
           c.fillStyle = cor; c.beginPath(); c.moveTo(s*(14.6+g), 0); c.quadraticCurveTo(s*(17.4+g), 20, s*(15+g), 37); c.lineTo(s*21, 37); c.lineTo(s*21, 0); c.fill();
         }
       });
-      canela(BAIXO.CANELA_F, ()=>{ for(const [cor, g] of [[vivo2, 0], [claro, 0.9]]){   // +x é o lado de fora da perna
-        c.fillStyle = cor; c.beginPath(); c.moveTo(3.8+g, 36); c.quadraticCurveTo(2+g, 47, -9, 54+g*1.3); c.lineTo(-9, 92); c.lineTo(9, 92); c.lineTo(9, 36); c.fill(); } });
-      parte(BAIXO.LADO, ()=> empilhada(c, fx.lateral || String(t.fundacao || lateral), 0, 4, 36, 8, 9, tin, null));
-      parte(BAIXO.FRENTE, ()=> figura(c, coxa, 9.4, bruto ? 24 : 27, bruto ? 12 : 7.4));
-      canela(BAIXO.CANELA_L, ()=> figura(c, coxa, 0, 66, 14.6));
+      const curva = ()=>{ for(const [cor, g] of [[vivo2, 0], [claro, 0.9]]){   // +x é o lado de fora da perna
+        c.fillStyle = cor; c.beginPath(); c.moveTo(3.8+g, 36); c.quadraticCurveTo(2+g, 47, -9, 54+g*1.3); c.lineTo(-10.3, 54+g*1.3); c.lineTo(-10.3, 92); c.lineTo(10.3, 92); c.lineTo(10.3, 36); c.fill(); } };
+      canela(BAIXO.CANELA_F, curva);
+      canelaD(()=>{ c.fillStyle = base; c.fillRect(-11, 36, 22, 57); c.scale(-1, 1); curva(); });
+      nomeDoLado(15, tin, null);
     }
-    if(modelo !== 'viva') parte(BAIXO.COSTAS, ()=>{ figura(c, brasao, 9.4, 27, 7); letra(c, sigla, -9.4, 29, 4, 8.5, a, null); });
-    if(modelo === 'nba' || modelo === 'painel') canela(BAIXO.CANELA_L, ()=> figura(c, coxa, 0, 62, 10.4*extra));
-    for(const P of [BAIXO.FRENTE, BAIXO.COSTAS, BAIXO.LADO]) parte(P, ()=>{ c.fillStyle = cos; c.fillRect(-21, 0, 42, 3.4); });   // o cós
-    for(const x0 of [BAIXO.CANELA_L, BAIXO.CANELA_F]) canela(x0, ()=>{ c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-9, 86, 18, 6); });  // o elástico
+    if(modelo !== 'viva') canelaD(()=>{ c.fillStyle = base; c.fillRect(-11, 36, 22, 57); });
+    /* SÓ O NOME E O ESCUDO (dono, 22/12/2026: "as calças e calções só tem o
+       nome na lateral e o escudo da torcida na parte inferior da frente da
+       perna direita"): no calção, perto da barra; na calça, na canela. A
+       perna direita é a do boneco, o −x. */
+    parte(BAIXO.FRENTE, ()=> figura(c, brasao, -10.2, 28.6, 10));
+    canelaD(()=> figura(c, brasao, 0.9, 71, 9.6));
+    for(const P of [BAIXO.FRENTE, BAIXO.COSTAS, BAIXO.LADO]) parte(P === BAIXO.COSTAS ? [61.5, 20.5] : P, ()=>{ c.fillStyle = cos; c.fillRect(-21, 0, 42, 3.4); });   // o cós
+    for(const x0 of [BAIXO.CANELA_L, BAIXO.CANELA_F]) canela(x0, ()=>{ c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-9, 86, 18, 6); });
+    canelaD(()=>{ c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-11, 86, 22, 6); });  // o elástico
     ctx.save(); ctx.clearRect(x, y, lado*2, lado); ctx.globalAlpha = 128/255; ctx.drawImage(pano, x, y); ctx.restore();
   }
 

@@ -66,7 +66,7 @@
   let grupo = REFERENCIAS.slice(0, 5), pagF = 0, caminho = 3, deCostas = false;
   /* &bonde=id: 24 da mesma torcida em três filas; &mistura=0.3 é a parte
      que vai com o uniforme do time */
-  let colecao = null; const PECAS = [['moletom',false,'calca'],['moletom',true,'calcao'],['regata',null,'calcao'],['camisa1',null,'calcao'],['camisa2',null,'calca'],['time',null,'calcao']];
+  let colecao = null; const PECAS = [['moletom','calca'],['moletom','calcao'],['regata','calcao'],['camisa1','calcao'],['camisa2','calca'],['time','calcao']];
   /* &mexe: em vez de parados, eles andam, correm, chutam, sentam... */
   let movendo = new URLSearchParams(location.search).has('mexe');
   const GESTOS = ['andar','correr','chutar','sentado','socar'].map(n => (d,t)=>{ d.sentado = false; ESTADOS.find(e=>e[0]===n)[1](d,t); if(/andar|correr/.test(n)) d.x = d.x0 + (d.x-d.x0)*0.2; });
@@ -150,10 +150,10 @@
       const px = (i%cols - (cols-1)/2)*(bonde ? 17 : grupo.length > 7 ? 18 : 21) + (bonde && Math.floor(i/cols)%2 ? 8 : 0), pz = bonde ? (Math.floor(i/cols)-1)*20 : 0;
       const t = TO.mundo.torcida(id), c = TO.mundo.coresDaTorcida(t), modo = CAMINHOS[caminho][1];
       const pc = colecao && !bonde ? PECAS[i] : null;
-      return {nome: pc ? ({moletom: pc[1] ? 'moletom com capuz' : 'moletom', regata:'camiseta', camisa1:'camisa 1', camisa2:'camisa 2', time:'uniforme'})[pc[0]] : bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
+      return {nome: pc ? ({moletom: 'moletom', regata:'camiseta', camisa1:'camisa 1', camisa2:'camisa 2', time:'uniforme'})[pc[0]] : bonde ? t.nome+' '+(i+1) : t.nome, torcida:id, lado:'mandante', cor:c.cor, cor2:c.cor2, cor3:c.cor3, x:px, y:pz, x0:px,
         r:7, hp:150, hpMax:150, caido:false, preso:false, rumo:0, linha:'frente', esquivou:0, cabecaForcada: bonde ? null : ['curto','degrade','raspado','cacheado','topete','careca'][i%6],
-        camisaOrg: modo === 'nao' ? null : pc ? (pc[0] === 'time' ? {modo:'time'} : {modo:'completa', peca:pc[0], capuz: pc[1] || false}) : bonde ? {modo} : {modo, modelo: modelo || (modo === 'completa' ? TO.diaJogo.camisas.modeloDe(id) : null), corte},
-        baixoOrg: modo === 'nao' || baixo === 'liso' ? null : pc ? pc[2] : baixo === 'mistura' ? (i%3 === 1 ? 'calca' : 'calcao') : baixo, rumoFixo: deCostas ? Math.PI : 0,
+        camisaOrg: modo === 'nao' ? null : pc ? (pc[0] === 'time' ? {modo:'time'} : {modo:'completa', peca:pc[0]}) : bonde ? {modo} : {modo, modelo: modelo || (modo === 'completa' ? TO.diaJogo.camisas.modeloDe(id) : null), corte},
+        baixoOrg: modo === 'nao' || baixo === 'liso' ? null : pc ? pc[1] : baixo === 'mistura' ? (i%3 === 1 ? 'calca' : 'calcao') : baixo, rumoFixo: deCostas ? Math.PI : 0,
         fn: movendo ? GESTOS[i%GESTOS.length] : ()=>{}};
     });
     for(const d of discos) Object.defineProperty(d, 'vivo', {get(){ return true; }});
