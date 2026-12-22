@@ -595,6 +595,9 @@ def foto_de_cima(caminho, amostras=24, noite=False):
     variar_chao()
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('cima'); cam.type = 'ORTHO'; cam.ortho_scale = W
+    # (a largura W é a da foto: no sensor automático o Blender põe a escala no lado maior, e no quadro mais alto que largo
+    # — o do Castelão, 614 × 644 m — a foto saía 5% maior, cortando 15 m de cada beira)
+    cam.sensor_fit = 'HORIZONTAL'
     co = bpy.data.objects.new('cima', cam); sc.collection.objects.link(co)
     co.location = (W / 2, -H / 2, 80); co.rotation_euler = (0, 0, 0); sc.camera = co
     sol = bpy.data.lights.new('sol', 'SUN'); sol.energy = 1.2 if noite else 4.2; sol.angle = 0.03

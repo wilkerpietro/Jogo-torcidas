@@ -46,8 +46,18 @@ M['asfalto'] = MAT('asfalto', 'asfalto', (1, 1, 1), 6.0)
 M['calcada'] = MAT('calcada', 'calcada', (1, 1, 1), 4.0)
 M['bloquete'] = MAT('calcada_bloquete', 'bloquete_vermelho', (1, 1, 1), 2.0)
 M['esplanada'] = MAT('concreto_esplanada', 'concreto', (0.86, 0.85, 0.82), 3.0)
-M['areia'] = MAT('terra_areia', 'terra', (1.12, 1.02, 0.86), 5.0)
-M['quintal'] = MAT('terra_quintal', 'terra', (0.85, 0.80, 0.72), 4.0)
+# (o chão de baixo de tudo — os terrenos vazios, as beiras: no satélite, o chão batido claro, cinza puxado pro bege; 47% do
+# que sobrava com a terra laranja era o cinza claro e só 20% era a terra. Dono, 22/12/2026: "não tem essa cor de barro")
+M['areia'] = MAT('chao_batido', 'concreto', (1.3, 1.2, 1.0), 4.0)
+# (o chão dos quintais, entre as casas: no satélite é cimentado cinza em 86% — o barro é só 10% —, então sai o cimentado,
+# um tom mais escuro e quente que o concreto da esplanada)
+M['quintal'] = MAT('cimentado_quintal', 'concreto', (0.74, 0.72, 0.68), 2.5)
+# (a ilha da rotatória: o gramado dos drones, um verde puxado pro amarelo do sol de Fortaleza, e as manchas que o satélite
+# mostra peladas viram o capim seco, não o barro; o guarda-corpo das pontes do anel, pintado de azul com os montantes vermelhos)
+M['capim'] = MAT('gramado_ilha', 'grama', (1.0, 1.02, 0.74), 1.4) if B.FOTO else MAT('gramado_ilha', 'folha', (1.05, 1.1, 0.75), 3.0)
+M['terra_ilha'] = MAT('capim_seco', 'grama', (1.25, 1.02, 0.55), 1.4) if B.FOTO else MAT('capim_seco', 'folha', (1.3, 1.15, 0.7), 3.0)
+M['azul_pint'] = MAT('ferro_azul', None, (0.05, 0.22, 0.62), rug=0.5, metal=0.3)
+M['vermelho_pint'] = MAT('ferro_vermelho', None, (0.72, 0.07, 0.07), rug=0.5, metal=0.3)
 M['meiofio'] = MAT('meiofio', 'concreto', (0.95, 0.95, 0.93), 1.0)
 M['faixa'] = MAT('faixa', None, (0.92, 0.92, 0.90), rug=0.7)
 M['descascado'] = MAT('descascado', 'descascado', (1, 1, 1), 2.5)
@@ -140,6 +150,10 @@ print('esplanada:', chao(C.get('esplanada', []), 0.0, M['esplanada']), flush=Tru
 print('chão:', chao(C['asfalto'], 0.0, M['asfalto']), chao(C['calcada'], 0.15, M['calcada']), chao(C['calcada_av'], 0.15, M['bloquete']),
       chao(C['piso'], 0.04, M['esplanada']), chao(C['verde'], 0.02, M['grama']), chao(C['canteiro'], 0.03, M['grama']),
       chao(C['quintal'], 0.06, M['quintal']), 'triângulos', flush=True)
+# (o quarteirão do estádio é o calçamento de concreto por baixo de tudo, no lugar da areia batida; a ilha da rotatória é o
+# capim seco com as manchas de terra vermelha que o satélite mostra)
+print('quarteirão do estádio:', chao(C.get('bloco_estadio', []), -0.02, M['esplanada']), '| ilha da rotatória:',
+      chao(C.get('ilha_capim', []), 0.03, M['capim']), chao(C.get('ilha_terra', []), 0.036, M['terra_ilha']), flush=True)
 # A TRINCHEIRA DO TÚNEL (a planta dá o buraco, o fundo inteiro, as pontes do anel da rotatória e os eixos das duas mãos):
 # o fundo de asfalto em rampa, as paredes de concreto, a mureta do meio, as faixas pintadas lá embaixo, a laje das pontes
 def fundo_tr(x, y):
@@ -176,18 +190,27 @@ if TRI:
                 za, zb = fundo_tr(*a), fundo_tr(*b)
                 if max(za, zb) < 0.05: continue
                 K.quad((a[0], a[1], 0.16), (b[0], b[1], 0.16), (b[0], b[1], -zb - 0.05), (a[0], a[1], -za - 0.05), M['meiofio'])
-    # (a mureta do meio, entre as duas mãos)
+    # (O CANTEIRO DO MEIO, entre as duas mãos, lá embaixo: no satélite é a faixa clara de uns 4 m; na foto da trincheira, o
+    # canteiro baixo de concreto com o meio-fio; nos drones, dentro da rotatória, com uma fila de árvores pequenas. Antes
+    # saía o paredão de chão de 4 m de largura no nível da rua)
     if len(eixos) >= 2:
-        E0, E1 = eixos[0], eixos[1]; meio = []
+        E0, E1 = sorted(eixos, key=len)[-2:]; meio = []
         for a in E0[::2]:
             if math.hypot(a[0] - cx_, a[1] - cy_) > r_lim: continue
             b = min(E1, key=lambda c: (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2)
-            if math.hypot(b[0] - a[0], b[1] - a[1]) < 20: meio.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+            if 10 < math.hypot(b[0] - a[0], b[1] - a[1]) < 26: meio.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+        r_ilha = TRI.get('ilha_r', 48.0); rt_ = random.Random(31); prox_arv = 0.0; anda_ = 0.0
         for a, b in zip(meio, meio[1:]):
             L = math.hypot(b[0] - a[0], b[1] - a[1])
             if L < 0.5 or L > 8: continue
-            m_ = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            K.caixa(m_[0], m_[1], -fundo_tr(*m_), L + 0.05, 0.5, 0.9, M['meiofio'], rot=math.atan2(b[1] - a[1], b[0] - a[0]))
+            m_ = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); z_ = -fundo_tr(*m_); an_ = math.atan2(b[1] - a[1], b[0] - a[0])
+            K.caixa(m_[0], m_[1], z_, L + 0.05, 3.6, 0.3, M['meiofio'], rot=an_)
+            anda_ += L
+            if math.hypot(m_[0] - cx_, m_[1] - cy_) < r_ilha - 4 and anda_ >= prox_arv:
+                K.cilindro(m_[0], m_[1], z_ + 0.3, 0.12, 2.4, M['tronco'], lados=6, r2=0.08)
+                if 'folhagem' in M: P.copa(K, M, m_[0], m_[1], z_ + 3.4, rt_.uniform(1.3, 1.8), rt_, n=8)
+                else: K.cilindro(m_[0], m_[1], z_ + 2.4, 1.5, 2.0, M['folha'], lados=7, r2=0.6)
+                prox_arv = anda_ + rt_.uniform(7.0, 9.5)
     # (as pontes: a laje de concreto por baixo do asfalto do anel)
     for pl in TRI['pontes']:
         pts = TL(pl['fora'])
@@ -599,6 +622,16 @@ for c in D['cercas']:
                 K.caixa(a[0] + ux * t, a[1] + uy * t, 0, 0.22, 0.22, 1.15, M['concreto'], rot=ang); t += 2.5
             K.caixa(mx, my, 0, L, 0.3, 0.25, M['concreto'], rot=ang)
             for z in (0.6, 1.0): K.tubo((a[0], a[1], z), (b[0], b[1], z), 0.05, M['grade_cinza'], 6)
+        elif c['tipo'] == 'parapeito_ponte':
+            # (o parapeito da ponte do anel, no Street View da rotatória: a mureta branca de concreto de 1 m na beira da laje e
+            # o guarda-corpo em cima — do lado da ilha, os tubos azuis com os montantes vermelhos; do lado de fora, cinza)
+            ilha_ = c.get('lado') == 'ilha'
+            K.caixa(mx, my, 0, L + 0.04, 0.28, 1.0, M['branco_pint'], rot=ang)
+            mt_ = M['vermelho_pint'] if ilha_ else M['grade_cinza']; tb_ = M['azul_pint'] if ilha_ else M['grade_cinza']
+            t = 0.0
+            while t <= L:
+                K.caixa(a[0] + ux * t, a[1] + uy * t, 1.0, 0.07, 0.07, 0.62, mt_, rot=ang); t += 1.8
+            for z in (1.3, 1.58): K.tubo((a[0], a[1], z), (b[0], b[1], z), 0.035, tb_, 6)
         elif c['tipo'] == 'wall':
             K.caixa(mx, my, 0, L, 0.2, 2.5, M['cru'], rot=ang, mats={'frente': M['descascado'], 'tras': M['descascado']})
         else:
@@ -648,6 +681,15 @@ for i, pt in enumerate(D['pontos']):
         if r.random() < 0.25: P.arvore_grande(K, M, x, y, r)
         else: P.arvore(K, M, x, y, h=r.uniform(4.5, 7.0), r=r.uniform(1.8, 2.8))
     elif k == 'palmeira': P.palmeira(K, M, x, y, r)
+    # (a ilha da rotatória, pelo satélite: a palmeira-azul, a moita e a árvore de copa larga, cada uma no lugar e no tamanho dela)
+    elif k == 'palmeira_azul':
+        if hasattr(P, 'palmeira_azul'): P.palmeira_azul(K, M, x, y, r, h=pt.get('h'))
+        else: P.palmeira(K, M, x, y, r)
+    elif k == 'moita':
+        if hasattr(P, 'moita'): P.moita(K, M, x, y, r, r=pt.get('r'))
+        else: P.arbusto_florido(K, M, x, y, r=pt.get('r', 1.2), h=1.4)
+    elif k == 'arvore_ilha':
+        rr_ = pt.get('r', 2.5); P.arvore(K, M, x, y, h=max(4.5, rr_ * 2.2), r=rr_)
     elif k == 'arvore_nova':
         # (a árvore nova do canteiro da Alberto Craveiro, no Street View: copa pequena e o protetor de 4 ripas de madeira)
         P.arvore(K, M, x, y, h=r.uniform(2.8, 3.6), r=r.uniform(0.9, 1.3))
@@ -899,6 +941,12 @@ if os.environ.get('VISTAS_SV'):
         x, y = T(u, v); a = math.radians(185 - rumo)
         vs.append((x, y, 2.5, x + 30 * math.cos(a), y + 30 * math.sin(a), 2.5))
     B.vistas(os.path.join(SAIDA, 'sv_' + nome), vs, amostras=int(os.environ.get('AMOSTRAS', '10')), larg=1024, alt=640, lente=18)
+if os.environ.get('VISTAS_LIVRES'):
+    # (a conferência com as fotos de drone e de quem passa: [nome, u, v, altura, alvo_u, alvo_v, alvo_altura, lente] no quadro)
+    vl = json.load(open(os.environ['VISTAS_LIVRES']))
+    for nome_, u, v, z, tu, tv, tz, lente in vl:
+        x, y = T(u, v); tx, ty = T(tu, tv)
+        B.vistas(os.path.join(SAIDA, 'livre_' + nome_), [(x, y, z, tx, ty, tz)], amostras=int(os.environ.get('AMOSTRAS', '10')), larg=960, alt=640, lente=lente)
 if '--sem-foto' not in sys.argv:
     # a foto de cima (a cena 2D quando o 3D não sobe): um quarto do tamanho do tabuleiro
     B.W, B.H, B.W_PX, B.H_PX = LARG_M, ALT_M, D['largura'] // 4, D['altura'] // 4

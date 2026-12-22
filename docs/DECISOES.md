@@ -17153,6 +17153,60 @@ pendurados logo embaixo da treliça da beira da faixa translúcida, a 87,5 m do 
 12,9 m por 6,9 m, a base a 31 m e uma faixa clara embaixo. Antes ficavam a 63 m, com 15 por 8,5 m, e saíam grandes e altos
 demais nos prints.
 
+### A rotatória Arena Castelão pelos drones, pela trincheira e pelo satélite; o quarteirão do estádio em concreto (22/12/2026)
+
+O dono mandou duas fotos de drone da rotatória, a foto da trincheira do túnel Demócrito Dummar, quatro prints do satélite
+e dois do Street View (que ficam fora do repositório), com o pedido: "ajuste a rotatória ao lado do castelão. aprimore os
+arredores. o quarteirão do estádio não tem essa cor de barro, é concreto."
+
+**O anel**, medido no satélite (centro em u 25, v −262): a ilha tem uns 51 m de raio e o anel 13 m de largura, com 3
+faixas. O eixo do anel fica a 57,7 m do centro (era 60 m, com 14 m de largura), e as pontas das ruas que chegavam no anel
+andam junto com ele.
+
+**As pontes e a trincheira**
+- Cada ponte agora é uma laje só. Antes saíam duas lajes com um vão no meio, porque a laje era cortada pelas duas mãos do
+  túnel e não pelo buraco inteiro.
+- O parapeito das pontes é o do Street View: a mureta branca de concreto de 1 m e o guarda-corpo em cima. Do lado da ilha,
+  os tubos são azuis e os montantes vermelhos; do lado de fora, cinza.
+- Entre as duas mãos do túnel ficava uma faixa de chão de 6,5 m no nível da rua (o fechamento de 1,5 m não juntava as duas
+  mãos). Agora o buraco é um só e, no fundo, fica o canteiro baixo da foto da trincheira: 3,6 m de largura, 30 cm de
+  altura, de concreto. Dentro da rotatória ele leva a fila de árvores pequenas dos drones, uma a cada 7 a 9,5 m.
+
+**A ilha**
+- O chão é o gramado dos drones, um verde puxado para o amarelo. As manchas que o satélite mostra peladas viram capim seco,
+  não barro. A beira tem a faixa de bloquete vermelho de 2,6 m do satélite.
+- As plantas saem da cor do satélite, cada uma no lugar e no tamanho dela. A palmeira-azul é o claro azulado cheio de
+  textura (a folha clara com o vão escuro), a sombra é o azul liso e escuro e a copa verde é a árvore ou a moita. Saem 7
+  palmeiras-azuis, 13 moitas e 13 árvores de copa larga.
+- Saíram os 79 coqueiros que o mapa antigo punha na ilha e a casa que a leitura dos telhados do satélite tinha posto no
+  gramado.
+- A palmeira-azul é peça nova (`P.palmeira_azul`): de 18 a 28 leques prateados em cima do tronco cinza liso, com 227 a 327
+  triângulos. A moita também é nova (`P.moita`): de 2 a 4 bolotas achatadas.
+
+**Em volta do anel**
+- Entram 11 postes altos com as duas luminárias de LED dos drones e do Street View. Ficam a cada uns 40 m de volta, na beira
+  da ilha e na calçada de fora, e não vão nas pontes, na trincheira nem no asfalto das entradas.
+- Os 6 pedaços entre o anel e as avenidas que chegam (1.419 m²) são de calçamento de concreto. No satélite eles são
+  claros, não verdes. Dois deles a leitura do satélite tinha tomado por grama: com o céu azulado do satélite, o concreto
+  sai com o verde um pouco acima do vermelho, mas o azul também fica acima, e na grama de verdade o verde passa os dois.
+
+**O quarteirão do estádio** é o calçamento de concreto da esplanada de ponta a ponta: 48.523 m², tudo o que as ruas públicas
+cercam em volta do estádio, sem o estádio, a trincheira e os prédios. Antes era o chão de baixo, de terra laranja.
+
+**O chão de baixo de tudo**
+- Nos terrenos vazios e nas beiras, o chão agora é o chão batido claro, um cinza puxado para o bege. Embaixo do que sobrava
+  com a terra laranja, o satélite mostrava 47% de cinza claro, 22% de cinza escuro, 20% de terra e 11% de verde.
+- Os quintais entre as casas são de cimentado, porque no satélite 86% deles é cinza e o barro é só 10%.
+
+**A foto de cima** pegava a escala pelo lado maior. No quadro do Castelão, que é mais alto que largo (614 por 644 m), ela
+saía 5% maior e cortava uns 15 m de cada beira. Agora a escala vem da largura (`sensor_fit = 'HORIZONTAL'`).
+
+**A conferência** foi feita com os dois drones, a foto da trincheira e os dois pontos do Street View.
+- Os drones, a trincheira e o `sv_2` batem: a ilha com as palmeiras-azuis atrás do parapeito azul e vermelho, o canteiro
+  com árvores no fundo da trincheira, as pontes e os postes.
+- No `sv_1`, na ponte do lado do estádio, o modelo ainda difere. Na foto, uma mureta branca acompanha a beira de fora do
+  anel antes da ponte, e o modelo não tem essa mureta. A ponte do modelo também começa uns 10 m depois do ponto do Google.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

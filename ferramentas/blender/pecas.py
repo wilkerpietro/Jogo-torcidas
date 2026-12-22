@@ -94,6 +94,11 @@ def materiais_padrao(MAT):
     M['laranja'] = MAT('laranja', None, (0.92, 0.38, 0.12), rug=0.5)
     M['palha'] = MAT('palha', None, (0.45, 0.48, 0.22))
     M['folha_esc'] = MAT('folha_esc', 'folha', (0.75, 0.85, 0.7), 2.0)
+    # (a palmeira-azul da ilha da rotatória: o leque azul-prateado e cerado — as nervuras em raio são as lâminas claras
+    # da porta de enrolar, com a UV de cada cunha do leque posta na mão; a textura de folha é verde e o fator do glTF
+    # não passa de 1 —; o tronco liso e cinza, no reboco)
+    M['folha_azul'] = MAT('folha_azul', 'enrolar', (0.86, 1.0, 0.98), 1.0, rug=0.55)
+    M['tronco_cinza'] = MAT('tronco_cinza', 'reboco', (0.30, 0.29, 0.27), 2.5)
     M['isopor'] = MAT('isopor', None, (0.95, 0.95, 0.93))
     M['vidro_cl'] = MAT('vidro_cl', None, (0.45, 0.55, 0.6), rug=0.2)
     M['verde'] = MAT('verde', None, (0.16, 0.40, 0.24), rug=0.6)
@@ -763,3 +768,94 @@ def trailer_lanche(K, M, x, y, rot):
         for sy in (-0.7, 0.7): Q.cilindro(sx, sy, 0, 0.3, 0.45, M['pneu'], lados=8)
     Q.texto('LANCHES', 0, -1.03, 2.25, 0.25, M['vermelho'], 0.02)
     K.bloqueia([Q.p(-2.2, -1.1)[:2], Q.p(2.2, -1.1)[:2], Q.p(2.2, 1.1)[:2], Q.p(-2.2, 1.1)[:2]], 2.5)
+
+
+# ---------------------------------------------------------------------
+# a ilha da rotatória do Castelão (22/12/2026)
+# ---------------------------------------------------------------------
+def palmeira_azul(K, M, x, y, rnd, h=None):
+    """A PALMEIRA-AZUL (a palmeira-de-bismarck, Bismarckia nobilis) da ilha da rotatória: no Street View, as copas
+    grandes e prateadas atrás da mureta; no satélite e no drone, as estrelas branco-azuladas de 5 a 7 m. O tronco reto,
+    grosso e cinza (o pé alargado, a bota das bases das folhas velhas embaixo da copa); a copa redonda de 18 a 28 folhas
+    em leque, cada uma um meio-círculo pregueado (8 triângulos: as pregas em ziguezague, a dobra do meio, a borda
+    serrilhada) na ponta de um pecíolo de 1,5 m, saindo do alto do tronco pra todo lado — as de cima em pé, as do meio
+    deitadas, as de baixo caídas. Até ~330 triângulos"""
+    h = h or rnd.uniform(3.0, 6.0)
+    esc = 0.9 + 0.06 * (h - 3.0)                   # (a mais alta é a mais velha: a folha maior)
+    r = rnd.uniform(0.35, 0.45)
+    mt, mf = M['tronco_cinza'], M['folha_azul']
+    zb = h - 0.8                                   # (onde começa a bota)
+    K.cilindro(x, y, 0, r * 1.25, 0.3, mt, lados=7, r2=r, topo=False)
+    K.cilindro(x, y, 0.3, r, zb - 0.3, mt, lados=7, r2=r * 0.94, topo=False)
+    K.cilindro(x, y, zb, r * 1.12, h + 0.25 - zb, mt, lados=7, r2=r * 0.7)
+    n = max(18, min(28, int(round(17 + 3.0 * (h - 3.0) + rnd.uniform(0, 3)))))
+    topo = h
+    for k in range(n):
+        t = (k + 0.5) / n                          # (0: a folha nova, em pé no alto; 1: a velha, caída embaixo)
+        el = math.asin(0.95 - 1.85 * t) + rnd.uniform(-0.1, 0.1)
+        az = k * 2.39996 + rnd.uniform(-0.3, 0.3)  # (o ângulo de ouro: a espiral das folhas)
+        ca, sa = math.cos(az), math.sin(az)
+        S = Vector((x + ca * r * 0.5, y + sa * r * 0.5, h + 0.15 - 0.6 * t))
+        seca = k == n - 1 and rnd.random() < 0.6    # (a mais velha, às vezes, já seca e pendurada rente ao tronco)
+        # (o pecíolo das novas, do alto, é mais curto: o leque delas fecha o miolo da copa visto de cima)
+        pec = esc * rnd.uniform(1.2, 1.5) * min(1.0, 0.45 + 1.4 * t) * (0.5 if seca else 1.0)
+        H = S + Vector((math.cos(el) * ca, math.cos(el) * sa, math.sin(el))) * pec
+        # (o leque dobra pra baixo na ponta do pecíolo e fica de cara pra fora — pouco nas novas, em pé; muito nas
+        # deitadas e nas caídas, que penduram —, e gira um pouco no eixo)
+        se = math.sin(el)
+        alfa = (0.2 + 0.5 * (1 - se) if se > 0 else 0.7 - 0.3 * se) + rnd.uniform(-0.2, 0.2)
+        eb = -1.5 if seca else max(-1.45, el - alfa)
+        u = Vector((math.cos(eb) * ca, math.cos(eb) * sa, math.sin(eb)))
+        v0 = Vector((-sa, ca, 0.0)); w0 = u.cross(v0)
+        g = rnd.uniform(-0.5, 0.5)
+        v = v0 * math.cos(g) + w0 * math.sin(g); w = u.cross(v)
+        R = esc * rnd.uniform(1.6, 2.0) * (0.7 if seca else 1.0); Th = rnd.uniform(1.75, 2.0)
+        vinco = 0.2 + 0.25 * max(0.0, se) + (0.3 if seca else 0.0)   # (a folha nova — e a seca — mais fechada no meio)
+        borda = []
+        for j in range(9):
+            th = -Th + 2 * Th * j / 8; ponta = j % 2 == 0
+            rr = R * (1.0 if ponta else 0.68) * (0.72 + 0.28 * math.cos(th * 0.75))
+            dob = (0.09 if ponta else -0.09) * R + vinco * R * abs(math.sin(th))      # (a prega e a dobra do meio)
+            p = H + (u * math.cos(th) + v * math.sin(th)) * rr + w * dob
+            p.z = max(p.z, 0.1); topo = max(topo, p.z)
+            borda.append(p)
+        m = M['tronco'] if seca else mf
+        # (as nervuras: em cada cunha, as listras da textura correm paralelas à mediana — quase em raio — e emendam
+        # com as da vizinha na borda; ~7 por cunha, uns 11 cm cada na borda)
+        v1 = rnd.random()
+        for j in range(8):
+            vj = v1 + 0.3 * j
+            K.face([H, borda[j], borda[j + 1]], m, uv=[(0.0, vj + 0.15), (1.0, vj), (1.0, vj + 0.3)])
+        K.quad(S - v * 0.05, S + v * 0.05, H + v * 0.035, H - v * 0.035, m,               # o pecíolo
+               uv=[(0.0, v1), (0.0, v1 + 0.02), (1.0, v1 + 0.02), (1.0, v1)])
+    # (o tronco; e, na baixinha, a saia das folhas caídas que chega perto do chão)
+    rb = r + 0.15 + max(0.0, 4.5 - h) * 0.6
+    K.bloqueia([(x - rb, y - rb), (x + rb, y - rb), (x + rb, y + rb), (x - rb, y + rb)], topo)
+
+def moita(K, M, x, y, rnd, r=None):
+    """A MOITA da ilha da rotatória (no satélite, as bolotas verde-escuras entre as palmeiras; no Street View, a touceira
+    atrás da mureta): baixa e densa, de 0,8 a 2 m de altura e 1,5 a 4 m de largura (`r`: a meia largura), de 2 a 4
+    bolotas achatadas de folha verde-escura. No visual novo cada bolota é uma copa() (o miolo escuro e os cartões de
+    folhagem); senão, a icosfera de folha_esc. Até ~150 triângulos"""
+    import bmesh
+    from mathutils import Matrix
+    r = r or rnd.uniform(0.75, 2.0)
+    alt = max(0.8, min(2.0, r * rnd.uniform(0.8, 1.05)))
+    nb = 2 if r < 1.1 else (3 if r < 1.6 else 4)
+    a0 = rnd.random() * 2 * math.pi
+    for k in range(nb):
+        if k == 0: dx = dy = 0.0; rr = r * 0.6; hb = alt
+        else:
+            a = a0 + k * 2 * math.pi / (nb - 1) + rnd.uniform(-0.4, 0.4); d = r * rnd.uniform(0.35, 0.5)
+            dx, dy = math.cos(a) * d, math.sin(a) * d; rr = r * rnd.uniform(0.42, 0.52); hb = alt * rnd.uniform(0.65, 0.85)
+        if 'folhagem' in M:
+            copa(K, M, x + dx, y + dy, max(rr * 0.3, hb - rr * 0.95), rr, rnd, n=8, achatar=0.65)
+            continue
+        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr,
+                                         matrix=Matrix.Translation((x + dx, y + dy, hb - rr * 0.6)) @ Matrix.Diagonal((1, 1, 0.6, 1)))
+        fs = set()
+        for vv in res['verts']:
+            vv.co.x += (rnd.random() - 0.5) * rr * 0.3; vv.co.y += (rnd.random() - 0.5) * rr * 0.3; fs.update(vv.link_faces)
+        for f in fs: f.material_index = M['folha_esc']
+    rb = r * 0.75
+    K.bloqueia([(x - rb, y - rb), (x + rb, y - rb), (x + rb, y + rb), (x - rb, y + rb)], alt)
