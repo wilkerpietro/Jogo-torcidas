@@ -570,17 +570,86 @@ tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in partes + [e
 print('TRIANGULOS', tri, '| glb %.1f MB' % (os.path.getsize(os.path.join(SAIDA, nome + '.glb')) / 1e6), flush=True)
 
 if '--vistas' in sys.argv:
-    # (fotos de conferência, da altura de quem anda: uma rua de casa, a avenida, o portão)
-    vs = []
-    alvos = [(e['x'], e['y']) for e in cena['entradas']] + [(sp['x'], sp['y']) for sp in cena['spawns'][::2]]
-    for (x, y) in alvos[:6]:
-        bx, by = x / S, -y / S
-        m = rua_perto(bx, by)
-        cx, cy = (m[1], m[2]) if m and m[0] < 30 else (bx, by)
-        vs.append((cx + 3, cy + 3, 1.7, cx - 20, cy - 8, 2.5))
-    for (u, v, au, av) in [(-200, -250, -180, -230), (150, -260, 100, -250)]:
+    # (fotos de conferência, da altura de quem anda. Dono, 22/12/2026: "Corrija as câmeras" — a câmera caía dentro de
+    # prédio, de cara pra parede ou olhando pro chão. Agora cada uma fica no chão onde se anda, com a linha até o alvo
+    # livre de prédio na grade, a 14–30 m do alvo; o alvo é o portão (do lado de fora, na frente dele), o ponto onde o
+    # bonde nasce (olhando pro estádio) e os cruzamentos novos do noroeste (olhando ao longo da rua))
+    import numpy as _np
+    CEL = D['celula'] / S
+    def _grade(txt, alterna):
+        linhas = []
+        for ln in txt.split(';'):
+            row = []
+            if alterna:
+                v = 0
+                for n in ln.split(','):
+                    row += [v] * int(n); v = 1 - v
+            else:
+                for t in ln.split(','):
+                    a, _, n = t.partition('*'); row += [int(a)] * (int(n) if n else 1)
+            linhas.append(row)
+        L = max(len(r) for r in linhas)
+        return _np.array([r + [0] * (L - len(r)) for r in linhas])
+    ANDA = _grade(D['grades']['mascara'], True); ALTU = _grade(D['grades']['alturas'], False)
+    NR, NC = ANDA.shape
+    def _cel(bx, by): return int(-by / CEL), int(bx / CEL)
+    def _anda(bx, by, folga=1):
+        r, c = _cel(bx, by)
+        if not (folga <= r < NR - folga and folga <= c < NC - folga): return False
+        return bool(ANDA[r - folga:r + folga + 1, c - folga:c + folga + 1].all())
+    def _livre(ax, ay, bx, by, menos=2.0):
+        d = math.hypot(bx - ax, by - ay); n = max(2, int(d / (CEL * 0.5)))
+        for i in range(n + 1):
+            t = i / n
+            if t * d > d - menos: break
+            r, c = _cel(ax + (bx - ax) * t, ay + (by - ay) * t)
+            if not (0 <= r < NR and 0 <= c < NC) or ALTU[r, c] > 0 or not ANDA[r, c]: return False
+        return True
+    est_c = T(0, 0)
+    def _camera(tx, ty, pref=None, dmin=14, dmax=30):
+        melhor = None
+        for d in range(dmin, dmax + 1, 2):
+            for k in range(36):
+                a = k * math.pi / 18; cx, cy = tx + d * math.cos(a), ty + d * math.sin(a)
+                if not _anda(cx, cy) or not _livre(cx, cy, tx, ty): continue
+                nota = -abs(d - 24) * 0.3
+                if pref is not None: nota += 8 * (math.cos(a) * pref[0] + math.sin(a) * pref[1])
+                if melhor is None or nota > melhor[0]: melhor = (nota, cx, cy)
+        return melhor
+    vs, nomes = [], []
+    for e in cena['entradas']:
+        tx, ty = e['x'] / S, -e['y'] / S
+        dd_ = math.hypot(tx - est_c[0], ty - est_c[1]) or 1; pref = ((tx - est_c[0]) / dd_, (ty - est_c[1]) / dd_)   # (de fora, de frente pro portão)
+        m = _camera(tx, ty, pref, 16, 34)
+        if m: vs.append((m[1], m[2], 1.7, tx, ty, 2.6)); nomes.append(e['id'])
+    vistos = set()
+    for sp in cena['spawns']:
+        sx, sy = sp['x'] / S, -sp['y'] / S
+        if any(math.hypot(sx - a_, sy - b_) < 25 for a_, b_ in vistos): continue
+        vistos.add((sx, sy))
+        if not _anda(sx, sy, 0): continue
+        # (do ponto do bonde, a direção mais aberta entre as que vão pro estádio)
+        a0 = math.atan2(est_c[1] - sy, est_c[0] - sx); best = None
+        for k in range(-9, 10):
+            a = a0 + k * math.pi / 18; lx, ly = sx + 40 * math.cos(a), sy + 40 * math.sin(a); dd = 0
+            for s_ in range(4, 41, 2):
+                if not _livre(sx, sy, sx + s_ * math.cos(a), sy + s_ * math.sin(a), 0): break
+                dd = s_
+            nota = dd - abs(k) * 1.5
+            if best is None or nota > best[0]: best = (nota, a)
+        a = best[1]; vs.append((sx, sy, 1.7, sx + 30 * math.cos(a), sy + 30 * math.sin(a), 2.2)); nomes.append(sp['id'])
+    for (u, v) in [(-8, 235), (-62, 182), (20, 205)]:
         x, y = T(u, v); m = rua_perto(x, y)
-        if m: vs.append((m[1], m[2], 1.7, m[1] + 25 * math.cos(m[4]), m[2] + 25 * math.sin(m[4]), 2.2))
+        if not m: continue
+        cx, cy = m[1], m[2]; best = None
+        for a in (m[4], m[4] + math.pi, m[4] + math.pi / 2, m[4] - math.pi / 2):
+            dd = 0
+            for s_ in range(4, 61, 2):
+                if not _livre(cx, cy, cx + s_ * math.cos(a), cy + s_ * math.sin(a), 0): break
+                dd = s_
+            if best is None or dd > best[0]: best = (dd, a)
+        a = best[1]; vs.append((cx - 6 * math.cos(a), cy - 6 * math.sin(a), 1.7, cx + 30 * math.cos(a), cy + 30 * math.sin(a), 2.2)); nomes.append('rua %d,%d' % (u, v))
+    for i, (n_, v_) in enumerate(zip(nomes, vs)): print('VISTA', i, n_, ['%.1f' % c for c in v_], flush=True)
     B.vistas(os.path.join(SAIDA, 'vista_' + nome), vs, amostras=int(os.environ.get('AMOSTRAS', '10')))
 if '--sem-foto' not in sys.argv:
     # a foto de cima (a cena 2D quando o 3D não sobe): um quarto do tamanho do tabuleiro

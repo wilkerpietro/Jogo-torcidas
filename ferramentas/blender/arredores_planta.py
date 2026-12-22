@@ -926,7 +926,9 @@ if PUXAR:
             nx, ny = (y1 - y0) / L, -(x1 - x0) / L
             if rua_ou_piso.contains(Point((x0 + x1) / 2 + nx * 4, (y0 + y1) / 2 + ny * 4)): fr.append(i)
         p['frente'] = fr
-    px_velho = px_uv
+    # (o quadro velho preso nos padrões: a lambda solta lia o cu/WA novos na hora da chamada e as entradas da cena base
+    # caíam fora do estádio)
+    px_velho = lambda x, y, cu=cu, cv=cv, WA=WA, HA=HA: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
     U, cu = U_n, cu_n
     if TOPO_N is not None:
         V_n = math.floor((TOPO_N - (cv - V)) / 2); cv = round((cv - V) + V_n, 1); V = V_n
@@ -939,6 +941,16 @@ if PUXAR:
         (g.intersection(GRANDE) for g in (asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv))
     calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
     sat_chao = {k: g.intersection(GRANDE) for k, g in sat_chao.items()}
+    # (dono, 22/12/2026: "corrija o chão" — a mancha do satélite saía em escadinha de 2 m, com placa solta de asfalto no
+    # meio do terreno de terra. Agora a mancha é alisada (fecha o buraco e tira a tira fina de menos de 5 m, arredonda o
+    # canto) e o pedaço pequeno sai: asfalto e concreto abaixo de 250 m², grama abaixo de 60 m²)
+    _ocup = unary_union([via, piso, casas, particular, verde, canteiro, esplanada_srv])
+    def _alisa(g, minimo):
+        if g.is_empty: return g
+        h = g.buffer(2.0).buffer(-4.5).buffer(2.5).simplify(0.6).intersection(g.buffer(1.5)).difference(_ocup)
+        return unary_union([x for x in getattr(h, 'geoms', [h]) if x.geom_type == 'Polygon' and x.area >= minimo])
+    sat_chao = {k: _alisa(g, 60 if k == 'sat_grama' else 250) for k, g in sat_chao.items()}
+    log('chão do satélite alisado: grama %.0f m², asfalto %.0f m², concreto %.0f m²' % tuple(sat_chao[k].area for k in ('sat_grama', 'sat_asfalto', 'sat_concreto')))
     predios = [p for p in predios if GRANDE.intersects(p['g'])]; casas = unary_union([p['g'] for p in predios])
     pontos = [pt for pt in pontos if GRANDE.contains(Point(pt['p']))]
     px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
