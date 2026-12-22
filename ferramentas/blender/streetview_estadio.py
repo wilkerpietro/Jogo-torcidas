@@ -26,21 +26,42 @@ def rumo_e_dist(lat0, lon0, lat, lon):
     return math.degrees(math.atan2(e, n)) % 360, math.hypot(e, n)
 
 
+# --contorno=<arquivo.json> (a lista de pontos [u, v] do contorno do estádio, no quadro da ficha; precisa do NORTE) separa
+# as fotos de dentro do estádio das de fora; --dentro baixa as de dentro (o dono, 22/12/2026: "As fotos de dentro do estádio
+# podem ser úteis porque quero comparar as modelagens de estádio já feitas pra aprimorar depois"), em PASTA/dentro.
+OPC = {a.split('=')[0]: (a.split('=', 1)[1] if '=' in a else True) for a in sys.argv if a.startswith('--')}
+sys.argv = [a for a in sys.argv if not a.startswith('--')]
+DENTRO = bool(OPC.get('--dentro'))
+CONTORNO = json.load(open(OPC['--contorno'])) if OPC.get('--contorno') else None
+NORTE = float(OPC.get('--norte', 0))
+
+
 def main():
     lat0, lon0 = float(sys.argv[1]), float(sys.argv[2]); pasta = sys.argv[3]
     N = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     rmin = float(sys.argv[5]) if len(sys.argv) > 5 else 70; rmax = float(sys.argv[6]) if len(sys.argv) > 6 else 260
+    if DENTRO:
+        if not CONTORNO: print('--dentro precisa de --contorno'); return
+        pasta = os.path.join(pasta, 'dentro'); rmin = 0; rmax = max(math.hypot(*q) for q in CONTORNO)
     os.makedirs(pasta, exist_ok=True)
     ses = SV.sessao('streetview')
     kx = 111320.0 * math.cos(math.radians(lat0))
     # os pontos de busca: três anéis, de 15 em 15 graus
     locs = []
-    for r in (rmin + 20, (rmin + rmax) / 2, rmax - 20):
+    for r in ((rmax * 0.3, rmax * 0.55, rmax * 0.8) if DENTRO else (rmin + 20, (rmin + rmax) / 2, rmax - 20)):
         for k in range(24):
             a = math.radians(k * 15)
             locs.append({'lat': lat0 + r * math.cos(a) / 111320.0, 'lng': lon0 + r * math.sin(a) / kx})
-    ids = SV.pedir(f'streetview/panoIds?session={ses}', {'locations': locs, 'radius': 40})['panoIds']
-    if len(sys.argv) > 8:
+    ids = SV.pedir(f'streetview/panoIds?session={ses}', {'locations': locs, 'radius': 30 if DENTRO else 40})['panoIds']
+    dentro_do_estadio = lambda lat, lng: False
+    if CONTORNO:
+        # O ESTÁDIO POR DENTRO (o contorno do que a ficha põe em pé, `solidoDe` de arredores_padrao.mjs, no quadro da ficha):
+        # quem está nele a mais de 8 m da beira é de dentro — as fotos rente à parede de fora (o Canindé de 2012) são de fora.
+        from shapely.geometry import Polygon, Point
+        miolo = Polygon(CONTORNO).buffer(0).buffer(-8)
+        Qc = SV.Quadro(lat0, lon0, NORTE)
+        dentro_do_estadio = lambda lat, lng: miolo.contains(Point(*Qc.uv(lat, lng)))
+    if len(sys.argv) > 8 and not DENTRO:
         t = open(sys.argv[7]).read(); osm = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
         Q = SV.Quadro(lat0, lon0, float(sys.argv[8])); nas_ruas = []
         for r in osm['ruas']:
@@ -69,6 +90,7 @@ def main():
         cr = m.get('copyright', '')
         if 'Google' not in cr or ('Photo by' in cr and 'Photo by: Google' not in cr): continue
         if not m.get('links'): continue
+        if dentro_do_estadio(m['lat'], m['lng']) != DENTRO: continue
         if rmin <= d <= rmax and m.get('imageWidth', 0) >= 8000: vistos[pid] = dict(m, rumo_de=rumo, dist=d)
     # até N, bem espalhados em volta: o mais perto de cada fatia de 360/N graus (o mais novo, no empate)
     escolha = []
@@ -76,12 +98,16 @@ def main():
         fatia = [v for v in vistos.values() if int(v['rumo_de'] // (360 / N)) == k]
         if fatia: escolha.append(min(fatia, key=lambda v: (v['dist'], v.get('date', '') and -int(v['date'].replace('-', '')))))
     saida = []
+    # (a foto já baixada antes, do mesmo panorama, não se baixa de novo)
+    antes = {x['pano']: x for x in json.load(open(os.path.join(pasta, 'vistas.json')))} if os.path.exists(os.path.join(pasta, 'vistas.json')) else {}
     for v in escolha:
         pid = v['panoId']; zoom = 3
+        if pid in antes and os.path.exists(os.path.join(pasta, antes[pid]['arq'])):
+            saida.append(antes[pid]); continue
         W = v['imageWidth'] >> (5 - zoom); H = v['imageHeight'] >> (5 - zoom)
         nx = math.ceil(W / 512)
         alvo = (v['rumo_de'] + 180) % 360                       # do ponto pro estádio
-        fov = 95 if v['dist'] < 140 else 75
+        fov = 100 if DENTRO else 95 if v['dist'] < 140 else 75
         # as colunas que a vista pega (com folga) e as fileiras do meio
         col = lambda rumo: int((((rumo - v['heading'] + 180) % 360) / 360 * W) // 512)
         cols = sorted({col(alvo + d) % nx for d in range(-int(fov / 2) - 8, int(fov / 2) + 9, 4)})
@@ -94,7 +120,7 @@ def main():
                 b = SV.pedir(f'streetview/tiles/{zoom}/{x}/{y}?session={ses}&panoId={pid}', bruto=True)
                 eq.paste(Image.open(io.BytesIO(b)).convert('RGB'), (x * 512, y * 512))
         eq = eq.crop((0, 0, W, H))
-        im = SV.vista(eq, v['heading'], alvo, fov=fov, largura=1280, altura=800, inclina=10 if v['dist'] < 140 else 6)
+        im = SV.vista(eq, v['heading'], alvo, fov=fov, largura=1280, altura=800, inclina=0 if DENTRO else 10 if v['dist'] < 140 else 6)
         nome = f'vista_{int(v["rumo_de"]):03d}.jpg'; im.save(os.path.join(pasta, nome), quality=88)
         rua = next((c['longName'] for c in v.get('addressComponents', []) if 'route' in c.get('types', [])), '')
         # (de onde a foto foi tirada e pra onde olha: o ponto exato do carro do Google, o rumo de bússola e o ângulo de abertura)

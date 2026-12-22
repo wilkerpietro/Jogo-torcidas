@@ -16739,6 +16739,15 @@ perguntou se cada foto anota de onde foi tirada no mapa, "pra ficar fiel".
   por foto. Ficam de fora as fotos que uma pessoa subiu ("Photo by: <nome>", quase sempre de dentro de uma loja) e as soltas,
   sem panorama vizinho. As do Google em nome do dono do lugar ("From the Owner, Photo by: Google") são de rua e valem. Onde a
   busca larga só devolve essas fotos soltas (Aflitos), procura também ao longo das ruas do mapa, de 12 em 12 m.
+- **As fotos de dentro do estádio ficam, separadas.** O Google tem passeios a pé por dentro de vários estádios (o Maracanã e
+  o Mineirão de 2014, a arquibancada inteira), e a busca pegava essas em vez das da rua. O dono pediu para guardar: "As fotos
+  de dentro do estádio podem ser úteis porque quero comparar as modelagens de estádio já feitas pra aprimorar depois". O que
+  separa dentro de fora é o contorno do estádio que a ficha põe em pé (`solidoDe` de `arredores_padrao.mjs`, o mesmo quadro de
+  metros). Quem está nele a mais de 8 m da beira é de dentro. As fotos rente à parede de fora (as do Canindé de 2012, andando
+  em volta) contam como de fora. `streetview_estadio.py --contorno=... --norte=...` deixa só as de fora, e `--dentro` baixa até
+  10 de dentro, olhando pro meio do campo, em `dentro/`. No mapa do trabalho, as de fora são vermelhas, as de dentro azuis e o
+  contorno da ficha é branco. Isso já serve de primeira comparação: onde o contorno não bate com o satélite, a ficha está
+  errada.
 - **O limite do Google**: 15 mil pedaços de Street View por dia e 100 mil por mês de graça. `streetview.py` conta os pedaços
   num arquivo por dia, dividido entre as frentes, e para em 14 mil. O que faltar continua no outro dia, e o que já veio fica.
   O panorama inteiro do Castelão passou a baixar só a faixa das fachadas (14 pedaços em vez de 28).

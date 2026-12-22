@@ -29,7 +29,7 @@ import {
 	Vector3,
 	Quaternion,
 } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { decompress } from './TextureUtils.js?v=e915e7f1d9';
+import { decompress } from './TextureUtils.js?v=701804d5b0';
 
 
 /**
