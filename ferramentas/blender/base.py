@@ -597,7 +597,7 @@ def foto_de_cima(caminho, amostras=24, noite=False):
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
 
-def vistas(prefixo, pontos, amostras=12, larg=960, alt=600):
+def vistas(prefixo, pontos, amostras=12, larg=960, alt=600, lente=24):
     """fotos de conferência da altura de quem está na rua: [(x, y, z, alvo_x, alvo_y, alvo_z), ...] em m do Blender"""
     variar_chao()
     sc = bpy.context.scene
@@ -609,7 +609,7 @@ def vistas(prefixo, pontos, amostras=12, larg=960, alt=600):
         sol = bpy.data.lights.new('sol', 'SUN'); sol.energy = 4.0; sol.angle = 0.03
         so = bpy.data.objects.new('sol', sol); sc.collection.objects.link(so)
         so.rotation_euler = (math.radians(45), math.radians(-20), math.radians(35))
-    cam = bpy.data.cameras.new('vista'); cam.lens = 24
+    cam = bpy.data.cameras.new('vista'); cam.lens = lente
     co = bpy.data.objects.new('vista', cam); sc.collection.objects.link(co); sc.camera = co
     sc.render.engine = 'CYCLES'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True
     sc.render.resolution_x = larg; sc.render.resolution_y = alt; sc.render.resolution_percentage = 100

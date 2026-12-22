@@ -416,6 +416,13 @@ for i, pt in enumerate(D['pontos']):
         if r.random() < 0.25: P.arvore_grande(K, M, x, y, r)
         else: P.arvore(K, M, x, y, h=r.uniform(4.5, 7.0), r=r.uniform(1.8, 2.8))
     elif k == 'palmeira': P.palmeira(K, M, x, y, r)
+    elif k == 'arvore_nova':
+        # (a árvore nova do canteiro da Alberto Craveiro, no Street View: copa pequena e o protetor de 4 ripas de madeira)
+        P.arvore(K, M, x, y, h=r.uniform(2.8, 3.6), r=r.uniform(0.9, 1.3))
+        for dx_, dy_ in ((-0.35, -0.35), (0.35, -0.35), (0.35, 0.35), (-0.35, 0.35)):
+            K.caixa(x + dx_, y + dy_, 0.15, 0.06, 0.06, 1.5, M['madeira'] if 'madeira' in M else M['ferro'])
+        for z_ in (0.6, 1.4):
+            K.caixa(x, y - 0.35, 0.15 + z_, 0.76, 0.03, 0.06, M['madeira'] if 'madeira' in M else M['ferro']); K.caixa(x, y + 0.35, 0.15 + z_, 0.76, 0.03, 0.06, M['madeira'] if 'madeira' in M else M['ferro'])
     elif k == 'poste_luz':
         m = rua_perto(x, y); rumo = math.atan2(m[2] - y, m[1] - x) if m and m[0] > 0.5 else 0.0
         dupla = m and m[3]['tipo'] in ('trunk', 'primary') and m[0] > 4
@@ -651,6 +658,15 @@ if '--vistas' in sys.argv:
         a = best[1]; vs.append((cx - 6 * math.cos(a), cy - 6 * math.sin(a), 1.7, cx + 30 * math.cos(a), cy + 30 * math.sin(a), 2.2)); nomes.append('rua %d,%d' % (u, v))
     for i, (n_, v_) in enumerate(zip(nomes, vs)): print('VISTA', i, n_, ['%.1f' % c for c in v_], flush=True)
     B.vistas(os.path.join(SAIDA, 'vista_' + nome), vs, amostras=int(os.environ.get('AMOSTRAS', '10')))
+if os.environ.get('VISTAS_SV'):
+    # (a conferência contra o Street View: a mesma posição, altura e rumo de cada foto guardada — fora do repositório —,
+    # com a lente de 90° das fotos. O arquivo traz [nome, u, v, rumo] no quadro (u, v); o rumo do Street View é a bússola,
+    # e o quadro do mapa está girado: o ângulo no quadro é 185° − rumo)
+    sv = json.load(open(os.environ['VISTAS_SV'])); vs = []
+    for nome_, u, v, rumo in sv:
+        x, y = T(u, v); a = math.radians(185 - rumo)
+        vs.append((x, y, 2.5, x + 30 * math.cos(a), y + 30 * math.sin(a), 2.5))
+    B.vistas(os.path.join(SAIDA, 'sv_' + nome), vs, amostras=int(os.environ.get('AMOSTRAS', '10')), larg=1024, alt=640, lente=18)
 if '--sem-foto' not in sys.argv:
     # a foto de cima (a cena 2D quando o 3D não sobe): um quarto do tamanho do tabuleiro
     B.W, B.H, B.W_PX, B.H_PX = LARG_M, ALT_M, D['largura'] // 4, D['altura'] // 4

@@ -63,6 +63,17 @@ def soma(gs):
 # ---------------- O CHÃO ----------------
 A_PE = ('pedestrian', 'footway', 'steps', 'path')
 ruas = d['ruas']
+# (dono, 22/12/2026: "Ficou errado a Alberto Craveiro, Paulino Rocha, pra terem dimensões e casas reais"; "Olhe direito pras
+# fotos que tirou do street view pra deixar similar cada detalhe"). O mapa dava 14 m a cada pista. No Street View cada pista
+# das duas avenidas tem 3 faixas (10,5 m); a Paulino Rocha, no trecho ao lado da trincheira do túnel (o sul, perto do
+# estádio), tem 2 faixas de cada lado (7,5 m)
+for r in ruas:
+    n_ = r.get('nome') or ''
+    if n_ in ('Avenida Alberto Craveiro', 'Avenida Deputado Paulino Rocha') and r['tipo'] in ('primary', 'trunk') and len(r['pts']) > 1:
+        r['larg'] = 10.5
+        if n_.endswith('Rocha'):
+            m_ = LineString(r['pts']).interpolate(0.5, normalized=True)
+            if m_.y < -40 and m_.x < 235: r['larg'] = 7.5
 asfalto = soma(faixa(r['pts'], max(r['larg'] / 2, 3.0) if r['tipo'] == 'service' else r['larg'] / 2) for r in ruas
                if r['tipo'] not in A_PE and not r.get('tunel')).intersection(GRANDE)
 calcada = soma(faixa(r['pts'], r['larg'] / 2 + calc) for r in ruas if r['tipo'] not in ('service',) + A_PE
@@ -304,9 +315,46 @@ for pt in P['pontos']:
         import math as _m
         faixas.append({'p': [round(g.x, 2), round(g.y, 2)], 'rumo': round(_m.atan2(b.y - a.y, b.x - a.x), 3), 'larg': r['larg']})
 # a árvore no canteiro do meio da avenida é coqueiro (a rotatória, o canteiro da Paulino Rocha); as outras, castanhola e oiti
-canteiro = soma(faixa(r['pts'], r['larg'] / 2 + 7) for r in ruas if r['tipo'] in ('trunk', 'primary')).difference(calcada).difference(piso)
+# (o canteiro era uma faixa de 7 m em volta de cada pista, POR CIMA do asfalto: a avenida saía gramado. Agora é o que o
+# Street View mostra: a ilha da rotatória, cercada de pista, é grama com coqueiro; entre as duas pistas da mesma avenida
+# (vão de até 16 m) fica o canteiro central de concreto com meio-fio — largo na Alberto Craveiro, com árvore nova de
+# protetor de madeira a cada 13 m; estreito, de meio-fio pintado, na Paulino Rocha — e o poste alto de dois braços a cada
+# 35 m no meio dele)
+A_av = soma(faixa(r['pts'], r['larg'] / 2) for r in ruas if r['tipo'] in ('trunk', 'primary') and not r.get('tunel')).intersection(GRANDE)
+ilhas = soma(Polygon(h) for pg in getattr(A_av, 'geoms', [A_av]) if pg.geom_type == 'Polygon' for h in pg.interiors if Polygon(h).area > 150)
+canteiro = ilhas.difference(asfalto).difference(piso)
+fech = A_av.buffer(8.0, join_style=2).buffer(-8.0, join_style=2).difference(asfalto).difference(ilhas)
+meio = soma(x for x in getattr(fech, 'geoms', [fech]) if x.geom_type == 'Polygon' and x.area > 60
+            and max(x.minimum_rotated_rectangle.exterior.length / 2 - 2 * x.area / max(1e-6, x.minimum_rotated_rectangle.exterior.length / 2), 0) > 18)
+meio = meio.difference(piso)
+calcada = unary_union([calcada, meio]); calc_av = calc_av.difference(meio); calc_rua = unary_union([calc_rua.difference(meio), meio])
 for pt in pontos:
     if pt['k'] == 'arvore' and canteiro.contains(Point(pt['p'])): pt['k'] = 'palmeira'
+_n_arv = _n_pos = 0
+# (a árvore que o mapa já põe no canteiro central da Alberto Craveiro é a muda nova de protetor de madeira, como no Street View)
+_ac = soma(faixa(r['pts'], r['larg'] / 2 + 12) for r in ruas if (r.get('nome') or '') == 'Avenida Alberto Craveiro' and len(r['pts']) > 1)
+for pt in pontos:
+    if pt['k'] in ('arvore', 'palmeira') and meio.contains(Point(pt['p'])) and _ac.contains(Point(pt['p'])): pt['k'] = 'arvore_nova'
+for r in ruas:
+    n_ = r.get('nome') or ''
+    if n_ not in ('Avenida Alberto Craveiro', 'Avenida Deputado Paulino Rocha') or len(r['pts']) < 2: continue
+    l_ = LineString(r['pts'])
+    for t_ in np.arange(6.0, l_.length - 3, 13.0):
+        a_ = l_.interpolate(t_); b_ = l_.interpolate(min(l_.length, t_ + 1.0))
+        dx_, dy_ = b_.x - a_.x, b_.y - a_.y; L_ = math.hypot(dx_, dy_) or 1; nx_, ny_ = -dy_ / L_, dx_ / L_
+        for sg in (1, -1):
+            cruz = LineString([(a_.x + sg * nx_ * r['larg'] / 2, a_.y + sg * ny_ * r['larg'] / 2), (a_.x + sg * nx_ * (r['larg'] / 2 + 17), a_.y + sg * ny_ * (r['larg'] / 2 + 17))])
+            x_ = cruz.intersection(meio)
+            if x_.is_empty: continue
+            x_ = max(getattr(x_, 'geoms', [x_]), key=lambda g: g.length)
+            if x_.geom_type != 'LineString' or x_.distance(Point(cruz.coords[0])) > 1.0: continue
+            c_ = x_.interpolate(0.5, normalized=True)
+            if any(math.dist(pt['p'], (c_.x, c_.y)) < 9 for pt in pontos if pt['k'] in ('arvore', 'arvore_nova', 'poste_luz')): continue
+            if x_.length >= 4.0 and n_.endswith('Craveiro') and int(t_ / 13) % 3 != 0:
+                pontos.append({'k': 'arvore_nova', 'p': [round(c_.x, 2), round(c_.y, 2)]}); _n_arv += 1
+            elif int(t_ / 13) % 3 == 0:
+                pontos.append({'k': 'poste_luz', 'p': [round(c_.x, 2), round(c_.y, 2)]}); _n_pos += 1
+log('avenidas: canteiro central %.0f m², ilhas %.0f m², %d árvores novas e %d postes no canteiro' % (meio.area, canteiro.area, _n_arv, _n_pos))
 # os postes de rede do mapa e, onde a rua de casa não tem nenhum, um a cada 32 m na calçada (o lado da rua troca a cada quarteirão)
 rede = [Point(pt['p']) for pt in P['pontos'] if pt['k'] == 'poste_rede' and QUADRO.contains(Point(pt['p']))]
 for r in ruas:
