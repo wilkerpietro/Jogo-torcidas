@@ -108,7 +108,7 @@ def gerar_texturas(semente=7):
     T['fibro'] = _img('fibro', _cinza(v))
     # ASFALTO: grão, remendos, rachaduras
     v = 0.26 + 0.05 * (rng.random((N, N)) - 0.5) + 0.05 * (fbm(N, rng, 6) - 0.5)
-    remendo = (fbm(N, rng, 3, 3) > 0.62) * 0.05
+    remendo = (fbm(N, rng, 6, 3) > 0.66) * 0.025
     rach = np.zeros((N, N))
     for _ in range(6):
         x, y = rng.random() * N, rng.random() * N
@@ -121,7 +121,7 @@ def gerar_texturas(semente=7):
     v = 0.72 + 0.05 * (fbm(N, rng, 8) - 0.5) + 0.03 * (rng.random((N, N)) - 0.5)
     v -= rng.random((4, 4))[(yy // pl) % 4, (xx // pl) % 4] * 0.06
     v[((yy % pl) < 2) | ((xx % pl) < 2)] -= 0.2
-    v -= np.clip(fbm(N, rng, 3) - 0.58, 0, 1) * 0.8
+    v -= np.clip(fbm(N, rng, 6) - 0.6, 0, 1) * 0.3
     T['calcada'] = _img('calcada', _cinza(v))
     # PARALELEPÍPEDO: pedras em fiadas, cada uma de um tom, junta de terra
     fil = N // 10; v = np.zeros((N, N))
@@ -223,7 +223,7 @@ def gerar_texturas(semente=7):
     lin = yy // (pb // 2); desl = (lin % 2) * pb // 2
     blk = (xx + desl) // pb
     tom = rng.random((64, 64))[lin % 64, blk % 64]
-    v = 0.50 + 0.1 * tom + 0.05 * (fbm(N, rng, 8) - 0.5) - np.clip(fbm(N, rng, 3) - 0.6, 0, 1) * 0.6
+    v = 0.50 + 0.1 * tom + 0.05 * (fbm(N, rng, 8) - 0.5) - np.clip(fbm(N, rng, 6) - 0.62, 0, 1) * 0.25
     v[((yy % (pb // 2)) < 2) | (((xx + desl) % pb) < 2)] -= 0.16
     T['intertravado'] = _img('intertravado', np.stack([v * 1.04, v * 0.98, v * 0.92], axis=2))
     # A TELA DO ALAMBRADO: o losango de arame, com transparência
@@ -461,8 +461,42 @@ def exportar_glb(caminho, ob):
                               export_draco_position_quantization=14, export_draco_normal_quantization=8,
                               export_draco_texcoord_quantization=10)
 
+CHAO = ('asfalto', 'calcada', 'intertravado', 'terra', 'grama', 'paralelepipedo', 'viela', 'quadra', 'quadra_az', 'concreto')
+
+def variar_chao():
+    """a mancha larga de tom no chão (só pra renderizar a foto de cima e as vistas: o glTF já
+    saiu; no jogo, quem faz isto é o shader do briga3d.js, com o ladrilho espelhado ao acaso)"""
+    for m in bpy.data.materials:
+        if m.name.split('.')[0] not in CHAO or not m.use_nodes or m.get('variado'): continue
+        nt = m.node_tree; b = nt.nodes.get('Principled BSDF')
+        if not b or not b.inputs['Base Color'].links: continue
+        orig = b.inputs['Base Color'].links[0].from_socket
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        ruidos = []
+        for esc, peso in ((1 / 23.0, 0.65), (1 / 7.0, 0.35)):
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = esc
+            try: nz.noise_dimensions = '3D'
+            except Exception: pass
+            nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+            ruidos.append((nz, peso))
+        soma = nt.nodes.new('ShaderNodeMath'); soma.operation = 'MULTIPLY_ADD'
+        nt.links.new(ruidos[0][0].outputs['Fac'], soma.inputs[0]); soma.inputs[1].default_value = 0.65
+        soma2 = nt.nodes.new('ShaderNodeMath'); soma2.operation = 'MULTIPLY'
+        nt.links.new(ruidos[1][0].outputs['Fac'], soma2.inputs[0]); soma2.inputs[1].default_value = 0.35
+        nt.links.new(soma2.outputs[0], soma.inputs[2])
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value = 0.3; mr.inputs['From Max'].default_value = 0.7
+        mr.inputs['To Min'].default_value = 0.78; mr.inputs['To Max'].default_value = 1.14
+        nt.links.new(soma.outputs[0], mr.inputs['Value'])
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1.0
+        nt.links.new(orig, mix.inputs['A']); nt.links.new(mr.outputs['Result'], mix.inputs['B'])
+        nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
+        m['variado'] = 1
+
 def foto_de_cima(caminho, amostras=24, noite=False):
     """a foto da cena de cima (1536 × 1024), como a de drone das cenas antigas"""
+    variar_chao()
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('cima'); cam.type = 'ORTHO'; cam.ortho_scale = W
     co = bpy.data.objects.new('cima', cam); sc.collection.objects.link(co)
@@ -482,6 +516,7 @@ def foto_de_cima(caminho, amostras=24, noite=False):
 
 def vistas(prefixo, pontos, amostras=12, larg=960, alt=600):
     """fotos de conferência da altura de quem está na rua: [(x, y, z, alvo_x, alvo_y, alvo_z), ...] em m do Blender"""
+    variar_chao()
     sc = bpy.context.scene
     if not sc.world:
         w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True

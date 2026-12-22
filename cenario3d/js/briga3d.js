@@ -48,11 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8cf615dad5';
-import { criarMotor } from './movimentos3d.js?v=8cf615dad5';
-import { GLTFLoader } from './GLTFLoader.js?v=8cf615dad5';
-import { DRACOLoader } from './DRACOLoader.js?v=8cf615dad5';
-import { CENAS } from '../dados/cenas_blender.js?v=8cf615dad5';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=ced0d12979';
+import { criarMotor } from './movimentos3d.js?v=ced0d12979';
+import { GLTFLoader } from './GLTFLoader.js?v=ced0d12979';
+import { DRACOLoader } from './DRACOLoader.js?v=ced0d12979';
+import { CENAS } from '../dados/cenas_blender.js?v=ced0d12979';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -373,8 +373,42 @@ function lerGrade(txt, cols, rows) {
   });
   return a;
 }
+/* O CHÃO SEM REPETIÇÃO (o dono, 22/12/2026: "As texturas no chão estão muito
+   repetidas, corrija"). A textura do chão repete a cada poucos metros; aqui
+   cada ladrilho dela é espelhado ao acaso (em u, em v ou nos dois — a textura
+   emenda sem costura de qualquer jeito, e as juntas da calçada e do piso
+   continuam alinhadas) e uma mancha larga de tom (o ruído em duas escalas,
+   pela posição no mundo) clareia e encarde o chão em manchas de 10 a 40 m. */
+const CHAO = /^(asfalto|calcada|intertravado|terra|grama|paralelepipedo|viela|quadra|quadra_az|concreto)(\.\d+)?$/;
+function chaoSemRepeticao(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMundoChao;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMundoChao = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vMundoChao;
+float hChao(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float rChao(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hChao(i), hChao(i + vec2(1, 0)), f.x), mix(hChao(i + vec2(0, 1)), hChao(i + vec2(1, 1)), f.x), f.y);
+}`)
+      .replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec2 uvC = vMapUv, cel = floor(uvC), fr = fract(uvC);
+  vec2 sg = vec2(hChao(cel) > 0.5 ? -1.0 : 1.0, hChao(cel + 17.3) > 0.5 ? -1.0 : 1.0);
+  fr = mix(fr, 1.0 - fr, step(sg, vec2(0.0)));
+  vec2 gx = dFdx(uvC) * sg, gy = dFdy(uvC) * sg;
+  vec4 sampledDiffuseColor = textureGrad(map, fr, gx, gy);
+  vec2 pm = vMundoChao.xz / ${M.toFixed(1)};
+  float mancha = rChao(pm / 23.0) * 0.65 + rChao(pm / 7.0) * 0.35;
+  sampledDiffuseColor.rgb *= mix(0.78, 1.14, mancha);
+  diffuseColor *= sampledDiffuseColor;
+#endif`);
+  };
+  mat.customProgramCacheKey = () => 'chaoSemRepeticao';
+}
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=8cf615dad5');
+  const mod = await import('../dados/' + F.modelo + '?v=ced0d12979');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -387,6 +421,7 @@ async function montarCenarioBlender(F, anisotropia) {
     const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map || null, side: THREE.DoubleSide, alphaTest: m.alphaTest || 0, transparent: false });
     if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) { n.emissive.copy(m.emissive); acesas.push(n); }
     if (n.map) { n.map.anisotropy = anisotropia; liberar.push(n.map); }
+    if (n.map && CHAO.test(m.name || '')) chaoSemRepeticao(n);
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
@@ -795,7 +830,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=8cf615dad5&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=ced0d12979&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);

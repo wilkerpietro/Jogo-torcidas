@@ -16675,6 +16675,19 @@ Peças novas em `pecas.py`: banco de concreto, alambrado com portões, trave, po
 
 No jogo, a briga na praça sorteia uma das três, como a rua (`?cena3d=praca-b` escolhe). O que é da cena "Praça" (as faixas, as cadeiras, o presidente e os textos) continua valendo.
 
+## O chão sem repetição nas cenas do Blender (dono, 22/12/2026)
+
+Pedido: "As texturas no chão estão muito repetidas, corrija".
+
+O que mudou:
+- **No jogo** (`briga3d.js`, `chaoSemRepeticao`): os materiais do chão passam por um shader próprio. Vale para asfalto, calçada, intertravado, terra, grama, paralelepípedo, viela, quadra e concreto.
+  - Cada ladrilho da textura é espelhado ao acaso, em u, em v ou nos dois. A textura emenda sem costura de qualquer jeito, e as juntas da calçada e do piso continuam alinhadas. O `textureGrad` evita a linha do mipmap na emenda.
+  - Uma mancha larga de tom (ruído em duas escalas, 23 m e 7 m, pela posição no mundo) clareia e encarde o chão.
+- **Nas texturas** (`base.py`): saíram as manchas grandes de dentro do próprio ladrilho (calçada, intertravado, remendo do asfalto). Era a mancha repetida que denunciava a repetição; a mancha larga agora vem do ruído.
+- **Na foto de cima e nas vistas** (`variar_chao`): o Blender põe a mesma mancha nos materiais do chão, só para renderizar, depois de exportado o modelo.
+
+As sete cenas foram regeradas e publicadas.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
