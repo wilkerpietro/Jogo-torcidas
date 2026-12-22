@@ -128,7 +128,7 @@ TO.diaJogo.camisas = (function(){
     esquadrao_vilanovense: {modelo:'louros', corte:'camiseta', letra:'fraktur', letraAno:'college', numero:'43'},
     forca_jovem_goias: {modelo:'uniao',  corte:'camiseta', claraNaFoto:true, letraAno:'college', chamada:'A UNIÃO FAZ A', linhas:['FORÇA', 'JOVEM']},
     ira_jovem_do_gama: {modelo:'arame',  corte:'regata',   gola:'careca', letra:'grafite', linhas:['IRA JOVEM', ''], alto:'G.R.C.S.T', frase:'O PÂNICO DE VOCÊS'},
-    faccao_brasiliense: {modelo:'trilho', corte:'camiseta', tinta:'#FFFFFF', tintaSoNaFoto:true, letra:'marcador', frase:'RESPEITO, HUMILDADE E DETERMINAÇÃO'},
+    faccao_brasiliense: {modelo:'trilho', corte:'camiseta', tinta:'#FFFFFF', tintaSoNaFoto:true, escura:'#007A30', letra:'marcador', frase:'RESPEITO, HUMILDADE E DETERMINAÇÃO'},
     furia_icasiana:  {modelo:'patch',    corte:'camiseta', letra:'germanica', letraAno:'fraktur'},
     fanautico:       {modelo:'azulejo',  corte:'camiseta', letra:'college', frase:'ATITUDE E DISCIPLINA'},
     jovem_ponte:     {modelo:'beisebol', corte:'camiseta', letra:'grafite', letraAno:'college', linhas:['TORCIDA', 'JOVEM']},
@@ -141,10 +141,26 @@ TO.diaJogo.camisas = (function(){
     return Math.abs(h | 0);
   }
   const luz = c => { const n = [1,3,5].map(i=>parseInt(String(c).slice(i,i+2),16)); return (n[0]*0.3 + n[1]*0.59 + n[2]*0.11)/255; };
+  /* A TINTA ESCURA DA CASA (dono, 22/12/2026: "algumas calças estão saindo com
+     o nome da torcida na cor preta igual a JGT", e depois o mesmo nas
+     camisas): preto só em quem tem preto. Nas outras, a cor colorida que se
+     lê no fundo; se nenhuma se lê, a `escura` do cadastro (a do escudo) ou a
+     cor da casa escurecida. `casa` é a torcida que está sendo pintada. */
+  let casa = {vivas:[], preto:true, escura:null};
+  function aCasa(id, cores){
+    const L = [cores.cor, cores.cor2, cores.cor3].filter(q => /^#[0-9a-f]{6}$/i.test(q || ''));
+    casa = {preto: !L.length || L.some(q => luz(q) < 0.1 && !viva(q)), vivas: L.filter(viva), escura: (FIXOS[id] || {}).escura || null};
+  }
+  function viva(q){ const n = [1,3,5].map(i=>parseInt(q.slice(i,i+2),16)); return Math.max(...n)-Math.min(...n) > 60; }
+  function tintaEscura(fundo){
+    const ve = q => q && luz(fundo)-luz(q) > 0.28;
+    if(casa.preto) return '#101010';
+    return casa.vivas.find(ve) || [casa.escura, ...casa.vivas.map(q => maisClara(q, -0.5))].find(ve) || '#101010';
+  }
   /* a cor que se lê em cima de `fundo`: a primeira com contraste */
   function legivel(fundo, ...cands){
     const l = luz(fundo);
-    return cands.find(c => c && Math.abs(luz(c) - l) > 0.28) || (l > 0.5 ? '#101010' : '#FFFFFF');
+    return cands.find(c => c && Math.abs(luz(c) - l) > 0.28) || (l > 0.5 ? tintaEscura(fundo) : '#FFFFFF');
   }
 
   /* as imagens chegam depois: o pedaço é pintado já, sem elas, e outra
@@ -718,7 +734,7 @@ TO.diaJogo.camisas = (function(){
       figura(c, brasao, -9.6, Y(124.4), 5.4); letra(c, String(ano), 0, Y(124.4), 4.8, 11, cor); figura(c, escudo, 9.6, Y(124.4), 5.4);
       for(const s of [-1,1]) letra(c, s2, s*20.6, Y(131), 4.8, 6, cor);
     } else if(modelo === 'lema'){
-      const tom = o.ombro || txt, b = c3 !== c1 && Math.abs(luz(c3)-luz(tom)) > 0.08 ? c3 : borda;
+      const tom = o.ombro || txt, b = c3 !== c1 && Math.abs(luz(c3)-luz(tom)) > 0.08 ? c3 : borda === '#101010' ? tintaEscura(c1) : borda;
       molhar(c, o, c1, 0, Y(104), 21, 0.30);
       if(n2){ letraCheia(c, n1, 0, Y(125), 4.2, 15, tom, c1, b); letraCheia(c, n2, 0, Y(119.8), 4.2, 15, tom, c1, b); }
       else letraCheia(c, n1, 0, Y(122.4), 6.8, 15, tom, c1, b);
@@ -774,7 +790,7 @@ TO.diaJogo.camisas = (function(){
     } else if(modelo === 'placa'){
       const claro = maisClara(txt, 0.55);
       agua(108, 30, 0.14);
-      lateraisEscritas(c, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF', sigla);
+      lateraisEscritas(c, txt, luz(txt) > 0.5 ? tintaEscura(txt) : '#FFFFFF', sigla);
       figura(c, brasao, -6.6, Y(125.4), 7); figura(c, escudo, 6.6, Y(125.4), 6.8);
       c.fillStyle = claro; for(const h of [118.6, 115.4, 112.2]) c.fillRect(-12.4, Y(h), 24.8, 1.6);
       letra(c, String(ano), 0, Y(115), 9.4, 20, txt, c1, 2.2); letra(c, String(ano), 0, Y(115), 9.4, 20, txt, claro, 0.7);
@@ -784,7 +800,7 @@ TO.diaJogo.camisas = (function(){
       figura(c, brasao, -7, Y(123.6), 8.4); figura(c, o.escudoLiso && escudo ? silhueta(escudo, txt) : escudo, 7, Y(123.6), 7.6);
     } else if(modelo === 'camuflada'){
       camuflagem(c, c1, t.id); agua(105.6, 22, 0.3);
-      const [l1, l2] = o.linhas || [n1, n2], txt = luz(c1) < 0.74 ? '#FFFFFF' : '#101010';
+      const [l1, l2] = o.linhas || [n1, n2], txt = luz(c1) < 0.74 ? '#FFFFFF' : tintaEscura(c1);
       arco(c, l1, 0, Y(92), 33.4, 6.4, o.regata ? 0.6 : 0.72, txt, maisClara(c1, luz(c1) > 0.5 ? -0.75 : -0.7));
       letra(c, l2 || `desde ${ano}`, 0, Y(119.6), l2 ? 4.6 : 3, l2 ? 20 : 13, txt, maisClara(c1, -0.7), 0.7);
     } else if(modelo === 'dupla'){
@@ -879,7 +895,7 @@ TO.diaJogo.camisas = (function(){
       figura(c, brasao, -7, Y(122.6), 7.4);
     } else if(modelo === 'arame'){
       camuflagem(c, c1, t.id); agua(103, 21, 0.24);
-      const tx = luz(c1) < 0.74 ? '#FFFFFF' : '#101010', fora = maisClara(c1, -0.75), l = (o.linhas || [nome.toUpperCase()])[0];
+      const tx = luz(c1) < 0.74 ? '#FFFFFF' : tintaEscura(c1), fora = maisClara(c1, -0.75), l = (o.linhas || [nome.toUpperCase()])[0];
       arame(c, 118, maisClara(tx, tx === '#FFFFFF' ? -0.18 : 0.2));
       figura(c, brasao, -3.6, Y(125.8), 7); figura(c, escudo, 3.8, Y(125.6), 6.2);
       letra(c, l, 0, Y(118.4), 7.4, 23.5, tx, fora, 2.4);
@@ -1028,7 +1044,7 @@ TO.diaJogo.camisas = (function(){
       return;
     }
     if(modelo === 'arame'){
-      const tx = luz(c1) < 0.74 ? '#FFFFFF' : '#101010', fora = maisClara(c1, -0.75), l = (o.linhas || [nome.toUpperCase()])[0];
+      const tx = luz(c1) < 0.74 ? '#FFFFFF' : tintaEscura(c1), fora = maisClara(c1, -0.75), l = (o.linhas || [nome.toUpperCase()])[0];
       camuflagem(c, c1, t.id+'|costas');
       letra(c, o.alto || sigla, 0, Y(131.4), 2.8, 12, tx, fora, 0.8);
       letra(c, l, 0, Y(126), 6.6, 20, tx, fora, 2.2); destaque(c, o, Y(113), 18.5);
@@ -1050,11 +1066,11 @@ TO.diaJogo.camisas = (function(){
       listrada(c, par(o)[0] === txt ? c2 : par(o)[0]);
       arco(c, String(nome).toUpperCase(), 0, Y(88), 42, 5.2, o.regata ? 0.42 : 0.56, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF');
       destaque(c, o, Y(115), 20);
-      pergaminho(c, frase || 'AMOR ETERNO', Y(102.2), 21, 3.8, -0.9, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF');
+      pergaminho(c, frase || 'AMOR ETERNO', Y(102.2), 21, 3.8, -0.9, txt, luz(txt) > 0.5 ? tintaEscura(txt) : '#FFFFFF');
       return;
     }
     if(modelo === 'camuflada'){
-      const [l1, l2] = o.linhas || linhasDoNome(nome), fora = maisClara(c1, -0.7), txt = luz(c1) < 0.74 ? '#FFFFFF' : '#101010';
+      const [l1, l2] = o.linhas || linhasDoNome(nome), fora = maisClara(c1, -0.7), txt = luz(c1) < 0.74 ? '#FFFFFF' : tintaEscura(c1);
       camuflagem(c, c1, t.id+'|costas');
       arco(c, l1, 0, Y(92), 36.6, 7.2, o.regata ? 0.5 : 0.72, txt, fora);
       destaque(c, o, Y(114.4), 21);
@@ -1097,7 +1113,7 @@ TO.diaJogo.camisas = (function(){
       return;
     }
     if(modelo === 'placa'){
-      lateraisEscritas(c, txt, luz(txt) > 0.5 ? '#101010' : '#FFFFFF', sigla);
+      lateraisEscritas(c, txt, luz(txt) > 0.5 ? tintaEscura(txt) : '#FFFFFF', sigla);
       destaque(c, o, Y(116), 23.5);
       return;
     }
@@ -1147,7 +1163,7 @@ TO.diaJogo.camisas = (function(){
     }
     arco(c, String(nome).toUpperCase(), 0, Y(94), 38, 5.2, o.regata ? 0.46 : 0.62, txt, txt === c1 ? null : borda);
     figura(c, escudo, 0, Y(116.8), 14);
-    const fundo = luz(txt) > 0.5 ? txt : '#F4F0E4', tinta = luz(c1) < 0.45 ? c1 : luz(txt) < 0.45 ? txt : '#101010';
+    const fundo = luz(txt) > 0.5 ? txt : '#F4F0E4', tinta = luz(c1) < 0.45 ? c1 : luz(txt) < 0.45 ? txt : tintaEscura(fundo);
     if(modelo !== 'faixas') pergaminho(c, 'AMOR ETERNO', Y(126), 19, 3.6, 0.8, fundo, tinta);
     pergaminho(c, String(clube).replace(/\/.*/, '').toUpperCase(), Y(105.5), 21, 4.2, -0.9, fundo, tinta);
   }
@@ -1246,7 +1262,7 @@ TO.diaJogo.camisas = (function(){
            'time'     — o uniforme do clube. */
   function pintar(ctx, x, y, lado, t, cores, opc, aoChegar){
     if(opc.modo === 'time') return pintarUniforme(ctx, x, y, lado, t, cores, aoChegar);
-    cores = coresDaPeca(t, cores, opc);
+    cores = coresDaPeca(t, cores, opc); aCasa(t.id, cores);
     const c1 = cores.cor || '#C0392B', c2 = cores.cor2 || legivel(c1), c3 = cores.cor3 || c2;
     const modo = opc.modo;
     const o = {c1, c2, c3, nome:t.nome, ano:t.fundacao || '', clube:t.clube || '', sigla:String(t.siglaTorcida || t.sigla || '').toUpperCase(),
@@ -1300,7 +1316,7 @@ TO.diaJogo.camisas = (function(){
     }
   }
   /* a cor da gola, das cavas e dos punhos: a que contrasta com o pano */
-  function debrum(cores, id){ return (FIXOS[id] && FIXOS[id].tinta) || legivel(cores.cor || '#C0392B', cores.cor2, cores.cor3); }
+  function debrum(cores, id){ aCasa(id, cores); return (FIXOS[id] && FIXOS[id].tinta) || legivel(cores.cor || '#C0392B', cores.cor2, cores.cor3); }
   function corte(t, opc){ return opc.modo === 'estampa' || opc.modo === 'time' ? 'camiseta' : (opc.corte || corteDe(t.id)); }
 
   /* ---------- O CALÇÃO E A CALÇA (dono, 22/12/2026: "modelos de calção e
@@ -1336,18 +1352,18 @@ TO.diaJogo.camisas = (function(){
      nenhuma se lê, a cor da casa mais escura ou mais clara. */
   function corDoNome(fundo, cores, base){
     const L = [cores.cor, cores.cor2, cores.cor3, base].filter((q, i, a) => q && a.indexOf(q) === i), dif = q => Math.abs(luz(q)-luz(fundo));
-    const viva = q => { const n = [1,3,5].map(i=>parseInt(q.slice(i,i+2),16)); return Math.max(...n)-Math.min(...n) > 60; };
-    const ve = L.filter(q => dif(q) > 0.2), cor = ve.find(viva); if(cor) return cor;
+    const ve = L.filter(q => dif(q) > 0.2), cor = ve.find(viva) || (casa.escura && dif(casa.escura) > 0.28 ? casa.escura : null); if(cor) return cor;
     const neutra = ve.sort((a, b) => dif(b)-dif(a))[0]; if(neutra) return neutra;
-    const casa = L.find(viva); return casa ? maisClara(casa, luz(fundo) > 0.5 ? -0.5 : 0.75) : legivel(fundo);
+    const dela = L.find(viva); return dela ? maisClara(dela, luz(fundo) > 0.5 ? -0.5 : 0.75) : legivel(fundo);
   }
   function pintarBaixo(ctx, x, y, lado, t, cores, base, aoChegar){
-    const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id);
+    const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id); aCasa(t.id, cores);
     if(fx.base && base === cores.cor) base = fx.base;
     const brasao = imagem(`img/escudos/torcida-${t.id}.png`, aoChegar);
     /* as cores da casa que se veem em cima do fundo */
     const cand = [cores.cor, cores.cor2, cores.cor3].filter((c, i, a) => c && a.indexOf(c) === i && Math.abs(luz(c)-luz(base)) > 0.14);
-    const a = cand[0] || legivel(base), b = fx.friso || cand.find(c => c !== a) || (luz(base) > 0.5 ? '#101010' : '#FFFFFF');
+    const a = cand[0] || legivel(base), escuro = tintaEscura(base),
+          b = fx.friso || cand.find(c => c !== a) || (luz(base) <= 0.5 ? '#FFFFFF' : escuro !== a ? escuro : maisClara(a, -0.5));
     [letraNome, letraAno] = letraDe(t); if(fx.letra) letraNome = letraAno = LETRAS[fx.letra];
     letreiroIm = letraNome.talho ? imagem('img/letreiros/independente.webp', aoChegar) : null;
     const inteiro = String(t.nome).replace(/^Torcida /, ''), nome = fx.lateral || (inteiro.length <= 16 ? inteiro : inteiro.replace(/ d[oa] .*$/, '')).toUpperCase();
