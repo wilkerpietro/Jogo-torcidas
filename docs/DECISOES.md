@@ -17331,6 +17331,10 @@ A folha sai do código, com um sorteio próprio, para não mexer nas outras folh
 
 O terreno já estava fechado, então o chão andável e os caminhos das torcidas ficam iguais.
 
+**A conferência.** Do mesmo ponto da foto do Street View, o painel sai no mesmo lugar, na mesma altura e no mesmo tamanho.
+De perto, o anúncio tem a mesma divisão: a foto das torres à esquerda, o branco com a faixa verde à direita e a passarela
+embaixo. Na primeira montagem o poste tinha duas escoras até a passarela, e na foto ele sobe reto: as escoras saíram.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -2785,7 +2785,7 @@ export function cortarEstadio(obj, y) {
    (o Lambert sai metálico no exportador), em metros */
 const PBR = new Map();
 export async function glbDoEstadio(obj) {
-  const { GLTFExporter } = await import('./GLTFExporter.js?v=857872437f');
+  const { GLTFExporter } = await import('./GLTFExporter.js?v=4e86b6cb55');
   const copia = obj.clone(true);
   const tirar = [];
   copia.traverse(o => {
