@@ -17152,3 +17152,44 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
   (`CABECA_TRI`); o corpo voltou ao erro de antes.
 - A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo, e o botão
   "Outra cena" passa pelas três ruas, as três praças e a pista (`?cena3d=praca-a|praca-b|praca-c|pista`).
+
+## Luta mais dinâmica: o estudo e o plano, à espera do ok do dono (22/12/2026)
+
+Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a luta mais dinamica, que estude videos de brigas de torcidas e como a policia atua pra separar as brigas". **Nada foi programado: aqui só há estudo e proposta.**
+
+**Qual cópia vale:** o combate em uso é o de dentro de `cenario3d/js/jogo.js`. `js/diajogo/combate.js` (a versão 2D antiga, `?2d`) não tem os três comandos nem a PM que separa.
+
+**Visto em imagem** (quadros tirados a cada 0,5 a 4 s; vídeos do Internet Archive, nenhum brasileiro; os títulos de quem postou não são confiáveis):
+- [briga ao lado de um ônibus, 35 s](https://archive.org/details/youtube-tAZSFNVcTsw): começa num bolo só; dos 13 aos 20 s se abre em grupinhos; no fim há um grupo parado e poucos longe dele.
+- [briga de rua, 9 s](https://archive.org/details/youtube-A_KMyM0DWUQ): fumaça, poucos na frente avançando e a maioria atrás.
+- [polícia num corredor de estádio, Rostov](https://archive.org/details/youtube-WW8VuBWAqv0): a tropa entra junta e abre um vazio no meio da multidão em poucos segundos.
+- [Buenos Aires, 2014](https://archive.org/details/youtube-bzwLQo1HtO4): fileiras de polícia de um lado ao outro da avenida, veículos atrás, e motos.
+- YouTube (verificação de robô) e Dailymotion (acesso negado) não abriram no ambiente; não foram contornados.
+
+**Só lido:**
+- [Bruggeman, microdinâmica da violência coletiva](https://ar5iv.labs.arxiv.org/html/1312.6809): surtos curtos; grupos de 3 a 6 atacam, o resto é plateia; avanço e recuo sem ritmo fixo; quem ataca cansa e volta pra plateia.
+- [Lancaster, câmeras de rua](https://www.lancaster.ac.uk/news/bystanders-will-intervene-to-help-victims-of-aggressive-public-disputes): em 9 de 10 brigas públicas alguém em volta intervém (não é estudo de torcida).
+- [Campinas, 2022](https://www.netvasco.com.br/n/297479/confronto-entre-vascainos-e-ponte-pretanos-deixou-um-policial-um-torcedor-e-2-cavalos-feridos): tapume entre as torcidas, elastômero e cavalaria duas vezes, gente correndo pra um lado e voltando, sete ônibus escoltados.
+- [Simulado do Baep, São Bernardo](https://www.dgabc.com.br/Noticia/4179925/pm-usa-estadio-em-s-bernardo-para-preparo-contra-brigas-de-torcidas): munição explosiva primeiro, de efeito limitado; depois a carga de cavalaria, que afastou parte do grupo.
+- [BH, 2025](https://www.itatiaia.com.br/brasil/sudeste/mg/veja-video-da-emboscada-da-mafia-azul-contra-galoucura-no-barreiro-em-bh/): 70 escoltados, cerca de 100 atacando; elastômero, granada explosiva e de fumaça.
+- [BH, 2026](https://www.otempo.com.br/cidades/2026/10/5/briga-da-galoucura-e-da-mafia-azul-tem-tiros-atendimento-a-mulher-com-bebe-e-12-presos-em-bh): tentaram recomeçar enquanto a PM socorria; só dispersou com spray e mais viaturas.
+- [Etnografia do BEPE, RJ](https://revistas.ufpr.br/sclplr/article/view/82253): a escolta como o trabalho principal, com rota pensada pra não cruzar com rival.
+- Nenhuma fonte lida deu a duração da briga nem o tempo de chegada da PM no Brasil. Número desses no jogo é escolha de ritmo, não dado.
+
+**Medido no jogo** (Mancha Azul × Remista, 20 a 40 de cada lado; ruas, praças e pista):
+- Em SEGURA desde o começo nada acontece: nas três cenas levadas até 200 s, zero contato e a cena não fecha (o rival é `guarda` e só acorda com a nossa chegada).
+- Em PRA CIMA, o rival fica parado até uns 17 s; o contato vem entre 16 e 22 s.
+- Na rua A, de 64 a 83% dos bonecos ficam colados num bolo só, que quase não sai do lugar (29 a 126 px, 2 a 10 m).
+- Nas 8 brigas medidas em rua, a briga acabou antes de a viatura chegar.
+- Com a PM "separando": em 7 brigas seguidas até o fim, houve soco em 189 dos 198 segundos com ela na cena. São 4 ou 5 PMs a 26 px (2 m) um do outro: a linha tem 6 a 8 m, e a ponta aberta conta como vão. Numa oitava briga, a separação funcionou.
+- De 29 brigas, perdemos 27, ganhamos 1 e a PM separou 1. O rival do teste é só uns 6% mais forte: a vantagem pequena vira atropelo.
+
+**Proposta, em ordem de impacto** (nenhuma aprovada):
+1. O começo em fases (e o rival que reage em SEGURA).
+2. A linha da PM de parede a parede; vão só quando um PM sai do lugar, e curto.
+3. A briga em ondas: surto, recuo de alguns metros, pedra, volta.
+4. Focos de 3 a 6, com roda em volta.
+5. A corrida que contagia, do fundo pra frente (quem corre continua sumindo na saída).
+6. O resgate: dois puxam o caído pra trás.
+7. O fim com a PM levando cada lado pra uma ponta.
+8. Motos na pista e cavalaria nos arredores do estádio.
