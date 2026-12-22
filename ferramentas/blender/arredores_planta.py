@@ -1070,6 +1070,34 @@ for k, R in AR.items():
     if isinstance(R.get('assentos'), dict): variantes[k[len(d['id']):]]['assentos'] = {a: mv(b) for a, b in R['assentos'].items()}
 log('variações:', ', '.join(repr(k) for k in variantes))
 
+# (o Street View em volta do estádio: terra e areia batida, capim seco, a esplanada de concreto — não gramado. A grama do
+# mapa e a do satélite que ficam a menos de 150 m do estádio viram o chão de terra; a ilha da rotatória continua grama)
+_terra = SOLIDO.buffer(150)
+verde = verde.difference(_terra)
+sat_chao['sat_grama'] = sat_chao['sat_grama'].difference(_terra)
+# (o Centro de Formação Olímpica, do outro lado da Alberto Craveiro: a fachada de placas verdes, brancas e cinza)
+_ac_l = unary_union([LineString(r['pts']) for r in ruas if (r.get('nome') or '') == 'Avenida Alberto Craveiro' and len(r['pts']) > 1])
+_n_sai = len(predios)
+predios = [p for p in predios if not (p['g'].area < 600 and -270 <= p['g'].centroid.x <= -90 and -310 <= p['g'].centroid.y <= -140
+                                      and p['g'].distance(_ac_l) < 35)]   # (na frente dele o Street View só mostra o muro baixo e a grade)
+for p in predios:
+    c_ = p['g'].centroid
+    if p['g'].area > 3000 and -270 <= c_.x <= -90 and -310 <= c_.y <= -140: p['fachada'] = 'mosaico'
+log('Centro de Formação Olímpica: %d prédios de placas, %d puxadinhos da frente tirados' % (sum(1 for p in predios if p.get('fachada')), _n_sai - len(predios)))
+# (a trincheira do túnel na Paulino Rocha: o guarda-corpo de pilarete de concreto e dois tubos, na beira da pista de 2 faixas)
+_tun = unary_union([LineString(r['pts']) for r in ruas if ('Túnel' in (r.get('nome') or '') or r.get('tunel')) and len(r['pts']) > 1])
+for r in ruas:
+    if not r.get('trincheira') or _tun.is_empty: continue
+    l_ = LineString(r['pts']); lados = []
+    for lado in ('left', 'right'):
+        try: o_ = l_.parallel_offset(r['larg'] / 2 + 0.4, lado, join_style=2)
+        except Exception: continue
+        o_ = max(getattr(o_, 'geoms', [o_]), key=lambda g: g.length) if not o_.is_empty else o_
+        if not o_.is_empty: lados.append((o_.distance(_tun), o_))
+    if not lados: continue
+    o_ = min(lados, key=lambda x: x[0])[1].difference(unary_union([faixa(r2['pts'], r2['larg'] / 2 + 1) for r2 in ruas if r2 is not r and r2['tipo'] not in A_PE and not r2.get('tunel') and not r2.get('trincheira') and len(r2['pts']) > 1]))
+    for g_ in getattr(o_, 'geoms', [o_]):
+        if g_.geom_type == 'LineString' and g_.length > 5: cercas.append({'tipo': 'guarda_corpo_cc', 'pts': [[round(x, 2), round(y, 2)] for x, y in g_.coords]})
 # ---------------- O QUE SE ANDA ----------------
 bloq = unary_union([casas.buffer(0.15), particular, soma(LineString(c['pts']).buffer(0.3) for c in cercas),
                     soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas])
@@ -1156,35 +1184,12 @@ for nome_v, vv in variantes.items():
     log('  variação %r:' % (nome_v or 'base'), [(a, None if n is None else round(n * CEL / S)) for a, n in conf])
 meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
 
-# (o Street View em volta do estádio: terra e areia batida, capim seco, a esplanada de concreto — não gramado. A grama do
-# mapa e a do satélite que ficam a menos de 150 m do estádio viram o chão de terra; a ilha da rotatória continua grama)
-_terra = SOLIDO.buffer(150)
-verde = verde.difference(_terra)
-sat_chao['sat_grama'] = sat_chao['sat_grama'].difference(_terra)
-# (o Centro de Formação Olímpica, do outro lado da Alberto Craveiro: a fachada de placas verdes, brancas e cinza)
-for p in predios:
-    c_ = p['g'].centroid
-    if p['g'].area > 3000 and -270 <= c_.x <= -90 and -310 <= c_.y <= -140: p['fachada'] = 'mosaico'
-# (a trincheira do túnel na Paulino Rocha: o guarda-corpo de pilarete de concreto e dois tubos, na beira da pista de 2 faixas)
-_tun = unary_union([LineString(r['pts']) for r in ruas if ('Túnel' in (r.get('nome') or '') or r.get('tunel')) and len(r['pts']) > 1])
-for r in ruas:
-    if not r.get('trincheira') or _tun.is_empty: continue
-    l_ = LineString(r['pts']); lados = []
-    for lado in ('left', 'right'):
-        try: o_ = l_.parallel_offset(r['larg'] / 2 + 0.4, lado, join_style=2)
-        except Exception: continue
-        o_ = max(getattr(o_, 'geoms', [o_]), key=lambda g: g.length) if not o_.is_empty else o_
-        if not o_.is_empty: lados.append((o_.distance(_tun), o_))
-    if not lados: continue
-    o_ = min(lados, key=lambda x: x[0])[1].difference(unary_union([faixa(r2['pts'], r2['larg'] / 2 + 1) for r2 in ruas if r2 is not r and r2['tipo'] not in A_PE and not r2.get('tunel') and not r2.get('trincheira') and len(r2['pts']) > 1]))
-    for g_ in getattr(o_, 'geoms', [o_]):
-        if g_.geom_type == 'LineString' and g_.length > 5: cercas.append({'tipo': 'guarda_corpo_cc', 'pts': [[round(x, 2), round(y, 2)] for x, y in g_.coords]})
 saida = {
     'id': d['id'], 'nome': d['nome'], 'quadro': QD, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
     'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
              'verde': polis(verde.intersection(GRANDE)), **{k: polis(g, 3) for k, g in sat_chao.items()}, 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2)},
     'meiofio': linhas(meiofio),
-    'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel') if k in r} for r in ruas],
+    'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel', 'pistas', 'trincheira') if k in r} for r in ruas],
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,
     'predios': [{k: v for k, v in p.items() if k != 'g'} | {'pts': [[round(x, 2), round(y, 2)] for x, y in p['g'].exterior.coords[:-1]]} for p in predios],
     'muros': muros, 'cercas': cercas, 'pontos': pontos, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
