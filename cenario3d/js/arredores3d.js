@@ -33,7 +33,7 @@
    nossa saída é a rua de onde a gente veio.
    ========================================================= */
 
-import { fugasNaRua } from './fuga_rua.js?v=96a3f57e21';
+import { fugasNaRua } from './fuga_rua.js?v=4eba5538b9';
 
 const TAB = { W: 1536, H: 1024, CEL: 8 };
 const ESCALA = Math.sqrt(0.3);          // unidade de mundo por px (a mesma das outras brigas da cidade)

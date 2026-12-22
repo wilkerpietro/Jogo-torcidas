@@ -48,11 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=96a3f57e21';
-import { criarMotor } from './movimentos3d.js?v=96a3f57e21';
-import { GLTFLoader } from './GLTFLoader.js?v=96a3f57e21';
-import { DRACOLoader } from './DRACOLoader.js?v=96a3f57e21';
-import { CENAS } from '../dados/cenas_blender.js?v=96a3f57e21';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=4eba5538b9';
+import { criarMotor } from './movimentos3d.js?v=4eba5538b9';
+import { GLTFLoader } from './GLTFLoader.js?v=4eba5538b9';
+import { DRACOLoader } from './DRACOLoader.js?v=4eba5538b9';
+import { CENAS } from '../dados/cenas_blender.js?v=4eba5538b9';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -60,11 +60,17 @@ const LOTE = 8.5 * M;                 // a largura de um lote de casa
 const ESCALA_BONECO = 0.82;           // o boneco com ~1,75 m nesta escala
 /* as câmeras: a distância (px), a inclinação (rad) e a altura do ponto olhado (px) */
 const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dist: 26 * M, el: 0.95, mira: 0.8 * M } };
-/* O VISUAL NOVO, EM PROVA (dono, 22/12/2026: "eu quero que o jogo tenha esse nível de detalhe gráficos e suavidade,
-   desenvolvido em threejs usando o blender pra modelar"): com ?visual=novo na página, a cena do Blender vem com as texturas
-   de foto (o modelo *_foto.js, onde houver), o material PBR inteiro (o relevo e a aspereza da foto), o céu de foto refletindo
-   nas coisas, o tom de cinema (ACES), a sombra macia do sol seguindo o líder e a névoa de distância. Sem ele, tudo como antes. */
-const VISUAL_NOVO = (() => { try { return new URLSearchParams(location.search).get('visual') === 'novo'; } catch (e) { return false; } })();
+/* O VISUAL NOVO (dono, 22/12/2026: "eu quero que o jogo tenha esse nível de detalhe gráficos e suavidade, desenvolvido em
+   threejs usando o blender pra modelar"; aprovado na prova da Rua B: "Aprovo. Faça tudo que falta"): a cena do Blender com as
+   texturas de foto, o material PBR inteiro (o relevo e a aspereza da foto), o céu de foto refletindo nas coisas, o tom de
+   cinema (ACES), a sombra macia do sol seguindo o líder, a névoa de distância e o borrão quando o líder corre.
+   ?visual=antigo volta ao de antes (o Lambert, sem sombra).
+   A QUALIDADE: no computador, a sombra de 2048 num quadrado de 70 m e o borrão; no celular (tela estreita ou dedo), a sombra
+   de 1024 num de 50 m e sem borrão; ?qualidade=baixa tira a sombra também. */
+const PARAM = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
+const VISUAL_NOVO = PARAM.get('visual') !== 'antigo';
+const CELULAR = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+const QUALIDADE = PARAM.get('qualidade') || (CELULAR ? 'media' : 'alta');
 const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
 
 const ligado = () => {
@@ -413,9 +419,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  let mod = null;
-  if (VISUAL_NOVO) try { mod = await import('../dados/' + F.modelo.replace(/\.js$/, '_foto.js') + '?v=96a3f57e21'); } catch (e) { mod = null; }
-  if (!mod) mod = await import('../dados/' + F.modelo + '?v=96a3f57e21');
+  const mod = await import('../dados/' + F.modelo + '?v=4eba5538b9');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -491,12 +495,46 @@ function criarPalco(B, motor) {
   const sol = new THREE.DirectionalLight('#fff1dc', 2.0);
   sol.position.set(-0.5, 1, -0.35);
   cena.add(hemi, sol, sol.target);
+  /* O BORRÃO DE QUEM CORRE (o visual novo, no computador): quando o que a câmera segue passa de uns 5 m/s, a cena vai pra
+     uma textura e volta pra tela borrada pra fora do meio — o meio fica nítido, as bordas esticam, como nos jogos de rua */
+  const _alvoAnt = new THREE.Vector3(); let borrao = 0, rtBorrao = null, telaBorrao = null;
+  const camBorrao = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  function borrar(dt) {
+    const v = _alvoAnt.lengthSq() ? orb.alvo.distanceTo(_alvoAnt) / M / Math.max(dt, 1e-3) : 0;
+    _alvoAnt.copy(orb.alvo);
+    /* (de 5 a 9 m/s vai de nada ao máximo; acima de 25 é a câmera pulando de lugar, não alguém correndo) */
+    const quer = v > 25 ? 0 : Math.max(0, Math.min(1, (v - 5) / 4));
+    borrao += (quer - borrao) * Math.min(1, dt * 4);
+    if (borrao < 0.04) return false;
+    const tam = renderer.getDrawingBufferSize(new THREE.Vector2());
+    if (!rtBorrao) {
+      rtBorrao = new THREE.WebGLRenderTarget(tam.x, tam.y, { type: THREE.HalfFloatType, samples: 4 });
+      telaBorrao = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        uniforms: { t: { value: rtBorrao.texture }, k: { value: 0 } }, depthTest: false, depthWrite: false,
+        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 vUv;
+void main() {
+  vec2 c = vec2(0.5, 0.55), d = vUv - c; vec3 s = vec3(0.0);
+  for (int i = 0; i < 10; i++) s += texture2D(t, c + d * (1.0 - k * float(i) / 9.0)).rgb;
+  gl_FragColor = vec4(s / 10.0, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` }));
+      telaBorrao.frustumCulled = false;
+    }
+    if (rtBorrao.width !== tam.x || rtBorrao.height !== tam.y) rtBorrao.setSize(tam.x, tam.y);
+    telaBorrao.material.uniforms.k.value = borrao * 0.025;
+    renderer.setRenderTarget(rtBorrao); renderer.render(cena, cam); renderer.setRenderTarget(null);
+    renderer.render(telaBorrao, camBorrao);
+    return true;
+  }
   /* (o visual novo: o rumo do sol, a sombra dele num quadrado de 70 m em volta do líder, o céu de foto) */
   const rumoSol = new THREE.Vector3(-0.5, 1, -0.35).normalize();
   let ceu = null, ceuEnv = null, sombrasEm = 0;
-  if (VISUAL_NOVO) {
-    sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
-    const sc = sol.shadow.camera; sc.left = sc.bottom = -35 * M; sc.right = sc.top = 35 * M; sc.near = 1 * M; sc.far = 200 * M; sc.updateProjectionMatrix();
+  if (VISUAL_NOVO && QUALIDADE !== 'baixa') {
+    const lado = QUALIDADE === 'alta' ? 35 : 25, px = QUALIDADE === 'alta' ? 2048 : 1024;
+    sol.castShadow = true; sol.shadow.mapSize.set(px, px);
+    const sc = sol.shadow.camera; sc.left = sc.bottom = -lado * M; sc.right = sc.top = lado * M; sc.near = 1 * M; sc.far = 200 * M; sc.updateProjectionMatrix();
     sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03 * M; sol.shadow.radius = 4;
   }
   /* as luzes dos postes (sempre as mesmas cinco: mudar a conta de luzes recompila tudo) */
@@ -780,8 +818,8 @@ function criarPalco(B, motor) {
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-            renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=96a3f57e21', t => {
+            renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=4eba5538b9', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -820,6 +858,7 @@ function criarPalco(B, motor) {
         /* (a sombra acompanha o que a câmera olha; os bonecos novos ganham sombra de tempos em tempos) */
         sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).addScaledVector(rumoSol, 90 * M);
         if (++sombrasEm % 30 === 1) cena.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && !o.castShadow && !o.isSprite) o.castShadow = true; });
+        if (QUALIDADE === 'alta' && borrar(dt)) return;
       }
       renderer.render(cena, cam);
     },
@@ -879,7 +918,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=96a3f57e21&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=4eba5538b9&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);

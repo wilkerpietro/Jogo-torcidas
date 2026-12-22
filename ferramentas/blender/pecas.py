@@ -70,6 +70,7 @@ def materiais_padrao(MAT):
     M['azul_caixa'] = MAT('azul_caixa', None, (0.10, 0.36, 0.70), rug=0.5)
     M['pichacao'] = MAT('pichacao', 'pichacao', (1, 1, 1), alfa=True)
     M['folha'] = MAT('folha', 'folha', (1, 1, 1), 2.0)
+    if B.FOTO: M['folhagem'] = MAT('folhagem', 'folhagem', (1, 1, 1), None, rug=0.8, alfa=True)
     M['tronco'] = MAT('tronco', None, (0.30, 0.22, 0.16))
     M['pneu'] = MAT('pneu', None, (0.06, 0.06, 0.06))
     M['farol'] = MAT('farol', None, (0.95, 0.95, 0.85), luz=(1, 0.95, 0.8, 0.6))
@@ -422,11 +423,39 @@ def moto(K, M, x, y, rumo, cor, oz=0.0):
     Q.caixa(0.45, 0, 1.0, 0.08, 0.7, 0.05, M['preto'])
     K.bloqueia([Q.p(-0.9, -0.3)[:2], Q.p(0.9, -0.3)[:2], Q.p(0.9, 0.3)[:2], Q.p(-0.9, 0.3)[:2]], 1.1)
 
+def copa(K, M, cx, cy, cz, rr, rnd, n=12, achatar=0.82):
+    """A COPA DO VISUAL NOVO: um miolo escuro e menor (pra não ver através) e cartões de folhagem recortada espalhados
+    pela casca da copa, cada um virado pra fora e um pouco torto — o jeito dos jogos de fazer árvore"""
+    import bmesh
+    from mathutils import Matrix, Vector
+    res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr * 0.72,
+                                     matrix=Matrix.Translation((cx, cy, cz)) @ Matrix.Diagonal((1, 1, achatar, 1)))
+    fs = set()
+    for v in res['verts']: fs.update(v.link_faces)
+    for f in fs: f.material_index = M['folha_esc']
+    for k in range(n):
+        # (o ponto na casca: espalhado por igual — a espiral de Fibonacci — e mais pra cima que pra baixo)
+        t = (k + 0.5) / n; el = math.asin(1 - 1.6 * t); az = k * 2.39996 + rnd.random() * 0.4
+        nrm = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el) * achatar)).normalized()
+        c = Vector((cx, cy, cz)) + Vector((nrm.x * rr * 0.8, nrm.y * rr * 0.8, nrm.z * rr * 0.8))
+        tam = rr * rnd.uniform(0.95, 1.25)
+        # (os dois eixos do cartão: perpendiculares à normal, girados ao acaso)
+        a1 = nrm.cross(Vector((0, 0, 1)) if abs(nrm.z) < 0.9 else Vector((1, 0, 0))).normalized(); a2 = nrm.cross(a1)
+        g = rnd.random() * math.pi; e1 = a1 * math.cos(g) + a2 * math.sin(g); e2 = nrm.cross(e1)
+        e2 = (e2 + nrm * rnd.uniform(-0.35, 0.35)).normalized()
+        pts = [tuple(c + (e1 * sx + e2 * sy) * tam) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        K.face(pts, M['folhagem'], uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
 def arvore(K, M, x, y, h=5.0, r=2.0):
     import bmesh
     from mathutils import Matrix
     K.cilindro(x, y, 0, 0.14, h * 0.6, M['tronco'], lados=6, r2=0.09)
-    for (dx, dy, dz, rr) in ((0, 0, h * 0.75, r), (r * 0.45, -r * 0.3, h * 0.9, r * 0.7), (-r * 0.4, r * 0.35, h * 0.62, r * 0.65)):
+    if 'folhagem' in M:
+        rnd = random.Random(int(x * 31 + y * 17))
+        for (dx, dy, dz, rr) in ((0, 0, h * 0.75, r), (r * 0.45, -r * 0.3, h * 0.9, r * 0.7), (-r * 0.4, r * 0.35, h * 0.62, r * 0.65)):
+            copa(K, M, x + dx, y + dy, dz, rr, rnd, n=9)
+    for (dx, dy, dz, rr) in (() if 'folhagem' in M else ((0, 0, h * 0.75, r), (r * 0.45, -r * 0.3, h * 0.9, r * 0.7), (-r * 0.4, r * 0.35, h * 0.62, r * 0.65))):
         res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr, matrix=Matrix.Translation((x + dx, y + dy, dz)) @ Matrix.Diagonal((1, 1, 0.8, 1)))
         fs = set()
         for v in res['verts']:
@@ -676,6 +705,8 @@ def arvore_grande(K, M, x, y, rnd):
     for k in range(6):
         a = k * 1.25 + rnd.random(); d = r * (0.15 if k == 0 else 0.5)
         rr = r * rnd.uniform(0.6, 0.8)
+        if 'folhagem' in M:
+            copa(K, M, x + math.cos(a) * d, y + math.sin(a) * d, h * rnd.uniform(0.75, 0.98), rr, rnd, n=11); continue
         res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr,
                                          matrix=Matrix.Translation((x + math.cos(a) * d, y + math.sin(a) * d, h * rnd.uniform(0.75, 0.98))) @ Matrix.Diagonal((1, 1, 0.82, 1)))
         fs = set()

@@ -16796,6 +16796,43 @@ do comércio), com antes e depois para o dono aprovar. Até a aprovação, o jog
   árvores de folha (cartões com recorte); o borrão de movimento ao correr; um ajuste de qualidade para o celular (a sombra é a
   parte cara: sem ela ou com mapa menor); e o Castelão já nesse visual.
 
+## O visual novo vira o padrão do jogo (dono, 22/12/2026)
+
+Depois da prova da Rua B (antes e depois), o dono respondeu: "Aprovo. Faça tudo que falta".
+
+- **As 7 cenas do Blender foram refeitas com as texturas de foto** (rua a, b e c, pista, praça a, b e c). `FOTO` agora vale 1
+  por padrão em `ferramentas/blender/base.py`; `FOTO=0` volta às texturas feitas por conta. O modelo de prova
+  `cena3d_rua_b_foto.js` saiu: a própria `cena3d_rua_b.js` já é a de foto.
+- **No palco 3D, o visual novo é o padrão** (PBR, céu de foto, ACES, sombra macia do sol seguindo o líder, névoa).
+  `?visual=antigo` volta ao de antes.
+- **As árvores de folha.** A copa deixou de ser uma bola lisa: tem um miolo verde-escuro menor (para não se ver através) e
+  9 a 11 cartões de folhagem recortada (uma textura de folhas com transparência, feita por conta) espalhados pela casca da
+  copa, cada um virado para fora e um pouco torto. É o jeito usado nos jogos. Vale para a árvore da rua e para a castanhola
+  da praça.
+- **O borrão de quem corre** (só no computador). Quando o que a câmera segue passa de 5 m/s, a imagem borra para fora do
+  meio: o meio fica nítido e as bordas esticam. Chega ao máximo a 9 m/s. Acima de 25 m/s não borra, porque aí é a câmera
+  pulando de lugar e não alguém correndo.
+- **A qualidade por aparelho.**
+  - Computador: sombra de 2048 num quadrado de 70 m, e borrão.
+  - Celular (tela com menos de 800 px ou toque): sombra de 1024 num quadrado de 50 m, e sem borrão.
+  - `?qualidade=baixa`: tira a sombra também.
+  - `?qualidade=alta` ou `?qualidade=media` forçam uma das duas primeiras.
+
+### A planta do Castelão de verdade
+
+`ferramentas/blender/arredores_planta.py` foi refeito. Junta a cena de fora do Castelão, o mapa (prédios com altura,
+árvores, postes), o satélite (a cor e o tipo de telhado de cada prédio) e o contorno do estádio da ficha. Daí sai a planta
+3D: o chão, 1.005 prédios onde estão (701 de telha, 161 de amianto, 143 de laje), os muros de frente, as cercas com o vão dos
+portões, as árvores e os postes, e as grades do jogo (onde se anda, a altura de cada célula, o piso).
+
+**Onde se anda** (a proposta, agora aplicada):
+- Anda-se: na rua, na calçada, no piso marcado e no terreno aberto e público (o quarteirão sem casa, a esplanada).
+- Não se anda: dentro de prédio, no terreno particular (o quarteirão com casas, porque o quintal fica atrás do muro), através
+  de cerca ou muro do mapa (menos no vão dos portões) e dentro do estádio.
+
+O script confere célula a célula que cada bonde chega da saída dele até a entrada: no Castelão, os seis chegam, andando de
+309 a 388 m.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

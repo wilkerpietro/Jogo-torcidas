@@ -235,14 +235,40 @@ def gerar_texturas(semente=7):
     rgb = np.stack([0.20 + 0.2 * v, 0.36 + 0.2 * v, 0.14 + 0.1 * v], axis=2)
     rgb[fl] = np.array([0.93, 0.33, 0.45]) * (0.8 + 0.3 * v[fl])[:, None]
     T['flor'] = _img('flor', rgb)
+    if FOTO: T['folhagem'] = folhagem(rng)
     return texturas_de_foto(T) if FOTO else T
+
+
+def folhagem(rng, N=512):
+    """A FOLHAGEM DOS CARTÕES DA COPA (o visual novo): umas 420 folhas de tons de verde em volta de raminhos, com o recorte
+    no alfa; a de baixo, mais escura (a sombra da própria copa)"""
+    rgba = np.zeros((N, N, 4), dtype=np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    cx0, cy0 = N / 2, N / 2
+    for _ in range(420):
+        # (as folhas se juntam no meio do cartão: a borda fica rala e o recorte, irregular)
+        a = rng.random() * 2 * math.pi; d = abs(rng.normal(0, 0.27)) * N
+        x, y = cx0 + math.cos(a) * d, cy0 + math.sin(a) * d
+        if not (12 < x < N - 12 and 12 < y < N - 12): continue
+        L, W = rng.uniform(9, 17), rng.uniform(4, 7); ang = rng.random() * math.pi
+        x0, x1, y0, y1 = int(max(0, x - L)), int(min(N, x + L + 1)), int(max(0, y - L)), int(min(N, y + L + 1))
+        X = xx[y0:y1, x0:x1] - x; Y = yy[y0:y1, x0:x1] - y
+        u = X * math.cos(ang) + Y * math.sin(ang); v = -X * math.sin(ang) + Y * math.cos(ang)
+        dent = (u / L) ** 2 + (v / W) ** 2 < 1
+        tom = rng.uniform(0.75, 1.15) * (0.78 + 0.3 * (1 - y / N))
+        cor = np.array([0.16 + rng.uniform(-0.03, 0.05), 0.33 + rng.uniform(-0.05, 0.06), 0.10 + rng.uniform(-0.02, 0.03)]) * tom
+        luz = 1 + 0.25 * (-v / W)                     # (a nervura: um lado mais claro)
+        bl = rgba[y0:y1, x0:x1]
+        for c in range(3): bl[..., c] = np.where(dent, np.clip(cor[c] * luz, 0, 1), bl[..., c])
+        bl[..., 3] = np.where(dent, 1.0, bl[..., 3])
+    return _img('folhagem', rgba[..., :3], rgba[..., 3])
 
 # ---------------------------------------------------------------------
 # AS TEXTURAS DE FOTO (dono, 22/12/2026: "eu quero que o jogo tenha esse nível de detalhe gráficos e suavidade"). Com
 # FOTO=1 no ambiente, as texturas feitas por conta dão lugar às de foto CC0 de texturas_cc0/ (a cor, o relevo e a aspereza),
 # e cada uma cobre o tamanho de verdade dela (em metros).
 # ---------------------------------------------------------------------
-FOTO = os.environ.get('FOTO') == '1'
+FOTO = os.environ.get('FOTO', '1') == '1'          # (o padrão, desde que o dono aprovou; FOTO=0 volta às texturas feitas por conta)
 PASTA_FOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'texturas_cc0')
 FOTOS = {  # textura do jogo → (pasta, metros que a foto cobre)
     'asfalto': ('Asphalt025C', 3.0), 'calcada': ('Concrete034', 2.2), 'intertravado': ('PavingStones099', 2.0),
