@@ -1435,5 +1435,73 @@ TO.diaJogo.camisas = (function(){
     ctx.save(); ctx.clearRect(x, y, lado*2, lado); ctx.globalAlpha = 128/255; ctx.drawImage(pano, x, y); ctx.restore();
   }
 
-  return {pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO};
+  /* ---------- A FARDA DA PM (dono, 22/12/2026: "refaça o estilo do policial
+     militar", com a foto de um policial de São Paulo) ----------
+     Camisa cinza-azulada de manga curta, colete cinza por cima, calça cinza
+     escura. As peças de volume (o colete, a boina, o cinto, o coturno) são
+     malha, em roupas3.js; aqui é só o pano. O distintivo é inventado — um
+     resplendor dourado com PM no meio —, e não o brasão de um estado: a mesma farda serve
+     ao país inteiro. O recorte do colete é o de `COLETE`, em cm. */
+  const FARDA = {camisa:'#8b94a5', colete:'#747a86', calca:'#4d525d', boina:'#8b93a5', gola:'#474b54', preto:'#17181c', ouro:'#d0a63c'};
+  const COLETE = {
+    barra:103,
+    cava:[[118,30],[121,17.4],[127,13.8],[134,12.6],[150,12.2]],      // altura → até que x vai o colete
+    gola:{x:9.6, y:148, frente:9.6, costas:5.2}
+  };
+  /* (o primeiro era um escudo preto com uma estrela no meio, e o dono: "a logo da polícia ficou parecida a do botafogo") */
+  function distintivo(c, x, y, h){
+    c.save(); c.translate(x, y); c.scale(h, h);
+    const raio = (R, r2, n, cor) => { c.beginPath(); for(let k=0;k<n*2;k++){ const a = -Math.PI/2 + k*Math.PI/n, q = k%2 ? r2 : R; c[k?'lineTo':'moveTo'](Math.cos(a)*q, Math.sin(a)*q); } c.closePath(); c.fillStyle = cor; c.fill(); };
+    raio(0.60, 0.44, 8, '#5b4413'); raio(0.55, 0.40, 8, FARDA.ouro);
+    for(const [R, cor] of [[0.385, '#5b4413'], [0.355, '#f0dda0'], [0.315, '#23407c']]){ c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = cor; c.fill(); }
+    escrita(c, 'PM', 0, 0.025, 0.40, 0.46, '#FFFFFF');
+    c.restore();
+  }
+  function escrita(c, txt, x, y, tam, larg, cor){ c.save(); c.font = tam+'px '+FONTE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(x, y); c.scale(Math.min(1.15, larg/c.measureText(txt).width), 1); c.fillStyle = cor; c.fillText(txt, 0, 0); c.restore(); }
+  function contornoColete(c, d){
+    const L = COLETE.cava, P = [[17.4, COLETE.barra+d], ...L.map(([y, x]) => [Math.min(30, x)-d, y])], q = COLETE.gola;
+    c.beginPath(); c.moveTo(-30, Y(COLETE.barra+d)); c.lineTo(30, Y(COLETE.barra+d));
+    for(const [x, y] of P.slice(1)) c.lineTo(x, Y(y)); for(const [x, y] of P.slice(1).reverse()) c.lineTo(-x, Y(y)); c.closePath();
+  }
+  function pintarFarda(ctx, x, y, lado){
+    for(const atras of [0, 1]){
+      const cv = document.createElement('canvas'); cv.width = cv.height = lado; const c = cv.getContext('2d'), F = FARDA;
+      c.setTransform(lado/LADO, 0, 0, lado/LADO, lado/2, 0);
+      c.fillStyle = F.camisa; c.fillRect(-LADO, -1, LADO*2, LADO+2);
+      /* a sombra que o colete faz na camisa, o pano dele e a costura da beira */
+      contornoColete(c, -1.4); c.fillStyle = 'rgba(20,22,30,.34)'; c.fill();
+      contornoColete(c, 0); c.fillStyle = maisClara(F.colete, -0.32); c.fill();
+      contornoColete(c, 1); c.fillStyle = F.colete; c.fill();
+      c.save(); contornoColete(c, 1); c.clip();
+      const q = COLETE.gola; c.beginPath(); c.ellipse(0, Y(q.y), q.x+1.1, (atras ? q.costas : q.frente)+1.1, 0, 0, 7); c.fillStyle = F.gola; c.fill();
+      c.strokeStyle = 'rgba(20,22,30,.5)'; c.lineWidth = 0.45;
+      const bolso = (bx, by, w, h) => { c.fillStyle = maisClara(F.colete, -0.10); c.fillRect(bx-w/2, Y(by), w, h); c.strokeRect(bx-w/2, Y(by), w, h); c.fillStyle = maisClara(F.colete, 0.12); c.fillRect(bx-w/2+0.3, Y(by)+0.3, w-0.6, h*0.3); c.beginPath(); c.moveTo(bx-w/2, Y(by)+h*0.34); c.lineTo(bx+w/2, Y(by)+h*0.34); c.stroke(); };
+      if(!atras){
+        for(const l of [-1, 1]) bolso(l*8.6, 119.5, 9, 10.5);
+        distintivo(c, 7.4, Y(128), 7.4);
+        c.fillStyle = F.preto; c.fillRect(-11.6, Y(128.6), 8.6, 2.8); escrita(c, 'POLÍCIA', -7.3, Y(127.1), 2.1, 7.4, '#FFFFFF');
+        /* a barriga do colete: a dobra e a sombra de baixo */
+        const g = c.createLinearGradient(0, Y(110), 0, Y(COLETE.barra)); g.addColorStop(0, 'rgba(20,22,30,0)'); g.addColorStop(1, 'rgba(20,22,30,.22)'); c.fillStyle = g; c.fillRect(-20, Y(110), 40, 8);
+      } else {
+        c.fillStyle = F.preto; c.fillRect(-12, Y(134), 24, 13.2);
+        escrita(c, 'POLÍCIA', 0, Y(130.5), 6.4, 21.6, '#FFFFFF'); escrita(c, 'MILITAR', 0, Y(124), 5.4, 21.6, '#FFFFFF');
+        for(const yb of [116, 111]){ c.fillStyle = maisClara(F.colete, -0.22); c.fillRect(-20, Y(yb), 40, 2); }
+      }
+      c.restore();
+      /* a manga: a divisa com o distintivo, uma por braço (só na metade da frente, senão de lado se viam duas) */
+      if(!atras) for(const l of [-1, 1]){ c.fillStyle = maisClara(F.camisa, -0.45); c.beginPath(); c.roundRect(l*21.6-3.2, Y(137.8), 6.4, 8, 1); c.fill(); distintivo(c, l*21.6, Y(133.8), 6); }
+      ctx.save(); ctx.clearRect(x + atras*lado, y, lado, lado); ctx.globalAlpha = 128/255; ctx.drawImage(cv, x + atras*lado, y); ctx.restore();
+    }
+  }
+  /* a calça da farda, no mesmo molde do `pintarBaixo`: lisa, com o bolso do lado e o vinco */
+  function pintarCalcaFarda(ctx, x, y, lado){
+    const cv = document.createElement('canvas'); cv.width = lado*2; cv.height = lado; const c = cv.getContext('2d'), B = BAIXO, cor = FARDA.calca;
+    c.setTransform(lado/LADO, 0, 0, lado/LADO, 0, 0); c.fillStyle = cor; c.fillRect(0, 0, 108, 54);
+    const lx = B.LADO[0] + B.LADO[1]/2, by = B.TOPO - 78;
+    c.fillStyle = maisClara(cor, -0.14); c.fillRect(lx-8, by, 16, 15); c.fillStyle = maisClara(cor, 0.10); c.fillRect(lx-8.5, by-1, 17, 4.6);
+    c.strokeStyle = 'rgba(10,11,16,.55)'; c.lineWidth = 0.5; c.strokeRect(lx-8, by, 16, 15); c.strokeRect(lx-8.5, by-1, 17, 4.6);
+    ctx.save(); ctx.clearRect(x, y, lado*2, lado); ctx.globalAlpha = 128/255; ctx.drawImage(cv, x, y); ctx.restore();
+  }
+
+  return {FARDA, COLETE, pintarFarda, pintarCalcaFarda, pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO};
 })();

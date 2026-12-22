@@ -1424,8 +1424,8 @@ TO.diaJogo.tres = (function(){
 
   function policial(pm, i, J, dt){
     if(!pm._t3) pm._t3 = {yaw:frac('pm|'+i)*6.28, fase:frac('pm|'+i+'f')*6.28, soco:0, olhaTras:0,
-      pele:cor(PELE[dado('pmp'+i,PELE.length)]), calca:cor('#1b2620'), cabelo:cor('#111'),
-      camisa:cor('#233a2c'), faixa:cor('#2d4a38'), bone:true, corBone:cor('#1c2a22'), escala:1.05,
+      pele:cor(PELE[dado('pmp'+i,PELE.length)]), calca:cor('#4d525d'), cabelo:cor('#111'),
+      camisa:cor('#8b94a5'), faixa:cor('#747a86'), bone:true, corBone:cor('#8b93a5'), escala:1.05,
       viuVivo:false, queda:null, caiDeFrente:frac('pmq'+i)<0.5, cobre:true, sem:'pm'+i,
       px:null, pz:null, vx:0, vz:0};
     const f = pm._t3;

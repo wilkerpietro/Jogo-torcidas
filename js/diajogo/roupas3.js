@@ -146,6 +146,17 @@ TO.diaJogo.roupas3 = function(THREE, H){
             chave: [cam ? cam.chave+'@'+cam.x+','+cam.y : '', baixo ? baixo.chave+'@'+baixo.x+','+baixo.y : ''].join('|'),
             tipo: (cam ? cam.moletom ? 'm' : cam.regata ? 'r' : 'c' : '-') + (baixo ? baixo.calca ? 'C' : 'c' : '-')};
   }
+  /* A FARDA DA PM: a mesma pra todos, em duas casas do atlas (a camisa com o
+     colete, e a calça). A malha tem as peças de volume (`fardaDe`). */
+  function vestirPM(f){
+    const C = camisas(); if(!C || !C.FARDA || !H.juntar() || !iniciarAtlas()) return null;
+    const casa = (chave, pintar) => ATLAS.casas.get(chave) || (ATLAS.livres.length ? abrirCasa(chave, {}, (x, y) => pintar(ATLAS.ctx, x, y, ATLAS.casa)) : null);
+    const cam = casa('pm|farda', C.pintarFarda), baixo = cam && casa('pm|calca', C.pintarCalcaFarda);
+    if(!baixo) return null;
+    const cor = C.FARDA.camisa, gola = C.FARDA.gola;
+    return {x:cam.x, y:cam.y, camisa:true, farda:true, regata:false, moletom:false, gola, punho:cor, punho2:cor, pele:f.pele,
+            baixo:{x:baixo.x, y:baixo.y, chave:'pm|calca', calca:true}, chave:['pm', cam.x, cam.y, baixo.x, baixo.y].join(','), tipo:'pm'};
+  }
   function repintar(){ for(const c of [...ATLAS.casas.values()]) c.pintar(); }
   /* a foto sai na hora, e o desenho (o escudo, a fonte) chega depois: tira uma
      vez pra pedir tudo, espera chegar e tira de novo */
@@ -383,6 +394,106 @@ TO.diaJogo.roupas3 = function(THREE, H){
     return n;
   }
 
+  /* =======================================================
+     A FARDA EM VOLUME (dono, 22/12/2026: "refaça o estilo do policial
+     militar"), em metros e na pose de repouso:
+       o COLETE é o pedaço do tronco dentro do recorte (camisas_org.js,
+         `COLETE`), cortado da camisa e posto pra fora, com a beira fechada:
+         a camisa de baixo dele sai da malha, e a conta fica quase igual;
+       a BOINA, o CINTO com o coldre e os porta-trecos e o COTURNO são
+         malha nova, na cor do vértice.
+     ======================================================= */
+  const fardas = new Map();
+  function fardaDe(panos, calca, ossos){
+    const kF = panos.map(o => o.geometry.uuid).join(); let n = fardas.get(kF); if(n) return n;
+    const {LADO, TOPO, COLETE, FARDA} = camisas(), GRO = 0.019, braco = ossos.map(b => /^(ombro|cotovelo|mao)/.test(b.name));
+    const osso = k => Math.max(0, ossos.findIndex(b => b.name.replace('.','') === k)), eMao = v => { let q = 0; for(const [b, w] of v.w) if(braco[b]) q += w; return q; };
+    /* quanto o ponto está pra dentro de cada linha do recorte (positivo = colete) */
+    const linhas = [p => p[1]*100 - COLETE.barra, p => rampa(p[1]*100, COLETE.cava) - Math.abs(p[0])*100,
+      p => { const g = COLETE.gola, k = Math.min(1, Math.max(0, (p[2]+0.07)/0.06)); return (Math.hypot(p[0]*100/g.x, (p[1]*100-g.y)/(g.costas+(g.frente-g.costas)*k)) - 1)*6; }];
+    const meio = (a, b, t) => { const w = new Map(); for(const [k, q] of a.w) w.set(k, q*(1-t)); for(const [k, q] of b.w) w.set(k, (w.get(k)||0) + q*t); return {p:a.p.map((q,e)=>q+(b.p[e]-q)*t), n:a.n.map((q,e)=>q+(b.n[e]-q)*t), w}; };
+    const novaMalha = () => ({P:[], N:[], UV:[], C:[], SI:[], SW:[], I:[], de:new Map()});
+    const por = (M, p, nn, uv, w, cor) => { M.P.push(...p); M.N.push(...nn); M.UV.push(...uv); if(cor) M.C.push(cor.r, cor.g, cor.b); const L = [...w].sort((a, b) => b[1]-a[1]).slice(0, 4), T = L.reduce((a, q) => a+q[1], 0) || 1; for(let k=0;k<4;k++){ M.SI.push(L[k] ? L[k][0] : 0); M.SW.push(L[k] ? L[k][1]/T : 0); } return M.P.length/3 - 1; };
+    const fechar = (M, cor) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(M.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(M.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(M.UV, 2)); if(cor) g.setAttribute('color', new THREE.Float32BufferAttribute(M.C, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(M.SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(M.SW, 4)); g.setIndex(M.I); return g; };
+    const lim = v => Math.min(0.995, Math.max(0.005, v)), id = p => p.map(q => Math.round(q*5000)).join();
+    const uvDe = (p, costas, manga) => { let x = p[0]*100, y = p[1]*100; if(manga){ x = Math.sign(x)*Math.max(17.8, Math.abs(x)); y = Math.max(127.4, y); } return [(lim(0.5 + (costas ? -x : x)/LADO) + (costas?1:0))/2, lim((TOPO-y)/LADO)]; };
+    const camisa = novaMalha(), colete = novaMalha(), dentro = [], cintura = [];
+    for(const o of panos){
+      const g = o.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'), idx = g.getIndex(), nT = idx ? idx.count : pos.count;
+      const V = i => { const w = new Map(); [si.getX(i),si.getY(i),si.getZ(i),si.getW(i)].forEach((b, k) => { const q = [sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)][k]; if(q) w.set(b, (w.get(b)||0)+q); }); return {p:[pos.getX(i),pos.getY(i),pos.getZ(i)], n:[nor.getX(i),nor.getY(i),nor.getZ(i)], w}; };
+      for(let t=0;t<nT;t+=3){
+        const v = [0,1,2].map(k => V(idx ? idx.getX(t+k) : t+k)), [a, b, c] = v.map(q => q.p);
+        for(const q of v) if(q.p[1] > 0.93 && q.p[1] < 1.0 && Math.abs(q.p[0]) < 0.2) cintura.push([q.p[0], q.p[2]]);
+        const costas = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]) < 0, fora = (Math.abs(a[0])+Math.abs(b[0])+Math.abs(c[0]))/3;
+        const manga = fora > 0.14 && ((a[1]+b[1]+c[1])/3 < 1.30 || (fora > 0.19 && Math.min(a[1], b[1], c[1]) < 1.27)) && v.reduce((q, e) => q+eMao(e), 0) > 1.5;
+        const naCamisa = L => { const I = L.map(q => { const k = id(q.p)+'|'+(costas?1:0)+(manga?1:0); let m = camisa.de.get(k); if(m === undefined) camisa.de.set(k, m = por(camisa, q.p, q.n, uvDe(q.p, costas, manga), q.w)); return m; }); for(let k=1;k<I.length-1;k++) camisa.I.push(I[0], I[k], I[k+1]); };
+        if(manga){ naCamisa(v); continue; }
+        let L = v;
+        for(const f of linhas){
+          const den = [], out = [];
+          L.forEach((q, k) => { const z = L[(k+1)%L.length], fa = f(q.p), fb = f(z.p); (fa >= 0 ? den : out).push(q); if((fa >= 0) !== (fb >= 0)){ const m = meio(q, z, fa/(fa-fb)); den.push(m); out.push(m); } });
+          if(out.length > 2) naCamisa(out);
+          L = den; if(L.length < 3) break;
+        }
+        if(L.length > 2) for(let k=1;k<L.length-1;k++) dentro.push({v:[L[0], L[k], L[k+1]], costas});
+      }
+    }
+    /* o colete: cada ponto sai pela normal; no peito, a placa é mais reta que o corpo */
+    const infla = q => { const m = Math.hypot(...q.n) || 1, g = GRO*rampa(q.p[1], [[1.36,1],[1.42,0.5]]), reto = Math.min(1, Math.abs(q.p[0])/0.12), p = q.p.map((e, k) => e + q.n[k]/m*g*(k === 1 && q.p[1] < 1.36 ? 0.4 : k === 0 ? reto : 1)); if(q.n[2] < 0 && Math.abs(q.p[0]) < 0.12) p[2] = Math.min(p[2], -rampa(q.p[1], [[1.03,0.110],[1.12,0.140],[1.22,0.172],[1.32,0.186],[1.38,0.170],[1.44,0.100]]) + 1.6*q.p[0]*q.p[0]);   // (nas costas, a placa tapa o sulco da espinha)
+      if(q.n[2] > 0 && Math.abs(q.p[0]) < 0.13){ const alvo = rampa(q.p[1], [[1.02,0.112],[1.12,0.122],[1.27,0.128],[1.36,0.098],[1.42,0.05]]) - 2.1*q.p[0]*q.p[0]; p[2] = Math.max(p[2], alvo - 0.004); } return p; };
+    const luz = new Map(), arestas = new Map();
+    for(const T of dentro){ T.q = T.v.map(infla); T.k = T.v.map(q => id(q.p)); const [a, b, c] = T.q, u = b.map((e,k)=>e-a[k]), w = c.map((e,k)=>e-a[k]), f = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]; T.k.forEach((k, e) => { const L = luz.get(k) || [0,0,0]; f.forEach((q, i) => L[i] += q); luz.set(k, L); const z = T.k[(e+1)%3]; if(k !== z) arestas.set(k+'>'+z, [T, e]); }); }
+    for(const T of dentro){ if(new Set(T.k).size < 3) continue; colete.I.push(...T.k.map((k, e) => { const kv = k+'|'+T.costas; let m = colete.de.get(kv); if(m === undefined){ const L = luz.get(k), h = Math.hypot(...L) || 1; colete.de.set(kv, m = por(colete, T.q[e], L.map(q=>q/h), uvDe(T.v[e].p, T.costas, false), T.v[e].w)); } return m; })); }
+    for(const [k, [T, e]] of arestas){ const [ka, kb] = k.split('>'); if(arestas.has(kb+'>'+ka)) continue;
+      const z = (e+1)%3, A = T.q[e], B = T.q[z], a = T.v[e], b = T.v[z], u = A.map((q,i)=>q-B[i]), w = a.p.map((q,i)=>q-B[i]), f = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]], h = Math.hypot(...f) || 1, nn = f.map(q=>q/h);
+      const uv = [uvDe(a.p, T.costas), uvDe(b.p, T.costas)], fundo = q => q.p.map((x, i) => x - q.n[i]*0.004), m = por(colete, B, nn, uv[1], b.w); por(colete, A, nn, uv[0], a.w); por(colete, fundo(a), nn, uv[0], a.w); por(colete, fundo(b), nn, uv[1], b.w); colete.I.push(m, m+1, m+2, m, m+2, m+3); }
+
+    /* ---- as peças na cor do vértice ---- */
+    const X = novaMalha(), cor = h => new THREE.Color(h), PRETO = cor(FARDA.preto), COURO = cor('#24262c'), METAL = cor('#8d929b'), OURO = cor(FARDA.ouro), BOINA = cor(FARDA.boina), FITA = cor('#565c6b'), UM = b => [[b, 1]];
+    const quatro = (P, w, cr) => { const u = P[1].map((q,i)=>q-P[0][i]), v = P[3].map((q,i)=>q-P[0][i]), f = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]], h = Math.hypot(...f) || 1, m = X.P.length/3; for(const p of P) por(X, p, f.map(q=>q/h), [0,0], w, cr); X.I.push(m, m+1, m+2, m, m+2, m+3); };
+    /* a caixa: centro, tamanho, pra onde olha (nx, nz) */
+    const caixa = (p, [w, h, d], [nx, nz], b, cr, afina = 1) => { const c = (i, j, k) => { const l = i*w/2*(j < 0 ? afina : 1), f = k*d/2; return [p[0] + l*nz + f*nx, p[1] + j*h/2, p[2] - l*nx + f*nz]; };
+      for(const F of [[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], [[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]], [[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]], [[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]], [[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]], [[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]]) quatro(F.map(q => c(...q)), UM(b), cr); };
+    /* anéis de pontos ligados: `A` é uma lista de anéis fechados, de baixo pra cima, vistos no sentido de quem anda da frente pra esquerda dele */
+    const tubo = (A, pesos, cr) => { const m0 = X.P.length/3, L = A[0].length, nn = A.flatMap(a => a.map(() => [0,0,0])), P = A.flat(), I = []; for(let a=0;a<A.length-1;a++) for(let k=0;k<L;k++){ const z = (k+1)%L, q = a*L+k, e = a*L+z; I.push([q, e, e+L], [q, e+L, q+L]); }
+      for(const t of I){ const [a, b, c] = t.map(i => P[i]), u = b.map((e,k)=>e-a[k]), w = c.map((e,k)=>e-a[k]), f = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]; for(const i of t) f.forEach((q, k) => nn[i][k] += q); }
+      P.forEach((p, i) => { const h = Math.hypot(...nn[i]) || 1; por(X, p, nn[i].map(q=>q/h), [0,0], pesos(p), cr); }); for(const t of I) X.I.push(...t.map(i => m0+i)); };
+    /* O CINTO: a volta da cintura (o contorno de fora dos pontos dela), 1,6 cm pra fora */
+    const g0 = calca.geometry.getAttribute('position'); for(let i=0;i<g0.count;i++) if(g0.getY(i) > 0.90) cintura.push([g0.getX(i), g0.getZ(i)]);
+    cintura.sort((a, b) => a[0]-b[0] || a[1]-b[1]); const casco = L => { const H = []; for(const p of L){ while(H.length > 1){ const [a, b] = H.slice(-2); if((b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]) <= 0) H.pop(); else break; } H.push(p); } H.pop(); return H; }, volta = [...casco(cintura), ...casco([...cintura].reverse())], cz = (Math.min(...volta.map(p=>p[1])) + Math.max(...volta.map(p=>p[1])))/2;
+    /* an = 0 na frente, + pra esquerda dele */
+    const naCintura = (an, d) => { const s = Math.sin(an), c = Math.cos(an); let R = 0.15; for(let k=0;k<volta.length;k++){ const [a, b] = [volta[k], volta[(k+1)%volta.length]].map(p => [p[0], p[1]-cz]), ex = b[0]-a[0], ez = b[1]-a[1], D = s*ez - c*ex; if(Math.abs(D) < 1e-9) continue; const t = (a[0]*ez - a[1]*ex)/D, u = (a[0]*c - a[1]*s)/D; if(t > 0 && u >= -1e-6 && u <= 1+1e-6) R = t; } return [s*(R+d), cz + c*(R+d)]; };
+    const virado = an => { const a = naCintura(an-0.12, 0), b = naCintura(an+0.12, 0), h = Math.hypot(b[0]-a[0], b[1]-a[1]); return [-(b[1]-a[1])/h, (b[0]-a[0])/h]; };
+    const pelvis = osso('pelvis'), anel = (y, d) => Array.from({length:22}, (_, k) => { const [x, z] = naCintura(k/22*6.28318, d); return [x, y, z]; });
+    tubo([anel(0.937, 0.004), anel(0.939, 0.017), anel(0.987, 0.017), anel(0.989, 0.004)], () => UM(pelvis), PRETO);
+    const noCinto = (an, y, t, d, cr, af) => { const [x, z] = naCintura(an, 0.017 + t[2]/2 + (d||0)); caixa([x, y, z], t, virado(an), pelvis, cr, af); };
+    noCinto(0, 0.963, [0.052, 0.042, 0.008], 0, METAL); noCinto(0, 0.963, [0.036, 0.026, 0.012], 0, PRETO);
+    noCinto(0.62, 0.955, [0.060, 0.078, 0.034], 0, COURO); noCinto(1.05, 0.950, [0.052, 0.095, 0.036], 0, COURO); noCinto(-0.62, 0.957, [0.070, 0.072, 0.032], 0, COURO);
+    noCinto(1.75, 0.945, [0.060, 0.120, 0.040], 0, PRETO); noCinto(2.5, 0.955, [0.085, 0.075, 0.034], 0, COURO); noCinto(-2.5, 0.955, [0.085, 0.075, 0.034], 0, COURO);
+    /* o coldre na direita: a bainha afina pra baixo, e a coronha sai por cima, pra trás */
+    noCinto(-1.62, 0.880, [0.072, 0.175, 0.044], 0.004, PRETO, 0.72); noCinto(-1.62, 0.985, [0.040, 0.060, 0.030], 0.008, COURO); noCinto(-1.80, 1.003, [0.032, 0.074, 0.026], 0.008, PRETO);
+    /* O COTURNO: o cano por cima da barra da calça */
+    for(const s of [-1, 1]){
+      const jo = osso(s > 0 ? 'joelhoE' : 'joelhoD'), pe = osso(s > 0 ? 'peE' : 'peD');
+      const cano = L => L.map(([y, d]) => Array.from({length:12}, (_, k) => { const v = naPerna(s, s*(Math.PI/2 - k/12*6.28318), Math.max(0.095, y)); return [v.p[0]+v.n[0]*d, y, v.p[2]+v.n[2]*d]; }));
+      const pesa = p => { const t = rampa(p[1], [[0.065,0.6],[0.12,0.25],[0.19,0]]); return [[jo, 1-t], [pe, t]]; };
+      tubo(cano([[0.050,0.010],[0.105,0.009],[0.150,0.009],[0.196,0.010],[0.206,0.010],[0.208,-0.004]]), pesa, PRETO);
+      /* (a calça presa no cano faz um fole em cima dele) */
+      tubo(cano([[0.200,-0.002],[0.203,0.014],[0.222,0.019],[0.250,0.011],[0.285,0.000]]), pesa, cor(FARDA.calca));
+    }
+    /* A BOINA: a fita na testa, mais alta na frente, e o pano caído pra esquerda dele; o distintivo na direita */
+    const cab = osso('cabeca'), C0 = [0, -0.030], NB = 20, tomba = z => 1.700 + (z + 0.03)*0.16;
+    const roda = (rx, rz, dy, dx, dz, cai) => Array.from({length:NB}, (_, k) => { const t = k/NB*6.28318, x = Math.sin(t), z = Math.cos(t); return [C0[0] + dx + x*rx, tomba(C0[1] + z*rz) + dy - cai*Math.max(0, x)**1.5, C0[1] + dz + z*rz]; });
+    tubo([roda(0.076, 0.101, -0.012, 0, 0, 0), roda(0.0865, 0.1115, -0.011, 0, 0, 0), roda(0.0870, 0.1120, 0.002, 0, 0, 0)], () => UM(cab), FITA);
+    tubo([roda(0.0868, 0.1118, 0.001, 0, 0, 0), roda(0.0925, 0.1165, 0.014, 0.003, -0.001, 0.010), roda(0.0985, 0.1190, 0.032, 0.010, -0.003, 0.028), roda(0.0940, 0.1130, 0.051, 0.011, -0.003, 0.040), roda(0.0760, 0.0920, 0.067, 0.007, -0.003, 0.040), roda(0.0420, 0.0520, 0.076, 0.000, -0.003, 0.022), roda(0.001, 0.001, 0.078, -0.004, -0.003, 0)], () => UM(cab), BOINA);
+    /* (o distintivo é redondo: um disco dourado e o miolo azul) */
+    { const t = -0.40, x = Math.sin(t), z = Math.cos(t), h = Math.hypot(x/0.09, z/0.115), nx = x/0.09/h, nz = z/0.115/h, o = [C0[0] + x*0.094, tomba(0.07) + 0.024, C0[1] + z*0.1165];
+      const disco = (R, d) => Array.from({length:10}, (_, k) => { const a = -k/10*6.28318; return [o[0] + nx*d - nz*Math.cos(a)*R, o[1] + Math.sin(a)*R*1.12, o[2] + nz*d + nx*Math.cos(a)*R]; });
+      tubo([disco(0.020, -0.006), disco(0.020, 0.005), disco(0.018, 0.007), disco(0.001, 0.007)], () => UM(cab), OURO); tubo([disco(0.012, 0.007), disco(0.011, 0.0095), disco(0.001, 0.0095)], () => UM(cab), cor('#23407c')); }
+    fardas.set(kF, n = {camisa:fechar(camisa), colete:fechar(colete), pecas:fechar(X, true)});
+    return n;
+  }
+
   /* A FILA DA MALHA: as peças do modelo, trocadas pelas da roupa. Cada uma:
      {o: a peça do GLB, g: a geometria, uv: lê a UV dela, casa: [x, y, w, h] no
      atlas em 0–1, pano: a cor é a do desenho, zona} */
@@ -391,6 +502,13 @@ TO.diaJogo.roupas3 = function(THREE, H){
     const uni = (x, y, w, h) => [x, y, w, h].map(q => q/ATLAS.lado), rosto = uni(0, 0, ATLAS.casa*2, ATLAS.casa*2);
     const casaCam = uni(org.x, org.y, ATLAS.casa*2, ATLAS.casa), casaBaixo = baixo && uni(baixo.x, baixo.y, ATLAS.casa*2, ATLAS.casa);
     const camisa = (o, g) => fila.push({o, g, uv:true, casa:casaCam, pano:'camisa'}), pernas = (o, g) => fila.push({o, g, uv:true, casa:casaBaixo, pano:'baixo'});
+    if(org.farda){
+      const de = k => pecas.filter(o => o.isSkinnedMesh && o.material && o.material.name.replace(/2$/, '') === k), F = fardaDe([...de('camisa'), ...de('faixa')], de('calca')[0], ossos);
+      camisa(base, F.camisa); camisa(base, F.colete); camisa(base, golaDoMoletom(ossos));
+      /* (a peça na cor do vértice: não é pele, calça nem cabelo, e a multidão não troca a cor dela) */
+      fila.push({o:{isSkinnedMesh:true, skeleton:base.skeleton, name:'farda', material:{name:'farda'}}, g:F.pecas, casa:rosto});
+      pecas = pecas.filter(o => !/^(camisa|faixa2?)$/.test(o.isSkinnedMesh && o.material ? o.material.name : ''));
+    }
     for(const o of pecas){
       const nm = o.isSkinnedMesh && o.material && o.material.name;
       if(baixo && nm === 'calca') pernas(o, baixoProjetado(o, calca));
@@ -407,5 +525,5 @@ TO.diaJogo.roupas3 = function(THREE, H){
     if(casaco) camisa(base, golaDoMoletom(ossos));
     return fila;
   }
-  return {estudo, vestir, filaDe, torcidaDe, renovar, repintar, comRoupas, get material(){ return ATLAS.mat; }, get versao(){ return ATLAS.versao; }, get textura(){ return ATLAS.tex; }, get atlas(){ return ATLAS; }};
+  return {estudo, vestir, vestirPM, filaDe, torcidaDe, renovar, repintar, comRoupas, get material(){ return ATLAS.mat; }, get versao(){ return ATLAS.versao; }, get textura(){ return ATLAS.tex; }, get atlas(){ return ATLAS; }};
 };
