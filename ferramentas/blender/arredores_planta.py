@@ -1473,8 +1473,27 @@ if _ginasio is not None:
             resto = L_.difference(_perto)
             _fica += [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(resto, 'geoms', [resto]) if s_.geom_type == 'LineString' and s_.length > 15]
         muros = _fica
+    # (A CALÇADA VAI ATÉ O GRADIL: no Street View da rotatória, o bloquete vermelho da calçada chega na faixa de cimento de
+    # 1,2 m do pé do gradil, e no satélite o calçamento claro vai da beira do asfalto até a linha do gradil. O mapa dava ali,
+    # entre a calçada e o gradil, uns 5 m do lote do CFO, fechado. O lado da rua de cada gradil, até 9 m dele, vira calçada)
+    _fora_g = []
+    if _gl is not None:
+        _rua_c = unary_union([calc_av, calc_rua, asfalto]).intersection(_gl.buffer(30))
+        for i in _sel:
+            L_ = LineString(cercas[i]['pts'])
+            if L_.length < 1: continue
+            lados_ = [L_.buffer(9, single_sided=True), L_.buffer(-9, single_sided=True)]
+            ar_ = [g_.intersection(_rua_c).area for g_ in lados_]
+            if max(ar_) >= 5: _fora_g.append(lados_[0] if ar_[0] >= ar_[1] else lados_[1])
+    _fora_g = unary_union(_fora_g).intersection(particular).difference(casas.buffer(0.3)).buffer(0) if _fora_g else Polygon()
+    _fora_g = unary_union([g_ for g_ in getattr(_fora_g, 'geoms', [_fora_g]) if g_.geom_type == 'Polygon' and g_.area > 4 and g_.distance(_rua_c) < 0.6])
+    if not _fora_g.is_empty:
+        _cim_g = _fora_g.intersection(_gl.buffer(1.2)).buffer(0)
+        particular = particular.difference(_fora_g).buffer(0)
+        calc_av = unary_union([calc_av, _fora_g.difference(_cim_g)]); calc_rua = unary_union([calc_rua, _cim_g]); calcada = unary_union([calcada, _fora_g])
 log('CFO só com o ginásio: %d parte(s) baixa(s) cobrindo o pátio tirada(s) (%.0f m² de pátio fechado), %d muro(s) de lote da beira tirado(s) ou encurtado(s), '
-    'gradil verde em %.0f m (%d cercas do mapa)' % (len(_baixos), cfo_patio.area, n_mu, l_gv, n_gv))
+    'gradil verde em %.0f m (%d cercas do mapa), %.0f m² de calçada entre a calçada da rua e o gradil'
+    % (len(_baixos), cfo_patio.area, n_mu, l_gv, n_gv, _fora_g.area))
 
 # ---------------- O QUE SE ANDA ----------------
 bloq = unary_union([casas.buffer(0.15), particular, (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
@@ -1627,7 +1646,7 @@ saida = {
     'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
              'verde': polis(verde.intersection(GRANDE)), **{k: polis(g, 3) for k, g in sat_chao.items()}, 'quintal': polis(particular.difference(casas).intersection(GRANDE), 2),
              'bloco_estadio': polis(bloco_est.intersection(GRANDE), 2), 'ilha_capim': polis(ilha_capim, 2), 'ilha_terra': polis(ilha_terra, 2),
-             'terreno_capim': polis(terreno_capim, 2), 'patio_cfo': polis(cfo_patio, 2)},
+             'terreno_capim': polis(terreno_capim, 2)},
     'meiofio': linhas(meiofio),
     'ruas': [{k: r[k] for k in ('nome', 'tipo', 'larg', 'pts', 'ponte', 'tunel', 'pistas', 'trincheira') if k in r} for r in ruas],
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,

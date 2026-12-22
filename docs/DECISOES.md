@@ -17254,25 +17254,31 @@ Ficam 12 postes.
   deitados. É peça nova (`guarda_corpo_tubo`) e fecha o terreno inteiro: 436 m, a 0,3 m para dentro dele.
 - O terreno não se anda: entra no que bloqueia o chão andável.
 - O chão sai da cor do satélite, a 0,5 m. O cinza sem cor é o chão pelado e a trilha (2.190 m², o chão batido de baixo). O
-  pardo-alaranjado é o capim seco (10.059 m², material novo `capim_palha`). As manchas verdes viram 10 moitas e 7 árvores,
-  cada uma no seu lugar.
+  pardo-alaranjado é o capim seco (10.059 m², material novo `capim_palha`, com a cor do satélite tirado o azulado do
+  céu). As manchas verdes viram 10 moitas e 7 árvores, cada uma no seu lugar.
 - A Rua Pedro Veríssimo de serviço do mapa, que cortava o terreno ao meio, no satélite é uma trilha de chão batido entre
   duas fileiras de toco. A rua sai; o trecho residencial dela, a leste, fica.
 
 **O CFO só com o ginásio.** No Street View da rotatória de jan/2025, na frente do ginásio fica o pátio vazio de concreto e
 areia, atrás do gradil verde de tela soldada de 2 m, na beira da calçada de bloquete.
 - O mapa dava ali uma "parte" de 2,8 m de altura cobrindo o pátio inteiro, que saía como um prédio baixo de placas. Ela
-  sai, e o pátio (5.895 m²) fica com o cimentado do quintal e não se anda, porque fica fechado pelo gradil.
+  sai, e o pátio (5.895 m²) fica com o cimentado do quintal do lote, que já estava por baixo dela, e não se anda, porque
+  fica fechado pelo gradil. Na primeira montagem o pátio saiu desenhado duas vezes, na mesma altura do quintal, e o Blender
+  pintou de preto a faixa em volta do ginásio. Agora sai só o quintal.
 - Na beira da calçada, o mapa dava o muro alto de lote em lote, com as portas de enrolar e as pichações: a fileira de casas
   que não existe. Sai o muro que corre junto do gradil (60% ou mais dele a menos de 15 m), e do que só encosta sai o pedaço
   a menos de 12 m. Foram 4 muros.
 - As 6 cercas do mapa em volta do CFO viram o gradil verde (655 m). São as que passam a menos de 60 m do ginásio e as
   emendadas nelas, ponta com ponta. O gradil é peça nova (`gradil_verde`): a tela soldada verde-oliva de 2 m (textura nova
   `tela_soldada`, o fio em pé a cada 6 cm e o deitado a cada 25 cm) e o montante a cada 2,5 m.
+- Entre a calçada da rua e o gradil, o mapa dava uns 5 m do lote do CFO, fechado. No Street View o bloquete vermelho da
+  calçada vai até uma faixa de cimento no pé do gradil, e no satélite o calçamento claro vai da beira do asfalto até a
+  linha do gradil. O lado da rua de cada gradil, até 9 m dele, vira calçada (1.533 m²): o bloquete e, no pé do gradil, a
+  faixa de cimento de 1,2 m.
 - O ginásio (11.962 m², 23,3 m de altura, a fachada de mosaico) e os dois prédios do fundo ficam.
 
-**O chão andável** passa de 105.041 para 96.306 células, com o terreno e o pátio do CFO fechados. Os caminhos das torcidas até
-as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.
+**O chão andável** passa de 105.041 para 96.970 células: o terreno e o pátio do CFO ficam fechados, e a calçada até o gradil
+abre. Os caminhos das torcidas até as entradas do estádio, nas quatro variações, deram os mesmos metros de antes.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
