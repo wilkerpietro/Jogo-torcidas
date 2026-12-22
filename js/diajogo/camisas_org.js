@@ -180,6 +180,8 @@ TO.diaJogo.camisas = (function(){
       im.onload = ()=>{ faltam--; r.ok = true; const e = r.espera; r.espera = null; for(const f of new Set(e)) f(); };
       /* o arquivo primeiro (o embutido pode ser de antes do recorte do fundo) */
       im.onerror = ()=>{ if(embutida && im.src !== embutida){ im.src = embutida; return; } faltam--; r.espera = null; };
+      /* (o link de teste do ramo busca a imagem em outro servidor: sem o pedido, ela não entra na textura 3D) */
+      if(/^https?:/.test(doArquivo)) im.crossOrigin = 'anonymous';
       im.src = doArquivo;
     }
     if(r.ok) return r.im;

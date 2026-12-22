@@ -39,6 +39,8 @@ TO.diaJogo.festas = (function(){
       const im = new Image();
       im.onload = ()=>{ im._ok = true; };
       im.onerror = ()=>{ im._erro = true; };
+      /* (o link de teste do ramo busca a imagem em outro servidor: sem o pedido, ela não entra na textura 3D) */
+      if(/^https?:/.test(new URL(url, document.baseURI).href)) im.crossOrigin = 'anonymous';
       im.src = url;
       imgs[url] = im;
     }

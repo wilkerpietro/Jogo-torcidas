@@ -48,19 +48,19 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=29c53e5c19';
-import { criarMotor } from './movimentos3d.js?v=29c53e5c19';
-import { GLTFLoader } from './GLTFLoader.js?v=29c53e5c19';
-import { DRACOLoader } from './DRACOLoader.js?v=29c53e5c19';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=29c53e5c19';
-import { CENAS } from '../dados/cenas_blender.js?v=29c53e5c19';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=09bcc1adb8';
+import { criarMotor } from './movimentos3d.js?v=09bcc1adb8';
+import { GLTFLoader } from './GLTFLoader.js?v=09bcc1adb8';
+import { DRACOLoader } from './DRACOLoader.js?v=09bcc1adb8';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=09bcc1adb8';
+import { CENAS } from '../dados/cenas_blender.js?v=09bcc1adb8';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
 const LOTE = 8.5 * M;                 // a largura de um lote de casa
 const ESCALA_BONECO = 0.82;           // o boneco com ~1,75 m nesta escala
 /* as câmeras: a distância (px), a inclinação (rad) e a altura do ponto olhado (px) */
-const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dist: 26 * M, el: 0.95, mira: 0.8 * M } };
+const VISTAS = { perto: { dist: 11 * M, el: 0.36, mira: 1.55 * M }, alto: { dist: 26 * M, el: 0.95, mira: 0.8 * M } };
 /* O VISUAL NOVO (dono, 22/12/2026: "eu quero que o jogo tenha esse nível de detalhe gráficos e suavidade, desenvolvido em
    threejs usando o blender pra modelar"; aprovado na prova da Rua B: "Aprovo. Faça tudo que falta"): a cena do Blender com as
    texturas de foto, o material PBR inteiro (o relevo e a aspereza da foto), o céu de foto refletindo nas coisas, o tom de
@@ -420,7 +420,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=29c53e5c19');
+  const mod = await import('../dados/' + F.modelo + '?v=09bcc1adb8');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -872,7 +872,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=29c53e5c19', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=09bcc1adb8', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -971,8 +971,10 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=29c53e5c19&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=09bcc1adb8&palco=briga3d');
   B.cfg.afinarCelulas = 72;
+  /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
+  B.cfg.estatuas = true; B.cfg.miniEntra = 15;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
   palco = criarPalco(B, motor);

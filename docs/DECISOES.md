@@ -17111,3 +17111,15 @@ impressão de continuidade mesmo se for necessário ampliar o espaço dela só p
 - A câmera passou a enxergar 330 m (eram 260).
 - **Medir no celular:** `cenario3d/teste_briga.html` cai direto numa briga de 20 contra 20 na rua, mostra os quadros por
   segundo e liga e desliga o bairro do fundo. Não grava save. `?cena3d=rua-b`, `&n=40` e `&qualidade=baixa` mudam o teste.
+- **No iPhone do dono (22/12/2026): 60 quadros por segundo** numa briga de 20 contra 20, com o fundo ligado.
+
+## A câmera mais longe na briga em 3D (dono, 22/12/2026)
+
+- O dono, jogando no celular: "No celular rodou bem, mas deixe a visão mais distante do boneco". A câmera de perto foi de
+  7,2 para 11 m do líder, um pouco mais alta. Vale também no computador. A tecla V (do alto, 26 m) não mudou.
+- **O rival longe deixou de ser um boneco de blocos.** Passando de uns 25 m, no celular, cada um virava um tijolo azul.
+  Agora o boneco inteiro vai até uns 50 m (`cfg.miniEntra`, em briga de até 120) e dali pra lá entra a estátua com a roupa
+  certa (`cfg.estatuas`).
+- **"Os bonecos saíram sem as logos e os desenhos":** só no link de teste do ramo (raw.githack.com), que busca as imagens
+  em outro servidor; o navegador não deixa essa imagem entrar na textura 3D. As camisas e as faixas agora pedem a imagem
+  com `crossOrigin`. No endereço oficial (GitHub Pages) as imagens são do mesmo servidor e isso não acontece.

@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=29c53e5c19';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=09bcc1adb8';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3132,7 +3132,7 @@ let escalaDoTabuleiro = () => 1;
      boneco de 30 px não sente a diferença; a placa do celular sente
      — 1,5× é 2,25 vezes mais pixel que 1×. */
   const DPR_NIVEIS = [1.5, 1.0, 0.75];
-  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, tetoFiguras:0};
+  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, estatuas:false, miniEntra:0, tetoFiguras:0};
   let quadroN = 0;
   /* o relógio de verdade das figuras (o do jogo, J.t, pode correr acelerado: o dia de jogo) */
   let tAnim = 0;
@@ -4068,7 +4068,9 @@ void main() {`)
     if(miniP) miniP.n = 0;
     for(const S of conjuntos.values()) if(S) S.n = 0;
     if(sombras) sombras.n = 0;
-    if(cfg.tetoFiguras > 0) pedirSimplificador();
+    if(cfg.tetoFiguras > 0 || cfg.estatuas) pedirSimplificador();
+    /* (`cfg.miniEntra`: o palco de briga deixa o boneco inteiro ir mais longe, enquanto a briga não é multidão) */
+    const miniEntra = cfg.miniEntra && J.discos.length <= 120 ? cfg.miniEntra : MINI_ENTRA, miniSai = miniEntra * MINI_SAI / MINI_ENTRA;
     const C = TO.diaJogo.combate;
     const FICA = (C && C.CAIDO_FICA) || 3.0, SOME = (C && C.CAIDO_SOME) || 1.5;
     const cortar = cfg.cortarForaDaTela;
@@ -4119,7 +4121,7 @@ void main() {`)
         /* (as peças de perto pras PECAS_PERTO seguintes; o resto da multidão no nível mais leve) */
         /* (de cima o boneco tem uns 30 px: o nível mais leve serve pra todos) */
         nivelPecas = orto || doMeio2 > raioPec2 * (d._pecas === 2 ? 0.8 : 1) ? 1 : 0;
-        const pequeno = px < (d._mini ? MINI_SAI : MINI_ENTRA);
+        const pequeno = px < (d._mini ? miniSai : miniEntra);
         /* (quem passa do teto de figuras, grande na tela: o boneco de peças,
            com a pose dele; sem o simplificador, a miniatura de blocos) */
         pecas = !pequeno && longeDoMeio && !!simplificador;
