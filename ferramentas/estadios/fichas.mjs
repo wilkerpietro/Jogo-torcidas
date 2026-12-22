@@ -33,6 +33,10 @@ const CAST_VAOS_BAIXO = [[36, 40], [141.5, 145.5], [223.2, 225.3, { corteDe: -CA
 const CAST_VAOS = [[236.6, 238.3, { corteDe: -CAST_VC[1], corteAte: -CAST_VC[0] }], [301.7, 303.4, { corteDe: CAST_VC[0], corteAte: CAST_VC[1] }]];
 /* (a lateral sul de quatro lances vai de vão a vão, como na foto do canto: os camarotes chegam até o vão do escanteio) */
 const CAST_SUL = [238.3, 301.7], CAST_SUL_CORTE = { corteDe: -CAST_VC[0], corteAte: CAST_VC[0] };
+/* (os dois níveis de camarote vão mais longe na ponta sul, até onde começa o lance de cima do canto: no print do canto sul,
+   dono 22/12/2026, a laje do primeiro nível acaba a 50,8° do eixo, vista do meio do campo, e a do segundo a 53,2° — com o
+   corte em 52,5 m elas paravam uns 60 px antes. Na ponta norte o corte em −52,5 m já batia com o print do canto norte) */
+const CAST_CAM_CORTE = { corteDe: -CAST_VC[0], corteAte: CAST_VC[1] };
 /* (o vidro das salas dos camarotes, visto de dentro: quase preto, com o verde só de leve — os prints, 22/12/2026) */
 const CAST_VIDRO_SALA = '#26302e';
 /* o vidro VERDE-ESCURO dos camarotes (dono, 18/11/2026: "A fachada da parte do camarote é um vidro de cor verde escuro") */
@@ -40,8 +44,11 @@ const CAST_VIDRO_SALA = '#26302e';
 const CAST_VIDRO = '#28453e';
 /* o camarote: quatro fileiras de cadeira na frente das salas de vidro, separadas pelos montantes claros (a foto do canto sul) */
 /* (as salas são estreitas, uns 3 m cada uma — a foto da lateral oeste vista do leste, 22/12/2026) */
+/* (dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade" — no print do meio do campo pro oeste os montantes são
+   finos, um a cada 66 px no primeiro nível e a cada 63 px no segundo, com seis cadeiras de um e sete do outro entre dois; as
+   pontas dos níveis, nos prints dos cantos, são de concreto claro) */
 const CAST_CAMAROTE = { cor: '#e4e6e0', cor2: '#cfd5d0', padrao: 'mosaico', mistura: 0.2, corredor: 0, vomitorios: false, paredeAtras: true,
-  corFachada: CAST_VIDRO_SALA, montantes: { cada: 3, cor: '#d9dbd6' } };
+  corFachada: CAST_VIDRO_SALA, corLado: '#cfd2cf', encostoEmPe: true, montantes: { cada: 3, cor: '#d9dbd6' } };
 /* (as bocas do lance de cima com a escada em Y — dono, 18/11/2026: "Observe que as escadas são em Y": da boca pra baixo
    desce uma escada só, e pra cima sobem duas, uma de cada lado do patamar) */
 /* (as cadeiras cinza-claro, quase brancas, das fotos do meio do campo, 22/12/2026) */
@@ -118,28 +125,45 @@ export const FICHAS = {
          Ela tem 4 lances de arquibancada, com as duas do meio sendo camarotes"): no meio da lateral de baixo, entre o lance
          de baixo e o de cima, dois lances rasos de camarote — fileiras de cadeira na frente do vidro escuro das salas, uma sala
          separada da outra por um montante claro.
-         OS CAMAROTES EM DEGRAU (dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade"; o corte do projeto, a foto
-         da lateral vista do leste e o print do meio do campo): três lajes que vão recuando — a primeira na mesma linha da fáscia
-         do lance de cima (de 9,3 a 10,4 m), a segunda 6 m atrás (12,7 a 13,6 m), a terceira 12 m atrás (15,9 a 17,4 m) — e em
-         cima de cada uma quatro fileiras de cadeira e as salas de vidro verde até a laje de cima */
-      { dentro: CAST_FASCIA, fora: castMais(CAST_FASCIA, 5.5), normal: true, h: [9.6, 10.8], nFileiras: 4, corredorFrente: 1, frenteDe: 9.3, muretaAlt: 0.8, forro: CAST_FORRO, corMureta: '#d3d6d3',
-        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE, parapeito: 2.1, paredeDe: 9.3 }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
-      { dentro: castMais(CAST_FASCIA, 6), fora: castMais(CAST_FASCIA, 11.5), normal: true, h: [13, 14.2], nFileiras: 4, corredorFrente: 1, frenteDe: 12.7, muretaAlt: 0.6, forro: { larg: 6, cor: '#4a4c4e' }, corMureta: '#d3d6d3',
-        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CAMAROTE, parapeito: 1.8, paredeDe: 12.7 }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
+         OS CAMAROTES EM DEGRAU (dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade"; medido no print do meio do
+         campo pro oeste, com a câmera calibrada pelas linhas do gramado, e conferido nos dos dois cantos): cada nível é uma LAJE
+         FINA clara — a mureta baixa, de uns 0,7 m, que não esconde as cadeiras — e em cima dela as fileiras de cadeira brancas,
+         íngremes (meio metro de uma pra outra), e o vidro escuro das salas até a laje de cima. No print, a laje do primeiro nível
+         ocupa de 1051 a 1065 px, as três fileiras de 1028 a 1051 e o vidro até 1015; a do segundo, de 1000 a 1015, com duas
+         fileiras e o vidro até 971; a frente do lance de cima, de 958 a 971. A fundura sai dos montantes, que caem nas mesmas retas
+         nos dois níveis (66 px e 63 px de um a outro: o segundo nível fica uns 4 m atrás do primeiro); a primeira laje fica na
+         linha da fáscia do lance de cima e na mesma altura dela (9,75 a 10,47 m), a segunda 4 m atrás (12,76 a 13,68 m). O alto
+         do vidro de cada nível acompanha a visada do meio do campo pra beira de baixo da laje de cima; as salas do segundo nível
+         ganham o teto até a frente do lance de cima, 5,4 m atrás */
+      { dentro: CAST_FASCIA, fora: castMais(CAST_FASCIA, 4), normal: true, h: [10.05, 11.55], nFileiras: 3, corredorFrente: 0.85, frenteDe: 9.75, muretaAlt: 0.42, forro: CAST_FORRO, corMureta: '#d3d6d3',
+        /* (a `celula` e os `montantes` vão em metros de ANTES do esticão do corte reto, que alarga as células uns 37% no primeiro
+           nível e 29% no segundo: no fim saem cadeiras de 0,58 m e de 0,50 m — 11 px e 9,5 px no print — e um montante a cada
+           3,5 m, com seis cadeiras de um lado e sete do outro) */
+        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_CAM_CORTE, ...CAST_CAMAROTE, celula: 0.423, montantes: { cada: 2.53, larg: 0.1, cor: '#d9dbd6' }, parapeito: 1.21, paredeDe: 10.05 },
+          { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
+      { dentro: castMais(CAST_FASCIA, 4), fora: castMais(CAST_FASCIA, 6.6), normal: true, h: [13.2, 14.2], nFileiras: 2, corredorFrente: 0.8, frenteDe: 12.76, muretaAlt: 0.48, forro: { larg: 6, cor: '#4a4c4e' }, corMureta: '#d3d6d3',
+        /* (o segundo nível acaba um pouco antes do primeiro nas duas pontas: nos prints dos cantos, a 127,6° e a 53,2° do eixo) */
+        trechos: [{ de: CAST_SUL[0], ate: CAST_SUL[1], corteDe: -51.2, corteAte: 55.3, ...CAST_CAMAROTE, celula: 0.388, montantes: { cada: 2.71, larg: 0.1, cor: '#d9dbd6' }, parapeito: 1.39, paredeDe: 13.2,
+          teto: { larg: 5.4, cor: '#9a9d9b' } }, { de: CAST_SUL[1], ate: CAST_SUL[0] + 360, tipo: 'vazio' }] },
       /* O LANCE DE CIMA (os prints de dentro, 22/12/2026): a frente é a FÁSCIA clara suspensa, de 9,5 a 10,6 m, com a laje
          escura por baixo; sobe em esquadro com ela, 33 fileiras até 23,3 m, e atrás da última vêm o muro claro e a viga escura
          (até 27,4 m). As bocas nos ângulos dos prints. Os escanteios do lado dos camarotes ainda cortam o lance de cima (a
          lateral é um bloco e o de trás do gol é outro, com o vão escuro entre eles — a foto do canto sul, 18/11/2026); o corte
          reto fica só no trechinho do canto, pra não entortar as colunas atrás dos gols. Na lateral oeste ele começa atrás da
-         terceira laje dos camarotes: nove fileiras rasas e, no fundo, as cabines de imprensa de vidro azulado debaixo da viga */
+         terceira laje dos camarotes: nove fileiras rasas e, no fundo, as cabines de imprensa de vidro azulado debaixo da viga.
+         (dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade" — no print do meio do campo pro oeste o lance de cima
+         da lateral oeste tem umas 17 fileiras, 3 px cada uma, da frente, de 958 a 971 px, até a última, em 900; as bocas são as
+         dos outros lados, pelo espelho (a placa verde no meio do campo e a 15° pra cada lado). Atrás da última fileira não há
+         vidro azul nem montante: o muro escuro, um friso claro em 866–871 px e a viga escura até 850 px — a viga com os 27,4 m
+         dos outros lados fica a 96 m. As cabines de imprensa são só um bloco no meio, que fica nos `blocos`) */
       { dentro: CAST_FASCIA, fora: CAST_VIGA, normal: true, h: [9.5, 23.3], nFileiras: 33, corredorFrente: 1.2, frenteDe: 9.5, muretaAlt: 1.1, forro: CAST_FORRO, corMureta: '#d5d8d5',
         trechos: [
           { de: -56.6, ate: -36, corteDe: CAST_VC[1], escadasEm: CAST_BOCAS, ...CAST_CIMA },
           { de: -36, ate: 216, escadasEm: CAST_BOCAS, ...CAST_CIMA },
           { de: 216, ate: 236.6, corteAte: -CAST_VC[1], escadasEm: CAST_BOCAS, ...CAST_CIMA },
-          { de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CIMA, dentro: castMais(CAST_FASCIA, 12), fora: castMais(CAST_FASCIA, 20), h: [16.6, 22.3], nFileiras: 9, corredorFrente: 1, frenteDe: 15.9, muretaAlt: 0.8, forro: null,
-            corredor: 13, vomitorios: { f: 0.05, cada: 1, emY: true, asa: 1.4, larg: 2.6, fundo: 1.8, placa: '#1f6e4a', corParapeito: '#e3e4e0' },
-            parapeito: 5.1, faixasFundo: [[23.2, '#9a9d9b'], [25.6, '#4d5a62'], [27.4, '#2b2d2f']], montantes: { cada: 2.4, cor: '#b9bcb9' } },
+          { de: CAST_SUL[0], ate: CAST_SUL[1], ...CAST_SUL_CORTE, ...CAST_CIMA, dentro: castMais(CAST_FASCIA, 12), fora: castMais(CAST_FASCIA, 26), h: [16.9, 23.16], nFileiras: 17, corredorFrente: 1, frenteDe: 15.59, muretaAlt: 0.52, forro: null,
+            corteFaixa: 6, escadasEm: CAST_BOCAS, vomitorios: { f: 0.12, cada: 1, emY: true, asa: 1, larg: 2.6, fundo: 2.6, placa: '#1f6e4a', corParapeito: '#9ea3a0', corPatamar: '#8f938f' },
+            parapeito: 4.24, faixasFundo: [[24.5, '#5b625e'], [26.1, '#2d3031'], [26.45, '#8d918b'], [27.4, '#2b2d2f']] },
           ...CAST_VAOS.map(([de, ate, c]) => ({ de, ate, ...c, tipo: 'passagem', alt: 9.5, paredeAte: 27.4, cor: '#5f6262', corFachada: '#3d4144' }))] }
     ],
     /* A COBERTURA É UMA PEÇA SÓ, INDEPENDENTE DOS LANCES (dono, 18/11/2026, com a foto aérea: "Veja a imagem da cobertura e
@@ -174,7 +198,16 @@ export const FICHAS = {
       /* (o TÚNEL DOS JOGADORES, no meio da lateral oeste: a boca escura com a moldura branca, saindo da frente do lance de baixo —
          o print do meio do campo pro oeste, 22/12/2026, medido com a câmera calibrada: 5,4 m de largura por 2,8 m de altura, a
          boca de uns 4,2 por 2,1 m) */
-      { u: 0, v: -47.6, w: 5.6, d: 3.4, h: 2.9, cor: '#eef0ee' }, { u: 0, v: -46.0, w: 4.2, d: 0.3, h: 2.1, cor: '#1c1e20' }],
+      { u: 0, v: -47.6, w: 5.6, d: 3.4, h: 2.9, cor: '#eef0ee' }, { u: 0, v: -46.0, w: 4.2, d: 0.3, h: 2.1, cor: '#1c1e20' },
+      /* (AS CABINES DE IMPRENSA, só no meio do alto do lance de cima da lateral oeste — dono, 22/12/2026: "Os camarotes ainda são
+         diferentes da realidade"; medidas no print do meio do campo pro oeste, de 512 a 792 px e de 880 a 918 px, postas a 93 m:
+         um bloco cinza de uns 19 m em cima das últimas fileiras, com duas janelas escuras compridas de peitoril claro e, no meio,
+         as duas portas azuladas onde chegam as escadas em Y da boca do meio) */
+      { u: -0.6, v: -94.6, w: 19.2, d: 3.2, h: 2.8, y: 21.9, cor: '#6e7577' },
+      { u: 5.65, v: -92.95, w: 5.9, d: 0.1, h: 0.72, y: 22.58, cor: '#15191f' }, { u: -6.3, v: -92.95, w: 6.0, d: 0.1, h: 0.75, y: 22.55, cor: '#15191f' },
+      { u: 5.35, v: -92.9, w: 7.25, d: 0.2, h: 0.5, y: 22.08, cor: '#c3cfdf' }, { u: -6.55, v: -92.9, w: 7.1, d: 0.2, h: 0.5, y: 22.08, cor: '#c3cfdf' },
+      { u: 0.95, v: -92.95, w: 1.55, d: 0.1, h: 1.7, y: 22.45, cor: '#8ea6c2' }, { u: -2.27, v: -92.95, w: 1.45, d: 0.1, h: 1.7, y: 22.45, cor: '#8ea6c2' },
+      { u: -0.66, v: -92.95, w: 1.7, d: 0.1, h: 0.85, y: 22.18, cor: '#14161a' }],
     /* A FACHADA (dono, 18/11/2026, com a foto de perto: "parece um metal encaixado um no outro entre as treliças. A fachada
        da parte do camarote é um vidro de cor verde escuro"): placas de metal cinza em fileiras, uma encaixada na outra; na
        lateral sul, a dos camarotes, o vidro verde-escuro. AS TRELIÇAS NÃO FAZEM CURVA ("é apontada pra cima"): cada uma sobe

@@ -16962,6 +16962,9 @@ os lances pra ficar batendo com os prints internos do estádio. Os camarotes ain
 
   Em cima de cada uma ficam quatro fileiras de cadeira e as salas de vidro até a laje de cima. As salas têm uns 3 m, e o
   vidro, visto de dentro, é quase preto.
+
+  Revisto depois (mais abaixo, "Os camarotes medidos no print do meio do campo"): são dois níveis de camarote, de lajes
+  finas, e o terceiro degrau é a frente do lance de cima.
 - **O túnel dos jogadores**, no meio da lateral oeste: a boca escura com a moldura branca.
 - **O anel claro da fachada vista por dentro** brilha sozinho, como o céu passando pelas placas. Ele encosta no capuz e segue
   a curva dele.
@@ -17086,6 +17089,45 @@ antes chegava ao alto da fachada com uns 3,2 m.
 
 O gerador ganhou `vitral.envolve`, `vitral.corTopo`, `vitral.corTampa`, `vitral.beira`, `vitral.leque`, `nervura.larg` e
 `trelica.lanca`. `vitral.pes` ficou opcional.
+
+### Os camarotes medidos no print do meio do campo (dono, 22/12/2026)
+
+Pelo pedido "Os camarotes ainda são diferentes da realidade". O print do meio do campo para o oeste (o 9) foi medido com a
+câmera calibrada pelas linhas do gramado, e os dos dois cantos (8 e 10) conferem as pontas. As bordas das dez faixas do
+print 9 caem agora a 0,5 px das do modelo, em média (eram 8 px), e as pontas das lajes nos cantos, a 19 px (eram 36).
+
+**Cada nível é uma laje fina e clara.** A mureta baixa, de uns 0,5 m, não esconde as cadeiras. Em cima vêm as fileiras de
+cadeira brancas, íngremes, e o vidro escuro das salas até a laje de cima.
+- **O primeiro nível** fica na linha da fáscia do lance de cima e na mesma altura dela, de 9,75 a 10,47 m. Tem 3 fileiras.
+- **O segundo nível** fica 4 m atrás, de 12,76 a 13,68 m, com 2 fileiras. A fundura sai dos montantes, que caem nas mesmas
+  retas nos dois níveis no print (um a cada 66 px no primeiro e a cada 63 px no segundo). As salas dele ganham a laje de cima
+  até a frente do lance de cima, 5,4 m atrás (`teto`).
+- **Os montantes** são finos, um a cada 3,5 m, com seis cadeiras de um lado e sete do outro. As cadeiras têm 0,58 m no
+  primeiro nível e 0,50 m no segundo.
+- **As pontas das lajes** são de concreto claro (`corLado`). Na ponta sul os dois níveis vão mais longe, até onde começa o
+  lance de cima do canto (56 m no primeiro e 55,3 m no segundo); na ponta norte, o corte de antes já batia.
+- **O encosto de pé.** Visto do gramado, de baixo para cima, o assento e o encosto deitados somem de lado e as fileiras saíam
+  escuras. Agora cada encosto ganha a face de pé, virada para o campo (`encostoEmPe`), e cada fileira vira a faixa branca do
+  print.
+
+**O lance de cima da lateral oeste** tem 17 fileiras rasas, e não 9, da frente a 82 m até a última a 96 m. As bocas são as dos
+outros lados: a do meio do campo, com a placa verde, e as de 15° para cada lado. Atrás da última fileira não há vidro azul nem
+montante: há o muro escuro, um friso claro e a viga escura até 27,4 m.
+
+**As cabines de imprensa** são só um bloco no meio do alto do lance de cima, de uns 19 m, com duas janelas escuras compridas
+de peitoril claro e, no meio, as duas portas azuladas onde chegam as escadas em Y da boca do meio. Ficam nos `blocos` da ficha.
+
+**O que ainda difere do print:**
+- A ponta sul do lance de cima fica uns 68 px antes no print 8. Ela é presa pelo vão do canto sul, que no print fica uns 6 m
+  mais para o sul. É a geometria do canto, que ficou como estava.
+- O lance de baixo da lateral oeste vai até 79,5 m, e o print sugere uns 66 m. Por isso o corredor escuro debaixo do primeiro
+  nível sai com 44 px de altura, contra 29 no print, e sem as colunas claras que o print mostra a cada 7 m.
+- As bocas do lance de cima seguem as caixas brancas com a placa verde; no print elas são aberturas escuras com corrimão.
+- No print, o alto da lateral oeste está na sombra e parece mais escuro. As cores ficaram como estão, para a vista de cima do
+  jogo continuar certa.
+
+O gerador ganhou `encostoEmPe` e `corLado` no trecho, `teto` nas salas e `montantes.larg`. Todos só ligam quando a ficha
+pede, e os outros estádios não mudam.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

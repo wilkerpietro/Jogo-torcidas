@@ -454,7 +454,12 @@ export function construir(THREE, ficha) {
           if (G.sobreVomitorio(i, k)) q4(i, i + 1, f0, f0 + df * 0.42, hk + 1, G.vomParapeito);   /* o parapeito em cima da boca */
           else if (!t.semCadeiras) { const c = cad || corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
             q4(i + 0.12, i + 0.88, f0 + df * 0.10, f0 + df * 0.58, hk + 0.45, tomL(c, luz * 0.94));     /* o assento */
-            q4(i + 0.12, i + 0.88, f0 + df * 0.58, f0 + df * 0.80, hk + 0.9, tomL(c, Math.min(1.25, luz * 1.1))); } /* o encosto */
+            q4(i + 0.12, i + 0.88, f0 + df * 0.58, f0 + df * 0.80, hk + 0.9, tomL(c, Math.min(1.25, luz * 1.1)));  /* o encosto */
+            /* (`encostoEmPe: true`: o encosto ganha a face de pé, virada pro campo, do assento até o alto dele — os camarotes do
+               Castelão; dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade". Visto do gramado, de baixo pra cima,
+               o assento e o encosto deitados somem de lado e as fileiras saíam escuras; no print do meio do campo cada uma das
+               três fileiras do primeiro nível é uma faixa branca de encostos de uns 8 px) */
+            if (t.encostoEmPe) A.quad(Q(i + 0.12, f0 + df * 0.58, hk + 0.45), Q(i + 0.12, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.45), tomL(c, Math.min(1.25, luz * 1.05))); }
         }
         /* o espelho do degrau (a face de pé entre uma fileira e a outra): concreto; com `corEspelho` (o Independência), a cor
            do encosto das cadeiras, que é o que se vê de frente nas fotos — de cima ele não aparece */
@@ -676,7 +681,9 @@ export function construir(THREE, ficha) {
         if (ta > ya || tb > yb) Pm.quad(p(a0, 1, ya), p(a1, 1, yb), p(a1, 1, tb), p(a0, 1, ta), c); ya = Math.max(ya, ta); yb = Math.max(yb, tb); }); }
     else Pm.quad(p(a0, 1, t.paredeDe || 0), p(a1, 1, t.paredeDe || 0), p(a1, 1, hfb), p(a0, 1, hfa), cf2);
     /* os MONTANTES do vidro (`montantes: { cada, cor }`: o camarote do Castelão, as salas separadas umas das outras) */
-    if (t.montantes) { const cm = Math.max(1, Math.round((t.montantes.cada || 4) / lc)), e = Math.max(0.12, 0.25 / lc);
+    /* (`montantes.larg`: a largura em metros, 0,25 por padrão — os dos camarotes do Castelão são finos, uns 2 px a 70 m no
+       print do meio do campo, 22/12/2026) */
+    if (t.montantes) { const ml = t.montantes.larg, cm = Math.max(1, Math.round((t.montantes.cada || 4) / lc)), e = ml ? Math.min(0.5, ml / lc) : Math.max(0.12, 0.25 / lc);
       if (i % cm === 0) Pm.quad(p(a0, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, h1), p(a0 + (a1 - a0) * e, 1 - 0.05 / prof, hfa), p(a0, 1 - 0.05 / prof, hfa), t.montantes.cor || '#d8dad5'); }
     if (!pfF) Pm.quad(p(a0, fB(hfa), hfa), p(a1, fB(hfb), hfb), p(a1, 1 - 0.8 / prof, hfb), p(a0, 1 - 0.8 / prof, hfa), t.faixasFundo ? t.faixasFundo[t.faixasFundo.length - 1][1] : cf2);
   }
@@ -734,6 +741,10 @@ export function construir(THREE, ficha) {
         if (ia === ficha.aneis.length - 1 || t.paredeAtras) {
           const par = t.parapeito == null ? 1.2 : t.parapeito, hfa = hEm(a0, h1) + par, hfb = hEm(a1, h1) + par, cf2 = t.corFachada || (ficha.fachada && ficha.fachada.cor) || '#c9c6bb';
           fachadaCel(a0, a1, i, p, pos, prof, G.larguraCel, h1, hfa, hfb, cf2, t, ia === ficha.aneis.length - 1 && !(ficha.fachada && ficha.fachada.contorno));
+          /* (`teto: { larg, cor }`: a laje em cima das salas, do alto da parede de trás até `larg` metros pra fora — o camarote do
+             Castelão, 22/12/2026: o vidro das salas do segundo nível fica uns 5 m antes da frente do lance de cima, e de cima se
+             via o vão entre os dois; do gramado ela não aparece, fica atrás do alto do vidro) */
+          if (t.teto) { const ft = 1 + (t.teto.larg || 4) / prof; Pm.quad(p(a0, 1, hfa), p(a0, ft, hfa), p(a1, ft, hfb), p(a1, 1, hfb), t.teto.cor || '#9a9d9b'); }
         }
       }
       /* as laterais do trecho (onde ele acaba em degrau) */
@@ -742,7 +753,9 @@ export function construir(THREE, ficha) {
         /* (o vizinho mais raso ou mais baixo deixa a lateral deste à mostra: é o degrau entre um trecho e outro) */
         const degrau = outro && outro !== t && ((outro.fora || anel.fora) !== cf || (outro.h || anel.h)[1] !== (t.h || anel.h)[1]);
         if (outro && outro !== t && outro.tipo !== 'passagem' && outro.tipo !== 'vazio' && !degrau) continue;
-        Pm.quad(p(ang, 0, 0), p(ang, 1, 0), p(ang, 1, hEm(ang, h1)), p(ang, 0, h0), t.corFachada || (ficha.fachada && degrau && ficha.fachada.cor) || CONCRETO_ESC);
+        /* (`corLado`: a cor da lateral quando não é a da parede de trás — as pontas de concreto claro dos camarotes do Castelão, que
+           nos prints dos cantos descem da laje até o lance de baixo; com o `corFachada` do vidro elas saíam pretas) */
+        Pm.quad(p(ang, 0, 0), p(ang, 1, 0), p(ang, 1, hEm(ang, h1)), p(ang, 0, h0), t.corLado || t.corFachada || (ficha.fachada && degrau && ficha.fachada.cor) || CONCRETO_ESC);
       }
       /* as bocas de acesso (as caixinhas de concreto no meio da arquibancada) */
       if (t.bocas) { const bc = t.bocas, f = bc.f == null ? 0.3 : bc.f;
