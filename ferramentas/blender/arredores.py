@@ -232,6 +232,7 @@ def fachada(pts, i, h, n_and, rnd, comercio, mat_baixo, mat_cima):
     if h > 3.5 and rnd.random() < 0.25: P.pichar(Q, M, L * 0.5, 3.2, min(L * 0.5, 2.6), 0.5, rnd.randrange(4))
 
 
+_n_laje = 0
 def telhado(pts, h, tipo, rnd, mat_parede):
     """o telhado: a laje com platibanda e caixa d'água; a telha ou o amianto em duas águas (o lote retangular) ou em pirâmide"""
     from mathutils import geometry
@@ -239,13 +240,17 @@ def telhado(pts, h, tipo, rnd, mat_parede):
     cx = sum(p[0] for p in pts) / n; cy = sum(p[1] for p in pts) / n
     if tipo == 'laje':
         # (a laje em triângulos virados pra cima: o polígono torto do mapa, feito face única, saía preto visto de cima)
-        vs = [K.bm.verts.new((x, y, h)) for x, y in pts]
-        es = [K.bm.edges.new((vs[i], vs[(i + 1) % n])) for i in range(n)]
-        r_ = bmesh.ops.triangle_fill(K.bm, use_beauty=True, use_dissolve=False, edges=es)
-        for f in r_['geom']:
-            if isinstance(f, bmesh.types.BMFace):
-                f.material_index = M['laje']; f.normal_update()
-                if f.normal.z < 0: f.normal_flip()
+        # (as partes do mesmo prédio no mapa se sobrepõem na mesma altura: duas lajes no mesmo plano fazem uma tapar a luz
+        # da outra e o telhado sai preto. Cada laje sobe uns centímetros diferentes, escondidos pela platibanda)
+        global _n_laje
+        _n_laje += 1; hl = h + 0.05 * (_n_laje % 5)
+        vs = [K.bm.verts.new((x, y, hl)) for x, y in pts]
+        for tri in geometry.tessellate_polygon([[Vector((x, y, hl)) for x, y in pts]]):
+            try:
+                f = K.bm.faces.new([vs[i] for i in tri])
+            except ValueError: continue
+            f.material_index = M['laje']; f.normal_update()
+            if f.normal.z < 0: f.normal_flip()
         for i in range(n):
             (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
             L = math.hypot(bx - ax, by - ay)
@@ -253,7 +258,7 @@ def telhado(pts, h, tipo, rnd, mat_parede):
             K.caixa((ax + bx) / 2, (ay + by) / 2, h, L, 0.14, 0.6, mat_parede, rot=math.atan2(by - ay, bx - ax))
         if A > 25 and dentro(cx, cy, pts):
             Q = P.Quadro(K, cx, cy, rnd.random() * 3)
-            for k in range(1 if A < 150 else 2): P.caixa_dagua(Q, M, k * 1.8, 0, h)
+            for k in range(1 if A < 150 else 2): P.caixa_dagua(Q, M, k * 1.8, 0, hl)
         return h + 0.6
     mat = M['telha'] if tipo == 'telha' else M['fibro']
     # (o retângulo que melhor cobre o contorno: se cobre bem, duas águas com a cumeeira no lado comprido)
