@@ -16903,15 +16903,18 @@ das treliças pra replicar igual"):
   - rola para dentro em quarto de elipse e chega deitado na beira da cobertura.
 
   As nervuras brancas curvas ficam a cada 13 m. De cada uma descem dois pés em V até as sapatas no chão.
+  Revisto depois (mais abaixo, "O vidro do vitral por fora das treliças"): o vidro passa por fora das treliças, e as
+  nervuras e os pés são as próprias treliças.
 - **As treliças.** Em volta do estádio elas nascem no chão, a 17 m da fachada, e sobem num arco de barriga para fora que
   vai chegando nela. Terminam em lança, passando a beira do telhado. Em cima do vitral elas não descem até o chão: nascem no
-  alto do vidro, como lança larga embaixo e fina na ponta.
+  alto do vidro, como lança larga embaixo e fina na ponta. Também revisto depois: as 60 são iguais, e as do vitral descem
+  até o chão por dentro do vidro.
 
 **Por dentro, pelas 12 fotos do meio do campo** ("deixe com uma fidelidade 100% idêntica"):
 - **A faixa translúcida da beira da cobertura** tem 12,5 m e é clara por baixo, porque o céu passa por ela. Leva a grade
   branca de 5 voltas e as radiais, e a viga de treliça na beira dela.
 - **O vitral vai de 213° a 327°**, a lateral sul quase inteira, passando por cima da divisa dos lances (`fachada.vitral` na
-  ficha). O verde é mais escuro e quase azulado.
+  ficha). O verde é mais escuro e quase azulado. Revisto depois pelo satélite e pela foto aérea: vai de 237,5° a 302,5°.
 - **O telhado de contorno côncavo** (em L ou em U) vira uma água quase deitada, em vez da pirâmide que dobrava por cima de
   si.
 - **A causa dos telhados pretos que sobravam.** O prédio do mapa e as partes dele (`building:part`) saíam desenhados juntos.
@@ -16927,7 +16930,7 @@ das treliças pra replicar igual"):
 
 O gerador ganhou mais estas opções:
 - `vitral` no trecho do anel;
-- `sobreVitral` na treliça;
+- `sobreVitral` na treliça (tirada depois, quando as treliças do vitral ficaram iguais às outras);
 - `trelicaBorda` e `bordaDentro.grade` / `bordaDentro.luz` na cobertura em anel;
 - `anelLuz` na ficha;
 - `campo.linha`.
@@ -16944,12 +16947,10 @@ os lances pra ficar batendo com os prints internos do estádio. Os camarotes ain
 - **O lance de baixo.** O muro da frente fica a 66 m do meio do campo atrás dos gols e a 46 m nas laterais, cinza de 1,5 m
   com o pé marrom. O lance sobe reto até passar uns 3 m por baixo da fáscia do lance de cima. Atrás dos gols o fundo tem os
   painéis brancos entre postes escuros; nas laterais é escuro.
-- **As escadas são radiais.** Vista do meio, cada escada sai em pé na foto, com o mesmo ângulo embaixo e em cima: ela abre em
-  leque do meio do campo, não em esquadro com o muro.
-  - Atrás de cada gol, uma a cada 9,3°, com o gol no meio de duas.
-  - Nas laterais, uma a cada 15,6°, com uma no meio do campo.
+- **As escadas abrem em leque**, de um ponto no eixo atrás do meio do campo. Vista do meio, cada escada sobe quase em pé na
+  foto, e não em esquadro com o muro. O leque e o lugar de cada uma, medidos com os prints calibrados, estão mais abaixo.
   - O corte reto na ponta do trecho (o vão perpendicular à lateral) reesticava o trecho inteiro e entortava todas as
-    escadas. Agora só a faixa junto do corte se reestica (`corteFaixa`); o resto fica no raio.
+    escadas. Agora só a faixa junto do corte se reestica (`corteFaixa`); o resto segue o leque.
 - **O lance de cima.** A frente é uma fáscia clara suspensa a 9,5 m, e o lance de baixo passa por baixo dela.
   - As bocas ficam nos ângulos medidos, cada uma com a placa verde de saída no parapeito.
   - Elas abrem a uns 40% da fundura. Da boca desce uma escada e sobem duas.
@@ -16976,14 +16977,15 @@ também o corte do projeto e o infográfico das placas de inox). A tigela estava
 - **O capuz.** A partir de 15 m a fachada deita para dentro num arco de círculo, cada vez mais. Chega à beira da cobertura a
   35,2 m, 7,9 m para dentro da faixa e a uns 43° da vertical. Esse é o perfil da ponta norte, medido ponto a ponto na foto de
   frente do vitral. Acima das placas o capuz é escuro, com os caixilhos claros.
-- **A cobertura** acaba na beira do capuz. O vitral, o mesmo barril de antes, termina na mesma beira.
+- **A cobertura** acaba na beira do capuz. O vitral, o mesmo barril de antes, termina na mesma beira. (O barril foi trocado
+  depois pelo vidro por fora das treliças, mais abaixo.)
 
 **As treliças** ("Observe bem como esses arcos da fachada do estádio são curvados. Replique fielmente sem errar"):
-- **O arco.** Medido de perfil na ponta norte da foto de frente do vitral, onde a treliça do eixo aparece de lado, ele é um
-  arco só.
+- **O arco.** Medido de perfil na ponta norte da foto de frente do vitral, onde as treliças junto do eixo aparecem de lado,
+  ele é um arco só.
   - Nasce no chão a 15 m do contorno, sobe quase a prumo e vai deitando para dentro sem parar.
-  - Passa por cima da beira do telhado a uns 41 m.
-  - Termina em lança por cima da cobertura, a 58 m, com os cabos descendo da ponta até o telhado.
+  - Termina em lança logo por dentro da beira do telhado, a 57 m, com os cabos descendo da ponta até o telhado. A ponta foi
+    corrigida depois (mais abaixo): lida de perfil nessa foto, ela tinha saído a 58 m e uns 21 m para dentro do contorno.
 - **A seção em triângulo.** De frente, a treliça mostra duas cordas a 3,6 m uma da outra, com o zigue-zague entre elas. De
   lado ela é um fuso: a terceira corda corre até 3,4 m para dentro da curva.
   - As cordas são mais grossas que o zigue-zague, com uma travessa a cada dois passos.
@@ -16997,6 +16999,93 @@ O gerador ganhou estas opções:
 - na fachada: `fachada.perfil` (`base`, `faixa`, `capuz`) e `celas`;
 - na treliça: `fundo`, `grossa`, `fina`, `travessas`, `afina` e `cabos`;
 - no anel de luz: `anelLuz.luz` e `anelLuz.naFachada`.
+
+### Escadas, alturas dos lances, túnel e ponta das treliças, pelos prints calibrados (dono, 22/12/2026)
+
+Ainda pelos dois pedidos de cima ("Corrija os lances de arquibancada com as escadas entre os lances pra ficar batendo com
+os prints internos do estádio" e "Observe bem como esses arcos da fachada do estádio são curvados. Replique fielmente sem
+errar"): com a câmera de cada um dos 12 prints do meio do campo calibrada pelas linhas do gramado, as medidas da ficha
+foram ajustadas até o modelo projetado cair em cima do print.
+
+**As escadas do lance de baixo abrem em leque.** Vistas do meio, elas sobem quase em pé e fecham um pouco para o centro da
+foto lá em cima: não saem no raio do meio do campo nem em esquadro com o muro. Isto revê as escadas radiais de antes (uma
+a cada 9,3° atrás dos gols e 15,6° nas laterais).
+- **O foco** (`foco` no trecho, que `colunasDe` passou a aceitar). Cada escada parte do muro da frente no ângulo dela e vai
+  até o fundo na linha que vem de um ponto atrás do meio do campo, do lado oposto ao lance (`foco: d`, a d metros do meio
+  do campo; `[ângulo, d]` fixa o ângulo, aqui no eixo do campo): 20 m no lance sul (`[180, 20]`), 30 m no norte
+  (`[0, 30]`), 90 m no oeste (`[90, 90]`) e 160 m no leste (`[270, 160]`, quase em esquadro com o muro).
+- **Os lugares, no pé de cada escada:**
+  - atrás dos gols, em graus, com o gol no meio de duas. `castLeque(centro, ini, passo, n)` dá centro ± (ini + passo × k),
+    com k de 0 a n − 1: no norte, `castLeque(180, 5, 9.6, 5)`, a ±5° e daí a cada 9,6°; no sul, `castLeque(0, 5, 9.2, 5)`,
+    também a ±5° e daí a cada 9,2°;
+  - nas laterais, em metros ao longo do muro reto, a 46 m do meio do campo. `castLequeMuro(centro, ini, passo, n)` faz a
+    mesma conta em metros e leva cada distância s ao ângulo atan(s / 46): no leste, `castLequeMuro(90, 0, 14.4, 4)`, uma
+    no meio do campo e as outras a cada 14,4 m; no oeste, `castLequeMuro(270, 6.6, 17.8, 3)`, o túnel no meio de duas, a
+    6,6 m dele, e as outras a cada 17,8 m.
+- **O ajuste** foi por mínimos quadrados contra os 12 prints (custo 309 no leste e 230 no oeste). No print do gol norte, as
+  escadas do modelo caem em x = 111, 221, 336, 446 e 561 px; as da foto, em 108, 223, 335, 445 e 560.
+
+**O alto do lance de baixo subiu** para bater com os prints (`h: [0.5, X]` de cada trecho): 8,1 m no leste (era 6,45),
+8,75 m no oeste (era 7,8) e 7,9 m atrás dos gols (era 7,45). No print da lateral leste, o alto do lance cai agora em
+y = 1256 px, e o da foto está em 1262.
+
+**O túnel dos jogadores**, medido no print do meio do campo para o oeste: a abertura com a moldura branca tem 5,4 m de
+largura por 2,8 m de altura (o bloco branco da ficha, 5,6 por 2,9 m), e a boca escura, uns 4,2 por 2,1 m. Antes o bloco
+tinha 7,4 por 3,4 m, com a boca de 5,8 por 2,7.
+
+**As 60 treliças começam em 3°** (`pilares.desde: 3`) e seguem uma a cada 6°. Assim, o meio de cada ponta e de cada
+lateral cai num vão entre duas treliças, e não numa delas, como no satélite e nas fotos (na da esplanada, o vão circulado
+pelo dono é o do meio). As placas da fachada e o vão escuro atrás de cada treliça vêm junto.
+
+**A ponta das treliças, corrigida.** A foto de frente do vitral é esticada umas 1,72 vez na largura: as nervuras do vidro
+pedem uma escala na horizontal, e o vidro e as treliças, outra na vertical. Por isso a ponta lida de perfil nela (uns 21 m
+para dentro do contorno, a 58 m) tinha saído inflada. Com a ponta solta no ajuste das duas fotos calibradas (a de frente e
+a da esplanada), ela fica só uns 5 m para dentro do contorno, a 57 m; o custo na foto da esplanada cai de 85 para 16.
+- O arco agora é uma parábola: 15,2 − 20,2 × (altura/57)^1,8 m fora do contorno (`trelica.caminho`).
+- Embaixo, é o mesmo arco de antes. Em cima, vira uma lança bem mais em pé: o fim fica a uns 30° da vertical, contra uns
+  55° antes. A treliça cruza o contorno a uns 49 m e passa por cima da beira do telhado a uns 54 m, já perto da ponta.
+
+O gerador ganhou `foco` no trecho do anel (ou no anel inteiro), em `colunasDe`, e `pilares.desde` na fachada.
+
+### O vidro do vitral por fora das treliças, e as 60 treliças iguais (dono, 22/12/2026)
+
+Pelos pedidos do dono, com duas fotos de perto do vitral e uma aérea: "a treliça da área da fachada de vidro verde passa
+por dentro do vidro, ela é uma treliça com o layout igual o das demais", "aqui da pra ter uma noção também" e "são 60
+treliças no total".
+
+**As 60 treliças são iguais**, também as do vitral. Antes, em cima do vitral elas nasciam no alto do vidro
+(`sobreVitral`). Agora todas descem até o chão, e a opção `sobreVitral` saiu do gerador.
+
+**O vidro passa por fora delas.** Fica 0,6 m para fora da corda de fora da treliça, em cada altura (`vitral.envolve`), e
+vai do forro do térreo, a 9,5 m (`vitral.base`), até o alto da fachada, a 35,2 m. Isto substitui o barril deitado de antes e
+as pontas arredondadas (`vitral.ponta` e `vitral.pontaAlt`, tirados da ficha).
+- Cada treliça vira uma nervura branca no vidro, de 0,8 m (`nervura.larg`), uma a cada 6°.
+- Embaixo do vidro aparecem os pés de cada treliça, em V, até o chão. Os pés soltos de antes (`vitral.pes`) só saem
+  quando a ficha pede, e a do Castelão não pede mais.
+- Em cima do vidro, uma tampa da cor do telhado (`vitral.corTopo`) fecha até a beira da cobertura. Dali as treliças seguem
+  em lança.
+- O satélite confirma: visto de cima, o vidro vai até uns 14 m fora do contorno, onde passam as treliças.
+
+**O vitral vai de 237,5° a 302,5°.** São 10 treliças por dentro do vidro (de 243° a 297°) e as duas da ponta (237° e 303°)
+por fora, brancas e inteiras, com o vidro começando colado nelas: é assim na foto aérea e na da ponta. Os limites ficam no
+meio das células, para pegar da primeira à última célula de placa depois da folga das treliças da ponta. Antes o vitral ia
+de 213° a 327° (a lateral inteira dos camarotes) e depois de 236° a 304°.
+
+**As pontas do vidro**, pela foto da ponta, no plano radial:
+- uma beira cinza-azulada de 2,5 m, colada no vidro (`vitral.beira`);
+- daí até a fachada comum, o vão escuro (`vitral.corTampa`);
+- o leque de 9 barras brancas, que sai de um cubo na fachada, no meio da altura, e abre até a beira (`vitral.leque`).
+
+**O fuso das treliças afina mais depressa.** A foto aérea foi calibrada pelos pés e pelas pontas das 10 treliças do
+vitral, e também é esticada, 1,42 vez na largura. Nela, acima do vidro a treliça tem só uns 1 m de largura, e o fuso de
+antes chegava ao alto da fachada com uns 3,2 m.
+- O fuso agora é mais largo a 36% do comprimento (`bojo`, era 42%).
+- Afina até 30% dessa largura a 60% do comprimento e daí segue em lança, afinando reto até a ponta
+  (`trelica.lanca: [0.6, 0.3, 0.05]`).
+- Na foto da esplanada norte, o fuso novo também fica mais parecido: largo embaixo e fino em cima.
+
+O gerador ganhou `vitral.envolve`, `vitral.corTopo`, `vitral.corTampa`, `vitral.beira`, `vitral.leque`, `nervura.larg` e
+`trelica.lanca`. `vitral.pes` ficou opcional.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

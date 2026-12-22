@@ -63,11 +63,19 @@ const castMais = (c, d) => ({ forma: 'raios', a: c.a + d, b: c.b + d, raios: c.r
 /* o muro da frente do lance de baixo (a foto de trás do gol norte, 22/12/2026, calibrada pelas linhas do campo): 66 m do meio
    do campo atrás dos gols, 46 m nas laterais e o canto de uns 20 m */
 const CAST_MURO = { a: 66, b: 46, r: 20 };
-/* AS ESCADAS DO LANCE DE BAIXO SÃO RADIAIS (os prints do meio do campo, 22/12/2026: vista do meio, cada escada sai em pé na
-   foto, o mesmo ângulo embaixo e em cima — ela abre em leque do meio do campo, não em esquadro com o muro): atrás de cada gol uma
-   a cada 9,3°, com o gol no meio de duas (±4,5°); nas laterais uma a cada 15,6°, com uma no meio do campo */
+/* AS ESCADAS DO LANCE DE BAIXO ABREM EM LEQUE (os prints do meio do campo, 22/12/2026, com a câmera de cada um calibrada: o pé
+   e o alto de cada escada medidos no print e o lugar, o passo e o leque ajustados até a linha projetada cair em cima, com
+   uns 4 a 6 px de erro). Vista do meio, cada escada sobe quase em pé, fechando um pouco pro centro da foto — nem no raio do
+   meio do campo, nem em esquadro com o muro: o leque sai de um ponto no eixo, ATRÁS do meio do campo, do outro lado (`foco:
+   [ângulo, distância]` no trecho) — 30 m atrás do gol norte, 20 m atrás do sul, 160 m no leste (quase em esquadro) e 90 m no
+   oeste. Os lugares, no pé de cada uma:
+   - atrás de cada gol, com o gol no meio de duas: a ±5° e daí a cada 9,6° no norte e 9,2° no sul;
+   - nas laterais, a conta é em METROS AO LONGO DO MURO RETO (a 46 m do meio do campo), não em graus: no leste uma no meio do
+     campo e as outras a cada 14,4 m; no oeste o túnel dos jogadores fica no meio de duas, a 6,6 m dele, e as outras a cada
+     17,8 m */
 const castLeque = (centro, ini, passo, n) => { const out = []; for (let k = 0; k < n; k++) out.push(centro + ini + passo * k, centro - ini - passo * k); return out.filter((a, i, l) => l.indexOf(a) === i); };
-const CAST_ESC_GOL = castLeque(0, 4.5, 9.3, 5).concat(castLeque(180, 4.5, 9.3, 5)), CAST_ESC_LADO = castLeque(90, 0, 15.6, 4).concat(castLeque(270, 0, 15.6, 4));
+const castLequeMuro = (centro, ini, passo, n, d = CAST_MURO.b) => [].concat(...Array.from({ length: n }, (_, k) => { const g = Math.atan((ini + passo * k) / d) * 180 / Math.PI; return g ? [centro + g, centro - g] : [centro]; }));
+const CAST_ESC_NORTE = castLeque(180, 5, 9.6, 5), CAST_ESC_SUL = castLeque(0, 5, 9.2, 5), CAST_ESC_LESTE = castLequeMuro(90, 0, 14.4, 4), CAST_ESC_OESTE = castLequeMuro(270, 6.6, 17.8, 3);
 /* AS BOCAS DO LANCE DE CIMA, nos ângulos medidos nos prints (a placa verde de cada uma): atrás do gol norte em 162,5°, 174,2°,
    185,6° e 197,3° (o gol no meio de duas), no canto em 119,6°–152°, na lateral leste em 28,4°–105,5° (uma no meio do campo);
    o outro lado do eixo e o sul, pelo espelho */
@@ -101,10 +109,10 @@ export const FICHAS = {
          brancos); no oeste, debaixo dos camarotes, ele vai mais fundo e mais alto. As escadas, nos lugares dos prints */
       { dentro: CAST_MURO, fora: castMais(CAST_FASCIA, 3), h: [0.5, 7.4], corredorFrente: 1.2, passoFileira: 0.8, muretaAlt: 1, rodape: [0.45, '#4b3d33'], corMureta: '#a5a8a6',
         trechos: [
-          { de: -43.2, ate: 36, corteDe: CAST_VB[1], corteFaixa: 6, h: [0.5, 7.45], escadasEm: CAST_ESC_GOL, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
-          { de: 40, ate: 141.5, h: [0.5, 6.45], escadasEm: CAST_ESC_LADO, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO },
-          { de: 145.5, ate: 223.2, corteAte: -CAST_VB[1], corteFaixa: 6, h: [0.5, 7.45], escadasEm: CAST_ESC_GOL, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
-          { de: 225.3, ate: 314.7, corteDe: -CAST_VB[0], corteAte: CAST_VB[0], corteFaixa: 6, fora: castMais(CAST_FASCIA, 9.5), h: [0.5, 7.8], escadasEm: CAST_ESC_LADO, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO }]
+          { de: -43.2, ate: 36, corteDe: CAST_VB[1], corteFaixa: 6, foco: [180, 20], h: [0.5, 7.9], escadasEm: CAST_ESC_SUL, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
+          { de: 40, ate: 141.5, foco: [270, 160], h: [0.5, 8.1], escadasEm: CAST_ESC_LESTE, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO },
+          { de: 145.5, ate: 223.2, corteAte: -CAST_VB[1], corteFaixa: 6, foco: [0, 30], h: [0.5, 7.9], escadasEm: CAST_ESC_NORTE, ...CAST_BAIXO, ...CAST_FUNDO_BRANCO },
+          { de: 225.3, ate: 314.7, corteDe: -CAST_VB[0], corteAte: CAST_VB[0], corteFaixa: 6, foco: [90, 90], fora: castMais(CAST_FASCIA, 9.5), h: [0.5, 8.75], escadasEm: CAST_ESC_OESTE, ...CAST_BAIXO, ...CAST_FUNDO_ESCURO }]
           .concat(CAST_VAOS_BAIXO.map(([de, ate, c]) => ({ de, ate, ...c, tipo: 'passagem', cor: '#b9b7ae' }))) },
       /* A LATERAL SUL TEM QUATRO LANCES (dono, 18/11/2026: "a arquibancada lateral a sul de quem está vendo a tela do jogo.
          Ela tem 4 lances de arquibancada, com as duas do meio sendo camarotes"): no meio da lateral de baixo, entre o lance
@@ -164,8 +172,9 @@ export const FICHAS = {
     /* OS DOIS TELÕES pendurados debaixo da cobertura, um atrás de cada gol (as fotos do meio do campo, 22/12/2026) */
     blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true },
       /* (o TÚNEL DOS JOGADORES, no meio da lateral oeste: a boca escura com a moldura branca, saindo da frente do lance de baixo —
-         o print do meio do campo pro oeste, 22/12/2026) */
-      { u: 0, v: -47.6, w: 7.4, d: 3.4, h: 3.4, cor: '#eef0ee' }, { u: 0, v: -46.0, w: 5.8, d: 0.3, h: 2.7, cor: '#1c1e20' }],
+         o print do meio do campo pro oeste, 22/12/2026, medido com a câmera calibrada: 5,4 m de largura por 2,8 m de altura, a
+         boca de uns 4,2 por 2,1 m) */
+      { u: 0, v: -47.6, w: 5.6, d: 3.4, h: 2.9, cor: '#eef0ee' }, { u: 0, v: -46.0, w: 4.2, d: 0.3, h: 2.1, cor: '#1c1e20' }],
     /* A FACHADA (dono, 18/11/2026, com a foto de perto: "parece um metal encaixado um no outro entre as treliças. A fachada
        da parte do camarote é um vidro de cor verde escuro"): placas de metal cinza em fileiras, uma encaixada na outra; na
        lateral sul, a dos camarotes, o vidro verde-escuro. AS TRELIÇAS NÃO FAZEM CURVA ("é apontada pra cima"): cada uma sobe
@@ -174,9 +183,23 @@ export const FICHAS = {
        A FACHADA EM TIGELA (dono, 22/12/2026, com três fotos aéreas: "replique fielmente"): a parede sai quase a prumo do chão e
        abre pra fora até encostar na beira da cobertura (4 m a mais na altura dela), e as treliças vêm junto, a uns 6 m do
        vidro — de longe elas desenham o arco da tigela; a ponta continua passando a beira do telhado */
-    /* O VITRAL (dono, 22/12/2026: "Essa parte central é um vitral verde"): a lateral sul quase toda, de 213° a 327° (as fotos de
-       frente mostram uns 11 vãos de vidro entre as treliças que descem até o chão nas pontas), verde-escuro quase azulado,
-       clareando pro alto onde espelha o céu */
+    /* O VITRAL (dono, 22/12/2026: "Essa parte central é um vitral verde"): no meio da lateral dos camarotes, de 237,5° a 302,5°
+       (o satélite: a faixa de vidro azulado vista de cima vai de 34,5° de um lado a 34,5° do outro, medida do meio do campo — as pontas, abaixo;
+       a foto de frente: 10 nervuras brancas e 11 vãos de vidro, o meio num vão). Verde-escuro quase azulado, clareando pro
+       alto onde espelha o céu. (Antes ia de 213° a 327°, a lateral inteira dos camarotes, com o dobro de nervuras da foto: o
+       anel de dentro dos camarotes vai até lá, o vidro de fora não.)
+       O VIDRO POR FORA DAS TRELIÇAS (dono, 22/12/2026, com duas fotos de perto e uma aérea: "a treliça da área da fachada de
+       vidro verde passa por dentro do vidro, ela é uma treliça com o layout igual o das demais"; "são 60 treliças no total"):
+       as treliças do vitral são as mesmas das outras, do chão até a ponta, e o vidro passa POR FORA delas, colado na corda
+       de fora (`envolve`, 0,6 m) — do forro do térreo, a 9,5 m, como no resto da volta, até o alto da fachada. Por isso, de
+       longe, cada treliça vira uma nervura branca no vidro; embaixo do vidro aparecem os pés dela, em V, até o chão (as
+       fotos de perto); em cima, ela sai do vidro e segue em lança. O satélite confirma: vista de cima, a faixa de vidro vai
+       até uns 14 m fora do contorno, onde terminam as treliças. Em cima do vidro, a TAMPA da cor do telhado vai até a beira
+       da cobertura. AS PONTAS (a foto da ponta do vitral e a aérea): a treliça da ponta (237° e 303°) fica FORA do vidro,
+       branca e inteira, com o vidro começando colado nela, do lado de dentro — por isso o vitral vai de 237,5° a 302,5°
+       (o meio das células): a primeira e a última célula de placa depois da folga da treliça da ponta. Na ponta do vidro,
+       a BEIRA cinza-azulada, uns 2,5 m de largura no plano radial, e daí até a fachada comum o vão escuro com o LEQUE de
+       barras brancas saindo de um cubo na fachada e abrindo até a beira (`beira`, `corTampa`, `leque`) */
     /* (A FACHADA SOLTA DA ARQUIBANCADA, 22/12/2026: corre no contorno dela, uns 6 m por fora da viga do lance de cima — por
        dentro é a faixa clara dos prints —, do chão até a beira da cobertura) */
     /* O PERFIL DA FACHADA (dono, 22/12/2026, com a foto da esplanada norte circulada: "Observe o formato dessa fachada pra
@@ -188,8 +211,8 @@ export const FICHAS = {
          35,2 m, 7,9 m pra dentro da faixa, chegando lá a uns 43° da vertical (o perfil da ponta norte na foto de frente do
          vitral, medido ponto a ponto; o corte do projeto). Acima das placas claras, de 21 m pra cima, é o CAPUZ escuro com
          a grade clara dos caixilhos. Por dentro, o capuz é o anel claro dos prints;
-       - o vitral é o mesmo barril de antes, terminando na mesma beira */
-    fachada: { contorno: castMais(CAST_COB, -3.7), h: 35.2, vitral: { de: 213, ate: 327, base: 7, pe: 3, m: 3.5, uc: 0.3, topo: -2.9, cor: '#1a302f', cor2: '#5d7a7e', corBase: '#2a2e30', nervura: { cada: 13, cor: '#eceeee' }, pes: { abre: 1.4 } },
+       - o vitral passa por fora das treliças (o comentário dele, acima) */
+    fachada: { contorno: castMais(CAST_COB, -3.7), h: 35.2, vitral: { de: 237.5, ate: 302.5, base: 9.5, envolve: 0.6, cor: '#1c3232', cor2: '#7f989b', corBase: '#2a2e30', corTampa: '#202529', beira: { larg: 2.5, cor: '#4a5560' }, corTopo: '#f5f5f1', nervura: { cor: '#eceeee', larg: 0.8 }, leque: { n: 8, cor: '#eef0f0' } },
       cor: '#9ea3a6', celas: { folga: 3.6, n: 4 },
       /* (a baia entre duas treliças, de perto na foto da esplanada — dono, 22/12/2026: "Observe o formato dessa fachada pra
          replicar melhor": embaixo o térreo escuro e recuado, com a laje clara do primeiro andar saindo 1,4 m (a placa verde
@@ -199,22 +222,30 @@ export const FICHAS = {
       perfil: { base: { ate: 9.5, recuo: 0, cor: '#2e3235', corForro: '#575c5f', lajes: [[4.3, 5.6, 1.4, '#cbc4b4'], [3, 3.5, 0.6, '#b3ad9e']] },
         faixa: { ate: 21, sai: 5, fileiras: 2, colunas: 2, cor: '#959a9c', cor2: '#8e9395', moldura: '#cbcfd0', junta: '#8a8f91', fundo: 1.6, corFolga: '#5b6165', corLado: '#3a3e41' },
         capuz: { de: 15, entra: 7.9, fatias: 12, cor: '#464c50', grade: { cor: '#b5bbbd', cada: 3 } } },
-      pilares: { n: 60, h: 41, pe: 15, topo: 6, esp: 1.3, fundo: 2.6, cor: '#eef0f0',
+      /* (as 60 treliças, uma a cada 6°, começando em 3°: no meio de cada ponta e de cada lateral fica um vão, não uma treliça —
+         o satélite e a foto da esplanada, onde o vão circulado pelo dono é o do meio) */
+      pilares: { n: 60, desde: 3, h: 41, pe: 15, topo: 6, esp: 1.3, fundo: 2.6, cor: '#eef0f0',
         /* (de frente, a treliça tem uns 3,6 m de largura nas duas cordas de fora; de lado, uns 3,4 m de fundo até a corda de
            dentro — a seção em triângulo; as cordas mais grossas que o zigue-zague, e a travessa de través a cada dois passos) */
-        trelica: { larg: 3.6, fundo: 3.4, grossa: 1.25, fina: 0.65, travessas: 2, passos: 24, esp: 0.45, bojo: 0.42, afina: 1.3, /* (a CURVA da treliça, pela foto da esplanada e pela da bilheteria, 22/12/2026: nasce no chão longe da fachada, sobe
+        trelica: { larg: 3.6, fundo: 3.4, grossa: 1.25, fina: 0.65, travessas: 2, passos: 24, esp: 0.45, bojo: 0.36, afina: 1.3, lanca: [0.6, 0.3, 0.05], /* (a CURVA da treliça, pela foto da esplanada e pela da bilheteria, 22/12/2026: nasce no chão longe da fachada, sobe
              num arco de barriga pra fora que vem chegando nela e termina em lança passando a beira do telhado) */
           /* (O ARCO, pela foto da esplanada norte — dono, 22/12/2026: "Observe bem como esses arcos da fachada do estádio são
-             curvados. Replique fielmente sem errar" — e medido DE PERFIL na ponta norte da foto de frente do vitral, onde a
-             treliça do eixo aparece de lado, na mesma escala do capuz: é UM ARCO SÓ, de barriga pra fora em relação à corda.
-             Nasce no chão uns 15 m fora do contorno (10 m fora da faixa de placas), sobe quase a prumo e vai deitando pra
-             dentro sem parar, uns 6 a 8 m fora da faixa e do capuz; passa por cima da beira do telhado a uns 41 m e termina em
-             lança POR CIMA da cobertura, a 58 m, uns 18 m pra dentro da beira; da ponta descem os cabos até o telhado. A foto
-             da esplanada, calibrada, pede o pé ainda mais longe e a ponta na mesma linha de visada. O fuso é mais largo a uns
-             40% do comprimento, na altura da faixa de placas, e afina até a ponta fina) */
-          caminho: [[15.2, 0], [14.7, 6], [13.5, 14.1], [12.1, 20.8], [10.2, 26.3], [8.5, 30.8], [6, 34.1], [2.4, 37.7], [-1.7, 41.6], [-4.5, 44.4], [-9.5, 50.2], [-14.3, 53.5], [-19, 56.9], [-21.2, 58.3]], cabos: [[-45, 44.2]],
-          /* (em cima do vitral a treliça nasce na beira de cima do vidro) */
-          sobreVitral: [213, 327, 33, 2.4] } } },
+             curvados. Replique fielmente sem errar": é UM ARCO SÓ, de barriga pra fora em relação à corda. Nasce no chão uns
+             15 m fora do contorno (10 m fora da faixa de placas), sobe quase a prumo e vai deitando pra dentro sem parar, uns 6
+             a 8 m fora da faixa e do capuz, e termina em lança por cima da beira do telhado; da ponta descem os cabos até o
+             telhado.
+             O FUSO E A LANÇA (dono, 22/12/2026, com a foto aérea do vitral: "aqui da pra ter uma noção também"; calibrada pelos
+             pés e pelas pontas das 10 treliças do vitral — ela também é esticada, 1,42 vez na largura): a treliça é larga só
+             embaixo — o bojo, na altura da faixa de placas, a 36% do comprimento — e afina depressa até o alto da fachada; dali
+             pra cima é uma LANÇA de uns 1 m de largura, que afina reto até a ponta (`lanca`). Antes o fuso afinava devagar e
+             chegava no alto da fachada com 3,2 m, o triplo da foto.
+             A PONTA, CORRIGIDA (22/12/2026, as duas fotos calibradas de novo): a foto de frente do vitral é esticada 1,72 vez na
+             largura — as 10 nervuras pedem uma escala na horizontal e o vidro e as treliças outra na vertical —, e o recuo da
+             ponta medido de perfil nela tinha saído inflado; com a ponta solta no ajuste, as 16 pontas da foto de frente e as
+             da foto da esplanada pedem a ponta a só uns 5 m pra dentro do contorno, a 57 m (o custo da esplanada cai de 85
+             pra 16). O arco é uma parábola: 15,2 - 20,2 x (altura/57)^1,8 m fora do contorno — embaixo igual ao de antes, em
+             cima uma lança bem mais em pé) */
+          caminho: [[15.2, 0], [14.85, 6], [13.57, 14.1], [11.91, 20.8], [10.18, 26.3], [8.53, 30.8], [7.19, 34.1], [5.6, 37.7], [3.74, 41.6], [2.32, 44.4], [-0.87, 50.2], [-2.82, 53.5], [-5, 57]], cabos: [[-45, 44.2]] } } },
     entorno: [
       { tipo: 'rua', de: [-260, 150], ate: [260, 150], larg: 14 }, { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 14 },
       { tipo: 'rua', de: [-196, -200], ate: [-196, 200], larg: 14 }, { tipo: 'rua', de: [196, -200], ate: [196, 200], larg: 14 },
