@@ -22,7 +22,8 @@ confere, célula a célula, que cada bonde chega da saída dele até a entrada.
 
   python3 ferramentas/blender/arredores_planta.py dados.json pontos.mjs satelite.jpg solido.json planta.json [CEL=16]
 """
-import json, sys, zlib
+import json, sys, zlib, warnings
+warnings.filterwarnings('ignore', category=DeprecationWarning)
 from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw
@@ -160,70 +161,6 @@ piscinas = soma(Polygon(a['pts']).buffer(0) for a in d['areas'] if a['tipo'] == 
 VERDE = ('landuse=grass', 'leisure=garden', 'leisure=park', 'natural=wood', 'leisure=pitch', 'landuse=meadow', 'natural=scrub')
 verde = soma(Polygon(a['pts']).buffer(0) for a in d['areas'] if a['tipo'] in VERDE and len(a['pts']) > 2).difference(via).difference(piso)
 
-# ---------------- O QUE SE ANDA ----------------
-bloq = unary_union([casas.buffer(0.15), particular, soma(LineString(c['pts']).buffer(0.3) for c in cercas),
-                    soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas])
-anda_g = QUADRO.difference(bloq)
-
-
-# ---------------- AS GRADES (CEL px) ----------------
-def pintar(img, g, valor):
-    dr = ImageDraw.Draw(img)
-    cel = lambda c: [((WA / 2 + (x - cu) * S) / CEL, (HA / 2 - (y - cv) * S) / CEL) for x, y in c]
-    for p in getattr(g, 'geoms', [g]):
-        if p.geom_type != 'Polygon' or p.is_empty: continue
-        dr.polygon(cel(p.exterior.coords), fill=valor)
-        for r in p.interiors: dr.polygon(cel(r.coords), fill=0)
-
-
-img = Image.new('L', (COLS, ROWS), 0); pintar(img, anda_g, 1); anda = np.asarray(img).astype(np.uint8)
-por_altura = {}
-for p in predios: por_altura.setdefault(int(round(p['altura'] * 10)), []).append(p['g'])
-img = Image.new('I', (COLS, ROWS), 0)
-for h in sorted(por_altura): pintar(img, unary_union(por_altura[h]), h)
-pintar(img, SOLIDO, 300)
-pintar(img, unary_union([soma(LineString(m).buffer(0.6) for m in muros), soma(LineString(c['pts']).buffer(0.6) for c in cercas)]).difference(casas), 22)
-alt = np.asarray(img).astype(np.int32)
-img = Image.new('I', (COLS, ROWS), 0); pintar(img, calcada, 15); pisos = np.asarray(img).astype(np.int32)
-
-
-# ---------------- CONFERE: cada bonde chega na entrada dele ----------------
-def bfs(a, b):
-    (c0, r0), (c1, r1) = a, b
-    if not (0 <= r0 < ROWS and 0 <= c0 < COLS and anda[r0, c0]): return None
-    vis = np.zeros(anda.shape, dtype=bool); vis[r0, c0] = True; fila = deque([(r0, c0, 0)])
-    while fila:
-        r, c, n = fila.popleft()
-        if abs(r - r1) <= 2 and abs(c - c1) <= 2: return n
-        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            rr, cc = r + dr, c + dc
-            if 0 <= rr < ROWS and 0 <= cc < COLS and anda[rr, cc] and not vis[rr, cc]:
-                vis[rr, cc] = True; fila.append((rr, cc, n + 1))
-    return None
-
-
-def livre(x, y):
-    """o ponto (px) cai na célula andável mais perto"""
-    c, r = int(x / CEL), int(y / CEL)
-    if 0 <= r < ROWS and 0 <= c < COLS and anda[r, c]: return x, y
-    for raio in range(1, 40):
-        for dr in range(-raio, raio + 1):
-            for dc in ((-raio, raio) if abs(dr) != raio else range(-raio, raio + 1)):
-                rr, cc = r + dr, c + dc
-                if 0 <= rr < ROWS and 0 <= cc < COLS and anda[rr, cc]: return (cc + 0.5) * CEL, (rr + 0.5) * CEL
-    return x, y
-
-
-for lista in ('spawns', 'entradas', 'pmPostos', 'fugas'):
-    for m in cena.get(lista, []): m['x'], m['y'] = (round(v) for v in livre(m['x'], m['y']))
-ent = {e['id']: e for e in cena['entradas']}
-conferencia = []
-for sp in cena['spawns']:
-    e = ent.get(sp.get('entrada'))
-    if not e: continue
-    n = bfs((int(sp['x'] / CEL), int(sp['y'] / CEL)), (int(e['x'] / CEL), int(e['y'] / CEL)))
-    conferencia.append((sp['id'], e['id'], None if n is None else round(n * CEL / S)))
-log('chega na entrada (m andados):', conferencia)
 
 
 # ---------------- SAÍDA ----------------
@@ -255,7 +192,6 @@ def mascara(arr):
     return ';'.join(out)
 
 
-meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
 pontos = []
 for pt in P['pontos']:
     if pt['k'] in ('arvore', 'poste_luz', 'semaforo', 'ponto_onibus', 'banco', 'lixeira', 'hidrante', 'orelhao', 'placa_pare', 'placa', 'outdoor'):
@@ -387,6 +323,265 @@ log('esplanada (vias de serviço perto do estádio): %.0f m²' % esplanada_srv.a
 log('fachadas pra rua:', sum(len(p['frente']) for p in predios), 'paredes em', sum(1 for p in predios if p['frente']), 'prédios')
 log('detalhe: %d faixas, %d postes de rede (%d do mapa), %d vãos de fio' % (len(faixas), len(rede), sum(1 for pt in P['pontos'] if pt['k'] == 'poste_rede'), len(fios)))
 
+# ---------------- PUXAR A CIDADE ATÉ O ESTÁDIO ----------------
+# (dono, 22/12/2026: "Reduza o mapa do Castelão pro estádio ficar todo sem essa esplanada e a entrada do estádio ser toda na
+# calçada"). Em cada rumo a partir do meio do estádio, a faixa entre a parede (+ a calçada de CALC_EST m) e o primeiro asfalto
+# de rua de verdade some, e o que está além anda pra dentro esse tanto. O corte é suavizado entre rumos vizinhos (sem passar
+# do que cada rumo tem), pra rua não quebrar. O prédio anda inteiro (não entorta); o ponto que cai na faixa sai.
+import math
+PUXAR = '--sem-puxar' not in sys.argv
+CALC_EST = 6.0
+from shapely.ops import transform as _transf
+from shapely.geometry import LinearRing
+centro = SOLIDO.centroid; CX, CY = centro.x, centro.y
+NB = 720
+anel_rua = so_ruas.intersection(QUADRO)
+Rb = np.zeros(NB); Eb = np.zeros(NB)
+for k in range(NB):
+    a = 2 * math.pi * k / NB; dx, dy = math.cos(a), math.sin(a)
+    raio = LineString([(CX, CY), (CX + dx * 2000, CY + dy * 2000)])
+    ib = raio.intersection(SOLIDO.exterior)
+    pts = [g for g in getattr(ib, 'geoms', [ib]) if g.geom_type == 'Point']
+    Rb[k] = max(math.hypot(g.x - CX, g.y - CY) for g in pts) if pts else 0
+    fora = LineString([(CX + dx * Rb[k], CY + dy * Rb[k]), (CX + dx * 2000, CY + dy * 2000)]).intersection(anel_rua)
+    ds = []
+    for g in getattr(fora, 'geoms', [fora]):
+        if g.is_empty: continue
+        for c in (g.coords if g.geom_type == 'LineString' else [(g.x, g.y)] if g.geom_type == 'Point' else []):
+            ds.append(math.hypot(c[0] - CX, c[1] - CY))
+    Eb[k] = (min(ds) - Rb[k]) if ds else 0.0
+sh = np.clip(Eb - CALC_EST, 0, 220) if PUXAR else np.zeros(NB)
+# (dono: "deixe de distorcer tanto as ruas, a rotatória não ficou esteticamente agradável": o corte muda devagar de um rumo
+# pro outro — a rua só faz curva suave e a rotatória anda quase inteira; o que sobrar entre o estádio e a rua vira calçada)
+import os as _os
+ERO = int(float(_os.environ.get('PUXA_ERO', '25')) * NB / 360); SIG = float(_os.environ.get('PUXA_SIG', '14')) * NB / 360
+bruto = sh.copy()
+ero = np.array([sh[[(k + j) % NB for j in range(-ERO, ERO + 1)]].min() for k in range(NB)])
+J = int(3 * SIG); ker = np.exp(-0.5 * (np.arange(-J, J + 1) / SIG) ** 2); ker /= ker.sum()
+sh = np.array([sum(ero[(k + j) % NB] * ker[j + J] for j in range(-J, J + 1)) for k in range(NB)])
+sobra = np.clip(bruto - sh, 0, None)
+log('puxada: sobra entre o estádio e a rua — mediana %.0f m, 90%% até %.0f m' % (np.median(sobra), np.percentile(sobra, 90)))
+log('puxada: corte de %.0f a %.0f m (média %.0f m)' % (sh.min(), sh.max(), sh.mean()))
+
+
+def _bin(x, y):
+    a = math.atan2(y - CY, x - CX) % (2 * math.pi); f = a / (2 * math.pi) * NB; k = int(f) % NB; t = f - int(f)
+    return k, (k + 1) % NB, t
+
+
+def polar(x, y):
+    k0, k1, t = _bin(x, y)
+    return Rb[k0] * (1 - t) + Rb[k1] * t + CALC_EST, sh[k0] * (1 - t) + sh[k1] * t
+
+
+def na_faixa(x, y):
+    ini, c = polar(x, y); r = math.hypot(x - CX, y - CY)
+    return ini < r < ini + c - 0.01
+
+
+def puxa(x, y, *z):
+    ini, c = polar(x, y); r = math.hypot(x - CX, y - CY)
+    if r <= ini or r == 0: return (x, y)
+    r2 = ini if r < ini + c else r - c
+    return (CX + (x - CX) * r2 / r, CY + (y - CY) * r2 / r)
+
+
+angs = [2 * math.pi * k / NB for k in range(NB)]
+faixa_corte = Polygon([(CX + math.cos(a) * (Rb[k] + CALC_EST + sh[k] + 0.02), CY + math.sin(a) * (Rb[k] + CALC_EST + sh[k] + 0.02)) for k, a in enumerate(angs)],
+                      [[(CX + math.cos(a) * (Rb[k] + CALC_EST), CY + math.sin(a) * (Rb[k] + CALC_EST)) for k, a in enumerate(angs)]]).buffer(0)
+
+
+def PG(g, passo=3.0):
+    """o polígono ou a linha: tira a faixa, põe ponto a cada `passo` m (a puxada entorta de leve) e puxa"""
+    if g is None or g.is_empty: return g
+    g = g.difference(faixa_corte)
+    if g.is_empty: return g
+    return _transf(puxa, g.segmentize(passo)).buffer(0) if g.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else _transf(puxa, g.segmentize(passo))
+
+
+def PL(pts):
+    """a linha (lista de pontos) puxada: os pedaços que sobram fora da faixa"""
+    if len(pts) < 2: return []
+    g = PG(LineString(pts))
+    return [[[round(x, 2), round(y, 2)] for x, y in s_.coords] for s_ in getattr(g, 'geoms', [g]) if s_.geom_type == 'LineString' and len(s_.coords) > 1]
+
+
+if PUXAR:
+    asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas = \
+        (PG(g) for g in (asfalto, calc_av, calc_rua, piso, verde, canteiro, particular, esplanada_srv, so_ruas))
+    sat_chao = {k: PG(g) for k, g in sat_chao.items()}
+    # (a calçada do estádio: da parede até a rua, onde ficam os portões)
+    calc_est = SOLIDO.buffer(CALC_EST + 4).difference(SOLIDO).difference(asfalto).difference(calc_av)
+    # (a sobra: o anel entre a calçada do estádio e o asfalto, rumo a rumo, também é calçada — a praça de cimento da frente)
+    anel_sobra = Polygon([(CX + math.cos(a) * (Rb[k] + CALC_EST + sobra[k] + 2), CY + math.sin(a) * (Rb[k] + CALC_EST + sobra[k] + 2)) for k, a in enumerate(angs)]).buffer(0)
+    calc_est = unary_union([calc_est, anel_sobra.difference(SOLIDO).difference(asfalto).difference(calc_av)])
+    calc_rua = unary_union([calc_rua, calc_est])
+    for k in list(sat_chao): sat_chao[k] = sat_chao[k].difference(calc_est)
+    piso = piso.difference(calc_est); esplanada_srv = esplanada_srv.difference(calc_est)
+    calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
+    # os prédios andam inteiros (o meio deles manda)
+    novos = []
+    for p in predios:
+        c = p['g'].centroid
+        if na_faixa(c.x, c.y): continue
+        nx_, ny_ = puxa(c.x, c.y); p['g'] = _transf(lambda x, y, *z: (x + nx_ - c.x, y + ny_ - c.y), p['g'])
+        if p['g'].intersects(SOLIDO.buffer(CALC_EST)): continue
+        novos.append(p)
+    log('prédios: %d → %d (os da esplanada saem)' % (len(predios), len(novos))); predios = novos
+    casas = unary_union([p['g'] for p in predios])
+    calc_rua = calc_rua.difference(casas.buffer(0.3)); calcada = unary_union([calc_rua, calc_av]); via = unary_union([asfalto, calcada])
+    particular = particular.difference(calc_est)
+    muros = [m2 for m in muros for m2 in PL(m)]
+    cercas = [dict(c, pts=m2) for c in cercas for m2 in PL(c['pts'])]
+    pontos = [dict(pt, p=[round(v, 2) for v in puxa(*pt['p'])]) for pt in pontos if not na_faixa(*pt['p'])]
+    faixas = [dict(f, p=[round(v, 2) for v in puxa(*f['p'])]) for f in faixas if not na_faixa(*f['p'])]
+    vivos = [i for i, pr in enumerate(postes_rede) if not na_faixa(*pr['p'])]; idx = {o: n for n, o in enumerate(vivos)}
+    postes_rede = [dict(postes_rede[i], p=[round(v, 2) for v in puxa(*postes_rede[i]['p'])]) for i in vivos]
+    fios = [[idx[a], idx[b]] for a, b in fios if a in idx and b in idx]
+    ruas = [dict(r, pts=m2) for r in ruas for m2 in PL(r['pts'])]
+    portoes = [dict(g, u=round(puxa(g['u'], g['v'])[0], 2), v=round(puxa(g['u'], g['v'])[1], 2)) for g in d.get('portoes', [])]
+    filas_uv = [dict(f, pts=[list(puxa(*c)) for c in f['pts']]) for f in d.get('filas', [])]
+    pm_uv = [list(puxa(*c)) for c in d.get('pm', [])]
+    # o quadro novo: o maior retângulo que cabe na borda velha puxada (sem sobrar chão vazio)
+    def lado(a, b, eixo, f):
+        l = _transf(puxa, LineString([a, b]).segmentize(4.0)); return f(c[eixo] for c in l.coords)
+    x0_, x1_, y0_, y1_ = cu - U, cu + U, cv - V, cv + V
+    lado_l = lado((x0_, y0_), (x0_, y1_), 0, max); lado_r = lado((x1_, y0_), (x1_, y1_), 0, min)
+    lado_b = lado((x0_, y0_), (x1_, y0_), 1, max); lado_t = lado((x0_, y1_), (x1_, y1_), 1, min)
+    W_OLD = (U, V, cu, cv)
+    cu_n, cv_n = round((lado_l + lado_r) / 2, 1), round((lado_b + lado_t) / 2, 1)
+    U_n, V_n = math.floor((lado_r - lado_l) / 2), math.floor((lado_t - lado_b) / 2)
+    log('quadro: %.0f × %.0f m → %.0f × %.0f m' % (2 * U, 2 * V, 2 * U_n, 2 * V_n))
+    # (os px velhos do combate → u, v → puxa → px novos)
+    px_velho = px_uv
+    U, V, cu, cv = U_n, V_n, cu_n, cv_n
+    QD = {'u': U, 'v': V, 'cu': cu, 'cv': cv}
+    WA, HA = int(round(2 * U * S)), int(round(2 * V * S)); COLS, ROWS = WA // CEL, HA // CEL
+    QUADRO = box(cu - U, cv - V, cu + U, cv + V); GRANDE = QUADRO.buffer(30, join_style='mitre')
+    px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
+    uv_px = lambda u, v: (round(WA / 2 + (u - cu) * S), round(HA / 2 - (v - cv) * S))
+    def mover_px(m, de=px_velho, esc=1.0):
+        m = dict(m)
+        if 'x' in m: m['x'], m['y'] = uv_px(*puxa(*de(m['x'], m['y'])))
+        if isinstance(m.get('raio'), (int, float)): m['raio'] = round(m['raio'] * esc)
+        if isinstance(m.get('prof'), (int, float)): m['prof'] = round(m['prof'] * esc)
+        if 'pontos' in m: m['pontos'] = [list(uv_px(*puxa(*de(x, y)))) for x, y in m['pontos']]; m['espessura'] = round(m.get('espessura', 8) * esc)
+        if 'de' in m: m['de'] = dict(zip('xy', uv_px(*puxa(*de(m['de']['x'], m['de']['y']))))); m['ate'] = dict(zip('xy', uv_px(*puxa(*de(m['ate']['x'], m['ate']['y']))))); m['espessura'] = round(m.get('espessura', 8) * esc)
+        return m
+    cena = {k: ([mover_px(m) for m in v] if isinstance(v, list) else {a: mover_px(b) for a, b in v.items()} if isinstance(v, dict) else v) for k, v in cena.items()}
+else:
+    portoes, filas_uv, pm_uv = d.get('portoes', []), d.get('filas', []), d.get('pm', [])
+    uv_px = lambda u, v: (round(WA / 2 + (u - cu) * S), round(HA / 2 - (v - cv) * S))
+    mover_px = lambda m, de=None, esc=1.0: m
+
+# AS VARIAÇÕES DA CENA (quem é mandante muda os bondes, as entradas e as fugas): os marcadores da cena 2D de verdade
+# (dados/arredores_cenas.js, a 3,49 px/m no quadro velho) vêm pro quadro novo a 13 px/m
+variantes = {}
+try:
+    import subprocess, os as _os
+    raiz = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    js = subprocess.run(['node', '-e', "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));"
+                         "const A=window.__ARREDORES,o={};for(const k in A) if(k.split('@')[0]===process.argv[2]) o[k]=A[k];"
+                         "process.stdout.write(JSON.stringify(o, (k,v)=>['mascara','poligonos','imagem'].includes(k)?undefined:v))",
+                         _os.path.join(raiz, 'cenario3d', 'dados', 'arredores_cenas.js'), d['id']], capture_output=True, text=True, timeout=60)
+    AR = json.loads(js.stdout or '{}')
+except Exception as e:
+    AR = {}; log('sem as variações:', e)
+for k, R in AR.items():
+    e_ = S / R.get('escala', S); Wv, Hv = R['largura'], R['altura']; Uv, Vv = W_OLD[0] if PUXAR else U, W_OLD[1] if PUXAR else V
+    cu0, cv0 = (W_OLD[2], W_OLD[3]) if PUXAR else (cu, cv)
+    de = lambda x, y, Wv=Wv, Hv=Hv, er=R.get('escala', S): (cu0 + (x - Wv / 2) / er, cv0 - (y - Hv / 2) / er)
+    mv = lambda m: mover_px(m, de, e_) if PUXAR else m
+    variantes[k[len(d['id']):]] = {l: [mv(m) for m in R.get(l) or []] for l in ('spawns', 'entradas', 'fugas', 'pmPostos', 'filas', 'grades')}
+    if isinstance(R.get('assentos'), dict): variantes[k[len(d['id']):]]['assentos'] = {a: mv(b) for a, b in R['assentos'].items()}
+log('variações:', ', '.join(repr(k) for k in variantes))
+
+# ---------------- O QUE SE ANDA ----------------
+bloq = unary_union([casas.buffer(0.15), particular, soma(LineString(c['pts']).buffer(0.3) for c in cercas),
+                    soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas])
+anda_g = QUADRO.difference(bloq)
+
+
+# ---------------- AS GRADES (CEL px) ----------------
+def pintar(img, g, valor):
+    dr = ImageDraw.Draw(img)
+    cel = lambda c: [((WA / 2 + (x - cu) * S) / CEL, (HA / 2 - (y - cv) * S) / CEL) for x, y in c]
+    for p in getattr(g, 'geoms', [g]):
+        if p.geom_type != 'Polygon' or p.is_empty: continue
+        dr.polygon(cel(p.exterior.coords), fill=valor)
+        for r in p.interiors: dr.polygon(cel(r.coords), fill=0)
+
+
+img = Image.new('L', (COLS, ROWS), 0); pintar(img, anda_g, 1); anda = np.asarray(img).astype(np.uint8).copy()
+# (só vale o chão ligado à rede de ruas: o bolsão fechado — o quintal sem saída, o canto entre a grade e o muro — não anda)
+rot = np.zeros(anda.shape, np.int32); tams = [0]
+for r0 in range(ROWS):
+    for c0 in range(COLS):
+        if not anda[r0, c0] or rot[r0, c0]: continue
+        n = len(tams); tams.append(0); rot[r0, c0] = n; pilha = [(r0, c0)]
+        while pilha:
+            r, c = pilha.pop(); tams[n] += 1
+            for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= rr < ROWS and 0 <= cc < COLS and anda[rr, cc] and not rot[rr, cc]: rot[rr, cc] = n; pilha.append((rr, cc))
+maior = int(np.argmax(tams)); anda = (rot == maior).astype(np.uint8)
+log('chão andável: %d pedaços soltos fechados, fica o maior (%d células)' % (len(tams) - 2, tams[maior]))
+por_altura = {}
+for p in predios: por_altura.setdefault(int(round(p['altura'] * 10)), []).append(p['g'])
+img = Image.new('I', (COLS, ROWS), 0)
+for h in sorted(por_altura): pintar(img, unary_union(por_altura[h]), h)
+pintar(img, SOLIDO, 300)
+pintar(img, unary_union([soma(LineString(m).buffer(0.6) for m in muros), soma(LineString(c['pts']).buffer(0.6) for c in cercas)]).difference(casas), 22)
+alt = np.asarray(img).astype(np.int32)
+img = Image.new('I', (COLS, ROWS), 0); pintar(img, calcada, 15); pisos = np.asarray(img).astype(np.int32)
+
+
+# ---------------- CONFERE: cada bonde chega na entrada dele ----------------
+def bfs(a, b):
+    (c0, r0), (c1, r1) = a, b
+    if not (0 <= r0 < ROWS and 0 <= c0 < COLS and anda[r0, c0]): return None
+    vis = np.zeros(anda.shape, dtype=bool); vis[r0, c0] = True; fila = deque([(r0, c0, 0)])
+    while fila:
+        r, c, n = fila.popleft()
+        if abs(r - r1) <= 2 and abs(c - c1) <= 2: return n
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < ROWS and 0 <= cc < COLS and anda[rr, cc] and not vis[rr, cc]:
+                vis[rr, cc] = True; fila.append((rr, cc, n + 1))
+    return None
+
+
+def livre(x, y):
+    """o ponto (px) cai na célula andável mais perto (o que caiu fora do quadro volta pra beira: o bonde chega por ela)"""
+    x = min(max(x, CEL * 1.5), WA - CEL * 1.5); y = min(max(y, CEL * 1.5), HA - CEL * 1.5)
+    c, r = int(x / CEL), int(y / CEL)
+    if 0 <= r < ROWS and 0 <= c < COLS and anda[r, c]: return x, y
+    for raio in range(1, 160):
+        for dr in range(-raio, raio + 1):
+            for dc in ((-raio, raio) if abs(dr) != raio else range(-raio, raio + 1)):
+                rr, cc = r + dr, c + dc
+                if 0 <= rr < ROWS and 0 <= cc < COLS and anda[rr, cc]: return (cc + 0.5) * CEL, (rr + 0.5) * CEL
+    return x, y
+
+
+for lista in ('spawns', 'entradas', 'pmPostos', 'fugas'):
+    for m in cena.get(lista, []): m['x'], m['y'] = (round(v) for v in livre(m['x'], m['y']))
+ent = {e['id']: e for e in cena['entradas']}
+conferencia = []
+for sp in cena['spawns']:
+    e = ent.get(sp.get('entrada'))
+    if not e: continue
+    n = bfs((int(sp['x'] / CEL), int(sp['y'] / CEL)), (int(e['x'] / CEL), int(e['y'] / CEL)))
+    conferencia.append((sp['id'], e['id'], None if n is None else round(n * CEL / S)))
+log('chega na entrada (m andados):', conferencia)
+for nome_v, vv in variantes.items():
+    for lista in ('spawns', 'entradas', 'pmPostos', 'fugas'):
+        for m in vv.get(lista, []): m['x'], m['y'] = (round(v) for v in livre(m['x'], m['y']))
+    ev = {e['id']: e for e in vv['entradas']}
+    conf = [(sp['id'], None if not ev.get(sp.get('entrada')) else bfs((int(sp['x'] / CEL), int(sp['y'] / CEL)),
+            (int(ev[sp['entrada']]['x'] / CEL), int(ev[sp['entrada']]['y'] / CEL)))) for sp in vv['spawns']]
+    log('  variação %r:' % (nome_v or 'base'), [(a, None if n is None else round(n * CEL / S)) for a, n in conf])
+meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
+
 saida = {
     'id': d['id'], 'nome': d['nome'], 'quadro': QD, 'escala': S, 'largura': WA, 'altura': HA, 'celula': CEL,
     'chao': {'asfalto': polis(asfalto.difference(esplanada_srv)), 'esplanada': polis(esplanada_srv), 'calcada': polis(calc_rua), 'calcada_av': polis(calc_av), 'piso': polis(piso), 'canteiro': polis(canteiro.intersection(GRANDE)),
@@ -396,7 +591,7 @@ saida = {
     'faixas': faixas, 'postes_rede': postes_rede, 'fios': fios,
     'predios': [{k: v for k, v in p.items() if k != 'g'} | {'pts': [[round(x, 2), round(y, 2)] for x, y in p['g'].exterior.coords[:-1]]} for p in predios],
     'muros': muros, 'cercas': cercas, 'pontos': pontos, 'solido': [[round(x, 2), round(y, 2)] for x, y in SOLIDO.exterior.coords[:-1]],
-    'portoes': d.get('portoes', []), 'filas': d.get('filas', []), 'pm': d.get('pm', []),
+    'portoes': portoes, 'filas': filas_uv, 'pm': pm_uv, 'variantes': variantes,
     'grades': {'mascara': mascara(anda), 'alturas': rle(alt), 'pisos': rle(pisos)},
     'cena': cena, 'conferencia': conferencia,
 }

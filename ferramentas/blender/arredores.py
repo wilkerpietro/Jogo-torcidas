@@ -555,7 +555,8 @@ nome = D['id'].replace('estadio-', 'estadio_')
 dados = dict(id=D['id'] + '-3d', base=D['id'], familia='arredores-' + D['id'], nome=D['nome'], largura=D['largura'], altura=D['altura'], celula=D['celula'],
              mascara=D['grades']['mascara'], alturas=D['grades']['alturas'], pisos=D['grades']['pisos'], postes=postes,
              spawns=cena['spawns'], entradas=cena['entradas'], fugas=cena.get('fugas', []), pmPostos=cena.get('pmPostos', []),
-             filas=cena.get('filas', []), grades=cena.get('grades', []), assentos=cena.get('assentos', []), escala=S, arredores=True)
+             filas=cena.get('filas', []), grades=cena.get('grades', []), assentos=cena.get('assentos', []), escala=S, arredores=True,
+             variantes=D.get('variantes', {}))
 with open(os.path.join(SAIDA, nome + '.json'), 'w') as f: json.dump(dados, f, ensure_ascii=False)
 bpy.ops.object.select_all(action='DESELECT')
 for o in partes + [est]: o.select_set(True)
