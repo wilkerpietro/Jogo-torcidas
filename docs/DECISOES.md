@@ -16877,9 +16877,9 @@ sobe uns centímetros diferentes, escondidos pela platibanda, e é montada em tr
 **O estádio, na ficha** (`ferramentas/estadios/fichas.mjs`, que vale também para o estádio do jogo):
 - **A cobertura é uma cúpula com a boca menor.** A boca tem 66 por 49 m de meia-medida, contra 82 por 62 antes, e a beira de
   dentro sobe até 48 m. A medida veio do ângulo da beira da boca nas fotos do meio do campo e da proporção da boca nas
-  aéreas.
+  aéreas. Revisto depois (mais abaixo, "A cobertura e os telões remedidos"): 71,5 por 48 m, com a beira de dentro a 44 m.
 - **O forro:** cinza-claro, com as treliças radiais e a viga de volta na beira da faixa translúcida, que por baixo sai clara.
-- **Os dois telões**, pendurados atrás dos gols.
+- **Os dois telões**, pendurados atrás dos gols. Remedidos depois: a 87,5 m do meio do campo, e não a 63.
 - **O vidro dos camarotes é azulado.** De fora ele espelha o céu; antes era verde-escuro, pela foto de perto de 18/11.
 - **A fachada em tigela.** Sai quase reta do chão e abre 4 m para fora até encostar na beira da cobertura. Embaixo fica o
   rodapé escuro das entradas, até 6 m.
@@ -16911,7 +16911,7 @@ das treliças pra replicar igual"):
   até o chão por dentro do vidro.
 
 **Por dentro, pelas 12 fotos do meio do campo** ("deixe com uma fidelidade 100% idêntica"):
-- **A faixa translúcida da beira da cobertura** tem 12,5 m e é clara por baixo, porque o céu passa por ela. Leva a grade
+- **A faixa translúcida da beira da cobertura** tem 12,5 m (15 m, remedida depois) e é clara por baixo, porque o céu passa por ela. Leva a grade
   branca de 5 voltas e as radiais, e a viga de treliça na beira dela.
 - **O vitral vai de 213° a 327°**, a lateral sul quase inteira, passando por cima da divisa dos lances (`fachada.vitral` na
   ficha). O verde é mais escuro e quase azulado. Revisto depois pelo satélite e pela foto aérea: vai de 237,5° a 302,5°.
@@ -17128,6 +17128,30 @@ de peitoril claro e, no meio, as duas portas azuladas onde chegam as escadas em 
 
 O gerador ganhou `encostoEmPe` e `corLado` no trecho, `teto` nas salas e `montantes.larg`. Todos só ligam quando a ficha
 pede, e os outros estádios não mudam.
+
+### A cobertura e os telões remedidos pelo satélite e pelos prints calibrados (22/12/2026)
+
+Ainda pelo pedido das 12 fotos de dentro ("deixe com uma fidelidade 100% idêntica às 12 imagens internas que mandei"). Com
+as câmeras dos prints já calibradas pelas linhas do gramado, a cobertura e os telões do modelo saíam bem mais altos que nos
+prints: a faixa translúcida, 2° a 4,5° acima em todas as direções; o telão do print do gol norte, quase o dobro do tamanho.
+Os ângulos de antes (a boca a 48 m) tinham sido lidos sem a câmera calibrada.
+
+Do meio do campo só se mede o ângulo de cada beira. A distância saiu do satélite, a 2 px/m.
+- **A boca** foi medida em 24 direções, na passagem do escuro das cadeiras para o claro da telha. Ficou com 71,5 por 48 m de
+  meia-medida e canto de raio 39 (`coberturasAnel.dentro`), com erro de 1,4 m. A de antes, 66 por 49 m, errava 3 m.
+- **A faixa translúcida** vai até uns 86 m no eixo do campo e 64 m no atravessado: 15 m de largura (`bordaDentro.larg`, era
+  12,5).
+- **A altura.** Com essas distâncias, os ângulos dos prints põem a beira da boca a 44 m (29,8° e 30,5° acima do horizonte
+  nos prints dos dois gols) e a treliça da beira da faixa, embaixo, a uns 38 m. A cobertura sobe só 8,8 m da beira de fora,
+  a 35,2 m, até a de dentro (`cai: -8.8`, era −12,8). É a altura que a foto de lado já dava (44 m).
+- **A conferência.** Nos prints dos gols norte e sul e das laterais leste e oeste, a treliça da beira da faixa fica agora a
+  0°, 2,1°, 0,2° e 1,6° do print (eram 4,3°, 2,1°, 2,7° e 4,5°).
+- Os cabos das treliças descem até o telhado a 42,2 m (eram 44,2), para continuarem encostando nele.
+
+**Os telões** foram medidos nos prints dos dois gols: de 474 a 670 px e de 796 a 898 px no do gol norte. Eles ficam
+pendurados logo embaixo da treliça da beira da faixa translúcida, a 87,5 m do meio do campo, em cima do lance de cima. Têm
+12,9 m por 6,9 m, a base a 31 m e uma faixa clara embaixo. Antes ficavam a 63 m, com 15 por 8,5 m, e saíam grandes e altos
+demais nos prints.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

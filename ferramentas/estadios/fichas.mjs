@@ -184,9 +184,17 @@ export const FICHAS = {
        de 1,6 m; a de dentro continua a 48 m) */
     /* (a beira de fora da telha é a ponta de cima do capuz da fachada, 4,1 - 7 m do contorno dela, a 35,2 m — sem testeira:
        a telha vira o capuz; a beira de dentro continua a 48 m) */
-    coberturasAnel: [{ dentro: { a: 66, b: 49, r: 35 }, fora: castMais(CAST_COB, -6.6), h: 35.2, cai: -12.8, n: 120,
+    /* A BOCA E A ALTURA, REMEDIDAS (22/12/2026, com as câmeras dos 12 prints calibradas pelas linhas do gramado e o satélite):
+       os ângulos de antes tinham sido lidos sem a câmera calibrada. Do meio do campo só se mede o ÂNGULO de cada beira; a
+       DISTÂNCIA sai do satélite, a 2 px/m — a beira da boca em 24 direções, do escuro das cadeiras pro claro da telha: 71,5 por
+       48 m de meia-medida, canto de raio 39 (erro de 1,4 m; o 66 por 49 de antes errava 3 m), e a faixa translúcida até uns
+       86 m no eixo do campo e 64 m no atravessado (15 m de largura). Com isso, os ângulos dos prints põem a beira da boca a
+       44 m (29,8° e 30,5° acima do horizonte nos prints dos gols) e a treliça da beira da faixa embaixo a uns 38 m (22,3° e
+       29,8° nos prints do gol norte e da lateral leste): a cobertura sobe só 8,8 m da beira de fora pra de dentro, e não 12,8
+       — como a foto de lado já dava (44 m) */
+    coberturasAnel: [{ dentro: { a: 71.5, b: 48, r: 39 }, fora: castMais(CAST_COB, -6.6), h: 35.2, cai: -8.8, n: 120,
       cor: '#f5f5f1', cor2: '#eef0ee', corNervura: '#e1e4e2', larguraNervura: 0.1, corBaixo: '#c2c1b8',
-      bordaDentro: { larg: 12.5, cor: '#9aa5ad', corBaixo: '#dfe3e4', luz: 0.75, grade: { voltas: 5, cor: '#f8f8f6' } }, beiral: [0.2, 0.9],
+      bordaDentro: { larg: 15, cor: '#9aa5ad', corBaixo: '#dfe3e4', luz: 0.75, grade: { voltas: 5, cor: '#f8f8f6' } }, beiral: [0.2, 0.9],
       trelicasBaixo: { alt: 1.6, cor: '#77786f', cada: 2, voltas: [0.5] }, trelicaBorda: { alt: 3.2, cor: '#cfd1cc' } }],
     /* o anel de vidro claro atrás da última fileira do lance de cima, com os refletores pretos em cima (as 12 fotos de dentro) */
     /* (pelos prints, 22/12/2026: é a fachada vista por dentro, entre o alto da viga, a 27,4 m, e a beira da cobertura, a 32,4 m;
@@ -194,7 +202,13 @@ export const FICHAS = {
     /* (o anel é o capuz da fachada visto por dentro: `naFachada` o encosta nele, seguindo a curva) */
     anelLuz: { contorno: castMais(CAST_COB, -0.5), naFachada: true, h: [27.4, 32.4], cor: '#c4d2da', luz: 0.55, n: 60, hRef: 32, recuo: 1.0 },
     /* OS DOIS TELÕES pendurados debaixo da cobertura, um atrás de cada gol (as fotos do meio do campo, 22/12/2026) */
-    blocos: [{ u: 63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true }, { u: -63, v: 0, w: 0.8, d: 15, h: 8.5, y: 31, cor: '#1d1f22', cobertura: true },
+    /* (MEDIDOS nos prints 0 e 6, com a câmera calibrada pelas linhas do gramado, 22/12/2026: o telão ocupa de 474 a 670 px e de
+       796 a 898 px no print pro gol norte, e de 248 a 463 e de 595 a 725 no do gol sul. Do meio do campo só se mede o ângulo:
+       ele fica pendurado logo embaixo da treliça da beira da faixa translúcida da cobertura, a 87,5 m do meio do campo, em cima
+       do lance de cima — com 12,9 m por 6,9 m, a base a 31 m e a faixa clara de baixo. Antes ficava a 63 m, com 15 por 8,5 m,
+       e saía grande e alto demais nos prints) */
+    blocos: [{ u: 87.5, v: 0.8, w: 0.8, d: 12.9, h: 6.9, y: 31, cor: '#1d1f22', cobertura: true }, { u: -87.5, v: 0.3, w: 0.8, d: 12.9, h: 6.9, y: 31, cor: '#1d1f22', cobertura: true },
+      { u: 87.5, v: 0.8, w: 0.6, d: 12.9, h: 0.9, y: 30.1, cor: '#c9ccc8', cobertura: true }, { u: -87.5, v: 0.3, w: 0.6, d: 12.9, h: 0.9, y: 30.1, cor: '#c9ccc8', cobertura: true },
       /* (o TÚNEL DOS JOGADORES, no meio da lateral oeste: a boca escura com a moldura branca, saindo da frente do lance de baixo —
          o print do meio do campo pro oeste, 22/12/2026, medido com a câmera calibrada: 5,4 m de largura por 2,8 m de altura, a
          boca de uns 4,2 por 2,1 m) */
@@ -278,7 +292,7 @@ export const FICHAS = {
              da foto da esplanada pedem a ponta a só uns 5 m pra dentro do contorno, a 57 m (o custo da esplanada cai de 85
              pra 16). O arco é uma parábola: 15,2 - 20,2 x (altura/57)^1,8 m fora do contorno — embaixo igual ao de antes, em
              cima uma lança bem mais em pé) */
-          caminho: [[15.2, 0], [14.85, 6], [13.57, 14.1], [11.91, 20.8], [10.18, 26.3], [8.53, 30.8], [7.19, 34.1], [5.6, 37.7], [3.74, 41.6], [2.32, 44.4], [-0.87, 50.2], [-2.82, 53.5], [-5, 57]], cabos: [[-45, 44.2]] } } },
+          caminho: [[15.2, 0], [14.85, 6], [13.57, 14.1], [11.91, 20.8], [10.18, 26.3], [8.53, 30.8], [7.19, 34.1], [5.6, 37.7], [3.74, 41.6], [2.32, 44.4], [-0.87, 50.2], [-2.82, 53.5], [-5, 57]], cabos: [[-45, 42.2]] } } },
     entorno: [
       { tipo: 'rua', de: [-260, 150], ate: [260, 150], larg: 14 }, { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 14 },
       { tipo: 'rua', de: [-196, -200], ate: [-196, 200], larg: 14 }, { tipo: 'rua', de: [196, -200], ate: [196, 200], larg: 14 },
