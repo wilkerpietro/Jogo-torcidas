@@ -41,8 +41,8 @@
    detalhadas (detalhe3d.js) e juntada por material.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import * as K from './detalhe3d.js?v=72734c47f2';
-import { METRO } from './construtor3d.js?v=72734c47f2';
+import * as K from './detalhe3d.js?v=192ab94492';
+import { METRO } from './construtor3d.js?v=192ab94492';
 
 const M = METRO;
 export const TABULEIRO = { W: 1536, H: 1024, CEL: 8 };
@@ -67,6 +67,13 @@ function caixasDoCarro(c) {
   }
   return out;
 }
+/* OS ÔNIBUS E AS PORTAS (dono, 23/12/2026): um até `LOTACAO` pessoas, dois acima disso (o tabuleiro cabe dois);
+   cada um com duas saídas do lado direito dele, a da frente e a do meio (as do K.onibus: `PORTAS_X`, m) */
+export const LOTACAO = 45;
+export const quantosOnibus = n => n > LOTACAO ? 2 : 1;
+const PORTAS_X = [5.15, -1.2];
+const caixaDoOnibus = o => { const c = PX(o.comp) / 2, l = PX(2.55) / 2 + 6; return { x0: o.x - c - 10, x1: o.x + c + 10, y0: o.y - l, y1: o.y + l }; };
+const portasDosOnibus = lista => lista.flatMap(o => PORTAS_X.map(px => ({ x: Math.round(o.x + o.frente * PX(px)), y: Math.round(o.y + o.frente * (PX(2.55) / 2 + 20)), dx: 0, dy: o.frente })));
 /* O POSTO: o pátio de x 82 a 1448 e de y 22 a 885, a rodovia de 885 a 1135.
    `op.naEstrada` (a emboscada na rodovia da viagem, estrada3d.js): o
    carro que saía pra pista sai do plano — o ônibus entra no pátio por ali */
@@ -85,7 +92,9 @@ function planoDoPosto(op = {}) {
     carretel: { x: 88, y: 582 }, mangueiras: [[106, 637, '#8a2a22'], [538, 248, '#1a1a1a']],
     ralos: [[370, 390], [378, 712]]
   };
-  const o = P.onibus, cC = PX(o.comp) / 2, cL = PX(2.55) / 2 + 6, il = P.ilha;
+  /* (o segundo parou na rodovia, atrás do primeiro) */
+  P.frota = [P.onibus]; if (op.onibus > 1) P.frota.push(Object.assign({}, P.onibus, { x: 1000, y: 946 }));
+  const il = P.ilha;
   P.solidos = [
     { x0: -400, x1: 86, y0: -400, y1: 880 },            // o muro da esquerda (e o que é de fora)
     { x0: 1444, x1: 2000, y0: -400, y1: 870 },          // o da direita
@@ -100,25 +109,25 @@ function planoDoPosto(op = {}) {
     { x0: 1146, x1: 1208, y0: 98, y1: 242 },            // a coluna de pneus do depósito
     { x0: 1416, x1: 1452, y0: 348, y1: 416 },           // os tambores da direita
     ...P.ilhas.map(p => ({ x0: p.x - PX(il.comp) / 2 - 8, x1: p.x + PX(il.comp) / 2 + 8, y0: p.y - PX(il.larg) / 2 - 6, y1: p.y + PX(il.larg) / 2 + 6 })),
-    { x0: o.x - cC - 12, x1: o.x + cC + 4, y0: o.y - cL, y1: o.y + cL },
+    ...P.frota.map(caixaDoOnibus),
     ...P.carros.flatMap(caixasDoCarro)
   ];
   P.cena = {
     id: 'emb-posto@3d', base: 'emb-posto', nome: 'Posto', local: 'No posto, na parada da caravana',
-    espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
+    saidasOnibus: portasDosOnibus(P.frota), firmaEm: { x: 480, y: 640 }, sangue: 0.5, espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
     saida: { perto: 'Voltar pro ônibus', longe: 'Ônibus (leve o líder)', feito: 'a torcida voltou pro ônibus e a caravana seguiu',
              dica: 'Leve o líder de volta pro ônibus.' },
     /* os do editor do dono (dados/cenas_editadas.js), na foto */
     spawns: [
-      { id: 'mandante1', rot: 'ELES, PELA PISTA', lado: 'mandante', x: 200, y: 820, entrada: 'ent_mandante' },
-      { id: 'visitante1', rot: 'NÓS, NAS BOMBAS', lado: 'visitante', x: 700, y: 640, jogador: true, entrada: 'ent_visitante' },
-      { id: 'visitante2', rot: 'NÓS, NO ÔNIBUS', lado: 'visitante', x: 830, y: 700, entrada: 'ent_visitante' }
+      { id: 'mandante1', rot: 'ELES, PELA PISTA', lado: 'mandante', x: 190, y: 690, entrada: 'ent_mandante' },
+      { id: 'visitante1', rot: 'NÓS, NAS BOMBAS', lado: 'visitante', x: 640, y: 660, jogador: true, entrada: 'ent_visitante' },
+      { id: 'visitante2', rot: 'NÓS, NO ÔNIBUS', lado: 'visitante', x: 858, y: 660, entrada: 'ent_visitante' }
     ],
     entradas: [
       { id: 'ent_mandante', rot: 'PISTA', lado: 'mandante', x: 260, y: 900, raio: 48, dir: [-1, 0] },
       { id: 'ent_visitante', rot: 'ÔNIBUS', lado: 'visitante', x: 1276, y: 880, raio: 48, dir: [1, 0] }
     ],
-    pmPostos: [{ x: 120, y: 500 }, { x: 1380, y: 880 }],
+    pmPostos: [{ x: 1400, y: 500 }, { x: 1380, y: 880 }],
     /* A FUGA NO MEIO DA PISTA (o dono, 06/10/2026: "somente no meio da
        rua"), as do jogo de feed: o eixo da rodovia nas duas pontas */
     fugas: [{ x: 20, y: 975, raio: 34 }, { x: 1516, y: 975, raio: 34 }]
@@ -134,30 +143,32 @@ function planoDaEstrada(op = {}) {
     muroCima: { y: 155, trechos: [[-2200, 665], [895, 3700]], chapa: [805, 895], vao: [665, 805] },
     muroBaixo: { y: 865, trechos: [[-2200, 685], [880, 3700]], chapa: [685, 790], vao: [790, 880] },
     onibus: { x: 785, y: 513, comp: 12.4, frente: 1, cor: '#2f5d49', cor2: '#d9c24a', cor3: '#1d3a2d' },
-    carros: [{ x: 728, y: 613, dir: [1, 0], tipo: 'sedan', cor: '#eceeef' }, { x: 906, y: 619, dir: [-1, 0], tipo: 'hatch', cor: '#e2e4e5' }]
+    /* (os dois carros atravessados na frente do ônibus: a pista fechada) */
+    /* (na rodovia da viagem eles fecham só a outra mão: o ônibus segue por ali depois da briga) */
+    carros: [{ x: 1092, y: op.naEstrada ? 430 : 448, dir: [0.12, 1], tipo: 'sedan', cor: '#eceeef' }, { x: op.naEstrada ? 1236 : 1112, y: op.naEstrada ? 434 : 592, dir: [0.3, 1], tipo: 'hatch', cor: '#e2e4e5' }]
   };
-  const o = P.onibus, cC = PX(o.comp) / 2;
+  P.frota = [P.onibus]; if (op.onibus > 1) P.frota.push(Object.assign({}, P.onibus, { x: 315 }));
   P.solidos = [
     { x0: -400, x1: 665, y0: -400, y1: 161 }, { x0: 805, x1: 2000, y0: -400, y1: 161 },
     { x0: -400, x1: 790, y0: 859, y1: 1400 }, { x0: 880, x1: 2000, y0: 859, y1: 1400 },
-    { x0: o.x - cC - 4, x1: o.x + cC + 14, y0: 452, y1: 578 },
+    ...P.frota.map(caixaDoOnibus),
     ...P.carros.flatMap(caixasDoCarro)
   ];
   P.cena = {
     id: 'emb-onibus@3d', base: 'emb-onibus', nome: 'Estrada', local: 'Na estrada, pista fechada',
-    espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
+    saidasOnibus: portasDosOnibus(P.frota), espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
     saida: { perto: 'Voltar pro ônibus', longe: 'Ônibus (leve o líder)', feito: 'a torcida voltou pro ônibus e a caravana seguiu',
              dica: 'Leve o líder de volta pro ônibus.' },
     spawns: [
-      { id: 'mandante1', rot: 'ELES, NA PISTA', lado: 'mandante', x: 150, y: 584, entrada: 'ent_mandante' },
-      { id: 'visitante1', rot: 'NÓS, NO ÔNIBUS', lado: 'visitante', x: 687, y: 569, jogador: true, entrada: 'ent_visitante' },
-      { id: 'visitante2', rot: 'NÓS, ATRÁS', lado: 'visitante', x: 850, y: 600, entrada: 'ent_visitante' }
+      { id: 'mandante1', rot: 'ELES, NA PISTA', lado: 'mandante', x: 1290, y: 690, entrada: 'ent_mandante' },
+      { id: 'visitante1', rot: 'NÓS, NO ÔNIBUS', lado: 'visitante', x: 968, y: 610, jogador: true, entrada: 'ent_visitante' },
+      { id: 'visitante2', rot: 'NÓS, ATRÁS', lado: 'visitante', x: 742, y: 610, entrada: 'ent_visitante' }
     ],
     entradas: [
-      { id: 'ent_mandante', rot: 'PISTA OESTE', lado: 'mandante', x: 40, y: 584, raio: 48, dir: [-1, 0] },
-      { id: 'ent_visitante', rot: 'PISTA LESTE', lado: 'visitante', x: 1496, y: 584, raio: 48, dir: [1, 0] }
+      { id: 'ent_mandante', rot: 'PISTA LESTE', lado: 'mandante', x: 1496, y: 584, raio: 48, dir: [1, 0] },
+      { id: 'ent_visitante', rot: 'PISTA OESTE', lado: 'visitante', x: 40, y: 600, raio: 48, dir: [-1, 0] }
     ],
-    pmPostos: [{ x: 400, y: 470 }, { x: 1100, y: 540 }],
+    pmPostos: [{ x: 50, y: 330 }, { x: 50, y: 720 }],
     /* (a fuga no meio da pista, nas duas pontas: as do jogo de feed) */
     fugas: [{ x: 20, y: 512, raio: 34 }, { x: 1516, y: 512, raio: 34 }]
   };
@@ -457,8 +468,7 @@ function montarPosto(g, P, rnd, op = {}) {
   /* AS ILHAS DE BOMBA */
   for (const il of P.ilhas) pt(K.ilhaDeBombas(P.ilha.comp, P.ilha.larg, 2), il.x, il.y);
   /* O ÔNIBUS DA CARAVANA E O CARRO SAINDO PRA PISTA */
-  const o = P.onibus;
-  if (!op.semOnibus) pt(K.onibus({ comp: o.comp, cor: o.cor, cor2: o.cor2, cor3: o.cor3, itinerario: 'FRETADO · CARAVANA' }), o.x, o.y, o.frente > 0 ? 0 : PI);
+  if (!op.semOnibus) for (const o of P.frota) pt(K.onibus({ comp: o.comp, cor: o.cor, cor2: o.cor2, cor3: o.cor3, itinerario: 'FRETADO · CARAVANA', duasPortas: true }), o.x, o.y, o.frente > 0 ? 0 : PI);
   for (const c of P.carros) pt(K.carro({ tipo: c.tipo, cor: c.cor }), c.x, c.y, -Math.atan2(c.dir[1], c.dir[0]));
   /* OS MIÚDOS: os pneus, os tambores, o carretel, as mangueiras, os ralos */
   for (const [x, y, n] of P.pneus) pt(K.pilhaDePneus(n, 0.45, rnd), x, y, 0, 0.02);
@@ -569,8 +579,7 @@ function montarEstrada(g, P, rnd, op = {}) {
   pt(K.conteiner('#2f5d49'), 2150, 1010, 0);
   pt(K.galpaoZinco(26, 12, 5.8, { cor: '#c9c4b9', ferrugem: 0.45, porta: 4 }), -900, 1120, PI);
   /* O ÔNIBUS VERDE PARADO E OS DOIS CARROS BRANCOS FECHANDO ELE */
-  const o = P.onibus;
-  if (!op.semOnibus) pt(K.onibus({ comp: o.comp, cor: o.cor, cor2: o.cor2, cor3: o.cor3, itinerario: 'EXCURSÃO · CARAVANA' }), o.x, o.y, o.frente > 0 ? 0 : PI);
+  if (!op.semOnibus) for (const o of P.frota) pt(K.onibus({ comp: o.comp, cor: o.cor, cor2: o.cor2, cor3: o.cor3, itinerario: 'EXCURSÃO · CARAVANA', duasPortas: true }), o.x, o.y, o.frente > 0 ? 0 : PI);
   for (const c of P.carros) pt(K.carro({ tipo: c.tipo, cor: c.cor }), c.x, c.y, -Math.atan2(c.dir[1], c.dir[0]));
   /* OS POSTES DA REDE na calçada de cima, o capim no pé dos muros, o mato longe */
   const postes = [];

@@ -17306,6 +17306,32 @@ O dono, avisado de que ela chegava quando um lado já corria: "Pode incluir a co
 
 **Medido** (forças iguais, jogando mais ou menos): ela chega entre 36 e 43 s (era perto de 50) e separa 22 de 29 brigas (praças A e B, rua B e pista). Placar: 27 vitórias em 54. Jogando bem, 18 de 18 na praça A. A correção das folhas (`tufosDeFolha`) veio do ramo das camisas.
 
+### As formas de dar o bote e o ataque ao ônibus (23/12/2026)
+
+O dono pediu para planejar a forma do bote e, das nove propostas, escolheu "1, 2, 3, 4, 6, 9": "Planejaria somente a forma e o sinal, a divisão é sempre meio a meio". Não escolhidas: isca, fechar a saída, bate e volta. Vale quando a briga é nossa, na rua, na praça, na pista e no caminho do estádio. Não vale no estádio, nos arredores, no bar, na sede nem quando somos atacados. O rival não usa as formas.
+
+- **Todo mundo de uma vez**: como era.
+- **Duas pontas**: metade nasce do outro lado do rival e vem correndo, na hora certa pra chegar junto. Ele se fecha, se divide, não pode recuar, e quem é pego pelas costas trava uns 2 s. Pede 10 no bonde.
+- **Tocaia**: metade escondida perto de onde o choque acontece; entra no sinal. Pede 10.
+- **Esquina**: o bonde inteiro escondido, e o rival vem andando sem saber. Há 20% de chance de alguém avisar (6% com olheiro pago no dia).
+- **Pegar a rabeira**: deixa passar e pega os últimos; a frente deles volta em 2 a 3 s.
+- **Bomba primeiro**: até duas bombas e depois avança; a polícia é chamada 5 s antes.
+- **O sinal**: "Eu mando" (botão AGORA, tecla G; Pra cima também solta, menos na tocaia) ou "Sozinho, na hora boa". Demorar demais solta o bonde sem surpresa.
+- **Onde se escolhe**: no plano do ataque ou numa tela antes da briga, com a cena parada. O que o lugar não deixa (sem esquina, por exemplo) aparece apagado.
+- **A câmera na espera**: sobe e mostra o bonde escondido e quem vem (colava na parede da esquina); no sinal, desce de volta.
+- **Pra ninguém ficar esperando**: com a esquina longe, o rival já começa a uns 8 s dela.
+
+**O ataque ao ônibus.** "Refaça o layout da briga em emboscada também, com os membros atacando descendo de duas saídas do (ou dos, a depender da quantidade) ônibus e os rivais jogando pedra logo inicialmente".
+
+- Um ônibus até 45 pessoas, dois acima disso; duas saídas em cada um. Vale na foto, no 3D e na estrada da viagem. Na foto, o segundo é recortado do próprio ônibus dela (`copias`).
+- O bonde sai um por porta, uns 6 a 7 s ao todo, os mais fortes antes, e firma num bloco. Pra cima solta quem já desceu.
+- Eles param a uns 310 px e tacam até 42 pedras, metade no ônibus e metade na gente. Cada uma tira 15 de vida (a comum tira 22). Depois avançam, numa turma só (regra de 22/08/2026).
+- Quem desceu briga 15 s de sangue quente: bate 15% mais e sente 25% menos.
+- A dupla da PM saiu do meio de quem ataca: acabava com a emboscada aos 3 s.
+- Na briga jogada, a descida é dentro da cena; na simulada, continua na estrada.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos, sinal sozinho, 7 cenas): junto 27 de 49 (55%), duas pontas 19 de 49 (38%), tocaia 25 de 49 (51%), esquina 20 de 42 (47%), rabeira 19 de 28 (67%), bomba 33 de 49 (67%). Emboscada: estrada 24 de 40 e posto 10 de 31, com 20 de cada lado; em maior número eles ganham quase sempre (36 contra 50 no posto: 0 de 9, medido antes do último ajuste do lugar). As amostras são pequenas: 10 pontos de diferença podem ser sorte.
+
 ### A PM chega de dois em dois (23/12/2026)
 
 O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policiais por vez, de alguma borda do mapa, arremessando bomba pra controlar". Vale nas cenas dos três comandos em que a PM aparta (rua, praça, pista, bar e estádio); nos arredores e na estrada segue como era.
@@ -17318,6 +17344,18 @@ O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policia
 - **O corpo**: o PM arma o braço e joga (era o gesto do cassetete), e o estouro tem um clarão.
 
 **Medido** (20 contra 20, forças iguais, praças A e B, rua B e pista, o mesmo jogador simulado nas duas versões): a PM separa 41 de 64 brigas (era 45 de 108) e o jogador ganha 26 de 64 (era 31 de 108; este simulado joga pior que o da seção anterior). A rua B é onde ela menos separa: 5 de 16. A primeira dupla entra perto dos 33 s e a separação começa perto dos 38 s. Não foi visto dentro de um dia de jogo completo.
+
+### O bote e a PM em duplas, juntos (23/12/2026)
+
+O dono: "Junte agora". O ramo da luta recebeu a PM que chega de dois em dois; nenhuma regra mudou na junção.
+
+**Medido de novo** (20 contra 20, forças iguais, ruas A, B e C e praças A e B, sinal sozinho): junto 20 de 45 (44%), duas pontas 18 de 45 (40%), tocaia 25 de 45 (55%), esquina 27 de 45 (60%), rabeira 18 de 34 (52%), bomba 31 de 45 (68%). A PM chega entre 32 e 40 s e começa a separar entre 36 e 44 s, em perto de 60% das brigas; nas outras, um lado correu ou a briga acabou antes. Emboscada no posto: 6 de 23.
+
+### A emboscada no posto, aliviada (23/12/2026)
+
+O dono: "Alivie". Só no posto, quem desceu do ônibus sente metade da pancada nos 15 s de sangue quente (`D.sangue: 0.5`; era e segue 0,75 na estrada). Pedra, bomba e o resto não mudaram.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos): 58 de 136 (43%) em 20 elencos sorteados (e 27 de 52 na conferência final, na foto e no 3D), contra 32 de 103 (31%) do valor antigo em 14. O elenco pesa muito: uma página só, com um elenco, deu de 0 a 43%. Medir sempre com vários.
 
 ## A lista de defeitos da briga, corrigida (dono, 23/12/2026)
 
@@ -17352,3 +17390,12 @@ O dono: "Teste todas as possibilidades em todas as cenas e me aponte o que não 
 - **O placar** põe a gente primeiro, como na barra NÓS e ELES. O cartão do ataque conta o estoque de bombas, que é o que a cena leva. A dica da bomba diz a tecla certa.
 
 **Continua em 2D**, por não ter cenário 3D: bar, subsede, CT, casa de piscina, sede, festa, assalto e o estádio por dentro.
+
+### Os dois ramos juntos (23/12/2026)
+
+O dono: "pode juntar os dois ramos". As formas de bote e a emboscada da sessão da luta entraram no ramo das camisas com as correções desta lista; as regras dos dois lados ficaram como estavam. Só a tela mudou:
+
+- **O celular deitado**: as seis formas cabem juntas na escolha, e o AGORA! fica em cima do CHAMAR, perto do polegar.
+- **A espera do bote** (`espreitar`): a câmera desce a mira, porque o bonde escondido ficava atrás da barra de botões.
+
+**Medido junto** (20 contra 20, forças iguais, batendo e com uma bomba, ruas A e C e praças A e C, sinal sozinho; vitórias, com os empates à parte): junto 10 de 30 (5 empates), duas pontas 6 de 24 (8), tocaia 10 de 24 (9), esquina 16 de 24 (5), rabeira 12 de 18 (4), bomba 21 de 24 (3). A bomba primeiro está forte demais e as duas pontas, fracas: falta o dono decidir.

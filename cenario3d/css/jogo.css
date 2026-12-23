@@ -3742,6 +3742,36 @@ header.capa-cidade{background-size:cover; background-position:center;
 #djAperto .feito{height:14px} #djAperto .feito u{background:#7fc2a0}
 #djAperto .tempo{height:4px} #djAperto .tempo u{background:#d9705f}
 #djAperto.bate{border-color:#f0d68a}
+/* COMO VAI SER O BOTE (23/12/2026): a escolha antes da briga, e o botão do sinal */
+#djBote{position:absolute; inset:0; z-index:9; margin:auto; width:min(860px, calc(100% - 24px)); height:fit-content; max-height:calc(100% - 20px); overflow:auto; box-sizing:border-box;
+  padding:16px 18px; background:rgba(14,14,16,.95); border:1px solid rgba(255,255,255,.16); border-radius:8px; color:var(--texto)}
+#djBote[hidden], #djAgora[hidden]{display:none}
+#djBote h3{margin:0 0 12px; font:700 20px var(--mono)}
+#djBote .formas{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px}
+#djBote button{font:inherit; color:inherit; cursor:pointer; background:#22221f; border:2px solid #3d3d39; border-radius:6px; touch-action:manipulation}
+#djBote button.on{border-color:#f0d68a; background:#35301f}
+#djBote button:disabled{opacity:.45; cursor:default}
+#djBote .formas button{display:flex; flex-direction:column; gap:5px; padding:9px; text-align:left}
+#djBote svg{display:block; width:100%; height:auto; max-height:92px}
+#djBote b{font-size:16px; line-height:1.25} #djBote small{font-size:13px; line-height:1.35; opacity:.85}
+/* (os botões da briga somem enquanto se escolhe: no celular o pad ficava por cima) */
+body.no-bote #djPad, body.no-bote #djCmd{visibility:hidden}
+#djBote .pe{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; position:sticky; bottom:-16px; padding:8px 0 12px; background:rgba(14,14,16,.95)}
+#djBote button{height:auto; line-height:1.2}
+#djBote .pe button{padding:11px 14px; font-size:15px; min-height:44px}
+#djBote .pe .vai{margin-left:auto; background:var(--ouro); border-color:var(--ouro); color:#15140f; font-weight:700; padding:11px 26px}
+#djAgora{position:absolute; left:50%; bottom:24%; transform:translateX(-50%); z-index:7; min-width:240px; padding:12px 26px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;
+  background:#b8483a; border:2px solid #f0d68a; border-radius:8px; color:#fff; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+#djAgora b{font:700 26px var(--mono)} #djAgora span{font-size:14px}
+@media (max-width: 700px){ #djBote{padding:10px 12px} #djBote h3{margin:0 0 8px; font-size:18px} #djBote .formas{grid-template-columns:1fr; gap:6px}
+  #djBote .formas button{display:grid; grid-template-columns:96px 1fr; gap:1px 10px; padding:6px; align-content:center} #djBote svg{grid-row:1 / span 2} #djBote b{font-size:15px; align-self:end}
+  #djBote .pe{margin-top:4px} #djBote .pe .rot{flex:1 1 100%} #djBote .pe [data-s]{flex:1 1 0} #djBote .pe .vai{flex:1 1 100%; margin:0; padding:13px} }
+/* (no celular deitado as seis formas cabem juntas: o desenho pequeno, do lado do nome) */
+@media (max-height: 500px) and (pointer: coarse){ #djBote{padding:8px 12px; max-height:calc(100% - 8px)} #djBote h3{margin:0 0 6px; font-size:16px} #djBote .formas{grid-template-columns:repeat(3, 1fr); gap:6px}
+  #djBote .formas button{display:grid; grid-template-columns:64px 1fr; gap:2px 8px; padding:6px; align-items:center; align-content:start} #djBote svg{grid-row:auto} #djBote b{font-size:14px; align-self:center}
+  #djBote small{grid-column:1 / -1; font-size:12px; line-height:1.25} #djBote .pe{margin-top:4px; padding:4px 0 8px; bottom:-8px; flex-wrap:nowrap} #djBote .pe .rot{flex:0 0 auto} #djBote .pe [data-s]{flex:0 0 auto} #djBote .pe .vai{flex:0 0 auto; margin-left:auto; padding:10px 24px}
+  /* (o sinal em cima do CHAMAR, perto do polegar: no meio ele tapava o bonde escondido) */
+  #djAgora{left:auto; right:10px; transform:none; min-width:0; width:142px; box-sizing:border-box; padding:7px 8px} #djAgora b{font-size:22px} #djAgora span{font-size:12px; line-height:1.2; text-align:center} }
 #djFaixa .fx-balanca{gap:7px; flex:0 1 auto}
 #djFaixa .fx-balanca[hidden]{display:none}
 .fx-balanca .rot{font-size:11px; letter-spacing:.08em; white-space:nowrap; opacity:.9}
