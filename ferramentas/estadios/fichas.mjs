@@ -4,7 +4,6 @@
    Medidas em metros, tiradas das fotos de satélite e aéreas de referência. */
 const VERM = '#c8102e', PRETO = '#18181a', BRANCO = '#f1f0ea', AMARELO = '#e8c020';
 const E = (a, b) => ({ a, b, forma: 'elipse' });
-const MAR_AM = '#efc12f', MAR_AZ = '#4a8fd0', MAR_AZ2 = '#3b7cc0', MAR_BG = '#e7e2d0';
 const MOR_V = '#c9373b', MOR_V2 = '#b32d31';
 const ILHA_V = '#c93a43';
 const ROM_V = '#c3cf9c', ROM_V2 = '#b2c088';
@@ -432,50 +431,6 @@ export const FICHAS = {
     jogo: { mandante1: [-3, 37], mandante2: [39, 79], mandante3: [319, 355], visitante: [109, 167], tunelMandante: 90, tunelVisitante: 0 }
   },
 
-  /* MARACANÃ (Flamengo e Fluminense) — pelas fotos do dono (14/11/2026). Anel
-     oval inteiro em dois lances, cadeiras em degradê amarelo → azul → branco,
-     a cobertura branca de lona em 72 gomos que tapa quase todas as cadeiras
-     (a boca oval em cima do campo), a galeria de concreto por fora, os dois
-     telões pendurados atrás dos gols e o Maracanãzinho ao lado. Nota do dono:
-     organizada atrás do gol leste (0°), visitante no escanteio sudoeste. */
-  'estadio-maracana': {
-    id: 'estadio-maracana', alambrado: false, muro: false, nome: 'Maracanã', clubes: ['flamengo', 'fluminense'], norte: 30.9, vazado: 0.42, folga: 22,
-    chao: { cor: '#8c8b86', esplanada: { a: 178, b: 158, forma: 'elipse' }, corEsplanada: '#bdb9ad' },
-    campo: { corMargem: '#4c9656' },
-    corMureta: '#dcd9cf',
-    aneis: [
-      /* (dois andares: o lance de baixo sem boca, acessado pelo anel de circulação atrás dele; as bocas no lance de cima —
-         a regra dos cortes, dono, 15/11/2026) */
-      { dentro: E(76, 52), fora: E(96, 72), h: [1.2, 10], fileiras: 18,
-        trechos: [{ de: 0, ate: 360, padrao: 'degrade', cores: [MAR_AM, MAR_AM, MAR_AZ, MAR_AZ2], mistura: 0.9, corredor: 17, vomitorios: false }] },
-      { dentro: E(96, 72), fora: E(100, 76), h: [10.1, 10.1], fileiras: 2, corredorFrente: 0,
-        trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 10.1, cor: '#d9d6cc' }] },
-      { dentro: E(100, 76), fora: E(130, 108), h: [12, 30], fileiras: 24,
-        trechos: [{ de: 0, ate: 360, padrao: 'degrade', cores: [MAR_AZ2, MAR_AZ, MAR_BG, MAR_BG], mistura: 0.9, corredor: 21, vomitorios: { f: 0.25, cada: 2 } }] },
-      { dentro: E(130, 108), fora: E(148, 128), trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 30, cor: '#ecebe5' }] }
-    ],
-    coberturasAnel: [{ fora: E(152, 132), dentro: E(80, 61), h: 42, cai: 7, n: 72, cor: '#f6f5f0', cor2: '#eeede7', corNervura: '#d3d3cc',
-      bordaFora: { larg: 5, cor: '#8a94a0' }, bordaDentro: { larg: 2.2, cor: '#c6c9cb' }, aneis: [{ f: 0.3, larg: 1.3, cor: '#c9ccce' }] }],
-    fachada: { cor: '#c4c0b4', pilares: { n: 60, h: 30, pe: 5, topo: 1, esp: 1.2, fundo: 2.6, cor: '#dedbd0', contorno: E(148, 128) } },
-    blocos: [
-      { u: 90, v: 0, w: 1.6, d: 22, h: 8, y: 25, cor: '#16171a' }, { u: -90, v: 0, w: 1.6, d: 22, h: 8, y: 25, cor: '#16171a' },
-      /* as duas rampas monumentais */
-      { u: 96, v: 144, w: 96, d: 20, h: 13, giro: 24, cor: '#bdb9ad' }, { u: -96, v: -144, w: 96, d: 20, h: 13, giro: 24, cor: '#bdb9ad' }
-    ],
-    entorno: [
-      { tipo: 'cupula', u: -208, v: -112, r: 52, h: 17 },
-      { tipo: 'piscina', u: -70, v: -205, w: 50, d: 22 }, { tipo: 'piscina', u: -20, v: -212, w: 24, d: 20 },
-      { tipo: 'predio', u: -46, v: -180, w: 110, d: 14, h: 10, cor: '#d9d6cb', cor2: '#b5b2a7' },
-      { tipo: 'rua', de: [-300, 176], ate: [300, 150], larg: 18 }, { tipo: 'rua', de: [-300, 196], ate: [300, 170], larg: 8, cor: '#7b7468' },
-      { tipo: 'rua', de: [196, -260], ate: [212, 260], larg: 14 }, { tipo: 'rua', de: [-300, -168], ate: [300, -176], larg: 12 },
-      { tipo: 'arvores', u: 178, v: -110, w: 30, d: 60, n: 12 }, { tipo: 'arvores', u: 176, v: 96, w: 26, d: 50, n: 9 }, { tipo: 'arvores', u: -176, v: 110, w: 30, d: 50, n: 10 },
-      { tipo: 'arvores', u: -150, v: -150, w: 40, d: 20, n: 6 },
-      { tipo: 'casas', u: 246, v: -60, nu: 4, nv: 12, passo: 15 }, { tipo: 'casas', u: -250, v: 60, nu: 4, nv: 10, passo: 15 },
-      { tipo: 'predio', u: 240, v: 70, w: 22, d: 24, h: 46 }, { tipo: 'predio', u: 262, v: 112, w: 20, d: 22, h: 58 }, { tipo: 'predio', u: -244, v: -40, w: 22, d: 22, h: 40 }
-    ],
-    jogo: { mandante1: [158, 201], mandante2: [121, 146], mandante3: [81, 119], visitante: [-12, 22], tunelMandante: 0, tunelVisitante: 223 }
-  },
-
   /* MORUMBI (São Paulo) — pelas fotos do dono (14/11/2026). Oval sem
      cobertura, todo de cadeira vermelha: o lance de baixo, a faixa escura dos
      camarotes (com as duas coberturas azuis nas laterais) e o lance grande de
@@ -900,3 +855,4 @@ import junco from './fichas/estadio-junco.mjs'; FICHAS[junco.id] = junco;
 import castelaoMa from './fichas/estadio-castelao-ma.mjs'; FICHAS[castelaoMa.id] = castelaoMa;
 import albertao from './fichas/estadio-albertao.mjs'; FICHAS[albertao.id] = albertao;
 import freiEpifanio from './fichas/estadio-frei-epifanio.mjs'; FICHAS[freiEpifanio.id] = freiEpifanio;
+import maracana from './fichas/estadio-maracana.mjs'; FICHAS[maracana.id] = maracana;

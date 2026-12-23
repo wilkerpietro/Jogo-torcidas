@@ -17620,6 +17620,75 @@ No gerador:
 Estimado: a altura das paredes das caixas, as cinco fileiras de trás (0,72 m de piso e 0,36 m de subida cada) e a altura
 das cabines.
 
+## O Maracanã refeito pelo satélite e pelas fotos do dono (dono, 23/12/2026)
+
+O dono: "Depois de finalizar o PV inicie o Maracanã", com sete fotos: a aérea do lado sul, a colunata da fachada, a
+estátua do Bellini na praça e quatro de dentro. A ficha antiga era de memória. As rampas compridas saíam na diagonal, a
+cobertura tinha 72 gomos e o Maracanãzinho estava no lugar errado. A ficha nova foi para o arquivo dela,
+`ferramentas/estadios/fichas/estadio-maracana.mjs`.
+
+As referências ficam fora do repositório: o satélite do Google (z19 e z20, alinhado com o mapa) e as fotos do dono. Do
+OpenStreetMap vieram as peças do conjunto (as rampas, os acessos, o prédio solar, o prédio de vidro, as torres, as
+bilheterias), as ruas e os prédios em volta. Estão na ficha com a atribuição da ODbL.
+
+### O estádio
+
+- **A planta**, medida no satélite. As beiras do anel de baixo e do de cima são superelipses, que acompanham as retas das
+  laterais e as curvas das pontas. A fachada é uma elipse de 157,5 × 137,5 m. As 60 colunas ficam nos ângulos dos gomos
+  da cobertura.
+- **O corte da arquibancada** veio da foto de trás do gol, com a câmera calibrada nas linhas do campo:
+  - O anel de baixo vai de 1,4 a 8 m, em 28 fileiras: amarelo na frente, passando para o azul e o branco.
+  - Uma faixa de concreto claro corre a 8 m.
+  - O anel de cima tem duas partes. A da frente vai de 11,6 a 15,6 m, em 12 fileiras. Depois do corredor vem a de trás,
+    de 16,4 a 29,2 m, em 34 fileiras, com as bocas a cada duas colunas.
+  - Nas laterais, debaixo da parte da frente, fica a faixa dos camarotes: o vidro escuro, como nas outras fotos de dentro.
+- **A cobertura:** a lona branca em 60 gomos, um entre cada duas colunas. A boca fica a uns 37 m, 5 m acima da beira de
+  fora. Embaixo dela vão o anel cinza da tração, a faixa escura das placas solares perto da beira, as treliças e o beiral
+  branco. Os quatro telões ficam pendurados nas diagonais.
+- **A fachada:** os 60 pilares brancos de 31,4 m, as galerias com pisos a 10,6, 19,5 e 31,3 m e a faixa escura do térreo.
+- **As rampas compridas** do norte e do sul agora são retas, no eixo, como no mapa. Cada uma tem dois tabuleiros sobre
+  filas de pilares e sobe de 14 m, no pórtico, até 18,3 m no anel. As quatro rampas curtas dos cantos ficam a 9,2 m: a
+  sombra delas no satélite dá uns 10 m. Os acessos dos cantos, no chão, são faixas de piso escuro com dois postes.
+- **O pórtico no fim de cada rampa** (o "leque" do mapa), pelas fotos da colunata e do Bellini:
+  - A colunata redonda fica na beira da praça, com mais duas fileiras de colunas por dentro, debaixo do tabuleiro.
+  - A viga do letreiro ESTÁDIO MÁRIO FILHO vai de 5,2 a 7 m, com as grades embaixo.
+  - Em cima ficam a fáscia do tabuleiro e um poste sobre cada coluna. Na frente, três degraus em arco.
+  - Na foto do Bellini a viga fica a 40% da altura das colunas. Daí o tabuleiro a 14 m.
+
+### Em volta
+
+- **O Maracanãzinho:** a parede redonda de 12 m, a cúpula rasa até 30 m e a lanterna no alto. Antes era um cone fora do
+  lugar.
+- **A praça do Bellini:** a estátua olha para a praça, de costas para o estádio. O arco de palmeiras fica na frente do
+  pórtico.
+- **O resto:** as docas do leste, o prédio de vidro, o prédio solar, as torres e as bilheterias. As 147 manchas de árvores
+  foram tiradas do satélite pela cor.
+- **A cena dos arredores do jogo** (a de base e as duas do Fla×Flu) foi assada de novo com o estádio novo. O `AJUSTES` do
+  Maracanã leva o que a ficha põe em volta (`EM_VOLTA`). O Maracanãzinho não é chão nem lugar de casa.
+
+### No gerador
+
+As mudanças valem para todas as fichas e não mudam as outras:
+- **`fachada.pilares.angulos`:** a lista dos ângulos dos pilares. `pe` e `topo` aceitam 0.
+- **As galerias da fachada:** os pisos aceitam `[altura, espessura, guarda]`, e há `faixas` de cor por altura.
+- **Os blocos:** `redondo` faz a coluna redonda e `sobe` inclina o tampo.
+- **Os telhados:** `inclina: { de, ate, dh }` faz a laje subir por igual. São as rampas compridas.
+- **O entorno ganhou** `palmeiras` e `estatua`. A `cupula` aceita `calota`, a cúpula rasa sobre a parede redonda.
+- **Nos arredores,** o casco do estádio ignora os blocos e telhados com `casco: false`: as rampas e os pórticos são
+  vazados por baixo e não são parede.
+
+### Conferido
+
+- A vista de cima bate com o satélite: a cobertura, a boca, a fachada, as rampas, o Maracanãzinho e as docas.
+- O chão de dentro é uma ilha só, e todos os bondes dos arredores têm caminho até o portão.
+- Nos 99 estádios do jogo, só o Maracanã e as duas cenas do Fla×Flu mudaram.
+
+Estimado: as alturas dos pisos da fachada, a altura da cúpula do Maracanãzinho, o lugar das palmeiras, o tamanho da
+estátua e o número de fileiras de cada anel.
+
+Ficou diferente da foto: as bocas da faixa clara entre os dois anéis não foram desenhadas, porque abriam buracos no chão
+do jogo. A vista de TV da conferência não serve para o Maracanã: a câmera fica debaixo do anel de cima.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

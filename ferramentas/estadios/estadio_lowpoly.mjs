@@ -1350,14 +1350,16 @@ export function construir(THREE, ficha) {
   /* ---- a fachada de pilares (Castelão) ---- */
   const fc = ficha.fachada || {};
   if (fc.pilares) {
-    const n = fc.pilares.n, alt = fc.pilares.h, c = fc.pilares.contorno || fc.contorno || lim.fora;
+    /* (`angulos: [..]`: o ângulo de cada pilar, um a um, em vez de `n` iguais — o Maracanã, 23/12/2026: as 60 colunas são
+       iguais pelo comprimento da elipse, medidas no satélite, e não pelo ângulo do centro) */
+    const n = fc.pilares.angulos ? fc.pilares.angulos.length : fc.pilares.n, alt = fc.pilares.h, c = fc.pilares.contorno || fc.contorno || lim.fora;
     /* (as barras das treliças vão em duas malhas só, a de fora e a de cima do telhado: antes cada barra era uma peça, e eram
        milhares no GLB) */
     const Tc = Malha(), Tk = Malha();
     /* (`desde`: o ângulo da primeira treliça — no Castelão, 3°: pelo satélite e pelas fotos de frente, o meio de cada ponta e
        de cada lateral cai no meio de um vão entre duas treliças, não numa treliça) */
     for (let i = 0; i < n; i++) {
-      const a = (fc.pilares.desde || 0) + 360 * i / n, w0 = ponto(a, raioDe(a, c) + (fc.pilares.pe || 9)), w1 = ponto(a, raioDe(a, c) + (fc.pilares.topo || 1));
+      const a = fc.pilares.angulos ? fc.pilares.angulos[i] : (fc.pilares.desde || 0) + 360 * i / n, w0 = ponto(a, raioDe(a, c) + (fc.pilares.pe == null ? 9 : fc.pilares.pe)), w1 = ponto(a, raioDe(a, c) + (fc.pilares.topo == null ? 1 : fc.pilares.topo));
       /* A TRELIÇA EM ARCO (o Castelão; dono, 18/11/2026, com duas fotos aéreas: "Veja nesse ângulo pra aprimorar a
          cobertura. É parte importante do estádio"): com `trelica: { caminho, larg, passos, esp }` o pilar é uma treliça branca
          que nasce no chão fora da fachada, sobe colada no vidro em curva, passa a beira do telhado e segue POR CIMA dele até
@@ -1438,9 +1440,15 @@ export function construir(THREE, ficha) {
     const laje = (c0, c1, h, cor) => { for (let a = A0; a < A1 - 1e-6; a += passo) { const p = (ang, c) => { const q = ponto(ang, raioDe(ang, c)); return P(q[0], q[1], h); };
       Gm.quad(p(a, c0), p(a, c1), p(a + passo, c1), p(a + passo, c0), cor); } };
     /* o fundo escuro das galerias (a sombra de dentro), encostado na parede de trás da arquibancada */
-    if (g.corFundo) faixaV(g.dentro, 0.25, 0, g.topo || Math.max(...(g.pisos || []), ...(g.bordas || [])), g.corFundo);
-    for (const h of g.pisos || []) { laje(g.dentro, g.fora, h, g.corPiso || '#cfccc2'); faixaV(g.fora, 0, h - esp, h + gd, g.cor || '#eeede7'); }
-    for (const h of g.bordas || []) faixaV(g.fora, 0.05, h - esp, h + gd, g.cor || '#eeede7');
+    if (g.corFundo) faixaV(g.dentro, 0.25, 0, g.topo || Math.max(...[...(g.pisos || []), ...(g.bordas || [])].map(x => Array.isArray(x) ? x[0] : x)), g.corFundo);
+    /* (cada piso ou borda pode vir como `[altura, esp, guarda]`, com a beira de outra espessura — o Maracanã: a laje do anel
+       das rampas, fina, e a viga grossa do alto da colunata) */
+    const hEG = x => Array.isArray(x) ? [x[0], x[1] == null ? esp : x[1], x[2] == null ? gd : x[2]] : [x, esp, gd];
+    for (const x of g.pisos || []) { const [h, e2, g2] = hEG(x); laje(g.dentro, g.fora, h, g.corPiso || '#cfccc2'); faixaV(g.fora, 0, h - e2, h + g2, g.cor || '#eeede7'); }
+    for (const x of g.bordas || []) { const [h, e2, g2] = hEG(x); faixaV(g.fora, 0.05, h - e2, h + g2, g.cor || '#eeede7'); }
+    /* (`faixas: [[de, até, cor, recuo], ..]`: faixas em pé de outra cor, `recuo` metros pra dentro da beira de fora — os portões
+       de grade do térreo do Maracanã) */
+    for (const [h0, h1, cor, rc] of g.faixas || []) faixaV(g.fora, -(rc || 0), h0, h1, cor);
     if (g.pilares) { const pl = g.pilares, n = pl.n || 48, L = pl.larg || 1.6;
       for (let i = 0; i < n; i++) { const a = A0 + (A1 - A0) * (i + 0.5) / n, q = ponto(a, raioDe(a, g.fora) - (pl.recuo == null ? 3 : pl.recuo)); caixa(L, pl.h, L, pl.cor || '#d9d6cc', q[0], pl.h / 2, -q[1], cena); } }
     if (g.deck) { const d = g.deck, gdd = d.guarda == null ? 1 : d.guarda;
@@ -1538,7 +1546,13 @@ export function construir(THREE, ficha) {
       for (let j = 0; j < nc; j++) { const s0 = -D + b.d * j / nc, s1 = -D + b.d * (j + 1) / nc;
         for (let k = 0; k < n; k++) { barra(q(s0, b.h * k / n), q(s1, b.h * (k + 1) / n), e, c, grupo); barra(q(s1, b.h * k / n), q(s0, b.h * (k + 1) / n), e, c, grupo); } }
       continue; }
+    /* (`redondo: true`: um cilindro de diâmetro `w` — as colunas dos pórticos de acesso do Maracanã) */
+    if (b.redondo) { const m = sombra(new THREE.Mesh(new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 12), mat(b.cor || '#c9c6bb'))); m.position.set(b.u, (b.y || 0) + b.h / 2, -b.v); grupo.add(m); continue; }
     const m = caixa(b.w, b.h, b.d, b.cor || '#c9c6bb', b.u, (b.y || 0) + b.h / 2, -b.v, grupo); if (b.giro) m.rotation.y = b.giro * RAD;
+    /* (`sobe: metros`: a ponta `+u` do bloco (girada com o `giro`) fica tantos metros mais alta que a outra — a laje inclinada das
+       rampas retas de acesso do Maracanã, que sobem da praça até o anel das rampas dos cantos) */
+    if (b.sobe) { const pa = m.geometry.attributes.position; for (let k = 0; k < pa.count; k++) if (pa.getX(k) > 0) pa.setY(k, pa.getY(k) + b.sobe);
+      pa.needsUpdate = true; m.geometry.computeVertexNormals(); }
     /* o letreiro pintado em cima (a cobertura da Neo Química Arena) */
     if (b.texto) {
       /* `textoFace: true`: o letreiro vai em pé, na face do bloco que olha pra `+u` (girada com o `giro`) — a fachada do Moisés Lucarelli */
@@ -1566,6 +1580,11 @@ export function construir(THREE, ficha) {
     const sh = new THREE.Shape(t.pontos.map(q => new THREE.Vector2(q[0], q[1])));
     if (t.furo) sh.holes.push(new THREE.Path(t.furo.map(q => new THREE.Vector2(q[0], q[1]))));
     const g = new THREE.ExtrudeGeometry(sh, { depth: t.h || 0.5, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+    /* (`inclina: { de: [u, v], ate: [u, v], dh }`: a laje sobe `dh` metros de `de` até `ate`, por igual — as rampas compridas do
+       Maracanã, que saem do leque do acesso, a uns 15 m, e chegam no anel da fachada a 19,5 m) */
+    if (t.inclina) { const { de, ate, dh } = t.inclina, du = ate[0] - de[0], dv = ate[1] - de[1], L2 = du * du + dv * dv || 1, pa = g.attributes.position;
+      for (let k = 0; k < pa.count; k++) { const f = Math.max(0, Math.min(1, ((pa.getX(k) - de[0]) * du + (-pa.getZ(k) - de[1]) * dv) / L2)); pa.setY(k, pa.getY(k) + f * dh); }
+      pa.needsUpdate = true; g.computeVertexNormals(); }
     const m = sombra(new THREE.Mesh(g, mat(t.cor || '#cbcdce', { flatShading: true }))); m.position.y = t.y || 0;
     /* `sombra: false`: o telhado não escurece as arquibancadas nas vistas de conferência (o Independência, com o fundo inteiro
        debaixo do telhado, saía cinza, sem cadeira à vista; dono, 15/11/2026: "As arquibancadas atrás do gol também têm
@@ -1660,6 +1679,42 @@ export function construir(THREE, ficha) {
         for (let k = 0; k < 5; k++) pc(0.34, 0.6, 0.1, cs[k % cs.length], -0.84 + 0.42 * k, 1.36, 0);
         pc(1.3, 0.75, 0.7, '#7a5a3a', 0.2, 0.375, -1.1); for (let k = 0; k < 3; k++) pc(0.28, 0.1, 0.28, cs[(k + 1) % cs.length], -0.2 + 0.42 * k, 0.8, -1.1);
         pc(0.06, 3.2, 0.06, '#8d949a', -1.4, 1.6, -1.1); pc(0.9, 0.55, 0.05, cs[0], -0.93, 2.9, -1.1); }
+    } else if (e.tipo === 'palmeiras') {
+      /* AS PALMEIRAS (o Maracanã, 23/12/2026: as palmeiras-imperiais da praça do Bellini e da esplanada do oeste, nas fotos e no
+         satélite): `pts: [[u, v], ..]`, uma em cada ponto — o tronco fino e alto, o palmito verde em cima e a coroa de folhas
+         compridas caindo em volta. `h`: a altura do tronco (a de cada uma varia uns 15%) */
+      const Pl = Malha(), Pf = Malha(), H0 = e.h || 11;
+      for (const [u, v] of e.pts) { const h = H0 * (0.88 + rnd() * 0.24), g0 = rnd() * 360, r0 = 0.32;
+        for (let k = 0; k < 6; k++) { const a0 = (g0 + k * 60) * RAD, a1 = (g0 + (k + 1) * 60) * RAD;
+          Pl.quad(P(u + Math.cos(a0) * r0, v + Math.sin(a0) * r0, 0), P(u + Math.cos(a1) * r0, v + Math.sin(a1) * r0, 0), P(u + Math.cos(a1) * r0 * 0.75, v + Math.sin(a1) * r0 * 0.75, h), P(u + Math.cos(a0) * r0 * 0.75, v + Math.sin(a0) * r0 * 0.75, h), e.corTronco || '#b9b09d');
+          Pl.quad(P(u + Math.cos(a0) * 0.3, v + Math.sin(a0) * 0.3, h), P(u + Math.cos(a1) * 0.3, v + Math.sin(a1) * 0.3, h), P(u + Math.cos(a1) * 0.24, v + Math.sin(a1) * 0.24, h + 2), P(u + Math.cos(a0) * 0.24, v + Math.sin(a0) * 0.24, h + 2), '#6f8f45'); }
+        const nf = 9; for (let k = 0; k < nf; k++) { const a = (g0 + k * 360 / nf + rnd() * 14) * RAD, L = 4.2 + rnd() * 1.3, cx = Math.cos(a), cy = Math.sin(a), tx = -cy * 0.45, ty = cx * 0.45, z0 = h + 2;
+          const m1 = [u + cx * L * 0.5, v + cy * L * 0.5, z0 + 0.6], m2 = [u + cx * L, v + cy * L, z0 - 1.6];
+          Pf.quad(P(u, v, z0), P(m1[0] + tx, m1[1] + ty, m1[2]), P(m1[0] - tx, m1[1] - ty, m1[2]), P(u, v, z0), e.cor || '#4d8a3c');
+          Pf.quad(P(m1[0] + tx, m1[1] + ty, m1[2]), P(m2[0], m2[1], m2[2]), P(m2[0], m2[1], m2[2]), P(m1[0] - tx, m1[1] - ty, m1[2]), e.cor2 || '#3f7a33'); } }
+      if (!Pl.vazia) cena.add(Pl.malha()); if (!Pf.vazia) { const m = Pf.malha(); m.material.side = THREE.DoubleSide; cena.add(m); }
+    } else if (e.tipo === 'estatua') {
+      /* A ESTÁTUA DO BELLINI (o Maracanã; dono, 23/12/2026, com a foto da praça): o pedestal de granito, a bola de bronze em
+         cima dele e o capitão de pé na bola, com a taça erguida no braço direito. `giro`: pra onde ele olha (graus, 0 = +u) */
+      const g = (e.giro || 0) * RAD, fx = Math.cos(g), fy = Math.sin(g), lx = -fy, ly = fx, br = e.cor || '#3b3a36';
+      const em = (f, l, z) => [e.u + fx * f + lx * l, e.v + fy * f + ly * l, z];
+      const peca = (w, h, d, c, f, l, z) => { const q = em(f, l, z), m = caixa(w, h, d, c, q[0], q[2] + h / 2, -q[1]); m.rotation.y = g; return m; };
+      peca(3.4, 3.6, 3.4, e.corBase || '#6f6b66', 0, 0, 0); peca(3.8, 0.4, 3.8, e.corBase || '#6f6b66', 0, 0, 0);
+      const bola = sombra(new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), mat(br, { flatShading: true }))); bola.position.set(e.u, 3.6 + 1.45, -e.v); cena.add(bola);
+      const z = 3.6 + 2.85;
+      for (const l of [-0.22, 0.22]) peca(0.3, 1.9, 0.34, br, 0, l, z);
+      peca(0.75, 1.5, 0.42, br, 0, 0, z + 1.9); const cab = sombra(new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1), mat(br))); const qc = em(0, 0, z + 3.7); cab.position.set(qc[0], qc[2], -qc[1]); cena.add(cab);
+      peca(0.2, 1.2, 0.2, br, 0, -0.45, z + 3.1); peca(0.36, 0.5, 0.36, br, 0, -0.45, z + 4.3); peca(0.2, 1.1, 0.2, br, 0.05, 0.5, z + 2.3);
+    } else if (e.tipo === 'cupula' && e.calota) {
+      /* A CÚPULA RASA (o Maracanãzinho, na aérea do dono, 23/12/2026): a parede redonda de `h` metros, com a faixa escura das
+         entradas embaixo, e em cima a calota esférica que sobe `calota` metros, saindo um pouco por fora da parede, com a
+         lanterna no alto (o anel de janelas escuro e o tampo) */
+      const c = sombra(new THREE.Mesh(new THREE.CylinderGeometry(e.r, e.r, e.h, 48), mat(e.cor2 || '#c9c6bb'))); c.position.set(e.u, e.h / 2, -e.v); cena.add(c);
+      const fx = sombra(new THREE.Mesh(new THREE.CylinderGeometry(e.r - 0.6, e.r - 0.6, 3.2, 48), mat('#55595d'))); fx.position.set(e.u, 1.6, -e.v); cena.add(fx);
+      const rb = e.r * 1.03, hc = e.calota, R = (rb * rb + hc * hc) / (2 * hc), t1 = Math.asin(rb / R);
+      const k = sombra(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 14, 0, Math.PI * 2, 0, t1), mat(e.cor || '#efeee8', { flatShading: true }))); k.position.set(e.u, e.h + hc - R, -e.v); cena.add(k);
+      const rl = e.r * 0.17, lz = sombra(new THREE.Mesh(new THREE.CylinderGeometry(rl, rl, 2.4, 24), mat('#4d5357'))); lz.position.set(e.u, e.h + hc + 0.6, -e.v); cena.add(lz);
+      const tp = sombra(new THREE.Mesh(new THREE.CylinderGeometry(rl * 1.08, rl * 1.08, 0.6, 24), mat(e.cor || '#efeee8'))); tp.position.set(e.u, e.h + hc + 2.1, -e.v); cena.add(tp);
     } else if (e.tipo === 'cupula') {
       const c = sombra(new THREE.Mesh(new THREE.CylinderGeometry(e.r, e.r, e.h, 30), mat(e.cor2 || '#c9c6bb'))); c.position.set(e.u, e.h / 2, -e.v); cena.add(c);
       const t = sombra(new THREE.Mesh(new THREE.ConeGeometry(e.r * 1.05, e.h * 0.5, 30), mat(e.cor || '#efeee8', { flatShading: true }))); t.position.set(e.u, e.h * 1.25, -e.v); cena.add(t);

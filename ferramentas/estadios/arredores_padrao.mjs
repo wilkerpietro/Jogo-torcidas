@@ -106,12 +106,14 @@ export function solidoDe(ficha, borda) {
        dava coluna nenhuma — o anel de cima do Arruda ficava fora do sólido e o chão dos arredores entrava nele. Os arredores
        padrão ficam com o sólido de antes: mudar o sólido mexe nos portões, e no Santa Cruz o funil da visitante fechou) */
     if (borda) for (let a = t.de; a <= t.ate; a += 3) { const r = raioDe(a, t.fora || anel.fora); pts.push([Math.cos(a * RAD) * r, Math.sin(a * RAD) * r]); } }
-  for (const b of ficha.blocos || []) { if ((b.h || 0) + (b.y || 0) < 1 || b.cobertura) continue; const g = (b.giro || 0) * RAD, c = Math.cos(g), s = Math.sin(g);
+  /* (`casco: false` no bloco ou no telhado: fica fora do sólido — as rampas e os acessos compridos do Maracanã, que saem 100 m
+     do estádio e fechariam a esplanada inteira no casco) */
+  for (const b of ficha.blocos || []) { if ((b.h || 0) + (b.y || 0) < 1 || b.cobertura || b.casco === false) continue; const g = (b.giro || 0) * RAD, c = Math.cos(g), s = Math.sin(g);
     for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) pts.push([b.u + x * b.w * c + z * b.d * s, b.v + x * b.w * s - z * b.d * c]); }
   /* (as arquibancadas retas avulsas, os telhados em polígono e as passarelas também são estádio) */
   for (const r of ficha.retas || []) { const g = r.ang * RAD, o = [Math.cos(g), Math.sin(g)], tg = [-Math.sin(g), Math.cos(g)];
     for (const [x, y] of [[-r.comp / 2, 0], [r.comp / 2, 0], [r.comp / 2, r.prof], [-r.comp / 2, r.prof]]) pts.push([r.u + tg[0] * x + o[0] * y, r.v + tg[1] * x + o[1] * y]); }
-  for (const tl of ficha.telhados || []) for (const q of tl.pontos || []) pts.push([q[0], q[1]]);
+  for (const tl of ficha.telhados || []) if (tl.casco !== false) for (const q of tl.pontos || []) pts.push([q[0], q[1]]);
   for (const q of ficha.passarelas || []) for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) pts.push([q.u + x * q.w, q.v + z * q.d]);
   for (const k of ficha.conchas || []) for (let t = 0; t < 360; t += 6) pts.push([k.cu + k.a * Math.cos(t * RAD), k.cv + (k.lado === -1 ? -1 : 1) * Math.abs(k.b * Math.sin(t * RAD))]);
   for (const r of ficha.refletores || []) pts.push([r[0], r[1]]);

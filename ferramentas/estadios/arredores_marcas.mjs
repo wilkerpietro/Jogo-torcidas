@@ -35,6 +35,7 @@
    ========================================================= */
 import { solidoDe } from './arredores_padrao.mjs';
 import { preparar } from './arredores.mjs';
+import { EM_VOLTA as MAR_EM_VOLTA, MARACANAZINHO } from './fichas/estadio-maracana.mjs';
 
 const RAD = Math.PI / 180;
 
@@ -67,7 +68,11 @@ export const AJUSTES = {
       'paysandu@remo': { sel: { chM: [7, 9], enM: [2, 3], chV: [6, 8], enV: [0, 1] }, torcidas: { terror_bicolor: 'mandante1', faccao_jovem_paysandu: 'mandante2' } } } },
   /* Maracanã: o Fluminense usa as marcas do Flamengo; no Fla×Flu, o clube de fora chega pela Avenida Rei Pelé, do lado da
      estação, e entra pelo nordeste (marcas minhas, 10 a 12) */
+  /* (o que a ficha põe em volta do estádio — o Maracanãzinho, a praça do Bellini, as rampas dos cantos e as árvores do
+     satélite, 23/12/2026 — vai junto; o Maracanãzinho não é chão nem lugar de casa) */
   'estadio-maracana': { sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+    entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
+    tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
     variantes: {
       'flamengo@fluminense': { sel: { chM: [8, 9], enM: [0, 1], chV: [10, 11], enV: [12] } },
