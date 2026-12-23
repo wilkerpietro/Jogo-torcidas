@@ -66,7 +66,7 @@ const noiteLigada = () => { try { return localStorage.getItem('briga3d-dia') !==
    e o bonde deles vem pra cima),
    aoLimpar(), semGrades (o boneco não desenha as grades do combate) e
    comDia(discos) (os bonecos do dia de jogo que ficam em volta) } */
-import { criarBarras } from './barras_vida.js?v=098b19f180';
+import { criarBarras } from './barras_vida.js?v=6269fe5454';
 export function palcoDeBriga(o) {
   const { C, M } = o, K = o.escala || 1, NOITE = noiteLigada(), VIS = NOITE ? VISTAS_NOITE : (o.vistas || VISTAS);
   /* A HORA NO RELÓGIO DA BRIGA (o HUD do jogo de feed, ponte.js): a da

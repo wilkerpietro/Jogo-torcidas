@@ -17448,3 +17448,15 @@ Segunda da ordem, depois de o dono aprovar o bar ("Aprovo").
 - **Medido no modo leve**: 77 a 83 ms por quadro, contra 74 na rua A. 62 brigas (8, 20 e 40 de cada lado, atacando e defendendo) sem erro.
 - **`interior.py`** guarda o que o bar e a subsede têm em comum (a parede com vão, o teto que some, a ficha). O bar refeito em cima dele saiu idêntico. A sede usa o mesmo.
 - Pra ver: `teste_briga.html?cena3d=subsede-3&eles=Bamor` (`&nosso=1`: a nossa atacada).
+
+## As cenas refeitas no Blender: a sede (dono, 23/12/2026)
+
+O dono, com a subsede pronta: "Pode ir fazendo as demais coisas". E sobre a sede: "Pegue os modelos das sedes que existem no jogo que tinha o mapa 3d".
+
+- **O prédio é o do mapa** (`sede3d.js`): as salas, as portas, os móveis, os armários, a escada e o segundo andar do nível 5, no tamanho do mapa (12,9 m de frente no nível 1, 30,6 m no 5). `sedes_do_mapa.js` tira os modelos e `sede.py` os monta na rua do Blender. O nível 6 usa o prédio do 5.
+- **O que mudou foi o acabamento**: texturas de foto, a parede com o desenho da camisa (o muro do pátio era de bloco cinza), o piso do pátio na cor da torcida com o escudo, e os panos (faixa, bandeira, camisa, nome) no lugar dos desenhos antigos.
+- **O ataque à sede** abria na foto do bar. Agora abre na sede, no nível da dona (`nivelDaSede`), e vale também quando a atacada é a nossa. As salas de porta com nome ficam fechadas; briga-se no pátio, no bar da sede e na rua.
+- **A reunião da diretoria** abre no pátio do mesmo prédio (`cenaDaReuniao`), com as cadeiras no maior vão sem móvel. A foto da sede fica de reserva.
+- **A invasão** já era nesse prédio e não mudou.
+- **Medido**: 42 brigas nos cinco níveis (20 e 40 de cada lado, atacando e defendendo), sem erro.
+- Pra ver: `teste_briga.html?cena3d=sede3d-5&eles=Independente`.

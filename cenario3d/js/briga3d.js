@@ -48,16 +48,16 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=098b19f180';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=098b19f180';
-import { criarMotor } from './movimentos3d.js?v=098b19f180';
-import { GLTFLoader } from './GLTFLoader.js?v=098b19f180';
-import { DRACOLoader } from './DRACOLoader.js?v=098b19f180';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=098b19f180';
-import { folhaDosPanos } from './panos3d.js?v=098b19f180';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=098b19f180';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=098b19f180';
-import { CENAS } from '../dados/cenas_blender.js?v=098b19f180';
+import { criarBarras } from './barras_vida.js?v=6269fe5454';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=6269fe5454';
+import { criarMotor } from './movimentos3d.js?v=6269fe5454';
+import { GLTFLoader } from './GLTFLoader.js?v=6269fe5454';
+import { DRACOLoader } from './DRACOLoader.js?v=6269fe5454';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=6269fe5454';
+import { folhaDosPanos } from './panos3d.js?v=6269fe5454';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=6269fe5454';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=6269fe5454';
+import { CENAS } from '../dados/cenas_blender.js?v=6269fe5454';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -85,7 +85,7 @@ let QUALIDADE = FIXA ? PARAM.get('qualidade') : (() => {
   try { const g = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); if (g && Date.now() - g.em < 6048e5 && NIVEIS.indexOf(g.n) >= 0 && NIVEIS.indexOf(g.n) < NIVEIS.indexOf(n)) return g.n; } catch (e) {}
   return n;
 })();
-const CENAS_3D = /^(rua|bar|subsede|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
+const CENAS_3D = /^(rua|bar|sede|subsede|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
 
 const ligado = () => {
   try {
@@ -580,14 +580,14 @@ function tintaDoPiso(escuras, claras, c1, c2) {
   for (const m of escuras) m.color.copy(a); for (const m of claras) m.color.copy(b);
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=098b19f180');
+  const mod = await import('../dados/' + F.modelo + '?v=6269fe5454');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
   const grupo = new THREE.Group(), raiz = gltf.scene;
   raiz.scale.setScalar(M); grupo.add(raiz);
-  const liberar = [], acesas = [], trocas = new Map(), some = { value: 0 }, tetos = [], tintas = { 1: [], 2: [], es: [], cl: [] };
-  const TETO = /^teto_/, daCena = m => { const n = m.name || '', t = n.match(/torcida([12])/); if (TETO.test(n)) tetoQueSome(m, some); if (t) tintas[t[1]].push(m); if (/^parede_/.test(n)) tintas[1].push(m); const p = n.match(/^xadrez_(es|cl)/); if (p) tintas[p[1]].push(m); };
+  const liberar = [], acesas = [], trocas = new Map(), some = { value: 0 }, tetos = [], tintas = { 1: [], 2: [], 3: [], es: [], cl: [] };
+  const TETO = /^teto_/, daCena = m => { const n = m.name || '', t = n.match(/torcida([123])/); if (TETO.test(n)) tetoQueSome(m, some); if (t) tintas[t[1]].push(m); if (/^parede_/.test(n)) tintas[1].push(m); const p = n.match(/^xadrez_(es|cl)/); if (p) tintas[p[1]].push(m); };
   /* o Lambert no lugar do PBR (o celular agradece); a lâmpada guarda o brilho pra noite */
   const lambert = m => {
     if (trocas.has(m)) return trocas.get(m);
@@ -666,7 +666,7 @@ async function montarCenarioBlender(F, anisotropia) {
     vestir(o, lugar) {
       if (!o) return;
       if (paredes.length) {
-        const k = coresDaCasa(o); [k[0], k[1] || '#f2f2f2'].forEach((c, i) => { if (k[0]) for (const m of tintas[i + 1]) tintaDaParede(m.color, c); });
+        const k = coresDaCasa(o); [k[0], k[1] || '#f2f2f2', k[2] || k[1] || k[0]].forEach((c, i) => { if (k[0]) for (const m of tintas[i + 1]) tintaDaParede(m.color, c); });
         if (pintura) pintura.liberar();
         pintura = folhasDaParede(o); pintura.conferir();
         for (const p of paredes) { p.material.map = /fora/.test(p.material.name) ? pintura.fora : pintura.dentro; p.material.color.set('#ffffff'); p.material.needsUpdate = true; }
@@ -1322,7 +1322,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=098b19f180', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=6269fe5454', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1434,7 +1434,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=098b19f180&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=6269fe5454&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
@@ -1471,6 +1471,12 @@ function nivelDoBar(id) {
   const b = TO.financeiro && TO.financeiro.barMaisVisado ? TO.financeiro.barMaisVisado(p && p.bares) : null;
   return Math.max(1, Math.min(3, (b && b.nivel) || 1));
 }
+/* a sede: cinco prédios; o nível 6 usa o do 5 */
+function nivelDaSede(id) {
+  const E = TO.estado && TO.estado.E; if (!E || !id) return 1;
+  const m = id === E.torcida.id ? { sede: E.torcida.sedeNivel } : (TO.relacoes && TO.relacoes.mundo && TO.relacoes.mundo(E)[id]) || {};
+  return Math.max(1, Math.min(5, Math.round(m.sede || 1)));
+}
 /* a subsede também: o nível da filial daquela cidade */
 function nivelDaSubsede(FS) {
   const E = TO.estado && TO.estado.E, f = E && FS && TO.patrimonio.filialDe(E, FS.torcidaId, FS.cidade);
@@ -1500,16 +1506,18 @@ TO.jogo3d.palcoDe = (local, config) => {
     return { renderizador: palco, local: id, falhou() { console.warn('a reunião em 3D não montou: a cena de cima'); } };
   }
   if (!CENAS_3D.test(id) && !CENAS[id]) return null;
-  /* (o ataque à SEDE usava a foto do bar: até a sede ser refeita, segue nela) */
-  if (id === 'bar' && config && config.alvoTipo && config.alvoTipo !== 'bar') return null;
+  /* (o ataque à SEDE vem como 'bar': a cena é a da sede, com o prédio do mapa 3D) */
+  if (id === 'bar' && config && config.alvoTipo === 'sede') id = 'sede';
+  else if (id === 'bar' && config && config.alvoTipo && config.alvoTipo !== 'bar') return null;
   /* a cena que tem variação feita no Blender sorteia uma (sem repetir a última); `?cena3d=rua-b` escolhe */
   registrarCenas();
   let vs = (VARIANTES[id] || []).filter(v => TO.dados.cenas[v]);
   if (vs.length) {
     let pedida = null;
     try { pedida = new URLSearchParams(location.search).get('cena3d'); } catch (e) {}
-    if ((id === 'bar' || id === 'subsede') && !vs.includes(pedida)) {
-      const n = id === 'subsede' ? nivelDaSubsede(config && config.faixaSub) : nivelDoBar(config && config.faixaDefensor === 'nos' ? TO.estado.E.torcida.id : config && config.rivalId), dele = vs.filter(v => CENAS[v].nivel === n);
+    if (/^(bar|sede|subsede)$/.test(id) && !vs.includes(pedida)) {
+      const quem = config && config.faixaDefensor === 'nos' ? TO.estado.E.torcida.id : config && config.rivalId;
+      const n = id === 'subsede' ? nivelDaSubsede(config && config.faixaSub) : id === 'sede' ? nivelDaSede(quem) : nivelDoBar(quem), dele = vs.filter(v => CENAS[v].nivel === n);
       if (dele.length) vs = dele;
     }
     const resto = vs.length > 1 ? vs.filter(v => v !== ultima[id]) : vs;
