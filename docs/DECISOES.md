@@ -17399,3 +17399,16 @@ O dono: "pode juntar os dois ramos". As formas de bote e a emboscada da sessão 
 - **A espera do bote** (`espreitar`): a câmera desce a mira, porque o bonde escondido ficava atrás da barra de botões.
 
 **Medido junto** (20 contra 20, forças iguais, batendo e com uma bomba, ruas A e C e praças A e C, sinal sozinho; vitórias, com os empates à parte): junto 10 de 30 (5 empates), duas pontas 6 de 24 (8), tocaia 10 de 24 (9), esquina 16 de 24 (5), rabeira 12 de 18 (4), bomba 21 de 24 (3). A bomba primeiro está forte demais e as duas pontas, fracas: falta o dono decidir.
+
+## As cenas refeitas no Blender, uma por uma: o bar (dono, 23/12/2026)
+
+O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga cidade 3d como bar, loja, subsede e etc.", "cena por cena". A ordem: bar, subsede, sede, lojas do assalto, posto e estrada, beco/galpão/campo. Do bar está pronta **só a variação A**; a B e a C esperam o ok dele.
+
+- **De onde veio** (`ferramentas/blender/bar.py`): do bar da torcida da cidade 3D (`casas3d.js`: a esquina, o xadrez, o balcão em L, a varanda, as portas de enrolar, o apartamento em cima) e da foto da cena antiga (banheiros, freezers, TV, mesas de madeira). A sinuca, a cozinha e o depósito são novos.
+- **O teto some**: tudo que fica por cima do salão usa o material `teto_*`. A 7 m do prédio (`dentro`, na ficha) ele some; a 10 m volta. No modo leve o teto é um lote à parte (`juntar`).
+- **A cor é da dona do bar**: os materiais `torcida1` e `torcida2` levam as cores dela. Preto e branco puros são puxados pro meio, pra parede não virar buraco nem estourar.
+- **O nosso bar atacado** (`nossaCasa`): a cena antiga punha o rival sentado dentro do nosso bar e a gente vindo da rua. Agora os lados trocam, e todos já começam acordados.
+- **O ataque à sede** usava a foto do bar e segue nela até a sede ser refeita.
+- **Atrás do balcão, na cozinha e nos banheiros não se anda** (quem nascia ali ficava rodando).
+
+**Medido** (20 contra 20 e 40 contra 40, vários elencos, só "pra cima"): em 28 brigas por cena, quem ataca venceu 1 na rua A, 0 no bar antigo e 2 no bar novo. A cena não muda a balança; esse jeito de testar, sem jogador, é que perde quase sempre. No modo leve, um quadro custa 69 ms, o mesmo da rua A. Pra ver: `teste_briga.html?cena3d=bar-a`, e com `&nosso=1` o nosso bar atacado.

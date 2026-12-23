@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=192ab94492">
-<link rel="stylesheet" href="css/jogo3d.css?v=192ab94492">
-<link rel="stylesheet" href="css/portal.css?v=192ab94492">
-<link rel="stylesheet" href="css/telas3d.css?v=192ab94492">
-<link rel="stylesheet" href="../css/fontes/torcida.css?v=192ab94492">
+<link rel="stylesheet" href="css/jogo.css?v=2ffec9f4ac">
+<link rel="stylesheet" href="css/jogo3d.css?v=2ffec9f4ac">
+<link rel="stylesheet" href="css/portal.css?v=2ffec9f4ac">
+<link rel="stylesheet" href="css/telas3d.css?v=2ffec9f4ac">
+<link rel="stylesheet" href="../css/fontes/torcida.css?v=2ffec9f4ac">
 <style>
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -23,14 +23,14 @@ html, body { height: 100%; margin: 0; }
 </head>
 <body class="jogo3d">
 <!-- O TESTE DE BRIGA (22/12/2026): cai direto numa briga na rua, pra medir no celular. Não grava save.
-     ?cena3d=rua-a|rua-b|rua-c|praca-a|praca-b|praca-c|pista   &n=20 (quantos de cada lado)   &qualidade=leve|baixa|media|alta
+     ?cena3d=rua-a|rua-b|rua-c|praca-a|praca-b|praca-c|pista|bar-a   &n=20 (quantos de cada lado)   &qualidade=leve|baixa|media|alta
      &bote=junto|pontas|tocaia|esquina|rabeira|bomba  &sinal=mando|auto (sem `bote`, o jogo pergunta) -->
 <div id="medidor"><span id="fps">carregando…</span><button id="fundo" hidden>Fundo: ligado</button><a id="outra" href="#">Outra cena</a></div>
 <script>
 /* o teste não encosta no save de ninguém: nada é gravado neste navegador */
 Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = function () {}; Storage.prototype.clear = function () {};
 (function () {
-  var P = new URLSearchParams(location.search), ruas = ['rua-a', 'praca-a', 'rua-b', 'praca-b', 'rua-c', 'praca-c', 'pista'], rua = P.get('cena3d'), n = Math.max(1, Math.min(60, +P.get('n') || 20));
+  var P = new URLSearchParams(location.search), ruas = ['rua-a', 'praca-a', 'rua-b', 'praca-b', 'rua-c', 'praca-c', 'pista', 'bar-a'], rua = P.get('cena3d'), n = Math.max(1, Math.min(60, +P.get('n') || 20));
   if (ruas.indexOf(rua) < 0) { P.set('cena3d', rua = 'rua-a'); history.replaceState(null, '', '?' + P); }
   var Q = new URLSearchParams(P); Q.set('cena3d', ruas[(ruas.indexOf(rua) + 1) % ruas.length]); document.getElementById('outra').href = '?' + Q;
   var fps = document.getElementById('fps'), bt = document.getElementById('fundo'), palco = null, aberto = false;
@@ -44,9 +44,10 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
       T.estado.novo({ torcida: T.mundo.ficha(eu), presidente: 'Teste', modo: 'rapido' });
       document.querySelectorAll('.tela').forEach(function (t) { t.classList.add('oculto'); });
       /* (a briga livre é sempre na rua: aqui a praça e a pista entram no lugar dela) */
-      var porta = T.jogo3d.palcoDe, local = /^praca/.test(rua) ? 'praca' : rua === 'pista' ? 'pista' : null;
-      if (local) T.jogo3d.palcoDe = function (l, c) { return porta.call(this, local, c); };
+      var porta = T.jogo3d.palcoDe, local = /^praca/.test(rua) ? 'praca' : rua === 'pista' ? 'pista' : /^bar/.test(rua) ? 'bar' : null;
+      if (local) T.jogo3d.palcoDe = function (l, c) { if (P.get('nosso')) c.faixaDefensor = 'nos'; return porta.call(this, local, c); };
       T.tela.abrirBrigaLivre({ rivalId: eles.id, escalacao: T.membros.aptosParaOEstadio(T.estado.E).slice(0, n), deles: n, bote: P.get('bote') ? { forma: P.get('bote'), sinal: P.get('sinal') || 'mando' } : null });
+      if (P.get('nosso')) T.diaJogo.J.nosAtacamos = false;
       palco = T.jogo3d.briga3d.palco;
     }).catch(falhou);
   }, 200);
@@ -64,6 +65,6 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
   })(t0);
 })();
 </script>
-<script type="module" src="js/jogo2d.js?v=192ab94492"></script>
+<script type="module" src="js/jogo2d.js?v=2ffec9f4ac"></script>
 </body>
 </html>
