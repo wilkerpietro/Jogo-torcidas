@@ -4,10 +4,13 @@
    fachada da entrada, da rua),
    pelo satélite (o do Google, nítido) e por duas fotos do acervo livre da
    Wikimedia, de 2011. O rumo do campo, 163,5 graus, saiu do gramado no
-   OpenStreetMap.
+   OpenStreetMap. Em 23/12/2026 o dono mandou de novo três fotos: a da noite,
+   do alto, com a tribuna e o setor do lado dela (a de hoje); a da entrada; e a
+   de cima do fundo, de dia, antiga, das escadas amarelas.
    No quadro a tribuna coberta fica EMBAIXO (é o lado oeste).
    Um ANEL SÓ, fechado, em retângulo de cantos redondos, colado no gramado (não
-   tem pista), de CADEIRAS AZUIS com as escadas amarelas: 21,5 m de fundura,
+   tem pista), de CADEIRAS AZUIS (as escadas, amarelas nas fotos de 2011, hoje
+   são de concreto cinza, com os patamares terracota): 21,5 m de fundura,
    num LANCE SÓ. De longe parece ter dois andares, e eu fiz dois; o dono
    corrigiu, com a foto de perto de uma boca: o que corta o lance ao meio são
    os FERROS DE PROTEÇÃO brancos, e cada boca é uma caixa cor de areia com a
@@ -17,7 +20,8 @@
    volta: a galeria de pilares de concreto até uns 3,6 m e, dali pra cima, a placa cinza-clara, a FAIXA de cor, uma
    faixa clara e o cinza do alto — a faixa é AZUL na metade do lado do ginásio e AMARELA na metade do placar).
    · EMBAIXO, no meio, a TRIBUNA: o telhado de aço, inclinado, com a frente no
-     alto (e nela o letreiro O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.) e o fundo
+     alto (e nela, hoje, a faixa laranja com o nome do estádio; na foto de
+     novembro era o letreiro O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.) e o fundo
      em cima de duas colunas redondas de concreto, com o arco branco por cima;
      debaixo dele, os dois andares de cabines envidraçadas no alto da
      arquibancada; ao pé, o túnel e os bancos; atrás, pra rua, a ENTRADA: a
@@ -28,14 +32,16 @@
    · quatro torres de luz altas, de concreto, duas de cada lado: duas pernas
      largas embaixo, com o vão no meio, e o quadro dos refletores em cima.
    PELO SATÉLITE (22/12/2026): as bocas e as escadas de cada lado, e a tribuna
-   no meio da lateral de baixo, de u -17 a 17.
+   no meio da lateral de baixo; pelo de 7,5 cm (23/12/2026), a arquibancada
+   inteira, fileira por fileira, e o setor da tribuna entre as duas muretas
+   laranja, de u -16 a 14,1, com o telhado de u -17,7 a 15,9.
    ESTIMADO: as alturas (o alto da arquibancada a 10,6 m, a frente do telhado a
    22, as torres a 42 — nos panoramas, de 41 a 44); a cor da faixa no lado de
    cima à direita (nenhuma rua vê: lá atrás só tem casas; pus a divisa do azul
    com o amarelo no meio da lateral de cima); as medidas da entrada (a foto é de
    perto e de lado); a altura de cada faixa do muro de fora e do vidro. As letras da
-   entrada são soltas, brancas, contra o céu: aqui ficaram numa placa azul. As cadeiras estão desbotadas (na aérea do dono são
-   de um azul claro): pus um azul médio. As bandeirinhas
+   entrada são soltas, brancas, contra o céu: aqui ficaram numa placa azul. As cadeiras levam o azul vivo das fotos do dono
+   (23/12/2026); no satélite e na aérea de novembro saem desbotadas, quase brancas ao sol. As bandeirinhas
    da beira não entraram; a rampa em U atrás da tribuna entrou em 22/12/2026, em três caixas.
    AS TORCIDAS (escolha minha): a da casa atrás do gol da esquerda, com apoio
    na lateral de cima e na outra ponta dela; a visitante atrás do gol da
@@ -43,7 +49,7 @@
 import OSM from '../arredores/estadio-presidente-vargas.osm.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
-const AMARELO = '#dcae2f', AREIA = '#d8b45c', PAINEL = '#b9bcbb';
+const AREIA = '#d8b45c', PAINEL = '#b9bcbb';
 /* A FACHADA DE FORA, MEDIDA NOS PANORAMAS (22/12/2026): a tira de cada foto no rumo da fachada mais perto, com a régua das
    alturas pela distância — de baixo pra cima, o térreo aberto até uns 3,6 m, a placa clara de baixo, a FAIXA de cor (uns
    1,5 m), uma faixa clara e o cinza do alto até o parapeito. Do lado azul a faixa de cima da cor é azul-clara; do amarelo,
@@ -52,34 +58,47 @@ const FX_AZUL = [[4.8, '#a9b7c6'], [6.4, '#3f6fb9'], [8.2, '#8fb0d6'], [99, '#a2
 const FX_AMARELO = [[4.8, '#a9adab'], [6.4, '#dca23c'], [8.2, '#bfc5c6'], [99, '#a2abae']];
 /* o térreo: a galeria aberta, com os pilares de concreto na linha da fachada (de 6 em 6 m, pelas fotos dos cantos) */
 const TERREO = { ate: 3.6, recuo: 3.2, cor: '#55595b', corForro: '#6f7275', pilares: { passo: 6.2, larg: 0.55, cor: '#a9a79f' } };
-/* AS BOCAS NO SATÉLITE (22/12/2026, com o satélite 3,2 m deslocado pro lado do placar em relação ao gramado do mapa): cada
-   boca é a caixa cor de areia do Y com o buraco escuro; entre elas, escadas sem boca. Em cima: escadas em u 50, 34, 18,5, 0,
-   -18, -34 e -50, com boca em 50, 18,5, -18 e -50; em baixo, à esquerda da tribuna, -49 e -33, e à direita, 30 e 49, todas
-   com boca; nos fundos, escadas em v 24,5, 2 e -20, com boca nas duas de fora */
-const VOM = { f: 0.34, cada: 2, larg: 2.6, fundo: 3.4, emY: true, asa: 3.6, corParapeito: AREIA };
-/* (nos quatro cantos, uma boca no meio da curva, mais no alto — a uns três quartos da fundura, pelo satélite: o par de patamares
-   terracota mede uns 10,5 m de ponta a ponta. A largura e a asa vão em metros da BEIRA DE DENTRO, onde a célula do canto tem
-   0,27 m; na fundura da boca ela já tem uns 0,9 m: a boca fica com 3 m e cada patamar com 4. Com as medidas das retas, o Y
-   pegava a curva inteira) */
-const VOM_CANTO = { ...VOM, f: 0.66, em: [0.5], larg: 0.5, asa: 1.0 };
-const BOCAS = (pts, nas) => ({ escadasEm: pts.map(([u, v]) => A(u, v)), vomitorios: { ...VOM, nasEscadas: nas } });
+/* A ARQUIBANCADA MEDIDA NO SATÉLITE DE 7,5 CM (dono, 23/12/2026: "foque em aperfeiçoar a arquibancada desse estádio"; o
+   satélite de zoom 21, alinhado pelas linhas do gramado — o centro do campo nele estava 2,85 m pro lado da tribuna do placar
+   e 0,33 m pra baixo). Fileiras: 23, as 15 de baixo com 0,80 m de piso e as 8 de cima com 0,72 m, um corredor de 1,25 m na
+   frente e um de 1,4 m atrás, até o muro da grade. Cada Y: a BOCA é uma vala aberta no meio das cadeiras, de 3,6 m por 5, com
+   a moldura branca e uma aba de concreto de 1 m em volta, entre as fileiras 5 e 11; dela desce até o corredor da frente uma
+   escada de 2 m. ATRÁS da boca, na altura dos ferros, os dois PATAMARES terracota, de 4,4 m cada, em degraus, com 1,4 m de
+   concreto no meio e as pontas de fora chanfradas; de cima deles sobem duas escadas de 1,2 m, a 3,3 m do meio, até o alto.
+   O mesmo Y SEM boca tem, no lugar da vala, uma escada de 2,3 m da frente até os patamares. Tudo de CONCRETO CINZA, com o
+   corrimão no meio (as escadas amarelas vinham das fotos de 2011). Em cima: Y com boca em u 49,3, 17,6, -19,35 e -50,9, Y
+   sem boca em -0,8, escadas retas de 2,3 m em 35 e -36,9; em baixo: Y com boca em -51,2 e 49, sem boca em -32,8 e 30,2;
+   nos fundos: com boca em v 24,75 e -22,8 (direita) e 25,75 e -21,6 (esquerda), sem boca no meio (0,95 e 1,85) */
+const CONCRETO = '#bab9b2', TERRACOTA = '#c9683f';
+const VOM = { f: 5 / 23, fileiras: 7, cada: 1, larg: 3.6, emY: true, corParapeito: AREIA,
+  patamares: { depois: 1, fileiras: 2, larg: 4.4, vao: 1.4, chanfro: 1.0, sobe: 3.3, largSobe: 1.2, desce: 2.3, desceBoca: 2.0, reta: 2.3, aba: 1.0,
+    cor: TERRACOTA, corPiso: '#a9a79f', corParede: AREIA, boca: 2.4, parapeito: 0.55 } };
+/* (a caixa da boca vista de lado, na foto da noite que o dono mandou em 23/12/2026: a parede cor de areia passa uns 0,5 m da
+   altura do degrau do lado, com a grade branca de tubo em cima — `parapeito`) */
+/* (nos quatro cantos, o Y sem boca no meio da curva: a escada larga desce em diagonal pro canto do gramado, os patamares na
+   altura dos ferros e as duas escadas de cima abrindo em leque) */
+const VOM_CANTO = { ...VOM, em: [0.5], semBoca: true };
+/* `Y(escadas, com boca, sem boca)`: as escadas do pedaço, pelos pontos da beira de dentro, e quais delas são Y com boca e Y
+   sem boca (contadas de 0 na ordem do pedaço); as outras vão retas da frente ao alto */
+const Y = (pts, nas, sem = []) => ({ escadasEm: pts.map(([u, v]) => A(u, v)), vomitorios: { ...VOM, nasEscadas: nas, semBoca: sem } });
 /* os contornos: todos de canto redondo com o mesmo centro (54, 38) */
 const C = d => ({ a: 60 + d, b: 44 + d, r: 6 + d });
-/* (as cadeiras: no satélite, azul-claro desbotado com muita cadeira quase branca — a mediana dá #869faf, as claras #aec7d7;
-   eu tinha posto um azul médio, #3470c4 com #4a86d6) */
-const CADEIRA = mais => ({ cor: '#5d8ccc', cor2: '#b4cbe6', padrao: 'mosaico', mistura: 0.45, corEscada: AMARELO, corredor: 12, vomitorios: false, paredeAtras: false, ...mais });
+/* (as cadeiras: em fileiras certinhas, uma a cada 0,5 m. A cor é a das fotos do dono — azul vivo, de dia e à noite —, e não a
+   do satélite, onde o plástico ao sol sai quase branco; uma ou outra de um azul mais escuro. Até 23/12/2026 eram um mosaico
+   de dois azuis bem diferentes, meio a meio, em células de 0,75 m. Nas pontas das fileiras, as alças brancas em Π) */
+const CADEIRA = mais => ({ cor: '#66a0dc', cor2: '#3f78c2', padrao: 'mosaico', mistura: 0.08, corDegrau: '#737c86', corEscada: CONCRETO, corredor: 12, vomitorios: false, paredeAtras: false, celula: 0.5, alcas: true, ...mais });
 /* A VOLTA de um anel de beira `d`: as quatro retas (a de cima em dois pedaços, na divisa do azul com o amarelo; a de baixo em
    três, com a tribuna no meio, de u -17 a 17 — no satélite o telhado dela é centrado no gramado) e os quatro cantos. `por`:
    o que muda em cada pedaço (as escadas, as bocas e a cor da faixa) */
-/* (nos cantos, de raio 6 m por dentro e 27,5 m por fora, a célula de 0,27 m na beira de dentro dá uns 0,75 m no meio da fundura,
-   como nas retas; com a de 0,75 m eram 13 células, de 3 m cada lá atrás) */
-const VOLTA = (d, reta, mais = {}, por = {}) => { const a = 60 + d, b = 44 + d, canto = { ...reta, corredor: 0, vomitorios: false, grade: reta.grade && { ...reta.grade, f: 0.5 }, celula: 0.27, larguraEscada: 0.3 };
+/* (nos cantos, de raio 6 m por dentro e 27,5 m por fora, a célula de 0,19 m dá uns 0,5 m no meio da fundura, como nas retas;
+   com a de 0,75 m eram 13 células, de 3 m cada lá atrás. Os ferros passam na mesma fileira das retas) */
+const VOLTA = (d, reta, mais = {}, por = {}) => { const a = 60 + d, b = 44 + d, canto = { ...reta, corredor: 0, vomitorios: false, celula: 0.19, larguraEscada: 0.3 };
   const L = (k, t) => ({ ...t, ...(por[k] || {}) });
   return [
     L('dir', { de: A(a, -38) - 360, ate: A(a, 38), ...reta }), L('cantoCD', { de: A(a, 38), ate: A(54, b), ...canto }),
     L('cimaD', { de: A(54, b), ate: A(9, b), ...reta }), L('cimaE', { de: A(9, b), ate: A(-54, b), ...reta }), L('cantoCE', { de: A(-54, b), ate: A(-a, 38), ...canto }),
     L('esq', { de: A(-a, 38), ate: A(-a, -38), ...reta }), L('cantoBE', { de: A(-a, -38), ate: A(-54, -b), ...canto }),
-    L('baixoE', { de: A(-54, -b), ate: A(-17, -b), ...reta }), L('tribuna', { de: A(-17, -b), ate: A(17, -b), ...reta, ...mais }), L('baixoD', { de: A(17, -b), ate: A(54, -b), ...reta }),
+    L('baixoE', { de: A(-54, -b), ate: A(-16, -b), ...reta }), L('tribuna', { de: A(-16, -b), ate: A(14.1, -b), ...reta, ...mais }), L('baixoD', { de: A(14.1, -b), ate: A(54, -b), ...reta }),
     L('cantoBD', { de: A(54, -b), ate: A(a, -38), ...canto })
   ]; };
 
@@ -148,19 +167,27 @@ export default {
        baixo em Y"). Na primeira versão eu tinha feito duas metades com um corredor no meio. As bocas abrem a um terço da
        altura, numa caixa cor de areia com um patamar de cada lado: a escada do meio desce, e do alto de cada patamar sobe
        outra; os ferros brancos correm na fileira do alto das caixas. No meio da lateral de baixo, o telhado da tribuna. */
-    { dentro: C(0), fora: C(21.5), reto: true, h: [0.9, 10.6], fileiras: 23, corredorFrente: 1,
-      trechos: VOLTA(0, CADEIRA({ corredor: 16, vomitorios: VOM, grade: { cor: '#f1f1ee' },
+    { dentro: C(0), fora: C(21.5), reto: true, h: [0.9, 10.6], fileiras: 23, nFileiras: 23, corredorFrente: 1.25, corredorFundo: 1.8,
+      quebraFileiras: { n: 15, passo: 0.83 },
+      trechos: VOLTA(0, CADEIRA({ corredor: 16, vomitorios: VOM, grade: { cor: '#f1f1ee', f: 15 / 23 },
           paredeAtras: true, corFachada: PAINEL, corLado: AREIA, parapeito: 0.3, gradeFundo: { alt: 2.6, cor: '#eef0f0' }, terreo: TERREO, faixasFundo: FX_AZUL }),
-        { cobertura: { h: 15.5, larg: 21, avanco: 11, cai: -6.5, cor: '#f1f1ed', cor2: '#e6e6e1', listras: true, corBaixo: '#8d9296', trelica: false, pilares: false, pelaColuna: true } },
-        { dir: { ...BOCAS([[60, -20], [60, 2], [60, 24.5]], [0, 2]), faixasFundo: FX_AMARELO },
-          cimaD: { ...BOCAS([[50, 44], [34, 44], [18.5, 44]], [0, 2]), faixasFundo: FX_AMARELO }, cimaE: BOCAS([[0, 44], [-18, 44], [-34, 44], [-50, 44]], [1, 3]),
-          esq: BOCAS([[-60, 24.5], [-60, 2], [-60, -20]], [0, 2]), baixoE: BOCAS([[-49, -44], [-33, -44]], [0, 1]),
-          baixoD: { ...BOCAS([[30, -44], [49, -44]], [0, 1]), faixasFundo: FX_AMARELO },
+        /* (o telhado, no satélite de 7,5 cm: de u -17,7 a 15,9 e de v -49,9 a -80,7 — cobre o setor e passa 1,7 m de cada lado, e
+           as cinco primeiras fileiras ficam de fora, ao sol; eu o tinha até a beira do gramado e 4 m mais curto atrás. O arco,
+           visto de cima, é uma reta: o satélite ali não tem deslocamento pela altura) */
+        { cobertura: { h: 15.5, larg: 15.6, avanco: 15.2, cai: -6.5, de: A(-17.7, -44), ate: A(15.9, -44), cor: '#f1f1ed', cor2: '#e6e6e1', listras: true, corBaixo: '#8d9296', trelica: false, pilares: false, pelaColuna: true } },
+        { dir: { ...Y([[60, -22.8], [60, 0.95], [60, 24.75]], [0, 2], [1]), faixasFundo: FX_AMARELO },
+          cimaD: { ...Y([[49.3, 44], [35, 44], [17.6, 44]], [0, 2]), faixasFundo: FX_AMARELO }, cimaE: Y([[-0.8, 44], [-19.35, 44], [-36.9, 44], [-50.9, 44]], [1, 3], [0]),
+          esq: Y([[-60, 25.75], [-60, 1.85], [-60, -21.6]], [0, 2], [1]), baixoE: Y([[-51.2, -44], [-32.8, -44]], [0], [1]),
+          baixoD: { ...Y([[30.2, -44], [49, -44]], [1], [0]), faixasFundo: FX_AMARELO },
+          /* (debaixo do telhado da tribuna o satélite não vê: as escadas retas de sempre, sem boca. Nas duas pontas do setor, a
+             mureta laranja com o topo branco, do muro do gramado até o alto — a foto da noite) */
+          tribuna: { vomitorios: false, muretaLados: { alt: 1.0, cor: TERRACOTA }, escadasEm: [A(-6, -44), A(3.7, -44), A(13.55, -44)], larguraEscada: 1.1 },
           cantoCD: { vomitorios: VOM_CANTO, faixasFundo: FX_AMARELO }, cantoCE: { vomitorios: VOM_CANTO }, cantoBE: { vomitorios: VOM_CANTO },
           cantoBD: { vomitorios: VOM_CANTO, faixasFundo: FX_AMARELO } }) },
-    /* a grama em volta do campo, até o muro baixo (vem DEPOIS da arquibancada: o alambrado nasce na beira do primeiro anel) */
+    /* a grama em volta do campo, até o muro baixo (vem DEPOIS da arquibancada: o alambrado nasce na beira do primeiro anel).
+       (No satélite de 7,5 cm essa faixa junto do muro é bem mais escura que o gramado: era o mesmo verde da margem) */
     { dentro: { a: 55.5, b: 37, r: 0.5 }, fora: C(0), reto: true, h: [0.12, 0.12], fileiras: 2, corredorFrente: 0,
-      trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#4f9a55' }] },
+      trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#3c7c48' }] },
     /* (a beira de fora do estádio, pro resto do gerador — a esplanada, os arredores — sem desenhar nada: a fachada é o fundo
        do anel das cadeiras. Até 22/12/2026 aqui ficavam os TRÊS MUROS FINOS do "muro de fora" de 17/11, um na frente do
        outro, que faziam as faixas; nas fotos dos cantos o térreo é uma galeria aberta, e a faixa preta que o dono estranhou
@@ -169,10 +196,25 @@ export default {
     { dentro: C(21.5), fora: C(21.5), trechos: [{ de: 0, ate: 360, tipo: 'vazio' }] }
   ],
   fachada: { cor: PAINEL },
+  /* OS RECORTES DA ARQUIBANCADA (o satélite de 7,5 cm, 23/12/2026): na ponta de cada fundo, junto do canto, o FOSSO — um vão
+     de uns 6 m por 5 sem cadeira nenhuma, com o piso de tijolo lá embaixo, aberto pro gramado por uma laje de concreto de
+     2,6 m —, e atrás dele a escada estreita que sobe até o alto; e na frente das laterais, perto das pontas, o PATAMAR DOS
+     CADEIRANTES, plano, de uns 6,5 m por 3, sem cadeira */
+  recortes: [
+    ...[[1, 38, 43.4, 68.7, 40.3, 41.1], [-1, 38.2, 43.4, 69.1, 40.7, 41.5], [1, -40.2, -35.4, 70.4, -38.9, -38.1], [-1, -40.4, -34.4, 68.9, -38.1, -37.3]]
+      .flatMap(([s, v0, v1, ate, e0, e1]) => [
+        { tipo: 'plano', u0: s > 0 ? 60 : -62.6, u1: s > 0 ? 62.6 : -60, v0, v1, cor: '#b3b1a9' },
+        { tipo: 'fosso', u0: s > 0 ? 62.6 : -ate, u1: s > 0 ? ate : -62.6, v0, v1, cor: '#a86f5c', corParede: '#bdbab1' },
+        { tipo: 'escada', u0: s > 0 ? ate : -83, u1: s > 0 ? 83 : -ate, v0: e0, v1: e1 }]),
+    ...[[-45.6, -39.2, 44, 48.4], [40.2, 45.6, 44, 48.4], [-45.3, -38.7, -48.3, -44], [38.9, 46.1, -48.3, -44]].map(([u0, u1, v0, v1]) => ({ tipo: 'plano', u0, u1, v0, v1, cor: '#c2c1ba' })),
+    /* e atrás dos dois Y sem boca do lado da tribuna, a SAÍDA: o poço de uns 6 m de largura, das três fileiras de cima até a
+       beira de trás, com a escada descendo pra fora e a grade branca em volta (a caixa "02" da foto da noite é uma dessas) */
+    { tipo: 'saida', u0: 28.1, u1: 34.0, v0: -66, v1: -61.2, corParede: AREIA }, { tipo: 'saida', u0: -35.7, u1: -29.4, v0: -66, v1: -61.2, corParede: AREIA }
+  ],
   /* as torres de concreto (eram postes finos com uma placa em cima) */
   torres: [[-35, 71], [30, 71], [-33, -69], [31, -69]].map(([u, v]) => ({ u, v, h: 42, cabeca: 10, larg: 6, fileiras: 5 })),
   /* o arco branco por cima do telhado, de uma coluna redonda de concreto à outra */
-  arcos: [{ de: [-16, -66], ate: [16, -66], pe: 17.4, topo: 24.5, base: 18.2, n: 10, esp: 0.5, cor: '#f3f3ef', pilar: { r: 1.2, cor: '#bdbcb5' } }],
+  arcos: [{ de: [-18.4, -69.4], ate: [17.1, -69.4], pe: 17.4, topo: 24.5, base: 18.2, n: 10, esp: 0.5, cor: '#f3f3ef', pilar: { r: 1.2, cor: '#bdbcb5' } }],
   blocos: [
     /* a TRIBUNA: o prédio atrás da arquibancada, debaixo do telhado, e os dois andares de cabines envidraçadas no alto dela */
     { u: 0, v: -71, w: 36, d: 11, h: 11, cor: '#efefea' },
@@ -193,18 +235,21 @@ export default {
     { u: 0, v: -99, w: 34, d: 4, h: 0.4, cor: '#b2afa7' }, { u: 0, v: -98.2, w: 34, d: 2.4, h: 0.8, cor: '#b2afa7' },
     /* A TRELIÇA BRANCA dos dois lados da tribuna (os panoramas da Padre Francisco Pinto e da Costa Sousa, 22/12/2026): um
        painel alto de xis brancos encostado em cada ponta do prédio dela, virado pras ruas dos lados */
-    ...[-18.3, 18.3].map(u => ({ u, v: -69.5, w: 0.4, d: 7, h: 15, y: 1, cor: '#f2f2ee', xis: { n: 5, colunas: 2, esp: 0.28 } })),
+    ...[-18.4, 17.1].map(u => ({ u, v: -69.5, w: 0.4, d: 7, h: 15, y: 1, cor: '#f2f2ee', xis: { n: 5, colunas: 2, esp: 0.28 } })),
     /* A RAMPA EM U (o satélite, 22/12/2026): do pátio, em u 3, ela corre pro lado do placar até a volta, em u 36, e volta mais
        alta até a ponta da tribuna — no panorama da Costa Sousa, o parapeito curvo de concreto */
     { u: 19, v: -87, w: 32, d: 4, h: 2.4, cor: '#c6c4bc' }, { u: 27, v: -80, w: 20, d: 4, h: 4.6, cor: '#c6c4bc' },
     { u: 36, v: -83.5, w: 3, d: 11, h: 3.4, cor: '#c6c4bc' },
-    { u: 0, v: -64.8, w: 30, d: 2.8, h: 5.8, y: 10.8, cor: '#e4e6e6' },
-    ...[11.6, 14.4].map(y => ({ u: 0, v: -63.3, w: 29, d: 0.2, h: 1.7, y, cor: '#5b7184' })),
-    /* o letreiro na testeira da frente do telhado */
-    { u: 0, v: -44.4, w: 0.3, d: 36, h: 1.7, y: 20.4, cor: '#f1f1ed', giro: 90, texto: 'O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.', corTexto: '#1f3f7a', textoFace: true, textoLargura: 0.8, textoAltura: 0.55, cobertura: true },
-    /* o túnel, no meio, e os dois bancos de reserva ao pé dela */
+    { u: -1, v: -64.8, w: 30, d: 2.8, h: 5.8, y: 10.8, cor: '#e4e6e6' },
+    ...[11.6, 14.4].map(y => ({ u: -1, v: -63.3, w: 29, d: 0.2, h: 1.7, y, cor: '#5b7184' })),
+    /* o letreiro na testeira da frente do telhado: hoje é a faixa laranja com o nome do estádio, em branco (a foto da noite que o
+       dono mandou em 23/12/2026; a de novembro tinha a testeira branca com "O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.", em azul).
+       Os brasões da faixa não entram */
+    { u: -0.9, v: -49.9, w: 0.3, d: 33.6, h: 1.7, y: 20.4, cor: '#d9693a', giro: 90, texto: 'ESTÁDIO PRESIDENTE VARGAS', corTexto: '#ffffff', textoFace: true, textoLargura: 0.62, textoAltura: 0.6, cobertura: true },
+    /* o túnel, no meio, e os bancos de reserva ao pé dela: quatro caixas de cobertura laranja, de uns 5,4 m por 2,8 m, duas de
+       cada lado (no satélite de 7,5 cm e na foto da noite; eram duas amarelas de 10 m) */
     { u: 0, v: -43.2, w: 6, d: 2, h: 1.7, cor: '#eeeeea' },
-    { u: -13.5, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' }, { u: 13.5, v: -41.6, w: 10, d: 2.4, h: 2.1, cor: '#e3cf55' },
+    ...[-15.4, -8.4, 13.7, 20.4].map(u => ({ u, v: -41.2, w: 5.4, d: 2.8, h: 2.1, cor: '#d9693a' })),
     /* o placar, no alto do fundo da direita */
     { u: 82.6, v: 0, w: 1, d: 11, h: 4.6, y: 11, cor: '#15171b' }
   ],

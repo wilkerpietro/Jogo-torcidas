@@ -95,16 +95,32 @@ const def = (...vs) => vs.find(v => v !== undefined);
 function medidasDe(ficha, anel, t, arco, prof) {
   const frente = def(t.corredorFrente, anel.corredorFrente, ficha.corredorFrente, prof >= 7 ? FRENTE : 0);
   const n = Math.max(3, Math.ceil(arco / (t.celula || anel.celula || ficha.celula || LARG_CADEIRA)));
+  /* (`corredorFundo: m` — o Presidente Vargas, 23/12/2026, pelo satélite de 7,5 cm: atrás da última fileira corre um corredor
+     plano de uns 1,4 m até o muro da grade. Sem ele, a última fileira encosta no muro, como sempre foi) */
+  const fundoC = def(t.corredorFundo, anel.corredorFundo, 0);
   /* (`nFileiras`: o número de fileiras fixo — pra dois trechos vizinhos de fundura diferente casarem fileira com fileira) */
-  const N = t.nFileiras || anel.nFileiras || Math.max(2, Math.round((prof - frente) / (t.passoFileira || anel.passoFileira || ficha.passoFileira || PASSO_FILEIRA)));
-  const larguraCel = arco / n, passo = (prof - frente) / N, fc = Math.min(0.6, frente / prof);
+  const N = t.nFileiras || anel.nFileiras || Math.max(2, Math.round((prof - frente - fundoC) / (t.passoFileira || anel.passoFileira || ficha.passoFileira || PASSO_FILEIRA)));
+  const larguraCel = arco / n, passo = (prof - frente - fundoC) / N, fc = Math.min(0.6, frente / prof), fb = fundoC ? Math.min(0.3, fundoC / prof) : 0;
+  /* ONDE CAI CADA FILEIRA (`fK(k)`: a fração da fundura em que começa a fileira `k`). Por padrão, as fileiras dividem por igual
+     a fundura entre o corredor da frente e o fundo. `quebraFileiras: { n, passo }` (o Presidente Vargas, 23/12/2026: no
+     satélite as 15 fileiras de baixo têm 0,80 m de piso e as 8 de cima, 0,72 m — a parte de cima é mais em pé): as `n`
+     primeiras têm `passo` metros cada, e as outras dividem o resto. A altura continua subindo o mesmo tanto por fileira. */
+  const qbF = def(t.quebraFileiras, anel.quebraFileiras, null);
+  let fK = k => fc + (1 - fc) * k / N;
+  /* (com essas duas, as frações saem da fundura DE VERDADE da coluna — `ajustarFundura`, chamada pelo colunasDe —, e não da
+     medida do centro do campo, que num lance reto fora do eixo é maior: os ferros saíam em alturas diferentes de um pedaço
+     pro outro da mesma lateral) */
+  const montarFK = pv => { const fcv = Math.min(0.6, frente / pv), fbv = fundoC ? Math.min(0.3, fundoC / pv) : 0, zona = 1 - fcv - fbv,
+      nb = qbF ? Math.max(1, Math.min(N - 1, qbF.n)) : N, fbx = qbF ? Math.min(0.95, qbF.passo * nb / pv / zona) : 1;
+    return [fcv, fbv, k => k <= nb ? fcv + zona * fbx * k / nb : fcv + zona * (fbx + (1 - fbx) * (k - nb) / (N - nb))]; };
+  if (qbF || fb) fK = montarFK(prof)[2];
   const corr = t.corredor === 0 ? 0 : Math.max(6, Math.round((t.corredor || 16) / larguraCel));
   /* (`larguraEscada`, 1,3 m: a largura da escada na beira de dentro — nos cantos de raio curto, de célula fina, ela tem de ser
      menor, que as células se abrem em leque pra trás; o Presidente Vargas, 22/12/2026) */
   const esc = Math.max(1, Math.round(def(t.larguraEscada, anel.larguraEscada, 1.3) / larguraCel));
   /* os vomitórios: em escadas alternadas; sem escada, de 30 em 30 m */
   const vs = def(t.vomitorios, anel.vomitorios, ficha.vomitorios, {});
-  const vomCentros = [], vomMeia = Math.max(1, ((vs && vs.larg) || 3.8) / larguraCel / 2), vomRows = Math.max(2, Math.round(((vs && vs.fundo) || 3.8) / passo));
+  const vomCentros = [], vomMeia = Math.max(1, ((vs && vs.larg) || 3.8) / larguraCel / 2), vomRows = (vs && vs.fileiras) || Math.max(2, Math.round(((vs && vs.fundo) || 3.8) / passo));
   if (vs !== false && frente > 0 && N >= 6) {
     const margem = vomMeia + 3;
     /* `em`: as bocas em lugares certos do trecho (fração do comprimento; 0 e 1 dão meia boca na divisa, que fecha com a do vizinho) */
@@ -129,19 +145,61 @@ function medidasDe(ficha, anel, t, arco, prof) {
   /* (`vomitorios.nasEscadas: [índices]`: a boca só nessas escadas, contadas de 0 na ordem dos ângulos do trecho — o Presidente
      Vargas, 22/12/2026: no satélite as bocas não caem em escadas alternadas certinhas; sem ela, a cada `cada` escadas) */
   let escCels = null;
+  /* O Y COM OS PATAMARES ATRÁS DA BOCA (o Presidente Vargas; dono, 23/12/2026: "foque em aperfeiçoar a arquibancada desse
+     estádio", medido no satélite de 7,5 cm/px): com `vomitorios.patamares`, a boca é uma VALA aberta no meio das cadeiras —
+     o piso dela no nível da fileira da frente, as paredes subindo com os degraus dos lados e, no fundo, a boca escura do túnel
+     debaixo da caixa —, com uma aba de concreto em volta; da frente da vala desce até o corredor uma escada estreita. ATRÁS
+     da caixa (`depois` fileiras), os dois PATAMARES terracota, de `larg` m cada, com o vão de `vao` m no meio; e de cima deles
+     sobem as duas escadas estreitas, a `sobe` m do meio, até o alto. O mesmo Y existe SEM boca (`semBoca: [índices]` das
+     escadas do trecho, ou `true` com `em`): a escada larga do meio sobe da frente até os patamares. As outras escadas do
+     trecho (`retas`) vão retas da frente ao alto. Tudo em metros, medido na largura da célula na fileira (nos cantos, as
+     células abrem em leque). Sem `patamares`, o Y de sempre (`emY`, o do Castelão). */
+  const pt = emY && vs.patamares ? vs.patamares : null, ysSem = [], retas = [];
+  if (pt && vs.semBoca === true) { ysSem.push(...vomCentros); vomCentros.length = 0; }
+  const kV1 = vomK0 + vomRows, kP0 = pt ? kV1 + (pt.depois == null ? 1 : pt.depois) : 0, kP1 = pt ? kP0 + (pt.fileiras || 2) : 0;
+  let celK = () => larguraCel;
+  const tipoY = (i, k) => {
+    if (!pt || k == null) return null;
+    const meiaVala = vomMeia * larguraCel, aba = pt.aba == null ? 1 : pt.aba;
+    const comum = dm => { if (k >= kP0 && k < kP1) { if (dm <= pt.vao / 2) return 'escada';
+        if (dm <= pt.vao / 2 + pt.larg) return k === kP0 && dm > pt.vao / 2 + pt.larg - (pt.chanfro || 0) ? null : 'patamar'; }
+      if (k >= kP1 && Math.abs(dm - pt.sobe) <= pt.largSobe / 2) return 'escada'; return null; };
+    for (const c of vomCentros) { const dc = Math.abs(i + 0.5 - c), dm = dc * celK(k);
+      if (k >= vomK0 && k < kV1) { if (dc <= vomMeia) return 'vala'; if (dm <= meiaVala + aba) return 'aba'; }
+      else if (k === vomK0 - 1 || (k >= kV1 && k < kP0)) { if (dm <= meiaVala + aba) return 'aba'; }
+      else if (k < vomK0 - 1) { if (dm <= pt.desceBoca / 2) return 'escada'; }
+      const r = comum(dm); if (r) return r; }
+    for (const c of ysSem) { const dm = Math.abs(i + 0.5 - c) * celK(k);
+      if (k < kP0 && dm <= pt.desce / 2) return 'escada';
+      const r = comum(dm); if (r) return r; }
+    for (const c of retas) if (Math.abs(i + 0.5 - c) * celK(k) <= pt.reta / 2) return 'escada';
+    return null; };
+  /* (os corrimãos do meio de cada escada do Y: [coluna do meio na fileira k, primeira fileira, depois da última]) */
+  const corrimaos = () => { if (!pt) return []; const L = [];
+    for (const c of vomCentros) { L.push([() => c, 0, vomK0 - 1]); for (const sg of [-1, 1]) L.push([k => c + sg * pt.sobe / celK(k), kP1, N]); }
+    for (const c of ysSem) { L.push([() => c, 0, kP0]); for (const sg of [-1, 1]) L.push([k => c + sg * pt.sobe / celK(k), kP1, N]); }
+    for (const c of retas) L.push([() => c, 0, N]);
+    return L; };
   const usarEscadas = cels => { escCels = cels; vomCentros.length = 0;
     if (vs !== false && frente > 0 && N >= 6) { const cada = (vs && vs.cada) || 1, quais = vs && vs.nasEscadas;
-      cels.forEach((c, j) => { if (quais ? quais.includes(j) : j % cada === cada - 1) vomCentros.push(c + esc / 2); }); } };
-  return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
+      cels.forEach((c, j) => { if (quais ? quais.includes(j) : j % cada === cada - 1) vomCentros.push(c + esc / 2); }); }
+    if (pt) { ysSem.length = 0; retas.length = 0; const sem = Array.isArray(vs.semBoca) ? vs.semBoca : [];
+      cels.forEach((c, j) => { const m = c + esc / 2; if (!vomCentros.includes(m)) (sem.includes(j) ? ysSem : retas).push(m); }); } };
+  return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, fb, fK, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
+    ajustarFundura: (qbF || fb) ? function (pv) { const [a, b, f] = montarFK(pv); this.fc = a; this.fb = b; this.fK = f; } : null,
+    pt, tipoY, corrimaos, kP0, kP1, definirCel: fn => { const m = new Map(); celK = k => { let w = m.get(k); if (w == null) { w = fn(k); m.set(k, w); } return w; }; },
+    corEscadaEm: pt ? (i, k) => tipoY(i, k) === 'patamar' ? (pt.cor || '#c8643c') : null : null,
+    semAssento: pt ? (i, k) => tipoY(i, k) === 'aba' : null,
     /* a cor do fundo da boca e do parapeito em cima dela (`vomitorios.cor`, `vomitorios.corParapeito`: as bocas vermelhas do Mineirão) */
     vomCor: (vs && vs.cor) || '#232427', vomParapeito: (vs && vs.corParapeito) || '#dddbd2',
     /* (`vomitorios.placa`: a cor da placa no parapeito em cima da boca — a placa verde de saída do Castelão, 22/12/2026) */
     placa: (vs && vs.placa) || null, corPatamar: (vs && vs.corPatamar) || null, naPlaca: i => vomCentros.some(c => Math.abs(i + 0.5 - c) <= Math.max(0.5, 1.1 / larguraCel)),
-    escada: (i, k) => { const base = escCels ? escCels.some(c => i >= c && i < c + esc) : (!!t.escadaNaBorda && i < esc) || (!!corr && i > 0 && (i % corr) < esc);
+    escada: (i, k) => { if (pt) { const ty = tipoY(i, k); return ty === 'escada' || ty === 'patamar'; }
+      const base = escCels ? escCels.some(c => i >= c && i < c + esc) : (!!t.escadaNaBorda && i < esc) || (!!corr && i > 0 && (i % corr) < esc);
       if (!emY || k == null || !vomCentros.length || k < vomK0 + vomRows) return base;
       const d = distBoca(i); return d <= vomMeia + asa ? d > vomMeia + asa - esc : base; },
-    naPlataforma: (i, k) => naAsa(i) && k >= vomK0 && k < vomK0 + vomRows,
-    vomK0, noVomitorio: (i, k) => k >= vomK0 && k < vomK0 + vomRows && naBoca(i), sobreVomitorio: (i, k) => k === vomK0 + vomRows && naBoca(i) };
+    naPlataforma: (i, k) => !pt && naAsa(i) && k >= vomK0 && k < vomK0 + vomRows,
+    vomK0, noVomitorio: (i, k) => k >= vomK0 && k < vomK0 + vomRows && naBoca(i), sobreVomitorio: (i, k) => !pt && k === vomK0 + vomRows && naBoca(i) };
 }
 /* O CORTE RETO NA PONTA DO TRECHO (o Castelão; dono, 18/11/2026, com o mapa dos setores: "os vãos da superior da lateral sul
    não estão alinhados com os inferiores" — o vão é uma faixa reta, perpendicular à lateral, e não segue o raio do centro):
@@ -244,6 +302,8 @@ export function colunasDe(ficha, anel, t) {
      do centro do campo, que numa arquibancada reta cresce pras pontas, e o topo fazia barriga) */
   G.fundura = ang => { const a = pos(ang, 0), b = pos(ang, 1); return Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); };
   G.angEm = ci => { const j = Math.min(n - 1, Math.max(0, Math.floor(ci))); return angs[j] + (angs[j + 1] - angs[j]) * (ci - j); };
+  if (G.ajustarFundura) G.ajustarFundura(G.fundura(angs[Math.floor(n / 2)]));
+  if (G.pt) { const m = Math.floor(n / 2); G.definirCel(k => { const f = G.fK(k + 0.5), a = pos(angs[m], f), b = pos(angs[m + 1], f); return Math.max(0.05, Math.hypot(b[0] - a[0], b[1] - a[1])); }); }
   /* (as escadas nos ângulos dados: a coluna em que cada ângulo cai, com a escada centrada nele) */
   const ee = t.escadasEm || anel.escadasEm;
   if (ee) { const cels = [];
@@ -424,6 +484,82 @@ export function construir(THREE, ficha) {
   /* O LANCE: alambrado, corredor da frente, fileiras de cadeiras, escadas e
      vomitórios. `Q(coluna, fração de dentro pra fora, altura)` dá o ponto. */
   const ctL = new THREE.Color(), tomL = (h, f) => '#' + ctL.set(h).multiplyScalar(f).getHexString();
+  /* o recorte da ficha em que cai o meio da célula (i, k), ou nada */
+  function recorteEm(G, i, k, f0, f1) {
+    if (!ficha.recortes || i < 0 || i >= G.n || k < 0 || k >= G.N) return null;
+    const q = G.pos(G.angEm(i + 0.5), (f0 + f1) / 2);
+    return ficha.recortes.find(r => q[0] >= r.u0 && q[0] <= r.u1 && q[1] >= r.v0 && q[1] <= r.v1) || null;
+  }
+  const ehFosso = (G, i, k) => { if (!ficha.recortes) return false; const r = recorteEm(G, i, k, G.fK(k), G.fK(k + 1)); return !!r && r.tipo === 'fosso'; };
+  /* (o recorte no meio do corredor de trás, que não é fileira; e o VÃO — fosso ou saída —, onde o espelho do degrau de trás
+     não sobe) */
+  const recorteNoFundo = (G, i) => { if (!ficha.recortes || i < 0 || i >= G.n) return null; const q = G.pos(G.angEm(i + 0.5), (G.fK(G.N) + 1) / 2);
+    return ficha.recortes.find(r => q[0] >= r.u0 && q[0] <= r.u1 && q[1] >= r.v0 && q[1] <= r.v1) || null; };
+  const ehSaida = (G, i, k) => { if (!ficha.recortes) return false; const r = k >= G.N ? recorteNoFundo(G, i) : recorteEm(G, i, k, G.fK(k), G.fK(k + 1)); return !!r && r.tipo === 'saida'; };
+  const ehVao = (G, i, k) => ehFosso(G, i, k) || ehSaida(G, i, k);
+  /* (a grade branca em cima de uma mureta, ao longo da linha da coluna `c`, de f0 a f1: o tubo de cima e um montante na
+     frente — de cima quase não aparece, de lado é a grade das fotos) */
+  const gradeNaMureta = (G, Q, c, f0, f1, h, cor) => { const e = 0.03 / Math.max(0.05, G.larguraCel), ef = 0.03 / G.prof;
+    A.quad(Q(c, f0, h + 0.42), Q(c, f1, h + 0.42), Q(c, f1, h + 0.48), Q(c, f0, h + 0.48), cor);
+    A.quad(Q(c - e, f0 + ef, h), Q(c + e, f0 + ef, h), Q(c + e, f0 + ef, h + 0.48), Q(c - e, f0 + ef, h + 0.48), cor);
+    A.quad(Q(c, f0, h), Q(c, f0 + 2 * ef, h), Q(c, f0 + 2 * ef, h + 0.48), Q(c, f0, h + 0.48), cor); };
+  /* A VALA DA BOCA (o Y com os patamares atrás, `vomitorios.patamares`): o piso no nível da fileira da frente dela, as paredes
+     dos lados subindo com os degraus, com a beira branca em cima (no satélite, a moldura branca), e no fundo a boca escura do
+     túnel, com a parede clara da caixa por cima até o piso da fileira de trás; no meio, o corrimão */
+  function desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4) {
+    const pt = G.pt, hF = h0 + sobe * Math.max(0, G.vomK0 - 0.5), cw = pt.corParede || G.vomParapeito, cb = pt.corBeira || '#f4f4f0';
+    /* (`parapeito`: a parede da caixa sobe esses metros acima do degrau do lado, com a grade branca em cima — a foto da noite
+       do dono, 23/12/2026: a caixa cor de areia passa da altura dos encostos) */
+    const par = pt.parapeito || 0, cg = pt.corGrade || cb;
+    q4(i, i + 1, f0, f1, hF, pt.corPiso || '#a9a79f');
+    const wf = 0.16 / Math.max(0.05, G.larguraCel);
+    if (!G.noVomitorio(i - 1, k)) { A.quad(Q(i, f0, hF), Q(i, f1, hF), Q(i, f1, hk + par), Q(i, f0, hk + par), cw); q4(i - wf, i, f0, f1, hk + par + 0.02, cb);
+      if (par) gradeNaMureta(G, Q, i - wf / 2, f0, f1, hk + par, cg); }
+    if (!G.noVomitorio(i + 1, k)) { A.quad(Q(i + 1, f1, hF), Q(i + 1, f0, hF), Q(i + 1, f0, hk + par), Q(i + 1, f1, hk + par), cw); q4(i + 1, i + 1 + wf, f0, f1, hk + par + 0.02, cb);
+      if (par) gradeNaMureta(G, Q, i + 1 + wf / 2, f0, f1, hk + par, cg); }
+    if (k === G.vomK0 + G.vomRows - 1) { const hT = hk + sobe, hb = Math.min(hT, hF + (pt.boca || 2.4)), eF = 0.16 / G.prof;
+      A.quad(Q(i, f1, hF), Q(i, f1, hb), Q(i + 1, f1, hb), Q(i + 1, f1, hF), G.vomCor);
+      if (hT + par > hb + 0.01) A.quad(Q(i, f1, hb), Q(i, f1, hT + par), Q(i + 1, f1, hT + par), Q(i + 1, f1, hb), cw);
+      q4(i, i + 1, f1, f1 + eF, hT + par + 0.02, cb);
+      if (par) { const e = 0.03 / Math.max(0.05, G.larguraCel);
+        A.quad(Q(i, f1 + eF / 2, hT + par + 0.42), Q(i + 1, f1 + eF / 2, hT + par + 0.42), Q(i + 1, f1 + eF / 2, hT + par + 0.48), Q(i, f1 + eF / 2, hT + par + 0.48), cg);
+        A.quad(Q(i + 0.5 - e, f1 + eF / 2, hT + par), Q(i + 0.5 + e, f1 + eF / 2, hT + par), Q(i + 0.5 + e, f1 + eF / 2, hT + par + 0.48), Q(i + 0.5 - e, f1 + eF / 2, hT + par + 0.48), cg); } }
+    for (const c of G.vomCentros) if (c >= i && c < i + 1) { const e = 0.035 / Math.max(0.05, G.larguraCel); q4(c - e, c + e, f0, f1, hF + 0.9, pt.corCorrimao || '#eeeeea'); }
+  }
+  /* A SAÍDA DE TRÁS (recorte `saida`; o Presidente Vargas, 23/12/2026): o poço com a escada descendo pra fora, que no satélite
+     é a caixa de degraus claros com a grade branca dos lados e na frente, entre as duas escadas de cima do Y sem boca do lado
+     da tribuna; na foto da noite, a caixa cor de areia com a grade em cima. Da fileira da frente dela até o corredor de trás
+     (`fundo`), a escada desce `desce` metros por fileira, em dois degraus; dos lados e na frente, a mureta (`parapeito`, com
+     a grade branca em cima) */
+  function desenharSaida(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc, fundo) {
+    let kA = k; while (kA > 0 && ehSaida(G, i, kA - 1)) kA--;
+    const dz = rc.desce == null ? 0.4 : rc.desce, par = rc.parapeito == null ? 0.55 : rc.parapeito, cw = rc.corParede || '#d8b45c', cb = rc.corBeira || '#f4f4f0',
+      cp = rc.cor || '#d6d5cf', hTop = h0 + sobe * (kA - 0.5), j = k - kA, hA = hTop - dz * (j + 0.5), hB = hTop - dz * (j + 1), fm = (f0 + f1) / 2, hL = hk;
+    q4(i, i + 1, f0, fm, hA, cp); q4(i, i + 1, fm, f1, hB, tomL(cp, 0.9));
+    A.quad(Q(i, fm, hB), Q(i + 1, fm, hB), Q(i + 1, fm, hA), Q(i, fm, hA), tomL(cp, 0.8));
+    if (j > 0) A.quad(Q(i, f0, hA), Q(i + 1, f0, hA), Q(i + 1, f0, hA + dz / 2), Q(i, f0, hA + dz / 2), tomL(cp, 0.8));
+    const wf = 0.16 / Math.max(0.05, G.larguraCel);
+    for (const [lado, viz] of [[i, i - 1], [i + 1, i + 1]]) if (!ehSaida(G, viz, k)) {
+      A.quad(Q(lado, f0, hB), Q(lado, f1, hB), Q(lado, f1, hL + par), Q(lado, f0, hL + par), cw);
+      const dl = lado === i ? -wf : wf; q4(Math.min(lado, lado + dl), Math.max(lado, lado + dl), f0, f1, hL + par + 0.02, cb);
+      gradeNaMureta(G, Q, lado + dl / 2, f0, f1, hL + par, cb); }
+    /* (no fim, na parede de trás, a passagem escura por onde a escada sai pra fora do estádio) */
+    if (fundo) A.quad(Q(i, f1 - 0.02 / G.prof, hB), Q(i + 1, f1 - 0.02 / G.prof, hB), Q(i + 1, f1 - 0.02 / G.prof, hB + (rc.passagem || 2.3)), Q(i, f1 - 0.02 / G.prof, hB + (rc.passagem || 2.3)), G.vomCor || '#2a2d31');
+    if (j === 0) { const eF = 0.16 / G.prof;
+      A.quad(Q(i, f0, hA), Q(i + 1, f0, hA), Q(i + 1, f0, hTop + par), Q(i, f0, hTop + par), cw);
+      q4(i, i + 1, f0 - eF, f0, hTop + par + 0.02, cb);
+      A.quad(Q(i, f0 - eF / 2, hTop + par + 0.42), Q(i + 1, f0 - eF / 2, hTop + par + 0.42), Q(i + 1, f0 - eF / 2, hTop + par + 0.48), Q(i, f0 - eF / 2, hTop + par + 0.48), cb); }
+  }
+  /* O FOSSO (recorte `fosso`): a célula some e fica o piso baixo, com a parede de concreto onde ele encosta nas cadeiras */
+  function desenharFosso(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc) {
+    const hF = rc.h == null ? h0 - 0.4 : rc.h, cw = rc.corParede || '#b9b6ad';
+    q4(i, i + 1, f0, f1, hF, rc.cor || '#8d6a58');
+    if (i > 0 && !ehFosso(G, i - 1, k)) A.quad(Q(i, f0, hF), Q(i, f1, hF), Q(i, f1, hk), Q(i, f0, hk), cw);
+    if (i < G.n - 1 && !ehFosso(G, i + 1, k)) A.quad(Q(i + 1, f1, hF), Q(i + 1, f0, hF), Q(i + 1, f0, hk), Q(i + 1, f1, hk), cw);
+    if (k < G.N - 1 && !ehFosso(G, i, k + 1)) A.quad(Q(i, f1, hF), Q(i + 1, f1, hF), Q(i + 1, f1, hk + sobe), Q(i, f1, hk + sobe), cw);
+    if (k > 0 && !ehFosso(G, i, k - 1)) A.quad(Q(i + 1, f0, hF), Q(i, f0, hF), Q(i, f0, hk - sobe), Q(i + 1, f0, hk - sobe), cw);
+    else if (k === 0) A.quad(Q(i + 1, f0, hF), Q(i, f0, hF), Q(i, f0, h0), Q(i + 1, f0, h0), cw);
+  }
   function desenharLance(t, G, h0, h1, Q, corDe) {
     const { n, N, fc } = G, piso = t.corPiso || ficha.corPiso || '#c1bfb6', ferro = t.corAlambrado || ficha.corAlambrado || '#8b9297';
     const fr = fc > 0 ? Math.min(fc * 0.3, 0.32 / G.prof) : 0;
@@ -431,9 +567,15 @@ export function construir(THREE, ficha) {
     for (let i = 0; i < n; i++) {
       if (fc > 0) { q4(i, i + 1, 0, fc, h0, i % 2 ? piso : tomL(piso, 0.975)); q4(i, i + 1, 0, fr, h0 + (G.ma == null ? 1.1 : G.ma), ferro); }
       for (let k = 0; k < N; k++) {
-        const escada = G.escada(i, k);
-        const f0 = fc + (1 - fc) * k / N, f1 = fc + (1 - fc) * (k + 1) / N, df = f1 - f0, sobe = (h1 - h0) / N, hk = h0 + sobe * (k + 0.5), hk1 = hk + sobe;
+        const f0 = G.fK(k), f1 = G.fK(k + 1), df = f1 - f0, sobe = (h1 - h0) / N, hk = h0 + sobe * (k + 0.5), hk1 = hk + sobe;
+        const rc = recorteEm(G, i, k, f0, f1), escada = G.escada(i, k) || (!!rc && rc.tipo === 'escada');
         let corCad = null;   /* (a cor sorteada da cadeira desta célula: o espelho usa a mesma, sem sortear de novo) */
+        /* (os RECORTES da ficha, `recortes: [{ u0, u1, v0, v1, tipo }]` no quadro do gramado — o Presidente Vargas, 23/12/2026: o
+           `fosso` é o vão grande na ponta de cada fundo, colado no gramado, sem degrau nenhum; o `plano`, o patamar sem cadeira
+           da frente das laterais, o dos cadeirantes) */
+        if (rc && rc.tipo === 'fosso') { desenharFosso(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc); continue; }
+        if (rc && rc.tipo === 'saida') { desenharSaida(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc, false); continue; }
+        if (G.pt && G.noVomitorio(i, k)) { desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4); continue; }
         if (G.noVomitorio(i, k)) { q4(i, i + 1, f0, f1, h0 - 0.02, G.vomCor);
           /* (a parede do fundo da boca: escura até o piso da fileira de cima e, dali, o parapeito claro com a placa — sem ela, por
              dentro da boca aparecia o vão debaixo da arquibancada) */
@@ -449,19 +591,24 @@ export function construir(THREE, ficha) {
         /* A ESCADA É DE CONCRETO LISO (dono, 14/11/2026: "refaça as escadas entre os blocos de arquibancada pra ficarem
            condizente com a realidade"): a faixa clara entre dois blocos de cadeiras, o degrau só um tom abaixo — antes
            saía tracejada de branco e cinza. Com `corEscada` (a escada pintada), a cor cheia e o degrau um tom abaixo. */
-        if (escada) { const ce = t.corEscada || ficha.corEscada || '#c9c7be'; q4(i, i + 1, f0, f0 + df / 2, hk - sobe / 2, ce); q4(i, i + 1, f0 + df / 2, f1, hk, tomL(ce, 0.92)); }
+        if (escada) { const cpt = G.corEscadaEm && G.corEscadaEm(i, k), ce = cpt || t.corEscada || ficha.corEscada || '#c9c7be';
+          /* (no patamar terracota o degrau de trás sai bem mais escuro: no satélite ele é listrado, um degrau claro e um escuro) */
+          q4(i, i + 1, f0, f0 + df / 2, hk - sobe / 2, ce); q4(i, i + 1, f0 + df / 2, f1, hk, tomL(ce, cpt ? 0.78 : 0.92)); }
         else {
           /* `pisoPintado: true` (a lateral do Barradão): cadeira em cima de degrau PINTADO — o piso leva a cor da cadeira, um tom
              abaixo, em vez do concreto (a listra pintada no degrau continua onde há cadeira). A cor é sorteada aqui e a cadeira,
              mais abaixo, usa a mesma. */
           const cad = !t.semCadeiras && t.pisoPintado && !G.sobreVomitorio(i, k) ? corDe(i, k) : null;
-          const base = t.semCadeiras ? corDe(i, k) : (cad ? tomL(cad, 0.8) : CONCRETO), degrau = tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
+          const liso = (G.semAssento && G.semAssento(i, k)) || (rc && rc.tipo === 'plano');
+          /* (`corDegrau`: o piso debaixo das cadeiras — o Presidente Vargas, 23/12/2026: no satélite, entre uma fileira e outra de
+             encostos claros, o que aparece é o vão escuro, não o concreto claro) */
+          const base = liso ? ((rc && rc.cor) || t.corEscada || CONCRETO) : t.semCadeiras ? corDe(i, k) : (cad ? tomL(cad, 0.8) : (t.corDegrau || CONCRETO)), degrau = liso ? base : tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
           q4(i, i + 1, f0, f1, hk, degrau);
           /* `espelhoPintado: true` (o tobogã do Souza): arquibancada de cimento pintada por inteiro, o espelho leva a cor do
              degrau em vez do concreto — sem isso o desenho pintado nos degraus sai desbotado visto de frente */
           if (t.semCadeiras && t.espelhoPintado) corCad = base;
           if (G.sobreVomitorio(i, k)) q4(i, i + 1, f0, f0 + df * 0.42, hk + 1, G.vomParapeito);   /* o parapeito em cima da boca */
-          else if (!t.semCadeiras) { const c = cad || corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
+          else if (!t.semCadeiras && !liso) { const c = cad || corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
             q4(i + 0.12, i + 0.88, f0 + df * 0.10, f0 + df * 0.58, hk + 0.45, tomL(c, luz * 0.94));     /* o assento */
             q4(i + 0.12, i + 0.88, f0 + df * 0.58, f0 + df * 0.80, hk + 0.9, tomL(c, Math.min(1.25, luz * 1.1)));  /* o encosto */
             /* (`encostoEmPe: true`: o encosto ganha a face de pé, virada pro campo, do assento até o alto dele — os camarotes do
@@ -470,21 +617,50 @@ export function construir(THREE, ficha) {
                três fileiras do primeiro nível é uma faixa branca de encostos de uns 8 px) */
             if (t.encostoEmPe) A.quad(Q(i + 0.12, f0 + df * 0.58, hk + 0.45), Q(i + 0.12, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.45), tomL(c, Math.min(1.25, luz * 1.05))); }
         }
+        /* AS ALÇAS (`alcas: true` ou `{ cor }` no trecho; o Presidente Vargas, 23/12/2026, a foto da noite do dono): na ponta de
+           cada fileira, colada na escada, a alça branca em Π, de uns 0,85 m — as fileiras de montantes brancos dos dois lados de
+           cada escada. De cima quase não aparecem (no satélite não se veem) */
+        if (t.alcas && !escada && !t.semCadeiras && !(G.semAssento && G.semAssento(i, k)) && !(rc && rc.tipo === 'plano')) {
+          const ca = t.alcas.cor || '#f2f2ee', e = 0.025 / Math.max(0.05, G.larguraCel), ef = 0.025 / G.prof, fa = f0 + df * 0.3, fb = f0 + df * 0.72, ha = hk + 0.85;
+          const ehEsc = ii => { if (ii < 0 || ii >= n) return false; if (G.pt ? G.tipoY(ii, k) === 'escada' : G.escada(ii, k)) return true;
+            const r = ficha.recortes && recorteEm(G, ii, k, f0, f1); return !!r && r.tipo === 'escada'; };
+          for (const [viz, c] of [[i - 1, i + 0.07], [i + 1, i + 0.93]]) if (ehEsc(viz)) {
+            for (const fp of [fa, fb]) { A.quad(Q(c - e, fp, hk), Q(c + e, fp, hk), Q(c + e, fp, ha), Q(c - e, fp, ha), ca); A.quad(Q(c, fp - ef, hk), Q(c, fp + ef, hk), Q(c, fp + ef, ha), Q(c, fp - ef, ha), ca); }
+            A.quad(Q(c, fa, ha - 0.05), Q(c, fb, ha - 0.05), Q(c, fb, ha), Q(c, fa, ha), ca); } }
+        /* AS MURETAS DOS LADOS (`muretaLados: { alt, cor, corTopo }` no trecho; a mesma foto): a parede baixa pintada que fecha o
+           setor nas duas pontas, do muro do gramado até o alto, com o topo branco */
+        if (t.muretaLados && (i === 0 || i === n - 1)) { const ml = t.muretaLados, alt = ml.alt || 1, cm = ml.cor || '#c9683f', ct = ml.corTopo || '#f2f2ee', e = 0.06 / Math.max(0.05, G.larguraCel);
+          for (const c of (n === 1 ? [0, 1] : i === 0 ? [0] : [n])) { const hb = k ? hk - sobe : h0 - 0.05;
+            A.quad(Q(c, f0, hb), Q(c, f1, hb), Q(c, f1, hk + alt), Q(c, f0, hk + alt), cm); q4(c - e, c + e, f0, f1, hk + alt + 0.01, ct);
+            if (k === 0 && fc > 0) { A.quad(Q(c, 0, h0 - 0.05), Q(c, fc, h0 - 0.05), Q(c, fc, h0 + alt), Q(c, 0, h0 + alt), cm); q4(c - e, c + e, 0, fc, h0 + alt + 0.01, ct); } } }
         /* o espelho do degrau (a face de pé entre uma fileira e a outra): concreto; com `corEspelho` (o Independência), a cor
            do encosto das cadeiras, que é o que se vê de frente nas fotos — de cima ele não aparece */
         /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
            fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
            da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
         const espelho = escada ? CONCRETO_ESC : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
-        if (k < N - 1 && !G.noVomitorio(i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
+        if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
+        if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }
+      /* (o corredor de trás, plano, no alto da última fileira) */
+      if (G.fb) { const rf = recorteNoFundo(G, i);
+        if (rf && rf.tipo === 'saida') desenharSaida(G, i, N, G.fK(N), 1, h1, h0, (h1 - h0) / N, Q, q4, rf, true);
+        else q4(i, i + 1, G.fK(N), 1, h1, i % 2 ? piso : tomL(piso, 0.975)); }
     }
+    /* (os corrimãos no meio das escadas do Y: um tubo claro, na altura da mão, com um montante a cada duas fileiras) */
+    if (G.pt) for (const [cm, ka, kb] of G.corrimaos()) for (let k = Math.max(0, ka); k < Math.min(N, kb); k++) {
+      const f0 = G.fK(k), f1 = G.fK(k + 1), sobe = (h1 - h0) / N, hk = h0 + sobe * (k + 0.5), c = cm(k), e = 0.035 / Math.max(0.05, G.larguraCel), cr = G.pt.corCorrimao || '#eeeeea';
+      if (c < 0 || c > n) continue;
+      { const r = ficha.recortes && recorteEm(G, Math.max(0, Math.min(n - 1, Math.floor(c))), k, f0, f1); if (r && r.tipo !== 'plano' && r.tipo !== 'escada') continue; }
+      q4(c - e, c + e, f0, f1, hk + 0.85, cr);
+      if (k % 2 === 0) A.quad(Q(c - e, (f0 + f1) / 2, hk - sobe / 2), Q(c + e, (f0 + f1) / 2, hk - sobe / 2), Q(c + e, (f0 + f1) / 2, hk + 0.85), Q(c - e, (f0 + f1) / 2, hk + 0.85), cr); }
     /* OS FERROS DE PROTEÇÃO no meio do lance (o Presidente Vargas; dono, 17/11/2026: "A imagem dá impressão de dois andares mas
        não é: o estádio tem ferros de proteção no meio da arquibancada"): `grade: { f, cor, alt }` no trecho — o corrimão corrido
        ao longo de uma fileira (por padrão, a do alto das bocas), aberto nas escadas e nas bocas, com um montante a cada 3 lugares. */
     if (t.grade) { const gr = t.grade, kg = Math.max(1, Math.min(N - 1, gr.f != null ? Math.round(gr.f * N) : (G.vomCentros.length ? G.vomK0 + G.vomRows : Math.round(N / 2))));
-      const sobe = (h1 - h0) / N, fg = fc + (1 - fc) * kg / N, hg = h0 + sobe * (kg + 0.5), alt = gr.alt || 1, cg = gr.cor || '#f1f1ee', e = 0.14 / G.prof;
-      for (let i = 0; i < n; i++) { if (G.escada(i, kg) || G.noVomitorio(i, kg) || G.noVomitorio(i, kg - 1)) continue;
+      const sobe = (h1 - h0) / N, fg = G.fK(kg), hg = h0 + sobe * (kg + 0.5), alt = gr.alt || 1, cg = gr.cor || '#f1f1ee', e = 0.14 / G.prof;
+      for (let i = 0; i < n; i++) { if (G.escada(i, kg) || G.noVomitorio(i, kg) || G.noVomitorio(i, kg - 1) || (G.pt && G.escada(i, kg - 1))) continue;
+        { const r = ficha.recortes && recorteEm(G, i, kg, fg, G.fK(kg + 1)); if (r && r.tipo !== 'plano') continue; }
         A.quad(Q(i, fg, hg + alt - 0.1), Q(i + 1, fg, hg + alt - 0.1), Q(i + 1, fg, hg + alt), Q(i, fg, hg + alt), cg); q4(i, i + 1, fg, fg + e, hg + alt, cg);
         A.quad(Q(i, fg, hg + alt * 0.5 - 0.05), Q(i + 1, fg, hg + alt * 0.5 - 0.05), Q(i + 1, fg, hg + alt * 0.5 + 0.05), Q(i, fg, hg + alt * 0.5 + 0.05), cg);
         if (i % 3 === 0) A.quad(Q(i, fg, hg), Q(i + 0.14, fg, hg), Q(i + 0.14, fg, hg + alt), Q(i, fg, hg + alt), cg); } }
@@ -788,14 +964,17 @@ export function construir(THREE, ficha) {
       /* a cobertura do trecho */
       const cb = t.cobertura;
       if (cb) {
-        const nn = Math.max(3, Math.ceil(vao / 4)), av = cb.avanco == null ? 2 : cb.avanco, hc = cb.h, cai = cb.cai == null ? 2.5 : cb.cai;
+        /* (`de`/`ate`: os ângulos das pontas do telhado, quando ele passa das pontas do trecho — o Presidente Vargas, 23/12/2026: no
+           satélite o telhado da tribuna é 1,7 m mais largo, de cada lado, que o setor de cadeiras entre as duas muretas) */
+        const cde = cb.de == null ? t.de : cb.de, cvao = (cb.ate == null ? t.ate : cb.ate) - cde;
+        const nn = Math.max(3, Math.ceil(cvao / 4)), av = cb.avanco == null ? 2 : cb.avanco, hc = cb.h, cai = cb.cai == null ? 2.5 : cb.cai;
         /* o ponto da cobertura neste ângulo, a `dr` metros do fundo. Por padrão mede-se do centro do campo; com `pelaColuna:
            true` a cobertura acompanha a COLUNA da arquibancada (o Dutrinha: num lance `reto` que não está centrado no eixo, a
            medida do centro faz o telhado passar da ponta da arquibancada, enviesado). */
         const pc = cb.pelaColuna ? (ang, dr) => { const a = G.pos(ang, 0), b = G.pos(ang, 1), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / L * dr, b[1] + (b[1] - a[1]) / L * dr]; }
                                  : (ang, dr) => ponto(ang, raioDe(ang, cf) + dr);
         for (let i = 0; i < nn; i++) {
-          const a0 = t.de + vao * i / nn, a1 = t.de + vao * (i + 1) / nn;
+          const a0 = cde + cvao * i / nn, a1 = cde + cvao * (i + 1) / nn;
           const q = (ang, dr, h) => { const w = pc(ang, dr); return P(w[0], w[1], h); };
           const tom = cb.listras && i % 2 ? (cb.cor2 || '#e9e9e4') : (cb.cor || '#f1f1ec');
           const RR = cb.opaca ? Ro : R;
@@ -811,7 +990,7 @@ export function construir(THREE, ficha) {
             m.position.set((w0[0] + w1[0]) / 2, hc - cai / 2 + 0.3, -(w0[1] + w1[1]) / 2); m.rotation.y = Math.atan2(w1[1] - w0[1], w1[0] - w0[0]); coberturas.add(m); }
         }
         /* os pilares de trás */
-        if (cb.pilares !== false) for (let i = 0; i <= nn; i += 2) { const a0 = t.de + vao * i / nn, w = pc(a0, av - 0.6); caixa(0.7, hc, 0.7, cb.corPilar || '#9a9a96', w[0], hc / 2, -w[1]); }
+        if (cb.pilares !== false) for (let i = 0; i <= nn; i += 2) { const a0 = cde + cvao * i / nn, w = pc(a0, av - 0.6); caixa(0.7, hc, 0.7, cb.corPilar || '#9a9a96', w[0], hc / 2, -w[1]); }
       }
     }
   });
@@ -1596,7 +1775,7 @@ export function marcadores(ficha, paraPx, pxPorMetro) {
     let melhor = null; for (const c of G.vomCentros) { const a = G.angEm(c), d = Math.abs(((a - ang + 540) % 360) - 180); if (!melhor || d < melhor.d) melhor = { a, d }; }
     /* (a boca é sólida: o túnel fica na saída dela, a fileira logo na frente da caixa — ou no corredor da frente, quando a
        boca abre nele) */
-    const fq = G.vomK0 > 0 ? G.fc + (1 - G.fc) * Math.max(0.3, G.vomK0 - 1.8) / G.N : G.fc * 0.5;
+    const fq = G.vomK0 > 0 ? G.fK(Math.max(0.3, G.vomK0 - 1.8)) : G.fc * 0.5;
     const q = G.pos(melhor.a, fq), p = paraPx(q[0], q[1]);
     return { x: Math.round(p[0]), y: Math.round(p[1]), ang: melhor.a };
   };
@@ -1704,6 +1883,8 @@ export function naArquibancada(ficha, u, v) {
    Vale o anel desenhado por último que cobre o ponto, como em `naArquibancada`. */
 export function naBoca(ficha, u, v) {
   const d = Math.hypot(u, v); if (d < 1e-6) return false;
+  /* (o fosso dos recortes da ficha também é vão: ninguém anda nem senta nele) */
+  for (const r of ficha.recortes || []) if ((r.tipo === 'fosso' || r.tipo === 'saida') && u >= r.u0 && u <= r.u1 && v >= r.v0 && v <= r.v1) return true;
   for (let i = ficha.aneis.length - 1; i >= 0; i--) {
     const anel = ficha.aneis[i], t = trechoNoPonto(anel, u, v); if (!t) continue;
     if (t.tipo === 'vazio' || t.tipo === 'passagem') return false;
@@ -1717,7 +1898,7 @@ const memoBocas = new WeakMap();
 function bocasDoTrecho(ficha, anel, t) {
   let L = memoBocas.get(t); if (L) return L; L = [];
   const G = colunasDe(ficha, anel, t);
-  const fK = k => G.fc + (1 - G.fc) * k / G.N, f0 = fK(G.vomK0 - 0.1), f1 = fK(G.vomK0 + G.vomRows + 0.1);
+  const fK = G.fK, f0 = fK(G.vomK0 - 0.1), f1 = fK(G.vomK0 + G.vomRows + 0.1);
   for (const c of G.vomCentros) {
     const cs = [c - G.vomMeia - 0.1, c, c + G.vomMeia + 0.1].map(x => G.angEm(Math.max(0, Math.min(G.n, x))));
     const pol = [...cs.map(a => G.pos(a, f0)), ...cs.slice().reverse().map(a => G.pos(a, f1))];

@@ -17501,6 +17501,89 @@ Estimado:
 - a altura das entradas (a do mapa, uns 3,2 m);
 - a cor do azulejo, tirada das fotos à sombra.
 
+### A arquibancada, fileira por fileira (23/12/2026)
+
+O dono: "foque em aperfeiçoar a arquibancada desse estádio". Por dentro não há panorama do Street View. A referência foi o
+satélite de zoom 21 (7,5 cm por pixel), alinhado pelas linhas do gramado: o centro do campo nele estava 2,85 m para o lado
+da tribuna do placar e 0,33 m para baixo.
+
+No meio do trabalho o dono pediu as fotos de novembro: "Puxe as fotos que mandei do PV que você se inspirou pra fazer a
+primeira versão do estádio antigamente pra ter outras perspectivas de visão do estádio". Elas não estavam mais aqui: a
+sessão passou para uma máquina nova em 21/12, e o histórico guardado só começa em 13/12. Ele mandou três de novo:
+- a da noite, do alto, com a tribuna e o setor do lado (é a de hoje);
+- a da entrada;
+- a de cima do fundo, de dia, antiga, a das escadas amarelas.
+
+O satélite e as fotos ficam fora do repositório.
+
+**O que o satélite mostrou:**
+- **As fileiras:** são 23, as 15 de baixo com 0,80 m de piso e as 8 de cima com 0,72 m. Há um corredor de 1,25 m na frente
+  e um de 1,4 m atrás, e os ferros correm em cima da 15ª.
+- **O Y com boca, igual nos quatro lados:**
+  - A boca é uma vala aberta no meio das cadeiras, de 3,6 m de largura, da 5ª à 11ª fileira, com a moldura branca e uma aba
+    de concreto de 1 m em volta. Dela desce, até o corredor da frente, uma escada de 2 m.
+  - Atrás da boca, na altura dos ferros, ficam os dois patamares terracota, de 4,4 m cada, em degraus, com 1,4 m de
+    concreto no meio e as pontas de fora chanfradas. De cima deles sobem duas escadas de 1,2 m, a 3,3 m do meio.
+- **O Y sem boca:** no lugar da vala, uma escada de 2,3 m da frente até os patamares. Nos quatro cantos há um no meio da
+  curva.
+- **As escadas** são de concreto cinza, com o corrimão no meio. As amarelas vinham das fotos de 2011; as seções de 17/11
+  ainda falam nelas.
+- **O fosso:** na ponta de cada fundo, junto do canto, um vão de uns 6 m por 5, sem cadeira, com o piso de tijolo, aberto
+  para o gramado por uma laje de 2,6 m. Atrás dele, uma escada estreita sobe até o alto.
+- **O patamar dos cadeirantes:** na frente das laterais, perto das pontas, um patamar plano de uns 6,5 m por 3.
+- **A saída:** atrás dos dois Y sem boca do lado da tribuna, um poço de uns 6 m de largura, das três fileiras de cima até a
+  beira de trás, com a escada descendo para fora e a grade branca em volta.
+- **O telhado da tribuna:**
+  - Vai de u −17,7 a 15,9 e de v −49,9 a −80,7; as cinco primeiras fileiras ficam de fora, ao sol. Eu o tinha posto até
+    a beira do gramado e 4 m mais curto atrás.
+  - O arco fica sobre v −69,4. Visto de cima ele é uma reta: o satélite ali não tem deslocamento pela altura.
+- **O setor da tribuna** fica entre duas muretas, em u −16 e 14,1, com escadas em u −6, 3,7 e 13,55.
+- **Os bancos de reserva** são quatro caixas de cobertura laranja, de 5,4 m por 2,8 m. Eu tinha posto duas amarelas de 10 m.
+
+**O que as fotos mostraram:**
+- A caixa da boca passa uns 0,5 m da altura do degrau do lado, com a grade branca de tubo em cima.
+- Na ponta de cada fileira, junto da escada, há uma alça branca em Π.
+- As muretas dos lados do setor da tribuna são laranja, com o topo branco.
+- A testeira do telhado é hoje a faixa laranja com o nome do estádio, em branco. Os brasões dela não entraram. Na foto de
+  novembro era o letreiro "O PV TAMBÉM É SEU. PRESERVE O ESTÁDIO.".
+- As cadeiras são de um azul vivo. No satélite saem quase brancas ao sol; ficou o azul das fotos.
+
+**No gerador** (`estadio_lowpoly.mjs`):
+- No anel ou no trecho:
+  - `corredorFundo`: o corredor plano atrás da última fileira.
+  - `quebraFileiras: { n, passo }`: as `n` fileiras de baixo com outro piso. As frações saem da fundura de verdade da
+    coluna, para os ferros não mudarem de altura de um pedaço para outro da mesma lateral.
+- `vomitorios.patamares`, o Y com a boca em vala:
+  - a vala: `fileiras` e `larg` do vomitório, mais `aba`;
+  - os patamares: `depois`, `fileiras`, `larg`, `vao`, `chanfro` e `cor`;
+  - as escadas: de subida (`sobe`, `largSobe`), de descida (`desce`, `desceBoca`) e as retas (`reta`);
+  - a caixa: `corParede`, `corPiso`, `boca` (a altura da boca do túnel) e `parapeito` (a mureta acima do degrau, com a
+    grade em cima);
+  - `semBoca`: quais escadas são Y sem vala.
+- `recortes` na ficha, retângulos no quadro do gramado:
+  - `fosso`: o vão sem degrau;
+  - `plano`: o patamar sem cadeira;
+  - `escada`: a escada solta;
+  - `saida`: o poço com a escada descendo para fora.
+
+  O fosso e a saída são sólidos no jogo, como as bocas.
+- No trecho:
+  - `corDegrau`: o piso debaixo das cadeiras;
+  - `alcas`: as alças em Π;
+  - `muretaLados: { alt, cor, corTopo }`: a mureta nas duas pontas.
+- Na cobertura, `de` e `ate`: os ângulos das pontas, quando o telhado passa das pontas do trecho.
+
+Os outros 98 estádios saem idênticos: conferi o resumo da geometria de cada um antes e depois. A cena de dentro do PV foi
+assada de novo, e os marcadores continuam todos no chão andável.
+
+Estimado:
+- a fundura da vala (o fundo na altura da fileira da frente dela) e a boca do túnel, de 2,4 m;
+- a descida da saída, de 0,4 m por fileira;
+- o tamanho das alças e a altura das muretas (1 m).
+
+Debaixo do telhado o satélite não vê. A foto da noite mostra ali duas bocas numeradas e um camarote de cadeiras escuras na
+frente das cabines, mas sem medida; ficaram as escadas retas.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
