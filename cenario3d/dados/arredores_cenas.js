@@ -41766,7 +41766,7 @@ window.__ARREDORES = {
  "estadio-beira-rio": {
   "nome": "Beira-Rio",
   "escala": 4.883,
-  "imagem": "img/cenas/arredores_estadio_beira_rio.webp?v=92c6b9f9",
+  "imagem": "img/cenas/arredores_estadio_beira_rio.webp?v=9f2feb1e",
   "largura": 2792,
   "altura": 2256,
   "celula": 8,

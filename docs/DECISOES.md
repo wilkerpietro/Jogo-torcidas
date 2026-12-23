@@ -17819,6 +17819,54 @@ As mudanças valem para todas as fichas e não mudam as outras:
 
 Estimado: a altura da ponta das folhas, o desenho das treliças de dentro, o tamanho dos telões e a altura do Gigantinho.
 
+## Os corredores do Beira-Rio em módulos (dono, 23/12/2026)
+
+O dono mandou uma foto de cima do estádio vazio (IMG_3805): "O negócio é que no Beira Rio funciona dessa forma os
+corredores entre a arquibancada. Ajuste isso." Antes, os dois lances tinham escadas retas a cada 11 e 12 m, da frente até o
+alto, e uma boca de acesso em escadas alternadas. Não é assim no Beira-Rio.
+
+### Como é, pela foto e pela planta dos setores
+
+- **O lance de baixo** é uma fila de módulos iguais. Cada módulo tem:
+  - um patamar de través, mais ou menos no meio do lance;
+  - a caixa da boca logo atrás do patamar, com as paredes claras e a boca escura virada para o campo;
+  - duas escadas que descem do patamar até a frente, rentes à caixa;
+  - duas escadas que sobem das pontas do patamar até o alto, bem mais afastadas.
+
+  Por isso, vistas de cima, as escadas de baixo e as de cima não se encontram. Na planta dos setores, a divisa de cada
+  bloco dá um dente no meio do lance.
+- **O lance de cima** tem o mesmo jeito, mas com a caixa na frente. A caixa vai da beira do lance até o patamar, a uns 38%
+  da fundura, e do patamar as duas escadas sobem até o alto. Na planta é o Π com a haste no meio. A caixa é baixa: a boca
+  escura com só uma faixa clara por cima, e o piso desce em degraus da boca até o corredor da frente.
+- **Quantos:** 18 módulos no lance de baixo (a planta tem 9 em cada meia volta) e uns 28 no de cima. Na foto, os de cima
+  ficam um pouco mais juntos que os de baixo, e o modelo bate com isso.
+- **Os dois lugares dos cadeirantes,** nas quinas do lado leste: a caixa a mais na frente do lance, entre dois módulos.
+- **As cadeiras do lado oeste:** o patamar corre direto de um módulo ao outro, como na planta.
+- As escadas e os patamares são do concreto claro da foto.
+
+### No gerador
+
+A opção nova vale só para a ficha que pedir e não muda as outras. Em `vomitorios.modulos`:
+- `passo`: a distância entre os módulos, medida no meio do lance;
+- `patamar`: quantas fileiras o patamar tem; ele começa na fileira `f`·N;
+- `lado`: `'atras'` põe a caixa atrás do patamar, `'frente'` põe a caixa da beira do lance até o patamar;
+- `sobe` e `desce`: a quantos metros do meio ficam as escadas de subida e as de descida;
+- `entre: [ângulos]`: a caixa a mais na frente do lance;
+- `corrido: [[de, ate]]`: os trechos em que o patamar corre direto.
+
+A caixa que começa na beira do lance é uma escada entre as paredes. As caixas dos módulos também ficam sólidas no chão
+de onde se anda, e o túnel de cada torcida cai no patamar, na frente da boca.
+
+### Conferido
+
+- Foram comparadas, com a foto do dono, uma vista do anel da cobertura e duas vistas de perto, uma de cada lance.
+- A vista de cima foi comparada com a planta dos setores.
+- O chão de dentro é uma ilha só, e os marcadores ficam nele. Na cena dos arredores, todos os bondes têm caminho até o
+  portão.
+- Nos 99 estádios do jogo, só o Beira-Rio mudou.
+
+Estimado: a distância exata entre os módulos, a fundura das caixas e a largura dos patamares.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

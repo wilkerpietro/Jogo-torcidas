@@ -8,6 +8,8 @@
    avenida. Torcida adversária no lance de cima da quina noroeste; a nossa atrás do gol sul. */
 const E = (a, b) => ({ a, b, forma: 'elipse' });
 const BEI_V = '#c8343a', BEI_V2 = '#b22c33';
+/* (o concreto das escadas e dos patamares: na foto de cima, as linhas claras entre os blocos vermelhos) */
+const BEI_ESC = '#d9d7cf';
 
 /* O ENTORNO DO MAPA (OpenStreetMap, © colaboradores do OpenStreetMap, ODbL), no quadro da ficha: as ruas e os prédios em
    volta (o edifício-garagem e a garagem do clube saem como galpão); as árvores, mancha por mancha, do satélite (o quadro
@@ -34,15 +36,26 @@ export default {
   campo: { corMargem: '#4a9a56' },
   corMureta: '#e9e6e0',
   aneis: [
-    /* (as escadas de concreto entre os blocos, e a boca de acesso no meio do lance, uma a cada duas divisas: o espaçamento da foto) */
+    /* OS CORREDORES (dono, 23/12/2026, com a foto de cima do estádio vazio, IMG_3805: "no Beira Rio funciona dessa forma os
+       corredores entre a arquibancada"): o lance é uma fila de módulos. No de baixo, cada módulo tem o patamar de través no
+       meio do lance, a caixa da boca logo atrás dele (as paredes claras e a boca escura virada pro campo), as duas escadas que
+       descem do patamar até a frente, rentes à caixa, e as duas que sobem das pontas do patamar até o alto, bem mais
+       afastadas — na planta dos setores, a divisa de cada bloco dá um dente no meio. São 18 módulos (a planta: 9 em cada
+       meia volta); nas duas quinas do lado leste, entre dois módulos, a caixa da frente, a dos cadeirantes; e nas cadeiras do
+       lado oeste o patamar corre direto de um módulo ao outro */
     { dentro: E(78, 51), fora: E(96, 69), h: [1.2, 9], fileiras: 20,
-      trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 11, vomitorios: { f: 0.5, cada: 2, larg: 3.2, fundo: 3 } }] },
+      trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, corEscada: BEI_ESC,
+        vomitorios: { f: 0.4, larg: 3.6, fundo: 4, modulos: { passo: 26, patamar: 2, desce: 3, sobe: 6.6, lado: 'atras', aba: 0.3, parapeito: 1, grade: false, semCorrimao: true,
+          entre: [214, 326], corrido: [[51, 128]] } } }] },
     /* o anel dos camarotes: nas fotos de dentro, entre os dois lances, só uma faixa escura de vidro, com o lance de cima por
        cima dela (antes saía um patamar largo e claro) */
     { dentro: E(96, 69), fora: E(98, 71), h: [10.5, 13.4], fileiras: 3, corredorFrente: 0, vomitorios: false, passoFileira: 2,
       trechos: [{ de: 0, ate: 360, cor: '#33282a', cor2: '#4d3436', padrao: 'blocos', bloco: 2, semCadeiras: true, corredor: 0 }] },
+    /* (o de cima: a caixa da boca vai da beira do lance até o patamar, que fica a uns 38% da fundura, e do patamar as duas
+       escadas sobem até o alto — na planta, o Π com a haste no meio; uns 28 módulos) */
     { dentro: E(98, 71), fora: E(124, 98), h: [14, 30], fileiras: 27, corredorFrente: 1,
-      trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 12, parapeito: 2, vomitorios: { f: 0.3, cada: 2, larg: 3.2, fundo: 3 } }] }
+      trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, parapeito: 2, corEscada: BEI_ESC,
+        vomitorios: { f: 0.37, larg: 4, fileiras: 10, modulos: { passo: 22, patamar: 2, sobe: 5.2, lado: 'frente', aba: 0.3, parapeito: 1, grade: false, semCorrimao: true } } }] }
   ],
   /* AS 65 FOLHAS (dono, 23/12/2026, com a aérea dos 65 módulos e as três fotos de dentro; as medidas, do satélite): a abertura
      tem 179 × 119 m (antes 186 × 132) e a ponta das folhas, no pé, fica a 140 × 111 m do meio. A ponta termina a uns 6 m do

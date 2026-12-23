@@ -121,7 +121,9 @@ function medidasDe(ficha, anel, t, arco, prof) {
   /* os vomitórios: em escadas alternadas; sem escada, de 30 em 30 m */
   const vs = def(t.vomitorios, anel.vomitorios, ficha.vomitorios, {});
   const vomCentros = [], vomMeia = Math.max(1, ((vs && vs.larg) || 3.8) / larguraCel / 2), vomRows = (vs && vs.fileiras) || Math.max(2, Math.round(((vs && vs.fundo) || 3.8) / passo));
-  if (vs !== false && frente > 0 && N >= 6) {
+  /* (`vomitorios.modulos`: os módulos do Beira-Rio, montados mais abaixo — sem as bocas de sempre) */
+  const md = vs && vs.modulos && frente > 0 && N >= 6 ? vs.modulos : null;
+  if (!md && vs !== false && frente > 0 && N >= 6) {
     const margem = vomMeia + 3;
     /* `em`: as bocas em lugares certos do trecho (fração do comprimento; 0 e 1 dão meia boca na divisa, que fecha com a do vizinho) */
     if (vs.em) vs.em.forEach(f => vomCentros.push(Math.max(0, Math.min(1, f)) * n));
@@ -180,6 +182,55 @@ function medidasDe(ficha, anel, t, arco, prof) {
     for (const c of ysSem) { L.push([() => c, 0, kP0]); for (const sg of [-1, 1]) L.push([k => c + sg * pt.sobe / celK(k), kP1, N]); }
     for (const c of retas) L.push([() => c, 0, N]);
     return L; };
+  /* OS MÓDULOS DO BEIRA-RIO (dono, 23/12/2026, com a foto IMG_3805, a de cima do estádio vazio: "no Beira Rio funciona dessa
+     forma os corredores entre a arquibancada"; e a planta dos setores, em que a divisa de cada bloco dá um DENTE no meio do
+     lance): com `vomitorios.modulos`, o lance é uma fila de módulos iguais, um a cada `passo` m (medidos no meio do lance).
+     Cada módulo tem o PATAMAR — o corredor de través, de `patamar` fileiras, que começa na fileira `f`·N e vai de uma escada
+     de subida à outra — e, colada nele, a CAIXA da boca (a vala com as paredes claras e a boca escura do túnel virada pro
+     campo): atrás do patamar (`lado: 'atras'`, o lance de baixo) ou na frente, da beira do lance até ele (`'frente'`, o de
+     cima). Do patamar pro alto sobem DUAS escadas, a `sobe` m do meio; e, com `desce`, da frente até ele vêm outras duas,
+     mais juntas, a `desce` m do meio, rentes à caixa. Por isso, vistas de cima, as escadas de baixo e as de cima não se
+     encontram. `entre: [ângulos]`: uma caixa a mais na frente do lance, no vão entre os dois módulos mais perto de cada
+     ângulo (a do lugar dos cadeirantes); `corrido: [[de, ate]]`: ali o patamar corre direto, de um módulo ao outro (a parte
+     das cadeiras do lado oeste). Medidas em metros, na largura de célula da fileira do patamar no meio do módulo. */
+  let marcas = null;
+  const tipoM = (i, k) => { if (!marcas || k == null || i < 0 || i >= n) return null;
+    for (const m of marcas[i]) if (k >= m[0] && k < m[1]) return m[2]; return null; };
+  const pocoEm = (i, k) => { if (!marcas || i < 0 || i >= n) return null;
+    for (const m of marcas[i]) if (k >= m[0] && k < m[1]) return m[3] || null; return null; };
+  function montarModulos(pos, angs, angEm, fK2) {
+    marcas = Array.from({ length: n }, () => []); const pocos = [];
+    const kL0 = Math.max(1, Math.min(N - 3, Math.round(Math.max(0, Math.min(0.9, vs.f == null ? 0.45 : vs.f)) * N))), kL1 = Math.min(N - 1, kL0 + (md.patamar || 2));
+    const frenteDele = md.lado === 'frente';
+    /* (a largura da célula na coluna `c`, na fileira `k`) */
+    const cel = (c, k) => { const f = fK2(k + 0.5), a = pos(angEm(c - 0.5), f), b = pos(angEm(c + 0.5), f); return Math.max(0.05, Math.hypot(b[0] - a[0], b[1] - a[1])); };
+    /* os meios dos módulos, por igual no comprimento do lance medido na fileira do patamar */
+    const fm = fK2(kL0 + 0.5), L = [0]; let q0 = pos(angs[0], fm);
+    for (let i = 1; i <= n; i++) { const q = pos(angs[i], fm); L.push(L[i - 1] + Math.hypot(q[0] - q0[0], q[1] - q0[1])); q0 = q; }
+    const M = Math.max(1, Math.round(L[n] / (md.passo || 24))), sp = L[n] / M;
+    const colDe = s => { let i = 0; while (i < n - 1 && L[i + 1] < s) i++; return i + (s - L[i]) / ((L[i + 1] - L[i]) || 1); };
+    const marca = (i0, i1, k0, k1, tipo, p) => { for (let i = Math.max(0, i0); i < Math.min(n, i1); i++) marcas[i].push([k0, k1, tipo, p]); };
+    const larg = (vs && vs.larg) || 3.6, aba = md.aba == null ? 0.3 : md.aba, le0 = md.largEscada || def(t.larguraEscada, anel.larguraEscada, 1.3);
+    /* (a caixa: a vala de `meia` colunas de cada lado do meio `ci`, nas fileiras [k0, k1), e a aba de concreto em volta) */
+    const caixa = (ci, w, k0, k1) => { const meia = Math.max(1, Math.round(larg / w / 2)), ab = aba > 0 ? Math.max(1, Math.round(aba / w)) : 0, p = { c: ci, k0, k1, i0: ci - meia, i1: ci + meia, degraus: k0 === 0 };
+      pocos.push(p); marca(p.i0, p.i1, k0, k1, 'vala', p); if (ab) { marca(p.i0 - ab, p.i0, k0, k1, 'aba'); marca(p.i1, p.i1 + ab, k0, k1, 'aba'); } };
+    const kv = frenteDele ? [Math.max(0, kL0 - vomRows), kL0] : [kL1, Math.min(N, kL1 + vomRows)];
+    const centros = [];
+    for (let j = 0; j < M; j++) {
+      const ci = Math.round(colDe((j + 0.5 + (md.desloc || 0)) * sp)), w = cel(ci, kL0), le = Math.max(1, Math.round(le0 / w));
+      centros.push(ci); vomCentros.push(ci); caixa(ci, w, kv[0], kv[1]);
+      /* (cada par de escadas, espelhado em volta do meio: a da esquerda nas colunas [a, b), a da direita em [2ci − b, 2ci − a)) */
+      const par = (d, k0, k1) => { const a = Math.round(ci - d / w - le / 2), b = a + le; marca(a, b, k0, k1, 'escada'); marca(2 * ci - b, 2 * ci - a, k0, k1, 'escada'); return [a, 2 * ci - a]; };
+      const [pa, pb] = par(md.sobe, kL1, N);
+      marca(pa, pb, kL0, kL1, 'escada');
+      if (md.desce != null) par(md.desce, 0, kL0);
+    }
+    for (const ang of (md.entre || [])) { let melhor = null;
+      for (let j = 0; j + 1 < centros.length; j++) { const cm = (centros[j] + centros[j + 1]) / 2, d = Math.abs(((angEm(cm) - ang + 540) % 360) - 180); if (!melhor || d < melhor.d) melhor = { d, cm }; }
+      if (melhor) { const ci = Math.round(melhor.cm); caixa(ci, cel(ci, 0), 0, md.entreAte ? Math.round(md.entreAte * N) : kL0); } }
+    for (const [de, ate] of (md.corrido || [])) for (let i = 0; i < n; i++) { const a = (angs[i] + angs[i + 1]) / 2; if (dentroDoArco(a, de, ate)) marcas[i].push([kL0, kL1, 'escada']); }
+    this.pocos = pocos; this.vomK0 = kv[0]; this.vomRows = kv[1] - kv[0]; this.kL0 = kL0; this.kL1 = kL1;
+  }
   const usarEscadas = cels => { escCels = cels; vomCentros.length = 0;
     if (vs !== false && frente > 0 && N >= 6) { const cada = (vs && vs.cada) || 1, quais = vs && vs.nasEscadas;
       cels.forEach((c, j) => { if (quais ? quais.includes(j) : j % cada === cada - 1) vomCentros.push(c + esc / 2); }); }
@@ -187,19 +238,19 @@ function medidasDe(ficha, anel, t, arco, prof) {
       cels.forEach((c, j) => { const m = c + esc / 2; if (!vomCentros.includes(m)) (sem.includes(j) ? ysSem : retas).push(m); }); } };
   return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, fb, fK, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
     ajustarFundura: (qbF || fb) ? function (pv) { const [a, b, f] = montarFK(pv); this.fc = a; this.fb = b; this.fK = f; } : null,
-    pt, tipoY, corrimaos, kP0, kP1, definirCel: fn => { const m = new Map(); celK = k => { let w = m.get(k); if (w == null) { w = fn(k); m.set(k, w); } return w; }; },
-    corEscadaEm: pt ? (i, k) => tipoY(i, k) === 'patamar' ? (pt.cor || '#c8643c') : null : null,
-    semAssento: pt ? (i, k) => tipoY(i, k) === 'aba' : null,
+    pt: md || pt, tipoY: md ? tipoM : tipoY, corrimaos: md ? () => [] : corrimaos, kP0, kP1, pocoEm: md ? pocoEm : null, montarModulos: md ? montarModulos : null, definirCel: fn => { const m = new Map(); celK = k => { let w = m.get(k); if (w == null) { w = fn(k); m.set(k, w); } return w; }; },
+    corEscadaEm: md ? null : pt ? (i, k) => tipoY(i, k) === 'patamar' ? (pt.cor || '#c8643c') : null : null,
+    semAssento: md ? (i, k) => tipoM(i, k) === 'aba' : pt ? (i, k) => tipoY(i, k) === 'aba' : null,
     /* a cor do fundo da boca e do parapeito em cima dela (`vomitorios.cor`, `vomitorios.corParapeito`: as bocas vermelhas do Mineirão) */
     vomCor: (vs && vs.cor) || '#232427', vomParapeito: (vs && vs.corParapeito) || '#dddbd2',
     /* (`vomitorios.placa`: a cor da placa no parapeito em cima da boca — a placa verde de saída do Castelão, 22/12/2026) */
     placa: (vs && vs.placa) || null, corPatamar: (vs && vs.corPatamar) || null, naPlaca: i => vomCentros.some(c => Math.abs(i + 0.5 - c) <= Math.max(0.5, 1.1 / larguraCel)),
-    escada: (i, k) => { if (pt) { const ty = tipoY(i, k); return ty === 'escada' || ty === 'patamar'; }
+    escada: (i, k) => { if (md) return tipoM(i, k) === 'escada'; if (pt) { const ty = tipoY(i, k); return ty === 'escada' || ty === 'patamar'; }
       const base = escCels ? escCels.some(c => i >= c && i < c + esc) : (!!t.escadaNaBorda && i < esc) || (!!corr && i > 0 && (i % corr) < esc);
       if (!emY || k == null || !vomCentros.length || k < vomK0 + vomRows) return base;
       const d = distBoca(i); return d <= vomMeia + asa ? d > vomMeia + asa - esc : base; },
-    naPlataforma: (i, k) => !pt && naAsa(i) && k >= vomK0 && k < vomK0 + vomRows,
-    vomK0, noVomitorio: (i, k) => k >= vomK0 && k < vomK0 + vomRows && naBoca(i), sobreVomitorio: (i, k) => !pt && k === vomK0 + vomRows && naBoca(i) };
+    naPlataforma: (i, k) => !md && !pt && naAsa(i) && k >= vomK0 && k < vomK0 + vomRows,
+    vomK0, noVomitorio: md ? (i, k) => tipoM(i, k) === 'vala' : (i, k) => k >= vomK0 && k < vomK0 + vomRows && naBoca(i), sobreVomitorio: (i, k) => !md && !pt && k === vomK0 + vomRows && naBoca(i) };
 }
 /* O CORTE RETO NA PONTA DO TRECHO (o Castelão; dono, 18/11/2026, com o mapa dos setores: "os vãos da superior da lateral sul
    não estão alinhados com os inferiores" — o vão é uma faixa reta, perpendicular à lateral, e não segue o raio do centro):
@@ -303,6 +354,7 @@ export function colunasDe(ficha, anel, t) {
   G.fundura = ang => { const a = pos(ang, 0), b = pos(ang, 1); return Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); };
   G.angEm = ci => { const j = Math.min(n - 1, Math.max(0, Math.floor(ci))); return angs[j] + (angs[j + 1] - angs[j]) * (ci - j); };
   if (G.ajustarFundura) G.ajustarFundura(G.fundura(angs[Math.floor(n / 2)]));
+  if (G.montarModulos) G.montarModulos(pos, angs, G.angEm, G.fK);
   if (G.pt) { const m = Math.floor(n / 2); G.definirCel(k => { const f = G.fK(k + 0.5), a = pos(angs[m], f), b = pos(angs[m + 1], f); return Math.max(0.05, Math.hypot(b[0] - a[0], b[1] - a[1])); }); }
   /* (as escadas nos ângulos dados: a coluna em que cada ângulo cai, com a escada centrada nele) */
   const ee = t.escadasEm || anel.escadasEm;
@@ -520,24 +572,32 @@ export function construir(THREE, ficha) {
      dos lados subindo com os degraus, com a beira branca em cima (no satélite, a moldura branca), e no fundo a boca escura do
      túnel, com a parede clara da caixa por cima até o piso da fileira de trás; no meio, o corrimão */
   function desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4) {
-    const pt = G.pt, hF = h0 + sobe * Math.max(0, G.vomK0 - 0.5), cw = pt.corParede || G.vomParapeito, cb = pt.corBeira || '#f4f4f0';
+    /* (nos módulos do Beira-Rio, cada caixa tem as fileiras dela: `G.pocoEm`) */
+    const pt = G.pt, pc = G.pocoEm ? G.pocoEm(i, k) : null, kv0 = pc ? pc.k0 : G.vomK0, kv1 = pc ? pc.k1 : G.vomK0 + G.vomRows;
+    /* (a caixa que começa na beira do lance — a do lance de cima do Beira-Rio, e a dos cadeirantes — é uma ESCADA metida entre
+       as paredes: a boca abre no fundo, com o alto dela rente ao patamar, e o piso desce em degraus dali até o corredor da
+       frente. Na foto IMG_3805 a caixa de cima é baixa — a boca escura com só uma faixa clara por cima —, e não um paredão) */
+    const emDegraus = !!(pc && pc.degraus), hTopo = h0 + sobe * (kv1 + 0.5), hB = Math.max(h0, hTopo - (pt.boca || 2.4)),
+      degrauEm = kk => h0 + (hB - h0) * (kk - kv0 + 1) / Math.max(1, kv1 - kv0);
+    const hF = emDegraus ? degrauEm(k) : h0 + sobe * Math.max(0, kv0 - 0.5), cw = pt.corParede || G.vomParapeito, cb = pt.corBeira || '#f4f4f0';
     /* (`parapeito`: a parede da caixa sobe esses metros acima do degrau do lado, com a grade branca em cima — a foto da noite
        do dono, 23/12/2026: a caixa cor de areia passa da altura dos encostos) */
-    const par = pt.parapeito || 0, cg = pt.corGrade || cb;
-    q4(i, i + 1, f0, f1, hF, pt.corPiso || '#a9a79f');
+    const par = pt.parapeito || 0, cg = pt.corGrade || cb, grade = par && pt.grade !== false;
+    q4(i, i + 1, f0, f1, hF, emDegraus ? tomL(pt.corPiso || '#a9a79f', k % 2 ? 1 : 0.96) : (pt.corPiso || '#a9a79f'));
+    if (emDegraus) { const ha = k > kv0 ? degrauEm(k - 1) : h0; A.quad(Q(i, f0, ha), Q(i + 1, f0, ha), Q(i + 1, f0, hF), Q(i, f0, hF), tomL(pt.corPiso || '#a9a79f', 0.8)); }
     const wf = 0.16 / Math.max(0.05, G.larguraCel);
     if (!G.noVomitorio(i - 1, k)) { A.quad(Q(i, f0, hF), Q(i, f1, hF), Q(i, f1, hk + par), Q(i, f0, hk + par), cw); q4(i - wf, i, f0, f1, hk + par + 0.02, cb);
-      if (par) gradeNaMureta(G, Q, i - wf / 2, f0, f1, hk + par, cg); }
+      if (grade) gradeNaMureta(G, Q, i - wf / 2, f0, f1, hk + par, cg); }
     if (!G.noVomitorio(i + 1, k)) { A.quad(Q(i + 1, f1, hF), Q(i + 1, f0, hF), Q(i + 1, f0, hk + par), Q(i + 1, f1, hk + par), cw); q4(i + 1, i + 1 + wf, f0, f1, hk + par + 0.02, cb);
-      if (par) gradeNaMureta(G, Q, i + 1 + wf / 2, f0, f1, hk + par, cg); }
-    if (k === G.vomK0 + G.vomRows - 1) { const hT = hk + sobe, hb = Math.min(hT, hF + (pt.boca || 2.4)), eF = 0.16 / G.prof;
+      if (grade) gradeNaMureta(G, Q, i + 1 + wf / 2, f0, f1, hk + par, cg); }
+    if (k === kv1 - 1) { const hT = hk + sobe, hb = Math.min(hT, hF + (pt.boca || 2.4)), eF = 0.16 / G.prof;
       A.quad(Q(i, f1, hF), Q(i, f1, hb), Q(i + 1, f1, hb), Q(i + 1, f1, hF), G.vomCor);
       if (hT + par > hb + 0.01) A.quad(Q(i, f1, hb), Q(i, f1, hT + par), Q(i + 1, f1, hT + par), Q(i + 1, f1, hb), cw);
       q4(i, i + 1, f1, f1 + eF, hT + par + 0.02, cb);
-      if (par) { const e = 0.03 / Math.max(0.05, G.larguraCel);
+      if (grade) { const e = 0.03 / Math.max(0.05, G.larguraCel);
         A.quad(Q(i, f1 + eF / 2, hT + par + 0.42), Q(i + 1, f1 + eF / 2, hT + par + 0.42), Q(i + 1, f1 + eF / 2, hT + par + 0.48), Q(i, f1 + eF / 2, hT + par + 0.48), cg);
         A.quad(Q(i + 0.5 - e, f1 + eF / 2, hT + par), Q(i + 0.5 + e, f1 + eF / 2, hT + par), Q(i + 0.5 + e, f1 + eF / 2, hT + par + 0.48), Q(i + 0.5 - e, f1 + eF / 2, hT + par + 0.48), cg); } }
-    for (const c of G.vomCentros) if (c >= i && c < i + 1) { const e = 0.035 / Math.max(0.05, G.larguraCel); q4(c - e, c + e, f0, f1, hF + 0.9, pt.corCorrimao || '#eeeeea'); }
+    if (!pt.semCorrimao) for (const c of (pc ? [pc.c] : G.vomCentros)) if (c >= i && c < i + 1) { const e = 0.035 / Math.max(0.05, G.larguraCel); q4(c - e, c + e, f0, f1, hF + 0.9, pt.corCorrimao || '#eeeeea'); }
   }
   /* A SAÍDA DE TRÁS (recorte `saida`; o Presidente Vargas, 23/12/2026): o poço com a escada descendo pra fora, que no satélite
      é a caixa de degraus claros com a grade branca dos lados e na frente, entre as duas escadas de cima do Y sem boca do lado
@@ -2040,7 +2100,15 @@ function bocasDoTrecho(ficha, anel, t) {
   let L = memoBocas.get(t); if (L) return L; L = [];
   const G = colunasDe(ficha, anel, t);
   const fK = G.fK, f0 = fK(G.vomK0 - 0.1), f1 = fK(G.vomK0 + G.vomRows + 0.1);
-  for (const c of G.vomCentros) {
+  /* (os módulos do Beira-Rio: cada caixa com as colunas e as fileiras dela) */
+  if (G.pocos) for (const p of G.pocos) {
+    const cs = [p.i0 - 0.1, p.c, p.i1 + 0.1].map(x => G.angEm(Math.max(0, Math.min(G.n, x)))), g0 = fK(p.k0 - 0.1), g1 = fK(p.k1 + 0.1);
+    const pol = [...cs.map(a => G.pos(a, g0)), ...cs.slice().reverse().map(a => G.pos(a, g1))];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of pol) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    L.push({ pol, x0, x1, y0, y1 });
+  }
+  else for (const c of G.vomCentros) {
     const cs = [c - G.vomMeia - 0.1, c, c + G.vomMeia + 0.1].map(x => G.angEm(Math.max(0, Math.min(G.n, x))));
     const pol = [...cs.map(a => G.pos(a, f0)), ...cs.slice().reverse().map(a => G.pos(a, f1))];
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
