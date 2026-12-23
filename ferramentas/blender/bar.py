@@ -36,6 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
 import pecas as P
 import panos as PN
+import interior
 from pecas import Quadro
 from quarteirao import Bairro
 
@@ -57,29 +58,7 @@ rnd = random.Random(CFG['semente']); random.seed(CFG['semente'])
 B.limpar()
 T = B.gerar_texturas(CFG['semente'])
 MAT = B.Materiais(T)
-M = P.materiais_padrao(MAT)
-M['asfalto'] = MAT('asfalto', 'asfalto', (1, 1, 1), 6.0)
-M['calcada'] = MAT('calcada', 'calcada', (1, 1, 1), 4.0)
-M['meiofio'] = MAT('meiofio', 'concreto', (0.85, 0.84, 0.80), 1.0)
-M['faixa'] = MAT('faixa', None, (0.92, 0.92, 0.90), rug=0.7)
-M['faixa_am'] = MAT('faixa_am', None, (0.90, 0.68, 0.12), rug=0.7)
-M['torcida1'] = MAT('torcida1', 'reboco', (0.62, 0.16, 0.13), 3.0)
-M['torcida2'] = MAT('torcida2', 'reboco', (0.93, 0.90, 0.84), 3.0)
-T['parede'] = B._img('parede', B.np.full((16, 16, 3), 0.95, B.np.float32))
-for k in ('fora', 'dentro'):          # as paredes: a folha tem 12,8 × 3,25 m, no jogo a tinta e o desenho da torcida (panos3d.js)
-    M['parede_' + k] = MAT('parede_' + k, 'parede', (0.62, 0.16, 0.13)); MAT.uv[M['parede_' + k]] = (12.8, 3.25)
-M['xadrez_cl'] = MAT('xadrez_cl', None, (0.60, 0.55, 0.45), rug=0.45)
-M['xadrez_es'] = MAT('xadrez_es', None, (0.36, 0.09, 0.075), rug=0.45)
-M['ceramica'] = MAT('ceramica', None, (0.40, 0.19, 0.13), rug=0.55)
-M['azulejo'] = MAT('azulejo', None, (0.56, 0.62, 0.62), rug=0.35)
-M['balcao'] = MAT('balcao', 'madeira', (0.62, 0.40, 0.28), 1.5)
-M['granito'] = MAT('granito', None, (0.16, 0.16, 0.17), rug=0.25)
-M['inox'] = MAT('inox', None, (0.62, 0.64, 0.66), rug=0.3, metal=0.7)
-M['tv'] = MAT('tv', None, (0.10, 0.45, 0.16), luz=(0.10, 0.50, 0.18, 0.8))
-M['feltro'] = MAT('feltro', None, (0.05, 0.36, 0.20), rug=1.0)
-M['cerveja'] = MAT('cerveja', None, (0.36, 0.17, 0.05), rug=0.25)
-M['ouro'] = MAT('ouro', None, (0.75, 0.52, 0.14), rug=0.3, metal=0.6)
-M['panos'] = PN.material(MAT, T)
+M = P.materiais_padrao(MAT); interior.materiais(MAT, T, M)
 K = B.Construtor(MAT)
 Y = lambda yb: -yb
 W, H, F, HC = B.W, B.H, 45.0, 0.15
@@ -94,28 +73,7 @@ COZ = X1 - SX > 1                                            # tem cozinha do la
 E = 0.2                                                      # a espessura da parede
 PE = 3.1                                                     # o pé-direito
 
-def ret(x0, x1, y0, y1, z, mat): K.quad((x0, Y(y1), z), (x1, Y(y1), z), (x1, Y(y0), z), (x0, Y(y0), z), mat)
-def cx(x0, x1, y0, y1, z0, z1, mat, **kw): K.caixa((x0 + x1) / 2, Y((y0 + y1) / 2), z0, x1 - x0, y1 - y0, z1 - z0, mat, **kw)
-def bloq(x0, x1, y0, y1, h): K.bloqueia([(x0, Y(y0)), (x1, Y(y0)), (x1, Y(y1)), (x0, Y(y1))], h)
-
-def subir(dz, fn, *a, **kw):
-    """as peças que montam do chão (z=0) sobem pro piso"""
-    n0 = len(K.bm.verts); fn(*a, **kw); K.bm.verts.ensure_lookup_table()
-    for i in range(n0, len(K.bm.verts)): K.bm.verts[i].co.z += dz
-
-_clones = {}
-def como_teto(i):
-    if i not in _clones:
-        m = MAT.lista[i].copy(); m.name = 'teto_' + MAT.lista[i].name
-        MAT.lista.append(m); MAT.uv.append(MAT.uv[i]); _clones[i] = len(MAT.lista) - 1
-    return _clones[i]
-def teto(fn):
-    """o que `fn` montar é o que some por cima do salão"""
-    n0, e0 = len(K.bm.faces), len(K.extras)
-    fn(); K.bm.faces.ensure_lookup_table()
-    for i in range(n0, len(K.bm.faces)): K.bm.faces[i].material_index = como_teto(K.bm.faces[i].material_index)
-    for ob in K.extras[e0:]:
-        i = MAT.lista.index(ob.data.materials[0]); ob.data.materials[0] = MAT.lista[como_teto(i)]
+I = interior.Interior(K, MAT, M, HC, E, PE); ret, cx, bloq, subir, teto, parede_x, parede_y = I.ret, I.cx, I.bloq, I.subir, I.teto, I.parede_x, I.parede_y
 
 # ---------------------------------------------------------------------
 # o chão e o bairro em volta
@@ -148,35 +106,6 @@ for k in range(8):
 # ---------------------------------------------------------------------
 # O BAR
 # ---------------------------------------------------------------------
-def parede_x(x0, x1, y, vaos=(), h=PE, fora='parede_fora', dentro='parede_dentro', hp=2.55):
-    """parede ao longo de x (a de fora olha pro sul); `vaos`: [(x0, x1)]"""
-    def trecho(a, b, z0, z1): cx(a, b, y - E / 2, y + E / 2, z0, z1, M[dentro], mats={'frente': M[fora], 'topo': M['cru']}, base=z0 > 1)
-    a = x0
-    for v0, v1 in sorted(vaos) + [(x1, x1)]:
-        if v0 - a > 0.05:
-            trecho(a, v0, HC, HC + h); bloq(a, v0, y - 0.35, y + 0.35, h)
-            cx(a, v0, y + E / 2, y + E / 2 + 0.03, HC, HC + 0.5, M['ceramica'])
-        if v1 > v0:
-            trecho(v0, v1, HC + hp, HC + h)
-            cx(v0, v1, y + E / 2 - 0.02, y + E / 2 + 0.26, HC + hp - 0.02, HC + hp + 0.3, M['aluminio'])      # o rolo da porta
-            cx(v0, v1, y - 0.03, y + 0.03, HC + hp - 0.22, HC + hp, M['enrolar'])
-            for xx in (v0, v1): cx(xx - 0.05, xx + 0.05, y + E / 2, y + E / 2 + 0.08, HC, HC + hp, M['aluminio'])
-        a = v1
-def parede_y(x, y0, y1, vaos=(), h=PE, fora='parede_fora', dentro='parede_dentro', hp=2.55, lado=-1):
-    """parede ao longo de y; a de fora olha pro oeste (`lado` −1) ou pro leste"""
-    f, d = ('esq', 'dir') if lado < 0 else ('dir', 'esq')
-    def trecho(a, b, z0, z1): cx(x - E / 2, x + E / 2, a, b, z0, z1, M[dentro], mats={f: M[fora], 'topo': M['cru'], 'frente': M[fora], 'tras': M[fora]}, base=z0 > 1)
-    a = y0
-    for v0, v1 in sorted(vaos) + [(y1, y1)]:
-        if v0 - a > 0.05:
-            trecho(a, v0, HC, HC + h); bloq(x - 0.35, x + 0.35, a, v0, h)
-            xf = x + lado * (E / 2 + 0.015); cx(xf - 0.015, xf + 0.015, a, v0, HC, HC + 0.5, M['ceramica'])
-        if v1 > v0:
-            trecho(v0, v1, HC + hp, HC + h)
-            xr = x + lado * (E / 2 + 0.12); cx(xr - 0.14, xr + 0.14, v0, v1, HC + hp - 0.02, HC + hp + 0.3, M['aluminio'])
-            cx(x - 0.03, x + 0.03, v0, v1, HC + hp - 0.22, HC + hp, M['enrolar'])
-        a = v1
-
 PORTAS_F, PORTA_L = CFG['frente'], CFG['lado']
 PIL = [(a[1] + b[0]) / 2 for a, b in zip(PORTAS_F, PORTAS_F[1:])]               # o meio da parede entre duas portas: ali vai o pilar
 # o piso: o xadrez no salão, a cerâmica na varanda
@@ -401,18 +330,7 @@ for x, y in ((98.9, 12.0), (12.0, 44.0), (92.0, 55.2), (111.0, 60.0)): subir(HC,
 # ---------------------------------------------------------------------
 # o que o jogo precisa
 # ---------------------------------------------------------------------
-ob_grades = B.grades(K); anda, alt, piso = ob_grades
-ob = K.terminar('bar_' + VAR)
-px = lambda m: round(m * B.PX)
-def livre(p):
-    k0, r0 = p['x'] // B.CEL, p['y'] // B.CEL
-    for raio in range(40):
-        for r in range(r0 - raio, r0 + raio + 1):
-            for k in range(k0 - raio, k0 + raio + 1):
-                if max(abs(r - r0), abs(k - k0)) == raio and 0 <= r < B.ROWS and 0 <= k < B.COLS and anda[r, k]:
-                    p['x'], p['y'] = round((k + 0.5) * B.CEL), round((r + 0.5) * B.CEL); return p
-    raise SystemExit('ponto sem chão: %s' % p)
-def pt(x, y, **kw): return livre(dict(x=px(x), y=px(y), **kw))
+ob, px, pt = I.terminar('bar_' + VAR)
 spawns = [pt(50.5, 9.0, id='mandante1', rot='1º ESCALÃO', lado='mandante', jogador=True, entrada='porta_bar'),
           pt(50.5, 3.5, id='mandante2', rot='2º ESCALÃO', lado='mandante', entrada='porta_bar'),
           pt(MX, MY, id='visitante1', rot='DONOS DA CASA', lado='visitante', guarda=True, entrada='fuga_oeste'),
@@ -421,29 +339,9 @@ entradas = [pt(BX - 1.6, MY, id='porta_bar', rot='BALCÃO DO BAR', lado='mandant
             pt(3.0, 49.5, id='fuga_oeste', rot='FIM DA RUA', lado='visitante', raio=48, dir=[-1, 0])]
 fugas = [pt(x, y, raio=34) for x, y in ((50.5, 1.5), (50.5, 77.2), (1.6, 49.5), (116.6, 49.5), (105.0, 1.5), (105.0, 77.2))]
 pm = [pt(20.0, 49.5), pt(50.5, 68.0), pt(105.0, 49.5)]
-dados = dict(id='bar-' + VAR, base='bar', nivel=NIVEL, nome=CFG['nome'], largura=B.W_PX, altura=B.H_PX, celula=B.CEL,
-             mascara=B.mascara_txt(anda), alturas=B.rle_txt(alt), pisos=B.rle_txt(piso),
-             postes=[[px(a), px(-b), px(c), px(-d)] for a, b, c, d in K.postes],
-             spawns=spawns, entradas=entradas, fugas=fugas, pmPostos=pm, escala=B.PX,
-             dentro=[px(X0), px(Y0), px(X1), px(Y1)],                       # (chegando perto deste retângulo, o teto some)
-             textos=dict(gatilho=dict(x=px(56.5), y=px(35.0), raio=px(12.0), lado='mandante', rot='FRENTE DO BAR',
-                                      espera='os donos da casa ainda não te viram', aviso='gritaram lá dentro — o bar inteiro veio pra porta'),
-                         faixas=dict(mandante=dict(x=px(45.0), y=px(14.0), len=60, dir=[-1, 0]), visitante=dict(x=px(X0 - 0.3), y=px(PORTA_L[0] - 2.5), len=60, dir=[1, 0]))))
-with open(os.path.join(SAIDA, 'bar_%s.json' % VAR), 'w') as f: json.dump(dados, f, ensure_ascii=False)
-B.exportar_glb(os.path.join(SAIDA, 'bar_%s.glb' % VAR), ob)
-print('TRIANGULOS', sum(len(p.vertices) - 2 for p in ob.data.polygons))
-am = int(os.environ.get('AMOSTRAS', '12'))
-if '--vistas' in sys.argv:
-    B.vistas(os.path.join(SAIDA, 'vista_%s' % VAR), [(50.0, Y(50.5), 3.0, 66.0, Y(36.0), 2.4), (47.0, Y(20.0), 3.0, 60.0, Y(36.0), 2.0)], amostras=am)
-# sem o teto: é assim que o jogo mostra o salão, e a foto de cima (a cena 2D)
-import bpy
-for i, m in enumerate(ob.data.materials):
-    if m.name.startswith('teto_'):
-        for p in ob.data.polygons:
-            if p.material_index == i: p.hide = True
-import bmesh
-bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.hide], context='FACES'); bm.to_mesh(ob.data); bm.free()
-if '--vistas' in sys.argv:
-    B.vistas(os.path.join(SAIDA, 'dentro_%s' % VAR), [(MX, Y(SS + 11.0), 16.0, MX + 1.0, Y(MY), 0.5), (X0 + 1.4, Y(SS - 0.6), 2.4, BX - 1.0, Y(SN + 2.5), 1.2)], amostras=am)
-if '--sem-foto' not in sys.argv: B.foto_de_cima(os.path.join(SAIDA, 'bar_%s.png' % VAR), amostras=am)
-print('PRONTO', VAR)
+I.salvar(SAIDA, 'bar', VAR, CFG['nome'], NIVEL, (X0, Y0, X1, Y1), spawns, entradas, fugas, pm,
+         dict(gatilho=dict(x=px(56.5), y=px(35.0), raio=px(12.0), lado='mandante', rot='FRENTE DO BAR',
+                           espera='os donos da casa ainda não te viram', aviso='gritaram lá dentro — o bar inteiro veio pra porta'),
+              faixas=dict(mandante=dict(x=px(45.0), y=px(14.0), len=60, dir=[-1, 0]), visitante=dict(x=px(X0 - 0.3), y=px(PORTA_L[0] - 2.5), len=60, dir=[1, 0]))),
+         fora=[(50.0, Y(50.5), 3.0, 66.0, Y(36.0), 2.4), (47.0, Y(20.0), 3.0, 60.0, Y(36.0), 2.0)],
+         dentro=[(MX, Y(SS + 11.0), 16.0, MX + 1.0, Y(MY), 0.5), (X0 + 1.4, Y(SS - 0.6), 2.4, BX - 1.0, Y(SN + 2.5), 1.2)])

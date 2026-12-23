@@ -11,14 +11,14 @@
    Uma folha, um material, um desenho por quadro: serve pro PC fraco.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { coresDaCasa } from './paredes3d.js?v=2c4986200f';
+import { coresDaCasa } from './paredes3d.js?v=098b19f180';
 
 const L = 1024;
 const LETRA = '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif';
 const claro = c => { const [r, g, b] = new THREE.Color(c).toArray(); return 0.21 * r + 0.72 * g + 0.07 * b; };
 
-/* `o`: a ficha da torcida. Devolve { textura, conferir(), liberar() } */
-export function folhaDosPanos(o) {
+/* `o`: a ficha da torcida; `lugar`: o que vai escrito na fachada da subsede. Devolve { textura, conferir(), liberar() } */
+export function folhaDosPanos(o, lugar) {
   const cv = document.createElement('canvas'); cv.width = cv.height = L;
   const x = cv.getContext('2d'), P = TO.patrimonio, W = TO.mundo;
   const k = W.coresDaTorcida(o) || {}, c1 = k.cor || '#555555';
@@ -67,6 +67,7 @@ export function folhaDosPanos(o) {
     for (let i = -2; i <= 2; i++) { const a = Math.PI + i * 0.3; x.save(); x.translate(mx + Math.sin(a) * 148, my - Math.cos(a) * 148); x.fillText('★', 0, 0); x.restore(); }
     if (escudo) x.drawImage(escudo, mx - 80, my - 80, 160, 160); else texto(sigla, mx, my + 4, 190, 120, c2);
     [c1, c2, c3].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * 64, 832, 64, 64); });
+    if (lugar) texto(lugar, 416, 866, 436, 54, tinta, claro(tinta) > 0.3 ? '#101010' : '#f4f4f4');
     texto(nome, L / 2, 964, L - 40, 112, tinta, claro(tinta) > 0.3 ? '#101010' : '#f4f4f4');
   }
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;

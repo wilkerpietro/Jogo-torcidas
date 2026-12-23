@@ -54987,7 +54987,7 @@ TO.diaJogo.combate = (function(){
     /* NA SUBSEDE, A FAIXA DELA (dono, 11/10/2026): "{TORCIDA} {CIDADE}",
        só ela, e só se a subsede ainda tem a dela */
     const FS = cfg.faixaSub;
-    if(D.id === 'subsede' && FS){
+    if(/^subsede/.test(D.id) && FS){
       if(!FS.tem) return [];
       const lado = quem === 'nos' ? meu : outro;
       const F = montarUma(J, cfg, FS.torcidaId, lado, null, 'faixa', {variante:'sub:' + (FS.cidadeNome || ''), subsede:FS.cidade});

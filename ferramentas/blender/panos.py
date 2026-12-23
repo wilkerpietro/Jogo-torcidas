@@ -19,7 +19,7 @@ L = 1024
 CEL = {                      # x, y, largura, altura (de cima pra baixo, em pontos)
     'faixa0': (0, 0, 1024, 128), 'faixa1': (0, 128, 1024, 128), 'faixa2': (0, 256, 1024, 128), 'faixa3': (0, 384, 1024, 128),
     'bandeira': (0, 512, 320, 320), 'listrada': (320, 512, 320, 320), 'mural': (640, 512, 384, 384),
-    'cor1': (0, 832, 64, 64), 'cor2': (64, 832, 64, 64), 'cor3': (128, 832, 64, 64), 'nome': (0, 896, 1024, 128),
+    'cor1': (0, 832, 64, 64), 'cor2': (64, 832, 64, 64), 'cor3': (128, 832, 64, 64), 'lugar': (192, 832, 448, 64), 'nome': (0, 896, 1024, 128),
 }
 
 def material(MAT, T, c1=(0.62, 0.16, 0.13), c2=(0.93, 0.90, 0.84)):
@@ -35,7 +35,7 @@ def material(MAT, T, c1=(0.62, 0.16, 0.13), c2=(0.93, 0.90, 0.84)):
         elif nome == 'listrada': bloco[(yy * 5 // h) % 2 == 1] = c2
         elif nome == 'mural':
             r = np.hypot(xx - w / 2, yy - h / 2) / (w / 2); op = (r < 0.97).astype(np.float32); bloco[(r > 0.8) | (r < 0.35)] = c2
-        elif nome == 'nome': bloco[:] = c2; op = ((yy > h * .2) & (yy < h * .8) & ((xx // 5) % 5 < 4)).astype(np.float32)
+        elif nome in ('nome', 'lugar'): bloco[:] = c2; op = ((yy > h * .2) & (yy < h * .8) & ((xx // 5) % 5 < 4)).astype(np.float32)
         elif nome != 'cor1':
             bloco[borda] = c2; bloco[(yy > h * .3) & (yy < h * .7) & (xx > w * .15) & (xx < w * .85)] = c2
         rgb[y:y + h, x:x + w] = bloco; a[y:y + h, x:x + w] = op
@@ -72,7 +72,7 @@ def bandeira(Q, M, x, z, lado, cel='bandeira', **kw):
     pano(Q, M, x, z, lado, lado, cel, pregas=3, colunas=10, cai=0.04, **kw)
 
 def pintura(Q, M, x, z, w, h, cel, y=-0.012):
-    """o que é pintado na parede: o escudo (`mural`) e o nome (`nome`)"""
+    """o que é pintado na parede: o escudo (`mural`) o nome (`nome`) e o que o lugar é (`lugar`: SUBSEDE e a cidade)"""
     Q.quad((x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y, z + h), (x - w / 2, y, z + h), M['panos'], uv=[uv(cel, 0, 0), uv(cel, 1, 0), uv(cel, 1, 1), uv(cel, 0, 1)])
 
 def pintura_no_chao(K, M, x, y, z, d, cel='mural'):

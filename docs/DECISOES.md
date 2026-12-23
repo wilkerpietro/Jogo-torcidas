@@ -17431,7 +17431,20 @@ O dono: "Prefiro que a cor do piso mude de acordo com a cor da torcida"; "As par
 - **Três bares no lugar da variação A** (`bar.py -- 1|2|3`, cenas `bar-1`, `bar-2`, `bar-3`): o boteco térreo de uma porta (salão de 10 × 8,6 m); o bar de duas portas com cozinha e terraço (13 × 10 m); o bar grande de sobrado, com o **palquinho** da bateria no fundo do salão (15 × 11,8 m). São também as três variações da cena.
 - **Qual abre** (`nivelDoBar`, briga3d.js): o nível do bar mais visado da dona, o mesmo que sai quebrado e saqueado no fim (`barMaisVisado`). Vale pro bar deles e pro nosso.
 - **A parede** (`paredes3d.js`): fundo na cor da torcida e o desenho da camisa dela. Por fora, o modelo que ela veste; por dentro, o de outra peça da coleção. São 11 desenhos (faixas, fita, listras em pé, listrada, tarja, pala, cruz, camuflagem, pincelada, escudo repetido, mascote); a tabela `DESENHO` diz o que cada modelo de camisa vira. Torcida com `listras` na camisa (TUF) tem as duas listras na parede.
-- **Branco na frente do cadastro** (`coresDaCasa`): 23 das 43 torcidas com camisa de foto começam pelo branco. Quando há uma cor viva, ela vai pra parede e o branco vai pro desenho (Mancha Verde: verde). A de branco e preto fica branca. **Escolha minha, o dono ainda não confirmou.**
+- **Branco na frente do cadastro** (`coresDaCasa`): 23 das 43 torcidas com camisa de foto começam pelo branco. Quando há uma cor viva, ela vai pra parede e o branco vai pro desenho (Mancha Verde: verde). A de branco e preto fica branca. O dono aprovou ("Aprovo", 23/12/2026).
 - **O piso** (`tintaDoPiso`): a cor mais escura numa pedra e a mais clara na outra, as duas mais calmas que a parede, pro boneco não sumir.
 - **A camisa salpicada virou pincelada**: o respingo vermelho parecia sangue.
 - **Medido no modo leve**: 66 a 87 ms por quadro nos bares, 65 a 77 nas ruas. 48 brigas (20 × 20 e 40 × 40, atacando e defendendo, nos três) sem erro e sem ninguém preso.
+
+## As cenas refeitas no Blender: a subsede (dono, 23/12/2026)
+
+Segunda da ordem, depois de o dono aprovar o bar ("Aprovo").
+
+- **De onde veio** (`ferramentas/blender/subsede.py`): da subsede da cidade 3D (`subsedeTorcida`: o pátio coberto, o telhado de metal nas treliças, o barzinho embutido, o nome na platibanda) e da foto da cena (o balcão em L no fundo, o telão, as mesas nas paredes). Fica no meio do quarteirão, com um beco do lado; o bar é na esquina.
+- **O nível é o tamanho**, como no bar, e são as três variações: a casa de uma porta (11 × 13 m); a de duas portas, com a porta do beco, a sinuca e a sala do material (15 × 17 m); o galpão com palco e a frente de sobrado (21 × 20 m). Abre a do nível da filial daquela cidade (`nivelDaSubsede`).
+- **O letreiro** diz SUBSEDE e a cidade: é um pedaço novo (`lugar`) da folha dos panos. A faixa da cena segue sendo a da subsede, e só aparece se ela ainda tem a dela.
+- **O piso** é liso e claro, com a moldura e as linhas na cor escura da torcida e o escudo no meio.
+- **A briga era 10 a 0 e ninguém tinha visto.** A cena da foto espalhava os defensores em grupinhos, e na briga em bloco cada um atacava por conta própria. Vinte contra vinte, quem atacava caía 10,8 e derrubava 0,3. Agora é um bloco só: perto de 6 a 2, como no bar. Saiu também o esconderijo da faixa no barzinho, que desligava a briga em bloco. Nas outras cenas com `espalharBonde`, se o placar parecer torto, olhar isto primeiro.
+- **Medido no modo leve**: 77 a 83 ms por quadro, contra 74 na rua A. 62 brigas (8, 20 e 40 de cada lado, atacando e defendendo) sem erro.
+- **`interior.py`** guarda o que o bar e a subsede têm em comum (a parede com vão, o teto que some, a ficha). O bar refeito em cima dele saiu idêntico. A sede usa o mesmo.
+- Pra ver: `teste_briga.html?cena3d=subsede-3&eles=Bamor` (`&nosso=1`: a nossa atacada).
