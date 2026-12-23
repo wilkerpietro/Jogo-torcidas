@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=34c236722e';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=3812ce5b44';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2926,7 +2926,8 @@ let escalaDoTabuleiro = () => 1;
       if(!pm.carga && J.pmFase === 1 && pm.cooldown <= 0){ p.ombro[0] = -2.5 + 0.12*Math.sin(J.t*5 + f.fase); p.cotovelo[0] = -0.4; p.ombroZ[0] = 0.3; p.punho[0] = 0; }
       /* algemando quem ficou no chão: agachado em cima dele */
       if(pm.algema && pm.algema.t > 0){ socorrerPose(p, f, J.t); p.escudo = false; rapidez = 12; }
-      if(pm.golpe > 0){
+      if(pm.arremesso){ p.escudo = false; arremessar(p, f, pm.arremesso); rapidez = 26; }
+      else if(pm.golpe > 0){
         const k = 1 - pm.golpe/0.3, desce = suave(k/0.6);
         p.ombro[1] = mistura(-2.8, -0.9, desce); p.cotovelo[1] = mistura(-0.9, -0.3, desce); p.ombroZ[1] = 0.25;
         p.inclina = mistura(-0.1, 0.32, desce); p.gira = mistura(0.35, -0.2, desce);
@@ -4242,6 +4243,7 @@ void main() {`)
   function efeitosDaPM(J, dt){
     
     for(const g of (J.gases || [])){
+      if(J.t < g.nasce) continue;
       if(J.t < g.estoura){
         const k = (J.t - g.nasce)/(g.estoura - g.nasce);
         const q = pos(g.ox + (g.x - g.ox)*k, g.oy + (g.y - g.oy)*k);
@@ -4249,6 +4251,8 @@ void main() {`)
         continue;
       }
       const vida = (J.t - g.estoura)/(g.ate - g.estoura);
+      /* o clarão do estouro, uma vez só */
+      if(!g._clarao){ g._clarao = true; if(vida < 0.15){ const q = pos(g.x, g.y); soltar(q.x, q.y + 6, q.z, {dur:0.16, tam:10, cresce:150, cor:'#fff6dc', alfa:0.95}); } }
       if(Math.random() < (vida < 0.15 ? 1 : 0.55)*(1 - vida*0.7)){
         const a = Math.random()*6.283, r = Math.sqrt(Math.random())*g.r*(0.35 + 0.65*Math.min(1, vida*3));
         const q = pos(g.x + Math.cos(a)*r, g.y + Math.sin(a)*r);
@@ -4256,7 +4260,7 @@ void main() {`)
           dur:1.3 + Math.random()*0.9, tam:7, cresce:16, cor:'#e2e4de', alfa:0.42});
       }
     }
-    const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
+    const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const g = G(), grupo = new THREE.Group();
       const peca = (cor, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(g.caixa, mat(cor)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); grupo.add(m); return m; };

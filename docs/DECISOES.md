@@ -17305,3 +17305,16 @@ O dono: "A bomba deve dar bastante dano mesmo, retorne com isso, mas pode ter do
 O dono, avisado de que ela chegava quando um lado já corria: "Pode incluir a correção das folhas e a polícia mais cedo". A chamada sai com 16 s de soco (eram 22) e a viatura leva de 10 a 16 s (eram 15 a 21). O gatilho dos feridos não mudou.
 
 **Medido** (forças iguais, jogando mais ou menos): ela chega entre 36 e 43 s (era perto de 50) e separa 22 de 29 brigas (praças A e B, rua B e pista). Placar: 27 vitórias em 54. Jogando bem, 18 de 18 na praça A. A correção das folhas (`tufosDeFolha`) veio do ramo das camisas.
+
+### A PM chega de dois em dois (23/12/2026)
+
+O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policiais por vez, de alguma borda do mapa, arremessando bomba pra controlar". Vale nas cenas dos três comandos em que a PM aparta (rua, praça, pista, bar e estádio); nos arredores e na estrada segue como era.
+
+- **As duplas** (`DUPLA`, `passoDuplas`): de três a seis. Cada uma entra correndo por uma borda, nunca duas seguidas pela mesma (se houver mais de uma), com 1,6 a 4,4 s entre elas. A primeira vem por uma das duas bordas mais perto. No estádio só há uma entrada, e todas vêm por ela.
+- **A bomba**: a dupla para a 12 a 18 m da briga, um dos dois arremessa o efeito moral no bolo (ou, já separados, na frente de quem está mais em cima da linha), e aí os dois vão pro meio. Os lados só começam a se afastar quando a primeira bomba estoura; antes se afastavam assim que a viatura aparecia, com a PM ainda longe.
+- **No meio**: não é mais um cordão reto. As duplas ficam desalinhadas, mexem um pouco, e cada PM olha para um lado; na dispersão, cada dupla leva um bonde. Bastam dois efeitos morais da dispersão para fechar (eram três), porque a chegada já jogou os dela.
+- **A chamada** sai 6 s antes, para a bomba cair na hora em que a viatura chegava. Com um lado já correndo, ninguém mais entra.
+- **A viatura** não aparece mais nessas cenas (brotava parada na boca da rua): ouve-se a sirene. Onde ela vem rodando pela rua, continua.
+- **O corpo**: o PM arma o braço e joga (era o gesto do cassetete), e o estouro tem um clarão.
+
+**Medido** (20 contra 20, forças iguais, praças A e B, rua B e pista, o mesmo jogador simulado nas duas versões): a PM separa 41 de 64 brigas (era 45 de 108) e o jogador ganha 26 de 64 (era 31 de 108; este simulado joga pior que o da seção anterior). A rua B é onde ela menos separa: 5 de 16. A primeira dupla entra perto dos 33 s e a separação começa perto dos 38 s. Não foi visto dentro de um dia de jogo completo.
