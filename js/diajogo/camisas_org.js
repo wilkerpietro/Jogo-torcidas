@@ -1505,5 +1505,7 @@ TO.diaJogo.camisas = (function(){
     ctx.save(); ctx.clearRect(x, y, lado*2, lado); ctx.globalAlpha = 128/255; ctx.drawImage(cv, x, y); ctx.restore();
   }
 
-  return {FARDA, COLETE, pintarFarda, pintarCalcaFarda, pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO};
+  return {FARDA, COLETE, pintarFarda, pintarCalcaFarda, pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO,
+    /* os traços soltos, pra parede do bar (cenario3d/js/paredes3d.js) */
+    desenhos: {camuflagem, imagem}};
 })();

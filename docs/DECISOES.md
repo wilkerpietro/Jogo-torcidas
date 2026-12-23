@@ -17402,7 +17402,7 @@ O dono: "pode juntar os dois ramos". As formas de bote e a emboscada da sessão 
 
 ## As cenas refeitas no Blender, uma por uma: o bar (dono, 23/12/2026)
 
-O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga cidade 3d como bar, loja, subsede e etc.", "cena por cena". A ordem: bar, subsede, sede, lojas do assalto, posto e estrada, beco/galpão/campo. Do bar está pronta **só a variação A**; a B e a C esperam o ok dele.
+O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga cidade 3d como bar, loja, subsede e etc.", "cena por cena". A ordem: bar, subsede, sede, lojas do assalto, posto e estrada, beco/galpão/campo. Do bar estava pronta **só a variação A**; a B e a C esperam o ok dele.
 
 - **De onde veio** (`ferramentas/blender/bar.py`): do bar da torcida da cidade 3D (`casas3d.js`: a esquina, o xadrez, o balcão em L, a varanda, as portas de enrolar, o apartamento em cima) e da foto da cena antiga (banheiros, freezers, TV, mesas de madeira). A sinuca, a cozinha e o depósito são novos.
 - **O teto some**: tudo que fica por cima do salão usa o material `teto_*`. A 7 m do prédio (`dentro`, na ficha) ele some; a 10 m volta. No modo leve o teto é um lote à parte (`juntar`).
@@ -17422,4 +17422,16 @@ O dono: "Deixe com mais cara de torcida. Faça o pano de faixa e bandeira pra pr
 - **O custo**: uma folha de 1024 pontos e um material pra tudo. No modo leve, 73 ms por quadro no bar contra 65 ms na rua A.
 - **O verso**: a faixa solta no ar tem outra nas costas; sem ela, por dentro do bar o nome saía ao contrário.
 - **A câmera dentro do salão** (`dentroDe`): com o líder encostado na parede ela colava nela e a tela ficava preta. Lá dentro ela sobe e olha de cima.
-- Pra ver com outra torcida: `teste_briga.html?cena3d=bar-a&eles=Cearamor`.
+- Pra ver com outra torcida: `teste_briga.html?cena3d=bar-3&eles=Cearamor`.
+
+### O nível é o tamanho; a parede e o piso são da torcida (dono, 23/12/2026)
+
+O dono: "Prefiro que a cor do piso mude de acordo com a cor da torcida"; "As paredes também ficam com a cor primária da torcida e podem ter variação de desenho na parede igual construímos as camisas"; "Os bares tem nível, isso quer dizer tamanhos diferentes"; e, da variação A: "deve ser o level 3 com palquinho dentro dele".
+
+- **Três bares no lugar da variação A** (`bar.py -- 1|2|3`, cenas `bar-1`, `bar-2`, `bar-3`): o boteco térreo de uma porta (salão de 10 × 8,6 m); o bar de duas portas com cozinha e terraço (13 × 10 m); o bar grande de sobrado, com o **palquinho** da bateria no fundo do salão (15 × 11,8 m). São também as três variações da cena.
+- **Qual abre** (`nivelDoBar`, briga3d.js): o nível do bar mais visado da dona, o mesmo que sai quebrado e saqueado no fim (`barMaisVisado`). Vale pro bar deles e pro nosso.
+- **A parede** (`paredes3d.js`): fundo na cor da torcida e o desenho da camisa dela. Por fora, o modelo que ela veste; por dentro, o de outra peça da coleção. São 11 desenhos (faixas, fita, listras em pé, listrada, tarja, pala, cruz, camuflagem, pincelada, escudo repetido, mascote); a tabela `DESENHO` diz o que cada modelo de camisa vira. Torcida com `listras` na camisa (TUF) tem as duas listras na parede.
+- **Branco na frente do cadastro** (`coresDaCasa`): 23 das 43 torcidas com camisa de foto começam pelo branco. Quando há uma cor viva, ela vai pra parede e o branco vai pro desenho (Mancha Verde: verde). A de branco e preto fica branca. **Escolha minha, o dono ainda não confirmou.**
+- **O piso** (`tintaDoPiso`): a cor mais escura numa pedra e a mais clara na outra, as duas mais calmas que a parede, pro boneco não sumir.
+- **A camisa salpicada virou pincelada**: o respingo vermelho parecia sangue.
+- **Medido no modo leve**: 66 a 87 ms por quadro nos bares, 65 a 77 nas ruas. 48 brigas (20 × 20 e 40 × 40, atacando e defendendo, nos três) sem erro e sem ninguém preso.

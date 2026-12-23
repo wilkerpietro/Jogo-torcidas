@@ -17,7 +17,7 @@
    placa de vídeo; ou depois de medir, quando a briga não anda.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { corMedia } from './horizonte3d.js?v=636a4fe7e2';
+import { corMedia } from './horizonte3d.js?v=2c4986200f';
 
 /* o navegador está desenhando no processador? */
 export function semPlaca() {

@@ -11,6 +11,7 @@
    Uma folha, um material, um desenho por quadro: serve pro PC fraco.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import { coresDaCasa } from './paredes3d.js?v=2c4986200f';
 
 const L = 1024;
 const LETRA = '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif';
@@ -24,6 +25,8 @@ export function folhaDosPanos(o) {
   let c2 = k.cor2 || '#f4f4f4';
   if (Math.abs(claro(c1) - claro(c2)) < 0.03) c2 = claro(c1) > 0.3 ? '#141414' : '#f4f4f4';
   const c3 = k.cor3 || c2, nome = String(o.nome || '').toUpperCase(), sigla = String((W.siglaTorcida && W.siglaTorcida(o)) || nome.slice(0, 3)).toUpperCase();
+  /* (o nome vai direto na parede: as cores são as da casa) */
+  const casa = coresDaCasa(o), fundo = casa[0] || c1, tinta = casa.find(c => Math.abs(claro(c) - claro(fundo)) > 0.12) || (claro(fundo) > 0.3 ? '#141414' : '#f4f4f4');
   const faixas = [0, 1, 2, 3].map(i => P && P.imagemDaFaixaObj ? P.imagemDaFaixaObj(o, 'faixa', i) : null);
   const band = P && P.imagemDaFaixaObj ? P.imagemDaFaixaObj(o, 'bandeira', 0) : null;
   let escudo = null, versao = '';
@@ -64,7 +67,7 @@ export function folhaDosPanos(o) {
     for (let i = -2; i <= 2; i++) { const a = Math.PI + i * 0.3; x.save(); x.translate(mx + Math.sin(a) * 148, my - Math.cos(a) * 148); x.fillText('★', 0, 0); x.restore(); }
     if (escudo) x.drawImage(escudo, mx - 80, my - 80, 160, 160); else texto(sigla, mx, my + 4, 190, 120, c2);
     [c1, c2, c3].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * 64, 832, 64, 64); });
-    texto(nome, L / 2, 964, L - 40, 112, c2, claro(c1) > 0.3 ? 'rgba(255,255,255,.0)' : '#101010');
+    texto(nome, L / 2, 964, L - 40, 112, tinta, claro(tinta) > 0.3 ? '#101010' : '#f4f4f4');
   }
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const agora = () => (escudo ? 'e' : '') + faixas.concat(band).map(c => c ? (c.versao || 0) + (c.real ? 'r' : '') : '-').join();
