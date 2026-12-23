@@ -17315,7 +17315,7 @@ O dono pediu para planejar a forma do bote e, das nove propostas, escolheu "1, 2
 - **Tocaia**: metade escondida perto de onde o choque acontece; entra no sinal. Pede 10.
 - **Esquina**: o bonde inteiro escondido, e o rival vem andando sem saber. Há 20% de chance de alguém avisar (6% com olheiro pago no dia).
 - **Pegar a rabeira**: deixa passar e pega os últimos; a frente deles volta em 2 a 3 s.
-- **Bomba primeiro**: até duas bombas e depois avança; a polícia é chamada 5 s antes.
+- **Bomba primeiro**: uma bomba e depois avança; eles jogam uma de volta e a polícia é chamada 9 s antes (era até duas, sem resposta: ver "equilibradas", no fim).
 - **O sinal**: "Eu mando" (botão AGORA, tecla G; Pra cima também solta, menos na tocaia) ou "Sozinho, na hora boa". Demorar demais solta o bonde sem surpresa.
 - **Onde se escolhe**: no plano do ataque ou numa tela antes da briga, com a cena parada. O que o lugar não deixa (sem esquina, por exemplo) aparece apagado.
 - **A câmera na espera**: sobe e mostra o bonde escondido e quem vem (colava na parede da esquina); no sinal, desce de volta.
@@ -17398,4 +17398,24 @@ O dono: "pode juntar os dois ramos". As formas de bote e a emboscada da sessão 
 - **O celular deitado**: as seis formas cabem juntas na escolha, e o AGORA! fica em cima do CHAMAR, perto do polegar.
 - **A espera do bote** (`espreitar`): a câmera desce a mira, porque o bonde escondido ficava atrás da barra de botões.
 
-**Medido junto** (20 contra 20, forças iguais, batendo e com uma bomba, ruas A e C e praças A e C, sinal sozinho; vitórias, com os empates à parte): junto 10 de 30 (5 empates), duas pontas 6 de 24 (8), tocaia 10 de 24 (9), esquina 16 de 24 (5), rabeira 12 de 18 (4), bomba 21 de 24 (3). A bomba primeiro está forte demais e as duas pontas, fracas: falta o dono decidir.
+**Medido junto** (20 contra 20, forças iguais, batendo e com uma bomba, ruas A e C e praças A e C, sinal sozinho; vitórias, com os empates à parte): junto 10 de 30 (5 empates), duas pontas 6 de 24 (8), tocaia 10 de 24 (9), esquina 16 de 24 (5), rabeira 12 de 18 (4), bomba 21 de 24 (3). A bomba primeiro estava forte demais e as duas pontas, fracas (ver abaixo).
+
+### A bomba primeiro e as duas pontas, equilibradas (23/12/2026)
+
+O dono: "Equilibrar as duas". As outras quatro formas não mudaram.
+
+- **Bomba primeiro** (`ABRE`, `bombaDeVolta`): abre com **uma** bomba (eram duas), de pavio 1,05 s (era 0,45, ninguém tinha tempo de correr); eles jogam **uma de volta** meio segundo depois, se tiverem estoque; a polícia é chamada 9 s antes (eram 5). O que desequilibrava era a bomba sem resposta: tirava 21% da vida deles antes do primeiro soco.
+- **Duas pontas** (`SUSTO.pontas`, `DIVIDIDO`): o susto pelas costas pega o bonde quase inteiro (300 px, eram 190) e dura uns 3 s (eram 2); quem chegou por trás fica 8 s com mais força (eram 5); e quem apanha dos dois lados bate 20% mais fraco até as metades se juntarem.
+
+**Medido** (20 contra 20, forças iguais, batendo e com uma bomba no botão, seis cenas de rua e praça e a pista, sinal sozinho; vitória / empate / derrota):
+
+| Forma | Antes | Depois |
+|---|---|---|
+| Bomba primeiro | 24 / 2 / 2 | 19 / 11 / 5 |
+| Duas pontas | 5 / 9 / 14 | 29 / 22 / 12 |
+| Todo mundo de uma vez | 9 / 9 / 10 | 26 / 10 / 19 (não mudou: é o sorteio do elenco) |
+| Esquina | — | 19 / 8 / 3 |
+| Rabeira | — | 15 / 4 / 1 |
+| Tocaia | — | 17 / 9 / 9 |
+
+Com bonde pequeno dividir continua ruim: 10 contra 10, duas pontas 17 de 42 e junto 25 de 42. Com 12 contra 20 nenhuma das duas ganhou (0 de 21 cada).

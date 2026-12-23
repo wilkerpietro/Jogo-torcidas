@@ -6976,7 +6976,8 @@ TO.i18n.registrar({
   "Pegar a rabeira": {es:"Agarrar a los últimos", en:"Hit the tail"},
   "deixa passar e pega os últimos; a frente deles volta logo": {es:"los deja pasar y agarra a los últimos; el frente vuelve pronto", en:"let them pass and hit the last ones; their front soon turns back"},
   "Bomba primeiro": {es:"Bomba primero", en:"Bomb first"},
-  "abre com bomba e depois avança; gasta estoque e a polícia vem antes": {es:"abre con bomba y después avanza; gasta stock y la policía llega antes", en:"open with a bomb, then charge; uses stock and police come sooner"},
+  "abre com bomba e depois avança; gasta estoque, eles podem jogar de volta e a polícia vem antes": {es:"abre con bomba y después avanza; gasta stock, pueden devolverla y la policía llega antes", en:"open with a bomb, then charge; uses stock, they may throw one back and police come sooner"},
+  'ELES JOGARAM BOMBA DE VOLTA!': {es:'¡NOS DEVOLVIERON LA BOMBA!', en:'THEY THREW A BOMB BACK!'},
   "este lugar não deixa": {es:"este lugar no lo permite", en:"this place won't allow it"},
   "A OUTRA METADE TÁ VINDO!": {es:"¡VIENE LA OTRA MITAD!", en:"THE OTHER HALF IS COMING!"},
   "precisa de {n} no bonde": {es:"hacen falta {n} en el grupo", en:"needs {n} in the crew"},
@@ -50530,7 +50531,7 @@ TO.diaJogo.combate = (function(){
        · tocaia  — metade briga, metade escondida até o sinal;
        · esquina — o bonde inteiro escondido; o rival vem andando sem saber;
        · rabeira — deixa passar e pega os últimos; a frente deles demora a voltar;
-       · bomba   — abre com até duas bombas e só depois avança (a polícia vem antes).
+       · bomba   — abre com uma bomba e só depois avança (eles jogam uma de volta e a polícia vem antes).
      O sinal é do jogador (o botão AGORA) ou sai sozinho na hora boa. A surpresa dura pouco (`SUSTO`): cedo
      demais ela passa antes do choque, tarde demais eles veem.
      `d.tocaia`: escondido e parado, fora da grade (ninguém acha ele). `d.turma` 1: a outra metade.
@@ -50541,9 +50542,13 @@ TO.diaJogo.combate = (function(){
     {id:'tocaia',  nome:'Tocaia',                nota:'metade briga e metade entra no sinal; até lá você está em menor número', meio:true, sinal:true},
     {id:'esquina', nome:'Esquina',               nota:'todo mundo escondido esperando eles passarem; alguém pode ver antes', sinal:true},
     {id:'rabeira', nome:'Pegar a rabeira',       nota:'deixa passar e pega os últimos; a frente deles volta logo', sinal:true},
-    {id:'bomba',   nome:'Bomba primeiro',        nota:'abre com bomba e depois avança; gasta estoque e a polícia vem antes', bomba:true}
+    {id:'bomba',   nome:'Bomba primeiro',        nota:'abre com bomba e depois avança; gasta estoque, eles podem jogar de volta e a polícia vem antes', bomba:true}
   ];
-  const SUSTO = {esquina:2.2, rabeira:1.1, tocaia:1.6, pontas:2.2}, ARRANCA = 1.45, BOTE_MIN = 6, BOTE_MEIO = 10;
+  const SUSTO = {esquina:2.2, rabeira:1.1, tocaia:1.6, pontas:3.2}, ARRANCA = 1.45, BOTE_MIN = 6, BOTE_MEIO = 10;
+  /* quem apanha dos dois lados se divide e bate mais fraco, até as metades se juntarem */
+  const DIVIDIDO = 0.8;
+  /* a bomba da abertura: o pavio (dá pra parte deles correr) e a resposta deles, uma, na hora, se tiverem estoque */
+  const ABRE = {pavio:1.05, volta:0.5, policia:9};
   const VIU_DE = {esquina:62, rabeira:40};
   /* a cena aceita bote: rua, praça, pista e a briga do caminho, com a gente atacando */
   function cabeBote(J){
@@ -50619,7 +50624,7 @@ TO.diaJogo.combate = (function(){
     const B = J.bote = {forma, sinal: sinal === 'auto' ? 'auto' : 'mando', fase:'solto', duas:false, em:0};
     const junto = porque => { B.forma = 'junto'; B.fase = 'solto'; for(const d of nos){ d.tocaia = false; d.turma = 0; } if(porque && !teste) aviso(J, porque, '#f0d68a'); return true; };
     if(forma === 'junto') return true;
-    if(forma === 'bomba'){ B.fase = 'mira'; J._chamaAntes = 5; return true; }
+    if(forma === 'bomba'){ B.fase = 'mira'; J._chamaAntes = ABRE.policia; return true; }
     /* meio a meio, com os fortes repartidos; o presidente fica na primeira metade */
     const fila = nos.slice().sort((a,b)=>(b.lider?1:0)-(a.lider?1:0) || (b.forca+b.defesa)-(a.forca+a.defesa));
     const um = fila.filter((d,i)=>i%4 === 0 || i%4 === 3), dois = fila.filter(d=>!um.includes(d));
@@ -50752,16 +50757,14 @@ TO.diaJogo.combate = (function(){
       /* (eles vêm: a gente espera; eles esperam: a gente chega até o alcance) */
       J.comando = J.espera && md > P.alcanceBomba*0.9 ? 'pracima' : 'segura';
       if(m && (q >= Math.min(5, eles.length*0.3) || md < 130)){
-        const dx = m.x-l.x, dy = m.y-l.y, z = hyp(dx,dy)||1;
-        for(let k=0; k<2 && J.bombas>0; k++){
-          const s0 = k ? 62*(U.rng()<0.5?-1:1) : 0, n0 = J.projeteis.length; J.cdBombaAte = 0;
-          arremessar(J, 'bomba', {x:m.x - dy/z*s0, y:m.y + dx/z*s0}); const b = J.projeteis[J.projeteis.length-1];
-          if(J.projeteis.length > n0) b.pavio = 0.45 + k*0.25;
-        }
+        /* (uma só: a segunda ficava sempre sem resposta. As outras o jogador joga no botão) */
+        const n0 = J.projeteis.length; J.cdBombaAte = 0; arremessar(J, 'bomba', {x:m.x, y:m.y});
+        if(J.projeteis.length > n0) J.projeteis[J.projeteis.length-1].pavio = ABRE.pavio;
         J.alerta = Math.min(100, J.alerta + 10); B.fase = 'voa'; B.em = J.t; logar(J, _t('Bomba nossa.'), 'r');
       }
       return;
     }
+    if(B.fase === 'voa' && !B.voltou && J.t - B.em > ABRE.volta){ B.voltou = true; bombaDeVolta(J, nosso); }
     if(B.fase === 'voa' && J.t - B.em > 1.7){ B.fase = 'solto'; if(J.comando === 'segura') darComando(J, 'pracima'); }
     if(B.duas && J.t >= (B.olha||0)){
       B.olha = J.t + (B.pegou || B.forma !== 'pontas' ? 0.5 : 0.15);
@@ -50771,12 +50774,32 @@ TO.diaJogo.combate = (function(){
       if(B.forma === 'pontas' && !B.pegou){
         const eles = J.discos.filter(d=>d.lado !== nosso && d.vivo && !d.fugindo);
         if(eles.some(d=>b.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 90*90))){
-          B.pegou = true; for(const o of b){ o.furia = J.t + 5; o.arranca = J.t + 1.5; }
-          for(const d of eles) if(b.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 190*190)){ d.surpreso = J.t + 3.5; d.susto = SUSTO.pontas*U.entre(0.8, 1.15); }
+          /* (o susto pega o bonde quase inteiro, não só quem estava encostado: as duas pontas ganhavam menos que ir junto — 23/12/2026) */
+          B.pegou = true; for(const o of b){ o.furia = J.t + 8; o.arranca = J.t + 1.5; }
+          for(const d of eles) if(b.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 300*300)){ d.surpreso = J.t + 3.5; d.susto = SUSTO.pontas*U.entre(0.8, 1.15); }
         }
       }
       if(a.length < 3 || b.length < 3 || (J._contatoEm && U.dist(p.x,p.y,q.x,q.y) < 95) || J.aparta){ B.duas = false; for(const d of J.discos) d.turma = 0; if(J.onda) J.onda.G = null; }
     }
+  }
+  /* BOMBA PUXA BOMBA, na abertura também: quem recebeu a nossa joga uma de volta no bolo do bonde. Sem resposta, abrir com
+     bomba tirava um quinto da vida deles de graça e ganhava 85% das brigas iguais (dono, 23/12/2026: "Equilibrar as duas") */
+  function bombaDeVolta(J, nosso){
+    if(J.semArmas || !(J.bombasRival > 0)) return false;
+    const nos = J.discos.filter(d=>d.vivo && d.lado === nosso && !d.fugindo); let m = null, q = null, n = 0;
+    for(const b of J.discos){
+      if(!b.vivo || b.lado === nosso || b.fugindo || b.atordoado > 0) continue;
+      for(const a of nos){
+        const e = U.dist(a.x,a.y,b.x,b.y); if(e > P.alcanceBomba || e < RAIO_BOMBA || !A.livre(b.x,b.y,a.x,a.y)) continue;
+        let k = 0; for(const o of nos) if(U.dist2(o.x,o.y,a.x,a.y) < 70*70) k++; if(k > n){ n = k; m = a; q = b; }
+      }
+    }
+    if(!q) return false;
+    const x = m.x + U.entre(-34, 34), y = m.y + U.entre(-34, 34), p = new Projetil(q.x, q.y, x, y, 'bomba', q.lado); p.pavio = ABRE.pavio;
+    J.bombasRival--; J.armas[q.lado].bomba++; J.projeteis.push(p); J.cdBraco[q.lado] = J.t + P.cdBomba*1.5;
+    q.cdBracoAte = J.t + P.cdBomba*2.2; q.hostil = 4; q.arremesso = {t:0.55, tipo:'bomba'}; q.viraPara = rumoPara(q, {x, y});
+    J.alerta = Math.min(100, J.alerta + 10); aviso(J, _t('ELES JOGARAM BOMBA DE VOLTA!'), '#d9705f'); logar(J, _t('Bomba deles.'), 'a');
+    return true;
   }
   /* as duas metades em cima: o lado de lá não tem pra onde recuar */
   const cercados = (J, lado) => !!(J.bote && J.bote.duas && J.onda && J.onda.G && lado !== ladoDoJogador(J));
@@ -52976,7 +52999,7 @@ TO.diaJogo.combate = (function(){
     const bruto=(a.forca*U.entre(0.8,1.2))-b.defesa*0.5;
     const dano = Math.max(1,bruto)*P.dano*0.55*DANO_SEM_DEFESA*(b.fugindo?1.6:1)*(chute?1.3:1)
                  *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t ? (a.doJogador ? CHAMADO.bate : 1.1) : 1)*(b.chamado>J.t && b.doJogador ? CHAMADO.leva : 1)*(a.ataque && a.ataque.meu ? MAO.dano : 1)*(guardando?0.8:1)
-                 *(a.furia>J.t?1.15:1)*(b.surpreso>J.t?1.3:1)*(b.sangue>J.t?(D.sangue||0.75):1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
+                 *(a.furia>J.t?1.15:1)*(b.surpreso>J.t?1.3:1)*(J.bote && J.bote.pegou && cercados(J, a.lado) ? DIVIDIDO : 1)*(b.sangue>J.t?(D.sangue||0.75):1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
     b.hp-=dano;
     som(J, chute || joelhada ? 'chute' : 'soco');
     if(chute && (a.lider || b.lider)) tremerCamera(J, 0.45);
