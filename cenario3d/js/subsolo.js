@@ -25,7 +25,7 @@
    calçada se chega à plataforma. Em unidades de mundo da planta (x, y
    pra cima, z = o y da planta).
    ========================================================= */
-import { FAIXA_M, riscosDaFaixa } from './passo.js?v=4c4f094f32';
+import { FAIXA_M, riscosDaFaixa } from './passo.js?v=94115d7946';
 
 /* o degrau: o mais que o pé sobe ou desce de um passo pro outro (m) */
 export const DEGRAU_M = 0.3;

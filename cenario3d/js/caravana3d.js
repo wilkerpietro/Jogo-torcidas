@@ -41,8 +41,8 @@
    detalhadas (detalhe3d.js) e juntada por material.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import * as K from './detalhe3d.js?v=4c4f094f32';
-import { METRO } from './construtor3d.js?v=4c4f094f32';
+import * as K from './detalhe3d.js?v=94115d7946';
+import { METRO } from './construtor3d.js?v=94115d7946';
 
 const M = METRO;
 export const TABULEIRO = { W: 1536, H: 1024, CEL: 8 };
@@ -114,7 +114,7 @@ function planoDoPosto(op = {}) {
   ];
   P.cena = {
     id: 'emb-posto@3d', base: 'emb-posto', nome: 'Posto', local: 'No posto, na parada da caravana',
-    saidasOnibus: portasDosOnibus(P.frota), firmaEm: { x: 480, y: 640 }, espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
+    saidasOnibus: portasDosOnibus(P.frota), firmaEm: { x: 480, y: 640 }, sangue: 0.5, espalharBonde: 'visitante', semFugaPorMinoria: true, marchaAoInimigo: true, semRecuoPM: true,
     saida: { perto: 'Voltar pro ônibus', longe: 'Ônibus (leve o líder)', feito: 'a torcida voltou pro ônibus e a caravana seguiu',
              dica: 'Leve o líder de volta pro ônibus.' },
     /* os do editor do dono (dados/cenas_editadas.js), na foto */

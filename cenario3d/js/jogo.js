@@ -12739,7 +12739,7 @@ TO.dados.cenas = (function(){
        segue carregando e prendendo; o que ela não faz é cancelar a
        emboscada. */
     espalharBonde:'visitante', semFugaPorMinoria:true, marchaAoInimigo:true,
-    semRecuoPM:true, saidasOnibus:[{x:639, y:672, dx:0, dy:-1}, {x:858, y:672, dx:0, dy:-1}], firmaEm:{x:480, y:640},
+    semRecuoPM:true, saidasOnibus:[{x:639, y:672, dx:0, dy:-1}, {x:858, y:672, dx:0, dy:-1}], firmaEm:{x:480, y:640}, sangue:0.5,
     saida:{perto:'Voltar pro ônibus', longe:'Ônibus (leve o líder)',
            feito:'a torcida voltou pro ônibus e a caravana seguiu',
            dica:'Leve o líder de volta pro ônibus.'},
@@ -50750,6 +50750,7 @@ TO.diaJogo.combate = (function(){
      da cena, e sai um por porta; quem desce firma em bloco na frente da porta. Eles tacam pedra de longe, no
      ônibus e em quem desce, e só avançam quando a maioria já desceu.
      ======================================================= */
+  /* (`sangue`: os segundos de sangue quente de quem desceu. Neles a pancada entra 25% mais fraca, ou o que a cena mandar em `D.sangue`: no posto, metade) */
   const DESCE = {dura:7, passo:0.62, pedra:[2, 3.4], dano:15, maximo:42, sangue:15, alcance:310};
   function prepararDescida(J){
     const portas = D.saidasOnibus; if(!portas || !portas.length || J.paz || J.assistir || J.reuniao) return;
@@ -52905,7 +52906,7 @@ TO.diaJogo.combate = (function(){
     const bruto=(a.forca*U.entre(0.8,1.2))-b.defesa*0.5;
     const dano = Math.max(1,bruto)*P.dano*0.55*DANO_SEM_DEFESA*(b.fugindo?1.6:1)*(chute?1.3:1)
                  *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t?1.1:1)*(guardando?0.8:1)
-                 *(a.furia>J.t?1.15:1)*(b.surpreso>J.t?1.3:1)*(b.sangue>J.t?0.75:1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
+                 *(a.furia>J.t?1.15:1)*(b.surpreso>J.t?1.3:1)*(b.sangue>J.t?(D.sangue||0.75):1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
     b.hp-=dano;
     som(J, chute || joelhada ? 'chute' : 'soco');
     if(chute && (a.lider || b.lider)) tremerCamera(J, 0.45);

@@ -17350,3 +17350,9 @@ O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policia
 O dono: "Junte agora". O ramo da luta recebeu a PM que chega de dois em dois; nenhuma regra mudou na junção.
 
 **Medido de novo** (20 contra 20, forças iguais, ruas A, B e C e praças A e B, sinal sozinho): junto 20 de 45 (44%), duas pontas 18 de 45 (40%), tocaia 25 de 45 (55%), esquina 27 de 45 (60%), rabeira 18 de 34 (52%), bomba 31 de 45 (68%). A PM chega entre 32 e 40 s e começa a separar entre 36 e 44 s, em perto de 60% das brigas; nas outras, um lado correu ou a briga acabou antes. Emboscada no posto: 6 de 23.
+
+### A emboscada no posto, aliviada (23/12/2026)
+
+O dono: "Alivie". Só no posto, quem desceu do ônibus sente metade da pancada nos 15 s de sangue quente (`D.sangue: 0.5`; era e segue 0,75 na estrada). Pedra, bomba e o resto não mudaram.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos): 58 de 136 (43%) em 20 elencos sorteados (e 27 de 52 na conferência final, na foto e no 3D), contra 32 de 103 (31%) do valor antigo em 14. O elenco pesa muito: uma página só, com um elenco, deu de 0 a 43%. Medir sempre com vários.
