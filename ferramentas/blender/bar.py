@@ -27,6 +27,7 @@ import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
 import pecas as P
+import panos as PN
 from pecas import Quadro
 from quarteirao import Bairro
 
@@ -60,6 +61,8 @@ M['inox'] = MAT('inox', None, (0.62, 0.64, 0.66), rug=0.3, metal=0.7)
 M['tv'] = MAT('tv', None, (0.10, 0.45, 0.16), luz=(0.10, 0.50, 0.18, 0.8))
 M['feltro'] = MAT('feltro', None, (0.05, 0.36, 0.20), rug=1.0)
 M['cerveja'] = MAT('cerveja', None, (0.36, 0.17, 0.05), rug=0.25)
+M['ouro'] = MAT('ouro', None, (0.75, 0.52, 0.14), rug=0.3, metal=0.6)
+M['panos'] = PN.material(MAT, T)
 K = B.Construtor(MAT)
 Y = lambda yb: -yb
 W, H, F, HC = B.W, B.H, 45.0, 0.15
@@ -230,9 +233,34 @@ def freezer(x, w):
 freezer(61.0 + 1.0, 1.7); freezer(67.0, 1.7)
 cx(64.3, 66.3, SN + 0.1, SN + 0.2, Z + 1.75, Z + 2.85, M['preto']); K.quad((64.38, Y(SN + 0.21), Z + 1.83), (66.22, Y(SN + 0.21), Z + 1.83), (66.22, Y(SN + 0.21), Z + 2.77), (64.38, Y(SN + 0.21), Z + 2.77), M['tv'])
 for a, b in ((64.9, 65.7),): cx(a, b, SN + 0.205, SN + 0.215, Z + 2.28, Z + 2.31, M['branco'])
-for x, m in ((63.6, 'lona_vm'), (68.6, 'lona_az'), (69.4, 'amarelo')): cx(x - 0.25, x + 0.25, SN + 0.1, SN + 0.12, Z + 1.5, Z + 2.2, M[m])
-# a bandeira na parede do lado, por dentro
-cx(X0 + E, X0 + E + 0.03, 34.4, 37.2, Z + 1.1, Z + 2.6, M['torcida1']); cx(X0 + E + 0.03, X0 + E + 0.04, 34.4, 37.2, Z + 1.65, Z + 2.05, M['torcida2'])
+# ---------------------------------------------------------------------
+# A CARA DA TORCIDA (dono, 23/12/2026: "Deixe com mais cara de torcida"): os panos, a pintura, a bateria
+# ---------------------------------------------------------------------
+PN.pintura_no_chao(K, M, 65.4, Y(32.4), Z + 0.012, 4.6)                       # o escudo pintado no meio do salão
+PN.faixa(QF, M, 3.0, 2.98, 4.9, 0); PN.faixa(QF, M, 10.5, 2.98, 4.9, 1)        # a parede do fundo: as faixas por cima, as camisas, os troféus
+for x, c in ((2.5, 'listrada'), (3.45, 'bandeira'), (4.4, 'listrada'), (8.6, 'bandeira'), (9.6, 'listrada')): PN.camisa(QF, M, x, 2.12, c)
+PN.trofeus(QF, M, 6.7, 1.28)
+QO = Quadro(K, X0 + E, Y(SS - E / 2), math.pi / 2, HC)                          # a parede do lado, por dentro
+PN.bandeira(QO, M, 2.2, 2.95, 2.3); PN.bandeira(QO, M, 9.6, 2.95, 2.3, 'listrada')
+QS = Quadro(K, SX - E / 2, Y(SS - E / 2), math.pi, HC); PN.bandeira(QS, M, SX - E / 2 - 65.1, 2.8, 1.8)   # entre as portas, por dentro
+QB = Quadro(K, BX, Y(28.4), -math.pi / 2, Z); PN.faixa(QB, M, 3.75, 0.98, 6.6, 2, corda=0.1, y=-0.05, prega=0.03)  # o balcão
+QV = Quadro(K, X0, Y(SS + E / 2), 0.0, HC); PN.pintura(QV, M, 6.5, 0.6, 1.9, 1.9, 'mural', y=-0.02)        # a parede da varanda
+QE = Quadro(K, SX - E / 2, Y(SS + E / 2), -math.pi / 2, HC); PN.bandeira(QE, M, 1.75, 2.9, 2.2, 'listrada')
+QR = Quadro(K, X0, Y(Y1 - 0.23), 0.0, HC)                                       # as faixas grandes entre os pilares
+PN.faixa(QR, M, 3.35, 3.05, 6.0, 0, y=0.0, verso=True); PN.faixa(QR, M, 10.65, 3.05, 6.0, 3, corda=1.1, y=0.0, verso=True)
+QD = Quadro(K, SX, Y(Y1), 0.0, HC); PN.pintura(QD, M, 2.7, 0.65, 2.1, 2.1, 'mural', y=-0.02)               # o muro do depósito
+QL = Quadro(K, X0, Y(Y0), -math.pi / 2, HC)                                     # o muro da transversal: o nome pintado, o escudo, o risco
+PN.pintura(QL, M, 4.0, 1.35, 7.4, 0.925, 'nome'); PN.pintura(QL, M, 13.7, 0.65, 2.0, 2.0, 'mural')
+P.pichar(QL, M, 2.2, 0.62, 2.6, 0.55, 1); P.pichar(QL, M, 6.4, 0.6, 1.9, 0.5, 2); P.pichar(QD, M, 4.7, 0.6, 1.2, 0.4, 0, y=-0.025)
+for x in (X0 + 0.2, 65.1, SX - 0.2):                                            # os pilares listrados
+    for z in (0.95, 1.75, 2.45): cx(x - 0.178, x + 0.178, Y1 - 0.408, Y1 - 0.052, HC + z, HC + z + 0.36, M['torcida2'])
+QP = Quadro(K, X0, Y(Y1), 0.0, HC)                                              # as bandeiras no bambu, na frente e na esquina
+for x in (0.2, 6.5, 14.8): PN.mastro(QP, M, x, 1.75, comp=1.9, lado=1.1, cel='bandeira' if x != 6.5 else 'listrada')
+PN.mastro(QL, M, 7.6, 2.6, cel='listrada'); PN.mastro(QL, M, 12.0, 2.6)
+for k in range(3): PN.surdo(K, M, 59.22, Y(35.0 + k * 0.76), Z, r=0.36 - 0.05 * k, h=0.62 - 0.08 * k)     # a bateria no canto
+bloq(X0, 59.5, 34.6, 36.9, 0.9); PN.bambus(K, M, 59.25, Y(26.35), Z, 4)
+for a, b in (((X0, 22.4, 3.2), (45.4, 33.8, 6.2)), ((X0, SS, 3.2), (45.4, 34.2, 6.2)), ((62.0, Y1, 3.3), (63.0, 54.5, 6.2)), ((SX, Y1, 3.3), (63.2, 54.5, 6.2)), ((X0, Y1, 3.3), (62.8, 54.5, 6.2))):
+    PN.bandeirinhas(K, M, (a[0], Y(a[1]), a[2]), (b[0], Y(b[1]), b[2]))
 
 def mesa_madeira(x, y, n=4, a0=0.0):
     """a mesa de madeira com as cadeiras de plástico branco da foto"""
@@ -286,8 +314,10 @@ def por_cima():
     K.quad((X0, Y(Y1), z + 0.06), (X1, Y(Y1), z + 0.06), (X1, Y(SS + 0.1), z + 0.16), (X0, Y(SS + 0.1), z + 0.16), M['fibro'])
     cx(X0, X1, Y1 - 0.22, Y1, HC + 2.75, z, M['torcida1'], base=True)
     cx(X0, X0 + 0.2, SS, Y1 - 0.22, HC + 2.75, z, M['torcida1'], base=True)
-    cx(X0 + 0.1, SX - 0.1, Y1 - 0.12, Y1 + 0.02, z, z + 1.05, M['torcida2'], base=True); cx(X0 + 0.02, SX - 0.02, Y1 - 0.14, Y1 + 0.04, z + 1.05, z + 1.12, M['aluminio'])
-    K.texto('BAR DA TORCIDA', (X0 + SX) / 2, Y(Y1 + 0.03), z + 0.5, 0.95, 0.0, M['torcida1'], 0.05)
+    cx(X0 + 0.1, SX - 0.1, Y1 - 0.12, Y1 + 0.02, z, z + 1.05, M['torcida1'], base=True); cx(X0 + 0.02, SX - 0.02, Y1 - 0.14, Y1 + 0.04, z + 1.05, z + 1.12, M['aluminio'])
+    K.texto('BAR', X0 + 1.6, Y(Y1 + 0.03), z + 0.5, 0.95, 0.0, M['torcida2'], 0.05)
+    PN.pintura(Quadro(K, X0, Y(Y1 + 0.02), 0.0, z), M, 8.7, 0.02, 8.0, 1.0, 'nome', y=-0.02)
+    PN.faixa(Quadro(K, X0, Y(SS + 1.08), 0.0, z2), M, 8.8, 1.02, 5.6, 1, corda=0.1)                 # na grade da sacada
 teto(por_cima)
 
 # ---------------------------------------------------------------------

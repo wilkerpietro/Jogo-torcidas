@@ -48,14 +48,15 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=2ffec9f4ac';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=2ffec9f4ac';
-import { criarMotor } from './movimentos3d.js?v=2ffec9f4ac';
-import { GLTFLoader } from './GLTFLoader.js?v=2ffec9f4ac';
-import { DRACOLoader } from './DRACOLoader.js?v=2ffec9f4ac';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=2ffec9f4ac';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=2ffec9f4ac';
-import { CENAS } from '../dados/cenas_blender.js?v=2ffec9f4ac';
+import { criarBarras } from './barras_vida.js?v=636a4fe7e2';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=636a4fe7e2';
+import { criarMotor } from './movimentos3d.js?v=636a4fe7e2';
+import { GLTFLoader } from './GLTFLoader.js?v=636a4fe7e2';
+import { DRACOLoader } from './DRACOLoader.js?v=636a4fe7e2';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=636a4fe7e2';
+import { folhaDosPanos } from './panos3d.js?v=636a4fe7e2';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=636a4fe7e2';
+import { CENAS } from '../dados/cenas_blender.js?v=636a4fe7e2';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -563,7 +564,7 @@ function tintaDaParede(alvo, c) {
   alvo.setHSL(h.h, Math.min(h.s, 0.75), Math.max(0.05, Math.min(0.72, h.l)));
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=2ffec9f4ac');
+  const mod = await import('../dados/' + F.modelo + '?v=636a4fe7e2');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -603,6 +604,14 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(o.geometry);
   });
   raiz.updateMatrixWorld(true);
+  /* os panos da torcida saem do modelo pra cá: o bairro repetido não os copia e o modo leve não os assa (panos3d.js) */
+  const panos = []; let folha = null;
+  raiz.traverse(o => { if (o.isMesh && /^(teto_)?panos/.test(o.material.name || '')) panos.push(o); });
+  for (const o of panos) {
+    const m = new THREE.MeshLambertMaterial({ map: o.material.map, alphaTest: 0.5, side: THREE.DoubleSide }); m.name = o.material.name;
+    if (TETO.test(m.name)) tetoQueSome(m, some);
+    grupo.attach(o); o.material = m; o.castShadow = false; liberar.push(m);
+  }
   raiz.traverse(o => { o.matrixAutoUpdate = false; });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
   const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
@@ -620,6 +629,7 @@ async function montarCenarioBlender(F, anisotropia) {
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
     /* (a cada quadro: o teto some com o líder a 7 m do prédio, e só volta a 10) */
     tetos, corDe: '',
+    dentroDe: (x, y) => { const d = F.dentro, f = 1.5 * M; return !!d && x > d[0] - f && x < d[2] + f && y > d[1] - f && y < d[3] + f; },
     abrirTeto(l, dt) {
       const d = F.dentro; if (!d || !tetos.length || !l) return;
       const longe = Math.hypot(Math.max(d[0] - l.x, 0, l.x - d[2]), Math.max(d[1] - l.y, 0, l.y - d[3])) / M;
@@ -630,7 +640,14 @@ async function montarCenarioBlender(F, anisotropia) {
     /* (o bar é da torcida atacada: a parede na cor dela) */
     pintar(c1, c2) { for (const [k, c] of [[1, c1], [2, c2]]) if (c) for (const m of tintas[k]) tintaDaParede(m.color, c); this.corDe = c1 + c2; },
     temTinta: tintas[1].length > 0,
-    liberar() { for (const x of liberar) x.dispose(); }
+    vestir(o) {
+      if (!panos.length || !o) return;
+      if (folha) folha.liberar();
+      folha = folhaDosPanos(o); folha.conferir();
+      for (const p of panos) { p.material.map = folha.textura; p.material.needsUpdate = true; }
+    },
+    conferirPanos() { if (folha) folha.conferir(); },
+    liberar() { if (folha) folha.liberar(); for (const x of liberar) x.dispose(); }
   };
 }
 /* as variações de cada cena do jogo (a "rua" tem três) */
@@ -851,7 +868,7 @@ void main() {
     const A = TO.diaJogo.arredores, D = A && A.D;
     /* (outro dono na mesma cena: no leve a cor já está assada, então ela monta de novo) */
     const dono = corDoDono(J());
-    if (D && D === cenaFeita && cenario && cenario.temTinta && dono && cenario.corDe !== dono[0] + dono[1]) cenaFeita = null;
+    if (D && D === cenaFeita && cenario && cenario.temTinta && dono && (cenario.corDe !== dono[0] + dono[1] || cenario.dono !== donoDoLugar)) cenaFeita = null;
     if (!D || D === cenaFeita) return;
     const F = D.blender && !semBlender.has(D.blender) && CENAS[D.blender];
     if (F) {
@@ -863,6 +880,7 @@ void main() {
         if (cenaFeita !== D) { c.liberar(); return; }
         cenario = c; cena.add(c.grupo);
         const cores = c.temTinta && corDoDono(J()); if (cores) c.pintar(cores[0], cores[1]);
+        try { if (c.vestir) { const e = TO.estado.E; c.vestir(e && e.torcida.id === donoDoLugar ? e.torcida : donoDoLugar && TO.mundo.torcida(donoDoLugar)); c.dono = donoDoLugar; } } catch (e) { console.error('os panos:', e); }
         clima(J());
         orb.pronta = false;      // (a câmera se ajeita de novo, agora sabendo onde estão as casas)
       }).catch(e => {
@@ -1137,6 +1155,9 @@ void main() {
     const dist = Math.max(V.dist, distBonde) * orb.zoom;
     if (modo !== 'perto' || !cenario) subidaQuer = 0;
     else if (++subidaEm % 6 === 1) subidaQuer = quantoSobe(dist, Math.max(0, bondeAtras - recuo), l);
+    /* (DENTRO DO BAR: encostado na parede não havia ângulo livre e a câmera colava nela. Ali o teto já sumiu: ela olha de cima) */
+    const noSalao = !!(l && cenario && modo === 'perto' && cenario.dentroDe && cenario.dentroDe(l.x, l.y));
+    if (noSalao) subidaQuer = Math.max(subidaQuer, 0.9 - orb.el);
     if (nova) subida = subidaQuer; else subida += (subidaQuer - subida) * (1 - Math.exp(-dt * 2.5));
     const el = orb.el + subida;
     const ox = Math.sin(orb.az) * Math.cos(el), oy = Math.sin(el), oz = Math.cos(orb.az) * Math.cos(el);
@@ -1144,7 +1165,7 @@ void main() {
     /* (o ponto que ela olha fica atrás do líder, e pode cair dentro de um quiosque: a parede só conta depois de sair dele) */
     let livre = dist, saiu = false;
     if (cenario && cenario.abre && modo === 'perto') { /* (a parede no caminho abre: não precisa chegar mais perto) */ }
-    else if (cenario && modo === 'perto' && !fechado) {
+    else if (cenario && modo === 'perto' && (noSalao || !fechado)) {
       /* (ela já subiu o que precisa pra ver: aqui só não fica dentro de uma casa. Chegar perto de repente, no meio da subida, era
          um mergulho atrás do quiosque) */
       for (let s = 24; s > 8; s--) { const t = dist * s / 24; if (cenario.alturaEm(orb.alvo.x + ox * t, orb.alvo.z + oz * t) + 0.4 * M <= orb.alvo.y + oy * t) { livre = t; break; } }
@@ -1271,7 +1292,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=2ffec9f4ac', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=636a4fe7e2', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1311,7 +1332,7 @@ void main() {
       ajustarTela();
       trocarCenario();
       if (j) {
-        if (cenario && cenario.abrirTeto) cenario.abrirTeto(lider(j), dt);
+        if (cenario && cenario.abrirTeto) { cenario.abrirTeto(lider(j), dt); cenario.conferirPanos(); }
         seguir(j, dt); fundoLonge.seguir(cam); if (bola) bola.position.copy(cam.position);
         luzesDosPostes();
         try { bonecos.atualizar(j, dt); } catch (e) { console.error('briga 3D, os bonecos:', e); }
@@ -1383,7 +1404,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=2ffec9f4ac&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=636a4fe7e2&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
@@ -1395,6 +1416,7 @@ const pronto = (async () => {
 
 TO.jogo3d = TO.jogo3d || {};
 const ultima = {};
+let donoDoLugar = null;             /* (a torcida do lugar atacado: os panos são dela) */
 /* O NOSSO BAR ATACADO (23/12/2026): a cena é feita pra quem ataca, e com o atacado sendo a gente o rival nascia dentro do nosso
    bar e nós na rua. Aqui os lados trocam: nós no salão e na varanda, eles descendo a transversal, todo mundo já acordado */
 function nossaCasa(id) {
@@ -1446,6 +1468,7 @@ TO.jogo3d.palcoDe = (local, config) => {
     const v = vs.includes(pedida) ? pedida : resto[Math.floor(Math.random() * resto.length)];
     ultima[id] = v; id = v;
     try { palco.pedirCenario(v); } catch (e) { console.error(e); }
+    donoDoLugar = config && config.faixaDefensor === 'nos' ? TO.estado.E.torcida.id : (config && config.rivalId) || null;
     if (config && config.faixaDefensor === 'nos') id = nossaCasa(v);
   }
   const D = TO.dados && TO.dados.cenas && TO.dados.cenas[id];

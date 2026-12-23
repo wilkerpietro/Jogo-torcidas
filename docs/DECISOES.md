@@ -17412,3 +17412,14 @@ O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga ci
 - **Atrás do balcão, na cozinha e nos banheiros não se anda** (quem nascia ali ficava rodando).
 
 **Medido** (20 contra 20 e 40 contra 40, vários elencos, só "pra cima"): em 28 brigas por cena, quem ataca venceu 1 na rua A, 0 no bar antigo e 2 no bar novo. A cena não muda a balança; esse jeito de testar, sem jogador, é que perde quase sempre. No modo leve, um quadro custa 69 ms, o mesmo da rua A. Pra ver: `teste_briga.html?cena3d=bar-a`, e com `&nosso=1` o nosso bar atacado.
+
+### A cara de torcida: os panos (dono, 23/12/2026)
+
+O dono: "Deixe com mais cara de torcida. Faça o pano de faixa e bandeira pra preencher nos ambientes da torcida".
+
+- **As peças** (`ferramentas/blender/panos.py`), pra usar em todo ambiente de torcida (bar, subsede, sede): a faixa com dobra, a bandeira na parede e no bambu, a camisa pregada, o cordão de bandeirinha, o escudo e o nome pintados, o surdo, os bambus e a prateleira de troféu.
+- **De quem são**: da torcida dona do lugar. O jogo pinta a folha na hora (`panos3d.js`) com as faixas de verdade dela (`img/faixas`), as cores, o escudo e o nome. Torcida sem faixa de verdade ganha a gerada. No nosso bar, os nossos.
+- **O custo**: uma folha de 1024 pontos e um material pra tudo. No modo leve, 73 ms por quadro no bar contra 65 ms na rua A.
+- **O verso**: a faixa solta no ar tem outra nas costas; sem ela, por dentro do bar o nome saía ao contrário.
+- **A câmera dentro do salão** (`dentroDe`): com o líder encostado na parede ela colava nela e a tela ficava preta. Lá dentro ela sobe e olha de cima.
+- Pra ver com outra torcida: `teste_briga.html?cena3d=bar-a&eles=Cearamor`.
