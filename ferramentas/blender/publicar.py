@@ -28,6 +28,9 @@ for js in sorted(pasta.glob('*.json')):
     d = json.loads(js.read_text())
     nome = js.stem                                      # rua_a
     glb = js.with_suffix('.glb'); png = js.with_suffix('.png')
+    if d.get('so_foto') and png.exists():               # (a loja do assalto: só a foto de cima e a máscara)
+        Image.open(png).convert('RGB').point(lambda v: round(255 * (v / 255) ** 0.82)).save(destino_img / (nome + '.webp'), 'WEBP', quality=84, method=6)      # (clareia a rua sem estourar o piso)
+        d['imagem'] = 'img/cenas/%s.webp' % nome; fichas[d['id']] = d; print(d['id'], 'só a foto'); continue
     if not glb.exists() or not png.exists():
         print('falta o glb ou a foto de', nome); continue
     Image.open(png).convert('RGB').save(destino_img / (nome + '.webp'), 'WEBP', quality=80, method=6)

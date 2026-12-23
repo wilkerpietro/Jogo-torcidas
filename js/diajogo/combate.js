@@ -4625,7 +4625,7 @@ TO.diaJogo.combate = (function(){
      fecha com a faixa ainda no muro e o lado dela derrotado sem
      ninguém de pé: tomada também.
      ======================================================= */
-  const CENAS_FAIXA = /^(bar|praca|estadio-|casa-piscina|subsede)/;
+  const CENAS_FAIXA = /^(bar|praca|estadio-|casa-piscina|subsede|sede3d)/;
   /* FAIXA_AFASTA: o portador tenta ficar a pelo menos isto de qualquer inimigo */
   const FAIXA_TIRAR = 3.0, FAIXA_ALCANCE = 180, FAIXA_AFASTA = 200;
   /* O QUE CADA CENA EXPÕE (pedido do dono, 09/09/2026): no bar, bandeira
@@ -4668,7 +4668,7 @@ TO.diaJogo.combate = (function(){
     /* NA SUBSEDE, A FAIXA DELA (dono, 11/10/2026): "{TORCIDA} {CIDADE}",
        só ela, e só se a subsede ainda tem a dela */
     const FS = cfg.faixaSub;
-    if(D.id === 'subsede' && FS){
+    if(/^subsede/.test(D.id) && FS){
       if(!FS.tem) return [];
       const lado = quem === 'nos' ? meu : outro;
       const F = montarUma(J, cfg, FS.torcidaId, lado, null, 'faixa', {variante:'sub:' + (FS.cidadeNome || ''), subsede:FS.cidade});

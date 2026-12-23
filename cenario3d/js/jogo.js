@@ -13243,6 +13243,7 @@ TO.dados.cenas = (function(){
     }
     return {cadeiras, presidente:{x:R(xp), y:R((y0+y1)/2), rumo:Math.atan2(-1, 0)}};
   }
+  TO.dados.cadeirasEmC = cadeirasEmC;
   const SEDE_SAIDA = {perto:'Sair da sede', longe:'Portão da rua (leve o líder)',
                       feito:'a reunião acabou',
                       dica:'A reunião acaba pelo botão de encerrar.'};
@@ -13899,7 +13900,7 @@ TO.dados.cenaDaSede = function(o){
     largura:W, altura:H, celula:CEL, imagem:null,
     poligonos:{caminhavel:[{rot:'chão', pontos:[[0, 0], [W, 0], [W, H], [0, H]]}], bloqueio:blocos.map(retangulo)},
     blocos, enfeites:[], varais:[], grades, pmPostos:[], portasQuebram:grades.length > 0,
-    sede, sedeNoTabuleiro:T, vizinhos, noite:!!o.noite, nivelSede:nivel, lugares,
+    sede, sedeNoTabuleiro:T, vizinhos, patioDaSede:(([a, b], [c, d])=>({x0:a, y0:b, x1:c, y1:d}))(tb(patio.x0, patio.z0), tb(patio.x1, patio.z1)), noite:!!o.noite, nivelSede:nivel, lugares,
     /* o armário das tomadas: é a ele que quem invade vai */
     armario:{x:alvo[0], y:alvo[1]},
     /* a saída com o material: a rua. Quem chega nela com a peça na mão levou */
@@ -13950,6 +13951,44 @@ TO.dados.cenaDaSede = function(o){
     if(pres){ const [x, y] = centro(pres); D.cofre = {x, y}; }
   }
   TO.dados.cenas['sede-cena'] = D;
+  return D;
+};
+
+/* A REUNIÃO NA SEDE DE VERDADE (23/12/2026, o dono: "Pegue os modelos das
+   sedes que existem no jogo que tinha o mapa 3d"): o pátio é o do prédio
+   do mapa, o mesmo da invasão, e não mais a foto. As cadeiras vão em C no
+   maior vão livre de móvel do pátio; o que ainda cair em cima de um móvel
+   escorrega pro lugar livre mais perto. `o`: o da cenaDaSede */
+TO.dados.cenaDaReuniao = function(o){
+  const antes = TO.dados.cenas['sede-cena'], D = TO.dados.cenaDaSede ? TO.dados.cenaDaSede(o) : null;
+  if(!D || !TO.dados.cadeirasEmC){ if(antes) TO.dados.cenas['sede-cena'] = antes; return null; }
+  const P = D.patioDaSede, moveis = D.blocos.filter(b=>b.tipo !== 'vizinho');
+  const livre = (x, y, f)=>x > P.x0 + f && x < P.x1 - f && y > P.y0 + f && y < P.y1 - f && !moveis.some(b=>x > b.x - f && x < b.x + b.w + f && y > b.y - f && y < b.y + b.h + f);
+  /* o retângulo do pátio com menos móvel dentro, do maior pro menor */
+  let melhor = null;
+  for(const [w, h] of [[250, 200], [220, 180], [190, 170], [165, 160], [150, 145]]) for(let x = P.x0 + 6; x + w <= P.x1 - 6; x += 8) for(let y = P.y0 + 6; y + h <= P.y1 - 6; y += 8){
+    const c = TO.dados.cadeirasEmC(x, y, x + w, y + h), n = c.cadeiras.concat([c.presidente]).filter(k=>!livre(k.x, k.y, 8)).length;
+    const nota = n * 100 - w * h / 1000 + Math.abs(x + w / 2 - (P.x0 + P.x1) / 2) / 40;
+    if(!melhor || nota < melhor.nota) melhor = {nota, c};
+  }
+  if(!melhor) melhor = {c:TO.dados.cadeirasEmC(P.x0, P.y0, P.x1, P.y1)};
+  const postos = [], poe = k=>{
+    for(let r = 0; r < 160; r += 4) for(let a = 0; a < 16; a++){
+      const x = k.x + Math.cos(a * Math.PI / 8) * r, y = k.y + Math.sin(a * Math.PI / 8) * r;
+      if(livre(x, y, 8) && !postos.some(q=>Math.hypot(q.x - x, q.y - y) < 17)){ const n = Object.assign({}, k, {x:Math.round(x), y:Math.round(y)}); postos.push(n); return n; }
+      if(!r) break;
+    }
+    return null;
+  };
+  D.presidente = poe(melhor.c.presidente) || melhor.c.presidente;
+  D.cadeiras = melhor.c.cadeiras.map(poe).filter(Boolean);
+  const mx = D.cadeiras.reduce((s, k)=>s + k.x, 0) / D.cadeiras.length, my = D.cadeiras.reduce((s, k)=>s + k.y, 0) / D.cadeiras.length;
+  for(const k of D.cadeiras) k.rumo = Math.atan2(mx - k.x + 20, my - k.y);
+  const S = TO.dados.cenas['sede-' + D.nivelSede] || {};
+  delete D.gatilho; delete D.faixaAbrigo; delete D.marchaAoInimigo;
+  Object.assign(D, {local:S.local || D.local, saida:S.saida || D.saida, semSaida:false, semBocas:true, semMeio:true, tropaChoque:false, reuniao:true,
+    spawns:[{id:'mandante1', rot:'DIRETORIA', lado:'mandante', x:D.presidente.x, y:D.presidente.y, jogador:true, entrada:'portao'}],
+    entradas:[{id:'portao', rot:'PORTÃO DA RUA', lado:'mandante', x:D.entradas[0].x, y:D.entradas[0].y, raio:40, dir:[0, 1]}]});
   return D;
 };
 
@@ -47525,6 +47564,8 @@ TO.diaJogo.arredores = (function(){
                    saidas:[[1124,432,-1],[1354,440,-1]]}
   };
   function cenaDaEmboscada(id, gente){
+    /* (a cena feita no Blender já tem os dois ônibus: a caravana grande abre as portas do segundo também) */
+    const D3 = TO.dados.cenas[id]; if(D3 && D3.saidas2){ if(!(gente > LOTACAO)) return id; const n3 = id + '-2'; if(!TO.dados.cenas[n3]) TO.dados.cenas[n3] = Object.assign({}, D3, {id:n3, saidas2:null, saidasOnibus:D3.saidasOnibus.concat(D3.saidas2)}); return n3; }
     const q = DOIS_ONIBUS[id], base = q && TO.dados.cenas[id]; if(!base || !(gente > LOTACAO)) return id;
     const novo = id + '-2'; if(!TO.dados.cenas[novo]) TO.dados.cenas[novo] = Object.assign({}, base, {id:novo, base:id, copias:q.copias, saidasOnibus:base.saidasOnibus.concat(q.saidas.map(([x,y,dy])=>({x, y, dx:0, dy})))});
     return novo;
@@ -54947,7 +54988,7 @@ TO.diaJogo.combate = (function(){
      fecha com a faixa ainda no muro e o lado dela derrotado sem
      ninguém de pé: tomada também.
      ======================================================= */
-  const CENAS_FAIXA = /^(bar|praca|estadio-|casa-piscina|subsede)/;
+  const CENAS_FAIXA = /^(bar|praca|estadio-|casa-piscina|subsede|sede3d)/;
   /* FAIXA_AFASTA: o portador tenta ficar a pelo menos isto de qualquer inimigo */
   const FAIXA_TIRAR = 3.0, FAIXA_ALCANCE = 180, FAIXA_AFASTA = 200;
   /* O QUE CADA CENA EXPÕE (pedido do dono, 09/09/2026): no bar, bandeira
@@ -55010,7 +55051,7 @@ TO.diaJogo.combate = (function(){
     /* NA SUBSEDE, A FAIXA DELA (dono, 11/10/2026): "{TORCIDA} {CIDADE}",
        só ela, e só se a subsede ainda tem a dela */
     const FS = cfg.faixaSub;
-    if(D.id === 'subsede' && FS){
+    if(/^subsede/.test(D.id) && FS){
       if(!FS.tem) return [];
       const lado = quem === 'nos' ? meu : outro;
       const F = montarUma(J, cfg, FS.torcidaId, lado, null, 'faixa', {variante:'sub:' + (FS.cidadeNome || ''), subsede:FS.cidade});
@@ -65274,11 +65315,17 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     cofrinho:_t('Abrir o cofrinho'), cofre:_t('Abrir o cofre'), cofreGerencia:_t('Abrir o cofre da gerência'),
     vitrine:_t('Limpar a vitrine'), guiche:_t('Esvaziar o caixa {n}', {n:s.n || ''}), cofreForte:_t('Abrir o cofre-forte')
   })[s.rot] || _t('Pegar');
-  function tabuleiro(alvo){
+  /* a loja feita no Blender tem três variações, com a mesma planta: a operação sorteia uma e fica com ela (`?cena3d=assalto-banco-b` escolhe) */
+  function cenaDaLoja(alvo, id){
+    const vs = Object.keys(TO.dados.cenas).filter(k=>k.indexOf('assalto-' + alvo + '-') === 0).sort();
+    let pedida = null; try{ pedida = new URLSearchParams(location.search).get('cena3d'); }catch(err){}
+    return !vs.length ? 'assalto-' + alvo : vs.includes(pedida) ? pedida : vs[TO.mapa.hash(String(id || '')) % vs.length];
+  }
+  function tabuleiro(alvo, id){
     const d = TO.dados.assaltos && TO.dados.assaltos[alvo];
     const A = TO.diaJogo.arredores;
     if(!d || !A) return null;
-    A.usarCena('assalto-' + alvo);
+    A.usarCena(cenaDaLoja(alvo, id));
     const W = A.W || 1536, H = A.H || 1024, cel = A.CEL || 8;
     const nx = Math.round(W/cel), nz = Math.round(H/cel);
     const anda = new Uint8Array(nx*nz), ve = new Uint8Array(nx*nz), zona = new Uint8Array(nx*nz);
@@ -65350,7 +65397,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const e = TO.estado.E, A = TO.acoes, MOT = TO.assaltoMotor;
     const f = A.fichaDoAssalto(op.alvo, op.n, op.horario), P = A.PERFIL_ASSALTO[op.alvo];
     if(!f || !P) return {erro:'alvo sem perfil'};
-    const T = tabuleiro(op.alvo);
+    const T = tabuleiro(op.alvo, op.id);
     if(!T) return {erro:'a loja não tem tabuleiro'};
     const B3 = TO.diaJogo.bonecos3;
     const nomeLoja = _t(f.a.nome);
@@ -77168,7 +77215,12 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   function abrirReuniaoEmCena(msg){
     if(reuniaoCena) return;
     const e = E();
-    const local = TO.dados.sedeCenaDoNivel ? TO.dados.sedeCenaDoNivel((e.torcida||{}).sedeNivel) : null;
+    let local = TO.dados.sedeCenaDoNivel ? TO.dados.sedeCenaDoNivel((e.torcida||{}).sedeNivel) : null;
+    /* com sede: o prédio do mapa 3D no nível dela (a foto fica de reserva) */
+    if(/^sede-/.test(local || '') && TO.dados.cenaDaReuniao && $('djPrincipal')){
+      try{ if(TO.dados.cenaDaReuniao({nivel:(e.torcida||{}).sedeNivel, torcida:sedeDaTorcida(e.torcida), guardados:guardadosDaTorcida(e, e.torcida.id)})) local = 'sede-cena'; }
+      catch(err){ console.error('a sede da reunião:', err); }
+    }
     const cena = local && TO.dados.cenas ? TO.dados.cenas[local] : null;
     const pres = TO.membros.presidente ? TO.membros.presidente(e) : null;
     /* quem senta: a diretoria de pé — preso não vem —, o presidente

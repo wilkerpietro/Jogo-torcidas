@@ -454,6 +454,7 @@ class Construtor:
     def terminar(self, nome='cena'):
         """vira objeto; as UVs do mundo; o texto junta"""
         bm = self.bm
+        bm.normal_update()          # (sem isto a cena que não tem árvore ficava com a direção das faces zerada, e a textura do chão virava listra)
         uvl = bm.loops.layers.uv.new('UVMap')
         for f in bm.faces:
             if f in self.uvpronta:
@@ -590,7 +591,7 @@ def variar_chao():
         nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
         m['variado'] = 1
 
-def foto_de_cima(caminho, amostras=24, noite=False):
+def foto_de_cima(caminho, amostras=24, noite=False, exposicao=0.0):
     """a foto da cena de cima (1536 × 1024), como a de drone das cenas antigas"""
     variar_chao()
     sc = bpy.context.scene
@@ -606,7 +607,7 @@ def foto_de_cima(caminho, amostras=24, noite=False):
     sc.render.engine = 'CYCLES'; sc.cycles.samples = amostras; sc.cycles.use_denoising = True
     sc.render.resolution_x = W_PX; sc.render.resolution_y = H_PX; sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = 'PNG'
-    sc.view_settings.view_transform = 'Standard'
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = exposicao
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
 

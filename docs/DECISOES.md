@@ -17419,3 +17419,111 @@ O dono: "Equilibrar as duas". As outras quatro formas não mudaram.
 | Tocaia | — | 17 / 9 / 9 |
 
 Com bonde pequeno dividir continua ruim: 10 contra 10, duas pontas 17 de 42 e junto 25 de 42. Com 12 contra 20 nenhuma das duas ganhou (0 de 21 cada).
+
+## As cenas refeitas no Blender, uma por uma: o bar (dono, 23/12/2026)
+
+O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga cidade 3d como bar, loja, subsede e etc.", "cena por cena". A ordem: bar, subsede, sede, lojas do assalto, posto e estrada, beco/galpão/campo. Do bar estava pronta **só a variação A**; a B e a C esperam o ok dele.
+
+- **De onde veio** (`ferramentas/blender/bar.py`): do bar da torcida da cidade 3D (`casas3d.js`: a esquina, o xadrez, o balcão em L, a varanda, as portas de enrolar, o apartamento em cima) e da foto da cena antiga (banheiros, freezers, TV, mesas de madeira). A sinuca, a cozinha e o depósito são novos.
+- **O teto some**: tudo que fica por cima do salão usa o material `teto_*`. A 7 m do prédio (`dentro`, na ficha) ele some; a 10 m volta. No modo leve o teto é um lote à parte (`juntar`).
+- **A cor é da dona do bar**: os materiais `torcida1` e `torcida2` levam as cores dela. Preto e branco puros são puxados pro meio, pra parede não virar buraco nem estourar.
+- **O nosso bar atacado** (`nossaCasa`): a cena antiga punha o rival sentado dentro do nosso bar e a gente vindo da rua. Agora os lados trocam, e todos já começam acordados.
+- **O ataque à sede** usava a foto do bar e segue nela até a sede ser refeita.
+- **Atrás do balcão, na cozinha e nos banheiros não se anda** (quem nascia ali ficava rodando).
+
+**Medido** (20 contra 20 e 40 contra 40, vários elencos, só "pra cima"): em 28 brigas por cena, quem ataca venceu 1 na rua A, 0 no bar antigo e 2 no bar novo. A cena não muda a balança; esse jeito de testar, sem jogador, é que perde quase sempre. No modo leve, um quadro custa 69 ms, o mesmo da rua A. Pra ver: `teste_briga.html?cena3d=bar-a`, e com `&nosso=1` o nosso bar atacado.
+
+### A cara de torcida: os panos (dono, 23/12/2026)
+
+O dono: "Deixe com mais cara de torcida. Faça o pano de faixa e bandeira pra preencher nos ambientes da torcida".
+
+- **As peças** (`ferramentas/blender/panos.py`), pra usar em todo ambiente de torcida (bar, subsede, sede): a faixa com dobra, a bandeira na parede e no bambu, a camisa pregada, o cordão de bandeirinha, o escudo e o nome pintados, o surdo, os bambus e a prateleira de troféu.
+- **De quem são**: da torcida dona do lugar. O jogo pinta a folha na hora (`panos3d.js`) com as faixas de verdade dela (`img/faixas`), as cores, o escudo e o nome. Torcida sem faixa de verdade ganha a gerada. No nosso bar, os nossos.
+- **O custo**: uma folha de 1024 pontos e um material pra tudo. No modo leve, 73 ms por quadro no bar contra 65 ms na rua A.
+- **O verso**: a faixa solta no ar tem outra nas costas; sem ela, por dentro do bar o nome saía ao contrário.
+- **A câmera dentro do salão** (`dentroDe`): com o líder encostado na parede ela colava nela e a tela ficava preta. Lá dentro ela sobe e olha de cima.
+- Pra ver com outra torcida: `teste_briga.html?cena3d=bar-3&eles=Cearamor`.
+
+### O nível é o tamanho; a parede e o piso são da torcida (dono, 23/12/2026)
+
+O dono: "Prefiro que a cor do piso mude de acordo com a cor da torcida"; "As paredes também ficam com a cor primária da torcida e podem ter variação de desenho na parede igual construímos as camisas"; "Os bares tem nível, isso quer dizer tamanhos diferentes"; e, da variação A: "deve ser o level 3 com palquinho dentro dele".
+
+- **Três bares no lugar da variação A** (`bar.py -- 1|2|3`, cenas `bar-1`, `bar-2`, `bar-3`): o boteco térreo de uma porta (salão de 10 × 8,6 m); o bar de duas portas com cozinha e terraço (13 × 10 m); o bar grande de sobrado, com o **palquinho** da bateria no fundo do salão (15 × 11,8 m). São também as três variações da cena.
+- **Qual abre** (`nivelDoBar`, briga3d.js): o nível do bar mais visado da dona, o mesmo que sai quebrado e saqueado no fim (`barMaisVisado`). Vale pro bar deles e pro nosso.
+- **A parede** (`paredes3d.js`): fundo na cor da torcida e o desenho da camisa dela. Por fora, o modelo que ela veste; por dentro, o de outra peça da coleção. São 11 desenhos (faixas, fita, listras em pé, listrada, tarja, pala, cruz, camuflagem, pincelada, escudo repetido, mascote); a tabela `DESENHO` diz o que cada modelo de camisa vira. Torcida com `listras` na camisa (TUF) tem as duas listras na parede.
+- **Branco na frente do cadastro** (`coresDaCasa`): 23 das 43 torcidas com camisa de foto começam pelo branco. Quando há uma cor viva, ela vai pra parede e o branco vai pro desenho (Mancha Verde: verde). A de branco e preto fica branca. O dono aprovou ("Aprovo", 23/12/2026).
+- **O piso** (`tintaDoPiso`): a cor mais escura numa pedra e a mais clara na outra, as duas mais calmas que a parede, pro boneco não sumir.
+- **A camisa salpicada virou pincelada**: o respingo vermelho parecia sangue.
+- **Medido no modo leve**: 66 a 87 ms por quadro nos bares, 65 a 77 nas ruas. 48 brigas (20 × 20 e 40 × 40, atacando e defendendo, nos três) sem erro e sem ninguém preso.
+
+## As cenas refeitas no Blender: a subsede (dono, 23/12/2026)
+
+Segunda da ordem, depois de o dono aprovar o bar ("Aprovo").
+
+- **De onde veio** (`ferramentas/blender/subsede.py`): da subsede da cidade 3D (`subsedeTorcida`: o pátio coberto, o telhado de metal nas treliças, o barzinho embutido, o nome na platibanda) e da foto da cena (o balcão em L no fundo, o telão, as mesas nas paredes). Fica no meio do quarteirão, com um beco do lado; o bar é na esquina.
+- **O nível é o tamanho**, como no bar, e são as três variações: a casa de uma porta (11 × 13 m); a de duas portas, com a porta do beco, a sinuca e a sala do material (15 × 17 m); o galpão com palco e a frente de sobrado (21 × 20 m). Abre a do nível da filial daquela cidade (`nivelDaSubsede`).
+- **O letreiro** diz SUBSEDE e a cidade: é um pedaço novo (`lugar`) da folha dos panos. A faixa da cena segue sendo a da subsede, e só aparece se ela ainda tem a dela.
+- **O piso** é liso e claro, com a moldura e as linhas na cor escura da torcida e o escudo no meio.
+- **A briga era 10 a 0 e ninguém tinha visto.** A cena da foto espalhava os defensores em grupinhos, e na briga em bloco cada um atacava por conta própria. Vinte contra vinte, quem atacava caía 10,8 e derrubava 0,3. Agora é um bloco só: perto de 6 a 2, como no bar. Saiu também o esconderijo da faixa no barzinho, que desligava a briga em bloco. Nas outras cenas com `espalharBonde`, se o placar parecer torto, olhar isto primeiro.
+- **Medido no modo leve**: 77 a 83 ms por quadro, contra 74 na rua A. 62 brigas (8, 20 e 40 de cada lado, atacando e defendendo) sem erro.
+- **`interior.py`** guarda o que o bar e a subsede têm em comum (a parede com vão, o teto que some, a ficha). O bar refeito em cima dele saiu idêntico. A sede usa o mesmo.
+- Pra ver: `teste_briga.html?cena3d=subsede-3&eles=Bamor` (`&nosso=1`: a nossa atacada).
+
+## As cenas refeitas no Blender: a sede (dono, 23/12/2026)
+
+O dono, com a subsede pronta: "Pode ir fazendo as demais coisas". E sobre a sede: "Pegue os modelos das sedes que existem no jogo que tinha o mapa 3d".
+
+- **O prédio é o do mapa** (`sede3d.js`): as salas, as portas, os móveis, os armários, a escada e o segundo andar do nível 5, no tamanho do mapa (12,9 m de frente no nível 1, 30,6 m no 5). `sedes_do_mapa.js` tira os modelos e `sede.py` os monta na rua do Blender. O nível 6 usa o prédio do 5.
+- **O que mudou foi o acabamento**: texturas de foto, a parede com o desenho da camisa (o muro do pátio era de bloco cinza), o piso do pátio na cor da torcida com o escudo, e os panos (faixa, bandeira, camisa, nome) no lugar dos desenhos antigos.
+- **O ataque à sede** abria na foto do bar. Agora abre na sede, no nível da dona (`nivelDaSede`), e vale também quando a atacada é a nossa. As salas de porta com nome ficam fechadas; briga-se no pátio, no bar da sede e na rua.
+- **A reunião da diretoria** abre no pátio do mesmo prédio (`cenaDaReuniao`), com as cadeiras no maior vão sem móvel. A foto da sede fica de reserva.
+- **A invasão** já era nesse prédio e não mudou.
+- **Medido**: 42 brigas nos cinco níveis (20 e 40 de cada lado, atacando e defendendo), sem erro.
+- Pra ver: `teste_briga.html?cena3d=sede3d-5&eles=Independente`.
+
+## As cenas refeitas no Blender: as tretas, as emboscadas e as lojas do assalto (dono, 23/12/2026)
+
+Seguem a ordem "Pode ir fazendo as demais coisas" e a regra de três variações por cena. A foto antiga foi só inspiração.
+
+**Treta marcada e emboscada** (`tretas.py`, com o ônibus, o caminhão, o contêiner e a bomba em `pesadas.py`):
+
+| Cena | a | b | c |
+| --- | --- | --- | --- |
+| Beco | entre casas, com o rego no meio | a favela, o beco em cotovelo | abre num largo de terra |
+| Galpão | contêineres, areia, caminhão | o galpão aberto, de pilares | o ferro-velho |
+| Campo de terra | murado, com o muro caído | alambrado, arquibancada e bar | o terreno baldio |
+| Posto | cobertura e conveniência | o posto de caminhão | o posto desativado |
+| Estrada | entre muros de galpão | a rodovia no mato | a pista da favela, com passarela |
+
+- **As regras da briga não mudaram**: o gatilho, a saída, a descida pelas duas portas e os textos são os da cena de antes.
+- **O ônibus tem a faixa e a cor de quem vem na caravana.** Com mais de 45 pessoas, abre também o segundo ônibus, que já está na cena (`saidas2`).
+- **O bairro em volta** media a cena pelo asfalto, e no campo as casas caíam em cima do gramado. Agora mede por todo o chão.
+- **A textura em listra**: cena sem árvore saía do Blender com a direção das faces zerada. Corrigido em `base.py`.
+
+**As lojas do assalto** (`lojas.py`): roupas, mercadinho, posto, supermercado, joalheria e banco, três variações de cada. O assalto continua visto de cima, porque o jogador precisa ver o cone do olhar inteiro; do Blender saem a foto e a máscara. A planta é a mesma nas três variações, porque os pontos do assalto são em pixel; mudam o bairro, as cores, o piso e a mercadoria. A operação sorteia uma variação e fica com ela. A máscara agora sai dos móveis: na antiga, os caixas do supermercado e o balcão da joalheria caíam longe do chão livre.
+
+**Medido** (o jogador sem dar ordem, modo leve): 20 contra 20, a treta no beco e no campo deu o mesmo que a `rua-a` (0 vitórias em 4 em cada). 
+
+**O posto, medido direito** (20 contra 20, forças iguais, 48 elencos, jogando mais ou menos: bate, chama e joga bomba): o posto novo dá 66 vitórias em 144 (46%; a 25, b 21 e c 20 em 48) e a foto antiga, nos mesmos elencos, 26 em 48 (54%). O alvo do "Alivie" era 43%. Só no "pra cima", sem chamar nem jogar bomba, 10 em 45 no posto e 2 em 39 na estrada. Nada mudou na regra (`sangue: 0.5` continua).
+
+Cuidado ao medir: `J.acabou.venceu` é do ponto de vista do MANDANTE. Na emboscada a gente é visitante, e a primeira medição (9 em 12 "nossas") estava invertida: eram vitórias deles. O dono chegou a pedir pra endurecer o posto por causa dela.
+
+O quadro sem placa de vídeo levou 77 a 82 ms nas cenas novas, contra 93 na `rua-a`.
+
+Pra ver: `teste_briga.html?cena3d=treta-campo-b` (ou `emb-posto-a`, `emb-onibus-c`…).
+
+## As cenas novas junto com as correções da briga (dono, 23/12/2026)
+
+O dono: "Juntar as cenas novas". O ramo da luta inteiro (bar, subsede, sede, tretas, emboscadas e lojas do assalto) entrou no ramo das camisas. Nenhuma regra mudou; só a documentação chocava.
+
+**Conferido depois de juntar:**
+
+- **As 26 cenas de briga novas**, com 6, 20 e 40 de cada lado, em PRA CIMA e em SEGURA: 104 brigas, sem erro, sem trava, sem ninguém pulando na tela nem fora do chão. As antigas (ruas, praças, bairro, pista, estádio, CT, casa de piscina) também.
+- **As 18 lojas**: de onde o bonde entra dá para chegar a todos os pontos (saque, alarme, porta, gravador, fundos). Sete abertas na tela pelo caminho do jogo.
+- **Qual cena abre**: o bar, a subsede e a sede saem no nível da dona; a treta e a emboscada sorteiam entre as três variações; a nossa atacada também abre (`-nosso`).
+- **O celular** em pé e deitado, o empate, o ataque em jogo da praça e as formas de bote continuam certos.
+- **Os arredores com 200 s sem contato** no teste não são defeito: é a noite de paz, que só vira briga se alguém mandar.
+
+Duas pontas, medida de novo com as cenas novas: 28 vitórias, 29 empates e 13 derrotas em 70.
+
+**Continua em 2D:** CT, casa de piscina, festa e estádio por dentro; o assalto é visto de cima, sobre a foto do cenário 3D.

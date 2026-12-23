@@ -70,13 +70,15 @@ export function juntar(raiz, inteiro) {
   let chao = null;
   raiz.traverse(o => {
     if (!o.isMesh || Array.isArray(o.material)) return;
-    const m = o.material, nome = nomeDe(m);
-    if (nome === 'asfalto') { const b = new THREE.Box3().setFromObject(o); chao = chao ? chao.union(b) : b; }
+    const m = o.material, nome0 = nomeDe(m), nome = nome0.replace(/^teto_/, '');
+    /* (o chão da cena: o asfalto na rua, a terra no campo, o cimento no beco) */
+    if (/^(asfalto|terra|viela|concreto)$/.test(nome)) { const b = new THREE.Box3().setFromObject(o); chao = chao ? chao.union(b) : b; }
     if (inteiro ? nome === 'lampada' : MIUDO.test(nome)) return;
     const fam = FAMILIA.find(([r]) => r.test(nome));
     const n = o.geometry.index ? o.geometry.index.count : 0;
     /* (o lote pequeno, fora do chão e da folha recortada, vai liso com a cor média: menos desenhos) */
-    const k = inteiro && (nome === 'fio' || /^folh/.test(nome)) ? nome : !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome;
+    /* (o teto que some fica à parte, pra poder sumir também no leve) */
+    const k = (inteiro && nome !== nome0 ? 'teto:' : '') + (inteiro && (nome === 'fio' || /^folh/.test(nome)) ? nome : !m.map || (!fam && n < 1500 && !CHAO.test(nome) && !m.alphaTest) ? 'liso' : fam ? fam[1] : nome);
     if (!lotes.has(k)) lotes.set(k, []);
     lotes.get(k).push({ o, m, nome, n });
   });
@@ -85,7 +87,7 @@ export function juntar(raiz, inteiro) {
   const v = new THREE.Vector3(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), nm = new THREE.Matrix3(), malhas = [];
   for (const [k, L] of lotes) {
     /* a textura do lote é a de quem tem mais malha; os outros se tingem pela diferença da média */
-    const base = L.reduce((a, b) => (b.n > a.n ? b : a)), solto = k === 'liso' || k === 'fio', mb = solto ? LISO : base.m, junto = solto || L.length > 1;
+    const base = L.reduce((a, b) => (b.n > a.n ? b : a)), solto = /^(teto:)?(liso|fio)$/.test(k), mb = solto ? LISO : base.m, junto = solto || L.length > 1;
     const P = [], N = [], U = [], C = [], I = [];
     for (const { o, m, nome } of L) {
       const g = o.geometry; if (!g.index) continue;
