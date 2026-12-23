@@ -69,44 +69,91 @@ const pintaBaixo = (x, y, rnd) => { const w = ate1(0.7 - 1.6 * y), b = 0.82 * at
   return sorteia([[BR, w], [AM, 1 - w - b], [AZ, b * 0.65], [AZ2, b * 0.15], [AZC, b * 0.2]], rnd); };
 const pintaBancos = (x, y, rnd) => { const b = 0.45 + 0.3 * ate1((y - 0.3) * 2);
   return sorteia([[AM, 1 - b], [AZ, b * 0.5], [AZC, b * 0.35], [AZ2, b * 0.15]], rnd); };
-/* (no oeste, os bancos ficam no meio: ali a pintura dos bancos, que vai sumindo pros lados) */
-const pintaOeste = (x, y, rnd) => rnd() < ate1((0.3 - Math.abs(x - 0.5)) / 0.08) ? pintaBancos(x, y, rnd) : pintaBaixo(x, y, rnd);
+/* (no oeste, os bancos ficam no meio: ali a pintura dos bancos, que vai sumindo pros lados — medida em graus, do mesmo jeito
+   de quando a lateral começava na quina, a 17,73° do eixo: o trecho agora começa a `BEIRA_FUNDO`) */
+const pintaOeste = (x, y, rnd) => { const xq = (BEIRA_FUNDO - 17.73 + (180 - 2 * BEIRA_FUNDO) * x) / (180 - 2 * 17.73);
+  return rnd() < ate1((0.3 - Math.abs(xq - 0.5)) / 0.08) ? pintaBancos(x, y, rnd) : pintaBaixo(x, y, rnd); };
+/* ATRÁS DOS GOLS (a foto IMG_3813, de frente pro fundo norte): o lance de baixo é azul com pingos amarelos — mais amarelo nas
+   fileiras da frente e pros cantos, quase só azul nas do fundo —, sem a faixa branca das laterais */
+const pintaFundo = (x, y, rnd) => { const am = ate1(0.3 - 0.26 * y + 0.12 * Math.pow(2 * Math.abs(x - 0.5), 2));
+  return sorteia([[AM, am], [AZ, (1 - am) * 0.42], [AZC, (1 - am) * 0.42], [AZ2, (1 - am) * 0.16]], rnd); };
 const pintaCima = (x, y, rnd) => sorteia([[AZ, 0.44], [AZC, 0.22], [AZ2, 0.1], [AM, 0.18 + 0.08 * y], [BR, 0.06]], rnd);
 const pintaTopo = (x, y, rnd) => sorteia([[AM, 0.46], [AZ, 0.28], [AZC, 0.16], [BR, 0.1]], rnd);
 const CIMA_COR = { pinta: pintaCima };
-/* AS ESCADAS DO LANCE DE BAIXO: 22, iguais pelo comprimento da beira (19,2 m uma da outra), uma no meio de cada ponta e o meio
-   de cada lateral num vão — no satélite, as do oeste e as do leste caem a ±10, ±29,5 e ±48 m do meio do campo, e o túnel dos
-   jogadores, no meio do oeste, fica entre duas. Nas LATERAIS elas saem em esquadro com a mureta (no satélite vão retas da
-   frente até onde a lona deixa ver); ATRÁS DOS GOLS abrem em leque, do meio do campo (nas fotos de trás do gol e na IMG_3807,
-   as bocas do fundo ficam 1,35 vez mais longe uma da outra que as escadinhas da frente, o mesmo que o fundo e a beira do
-   lance distam do meio). Os dois desenhos coincidem a `QUINA` graus do eixo, onde a perpendicular à beira passa pelo meio
-   do campo: ali emendam os trechos */
+/* (atrás dos gols o lance de cima é mais claro: na IMG_3813 quase tudo azul-claro, com pouco amarelo e algum branco) */
+const pintaCimaFundo = (x, y, rnd) => sorteia([[AZC, 0.46], [AZ, 0.24], [AZ2, 0.06], [AM, 0.14 + 0.06 * y], [BR, 0.1]], rnd);
+/* AS ESCADAS DO LANCE DE BAIXO: nas LATERAIS, iguais pelo comprimento da beira (19,2 m uma da outra, as de 22 em volta toda),
+   com o meio de cada lateral num vão — no satélite, as do oeste e as do leste caem a ±10, ±29,5 e ±48 m do meio do campo, e o
+   túnel dos jogadores, no meio do oeste, fica entre duas —, saindo em esquadro com a mureta (no satélite vão retas da frente
+   até onde a lona deixa ver). ATRÁS DOS GOLS, o dobro, em leque (abaixo, `ESC_FUNDO`). (A `QUINA`, a 17,73° do eixo, é onde a
+   perpendicular à beira passa pelo meio do campo: era a emenda dos dois desenhos quando o leque saía do meio do campo) */
 const QUINA = 17.73;
 const pontoSE = (a, A, B, n) => { const t = a * RAD, c = Math.cos(t), s = Math.sin(t), r = 1 / Math.pow(Math.pow(Math.abs(c) / A, n) + Math.pow(Math.abs(s) / B, n), 1 / n); return [r * c, r * s]; };
 const pontoBD = a => pontoSE(a, 74.6, 47.8, 3.3);
-const ESC_BAIXO = (() => { const MS = 7200, ac = [0]; let q0 = pontoBD(0);
+const ARCO_BD = (() => { const MS = 7200, ac = [0]; let q0 = pontoBD(0);
   for (let j = 1; j <= MS; j++) { const q = pontoBD(360 * j / MS); ac.push(ac[j - 1] + Math.hypot(q[0] - q0[0], q[1] - q0[1])); q0 = q; }
-  return Array.from({ length: 22 }, (_, m) => { const s = ac[MS] * m / 22; let j = 0; while (ac[j + 1] < s) j++; return Math.round(360 * (j + (s - ac[j]) / (ac[j + 1] - ac[j])) / MS * 100) / 100; }); })();
+  /* (o ângulo do ponto da beira a `s` metros do eixo norte, contados pelo oeste) */
+  const ang = s => { s = ((s % ac[MS]) + ac[MS]) % ac[MS]; let j = 0; while (ac[j + 1] < s) j++; return Math.round(360 * (j + (s - ac[j]) / (ac[j + 1] - ac[j])) / MS * 100) / 100; };
+  return { L: ac[MS], ang }; })();
+/* (as das LATERAIS: as 22 iguais pelo comprimento da beira, só as que caem entre os fundos) */
+const BEIRA_FUNDO = 38;
+const ESC_LATERAL = Array.from({ length: 22 }, (_, m) => ARCO_BD.ang(ARCO_BD.L * m / 22)).filter(a => (a > BEIRA_FUNDO && a < 180 - BEIRA_FUNDO) || (a > 180 + BEIRA_FUNDO && a < 360 - BEIRA_FUNDO));
+/* AS ESCADAS DE BAIXO ATRÁS DOS GOLS (dono, 23/12/2026, com a foto IMG_3813 — "Arquibancada atrás do gol do Maracanã não bate em
+   nada com o da vida real" —, tirada do gramado de frente pro fundo norte, a câmera calibrada pelas escadas do lance de cima,
+   que caem nas colunas): uma a cada 10,75 m pela beira, o dobro das laterais — o meio, mais quatro de cada lado —, cada uma
+   com a sua caixa no alto. E não abrem do meio do campo: vistas do meio, vão se abrindo pra cima, como se saíssem de um ponto
+   do eixo a uns 37 m do meio do campo (o leque de `FOCO_FUNDO`). Com esse ponto, a escada da divisa com a lateral (a 38°) sai
+   em esquadro com a beira — a perpendicular à beira dali passa por ele —, e os dois desenhos emendam sem cunha. (No satélite,
+   a escadinha branca da terceira escada cai a 27° do eixo, como na foto calibrada) */
+const FUNDO_PASSO = 10.75, FOCO_FUNDO = 36.8;
+/* (as do lance de cima atrás dos gols abrem mais: na mesma foto, cada uma — achada no degrau com a câmera calibrada — sai de um
+   ponto do eixo entre 45 e 53 m do meio do campo; perto da emenda com a lateral, a 38°, vão voltando pro raio) */
+const FOCO_CIMA = 48;
+const ESC_FUNDO = [0, 180].flatMap(c => [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(k => {
+  const s0 = c === 0 ? 0 : ARCO_BD.L / 2, a = ARCO_BD.ang(s0 + k * FUNDO_PASSO); return a; }));
+const ESC_BAIXO = [...ESC_FUNDO, ...ESC_LATERAL].sort((x, y) => x - y);
 /* cada escada sobe até a CAIXA da boca nas quatro últimas fileiras: a boca escura de 2,2 m virada pro campo, a verga e a laje
    por cima, as paredes dos lados em rampa (nas fotos, a caixa de concreto no alto de cada escada, logo debaixo da faixa do
    lance de cima) */
 const VOM_BAIXO = { f: 0.85, fileiras: 4, larg: 3.4, cada: 1,
   caixa: { boca: 2.2, verga: 0.5, laje: 1.2, avanco: 0.5, corParede: '#cfcbc0', corBeira: '#dcd8ce', corPiso: '#b4b1a8', corLaje: '#d6d2c8', semCorrimao: true } };
 const BAIXO_TRECHO = { pinta: pintaBaixo, escadasEm: ESC_BAIXO, vomitorios: VOM_BAIXO, corEscada: '#c9c5ba' };
+/* ATRÁS DOS GOLS o lance de baixo é mais alto (a IMG_3813, com a câmera calibrada pelas escadas de cima): o muro da frente
+   fica na altura do olho de quem está no gramado (1,5 m) e o fundo chega a uns 9,6 m — a faixa fina da mureta do lance de
+   cima aparece logo acima das caixas das bocas, e não na altura delas. Nas laterais segue de 1,4 a 8 m (as fotos dos bancos);
+   na divisa, a 38°, o degrau entre os dois */
+const H_FUNDO = 9.6;
+/* (as caixas das bocas, aqui, com três fileiras atrás delas e um pouco mais baixas: na foto ficam inteiras debaixo da faixa) */
+const VOM_BAIXO_FUNDO = { ...VOM_BAIXO, f: 0.73, caixa: { ...VOM_BAIXO.caixa, boca: 2, verga: 0.4 } };
+const BAIXO_FUNDO = { ...BAIXO_TRECHO, pinta: pintaFundo, foco: [0, FOCO_FUNDO], h: [0.4, H_FUNDO], vomitorios: VOM_BAIXO_FUNDO };
 /* OS PORTÕES DO GRAMADO DA LATERAL LESTE (as fotos de dentro do dono, 23/12/2026): na IMG_3807, tirada da lateral oeste atrás do
    banco, a vala no pé da penúltima escada antes da quina sudeste; na IMG_3808, do banco, a da última escada antes da quina
    nordeste (os telões e a fileira de escadas da foto dão o lugar). A vala de uns 5 m corta as 12 primeiras fileiras: piso rente ao
    gramado, as paredes dos lados em rampa do alto do muro até a laje, a porta dupla escura de 3 m debaixo dela e, por cima, a
    escada dupla de uns 3,6 m que sobe até a caixa da boca. No pé dessas duas escadas não há escadinha branca */
-const PORTOES = [222.88, 331.1];
+/* (na foto de trás do gol, IMG_3813, os dois cantos do fundo norte têm o mesmo portão, no pé da última escada antes de cada
+   quina — a do leste era a da IMG_3808 —: a quarta do leque, a 32° do eixo) */
+const PORTOES = [ESC_FUNDO[0], ESC_FUNDO[8], 222.88];
 const PORTAO = { larg: 5, fileiras: 12, porta: 2.3, larguraPorta: 3, escada: 3.6, avanco: 0.8, corParede: '#d3cfc4', corBeira: '#e2ded4', corPiso: '#c6c3ba', corLaje: '#dcd8ce' };
+/* O TÚNEL DO MEIO DE CADA FUNDO (a IMG_3813: no pé da escada do meio, a boca larga até o gramado, com a porta alta de vidro
+   acesa por dentro e a placa escura em cima; por cima, a escada curta até a caixa da boca; no satélite, a laje clara de
+   6,1 m no meio do fundo norte; a aérea do lado do Bellini, IMG_3789, mostra o mesmo no fundo de lá) */
+const TUNEIS = [0, 180];
+const TUNEL = { larg: 6.1, fileiras: 14, porta: 4.5, larguraPorta: 4.6, escada: 2.4, avanco: 1.2, corParede: '#cfcbc0', corBeira: '#e2ded4', corPiso: '#c6c3ba',
+  corLaje: '#dcd8ce', corTesta: '#25282c', corPorta: '#8f8a7c' };
 /* AS ESCADINHAS BRANCAS DO GRAMADO: na frente de cada escada, do lado do campo, a escada branca de emergência sobe do gramado
    até o alto da mureta, encostada nela e com o corrimão do lado do campo (na foto de trás do gol, de frente, é o triângulo
    branco; no satélite, o risco claro de 2,5 m colado na mureta ao lado da escada). Nas laterais sobe pro sul; atrás dos
    gols, pro oeste. Em degraus (`n` caixas) até 2,45 m, o alto da mureta */
+/* (atrás dos gols, pra fora do eixo, pros cantos — no satélite, a do lado oeste da terceira escada do fundo norte fica do lado
+   do canto, a 27°, e a do lado leste também; nas laterais, como antes) */
+const fundoSg = a => { const x = ((a % 360) + 360) % 360;
+  if (x < BEIRA_FUNDO) return 1; if (x > 360 - BEIRA_FUNDO) return -1;
+  if (Math.abs(x - 180) < BEIRA_FUNDO) return x < 180 ? -1 : 1;
+  return (x > 180 - QUINA && x < 360 - QUINA) ? 1 : -1; };
 const escadinha = a => {
   const p = pontoBD(a), e = 0.05, q = pontoBD(a + e), r = pontoBD(a - e), tx = q[0] - r[0], ty = q[1] - r[1], L = Math.hypot(tx, ty);
-  const tg = [tx / L, ty / L], nr = [tg[1], -tg[0]], sg = (a > 180 - QUINA && a < 360 - QUINA) ? 1 : -1, D = [tg[0] * sg, tg[1] * sg];
+  const tg = [tx / L, ty / L], nr = [tg[1], -tg[0]], sg = fundoSg(a), D = [tg[0] * sg, tg[1] * sg];
   const giro = Math.atan2(D[1], D[0]) / RAD, s0 = 0.75, comp = 2.6, larg = 1.0, H = 2.45, n = 4, b = [];
   const em = (s, f) => [p[0] + D[0] * s - nr[0] * f, p[1] + D[1] * s - nr[1] * f];
   for (let j = 0; j < n; j++) { const Lj = comp * (n - j) / n, c = em(s0 + Lj / 2, larg / 2 + 0.03);
@@ -138,6 +185,12 @@ const divisorias = (de, ate) => { const A = 103.5, B = 77, n = 2.45, ac = [0], a
    do gramado, a mureta do corredor esconde o pé dela, e o que aparece é a caixa clara com a boca, como na foto) */
 const VOM_CIMA_CX = { f: 0, fileiras: 4, larg: 3.4, angulos: VOM_CIMA,
   caixa: { boca: 2.1, verga: 0.35, laje: 0, avanco: 0.45, corParede: '#cfcbc0', corBeira: '#dcd8ce', corPiso: '#b4b1a8', corLaje: '#d6d2c8', semCorrimao: true } };
+/* O LANCE DE CIMA ATRÁS DOS GOLS (a IMG_3813): da frente, rente ao corredor de trás do lance de baixo (8 m), ao fundo da parte
+   de trás (26,3 m), num caimento só — 43 fileiras, o mesmo passo das laterais —, com a mureta baixa de 1 m na frente (a faixa
+   clara fina da foto) e as caixas das bocas logo atrás dela (o corredorzinho de 0,8 m, onde elas abrem) */
+const LANCE_CIMA_FUNDO = { pinta: pintaCimaFundo, fora: CIMA_T, h: [H_FUNDO, 26.3], nFileiras: 43, corredorFrente: 0.8, muretaAlt: 1, escadasEm: COL,
+  /* (a caixa mais alta que a das laterais: na foto ela aparece inteira em cima da faixa, a boca escura e a laje branca) */
+  vomitorios: { ...VOM_CIMA_CX, caixa: { ...VOM_CIMA_CX.caixa, boca: 2.6, verga: 0.5 } } };
 
 /* (os polígonos do mapa no quadro da ficha — as rampas, os leques, os acessos, as docas, o prédio de vidro, as torres de rampa e
    as bilheterias —; as ruas, [largura, a linha do meio], e os prédios, [u, v, w, d, giro, altura], recortados do .osm.mjs do
@@ -260,31 +313,38 @@ export default {
        em cima): em leque atrás dos gols, em esquadro nas laterais */
     { dentro: BAIXO_D, fora: BAIXO_F, h: [1.4, 8], fileiras: 28, nFileiras: 26, corredorFrente: 1.2,
       trechos: [
-        { de: -QUINA, ate: QUINA, ...BAIXO_TRECHO },
-        { de: QUINA, ate: 180 - QUINA, ...BAIXO_TRECHO, normal: true, pinta: pintaOeste },
-        { de: 180 - QUINA, ate: 180 + QUINA, ...BAIXO_TRECHO },
-        { de: 180 + QUINA, ate: 360 - QUINA, ...BAIXO_TRECHO, normal: true, portoes: PORTOES.map(em => ({ em, ...PORTAO })) }] },
+        { de: -BEIRA_FUNDO, ate: BEIRA_FUNDO, ...BAIXO_FUNDO, portoes: [...PORTOES.map(em => ({ em, ...PORTAO })), { em: 0, ...TUNEL }] },
+        { de: BEIRA_FUNDO, ate: 180 - BEIRA_FUNDO, ...BAIXO_TRECHO, normal: true, pinta: pintaOeste },
+        { de: 180 - BEIRA_FUNDO, ate: 180 + BEIRA_FUNDO, ...BAIXO_FUNDO, foco: [180, FOCO_FUNDO], portoes: [{ em: 180, ...TUNEL }] },
+        { de: 180 + BEIRA_FUNDO, ate: 360 - BEIRA_FUNDO, ...BAIXO_TRECHO, normal: true, portoes: PORTOES.map(em => ({ em, ...PORTAO })) }] },
     /* o corredor de trás do lance de baixo */
     { dentro: BAIXO_F, fora: CIMA_D, h: [8, 8], fileiras: 2, corredorFrente: 0,
       trechos: [
-        { de: -38, ate: 38, tipo: 'passagem', alt: 8, cor: '#d9d6cc' },
+        { de: -38, ate: 38, tipo: 'passagem', alt: H_FUNDO, cor: '#d9d6cc' },
         { de: 38, ate: 142, ...CAMAROTE },
-        { de: 142, ate: 218, tipo: 'passagem', alt: 8, cor: '#d9d6cc' },
+        { de: 142, ate: 218, tipo: 'passagem', alt: H_FUNDO, cor: '#d9d6cc' },
         { de: 218, ate: 322, ...CAMAROTE }] },
     /* O LANCE DE CIMA, em duas partes com o mesmo caimento. A da frente: nas LATERAIS, a fáscia clara em cima da faixa escura do
        vidro dos camarotes (as fotos de trás do gol mostram a faixa só dos lados, até os cantos); ATRÁS DOS GOLS, sem camarote,
        a frente é uma faixa de concreto claro, rente ao fundo do lance de baixo (a foto do meio do fundo).
        Azul com pingos amarelos; uma escada em cada coluna da fachada (60) */
+    /* ATRÁS DOS GOLS (dono, 23/12/2026, com a IMG_3813): o lance de cima é um só, sem o corredor do meio, das primeiras fileiras,
+       logo atrás do corredor de trás do lance de baixo, até a faixa das seis últimas — na foto, a faixa clara fina da mureta
+       e, logo em cima dela, as cadeiras e as caixas das bocas (no meio dos blocos, um sim e outro não, como nas laterais) */
     { dentro: CIMA_D, fora: CIMA_M, h: [11.6, 15.6], fileiras: 12, muretaAlt: 1.1,
       trechos: [
-        { de: -38, ate: 38, ...CIMA_COR, escadasEm: COL, vomitorios: false },
+        { de: -38, ate: 38, ...LANCE_CIMA_FUNDO, foco: [0, FOCO_CIMA, 14] },
         { de: 38, ate: 142, ...CIMA_COR, escadasEm: COL, vomitorios: false, frenteDe: FRENTE_CAM, muretaAlt: 0.8, forro: FORRO },
-        { de: 142, ate: 218, ...CIMA_COR, escadasEm: COL, vomitorios: false },
+        { de: 142, ate: 218, ...LANCE_CIMA_FUNDO, foco: [180, FOCO_CIMA, 14] },
         { de: 218, ate: 322, ...CIMA_COR, escadasEm: COL, vomitorios: false, frenteDe: FRENTE_CAM, muretaAlt: 0.8, forro: FORRO }] },
     /* a parte de trás, depois do corredor do meio, com as bocas no meio dos blocos, um sim e outro não (a fileira de bocas no
-       meio do lance de cima, nas fotos). (A emenda do anel inteiro fica no meio do oeste, num bloco sem boca) */
+       meio do lance de cima, nas fotos das laterais). Atrás dos gols, nada: ali o lance de cima vem inteiro, de cima */
     { dentro: CIMA_M, fora: CIMA_T, h: [16.4, 26.3], fileiras: 28,
-      trechos: [{ de: 90, ate: 450, ...CIMA_COR, escadasEm: COL, vomitorios: VOM_CIMA_CX }] },
+      trechos: [
+        { de: -38, ate: 38, tipo: 'vazio' },
+        { de: 38, ate: 142, ...CIMA_COR, escadasEm: COL, vomitorios: VOM_CIMA_CX },
+        { de: 142, ate: 218, tipo: 'vazio' },
+        { de: 218, ate: 322, ...CIMA_COR, escadasEm: COL, vomitorios: VOM_CIMA_CX }] },
     /* e as seis últimas fileiras, atrás do corredor estreito, até o alto, a 29,2 m, debaixo da beira da lona: as escadas no
        meio dos blocos de baixo; metade das cadeiras amarela. (A emenda, numa coluna, onde não há escada) */
     { dentro: CIMA_T, fora: CIMA_F, h: [26.5, 29.2], fileiras: 6, corredorFrente: 1.2, muretaAlt: 0.6,
@@ -299,7 +359,10 @@ export default {
     bordaDentro: { larg: 1.6, cor: '#c9ccce' }, corBeiral: '#eeede8',
     /* (as placas solares vão como anel, e não como `bordaFora`, pra beira de pé continuar branca, como na aérea) */
     aneis: [{ f: 0.29, larg: 1.2, cor: '#c7cacb' }, { f: 0.9547, larg: 3.2, cor: SOLAR }],
-    trelicasBaixo: { alt: 1.6, cor: '#c9ccca', cada: 1, voltas: [0.29] }, trelicaBorda: { f: 0, alt: 4, cor: '#bcc0c0' }, beiral: [1.6, 1.2] }],
+    trelicasBaixo: { alt: 1.6, cor: '#7f8381', cada: 1, voltas: [0.29], largura: 0.22, param: true }, trelicaBorda: { f: 0, alt: 4, cor: '#bcc0c0' }, beiral: [1.6, 1.2],
+    /* (por baixo, a lona é clara, cor de creme: o sol passa por ela — a IMG_3813, do gramado; antes ela saía marrom-escura. E as
+       treliças radiais, contra a lona acesa, aparecem escuras) */
+    corBaixo: '#ddd4bd', luzBaixo: 0.5 }],
   /* A FACHADA: as 60 colunas nos ângulos medidos, do chão até o anel de concreto do alto (31,3 m), com a mísula saindo pra fora
      em cada uma (os retângulos claros que o satélite mostra na beira); entre a arquibancada e as colunas, as galerias abertas
      dos dois anéis de circulação (10,6 m e 19,5 m, onde chegam as rampas), escuras por dentro, e os portões no térreo */
@@ -313,11 +376,13 @@ export default {
   blocos: [
     { u: 0, v: 47.72, w: 5.2, d: 0.12, h: 2.3, y: 0.02, cor: '#1e2023', casco: false },
     /* as escadinhas brancas do gramado, uma na frente de cada escada do lance de baixo */
-    ...ESC_BAIXO.filter(a => !PORTOES.includes(a)).flatMap(escadinha),
+    ...ESC_BAIXO.filter(a => !PORTOES.includes(a) && !TUNEIS.includes(a)).flatMap(escadinha),
     /* as divisórias brancas dos camarotes */
     ...divisorias(38, 142), ...divisorias(218, 322),
-    /* os quatro telões pendurados nos cantos da boca */
-    ...[44, 136, 224, 316].map(a => ({ u: 67.5 * Math.cos(a * RAD), v: 66.8 * Math.sin(a * RAD), w: 0.8, d: 12, h: 7.5, y: 26.5, giro: a, cor: '#17181b', cobertura: true })),
+    /* os quatro telões pendurados nos cantos, debaixo do anel dos mastros (a IMG_3813, do gramado com a câmera calibrada: o
+       telão de 12 m aparece a 39° do eixo, uns 95 m do meio do campo, com o pé a 24 m — logo à frente da beira do lance de cima;
+       antes ficavam na boca da cobertura, a 67 m, altos e fora da foto) */
+    ...[39.1, 140.9, 219.1, 320.9].map(a => ({ u: 95.5 * Math.cos(a * RAD), v: 94.6 * Math.sin(a * RAD), w: 0.8, d: 12, h: 7.5, y: 24.4, giro: a, cor: '#17181b', cobertura: true })),
     /* os pilares das rampas compridas (um no meio de cada tabuleiro, a cada 12 m) e os das rampas curvas dos cantos */
     ...fila(0.1, 148, 232, 12, rampaH(234, 140), 1.7), ...fila(-16.2, 148, 232, 12, rampaH(234, 140), 1.7),
     ...fila(-2, -232, -148, 12, rampaH(-236, -142), 1.7), ...fila(15.2, -232, -148, 12, rampaH(-236, -142), 1.7),

@@ -39651,7 +39651,7 @@ window.__ARREDORES = {
  "estadio-maracana": {
   "nome": "Maracanã",
   "escala": 4.263,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=c3683488",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=f47654d3",
   "largura": 2416,
   "altura": 2600,
   "celula": 8,

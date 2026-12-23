@@ -17940,6 +17940,75 @@ As opções novas valem só para a ficha que pedir e não mudam os outros estád
 
 Estimado: a altura do muro da frente, a fundura dos camarotes, o tamanho exato dos portões e a mistura das cores.
 
+## O fundo do Maracanã pela foto de trás do gol (dono, 23/12/2026)
+
+"Arquibancada atrás do gol do Maracanã não bate em nada com o da vida real", com a foto IMG_3813, tirada do gramado de frente
+para o fundo norte. A câmera foi calibrada pela foto: uns 90° de abertura, no meio do campo, a 1 m do chão. Batem com ela as
+escadas do lance de cima perto do meio (nas colunas), as caixas das bocas de cima e a escadinha que o satélite mostra a 27°.
+O fundo sul não aparece em foto nenhuma e ficou igual ao norte, espelhado.
+
+### O lance de baixo atrás dos gols
+
+- **É mais alto que nas laterais:** o muro da frente tem 1,5 m (fica na altura do olho de quem está no gramado) e o fundo
+  chega a 9,6 m. Nas laterais segue de 1,4 a 8 m, como nas fotos dos bancos. Na divisa, a 38°, fica o degrau entre os dois.
+- **Escadas:** uma a cada 10,75 m pela beira, o dobro das laterais: a do meio e mais quatro de cada lado.
+  - Elas não saem do meio do campo. Abrem em leque, como se saíssem de um ponto do eixo a uns 37 m do meio.
+  - Com esse ponto, a escada da divisa sai em esquadro com a beira, e emenda com as laterais sem cunha.
+- **A caixa da boca** fica no alto de cada escada, um pouco mais baixa e com três fileiras atrás: na foto ela fica inteira
+  debaixo da faixa do lance de cima.
+- **Dois portões nas quinas** (noroeste e nordeste, a uns 32° do eixo): a vala larga e escura que a foto mostra dos dois
+  lados, igual à do portão sudeste.
+- **O túnel do meio:** uma vala de 6,1 m que corta 14 fileiras, com a porta clara de 4,5 m e a placa escura em cima da boca.
+- **Cores:** quase tudo azul-claro, com amarelo nas fileiras da frente e mais amarelo perto das quinas.
+- **O corredor** entre os dois lances fica a 9,6 m.
+
+### O lance de cima atrás dos gols
+
+- **É um lance só,** de 9,6 a 26,3 m, sem os camarotes e sem o corredor do meio das laterais.
+- **As caixas das bocas** ficam na frente, em cima da faixa, no meio de um bloco sim e outro não, como nas laterais. São mais
+  altas que as das laterais: na foto aparecem inteiras, a boca escura e a laje branca.
+- **Escadas:** ficam nas colunas e abrem em leque mais que as de baixo.
+  - Cada escada foi medida na foto com a câmera calibrada: todas saem de um ponto do eixo entre 45 e 53 m do meio. Ficou 48.
+  - Perto da divisa com a lateral, a 38°, elas voltam aos poucos para o raio. Assim a lateral emenda sem cadeiras sobrepostas.
+- **Cores:** mais claras que nas laterais, quase tudo azul-claro, com pouco amarelo e algum branco.
+
+### A cobertura e os telões
+
+- **Por baixo, a lona é clara,** cor de creme: o sol passa por ela.
+- **As 60 treliças radiais** aparecem escuras contra a lona, com a corda de baixo deitada.
+  - Elas ligam a beira de fora à boca no mesmo ponto da elipse, e não no mesmo ângulo.
+  - Por isso vão se fechando para o eixo na boca, como um leque, igual à foto.
+- **Os quatro telões** ficam a 39° do eixo, a uns 95 m do meio do campo, com o pé a 24 m: logo debaixo do anel dos mastros e
+  à frente da beira do lance de cima.
+  - Antes ficavam na boca da cobertura, a 67 m, altos e fora da foto.
+
+### No gerador
+
+As opções novas valem só para a ficha que pedir e não mudam os outros estádios.
+- **`foco: [ang, d, emenda]`:** a `emenda` em graus. Perto das pontas do trecho, a direção das colunas volta aos poucos para o
+  raio, e a coluna da ponta sai no raio.
+- **`trelicasBaixo.largura`:** a corda de baixo deitada, em graus. Do meio do campo, a treliça de pé some de perfil.
+- **`trelicasBaixo.param`:** com a boca e a beira de fora em elipse, a treliça liga os dois pelo mesmo parâmetro da elipse.
+- **`portoes[].corTesta`:** a testa da laje do portão de outra cor (a placa escura do túnel do meio).
+
+### Conferido
+
+- **Com a IMG_3813:** a vista na câmera calibrada, a foto em cima e o modelo embaixo. Batem as escadas e as caixas dos dois
+  lances, os portões das quinas, o túnel do meio, a faixa entre os lances, as treliças da cobertura e os telões. O meio foi
+  comparado de perto com o recorte da foto.
+- **Vistas do campo:** os cantos do fundo norte, de perto e de cima, e a emenda do lance de cima com a lateral.
+- **A cena de dentro:**
+  - o chão é uma ilha só, e os marcadores ficam nele;
+  - o túnel do mandante continua na frente da caixa do meio do fundo norte, que agora fica em cima do túnel do meio;
+  - o do visitante não mudou: segue no portão sudeste.
+- **A cena dos arredores:** todos os bondes têm caminho até o portão.
+- **Os outros estádios:** dos 99 do jogo, só o Maracanã mudou.
+
+Estimado: o passo de 10,75 m, os dois pontos dos leques (37 e 48 m), as alturas do lance de baixo atrás dos gols (1,5 e
+9,6 m), o tamanho do túnel do meio e dos portões das quinas, o tamanho e a altura dos telões e a mistura das cores. Perto das
+bordas da foto, as escadas de cima caem até uns 3° mais perto do eixo que as colunas. Ficaram nas colunas, como nas laterais:
+a diferença pode ser a distorção da lente larga.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

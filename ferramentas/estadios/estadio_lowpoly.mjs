@@ -336,9 +336,16 @@ export function colunasDe(ficha, anel, t) {
      oposto ao do trecho; vistas do meio, vão se fechando um pouco pro centro da foto, lá em cima). A coluna parte da beira de
      dentro no ângulo dela e segue na direção que vem do foco até o fundo */
   /* (`foco: d` fica do lado oposto ao meio do trecho; `foco: [ang, d]` fixa o ângulo — no Castelão, no eixo do campo) */
+  /* (`foco: [ang, d, emenda]`: perto das pontas do trecho, a `emenda` graus delas, a direção vai voltando aos poucos pro raio
+     do meio do campo, e a coluna da ponta sai no raio — o lance de cima atrás dos gols do Maracanã, 23/12/2026: as escadas
+     abrem em leque, e a lateral do lado, no raio, emenda sem cunha de cadeiras sobrepostas) */
   const foc = def(t.foco, anel.foco, 0), fo = Array.isArray(foc) ? foc[1] : foc, Fo = fo ? ponto(Array.isArray(foc) ? foc[0] : meio + 180, fo) : null;
+  const foE = Array.isArray(foc) && foc[2] > 0 ? foc[2] : 0;
   const peloFoco = ang => { let q = memo.get('f' + ang); if (q) return q;
-    const a = ponto(ang, raioDe(ang, cd)), dx = a[0] - Fo[0], dy = a[1] - Fo[1], L = Math.hypot(dx, dy) || 1, nx = dx / L, ny = dy / L;
+    const a = ponto(ang, raioDe(ang, cd)); let dx = a[0] - Fo[0], dy = a[1] - Fo[1], L = Math.hypot(dx, dy) || 1;
+    if (foE) { const w = Math.max(0, Math.min(1, Math.min(ang - t.de, t.ate - ang) / foE)), rx = Math.cos(ang * RAD), ry = Math.sin(ang * RAD);
+      dx = w * dx / L + (1 - w) * rx; dy = w * dy / L + (1 - w) * ry; L = Math.hypot(dx, dy) || 1; }
+    const nx = dx / L, ny = dy / L;
     const fora = s => { const x = a[0] + nx * s, y = a[1] + ny * s; return Math.hypot(x, y) - raioDe(Math.atan2(y, x) / RAD, cf); };
     let s0 = 0, s1 = 4; while (fora(s1) < 0 && s1 < 400) s1 *= 2;
     for (let k = 0; k < 40; k++) { const m = (s0 + s1) / 2; if (fora(m) < 0) s0 = m; else s1 = m; }
@@ -725,8 +732,9 @@ export function construir(THREE, ficha) {
     if (i + 1 > b) A.quad(Q(b, fP, hp), Q(b, fP, hS), Q(i + 1, fP, hS), Q(i + 1, fP, hp), cw);
     /* (o batente do meio da porta dupla) */
     { const e = 0.07 / Math.max(0.05, G.larguraCel), fm = fP - 0.03 / G.prof; if (pg.ci + e > i && pg.ci - e < i + 1) A.quad(Q(pg.ci - e, fm, hp), Q(pg.ci - e, fm, hD), Q(pg.ci + e, fm, hD), Q(pg.ci + e, fm, hp), tomL(cw, 0.8)); }
-    /* a laje: a testa clara na frente, o forro escuro por baixo e o patamar em cima, rente ao primeiro degrau da escada */
-    A.quad(Q(i, fl, hS), Q(i, fl, hL), Q(i + 1, fl, hL), Q(i + 1, fl, hS), cl);
+    /* a laje: a testa clara na frente, o forro escuro por baixo e o patamar em cima, rente ao primeiro degrau da escada
+       (`corTesta`: a testa de outra cor — o túnel do meio do fundo do Maracanã, com a placa escura em cima da boca) */
+    A.quad(Q(i, fl, hS), Q(i, fl, hL), Q(i + 1, fl, hL), Q(i + 1, fl, hS), pg.corTesta || cl);
     q4(i, i + 1, fl, fP, hS, tomL(cl, 0.62)); q4(i, i + 1, fl, fP, hL, tomL(cl, 0.95));
     /* (onde não há escada por cima, o espelho até a fileira de trás) */
     if (!G.escada(i, pg.K)) A.quad(Q(i, fP, hL), Q(i, fP, hL + sobe), Q(i + 1, fP, hL + sobe), Q(i + 1, fP, hL), CONCRETO_ESC);
@@ -1301,8 +1309,19 @@ export function construir(THREE, ficha) {
         R.quad(pt(a0, f, c0), pt(a1, f, c0), pt(a1, f, c0 - g), pt(a0, f, c0 - g), ct); R.quad(pt(a0, f, c1 + g), pt(a1, f, c1 + g), pt(a1, f, c1), pt(a0, f, c1), ct);
         R.quad(pt(a0, f, c0), pt(a0 + d, f, c0), pt(am, f, c1), pt(am - d, f, c1), ct); R.quad(pt(am, f, c1), pt(am + d, f, c1), pt(a1, f, c0), pt(a1 - d, f, c0), ct); } }
     else if (cb.trelicasBaixo) { const tb = cb.trelicasBaixo, hh = tb.alt || 2, ct = tb.cor || '#6b6d69', cada = tb.cada || 1, m = 8;
-      for (let i = 0; i < (inteiro ? n : n + 1); i += cada) { const a = angs[i];
-        for (let j = 0; j < m; j++) R.quad(pt(a, j / m, -0.45), pt(a, (j + 1) / m, -0.45), pt(a, (j + 1) / m, -0.45 - hh), pt(a, j / m, -0.45 - hh), ct); }
+      /* (`largura`, em graus: a corda de baixo, deitada — do meio do campo a treliça radial, de pé, some de perfil; na foto do
+         gramado, a IMG_3813 do Maracanã, ela aparece como uma faixa escura contra a lona) */
+      /* (`param: true`, com a boca e a beira de fora em elipse: a treliça liga o ponto da beira ao da boca no MESMO parâmetro da
+         elipse, e não no mesmo ângulo — na foto as treliças vão se fechando pro eixo na boca, como um leque) */
+      const eL = (tb.largura || 0) / 2, porParam = tb.param && cb.fora.forma === 'elipse' && cb.dentro.forma === 'elipse';
+      const angF = a => { if (!porParam) return () => a;
+        const t = Math.atan2(cb.fora.a * Math.sin(a * RAD), cb.fora.b * Math.cos(a * RAD));
+        let ai = Math.atan2(cb.dentro.b * Math.sin(t), cb.dentro.a * Math.cos(t)) / RAD; while (ai - a > 180) ai -= 360; while (a - ai > 180) ai += 360;
+        return f => ai + (a - ai) * f; };
+      for (let i = 0; i < (inteiro ? n : n + 1); i += cada) { const a = angs[i], A = angF(a);
+        for (let j = 0; j < m; j++) { const f0 = j / m, f1 = (j + 1) / m, a0 = A(f0), a1 = A(f1);
+          R.quad(pt(a0, f0, -0.45), pt(a1, f1, -0.45), pt(a1, f1, -0.45 - hh), pt(a0, f0, -0.45 - hh), ct);
+          if (eL) R.quad(pt(a0 - eL, f0, -0.45 - hh), pt(a0 + eL, f0, -0.45 - hh), pt(a1 + eL, f1, -0.45 - hh), pt(a1 - eL, f1, -0.45 - hh), ct); } }
       for (const f of tb.voltas || []) for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1];
         R.quad(pt(a0, f, -0.45), pt(a1, f, -0.45), pt(a1, f, -0.45 - hh * 1.4), pt(a0, f, -0.45 - hh * 1.4), ct); } }
     /* A TRELIÇA DA BORDA (as fotos do meio do campo): a viga grande de treliça que corre na beira do forro, onde começa a faixa
