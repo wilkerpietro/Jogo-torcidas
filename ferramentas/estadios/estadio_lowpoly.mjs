@@ -347,7 +347,8 @@ export function andavel(ficha, u, v) {
     /* (só a beira de dentro do primeiro anel e a de fora do último encolhem: anéis encostados não deixam fresta) */
     if (d >= r0 + (ia === 0 ? 0.4 : -0.3) && d <= r1 - (ia === ult ? 0.4 : -0.3)) return true;
   }
-  for (const t of ficha.retas || []) {
+  /* (`soDesenho: true` na reta: ela só se desenha, fora das máscaras — o camarote fechado do Presidente Vargas, 23/12/2026) */
+  for (const t of ficha.retas || []) { if (t.soDesenho) continue;
     const a = t.ang * RAD, du = u - t.u, dv = v - t.v, x = -du * Math.sin(a) + dv * Math.cos(a), y = du * Math.cos(a) + dv * Math.sin(a);
     if (Math.abs(x) <= t.comp / 2 - 0.4 && y >= -0.6 && y <= t.prof - 0.4) return true;
   }
@@ -486,14 +487,15 @@ export function construir(THREE, ficha) {
   const ctL = new THREE.Color(), tomL = (h, f) => '#' + ctL.set(h).multiplyScalar(f).getHexString();
   /* o recorte da ficha em que cai o meio da célula (i, k), ou nada */
   function recorteEm(G, i, k, f0, f1) {
-    if (!ficha.recortes || i < 0 || i >= G.n || k < 0 || k >= G.N) return null;
+    /* (só nos anéis: as `retas` não têm o ângulo da coluna e não levam recorte) */
+    if (!ficha.recortes || !G.angEm || i < 0 || i >= G.n || k < 0 || k >= G.N) return null;
     const q = G.pos(G.angEm(i + 0.5), (f0 + f1) / 2);
     return ficha.recortes.find(r => q[0] >= r.u0 && q[0] <= r.u1 && q[1] >= r.v0 && q[1] <= r.v1) || null;
   }
   const ehFosso = (G, i, k) => { if (!ficha.recortes) return false; const r = recorteEm(G, i, k, G.fK(k), G.fK(k + 1)); return !!r && r.tipo === 'fosso'; };
   /* (o recorte no meio do corredor de trás, que não é fileira; e o VÃO — fosso ou saída —, onde o espelho do degrau de trás
      não sobe) */
-  const recorteNoFundo = (G, i) => { if (!ficha.recortes || i < 0 || i >= G.n) return null; const q = G.pos(G.angEm(i + 0.5), (G.fK(G.N) + 1) / 2);
+  const recorteNoFundo = (G, i) => { if (!ficha.recortes || !G.angEm || i < 0 || i >= G.n) return null; const q = G.pos(G.angEm(i + 0.5), (G.fK(G.N) + 1) / 2);
     return ficha.recortes.find(r => q[0] >= r.u0 && q[0] <= r.u1 && q[1] >= r.v0 && q[1] <= r.v1) || null; };
   const ehSaida = (G, i, k) => { if (!ficha.recortes) return false; const r = k >= G.N ? recorteNoFundo(G, i) : recorteEm(G, i, k, G.fK(k), G.fK(k + 1)); return !!r && r.tipo === 'saida'; };
   const ehVao = (G, i, k) => ehFosso(G, i, k) || ehSaida(G, i, k);
@@ -545,6 +547,19 @@ export function construir(THREE, ficha) {
       gradeNaMureta(G, Q, lado + dl / 2, f0, f1, hL + par, cb); }
     /* (no fim, na parede de trás, a passagem escura por onde a escada sai pra fora do estádio) */
     if (fundo) A.quad(Q(i, f1 - 0.02 / G.prof, hB), Q(i + 1, f1 - 0.02 / G.prof, hB), Q(i + 1, f1 - 0.02 / G.prof, hB + (rc.passagem || 2.3)), Q(i, f1 - 0.02 / G.prof, hB + (rc.passagem || 2.3)), G.vomCor || '#2a2d31');
+    /* (a saída que acaba ANTES do corredor de trás — as bocas 01 e 02 da tribuna do Presidente Vargas, na foto da noite do dono,
+       23/12/2026: a caixa cor de areia das fileiras de cima, com a porta escura do túnel na parede do fundo e a placa azul do
+       setor em cima dela; a parede sobe até o piso de trás, com a beira e a grade branca) */
+    else if (!ehSaida(G, i, k + 1)) { const fb = f1 - 0.02 / G.prof, hN = k < G.N - 1 ? hk + sobe : hk + sobe / 2, hp = Math.min(hN, hB + (rc.passagem || 2.3)), eF = 0.16 / G.prof;
+      A.quad(Q(i, fb, hB), Q(i + 1, fb, hB), Q(i + 1, fb, hp), Q(i, fb, hp), G.vomCor || '#2a2d31');
+      A.quad(Q(i, f1, hp), Q(i + 1, f1, hp), Q(i + 1, f1, hN + par), Q(i, f1, hN + par), cw);
+      q4(i, i + 1, f1, f1 + eF, hN + par + 0.02, cb);
+      A.quad(Q(i, f1 + eF / 2, hN + par + 0.42), Q(i + 1, f1 + eF / 2, hN + par + 0.42), Q(i + 1, f1 + eF / 2, hN + par + 0.48), Q(i, f1 + eF / 2, hN + par + 0.48), cb);
+      /* `placa`: a placa do setor, uma só por caixa, na célula do meio, em cima da porta */
+      if (rc.placa) { let ia = i, ib = i; while (ehSaida(G, ia - 1, k)) ia--; while (ehSaida(G, ib + 1, k)) ib++;
+        const im = (ia + ib) / 2, lp = 0.6 / Math.max(0.05, G.larguraCel), fp = f1 - 0.03 / G.prof;
+        if (im + lp >= i && im - lp <= i + 1) { const a = Math.max(i, im + 0.5 - lp), b = Math.min(i + 1, im + 0.5 + lp);
+          A.quad(Q(a, fp, hp + 0.2), Q(b, fp, hp + 0.2), Q(b, fp, hp + 0.75), Q(a, fp, hp + 0.75), rc.placa); } } }
     if (j === 0) { const eF = 0.16 / G.prof;
       A.quad(Q(i, f0, hA), Q(i + 1, f0, hA), Q(i + 1, f0, hTop + par), Q(i, f0, hTop + par), cw);
       q4(i, i + 1, f0 - eF, f0, hTop + par + 0.02, cb);
@@ -1296,7 +1311,7 @@ export function construir(THREE, ficha) {
           for (let k = 0; k < K; k++) { const f0 = k / K, f1 = (k + 1) / K, fm = (f0 + f1) / 2, e = L.pos(ang, fm), n = dir(L.pos(den, fm), e);
             if (semChao(e, n, 1)) muroEntre(L.pos(ang, f0), L.pos(ang, f1), n, L.alt(ang, f0) + alto, L.alt(ang, f1) + alto, esp); } }
       } });
-      for (const t of ficha.retas || []) { const a = t.ang * RAD, o = [Math.cos(a), Math.sin(a)], tg = [-Math.sin(a), Math.cos(a)], pt = (x, y) => [t.u + tg[0] * x + o[0] * y, t.v + tg[1] * x + o[1] * y];
+      for (const t of ficha.retas || []) { if (t.soDesenho) continue; const a = t.ang * RAD, o = [Math.cos(a), Math.sin(a)], tg = [-Math.sin(a), Math.cos(a)], pt = (x, y) => [t.u + tg[0] * x + o[0] * y, t.v + tg[1] * x + o[1] * y];
         const par = t.parapeito == null ? 1.2 : t.parapeito, hy = y => t.h[0] + (t.h[1] - t.h[0]) * y / t.prof + par, K = Math.max(1, Math.ceil(t.comp / 3)), J = Math.max(1, Math.ceil(t.prof / 3));
         for (let k = 0; k < K; k++) { const x0 = -t.comp / 2 + t.comp * k / K, x1 = -t.comp / 2 + t.comp * (k + 1) / K; if (semChao(pt((x0 + x1) / 2, t.prof), o, 1.2)) muroEntre(pt(x0, t.prof), pt(x1, t.prof), o, hy(t.prof), hy(t.prof), 0.8); }
         for (const sg of [-1, 1]) { const n = [tg[0] * sg, tg[1] * sg]; for (let k = 0; k < J; k++) { const y0 = t.prof * k / J, y1 = t.prof * (k + 1) / J;
@@ -1872,7 +1887,7 @@ export function naArquibancada(ficha, u, v) {
     if (t.tipo === 'vazio') continue;
     return t.tipo !== 'passagem'; }
   /* (fora dos anéis, só os blocos retos de arquibancada) */
-  for (const t of ficha.retas || []) {
+  for (const t of ficha.retas || []) { if (t.soDesenho) continue;
     const a = t.ang * RAD, du = u - t.u, dv = v - t.v, x = -du * Math.sin(a) + dv * Math.cos(a), y = du * Math.cos(a) + dv * Math.sin(a);
     if (Math.abs(x) <= t.comp / 2 && y >= -0.6 && y <= t.prof) return true; }
   return false;

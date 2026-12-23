@@ -17581,8 +17581,44 @@ Estimado:
 - a descida da saída, de 0,4 m por fileira;
 - o tamanho das alças e a altura das muretas (1 m).
 
-Debaixo do telhado o satélite não vê. A foto da noite mostra ali duas bocas numeradas e um camarote de cadeiras escuras na
-frente das cabines, mas sem medida; ficaram as escadas retas.
+Debaixo do telhado o satélite não vê. Ali valeu a foto da noite, na seção de baixo.
+
+### Debaixo do telhado, pela foto da noite (23/12/2026)
+
+A foto da noite que o dono mandou foi a medida debaixo do telhado da tribuna, com a câmera dela calibrada:
+- **Pelo que já se sabe:** a ponta oeste da faixa laranja e as duas beiras dela de um lado a outro da foto, a mureta laranja
+  do lado oeste do setor, a beira do gramado, as duas escadas que o satélite vê nas fileiras de fora (u 3,7 e −6) e a
+  coluna oeste do arco.
+- **O erro que sobra:** 1 a 2 px na faixa, uns 5 px no resto. A câmera fica a 25 m de altura, em cima do gramado, do lado
+  do placar.
+- **A torre de luz oeste** não bate com a da ficha: na foto ela fica mais para o oeste. Ficou como estava.
+
+O que a foto mostrou, medido com essa câmera:
+- **As bocas 01 e 02:** duas caixas cor de areia nas fileiras de cima, da 15ª até a última. A 02 fica em u −11,8 a −8,2 e
+  a 01 em u 7,2 a 10,8, quase iguais dos dois lados do meio da tribuna. O piso é plano, na altura dos ferros. No fundo fica
+  a parede com a porta escura do túnel e a placa azul em cima. Eu tinha dito que a 02 era uma das saídas do satélite: não é.
+- **O patamar laranja:** na frente do bloco do meio, na linha dos ferros, de u −3,5 a 0,9, com a placa azul na face.
+- **O fundo da tribuna:** atrás da última fileira a arquibancada continua mais cinco, até o corredor das cabines. Nos lados
+  as cadeiras são azuis. No meio, de u −3,2 a 4,4, fica o camarote: cadeiras cinza numa caixa cor de areia, com a mureta na
+  frente e dos lados.
+- **As cabines** ficam atrás do camarote e do corredor das cadeiras brancas, em dois andares de vidro. Eu as tinha posto
+  coladas na última fileira.
+- **A faixa laranja** tem uns 0,95 m de altura, de 19,9 a 20,85 m. O nome ocupa uns 10 m do meio. Em cima corre a viga
+  branca da beira do telhado, de meio metro; a beira da frente do telhado baixou de 22 para 21,35 m. Eu tinha 1,7 m de
+  faixa e o nome em 21 m.
+- **O arco:** medindo a corda de cima no plano dele, a coroa fica a uns 29 m e os pés a 21 m. Eu tinha 24,5 e 17,4. A
+  sombra dele no satélite cai uns 10 m mais para a frente no meio que nas pontas, o que bate. Na foto ele parece ainda
+  descer além da coluna oeste, até o telhado: isso não resolvi.
+
+No gerador:
+- **`recortes` do tipo `saida`:** quando o poço acaba antes do corredor de trás, ele ganha a parede do fundo com a porta
+  escura do túnel e a mureta com a grade em cima. Com `placa: cor`, a placa vai uma vez por caixa, em cima da porta.
+- **`retas` com `soDesenho: true`:** o bloco reto de cadeiras só se desenha e fica fora das máscaras do jogo. São o camarote
+  fechado e as fileiras de trás da tribuna.
+- **Na bancada,** a `vista` aceita um sétimo número, a abertura vertical da câmera, para pôr a câmera calibrada de uma foto.
+
+Estimado: a altura das paredes das caixas, as cinco fileiras de trás (0,72 m de piso e 0,36 m de subida cada) e a altura
+das cabines.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
