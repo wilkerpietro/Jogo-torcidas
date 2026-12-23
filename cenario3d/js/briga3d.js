@@ -827,6 +827,7 @@ void main() {
       meu.p.then(c => {
         if (cenaFeita !== D) { c.liberar(); return; }
         cenario = c; cena.add(c.grupo); clima(J());
+        orb.pronta = false;      // (a câmera se ajeita de novo, agora sabendo onde estão as casas)
       }).catch(e => {
         /* sem o modelo (o decodificador não veio?): a cena sobe da foto, como as outras */
         console.error('briga 3D, o cenário do Blender:', e);
@@ -840,7 +841,7 @@ void main() {
     const foto = document.createElement('canvas'); foto.width = A.W; foto.height = A.H;
     A.desenharFundo(foto.getContext('2d'));
     if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
-    try { cenario = montarCenario(A, foto); cena.add(cenario.grupo); }
+    try { cenario = montarCenario(A, foto); cena.add(cenario.grupo); orb.pronta = false; }
     catch (e) { console.error('briga 3D, o cenário:', e); }
     cenaFeita = D;
     clima(J());
