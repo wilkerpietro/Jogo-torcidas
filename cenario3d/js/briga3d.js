@@ -48,16 +48,16 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=6269fe5454';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=6269fe5454';
-import { criarMotor } from './movimentos3d.js?v=6269fe5454';
-import { GLTFLoader } from './GLTFLoader.js?v=6269fe5454';
-import { DRACOLoader } from './DRACOLoader.js?v=6269fe5454';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=6269fe5454';
-import { folhaDosPanos } from './panos3d.js?v=6269fe5454';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=6269fe5454';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=6269fe5454';
-import { CENAS } from '../dados/cenas_blender.js?v=6269fe5454';
+import { criarBarras } from './barras_vida.js?v=d1f64c00a4';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d1f64c00a4';
+import { criarMotor } from './movimentos3d.js?v=d1f64c00a4';
+import { GLTFLoader } from './GLTFLoader.js?v=d1f64c00a4';
+import { DRACOLoader } from './DRACOLoader.js?v=d1f64c00a4';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=d1f64c00a4';
+import { folhaDosPanos } from './panos3d.js?v=d1f64c00a4';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d1f64c00a4';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=d1f64c00a4';
+import { CENAS } from '../dados/cenas_blender.js?v=d1f64c00a4';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -580,7 +580,7 @@ function tintaDoPiso(escuras, claras, c1, c2) {
   for (const m of escuras) m.color.copy(a); for (const m of claras) m.color.copy(b);
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=6269fe5454');
+  const mod = await import('../dados/' + F.modelo + '?v=d1f64c00a4');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -690,6 +690,8 @@ function registrarCenas() {
   for (const [id, f] of Object.entries(CENAS)) {
     if (f.arredores) { registrarArredores(id, f, T); continue; }
     if (T[id] || !T[f.base]) continue;
+    /* (a loja do assalto: só a foto de cima e a máscara; o resto é da cena de sempre) */
+    if (f.so_foto) { T[id] = Object.assign({}, T[f.base], { id, imagem: f.imagem, mascara: f.mascara, celula: f.celula, blocos: [], poligonos: { caminhavel: [], bloqueio: [] } }); continue; }
     T[id] = Object.assign({}, T[f.base], {
       id, blender: id, largura: f.largura, altura: f.altura, celula: f.celula, imagem: f.imagem, mascara: f.mascara,
       spawns: f.spawns, entradas: f.entradas, fugas: f.fugas, pmPostos: f.pmPostos, dentro: f.dentro || null,
@@ -1322,7 +1324,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=6269fe5454', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d1f64c00a4', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1434,7 +1436,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=6269fe5454&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=d1f64c00a4&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
@@ -1525,8 +1527,10 @@ TO.jogo3d.palcoDe = (local, config) => {
     ultima[id] = v; id = v;
     try { palco.pedirCenario(v); } catch (e) { console.error(e); }
     escritoNoLugar = local === 'subsede' ? ('SUBSEDE ' + ((config && config.faixaSub && config.faixaSub.cidadeNome) || '')).trim().toUpperCase() : '';
-    donoDoLugar = config && config.faixaDefensor === 'nos' ? TO.estado.E.torcida.id : (config && config.rivalId) || null;
-    if (config && config.faixaDefensor === 'nos') id = nossaCasa(v);
+    /* (na emboscada, o que tem tinta e pano é o ônibus: é de quem vem na caravana, o visitante) */
+    const caravana = /^emb-/.test(local) && ((config && config.bondes) || []).find(b => b.lado === 'visitante');
+    donoDoLugar = (caravana ? caravana.nossa : config && config.faixaDefensor === 'nos') ? TO.estado.E.torcida.id : (config && config.rivalId) || null;
+    if (config && config.faixaDefensor === 'nos' && !/^(emb|treta)-/.test(local)) id = nossaCasa(v);
   }
   const D = TO.dados && TO.dados.cenas && TO.dados.cenas[id];
   if (!D || !(D.imagem || D.pintura)) return null;

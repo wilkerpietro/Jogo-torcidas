@@ -115,16 +115,16 @@ class Interior:
         px = lambda m: round(m * B.PX); arq = lambda n: os.path.join(saida, n); ob = self.ob
         dados = dict(id='%s-%s' % (base, var), base=base, nivel=nivel, nome=nome, largura=B.W_PX, altura=B.H_PX, celula=B.CEL,
                      mascara=B.mascara_txt(self.anda), alturas=B.rle_txt(self.alt), pisos=B.rle_txt(self.piso),
-                     postes=[[px(a), px(-b), px(c), px(-d)] for a, b, c, d in self.K.postes],
+                     postes=[[px(t[0]), px(-t[1]), px(t[2]), px(-t[3])] + ([round(t[4], 2)] if len(t) > 4 else []) for t in self.K.postes],
                      spawns=spawns, entradas=entradas, fugas=fugas, pmPostos=pm, escala=B.PX,
-                     dentro=[px(v) for v in casa], textos=textos)                       # (chegando perto de `dentro`, o teto some)
+                     dentro=[px(v) for v in casa] if casa else None, textos=textos)                       # (chegando perto de `dentro`, o teto some)
         with open(arq('%s_%s.json' % (base, var)), 'w') as f: json.dump(dados, f, ensure_ascii=False)
         B.exportar_glb(arq('%s_%s.glb' % (base, var)), ob)
         print('TRIANGULOS', sum(len(p.vertices) - 2 for p in ob.data.polygons))
         am = int(os.environ.get('AMOSTRAS', '12')); vistas = '--vistas' in sys.argv
-        if vistas: B.vistas(arq('vista_%s' % var), fora, amostras=am)
+        if vistas: B.vistas(arq('vista_%s_%s' % (base, var)), fora, amostras=am)
         some = {i for i, m in enumerate(ob.data.materials) if m.name.startswith('teto_')}
         bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in some], context='FACES'); bm.to_mesh(ob.data); bm.free()
-        if vistas: B.vistas(arq('dentro_%s' % var), dentro, amostras=am)
+        if vistas: B.vistas(arq('dentro_%s_%s' % (base, var)), dentro, amostras=am)
         if '--sem-foto' not in sys.argv: B.foto_de_cima(arq('%s_%s.png' % (base, var)), amostras=am)
         print('PRONTO', var)

@@ -71,7 +71,8 @@ export function juntar(raiz, inteiro) {
   raiz.traverse(o => {
     if (!o.isMesh || Array.isArray(o.material)) return;
     const m = o.material, nome0 = nomeDe(m), nome = nome0.replace(/^teto_/, '');
-    if (nome === 'asfalto') { const b = new THREE.Box3().setFromObject(o); chao = chao ? chao.union(b) : b; }
+    /* (o chão da cena: o asfalto na rua, a terra no campo, o cimento no beco) */
+    if (/^(asfalto|terra|viela|concreto)$/.test(nome)) { const b = new THREE.Box3().setFromObject(o); chao = chao ? chao.union(b) : b; }
     if (inteiro ? nome === 'lampada' : MIUDO.test(nome)) return;
     const fam = FAMILIA.find(([r]) => r.test(nome));
     const n = o.geometry.index ? o.geometry.index.count : 0;

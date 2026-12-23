@@ -11,7 +11,7 @@
    Uma folha, um material, um desenho por quadro: serve pro PC fraco.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { coresDaCasa } from './paredes3d.js?v=6269fe5454';
+import { coresDaCasa } from './paredes3d.js?v=d1f64c00a4';
 
 const L = 1024;
 const LETRA = '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif';

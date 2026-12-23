@@ -47563,6 +47563,8 @@ TO.diaJogo.arredores = (function(){
                    saidas:[[1124,432,-1],[1354,440,-1]]}
   };
   function cenaDaEmboscada(id, gente){
+    /* (a cena feita no Blender já tem os dois ônibus: a caravana grande abre as portas do segundo também) */
+    const D3 = TO.dados.cenas[id]; if(D3 && D3.saidas2){ if(!(gente > LOTACAO)) return id; const n3 = id + '-2'; if(!TO.dados.cenas[n3]) TO.dados.cenas[n3] = Object.assign({}, D3, {id:n3, saidas2:null, saidasOnibus:D3.saidasOnibus.concat(D3.saidas2)}); return n3; }
     const q = DOIS_ONIBUS[id], base = q && TO.dados.cenas[id]; if(!base || !(gente > LOTACAO)) return id;
     const novo = id + '-2'; if(!TO.dados.cenas[novo]) TO.dados.cenas[novo] = Object.assign({}, base, {id:novo, base:id, copias:q.copias, saidasOnibus:base.saidasOnibus.concat(q.saidas.map(([x,y,dy])=>({x, y, dx:0, dy})))});
     return novo;
@@ -65290,11 +65292,17 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     cofrinho:_t('Abrir o cofrinho'), cofre:_t('Abrir o cofre'), cofreGerencia:_t('Abrir o cofre da gerência'),
     vitrine:_t('Limpar a vitrine'), guiche:_t('Esvaziar o caixa {n}', {n:s.n || ''}), cofreForte:_t('Abrir o cofre-forte')
   })[s.rot] || _t('Pegar');
-  function tabuleiro(alvo){
+  /* a loja feita no Blender tem três variações, com a mesma planta: a operação sorteia uma e fica com ela (`?cena3d=assalto-banco-b` escolhe) */
+  function cenaDaLoja(alvo, id){
+    const vs = Object.keys(TO.dados.cenas).filter(k=>k.indexOf('assalto-' + alvo + '-') === 0).sort();
+    let pedida = null; try{ pedida = new URLSearchParams(location.search).get('cena3d'); }catch(err){}
+    return !vs.length ? 'assalto-' + alvo : vs.includes(pedida) ? pedida : vs[TO.mapa.hash(String(id || '')) % vs.length];
+  }
+  function tabuleiro(alvo, id){
     const d = TO.dados.assaltos && TO.dados.assaltos[alvo];
     const A = TO.diaJogo.arredores;
     if(!d || !A) return null;
-    A.usarCena('assalto-' + alvo);
+    A.usarCena(cenaDaLoja(alvo, id));
     const W = A.W || 1536, H = A.H || 1024, cel = A.CEL || 8;
     const nx = Math.round(W/cel), nz = Math.round(H/cel);
     const anda = new Uint8Array(nx*nz), ve = new Uint8Array(nx*nz), zona = new Uint8Array(nx*nz);
@@ -65366,7 +65374,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const e = TO.estado.E, A = TO.acoes, MOT = TO.assaltoMotor;
     const f = A.fichaDoAssalto(op.alvo, op.n, op.horario), P = A.PERFIL_ASSALTO[op.alvo];
     if(!f || !P) return {erro:'alvo sem perfil'};
-    const T = tabuleiro(op.alvo);
+    const T = tabuleiro(op.alvo, op.id);
     if(!T) return {erro:'a loja não tem tabuleiro'};
     const B3 = TO.diaJogo.bonecos3;
     const nomeLoja = _t(f.a.nome);

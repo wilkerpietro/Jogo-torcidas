@@ -17460,3 +17460,28 @@ O dono, com a subsede pronta: "Pode ir fazendo as demais coisas". E sobre a sede
 - **A invasão** já era nesse prédio e não mudou.
 - **Medido**: 42 brigas nos cinco níveis (20 e 40 de cada lado, atacando e defendendo), sem erro.
 - Pra ver: `teste_briga.html?cena3d=sede3d-5&eles=Independente`.
+
+## As cenas refeitas no Blender: as tretas, as emboscadas e as lojas do assalto (dono, 23/12/2026)
+
+Seguem a ordem "Pode ir fazendo as demais coisas" e a regra de três variações por cena. A foto antiga foi só inspiração.
+
+**Treta marcada e emboscada** (`tretas.py`, com o ônibus, o caminhão, o contêiner e a bomba em `pesadas.py`):
+
+| Cena | a | b | c |
+| --- | --- | --- | --- |
+| Beco | entre casas, com o rego no meio | a favela, o beco em cotovelo | abre num largo de terra |
+| Galpão | contêineres, areia, caminhão | o galpão aberto, de pilares | o ferro-velho |
+| Campo de terra | murado, com o muro caído | alambrado, arquibancada e bar | o terreno baldio |
+| Posto | cobertura e conveniência | o posto de caminhão | o posto desativado |
+| Estrada | entre muros de galpão | a rodovia no mato | a pista da favela, com passarela |
+
+- **As regras da briga não mudaram**: o gatilho, a saída, a descida pelas duas portas e os textos são os da cena de antes.
+- **O ônibus tem a faixa e a cor de quem vem na caravana.** Com mais de 45 pessoas, abre também o segundo ônibus, que já está na cena (`saidas2`).
+- **O bairro em volta** media a cena pelo asfalto, e no campo as casas caíam em cima do gramado. Agora mede por todo o chão.
+- **A textura em listra**: cena sem árvore saía do Blender com a direção das faces zerada. Corrigido em `base.py`.
+
+**As lojas do assalto** (`lojas.py`): roupas, mercadinho, posto, supermercado, joalheria e banco, três variações de cada. O assalto continua visto de cima, porque o jogador precisa ver o cone do olhar inteiro; do Blender saem a foto e a máscara. A planta é a mesma nas três variações, porque os pontos do assalto são em pixel; mudam o bairro, as cores, o piso e a mercadoria. A operação sorteia uma variação e fica com ela. A máscara agora sai dos móveis: na antiga, os caixas do supermercado e o balcão da joalheria caíam longe do chão livre.
+
+**Medido** (o jogador sem dar ordem, modo leve): 20 contra 20, a treta no beco e no campo deu o mesmo que a `rua-a` (0 vitórias em 4 em cada). A emboscada no posto deu 9 em 12, e 4 em 6 com 40 contra 40: é a mais fácil das três famílias, e o posto desativado é o mais duro. São poucas brigas; serve de sinal, não de conta fechada. O quadro sem placa de vídeo levou 77 a 82 ms nas cenas novas, contra 93 na `rua-a`.
+
+Pra ver: `teste_briga.html?cena3d=treta-campo-b` (ou `emb-posto-a`, `emb-onibus-c`…).
