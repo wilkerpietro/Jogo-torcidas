@@ -17305,3 +17305,29 @@ O dono: "A bomba deve dar bastante dano mesmo, retorne com isso, mas pode ter do
 O dono, avisado de que ela chegava quando um lado já corria: "Pode incluir a correção das folhas e a polícia mais cedo". A chamada sai com 16 s de soco (eram 22) e a viatura leva de 10 a 16 s (eram 15 a 21). O gatilho dos feridos não mudou.
 
 **Medido** (forças iguais, jogando mais ou menos): ela chega entre 36 e 43 s (era perto de 50) e separa 22 de 29 brigas (praças A e B, rua B e pista). Placar: 27 vitórias em 54. Jogando bem, 18 de 18 na praça A. A correção das folhas (`tufosDeFolha`) veio do ramo das camisas.
+
+### As formas de dar o bote e o ataque ao ônibus (23/12/2026)
+
+O dono pediu para planejar a forma do bote e, das nove propostas, escolheu "1, 2, 3, 4, 6, 9": "Planejaria somente a forma e o sinal, a divisão é sempre meio a meio". Não escolhidas: isca, fechar a saída, bate e volta. Vale quando a briga é nossa, na rua, na praça, na pista e no caminho do estádio. Não vale no estádio, nos arredores, no bar, na sede nem quando somos atacados. O rival não usa as formas.
+
+- **Todo mundo de uma vez**: como era.
+- **Duas pontas**: metade nasce do outro lado do rival e vem correndo, na hora certa pra chegar junto. Ele se fecha, se divide, não pode recuar, e quem é pego pelas costas trava uns 2 s. Pede 10 no bonde.
+- **Tocaia**: metade escondida perto de onde o choque acontece; entra no sinal. Pede 10.
+- **Esquina**: o bonde inteiro escondido, e o rival vem andando sem saber. Há 20% de chance de alguém avisar (6% com olheiro pago no dia).
+- **Pegar a rabeira**: deixa passar e pega os últimos; a frente deles volta em 2 a 3 s.
+- **Bomba primeiro**: até duas bombas e depois avança; a polícia é chamada 5 s antes.
+- **O sinal**: "Eu mando" (botão AGORA, tecla G; Pra cima também solta, menos na tocaia) ou "Sozinho, na hora boa". Demorar demais solta o bonde sem surpresa.
+- **Onde se escolhe**: no plano do ataque ou numa tela antes da briga, com a cena parada. O que o lugar não deixa (sem esquina, por exemplo) aparece apagado.
+- **A câmera na espera**: sobe e mostra o bonde escondido e quem vem (colava na parede da esquina); no sinal, desce de volta.
+- **Pra ninguém ficar esperando**: com a esquina longe, o rival já começa a uns 8 s dela.
+
+**O ataque ao ônibus.** "Refaça o layout da briga em emboscada também, com os membros atacando descendo de duas saídas do (ou dos, a depender da quantidade) ônibus e os rivais jogando pedra logo inicialmente".
+
+- Um ônibus até 45 pessoas, dois acima disso; duas saídas em cada um. Vale na foto, no 3D e na estrada da viagem. Na foto, o segundo é recortado do próprio ônibus dela (`copias`).
+- O bonde sai um por porta, uns 6 a 7 s ao todo, os mais fortes antes, e firma num bloco. Pra cima solta quem já desceu.
+- Eles param a uns 310 px e tacam até 42 pedras, metade no ônibus e metade na gente. Cada uma tira 15 de vida (a comum tira 22). Depois avançam, numa turma só (regra de 22/08/2026).
+- Quem desceu briga 15 s de sangue quente: bate 15% mais e sente 25% menos.
+- A dupla da PM saiu do meio de quem ataca: acabava com a emboscada aos 3 s.
+- Na briga jogada, a descida é dentro da cena; na simulada, continua na estrada.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos, sinal sozinho, 7 cenas): junto 27 de 49 (55%), duas pontas 19 de 49 (38%), tocaia 25 de 49 (51%), esquina 20 de 42 (47%), rabeira 19 de 28 (67%), bomba 33 de 49 (67%). Emboscada: estrada 24 de 40 e posto 10 de 31, com 20 de cada lado; em maior número eles ganham quase sempre (36 contra 50 no posto: 0 de 9, medido antes do último ajuste do lugar). As amostras são pequenas: 10 pontos de diferença podem ser sorte.

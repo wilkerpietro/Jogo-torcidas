@@ -66,7 +66,7 @@ const noiteLigada = () => { try { return localStorage.getItem('briga3d-dia') !==
    e o bonde deles vem pra cima),
    aoLimpar(), semGrades (o boneco não desenha as grades do combate) e
    comDia(discos) (os bonecos do dia de jogo que ficam em volta) } */
-import { criarBarras } from './barras_vida.js?v=34c236722e';
+import { criarBarras } from './barras_vida.js?v=0531288c19';
 export function palcoDeBriga(o) {
   const { C, M } = o, K = o.escala || 1, NOITE = noiteLigada(), VIS = NOITE ? VISTAS_NOITE : (o.vistas || VISTAS);
   /* A HORA NO RELÓGIO DA BRIGA (o HUD do jogo de feed, ponte.js): a da
@@ -111,9 +111,24 @@ export function palcoDeBriga(o) {
   /* A CÂMERA: o alvo vai atrás do líder (macio); a distância e a
      inclinação são da vista, e a roda e o arrasto do cenário continuam
      valendo (girar em volta dele, chegar mais perto) */
+  let espera0 = null;
   function seguir(dt, orb) {
     const l = lider();
     if (!l) return;
+    /* A ESPERA DO BOTE (23/12/2026): escondido na esquina, a câmera sobe e mostra o bonde e quem vem; no sinal, volta */
+    const jb = J(), espera = l.tocaia && jb && jb.bote && jb.bote.fase === 'espera' ? jb.discos.filter(d => d.vivo && d.lado !== l.lado) : [];
+    if (espera.length) {
+      if (!espera0) espera0 = { dist: orb.dist, el: orb.el };
+      const [ax, az] = o.noMundo(l.x, l.y), [bx, bz] = o.noMundo(espera.reduce((a, d) => a + d.x, 0) / espera.length, espera.reduce((a, d) => a + d.y, 0) / espera.length);
+      const r = Math.hypot(bx - ax, bz - az), f = r > 34 * M ? 17 * M / r : 0.5, k = 1 - Math.exp(-dt * 4);
+      orb.alvo.x += (ax + (bx - ax) * f - orb.alvo.x) * k; orb.alvo.z += (az + (bz - az) * f - orb.alvo.z) * k;
+      orb.dist += (Math.max(espera0.dist, Math.min(62 * M, r * 1.1 + 14 * M)) - orb.dist) * k; orb.el += (Math.max(1.3, espera0.el) - orb.el) * k;
+      seguindo = true; return;
+    }
+    if (espera0) {
+      const k = 1 - Math.exp(-dt * 4); orb.dist += (espera0.dist - orb.dist) * k; orb.el += (espera0.el - orb.el) * k;
+      if (Math.abs(orb.dist - espera0.dist) < 0.5 * M) espera0 = null;
+    }
     /* (à noite, com os três comandos: a linha de frente, e mais devagar) */
     const j0 = J(), Cb = TO.diaJogo && TO.diaJogo.combate;
     const fr = NOITE && j0 && Cb && Cb.comandosAtivos && Cb.comandosAtivos(j0) ? Cb.frenteDaBriga(j0) : null;

@@ -48,14 +48,14 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=34c236722e';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=34c236722e';
-import { criarMotor } from './movimentos3d.js?v=34c236722e';
-import { GLTFLoader } from './GLTFLoader.js?v=34c236722e';
-import { DRACOLoader } from './DRACOLoader.js?v=34c236722e';
-import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=34c236722e';
-import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=34c236722e';
-import { CENAS } from '../dados/cenas_blender.js?v=34c236722e';
+import { criarBarras } from './barras_vida.js?v=0531288c19';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=0531288c19';
+import { criarMotor } from './movimentos3d.js?v=0531288c19';
+import { GLTFLoader } from './GLTFLoader.js?v=0531288c19';
+import { DRACOLoader } from './DRACOLoader.js?v=0531288c19';
+import { assar, semPlaca, distanciaDaRua, bolaDoCeu, bairroLeve, tufosDeFolha, JANELA_GLSL } from './leve3d.js?v=0531288c19';
+import { vizinhanca, horizonte, juntar } from './horizonte3d.js?v=0531288c19';
+import { CENAS } from '../dados/cenas_blender.js?v=0531288c19';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -445,7 +445,7 @@ function copaQueAbre(mat) {
   mat.customProgramCacheKey = () => 'copaQueAbre';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=34c236722e');
+  const mod = await import('../dados/' + F.modelo + '?v=0531288c19');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -900,6 +900,22 @@ void main() {
     }
     return melhor;
   }
+  /* A ESPERA DO BOTE (23/12/2026): escondido na esquina, a câmera colava na parede e não se via o rival chegar. Enquanto
+     o líder está escondido ela sobe e mostra os dois: ele e quem vem; no sinal, desce de volta */
+  let espreita = 0; const espAlvo = new THREE.Vector3(), espPos = new THREE.Vector3();
+  function espreitar(j, l, dt, nova) {
+    const quer = l && l.tocaia && j.bote && j.bote.fase === 'espera';
+    espreita += ((quer ? 1 : 0) - espreita) * (nova ? 1 : 1 - Math.exp(-dt * 4)); if (espreita < 0.01) { espreita = 0; return; }
+    if (quer) {
+      let x = 0, z = 0, n = 0; for (const d of j.discos) if (d.vivo && d.lado !== l.lado) { x += d.x; z += d.y; n++; }
+      if (n) {
+        x /= n; z /= n; const r = Math.hypot(x - l.x, z - l.y), t = Math.tan(cam.fov * Math.PI / 360) * Math.min(1, cam.aspect);
+        const dist = Math.min(62 * M, Math.max(24 * M, (Math.min(r, 34 * M) * 0.5 + 6 * M) / t)), k = r > 34 * M ? 34 * M / r * 0.5 : 0.5, s = espreita < 0.05 || nova ? 1 : 1 - Math.exp(-dt * 5);
+        _v.set(l.x + (x - l.x) * k, M, l.y + (z - l.y) * k); espAlvo.lerp(_v, s);
+        _v.set(espAlvo.x + Math.sin(orb.az) * dist * 0.2, M + dist * 0.98, espAlvo.z + Math.cos(orb.az) * dist * 0.2); espPos.lerp(_v, s);
+      }
+    }
+  }
   function seguir(j, dt) {
     const l = lider(j);
     const V = VISTAS[modo];
@@ -952,7 +968,9 @@ void main() {
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
     const dr = orb.distReal;
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
+    espreitar(j, l, dt, nova);
     _v.copy(orb.alvo); _v.x += sx * 0.5; _v.z += sz * 0.5;
+    if (espreita) { cam.position.lerp(espPos, espreita); _v.lerp(espAlvo, espreita); }
     cam.lookAt(_v);
     if (l && renderer) {
       cam.updateMatrixWorld();
@@ -1061,7 +1079,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = NIVEIS.indexOf(QUALIDADE) >= 2; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=34c236722e', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=0531288c19', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1162,7 +1180,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=34c236722e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=0531288c19&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

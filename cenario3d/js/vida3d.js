@@ -37,12 +37,12 @@
      membros dela na porta, e outros chegando a pé pela calçada.
    ========================================================= */
 
-import { palcoDeBriga } from './palco_briga.js?v=34c236722e';
-import { brigaNaCaminhada } from './caminhada.js?v=34c236722e';
-import { brigaNoBar } from './briga_bar.js?v=34c236722e';
-import { brigaNaTreta } from './briga_treta.js?v=34c236722e';
-import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=34c236722e';
-import { planoDoBar } from './casas3d.js?v=34c236722e';
+import { palcoDeBriga } from './palco_briga.js?v=0531288c19';
+import { brigaNaCaminhada } from './caminhada.js?v=0531288c19';
+import { brigaNoBar } from './briga_bar.js?v=0531288c19';
+import { brigaNaTreta } from './briga_treta.js?v=0531288c19';
+import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=0531288c19';
+import { planoDoBar } from './casas3d.js?v=0531288c19';
 
 const hashTxt = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
 const frac = s => (hashTxt(s) % 10000) / 10000;
@@ -1878,13 +1878,13 @@ export function criarVida(api) {
   /* A CARAVANA NA ESTRADA (as emboscadas 'emb-posto' e 'emb-onibus'): o
      palco à parte, longe da praça — o posto ou a pista com o ônibus —, e a
      câmera salta pra lá; no fim ela volta pra sala do presidente */
-  function palcoDaCaravana(local) {
+  function palcoDaCaravana(local, cfg) {
     /* A EMBOSCADA NA RODOVIA DA VIAGEM (dia3d.js e estrada3d.js): a briga é
        na peça encaixada na estrada, onde o ônibus parou */
     const D3 = TO.jogo3d && TO.jogo3d.dia;
     const naEstrada = D3 && D3.brigaNaEstrada ? D3.brigaNaEstrada(local) : null;
     if (naEstrada) return naEstrada;
-    const Pc = api.planta.palcoDaCaravana ? api.planta.palcoDaCaravana(local) : null;
+    const Pc = api.planta.palcoDaCaravana ? api.planta.palcoDaCaravana(local, ((cfg && cfg.bondes || []).find(b => b.nossa) || {}).n || 0) : null;
     if (!Pc || !TO.dados || !TO.dados.cenas) return null;
     const B = Pc.briga;
     TO.dados.cenas[B.cena.id] = B.cena;
@@ -2207,7 +2207,7 @@ export function criarVida(api) {
       if (local === 'arredores' && cfg && cfg.bondes && !cfg.reuniao && D3 && D3.palcoDosArredores) return D3.palcoDosArredores(cfg);
       if (local === 'rua-livre') return palcoDaRuaLivre(cfg);
       if (local === 'casa-piscina') return palcoDaFesta();
-      if (local === 'emb-posto' || local === 'emb-onibus') return palcoDaCaravana(local);
+      if (local === 'emb-posto' || local === 'emb-onibus') return palcoDaCaravana(local, cfg);
       /* (a briga de praça sem caminhada pra montar — o tutorial, o encontro sem
          o jogo do clube rival — cai na praça do bairro, briga_lugar.js) */
       if (/^(praca|rua|rua-media|rua-nobre)$/.test(local) && cfg && cfg.bondes && !cfg.reuniao) {

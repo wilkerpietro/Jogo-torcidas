@@ -41,8 +41,8 @@
    pra direita dela (o z do mundo); O é o mundo no metro 0 da pista.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import * as K from './detalhe3d.js?v=34c236722e';
-import { montarCaravana, cenaDaCaravana, PLANOS, ESCALA, chaoDeLonge, posteDeRede, fiosEntre, cerca, faixaPintada, capim } from './caravana3d.js?v=34c236722e';
+import * as K from './detalhe3d.js?v=0531288c19';
+import { montarCaravana, cenaDaCaravana, PLANOS, ESCALA, quantosOnibus, chaoDeLonge, posteDeRede, fiosEntre, cerca, faixaPintada, capim } from './caravana3d.js?v=0531288c19';
 
 const PI = Math.PI;
 /* a câmera de cima (o cenário trava a mesma no jogo: cenario.js, `zenital`) */
@@ -207,12 +207,13 @@ export function criarEstrada(cfg) {
   }
 
   /* ---------- O TRAÇADO: os trechos, a peça da emboscada e as alças ---------- */
+  const nOnibus = emb ? quantosOnibus((cfg.nossa && cfg.nossa.n) || 0) : 1;
   const trechos = [];
   let peca = null, s = 70;
   for (let i = 0; i < cidades.length; i++) {
     const t = { i, nome: String(cidades[i].nome || ''), ini: s, aviso: s + AVISO, ultima: i === cidades.length - 1 };
     if (emb && emb.i === i) {
-      const P = PLANOS[emb.tipo]({ naEstrada: true });
+      const P = PLANOS[emb.tipo]({ naEstrada: true, onibus: nOnibus });
       const sg = P.onibus.frente, bx = P.onibus.x, rc = (P.pista.y0 + P.pista.y1) / 2;
       /* (a pista da peça em s, contada do ponto em que o ônibus para) */
       const a = sg * (PECA_X0 - bx) / PXM, b = sg * (PECA_X1 - bx) / PXM;
@@ -281,7 +282,7 @@ export function criarEstrada(cfg) {
   const trechoEm = sv => { let t = trechos[0]; for (const x of trechos) if (sv >= x.ini - 40) t = x; return t; };
 
   /* ---------- A MONTAGEM ---------- */
-  let raiz = null, grupo = null, onibus = null, escondidos = [], texturas = [], montado = false;
+  let raiz = null, grupo = null, onibus = null, onibus2 = null, escondidos = [], texturas = [], montado = false;
   const pecas3d = [];
   function montarGeometria() {
     const g = new THREE.Group();
@@ -375,7 +376,7 @@ export function criarEstrada(cfg) {
   }
   function montarOnibus() {
     const n = cfg.nossa || {}, c = n.cores || {};
-    const b = K.onibus({ comp: 12.4, cor: '#efefeb', cor2: c.cor || '#b3261e', cor3: c.cor2 || '#1f2e44', itinerario: cfg.itinerario || 'EXCURSÃO · CARAVANA' });
+    const b = K.onibus({ comp: 12.4, cor: '#efefeb', cor2: c.cor || '#b3261e', cor3: c.cor2 || '#1f2e44', itinerario: cfg.itinerario || 'EXCURSÃO · CARAVANA', duasPortas: true });
     b.scale.setScalar(M);
     const junto = K.juntar(b, 'o ônibus da caravana');
     b.traverse(o => { if (o.geometry) o.geometry.dispose(); });
@@ -444,12 +445,25 @@ export function criarEstrada(cfg) {
 
   /* ---------- O ÔNIBUS ANDANDO ---------- */
   const B = { u: 0, v: 0, alvo: null, fim: null, fase: 'parado' };
-  const QB = {};
+  const QB = {}, QC = {}, QD = {};
   function porOnibus() {
     pontoEm(B.u, QB);
     W(QB.s, QB.l, PW);
     onibus.position.set(PW.x, 0, PW.z);
     onibus.rotation.y = -Math.atan2(QB.hl, QB.hs);
+    /* O SEGUNDO ÔNIBUS vem 14 m atrás; na emboscada para no lugar dele na peça e só depois volta pra trás do primeiro */
+    if (onibus2 && peca) {
+      const o2 = peca.P.frota[1], s2 = peca.sA + peca.sg * (o2.x - peca.bx) / PXM, l2 = peca.sg * (o2.y - peca.rc) / PXM;
+      pontoEm(Math.max(0, B.u - 14), QC);
+      let s = QC.s, l = QC.l, h = Math.atan2(QC.hl, QC.hs);
+      if (B.u <= uParada + 0.05) {
+        /* (os últimos metros: chega junto com o primeiro) */
+        pontoEm(Math.max(0, uParada - 14), QD);
+        const k = suave(1 - (uParada - B.u) / 40);
+        s += (s2 - QD.s) * k; l = l * (1 - k) + l2 * k; h *= 1 - k;
+      } else { const k = suave(1 - (B.u - uParada) / 30); pontoEm(Math.max(0, uParada - 14), QD); s += (s2 - QD.s) * k; l = l * (1 - k) + l2 * k; h *= 1 - k; }
+      W(s, l, PW); onibus2.position.set(PW.x, 0, PW.z); onibus2.rotation.y = -h;
+    }
   }
   function portaDoOnibus() {
     pontoEm(B.u, QB);
@@ -567,11 +581,12 @@ export function criarEstrada(cfg) {
       grupo = montarGeometria();
       raiz.add(grupo);
       if (peca) {
-        const pc = montarCaravana(peca.tipo, peca.O, { giro: peca.giro, semLonge: true, semOnibus: true, naEstrada: true });
+        const pc = montarCaravana(peca.tipo, peca.O, { giro: peca.giro, semLonge: true, semOnibus: true, naEstrada: true, onibus: nOnibus });
         raiz.add(pc); pecas3d.push(pc);
       }
       onibus = montarOnibus();
       raiz.add(onibus);
+      if (nOnibus > 1) { onibus2 = montarOnibus(); raiz.add(onibus2); }
       B.u = 0; B.v = 0; B.fase = 'parado';
       porOnibus();
       porRivais();
@@ -588,13 +603,13 @@ export function criarEstrada(cfg) {
       if (C.vida && C.vida.palco === palco) C.vida.palco = null;
       for (const o of escondidos) o.visible = true;
       escondidos = [];
-      for (const o of [grupo, onibus, ...pecas3d]) {
+      for (const o of [grupo, onibus, onibus2, ...pecas3d].filter(Boolean)) {
         if (!o) continue;
         o.removeFromParent();
         o.traverse(x => { if (x.geometry) x.geometry.dispose(); });
       }
       for (const t of texturas) t.dispose();
-      texturas = []; pecas3d.length = 0; grupo = null; onibus = null;
+      texturas = []; pecas3d.length = 0; grupo = null; onibus = null; onibus2 = null;
       gente.length = 0; J.discos.length = 0; rivais = [];
     },
     /* o ônibus anda até a emboscada ('emboscada') ou até o fim da viagem ('fim') */
@@ -651,7 +666,7 @@ export function criarEstrada(cfg) {
        encaixada na rodovia (o mesmo tabuleiro, girado) */
     briga() {
       if (!peca) return null;
-      if (!peca.briga) peca.briga = cenaDaCaravana(peca.tipo, peca.O, { giro: peca.giro, naEstrada: true });
+      if (!peca.briga) peca.briga = cenaDaCaravana(peca.tipo, peca.O, { giro: peca.giro, naEstrada: true, onibus: nOnibus });
       return peca.briga;
     },
     /* a briga no ar: o palco é o dela (os bonecos da estrada saem de cena) */
