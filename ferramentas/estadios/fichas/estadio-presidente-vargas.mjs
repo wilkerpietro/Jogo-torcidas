@@ -230,7 +230,7 @@ export default {
      — dois do lado da Avenida dos Expedicionários, um do lado da entrada principal — e entra pela Amarela, atrás do gol do
      placar. A PM fica em dupla nas praças das entradas e na frente da entrada principal. */
   arredores: {
-    osm: OSM, soFora: true, quadro: { u: 210, v: 160, cu: 25, cv: 0 }, semente: 31, terreno: TERRENO,
+    osm: OSM, quadro: { u: 210, v: 160, cu: 25, cv: 0 }, semente: 31, terreno: TERRENO,
     pisos: [
       { pts: TERRENO, cor: '#a8735f', chao: 'tijolo' }, { pts: ESTACIONAMENTO, cor: '#9a9a96', chao: 'concreto' }, { pts: TERRENO, tira: true },
       { pts: PRACA.azul, cor: '#b7b4ab', chao: 'bloquete' }, { pts: PRACA.laranja, cor: '#b7b4ab', chao: 'bloquete' },

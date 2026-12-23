@@ -17485,7 +17485,15 @@ O que mudou nas ferramentas:
 
 O Castelão não muda: a planta dele, rodada antes e depois da mudança, sai igual.
 
-O jogo ainda usa a cena de arredores assada antes, a padrão, até ser assada de novo.
+**No jogo (dono, 23/12/2026: "Sim", para assar de novo):** a cena de arredores do PV agora é a de verdade
+(`ARREDORES=1 SO=estadio-presidente-vargas node ferramentas/estadios/assar.js`). Ela tem 2872 × 2192 px, a 6,8 px/m, e
+substitui a esplanada padrão.
+- Os seis bondes chegam pelas ruas do lado deles e entram pela praça do setor: os mandantes no Azul e no Laranja, os
+  visitantes no Amarelo. O pátio murado de dentro aparece na foto, mas não se anda nele.
+- A ficha tinha saído com `soFora`, que leva a briga da arquibancada para a rua, e isso não foi pedido. Tirei: no PV se
+  briga dentro, como antes.
+- O `assar.js` espera até 5 minutos pela bancada, que agora carrega o mapa de todos os estádios antes de ficar pronta e
+  passava de 1 minuto.
 
 Estimado:
 - a altura dos muros e da mureta do gradil (pela régua das fotos);

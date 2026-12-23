@@ -28,7 +28,8 @@ const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
   pg.on('pageerror', e => console.log('ERRO', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
   await pg.goto('http://127.0.0.1:8799/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
-  await pg.waitForFunction(() => window.pronto, null, { timeout: 60000 });
+  /* (a bancada carrega o mapa de todos os estádios antes de ficar pronta: com o swiftshader, passa de um minuto) */
+  await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
   const ids = FICHA ? [await pg.evaluate(() => window.SO_FICHA)] : (await pg.evaluate(() => window.FICHAS)).filter(id => !SO || SO.includes(id));
   /* ---- OS ARREDORES DE VERDADE ---- */
   if (process.env.ARREDORES) {
