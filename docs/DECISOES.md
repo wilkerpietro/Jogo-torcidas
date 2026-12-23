@@ -17482,6 +17482,12 @@ Seguem a ordem "Pode ir fazendo as demais coisas" e a regra de três variações
 
 **As lojas do assalto** (`lojas.py`): roupas, mercadinho, posto, supermercado, joalheria e banco, três variações de cada. O assalto continua visto de cima, porque o jogador precisa ver o cone do olhar inteiro; do Blender saem a foto e a máscara. A planta é a mesma nas três variações, porque os pontos do assalto são em pixel; mudam o bairro, as cores, o piso e a mercadoria. A operação sorteia uma variação e fica com ela. A máscara agora sai dos móveis: na antiga, os caixas do supermercado e o balcão da joalheria caíam longe do chão livre.
 
-**Medido** (o jogador sem dar ordem, modo leve): 20 contra 20, a treta no beco e no campo deu o mesmo que a `rua-a` (0 vitórias em 4 em cada). A emboscada no posto deu 9 em 12, e 4 em 6 com 40 contra 40: é a mais fácil das três famílias, e o posto desativado é o mais duro. São poucas brigas; serve de sinal, não de conta fechada. O quadro sem placa de vídeo levou 77 a 82 ms nas cenas novas, contra 93 na `rua-a`.
+**Medido** (o jogador sem dar ordem, modo leve): 20 contra 20, a treta no beco e no campo deu o mesmo que a `rua-a` (0 vitórias em 4 em cada). 
+
+**O posto, medido direito** (20 contra 20, forças iguais, 48 elencos, jogando mais ou menos: bate, chama e joga bomba): o posto novo dá 66 vitórias em 144 (46%; a 25, b 21 e c 20 em 48) e a foto antiga, nos mesmos elencos, 26 em 48 (54%). O alvo do "Alivie" era 43%. Só no "pra cima", sem chamar nem jogar bomba, 10 em 45 no posto e 2 em 39 na estrada. Nada mudou na regra (`sangue: 0.5` continua).
+
+Cuidado ao medir: `J.acabou.venceu` é do ponto de vista do MANDANTE. Na emboscada a gente é visitante, e a primeira medição (9 em 12 "nossas") estava invertida: eram vitórias deles. O dono chegou a pedir pra endurecer o posto por causa dela.
+
+O quadro sem placa de vídeo levou 77 a 82 ms nas cenas novas, contra 93 na `rua-a`.
 
 Pra ver: `teste_briga.html?cena3d=treta-campo-b` (ou `emb-posto-a`, `emb-onibus-c`…).
