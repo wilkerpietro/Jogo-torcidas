@@ -42,6 +42,14 @@ import { GIGANTINHO, ARVORES as BEI_ARVORES, MATA as BEI_MATA, LAGO as BEI_LAGO 
 const RAD = Math.PI / 180;
 
 /* O QUE CADA ESTÁDIO TEM DE DIFERENTE (as respostas do dono, 17/11/2026) */
+/* O LADO DO COMPLEXO DO MARACANÃ (dono, 23/12/2026: "Bote o street view pra modelar as casas ao redor"): com as casas do
+   Street View no lugar (casas_streetview.py), a casa inventada do lote só ficava onde o mapa não tem prédio — e, conferido no
+   satélite, do lado do estádio das ruas que cercam o complexo isso é estacionamento, trilho, esplanada e a beira da avenida.
+   Ali não nasce lote: o contorno corre no meio da Prof. Eurico Rabelo (com o pedaço da Isidro e o da Artur Menezes, onde ela
+   dobra) e no meio da pista de cima da Av. Maracanã, e vai até o fim do quadro do outro lado (no mapa de perto, já andado) */
+const MAR_COMPLEXO = [[-223, -270], [-221, -213], [-219, -164], [-219, -147], [-217, -102], [-215, -29], [-177, -28], [-176, 10], [-175, 23], [-172, 117],
+  [-104, 121], [-103, 135], [-103, 156], [-100, 232], [-101, 306], [-104, 323], [-112, 336], [-112, 420], [300, 420], [300, -323], [191, -323], [159, -321],
+  [71, -312], [-60, -297], [-92, -291], [-158, -276], [-199, -272], [-207, -272]];
 export const AJUSTES = {
   /* "Arena Corinthians, Allianz Parque, Engenhão, Couto Pereira": só se briga do lado de fora */
   'estadio-neo-quimica-arena': { soFora: true }, 'estadio-allianz-parque': { soFora: true }, 'estadio-nilton-santos': { soFora: true },
@@ -76,7 +84,7 @@ export const AJUSTES = {
      reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
      aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
      o que o bairro andou */
-  'estadio-maracana': { perto: true, quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],

@@ -98,6 +98,66 @@ export function preparar(ficha) {
   return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua };
 }
 
+/* ---- O PRÉDIO DA FICHA DAS CASAS (casas_streetview.py): a parede até a altura medida e o telhado visto de cima ----
+   telha    o de barro, em duas águas: a cumeeira no meio do retângulo justo do contorno, no sentido comprido, com 27° de
+            caimento (até 4 m), e os oitões da cor da parede;
+   fibro    o de amianto, em duas águas baixas (10°); metal: o galpão, quase plano (7°);
+   laje     plana, com a platibanda de 0,9 m (a beira de cima na cor da parede, que de cima desenha o contorno do prédio) e a
+            caixa d'água: a de concreto (com a casa de máquinas) no prédio de 4 andares ou mais, a de plástico na casa. */
+const anel = pts => { const a = pts.map(q => [q[0], q[1]]); if (a.length > 2 && Math.hypot(a[0][0] - a[a.length - 1][0], a[0][1] - a[a.length - 1][1]) < 1e-6) a.pop(); return a; };
+/* o retângulo de menor área que cobre o contorno (pelas direções das paredes): o meio, o eixo comprido e a meia largura curta */
+function retanguloJusto(pts) { let m = null;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.4) continue;
+    const tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L; let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const q of pts) { const x = q[0] * tx + q[1] * ty, y = -q[0] * ty + q[1] * tx; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
+    const area = (a1 - a0) * (b1 - b0); if (!m || area < m.area) m = { area, tx, ty, a0, a1, b0, b1 }; }
+  const ac = (m.a0 + m.a1) / 2, bc = (m.b0 + m.b1) / 2, cu = ac * m.tx - bc * m.ty, cv = ac * m.ty + bc * m.tx;
+  return (m.a1 - m.a0 >= m.b1 - m.b0) ? { cu, cv, ex: m.tx, ey: m.ty, comp: (m.a1 - m.a0) / 2, meia: (m.b1 - m.b0) / 2 } : { cu, cv, ex: -m.ty, ey: m.tx, comp: (m.b1 - m.b0) / 2, meia: (m.a1 - m.a0) / 2 }; }
+/* o pedaço do contorno onde f >= 0 (Sutherland–Hodgman, um semiplano) */
+const cortar = (pts, f) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+const misturar = (h1, h2, t) => { const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16), c = k => Math.round(((a >> k) & 255) * (1 - t) + ((b >> k) & 255) * t);
+  return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
+function predioDaCasa(THREE, T, P, pts0, ca, grupo, mat, sombra) {
+  const pts = anel(pts0), h = ca.h, parede = ca.parede || '#d6d2c6', teto = ca.teto || '#8f8d88';
+  if (pts.length < 3) return;
+  const tris = q => THREE.ShapeUtils.triangulateShape(q.map(x => new THREE.Vector2(x[0], x[1])), []).map(t => t.map(i => q[i]));
+  /* a parede, do chão à altura */
+  const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+  grupo.add(sombra(new THREE.Mesh(g, mat(parede, { flatShading: true }))));
+  const r = retanguloJusto(pts), nx = -r.ey, ny = r.ex, s = q => (q[0] - r.cu) * nx + (q[1] - r.cv) * ny;
+  if (ca.telhado !== 'laje') {
+    const inc = ca.telhado === 'telha' ? 0.51 : ca.telhado === 'fibro' ? 0.18 : 0.12, sobe = Math.min(r.meia * inc, 4), meia = Math.max(r.meia, 0.5);
+    const z = q => h + sobe * Math.max(0, 1 - Math.abs(s(q)) / meia);
+    for (const lado of [1, -1]) { const m = cortar(pts, q => lado * s(q)); if (m.length < 3) continue;
+      for (const t of tris(m)) T.tri(P(t[0][0], t[0][1], z(t[0]) + 0.03), P(t[1][0], t[1][1], z(t[1]) + 0.03), P(t[2][0], t[2][1], z(t[2]) + 0.03), teto);
+      /* (os oitões: da altura da parede até a água, onde a parede não é beiral) */
+      for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length], za = z(a), zb = z(b);
+        if ((Math.abs(s(a)) < 1e-3 && Math.abs(s(b)) < 1e-3) || (za - h < 0.03 && zb - h < 0.03)) continue;
+        T.quad(P(a[0], a[1], h), P(b[0], b[1], h), P(b[0], b[1], zb), P(a[0], a[1], za), parede); } }
+    return; }
+  /* a laje, a platibanda e a caixa d'água */
+  for (const t of tris(pts)) T.tri(P(t[0][0], t[0][1], h + 0.02), P(t[1][0], t[1][1], h + 0.02), P(t[2][0], t[2][1], h + 0.02), teto);
+  let ar2 = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; ar2 += a[0] * b[1] - b[0] * a[1]; }
+  const sg = ar2 > 0 ? 1 : -1, PL = 0.9, LB = 0.35, borda = misturar(parede, '#9a968c', 0.25);
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
+    const ix = -(b[1] - a[1]) / L * sg * LB, iy = (b[0] - a[0]) / L * sg * LB, a2 = [a[0] + ix, a[1] + iy], b2 = [b[0] + ix, b[1] + iy];
+    T.quad(P(a[0], a[1], h), P(b[0], b[1], h), P(b[0], b[1], h + PL), P(a[0], a[1], h + PL), parede);
+    T.quad(P(a[0], a[1], h + PL), P(b[0], b[1], h + PL), P(b2[0], b2[1], h + PL), P(a2[0], a2[1], h + PL), borda);
+    T.quad(P(a2[0], a2[1], h + 0.02), P(b2[0], b2[1], h + 0.02), P(b2[0], b2[1], h + PL), P(a2[0], a2[1], h + PL), misturar(parede, '#6f6c66', 0.3)); }
+  /* a caixa d'água, no meio do retângulo justo (ou no meio do maior triângulo, se o meio cair fora), alinhada com ele */
+  if (ca.n < 2) return;
+  const grande = ca.n >= 4, cw = grande ? 2.2 : 0.8, cd = grande ? 1.6 : 0.8, ch = grande ? 2.6 : 1.3;
+  let cu = r.cu, cv = r.cv;
+  const dentro = (u, v) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > v) !== (yj > v) && u < (xj - xi) * (v - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const cantos = (u, v, k) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [u + r.ex * cw * k * a + nx * cd * k * b, v + r.ey * cw * k * a + ny * cd * k * b]);
+  if (!dentro(cu, cv)) { let mx = 0; for (const t of tris(pts)) { const A = Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])); if (A > mx) { mx = A; cu = (t[0][0] + t[1][0] + t[2][0]) / 3; cv = (t[0][1] + t[1][1] + t[2][1]) / 3; } } }
+  const k = [1, 0.7, 0.5].find(k => cantos(cu, cv, k).every(q => dentro(q[0], q[1]))); if (!k) return;
+  const c = cantos(cu, cv, k), y0 = h + 0.02, y1 = h + ch * (k > 0.6 ? 1 : 0.8);
+  const corC = grande ? misturar(parede, '#bdbab2', 0.45) : (Math.round(cu * 7 + cv * 3) & 1 ? '#3f6fa8' : '#a9b0b2');
+  T.quad(P(c[0][0], c[0][1], y1), P(c[1][0], c[1][1], y1), P(c[2][0], c[2][1], y1), P(c[3][0], c[3][1], y1), grande ? misturar(teto, '#c9c6be', 0.5) : corC);
+  for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4]; T.quad(P(a[0], a[1], y0), P(b[0], b[1], y0), P(b[0], b[1], y1), P(a[0], a[1], y1), corC); } }
+
 /* ---- O DESENHO: as ruas, as calçadas, as casas, os prédios do mapa, os portões ---- */
 export function construirArredores(THREE, ficha, prep, casasMod) {
   const { ar, osm, MU, MV, cu, cv, calc, ruas, lotes } = prep, grupo = new THREE.Group();
@@ -148,12 +208,18 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     for (const b of destino.casas) { for (let i = 0; i < b.pos.length; i++) pos[o + i] = b.pos[i] / M; if (b.cor.length === b.pos.length) cor.set(b.cor, o); else cor.fill(0.8, o, o + b.pos.length); o += b.pos.length; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.computeVertexNormals();
     grupo.add(sombra(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })))); }
-  /* OS PRÉDIOS QUE O MAPA TEM (o contorno é do mapa; a altura, da ficha ou do tipo) e as áreas */
+  /* OS PRÉDIOS QUE O MAPA TEM (o contorno é do mapa; a altura, da ficha ou do tipo) e as áreas. O que tem `casa` — a ficha
+     tirada do Street View e do satélite (casas_streetview.py; dono, 23/12/2026: "Bote o street view pra modelar as casas ao
+     redor") — sobe os andares dele, com a parede da cor vista na rua e o telhado do tipo e da cor vistos de cima */
+  const T = Malha(); let comCasa = 0;
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue;
-    const o = (ar.predios && ar.predios[p.nome]) || {}, h = o.h || (+p.altura) || (+p.andares ? +p.andares * 3 : p.tipo === 'apartments' ? 36 : 7);
+    const o = (ar.predios && ar.predios[p.nome]) || {};
+    if (p.casa && !o.h) { predioDaCasa(THREE, T, P, p.pts, p.casa, grupo, mat, sombra); comCasa++; continue; }
+    const h = o.h || (+p.altura) || (+p.andares ? +p.andares * 3 : p.tipo === 'apartments' ? 36 : 7);
     const sh = new THREE.Shape(p.pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
     grupo.add(sombra(new THREE.Mesh(g, mat(o.cor || (p.tipo === 'apartments' ? '#d6d2c6' : '#b9b4a8'), { flatShading: true }))));
     const t = new THREE.ShapeGeometry(sh); t.rotateX(-Math.PI / 2); const m = new THREE.Mesh(t, mat(o.corTeto || '#8f8d88')); m.position.y = h + 0.05; m.receiveShadow = true; grupo.add(m); }
+  if (comCasa) grupo.add(sombra(T.malha()));
   for (const a of osm.areas) { if (a.pts.length < 4 || dentroDoEstadio(osm, a.pts)) continue;
     if (a.tipo === 'leisure=pitch') poli(a.pts, 0.06, /Quadra/.test(a.nome) ? '#b5553f' : '#4f9a55'); else if (a.tipo === 'leisure=park' || a.tipo === 'natural=wood') poli(a.pts, 0.06, '#6f9a5c'); }
   /* O NOME DAS RUAS, escrito no asfalto (uma vez cada, no trecho mais comprido dentro do quadro) */

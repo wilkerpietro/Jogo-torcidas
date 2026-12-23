@@ -18130,6 +18130,100 @@ ferramenta, com a mesma folga de 6 m:
   - tirar essas peças;
   - ou mudar a chegada ou o portão da visitante, que são marcas dele.
 
+## As casas em volta do Maracanã pelo Street View (dono, 23/12/2026)
+
+O dono pediu: "Bote o street view pra modelar as casas ao redor". Antes, todo prédio do mapa em volta do Maracanã saía como
+uma caixa cinza da mesma altura. Agora cada um tem a ficha dele: andares, térreo, cor da parede e o telhado (o tipo e a cor
+vistos de cima).
+
+### O que foi baixado
+
+- **O Street View, rua por rua:** 229 panoramas.
+  - É um ponto a cada 15 m nas ruas do bairro e a cada 20 m nas avenidas, só onde há prédio a até 35 m.
+  - Só entram as ruas que caem na cena (o quadro do mapa de perto, levado de volta para o lugar de antes).
+  - As fotos são quase todas de 2024-05; algumas são de 2026-02 a 2026-04, uma de 2022-06 e uma de 2014-04.
+  - Foram 5.454 pedaços, da cota de 14.000 do dia.
+- **O satélite:** é o que já tinha sido baixado para o estádio.
+- **O que fica fora do repositório:** as fotos e o satélite. No repositório entram só as medidas.
+
+### Como se mediu
+
+A ferramenta é `ferramentas/blender/casas_streetview.py`.
+
+- **A fachada:**
+  - É a parede do contorno do mapa que dá para a rua, com até 12 m de recuo (o jardim ou a garagem) e sem outro prédio no
+    meio.
+  - O panorama escolhido é o que a vê mais de frente, a uma distância de 4 a 30 m. Dos quatro melhores, fica o que tem
+    menos folha na frente.
+  - A parede é endireitada: cada pixel dela sai do panorama pelo rumo e pela elevação, com a câmera do carro a 2,5 m.
+- **A altura automática não serviu.** Ela olha onde o céu acaba, e engana em três casos: a fachada recuada (a escala
+  encolhe), a árvore na frente e o prédio mais alto atrás. Por isso os andares foram contados no olho, prédio a prédio, nas
+  folhas das fachadas endireitadas.
+- **A árvore:** as ruas daqui são de árvore grande.
+  - Quando ela tapa a fachada, o prédio foi visto de novo de um segundo panorama, mais de longe e de lado, com o pé do prédio
+    e as quinas da fachada desenhados por cima.
+  - O que se vê por cima ou de lado dá o número; ele fica marcado como estimado.
+- **O telhado sai do satélite, pixel a pixel:**
+  - **telha:** mais de 30% é barro, vermelho de verdade, mesmo o velho e escuro;
+  - **metal:** mais de 45% é claro e sem cor;
+  - **fibro:** mais de 40% é azulado (amianto);
+  - **laje:** o resto.
+  - A sombra que o prédio alto do lado joga no telhado não conta, porque é escura e azulada e a cena já tem a sombra dela.
+    Na primeira medida, ela deixou telhados quase pretos e transformou laje em amianto.
+  - A cor é a mediana da classe (na laje, a da metade mais clara).
+
+### A ficha
+
+São 167 prédios na cena:
+
+| De onde saiu | Prédios |
+|---|---|
+| A fachada à vista no Street View | 70 |
+| Tapada por árvore: o número de andares estimado pelo segundo panorama | 45 |
+| Sem panorama, pelo satélite e pelo que se sabe do lugar (a Escola Municipal Friedenreich, o Hospital Badim, os anexos e as guaritas do complexo) | 15 |
+| No miolo da quadra, que nenhuma rua mostra: pelo telhado (barro e amianto são casa de 2 andares, o claro e liso é galpão, a laje tem de 2 a 4 andares pelo tamanho) | 37 |
+
+- **Os andares:**
+  - 85 prédios têm 1 ou 2 andares;
+  - 42 têm 3 ou 4;
+  - 31 têm de 5 a 9;
+  - 9 têm 10 ou mais.
+- **O mais alto** é a torre creme de varandas de vidro da São Francisco Xavier, com 14 andares.
+- **Os telhados:** 126 de laje, 32 de barro, 5 de amianto e 4 de metal.
+- **A altura:** o térreo tem 3 m (3,8 m com loja, garagem, pilotis ou galpão) e cada andar de cima tem 2,9 m.
+- **Os arquivos:**
+  - `arredores/estadio-maracana.casas_revisao.json` é a leitura no olho: andares, térreo, as duas cores da parede, uma nota
+    e de onde saiu.
+  - `arredores/estadio-maracana.casas.json` é o resultado de `casas_streetview.py juntar`. Cada prédio é identificado pelo
+    número dele no `osm.mjs`, e o meio dele serve para conferir que o número ainda é o mesmo prédio.
+
+### Na cena do jogo
+
+- **`aproximar_arredores.py`:** cada prédio leva a ficha junto (`casa`), ande ele ou não. A parede da frente anda junto com
+  o pedaço.
+- **`arredores.mjs`:** o prédio com `casa` sobe os andares dele, com a parede da cor vista na rua. O telhado depende do
+  tipo:
+  - **barro:** duas águas, com a cumeeira no sentido comprido do retângulo justo do contorno, 27° de caimento (até 4 m) e os
+    oitões da cor da parede;
+  - **amianto:** duas águas baixas, de 10°;
+  - **galpão:** quase plano, com 7°;
+  - **laje:** plana, com a platibanda de 0,9 m e a caixa d'água. Vista de cima, a beira da platibanda tem a cor da parede e
+    desenha o contorno do prédio. A caixa d'água é de concreto no prédio de 4 andares ou mais e de plástico (azul ou cinza)
+    na casa.
+- **As casas inventadas dos lotes:**
+  - Com os prédios de verdade no lugar, elas só nasciam onde o mapa não tem prédio.
+  - Conferido no satélite, do lado do estádio das ruas que cercam o complexo isso é estacionamento, trilho, esplanada e a
+    beira da avenida.
+  - Ali elas não nascem mais. O contorno `MAR_COMPLEXO`, em `arredores_marcas.mjs`, corre no meio da Prof. Eurico Rabelo e
+    da pista de cima da Av. Maracanã.
+  - Das 89, ficaram 33, nos vãos dos quarteirões do bairro.
+
+### Conferido
+
+- **A cena dos arredores e as duas variantes do Fla-Flu:** todos os bondes têm caminho até o portão.
+  - A máscara de onde se anda e os marcadores saem iguais aos de antes; só a imagem mudou.
+- **Os arredores dos outros 18 estádios com marcas** saem iguais aos de antes.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

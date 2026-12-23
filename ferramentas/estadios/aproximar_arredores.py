@@ -30,6 +30,8 @@ O arquivo de pedaços:
 
 Por enquanto supõe o norte da ficha igual ao rumo das marcas do dono (sem giro), como no Maracanã.
 Pra experimentar sem mexer nos arquivos do estádio: APROX_CFG=<outro .json> APROX_SAIDA=<outra saída>.
+Se existir arredores/<id>.casas.json (casas_streetview.py juntar), cada prédio leva a ficha dele (`casa`: andares, altura,
+térreo, paredes, telhado e a parede da frente, que anda junto).
 
   python3 ferramentas/estadios/aproximar_arredores.py estadio-maracana
 """
@@ -240,16 +242,29 @@ n_ruas = len(OSM['ruas'])
 ruas = novas_linhas(OSM['ruas'])
 trilhos = novas_linhas(OSM.get('trilhos', []))
 
+# as casas medidas pelo Street View e pelo satélite (casas_streetview.py juntar, dono, 23/12/2026: "Bote o street view pra
+# modelar as casas ao redor"): cada uma vai junto com o prédio dela — andares, altura, térreo, paredes e telhado
+CASAS = json.loads((ARR / (ID + '.casas.json')).read_text())['predios'] if (ARR / (ID + '.casas.json')).exists() else {}
+CAMPOS = ('n', 'h', 'terreo', 'parede', 'parede2', 'telhado', 'teto', 'frente')
+n_casa, n_errada = 0, 0
+
 # os prédios: o de dentro de um pedaço anda inteiro; o que fica e é coberto sai
 predios, sai_p = [], 0
-for p in OSM['predios']:
+for k_, p in enumerate(OSM['predios']):
     if len(p['pts']) < 3: predios.append(p); continue
     q = Polygon(p['pts']).buffer(0); c = q.centroid
+    ca = CASAS.get(str(k_))
+    if ca and math.dist(ca['c'], (c.x, c.y)) > 1.5: n_errada += 1; ca = None   # (o número já é de outro prédio: o mapa mudou)
+    if ca: p = dict(p, casa={k: ca[k] for k in CAMPOS if k in ca}); n_casa += 1
     i = next((k for k, d in enumerate(DONO) if d.contains(c)), None)
     if i is not None:
-        predios.append(dict(p, pts=[r2(x) for x in affinity.translate(Polygon(p['pts']), *PED[i]['d']).exterior.coords]))
+        dx, dy = PED[i]['d']
+        p = dict(p, pts=[r2(x) for x in affinity.translate(Polygon(p['pts']), dx, dy).exterior.coords])
+        if ca and 'frente' in p['casa']: p['casa'] = dict(p['casa'], frente=[r2((x + dx, y + dy)) for x, y in p['casa']['frente']])
+        predios.append(p)
     elif COBRE_P.intersects(q): sai_p += 1
     else: predios.append(p)
+if CASAS: log('casas do Street View: %d de %d prédios levam a ficha%s' % (n_casa, len(CASAS), ' (%d com o número trocado ficaram sem)' % n_errada if n_errada else ''))
 
 # as áreas: recortadas (a esplanada do complexo fica com o buraco do pedaço que chegou); as de linha, como as ruas
 areas = []
