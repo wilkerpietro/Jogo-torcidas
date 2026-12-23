@@ -34,6 +34,7 @@
    chapado (cor lisa, sem textura): um lote a cada 7 a 12 m, dos dois lados
    de cada rua, onde couber.
    ========================================================= */
+import { raioDe } from './estadio_lowpoly.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
 const M = 34 / 1.75;
@@ -112,9 +113,17 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   const faixa = (pts, meia, y, h) => { for (let k = 0; k < pts.length - 1; k++) { const ax = pts[k][0], ay = pts[k][1], bx = pts[k + 1][0], by = pts[k + 1][1], L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L * meia, ny = (bx - ax) / L * meia;
       C.quad(P(ax + nx, ay + ny, y), P(bx + nx, by + ny, y), P(bx - nx, by - ny, y), P(ax - nx, ay - ny, y), h); }
     for (const p of pts) for (let i = 0; i < 12; i++) { const a0 = i * 30 * RAD, a1 = (i + 1) * 30 * RAD; C.tri(P(p[0], p[1], y), P(p[0] + Math.cos(a0) * meia, p[1] + Math.sin(a0) * meia, y), P(p[0] + Math.cos(a1) * meia, p[1] + Math.sin(a1) * meia, y), h); } };
-  const poli = (pts, y, h) => { const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(h)); m.position.y = y; m.receiveShadow = true; grupo.add(m); };
-  /* o chão dos quarteirões */
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry((MU + 60) * 2, (MV + 60) * 2), mat(ar.corQuadra || '#8d887d')); m.rotation.x = -Math.PI / 2; m.position.set(cu, 0.0, -cv); m.receiveShadow = true; grupo.add(m); }
+  /* (o estádio cavado no terreno — `chao.nivel` e `chao.buraco` da ficha, o Mineirão: o grupo dos arredores sobe pro nível da
+     esplanada, e o chão e os pisos que cobrem o meio do estádio se abrem na parede de fora) */
+  const chF = ficha.chao || {}, cavado = !!(chF.nivel && chF.buraco);
+  const buraco = () => new THREE.Path(Array.from({ length: 240 }, (_, i) => { const a = i * 1.5, r = raioDe(a, chF.buraco); return new THREE.Vector2(Math.cos(a * RAD) * r, Math.sin(a * RAD) * r); }));
+  const cobreMeio = pts => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const yi = pts[i][1], yj = pts[j][1]; if ((yi > 0) !== (yj > 0) && 0 < (pts[j][0] - pts[i][0]) * (0 - yi) / (yj - yi) + pts[i][0]) c = !c; } return c; };
+  const poli = (pts, y, h) => { const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))); if (cavado && cobreMeio(pts)) sh.holes.push(buraco()); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(h)); m.position.y = y; m.receiveShadow = true; grupo.add(m); };
+  /* o chão dos quarteirões (aberto no buraco do estádio, quando ele é cavado no terreno) */
+  if (cavado) { const W = MU + 60, H = MV + 60, sh = new THREE.Shape([[cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H]].map(([x, y]) => new THREE.Vector2(x, y)));
+    sh.holes.push(buraco());
+    const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(ar.corQuadra || '#8d887d')); m.receiveShadow = true; grupo.add(m); }
+  else { const m = new THREE.Mesh(new THREE.PlaneGeometry((MU + 60) * 2, (MV + 60) * 2), mat(ar.corQuadra || '#8d887d')); m.rotation.x = -Math.PI / 2; m.position.set(cu, 0.0, -cv); m.receiveShadow = true; grupo.add(m); }
   /* as calçadas, o asfalto e a faixa do meio das ruas maiores */
   for (const r of ruas) if (r.tipo !== 'service') faixa(r.pts, r.larg / 2 + calc, 0.05, r.tipo === 'pedestrian' ? '#c9c2b0' : '#b9b5aa');
   for (const r of ruas) if (r.tipo !== 'pedestrian') faixa(r.pts, r.larg / 2, r.tipo === 'service' ? 0.085 : 0.09, r.tipo === 'service' ? '#646569' : r.larg >= 10 ? '#4f5054' : '#57585c');

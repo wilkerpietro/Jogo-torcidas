@@ -138,7 +138,7 @@ window.assarArredores = async function (id) {
   const prep = preparar(ficha);
   const casas = await import('/cenario3d/js/casas3d.js');
   const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: ar.entorno || [] }));
-  const fora = construirArredores(THREE, ficha, prep, casas); scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
   tela(WA, HA);
   const cam = new THREE.OrthographicCamera(-WA / 2 / s, WA / 2 / s, HA / 2 / s, -HA / 2 / s, 1, 1000);
@@ -171,7 +171,7 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
   const ar = ficha.arredores, prep = preparar(ficha), casas = await import('/cenario3d/js/casas3d.js');
   const { scene } = montar(Object.assign({}, ficha, { entorno: ar.entorno || [] }));
-  const fora = construirArredores(THREE, ficha, prep, casas); scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
   /* (`parte`: 'estadio' ou 'arredores', pra caber em arquivos menores; sem ela, os dois juntos) */
   const raiz = new THREE.Group(); raiz.name = id + (parte ? '-' + parte : '');

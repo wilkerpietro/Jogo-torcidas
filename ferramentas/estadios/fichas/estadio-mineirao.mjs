@@ -85,12 +85,41 @@ const PAR = ([de, ate], c0, c1, mais) => { const m = (de + ate) / 2, larg = (ate
 const OESTE = [33, 147], LESTE = [222, 318], CANTOS = [38, 142, 214, 326], PASSO = 2.2;
 /* o telhado: a abertura, a divisa da membrana com o anel de concreto, a beira de fora dos pórticos */
 const ABERTURA = E(85, 54), DIVISA = E(111, 79), BEIRA = E(141, 109);
+/* A ESPLANADA FICA 15 M ACIMA DO GRAMADO (dono, 23/12/2026, com a foto da fachada vista da esplanada e a aérea das placas
+   solares): o estádio foi cavado no terreno. De fora a parede tem uns 16 m até o anel do telhado (na foto da esplanada,
+   medida pelo vão de 8,7 m entre dois pórticos), e por dentro o alto do lance de cima fica a 29 m do gramado. A sombra da
+   fachada no satélite (uns 21 m no chão) e a da beira da lona no gramado (uns 33 m, de 28,5 m de altura) dão o mesmo: o alto
+   da fachada a uns 18 m da esplanada. Entra-se pela esplanada no meio, entre os dois lances */
+const NIVEL = 15;
 /* as tendas brancas das entradas, em volta da esplanada */
-const TENDA = (u, v, giro) => ({ u, v, w: 20, d: 7, h: 4, cor: '#eeeeea', giro });
+const TENDA = (u, v, giro) => ({ u, v, w: 20, d: 7, h: 4, y: NIVEL, cor: '#eeeeea', giro });
+/* O TELÃO (a foto de dentro com o telão, 23/12/2026): a tela preta de uns 14 × 8,5 m pendurada na beira da abertura atrás de
+   cada gol, dentro da caixa de treliça cinza, com a passarela embaixo */
+const TELAO = sg => [{ u: sg * 81.2, v: 0, w: 0.8, d: 14, h: 8.5, y: 19.4, cor: '#141518' },
+  /* (as costas dos módulos, a armação de aço clara por trás, a passarela embaixo e os dois tirantes até a beira) */
+  { u: sg * 82.6, v: 0, w: 0.4, d: 15.2, h: 9.4, y: 19, cor: '#33363a' },
+  ...[-7.6, -3.8, 0, 3.8, 7.6].map(dv => ({ u: sg * 83.1, v: dv, w: 0.5, d: 0.4, h: 10.2, y: 18.6, cor: '#8a8f94' })),
+  ...[18.6, 23.5, 28.4].map(y => ({ u: sg * 83.1, v: 0, w: 0.5, d: 15.6, h: 0.4, y, cor: '#8a8f94' })),
+  { u: sg * 82, v: 0, w: 2.8, d: 15.6, h: 0.4, y: 18.6, cor: '#6a6f74' }]
+/* O ENTORNO DO MAPA (OpenStreetMap, © colaboradores do OpenStreetMap, ODbL), no quadro da ficha: as avenidas em volta da
+   esplanada, os canteiros verdes e a mata da UFMG do lado leste; as árvores, mancha por mancha, do satélite */
+const RUAS = [[14,[[33.2,-180],[96.3,-145.7]]],[14,[[138.2,-143.8],[225,-99.4]]],[14,[[-88.1,180],[-203.1,117.3],[-260,88.7]]],[5,[[-259,-160.8],[-245.7,-180]]],[5,[[-223.7,-180],[-245.1,-153.7],[-247.1,-149.5],[-260,-120.5]]],[5,[[194.9,149.6],[107.1,180]]],[5,[[-184.3,-113.6],[-161,-138.8],[-159.2,-140.3],[-53.2,-180]]],[5,[[-240.5,-94.1],[-199.7,-160.7],[-195.8,-165.3],[-172.9,-180]]],[5,[[-26.8,-180],[-184.3,-113.6],[-201.1,-105.9],[-260,-83.2]]],[5,[[-260,-159.6],[-259,-160.8]]],[5,[[228.2,155.9],[222.6,152.4],[218.5,149.8],[204.1,141.1],[201.3,140.3],[199.1,141],[194.9,149.6],[185.1,169],[183.4,171.2],[181.4,172.4],[159.9,180]]],[5,[[80.5,180],[79.3,174.8],[80.6,171.5],[189.3,129.6],[193.3,128.9],[198,130.5],[221.9,143.6],[226,145.7],[231.8,149.1]]],[5,[[250.4,113.8],[244,110.4],[227.8,101.9]]],[5,[[27.5,-180],[22.8,-170.9],[21.1,-167.7],[19.4,-164.4]]],[5,[[-118.7,120],[-121.9,126.4],[-125.2,132.8],[-128.7,139.8]]],[5,[[244.1,125.8],[237.7,122.3],[234,120.3],[217.2,111.2]]],[5,[[199.4,117.1],[227.5,133],[231.2,135.1],[237.3,138.6]]],[14,[[-52.2,180],[-59.9,175.9],[-65.5,172.8],[-128.7,139.8],[-179.4,111.9],[-260,67.7]]],[14,[[215.5,180],[227.8,156.7],[228.2,155.9],[231.8,149.1],[237.3,138.6],[244.1,125.8],[250.4,113.8],[260,95.9]]],[14,[[260,132.2],[259.4,133.4],[252.8,145.6],[242.3,165.1],[240,169.5]]],[14,[[225,-99.4],[260,-81.7]]],[14,[[240.7,-73.1],[260,-63]]],[14,[[207.4,-90.3],[240.7,-73.1]]],[14,[[96.3,-145.7],[207.4,-90.3]]],[14,[[72,-180],[138.2,-143.8]]],[5,[[-259,-160.8],[-260,-158.4]]],[14,[[240,169.5],[234.3,180]]],[5,[[-260,-86.9],[-240.5,-94.1],[-216.6,-103.5],[-214.4,-106],[-187.9,-149.1],[-183.7,-153.6],[-144.2,-180]]],[5,[[-259,-160.8],[-245.1,-153.7]]]];
+export const VERDES = [[[-202.4,-112.4],[-176.4,-145.7],[-174.2,-147.6],[-111.4,-191],[-107.8,-192.5],[-62.9,-210.2],[-60,-210],[-27.5,-194.1],[-26.6,-193],[-26.3,-191.5],[-27,-190],[-28.4,-189.2],[-29.5,-189.1],[-41.7,-195.1],[-44.4,-195.6],[-101.2,-176.3],[-104.6,-174.8],[-170.4,-141.3],[-172,-139.6],[-197.4,-109.1],[-198.9,-108.7],[-200.4,-109.1],[-201.5,-109.8],[-202.2,-110.9],[-202.4,-112.4]],[[-89.8,-227.7],[-96.4,-230.0],[-135.6,-230.0],[-185.5,-202.8],[-188.2,-201],[-230.2,-158.6],[-232.9,-155.3],[-256.2,-106],[-258.1,-103.7],[-275.4,-90.3],[-276.1,-88.5],[-275.6,-86.4],[-274.1,-85.2],[-272.3,-84.9],[-249.6,-98],[-247.6,-100.3],[-221.7,-148.4],[-219.3,-151.9],[-182.1,-189.2],[-179.1,-190.9],[-113.6,-225.7],[-111.2,-225.9],[-89.9,-226.1],[-89.4,-226.2],[-89,-226.7],[-89.1,-227.3],[-89.8,-227.7]],[[-300.0,-108.0],[-289.6,-134.9],[-287.1,-139.7],[-244.1,-198.7],[-241.2,-201.4],[-185.6,-230.0],[-198.6,-230.0],[-250.8,-208],[-253.9,-205.9],[-289.4,-176.4],[-300.0,-162.8]],[[-276.1,-69.1],[-300.0,-59.2],[-300.0,-49.1],[-272.4,-56.5],[-271.3,-58.7],[-274.4,-68.1],[-276.1,-69.1]],[[36.3,191.4],[32,178.8],[32.1,177.5],[60.7,168],[61.5,168.3],[76.4,213.5],[38,190.4],[36.3,191.4]]];
+const MATA = [[-9.8,-230.0],[104.8,-181.6],[231.7,-111.9],[257.3,-130.3],[254,-157.5],[250.6,-168.8],[268.1,-175.3],[286.9,-171.9],[292.1,-154],[300.0,-150.8],[300.0,-230.0]];
+export const ARVORES = [[-168.8,208.2,4.8,3,1],[-162.1,207.7,4.3,3.2,1],[-135.1,207.7,8.7,3,1],[-84.8,195.9,19.2,19.4,11],[-13.6,208.0,8.7,3,1],[128.3,205.7,19.7,8.9,5],[159.2,191.3,6.4,3,1],[150.4,201.0,19.7,13.5,11],[177.0,186.1,19.7,13.5,9],[170.4,197.9,18.7,13.3,7],[240.7,197.6,13.7,18.5,8],[-177.6,205.0,6.9,5.9,1],[-100.6,202.9,7.1,8.0,2],[213.7,200.8,10.3,9.4,4],[-256.8,196.2,6.6,7.3,1],[-41.1,195.2,3.9,4.8,1],[221.3,188.3,8.2,9.6,3],[-127.7,190.2,5.3,3.7,1],[-19.7,184.9,9.4,3.9,1],[-69.3,183.0,3.7,4.3,1],[-100.4,180.3,9.4,7.8,2],[-33.8,180.7,8.2,6.2,1],[255.7,171.0,7.5,22.2,5],[57.8,179.0,3.9,3,1],[-166.9,166.8,18.5,20.3,9],[227.7,173.8,7.3,8.0,2],[76.1,166.5,17.6,8.5,2],[190.8,167.5,5.9,5.3,1],[208.3,120.3,17.4,13.0,6],[207.9,137.0,17.6,16.7,10],[206.6,157.1,15.8,16.9,10],[224.7,115.7,17.6,16.9,11],[218.7,139.2,5.0,16.7,4],[-137.8,160.3,3.4,6.4,1],[96.2,158.4,8.5,5.3,1],[-160.1,154.9,5.0,4.3,1],[-225.4,124.2,22.6,13.3,11],[-221.4,136.9,19.0,13.3,7],[-245.7,126.9,8.2,8.0,3],[-249.9,109.5,16.2,13.3,6],[244.3,97.6,14.4,14.9,7],[-149.8,92.9,11.4,10.3,3],[257.3,-46.1,4.1,6.4,1],[226.8,-65.0,5.0,5.5,1],[257.4,-67.5,4.3,7.1,1],[197.9,-81.7,16.7,13.0,7],[-196.2,-111.2,11.7,10.3,4],[-249.2,-112.4,8.5,11.4,3],[115.2,-196.5,20.8,20.3,12],[123.1,-178.3,9.4,10.3,4],[138.9,-199.2,20.8,20.3,11],[142.7,-171.3,20.8,20.1,16],[142.0,-156.6,11.0,4.3,1],[166.6,-195.6,20.8,20.3,15],[166.6,-171.1,20.8,20.1,17],[174.0,-147.1,20.3,18.5,8],[195.9,-197.4,20.8,20.3,16],[195.2,-170.7,20.8,20.1,13],[195.5,-147.5,20.8,20.3,9],[189.2,-130.9,5.5,3.9,1],[219.9,-198.0,20.8,20.3,18],[220.4,-170.5,20.8,20.1,16],[219.4,-146.4,20.8,20.3,15],[224.4,-125.8,16.2,13.5,9],[246.2,-197.1,20.8,20.3,17],[246.0,-168.7,20.8,20.1,10],[241.8,-149.8,19.9,20.3,5],[241.8,-119.4,16.0,20.3,11],[136.6,-112.7,5.7,5.9,1],[-237.1,-120.3,6.9,3.7,1],[202.3,-130.7,14.9,14.9,6],[-182.2,-128.4,8.0,6.6,2],[-203.3,-130.8,6.9,6.6,2],[-242.9,-136.6,9.8,7.3,2],[130.3,-136.4,7.5,5.9,2],[85.9,-144.0,19.7,16.5,8],[240.1,-137.8,7.1,5.7,2],[-254.3,-147.8,8.2,11.0,3],[250.3,-148.4,5.5,3.4,1],[156.7,-150.5,7.3,4.8,1],[93.5,-157.0,5.9,5.0,1],[46.1,-161.6,6.9,7.1,1],[-198.7,-180.3,13.7,18.7,7],[104.4,-173.4,7.8,6.2,2],[107.5,-183.7,5.0,10.3,2],[-223.3,-190.5,3.9,4.3,1],[55.2,-195.4,6.6,7.5,2],[-92.1,-198.8,6.9,9.4,2],[-171.9,-202.9,11.2,11.7,4],[62.0,-207.2,14.4,4.3,2],[81.7,-206.1,14.4,7.5,3],[-108.6,-207.6,7.3,4.1,1]];
+
+/* PRA CENA DOS ARREDORES (arredores_marcas.mjs): o MINEIRINHO (o Ginásio Jornalista Felipe Drummond, do outro lado da Avenida
+   Antônio Abrahão Caram — a foto aérea das placas solares, 23/12/2026): o mapa só traz o contorno dele, de uns 145 m; aqui ele
+   sai redondo, com a parede de concreto e o teto quase chato. E a MATA da UFMG, do lado sudeste (o contorno do mapa, cortado no
+   quadro dos arredores), com uma touceira de árvores a cada 24 m fora das ruas */
+export const MINEIRINHO = { tipo: 'cupula', u: 408.5, v: 233.5, r: 72, h: 16, calota: 6, cor: '#d6d2c8', cor2: '#cbc7bd' };
+export const MATA_AR = [[[-207.1,-340.0],[-200.2,-333.4],[-167.5,-314.1],[-114.2,-279.5],[-79.4,-259.7],[-61.2,-251.7],[104.8,-181.6],[231.7,-111.9],[257.3,-130.3],[254,-157.5],[250.6,-168.8],[268.1,-175.3],[286.9,-171.9],[292.1,-154],[307.7,-147.7],[319,-155.1],[324.7,-166.1],[337.8,-158.5],[340.0,-153.7],[340.0,-293.9],[301.7,-340.0],[-304.6,-340.0],[-307.1,-336.6],[-320.9,-317.6],[-329.7,-302.5],[-328.3,-299.1],[-326.3,-297.2],[-322.2,-297.7],[-318.1,-300.2],[-312.1,-305.4],[-296.7,-331.7],[-281.2,-340.0]],[[-340.0,-177.6],[-332.8,-199],[-324.3,-228.2],[-329.4,-234.8],[-339.3,-247.1],[-340.0,-247.1]]];
+export const ARVORES_MATA = [[-132.0,-312],[-108.0,-312],[-84.0,-312],[-96,-288],[-60.0,-312],[-72,-288],[-36.0,-312],[-48,-288],[-36.0,-264],[-12.0,-312],[-24,-288],[-12.0,-264],[12.0,-312],[0,-288],[12.0,-264],[0,-240],[36.0,-312],[24,-288],[36.0,-264],[24,-240],[60.0,-312],[48,-288],[60.0,-264],[48,-240],[60.0,-216],[84.0,-312],[72,-288],[84.0,-264],[72,-240],[84.0,-216],[108.0,-312],[96,-288],[108.0,-264],[96,-240],[108.0,-216],[96,-192],[132.0,-312],[120,-288],[132.0,-264],[120,-240],[132.0,-216],[120,-192],[132.0,-168],[156.0,-312],[144,-288],[156.0,-264],[144,-240],[156.0,-216],[144,-192],[156.0,-168],[180.0,-312],[168,-288],[180.0,-264],[168,-240],[180.0,-216],[168,-192],[180.0,-168],[204.0,-312],[192,-288],[204.0,-264],[192,-240],[204.0,-216],[192,-192],[204.0,-168],[192,-144],[228.0,-312],[216,-288],[228.0,-264],[216,-240],[228.0,-216],[216,-192],[228.0,-168],[216,-144],[228.0,-120],[252.0,-312],[240,-288],[252.0,-264],[240,-240],[252.0,-216],[240,-192],[240,-144],[276.0,-312],[264,-288],[276.0,-264],[264,-240],[276.0,-216],[264,-192],[300.0,-312],[288,-288],[300.0,-264],[288,-240],[300.0,-216],[288,-192],[300.0,-168],[324.0,-312],[312,-288],[324.0,-264],[312,-240],[324.0,-216],[312,-192],[324.0,-168]];
+
 
 export default {
   id: 'estadio-mineirao', alambrado: false, muro: false, nome: 'Mineirão', clubes: ['cruzeiro'], norte: 8.6, vazado: 0.2, folga: 30,
-  chao: { cor: '#8f8a80', esplanada: E(172, 140), corEsplanada: '#bdb6a6' },
+  chao: { cor: '#bdb6a6', nivel: NIVEL, buraco: TOPO, corFundo: '#77746c' },
   campo: { corMargem: '#4f9353' },
   corMureta: '#d9d6cc',
   aneis: [
@@ -127,33 +156,50 @@ export default {
   coberturasAnel: [
     /* o anel de concreto com as placas solares entre as nervuras dos 88 pórticos: inteiro por fora das cadeiras, transparente
        por cima delas (a regra do Beira-Rio, dono, 14/11/2026) */
-    { fora: BEIRA, dentro: TOPO, h: 33, cai: 0.2, n: 88, cor: '#4b5564', cor2: '#465060', corNervura: '#d6d1c4', larguraNervura: 0.5, opaca: true,
+    /* (as nervuras são as vigas de concreto que saem de cada pórtico por cima do anel, um terço do vão entre dois deles: a
+       aérea das placas solares, 23/12/2026) */
+    { fora: BEIRA, dentro: TOPO, h: 33, cai: 0.2, n: 88, cor: '#4a6aa3', cor2: '#44629a', corNervura: '#c9c4ba', larguraNervura: 0.75, opaca: true,
       bordaFora: { larg: 1.2, cor: '#d6d1c4' } },
-    { fora: TOPO, dentro: DIVISA, h: 32.8, cai: 0.8, n: 88, cor: '#4b5564', cor2: '#465060', nervuras: false },
+    { fora: TOPO, dentro: DIVISA, h: 32.8, cai: 0.8, n: 88, cor: '#4a6aa3', cor2: '#44629a', corNervura: '#c9c4ba', larguraNervura: 0.75,
+      corBaixo: '#8f8d86', luzBaixo: 0.12, trelicasBaixo: { alt: 3.4, cor: '#5d6266', cada: 1, voltas: [0.5], zigue: true, corda: 0.35 } },
     /* a membrana branca, do anel até a abertura */
-    { fora: DIVISA, dentro: ABERTURA, h: 32, cai: 3.5, n: 88, cor: '#f3f1ea', cor2: '#eeece4', nervuras: false,
-      bordaDentro: { larg: 1.6, cor: '#b9bcbe' } }
+    /* (por baixo dela, a treliça espacial cinza das duas fotos de dentro: uma treliça em cada pórtico, do anel até a abertura,
+       duas voltas no meio e a treliça grossa da beira da abertura) */
+    /* (a lona é translúcida: de dentro ela é clara, e a treliça escura aparece contra ela) */
+    { fora: DIVISA, dentro: ABERTURA, h: 32, cai: 3.5, n: 88, cor: '#f3f1ea', cor2: '#eeece4', nervuras: false, corBaixo: '#d9dad8', luzBaixo: 0.55,
+      bordaDentro: { larg: 1.6, cor: '#b9bcbe' },
+      trelicasBaixo: { alt: 3, cor: '#5d6266', cada: 1, voltas: [0.33, 0.66], zigue: true, corda: 0.35 }, trelicaBorda: { f: 0, alt: 3.6, cor: '#7a7e82' } }
   ],
-  /* os pórticos de concreto, inclinados, em volta da fachada */
-  fachada: { cor: '#c9c3b4', pilares: { n: 88, h: 32, pe: 8, topo: 1, esp: 1.3, fundo: 2.6, cor: '#d6d1c4', contorno: TOPO } },
+  /* A FACHADA (a foto da esplanada e a aérea, 23/12/2026): os 88 pórticos de concreto são lâminas encostadas na parede, com a
+     face de fora inclinada pra fora e, em cima, o dente que passa do anel do telhado; a parede, da esplanada pra cima, tem o
+     térreo claro, duas galerias escuras com a faixa clara da laje entre elas e o paredão liso até o anel */
+  fachada: { cor: '#c9c3b4',
+    /* (o pórtico sai 1,8 m da parede no pé e 6 m na ponta do dente, que fica uns 3,5 m acima do alto da parede; a beira de
+       cima do dente desce da ponta até a parede. As faixas, medidas na foto da esplanada: térreo de 4,4 m, galeria escura de
+       1,8 m, laje clara de 1,7 m, galeria de 1,8 m e o paredão de 7,9 m até o anel) */
+    pilares: { n: 88, esp: 1.8, cor: '#dedbd3', contorno: TOPO, perfil: [[-0.6, NIVEL - 1], [1.8, NIVEL - 1], [1.8, NIVEL], [6, 36.3], [4.8, 36.6], [-0.6, 33.4]] },
+    galerias: { fora: TOPO, passo: 1.5, faixas: [[NIVEL, NIVEL + 4.4, '#c9c6be', -0.06], [NIVEL + 4.4, NIVEL + 6.2, '#26231f', -0.06], [NIVEL + 6.2, NIVEL + 7.9, '#cdcac2', -0.06],
+      [NIVEL + 7.9, NIVEL + 9.7, '#26231f', -0.06], [NIVEL + 9.7, 32.6, '#d1cec6', -0.06]] } },
   blocos: [
     /* os dois telões pendurados na beira da abertura */
-    { u: 84, v: 0, w: 2, d: 18, h: 8, y: 20, cor: '#16171a' }, { u: -84, v: 0, w: 2, d: 18, h: 8, y: 20, cor: '#16171a' },
+    ...TELAO(1), ...TELAO(-1),
     /* os bancos de teto de vidro, do lado oeste */
     { u: -12, v: 42.5, w: 17, d: 2.6, h: 2.2, cor: '#cfdedd' }, { u: 18, v: 42.5, w: 23, d: 2.6, h: 2.2, cor: '#cfdedd' },
     TENDA(-54, 124, 8), TENDA(62, 120, -8), TENDA(158, 36, 78), TENDA(36, -126, 4), TENDA(-44, -124, -4), TENDA(-156, -38, 80)
   ],
-  /* a câmera de uma das fotos do dono: do canto sudeste, olhando o campo e o lado oeste */
-  vista: [-70, 14, -45, 45, 5, 28],
+  /* a câmera da foto aérea das placas solares (23/12/2026): do sul, alto, olhando pro norte */
+  vista: [-420, 104, 20, 0, 22, 0, 24],
   entorno: [
     /* em cima à esquerda (sudoeste): as quadras vermelhas da esplanada */
     { tipo: 'quadra', u: -168, v: 82, w: 22, d: 14, cor: '#c96a5a' }, { tipo: 'quadra', u: -138, v: 92, w: 20, d: 12, cor: '#c96a5a' },
     { tipo: 'quadra', u: -152, v: 108, w: 14, d: 12, cor: '#5f8f6a' },
-    /* embaixo à direita (nordeste): a avenida arborizada; embaixo à esquerda, o estacionamento */
-    { tipo: 'rua', de: [-10, -205], ate: [240, -62], larg: 24 }, { tipo: 'arvores', u: 150, v: -138, w: 60, d: 16, n: 12 },
+    /* embaixo à esquerda, o estacionamento */
     { tipo: 'estacionamento', u: -130, v: -150, w: 110, d: 34, cheio: 0.15 },
-    /* em cima (oeste): a avenida */
-    { tipo: 'rua', de: [-240, 146], ate: [10, 190], larg: 22 }
+    /* a mata e os canteiros verdes do mapa, as avenidas e as árvores do satélite (tudo no chão da esplanada, 15 m acima do
+       gramado) */
+    { tipo: 'piso', pts: MATA, padrao: 'liso', cor: '#5f7f4f' }, ...VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
+    { tipo: 'ruas', lista: RUAS },
+    ...ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))
   ],
   /* a Máfia Azul (e a Galoucura, quando o Atlético manda) no lance de baixo do fundo sul, o Amarelo; a visitante no lance de
      cima da ponta norte da lateral oeste, o Roxo Superior do portão A; os outros bondes da casa no lance de baixo do leste */

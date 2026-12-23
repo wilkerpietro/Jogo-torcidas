@@ -36,6 +36,7 @@
 import { solidoDe } from './arredores_padrao.mjs';
 import { preparar } from './arredores.mjs';
 import { EM_VOLTA as MAR_EM_VOLTA, MARACANAZINHO } from './fichas/estadio-maracana.mjs';
+import { MINEIRINHO, MATA_AR, ARVORES_MATA, VERDES as MIN_VERDES, ARVORES as MIN_ARVORES } from './fichas/estadio-mineirao.mjs';
 
 const RAD = Math.PI / 180;
 
@@ -76,7 +77,15 @@ export const AJUSTES = {
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
     variantes: {
       'flamengo@fluminense': { sel: { chM: [8, 9], enM: [0, 1], chV: [10, 11], enV: [12] } },
-      'fluminense@flamengo': { sel: { chM: [8, 9], enM: [0, 1], chV: [10, 11], enV: [12] } } } }
+      'fluminense@flamengo': { sel: { chM: [8, 9], enM: [0, 1], chV: [10, 11], enV: [12] } } } },
+  /* Mineirão (dono, 23/12/2026, com a foto aérea das placas solares): o Mineirinho em pé (o mapa só tem o contorno dele, e a
+     casa do mapa sai rasa debaixo da cúpula), a mata da UFMG do lado sudeste sem casas dentro, os canteiros verdes da esplanada
+     e as árvores do satélite em volta */
+  'estadio-mineirao': { predios: { 'Estádio Jornalista Felipe Drummond': { h: 0.3 } }, reservas: [...MATA_AR, ...MIN_VERDES],
+    entorno: [{ ...MINEIRINHO, w: 2 * MINEIRINHO.r, d: 2 * MINEIRINHO.r },
+      ...MATA_AR.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5f7f4f' })), ...MIN_VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
+      ...ARVORES_MATA.map(([u, v]) => ({ tipo: 'arvores', u, v, w: 22, d: 22, n: 4 })), ...MIN_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],
+    tiras: [Array.from({ length: 36 }, (_, i) => [MINEIRINHO.u + (MINEIRINHO.r + 1) * Math.cos(i * 10 * RAD), MINEIRINHO.v + (MINEIRINHO.r + 1) * Math.sin(i * 10 * RAD)])] }
 };
 const dentroPoli = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const VIAS = new Set(['trunk', 'primary', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'living_street', 'unclassified', 'pedestrian', 'service']);
@@ -139,7 +148,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     ...(o.tiras || []).map(t => ({ pts: t, tira: true }))
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno: o.entorno || [],
+  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno: o.entorno || [], ...(o.reservas ? { reservas: o.reservas } : {}),
     vista: [quadro.cu - quadro.u * 0.25, 170, quadro.cv + quadro.v * 1.1, quadro.cu, 0, quadro.cv] }, o.soFora ? { soFora: true } : {});
 
   /* OS PORTÕES: de cada entrada marcada, anda-se em direção ao meio do campo pelo chão até ele acabar — é a parede do

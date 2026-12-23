@@ -388,7 +388,18 @@ export function construir(THREE, ficha) {
 
   /* ---- o chão, a esplanada e o gramado ---- */
   const ch = ficha.chao || {};
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), mat(ch.cor || '#8f8f8a')); m.rotation.x = -Math.PI / 2; m.position.y = -0.05; m.receiveShadow = true; cena.add(m); }
+  /* O CAMPO ENTERRADO (o Mineirão; dono, 23/12/2026, com a foto da fachada vista da esplanada): `chao.nivel` é a altura do chão
+     de fora em relação ao gramado, e `chao.buraco` o contorno em que o chão se abre pro estádio (a parede de fora). A
+     esplanada, o entorno e a cena dos arredores sobem junto; o que fica do estádio abaixo do chão de fora não aparece. Pela
+     foto da esplanada a parede de fora tem uns 15 m, e por dentro o alto da arquibancada fica a 29 m do gramado; pela sombra
+     no satélite, também */
+  const NIVEL = ch.nivel || 0;
+  if (NIVEL && ch.buraco) { const sh = new THREE.Shape([[-700, -700], [700, -700], [700, 700], [-700, 700]].map(([x, y]) => new THREE.Vector2(x, y)));
+    sh.holes.push(new THREE.Path(Array.from({ length: 240 }, (_, i) => { const q = ponto(i * 1.5, raioDe(i * 1.5, ch.buraco)); return new THREE.Vector2(q[0], q[1]); })));
+    const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(ch.cor || '#8f8f8a')); m.position.y = NIVEL - 0.05; m.receiveShadow = true; cena.add(m);
+    /* (o fundo do buraco, no nível do gramado, debaixo de tudo) */
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), mat(ch.corFundo || '#77746c')); f.rotation.x = -Math.PI / 2; f.position.y = -0.05; f.receiveShadow = true; cena.add(f); }
+  else { const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), mat(ch.cor || '#8f8f8a')); m.rotation.x = -Math.PI / 2; m.position.y = -0.05; m.receiveShadow = true; cena.add(m); }
   const M = Malha(), lim = limites(ficha);
   const anelPlano = (c0, c1, altura, h, passo) => {
     for (let a = 0; a < 360; a += passo) {
@@ -397,7 +408,7 @@ export function construir(THREE, ficha) {
       M.quad(p(a, r0a), p(a, r1a), p(a + passo, r1b), p(a + passo, r0b), h);
     }
   };
-  if (ch.esplanada) anelPlano(null, ch.esplanada, 0.02, ch.corEsplanada || '#cfc8b4', 3);
+  if (ch.esplanada) anelPlano(NIVEL && ch.buraco ? ch.buraco : null, ch.esplanada, NIVEL + 0.02, ch.corEsplanada || '#cfc8b4', 3);
   /* a margem entre o gramado e a arquibancada (grama, ou a pista de atletismo) */
   const cp = ficha.campo || {}, C = cp.c || 105, L = cp.l || 68;
   anelPlano(null, lim.dentro, 0.06, cp.corMargem || '#4f9a58', 3);
@@ -1113,7 +1124,12 @@ export function construir(THREE, ficha) {
     } else faixa(fd, 1 - ff, cb.cor || '#f4f3ee', cb.cor2);
     if (ff) faixa(1 - ff, 1, cb.bordaFora.cor); if (fd) faixa(0, fd, cb.bordaDentro.cor);
     /* `corBaixo` (a laje do Rei Pelé): a face de baixo de outra cor (o concreto cinza visto de dentro) */
-    if (cb.corBaixo) faixa(0, 1, cb.corBaixo, null, -0.35);
+    /* (`luzBaixo`: a face de baixo acende — a lona translúcida do Mineirão, que de dentro é clara porque o sol passa por ela;
+       sai numa malha à parte, de material que brilha sozinho, como a faixa translúcida do Castelão) */
+    if (cb.corBaixo && cb.luzBaixo) { const Lz = Malha();
+      for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1]; Lz.quad(pt(a0, 0, -0.35), pt(a0, 1, -0.35), pt(a1, 1, -0.35), pt(a1, 0, -0.35), cb.corBaixo); }
+      coberturas.add(Lz.malha({ emissive: new THREE.Color(cb.corBaixo), emissiveIntensity: cb.luzBaixo })); }
+    else if (cb.corBaixo) faixa(0, 1, cb.corBaixo, null, -0.35);
     /* O FORRO DE BAIXO (o Castelão; dono, 22/12/2026, com as 12 fotos do meio do campo): `bordaDentro.corBaixo` pinta por baixo
        a faixa translúcida (de dentro do estádio ela é clara, o céu passa por ela) e `trelicasBaixo: { alt, cor, cada, voltas }`
        pendura as treliças: uma viga radial em cada `cada` divisa, da boca até a beira de fora, e as vigas de volta nas
@@ -1125,7 +1141,18 @@ export function construir(THREE, ficha) {
         for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1]; Lz.quad(pt(a0, 0, -0.4), pt(a0, fd, -0.4), pt(a1, fd, -0.4), pt(a1, 0, -0.4), cb.bordaDentro.corBaixo); }
         coberturas.add(Lz.malha({ emissive: new THREE.Color(cb.bordaDentro.corBaixo), emissiveIntensity: cb.bordaDentro.luz })); }
       else faixa(0, fd, cb.bordaDentro.corBaixo, null, -0.4); }
-    if (cb.trelicasBaixo) { const tb = cb.trelicasBaixo, hh = tb.alt || 2, ct = tb.cor || '#6b6d69', cada = tb.cada || 1, m = 8;
+    /* (`trelicasBaixo.zigue: true`: as treliças são vazadas, como as de aço sob a lona do Mineirão — em cada viga radial e em cada
+       volta, a corda de cima, a de baixo e o zigue-zague entre elas, em vez da chapa cheia) */
+    if (cb.trelicasBaixo && cb.trelicasBaixo.zigue) { const tb = cb.trelicasBaixo, hh = tb.alt || 2, ct = tb.cor || '#6b6d69', cada = tb.cada || 1, g = tb.corda || 0.3,
+      c0 = -0.45, c1 = -0.45 - hh, m = Math.max(4, Math.round(prof / hh)), e = 0.12;
+      for (let i = 0; i < (inteiro ? n : n + 1); i += cada) { const a = angs[i];
+        R.quad(pt(a, 0, c0), pt(a, 1, c0), pt(a, 1, c0 - g), pt(a, 0, c0 - g), ct); R.quad(pt(a, 0, c1 + g), pt(a, 1, c1 + g), pt(a, 1, c1), pt(a, 0, c1), ct);
+        for (let j = 0; j < m; j++) { const f0 = j / m, f1 = (j + 1) / m, d = (f1 - f0) * e, yA = j % 2 ? c1 : c0, yB = j % 2 ? c0 : c1;
+          R.quad(pt(a, f0, yA), pt(a, f0 + d, yA), pt(a, f1, yB), pt(a, f1 - d, yB), ct); } }
+      for (const f of tb.voltas || []) for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1], am = (a0 + a1) / 2, d = (a1 - a0) * e / 2;
+        R.quad(pt(a0, f, c0), pt(a1, f, c0), pt(a1, f, c0 - g), pt(a0, f, c0 - g), ct); R.quad(pt(a0, f, c1 + g), pt(a1, f, c1 + g), pt(a1, f, c1), pt(a0, f, c1), ct);
+        R.quad(pt(a0, f, c0), pt(a0 + d, f, c0), pt(am, f, c1), pt(am - d, f, c1), ct); R.quad(pt(am, f, c1), pt(am + d, f, c1), pt(a1, f, c0), pt(a1 - d, f, c0), ct); } }
+    else if (cb.trelicasBaixo) { const tb = cb.trelicasBaixo, hh = tb.alt || 2, ct = tb.cor || '#6b6d69', cada = tb.cada || 1, m = 8;
       for (let i = 0; i < (inteiro ? n : n + 1); i += cada) { const a = angs[i];
         for (let j = 0; j < m; j++) R.quad(pt(a, j / m, -0.45), pt(a, (j + 1) / m, -0.45), pt(a, (j + 1) / m, -0.45 - hh), pt(a, j / m, -0.45 - hh), ct); }
       for (const f of tb.voltas || []) for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1];
@@ -1415,6 +1442,13 @@ export function construir(THREE, ficha) {
           const [x, y] = em(sv), alvo = ponto(a, rc + dra);
           for (const lado of [1, -1]) barra(new THREE.Vector3(x + tx * hw * 0.6 * lado, ha, -(y + ty * hw * 0.6 * lado)), new THREE.Vector3(alvo[0], ha, -alvo[1])); }
         continue; }
+      /* O PÓRTICO EM LÂMINA (o Mineirão; dono, 23/12/2026, com a foto da fachada e a aérea): com `perfil: [[pra fora do contorno,
+         altura], ...]` o pilar é uma lâmina de `esp` metros de espessura com esse desenho no plano do raio — no Mineirão, o pé
+         fino encostado na parede, a face de fora inclinada pra fora e, em cima, o dente que passa do anel do telhado */
+      if (fc.pilares.perfil) { const rc = raioDe(a, c), b0 = ponto(a, rc), es = fc.pilares.esp || 1.1;
+        const sh = new THREE.Shape(fc.pilares.perfil.map(([dr, h]) => new THREE.Vector2(dr, h))), g = new THREE.ExtrudeGeometry(sh, { depth: es, bevelEnabled: false });
+        g.translate(0, 0, -es / 2); const m = sombra(new THREE.Mesh(g, mat(fc.pilares.cor || '#f4f4ef', { flatShading: true })));
+        m.position.set(b0[0], 0, -b0[1]); m.rotation.y = a * RAD; cena.add(m); continue; }
       const comp = Math.hypot(w1[0] - w0[0], w1[1] - w0[1], alt);
       const m = sombra(new THREE.Mesh(new THREE.BoxGeometry(fc.pilares.esp || 1.1, comp, fc.pilares.fundo || 2.2), mat(fc.pilares.cor || '#f4f4ef')));
       m.position.set((w0[0] + w1[0]) / 2, alt / 2, -(w0[1] + w1[1]) / 2);
@@ -1596,6 +1630,8 @@ export function construir(THREE, ficha) {
 
   /* ---- o entorno: prédios, casas, piscina, árvores, ruas ---- */
   const rnd = semente(99 + (ficha.id || '').length);
+  /* (com o campo enterrado, o entorno fica no chão de fora: tudo o que ele puser na cena sobe `nivel` no fim) */
+  const antesDoEntorno = cena.children.length;
   for (const e of ficha.entorno || []) {
     if (e.tipo === 'predio') {
       const m = caixa(e.w, e.h, e.d, e.cor || '#b9bbbd', e.u, e.h / 2, -e.v); if (e.giro) m.rotation.y = e.giro * RAD;
@@ -1757,6 +1793,7 @@ export function construir(THREE, ficha) {
       caixa(e.w, 0.1, e.d, '#3f6f86', e.u, 0.03, -e.v);
     }
   }
+  if (NIVEL) for (let i = antesDoEntorno; i < cena.children.length; i++) cena.children[i].position.y += NIVEL;
   return { cena, coberturas };
 }
 

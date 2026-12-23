@@ -43212,7 +43212,7 @@ window.__ARREDORES = {
  "estadio-mineirao": {
   "nome": "Mineirão",
   "escala": 4.001,
-  "imagem": "img/cenas/arredores_estadio_mineirao.webp?v=dedbdaa4",
+  "imagem": "img/cenas/arredores_estadio_mineirao.webp?v=ce81c820",
   "largura": 2520,
   "altura": 2496,
   "celula": 8,
@@ -43647,18 +43647,18 @@ window.__ARREDORES = {
     "x": 1384,
     "y": 909,
     "raio": [
-     -0.69,
-     0.72
+     -0.68,
+     0.73
     ],
     "dir": [
-     -0.72,
-     -0.69
+     -0.73,
+     -0.68
     ],
     "prof": 160
    },
    "mandante2": {
     "x": 1173,
-    "y": 900,
+    "y": 914,
     "raio": [
      0,
      1
@@ -43667,7 +43667,7 @@ window.__ARREDORES = {
      -1,
      0
     ],
-    "prof": 155
+    "prof": 75
    },
    "mandante3": {
     "x": 1457,
@@ -43680,30 +43680,30 @@ window.__ARREDORES = {
      0.46,
      -0.89
     ],
-    "prof": 160
+    "prof": 152
    },
    "visitante1": {
     "x": 831,
     "y": 1384,
     "raio": [
-     0.81,
-     -0.59
+     0.8,
+     -0.6
     ],
     "dir": [
-     0.59,
-     0.81
+     0.6,
+     0.8
     ],
-    "prof": 160
+    "prof": 70
    },
    "visitante2": {
     "x": 783,
     "y": 1364,
     "raio": [
      0.86,
-     -0.51
+     -0.5
     ],
     "dir": [
-     0.51,
+     0.5,
      0.86
     ],
     "prof": 160
@@ -43712,14 +43712,14 @@ window.__ARREDORES = {
     "x": 881,
     "y": 1394,
     "raio": [
-     0.75,
-     -0.66
+     0.74,
+     -0.67
     ],
     "dir": [
-     0.66,
-     0.75
+     0.67,
+     0.74
     ],
-    "prof": 160
+    "prof": 49
    }
   }
  },

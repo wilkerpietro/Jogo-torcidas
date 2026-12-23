@@ -17689,6 +17689,73 @@ estátua e o número de fileiras de cada anel.
 Ficou diferente da foto: as bocas da faixa clara entre os dois anéis não foram desenhadas, porque abriam buracos no chão
 do jogo. A vista de TV da conferência não serve para o Maracanã: a câmera fica debaixo do anel de cima.
 
+## O Mineirão refeito pelas fotos do dono (dono, 23/12/2026)
+
+O dono: "Depois do Maracanã vá pro Mineirão", com cinco fotos: o mapa dos setores, duas de dentro (a das treliças e a do
+telão), a fachada vista da esplanada e a aérea das placas solares. A ficha de 15/11 já batia com o satélite na planta (o
+anel das placas, a lona e a abertura). Faltavam o terreno, a fachada, as treliças e o telão.
+
+As referências ficam fora do repositório: o satélite do Google (z19, alinhado com o mapa) e as fotos do dono. Do
+OpenStreetMap vieram as avenidas, os canteiros verdes e a mata. Estão na ficha com a atribuição da ODbL.
+
+### O estádio
+
+- **O campo fica 15 m abaixo da esplanada.** O estádio foi cavado no terreno. Por dentro, o alto do lance de cima fica a
+  29 m do gramado. De fora, a parede tem uns 18 m até o anel do telhado, medida pelo vão de 8,7 m entre dois pórticos na
+  foto da esplanada. As sombras do satélite dão o mesmo: a da fachada no chão tem uns 21 m, e a da beira da lona no gramado
+  uns 33 m.
+- **Os 88 pórticos** agora são lâminas de concreto encostadas na parede. A face de fora inclina para fora: o pórtico sai
+  1,8 m da parede no pé e 6 m na ponta do dente. O dente fica uns 3,5 m acima do alto da parede, e a beira de cima dele
+  desce da ponta até a parede.
+- **A parede**, medida na foto da esplanada, de baixo para cima:
+  - o térreo, de 4,4 m;
+  - uma galeria escura de 1,8 m;
+  - a laje clara, de 1,7 m;
+  - outra galeria escura, de 1,8 m;
+  - o paredão liso, de 7,9 m, até o anel.
+- **As placas solares** são azuis, como na aérea. As nervuras de concreto entre elas ficaram mais largas e mais claras.
+- **Debaixo da lona,** pelas duas fotos de dentro:
+  - A lona é translúcida: de dentro ela é clara, porque o sol passa por ela.
+  - A treliça de aço é vazada: uma viga em cada pórtico, da beira de fora até a abertura, duas voltas no meio e a treliça
+    grossa da beira da abertura.
+  - Debaixo do anel das placas, o forro é cinza, com a mesma treliça.
+- **Os dois telões** pendurados na beira da abertura: a tela preta de 14 × 8,5 m, a armação de aço clara por trás e a
+  passarela embaixo.
+- **As tendas brancas** das entradas ficam no nível da esplanada.
+
+### Em volta
+
+- Na cena do estádio, as avenidas do mapa, os canteiros verdes e a mata da UFMG. As 92 manchas de árvores foram tiradas do
+  satélite pela cor.
+- **Na cena dos arredores do jogo:**
+  - O Mineirinho ficou de pé: a parede redonda de concreto e o teto quase chato. O mapa só tinha o contorno dele.
+  - A mata da UFMG, do lado sudeste, ficou verde, com árvores, e sem casas. Antes ela era quarteirão cheio de casas.
+  - Os canteiros verdes da esplanada e as árvores do satélite entraram em volta.
+
+### No gerador
+
+As mudanças valem para todas as fichas e não mudam as outras:
+- **`chao.nivel` e `chao.buraco`:** o estádio cavado no terreno. O chão fica no nível da esplanada, aberto no contorno da
+  parede de fora, e o fundo do buraco fica no nível do gramado. O entorno da ficha sobe junto.
+- **`fachada.pilares.perfil`:** o pórtico sai do contorno do desenho (a distância da parede e a altura de cada ponto),
+  com a espessura `esp`.
+- **`luzBaixo` na cobertura:** a face de baixo (`corBaixo`) acende, como a faixa translúcida do Castelão.
+- **`trelicasBaixo.zigue`:** as treliças de baixo saem vazadas, com as duas cordas e o zigue-zague, e não em chapa cheia.
+- **Nos arredores:**
+  - O grupo sobe para o nível da esplanada, e o chão e os pisos que cobrem o meio do estádio se abrem no buraco.
+  - O `AJUSTES` aceita `reservas`: lugares onde não entra casa.
+
+### Conferido
+
+- A vista de cima bate com o satélite: o anel das placas, a lona, a abertura, as tendas e as avenidas.
+- Foram comparadas as quatro fotos de fora e de dentro com a câmera no lugar de cada uma: a aérea, a da esplanada, a das
+  treliças e a do telão.
+- O chão de dentro é uma ilha só. Na cena dos arredores, todos os bondes têm caminho até o portão.
+- Nos 99 estádios do jogo, só o Mineirão mudou.
+
+Estimado: o desenho do dente dos pórticos, a altura do Mineirinho, o tamanho das touceiras da mata, a profundidade das
+treliças e a altura do telão.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
