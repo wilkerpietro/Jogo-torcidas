@@ -18009,6 +18009,107 @@ Estimado: o passo de 10,75 m, os dois pontos dos leques (37 e 48 m), as alturas 
 bordas da foto, as escadas de cima caem até uns 3° mais perto do eixo que as colunas. Ficaram nas colunas, como nas laterais:
 a diferença pode ser a distorção da lente larga.
 
+## O alto da arquibancada e a faixa de céu do Maracanã (dono, 23/12/2026)
+
+"Faça os blocos bege no alto e a faixa de céu", pelas fotos IMG_3813 (de trás do gol) e IMG_3807. Nas duas, uma faixa de
+céu passa entre o alto da arquibancada e a beira de fora da cobertura. Ela é cortada pelos postes que seguram a lona. Atrás
+de cada gol, no meio, quatro blocos bege grandes sobem do alto da arquibancada.
+
+### A beira da cobertura
+
+- **A beira de fora subiu de 32 para 38,3 m** e fica em cima dos postes. A boca continua a uns 37 m.
+  - Antes a beira ficava encostada no prédio, e a lona fechava o alto.
+- **A viga escura** debaixo da beira tem 1,1 m e fica a uns 37 m.
+
+### Os postes e os blocos
+
+- **São 60 postes,** um em cada coluna, do alto da arquibancada (29,1 m) até a lona. São cinza, com o capitel mais escuro em
+  cima.
+- **Os quatro blocos do meio** de cada fundo ficam nas colunas 58, 59, 0 e 1 no norte e 28 a 31 no sul.
+  - São bege, de 26 a 32,9 m de altura, um pouco para fora do alto da arquibancada e quase da largura do vão.
+- **Nas quinas,** a 37° e a 43° do eixo, os blocos são menores e mais baixos.
+- **Nos outros postes,** fica só um pé pequeno.
+- **A grade do corredor do alto** vai de um poste ao outro, a 31,6 m.
+- **Os blocos ficam fora do contorno do estádio nos arredores** (`casco: false`). Estão em cima da arquibancada e não mudam o
+  chão em volta.
+
+### Conferido
+
+- **Com a IMG_3813, na câmera calibrada:**
+  - a faixa de céu dá a volta toda;
+  - os postes com capitel e os quatro blocos do meio batem com a foto.
+  - Nas quinas, a lente larga entorta a foto: os postes saem até 30 px mais para fora que no modelo. Ali não foi ajustado.
+- **Com o recorte do alto da IMG_3807:** batem os postes com capitel debaixo da viga escura e os blocos bege grandes com os
+  postes em cima. Do outro lado, batem as caixas pequenas com a grade.
+- **A cena de dentro:** o chão é uma ilha só, e os marcadores ficam nele.
+- **Os outros estádios:** dos 99 do jogo, só mudaram o Maracanã e as duas variantes do Fla-Flu.
+
+Estimado: o tamanho e a altura dos blocos das quinas, a espessura dos postes e da viga e a altura da grade.
+
+## O quarteirão do Maracanã reduzido (dono, 23/12/2026)
+
+"Aprimore os arredores do maracanã pra ficar mais reduzido o quarteirão no mesmo estilo que fizemos no castelão, a
+jogabilidade fica melhor."
+
+É o mesmo jeito do Castelão:
+- Pedaços inteiros do bairro andam, sem entortar, deslizando ao longo da rua de baixo deles.
+- Eles param quando a calçada da rua mais perto fica a 6 m do estádio.
+  - Aqui o estádio é o contorno dos arredores, a fachada, as lajes (rampas, acessos e prédios baixos) e o Maracanãzinho.
+- O que estava debaixo de onde o pedaço chegou sai: esplanada, estacionamento e árvores. O resto fica onde está.
+
+### Os dois pedaços
+
+- **O oeste** fica entre a Rua Isidro de Figueiredo e a Rua Artur Menezes, com a Rua Professor Eurico Rabelo.
+  - Andou 37,8 m para leste, deslizando na Isidro.
+  - Parou a 6 m da rampa curva do canto noroeste.
+- **O noroeste** fica acima da Artur Menezes.
+  - Andou junto com o oeste, porque a Artur foi com ele, e depois mais 68,2 m, deslizando na Artur.
+  - Parou com a esquina da Eurico com a Artur a 6 m do estádio.
+
+### As ruas
+
+- **A Isidro** segue reta 37,8 m até a Eurico que chegou. A Eurico do sul continua onde estava e termina na Isidro.
+- **A Artur Menezes** segue reta mais 68,2 m até a Eurico do pedaço de cima.
+- **As pontas cortadas** na beira de um pedaço foram aparadas ou esticadas até a rua da beira.
+  - Ficaram cruzamentos em T comuns. Nenhuma rua foi entortada.
+- **Ficaram onde estavam:** a Rei Pelé, a Avenida Maracanã, o Maracanãzinho, o parque aquático, as rampas compridas e a praça
+  do Bellini.
+
+### O que saiu e o que andou junto
+
+- **Saíram só da cena dos arredores:** o prédio de vidro do oeste com a marquise, as rampas retas de acesso B e C e os postes
+  delas. A calçada da Eurico chegou no lugar deles. A cena de dentro continua com tudo.
+- **Saíram do entorno** 26 grupos de árvores, 4 postes e 2 pisos, que ficaram debaixo dos pedaços. O estacionamento do norte
+  virou uma faixa.
+- **As marcas do dono andam com o pedaço:**
+  - a chegada da casa 1 fica na Artur, a 154 m do portão em linha reta (antes eram 180 m);
+  - a da casa 2 e 3 andou 106 m para leste e fica a 143 m do portão (antes eram 212 m).
+- **Os portões não andam:**
+  - o P2 ficou na esquina da Artur com a Eurico, na calçada;
+  - o P1 fica a 19 m da calçada da Eurico, com as rampas curvas dos cantos no meio.
+- **O quadro** perdeu no oeste os 38 m que o bairro andou: começa em −332, e não mais em −370.
+
+### A ferramenta
+
+- **`ferramentas/estadios/aproximar_arredores.py <id>`** lê:
+  - `arredores/<id>.osm.mjs`;
+  - `arredores/<id>.aproximar.json`, com os pedaços, as ruas da beira e as ruas que se esticam;
+  - pelo node, o contorno, a fachada, as lajes e o entorno da ficha.
+- **Ela grava `arredores/<id>.perto.mjs`:** o mapa no mesmo formato e `PEDACOS`, com o polígono de cada pedaço e quanto ele
+  andou.
+- **Na bancada,** o ajuste com `perto: true` usa esse mapa, e `quadro: { u0 }` corta o quadro.
+- **`arredores: false`** num item da ficha (laje, piso ou poste) deixa o item fora da cena dos arredores.
+
+### Conferido
+
+- **A cena dos arredores e as duas variantes do Fla-Flu:** todos os bondes têm caminho até o portão. São 89 casas, sem
+  nenhuma falha.
+- **A calçada mais perto** fica a 6 m do estádio nas duas travas: a rampa curva do noroeste e a esquina do noroeste.
+- **Os arredores dos outros 18 estádios com marcas** saem iguais aos de antes.
+
+Ficaram como estavam o leste (a Rei Pelé) e o sul. A visitante chega pela Avenida Maracanã e dá a volta até o portão leste.
+No sul ficam o Maracanãzinho e o parque aquático.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -72,7 +72,11 @@ export const AJUSTES = {
      estação, e entra pelo nordeste (marcas minhas, 10 a 12) */
   /* (o que a ficha põe em volta do estádio — o Maracanãzinho, a praça do Bellini, as rampas dos cantos e as árvores do
      satélite, 23/12/2026 — vai junto; o Maracanãzinho não é chão nem lugar de casa) */
-  'estadio-maracana': { sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+  /* Maracanã: o quarteirão reduzido como no Castelão (dono, 23/12/2026: "aprimore os arredores do maracanã pra ficar mais
+     reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
+     aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
+     o que o bairro andou */
+  'estadio-maracana': { perto: true, quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
@@ -117,10 +121,33 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const osm = giro ? Object.assign({}, osmLev, { norte: ficha.norte,
     ruas: osmLev.ruas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), trilhos: (osmLev.trilhos || []).map(r => Object.assign({}, r, { pts: r.pts.map(gira) })),
     predios: osmLev.predios.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), areas: osmLev.areas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })) }) : osmLev;
-  const pontos = [...M.pontos, ...(o.extras || [])].map(p => Object.assign({}, p, (([u, v]) => ({ u, v }))(gira([p.u, p.v]))));
+  /* O QUARTEIRÃO REDUZIDO (aproximar_arredores.py, dono, 23/12/2026): os pedaços do bairro que andaram até o estádio levam
+     junto as marcas do dono e o entorno que estava neles; o entorno que ficou debaixo de onde eles chegaram sai. (Os pedaços
+     estão no rumo do levantamento, como as marcas) */
+  const pedacos = (o.pedacos || []).map(pc => Object.assign({}, pc, { chegou: pc.poli.map(([x, y]) => [x + pc.d[0], y + pc.d[1]]) }));
+  const doPedaco = (u, v) => pedacos.find(pc => dentroPoli(pc.poli, u, v));
+  const coberto = (u, v) => !doPedaco(u, v) && pedacos.some(pc => dentroPoli(pc.chegou, u, v));
+  const anda = (u, v) => { const pc = doPedaco(u, v); return pc ? [r1(u + pc.d[0]), r1(v + pc.d[1])] : [u, v]; };
+  const pontos = [...M.pontos, ...(o.extras || [])].map(p => { if (coberto(p.u, p.v)) console.warn(ficha.id + ': marca debaixo do pedaço que chegou', p);
+    return Object.assign({}, p, (([u, v]) => ({ u, v }))(gira(anda(p.u, p.v)))); });
   const corte = M.corte.map(gira);
   let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of corte) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); }
+  /* (`quadro`: o ajuste corta o quadro do dono — { u0, u1, v0, v1 }, cada um opcional — quando o bairro chegou mais perto) */
+  if (o.quadro) ({ u0 = u0, u1 = u1, v0 = v0, v1 = v1 } = o.quadro);
   const quadro = { u: r1((u1 - u0) / 2), v: r1((v1 - v0) / 2), cu: r1((u0 + u1) / 2), cv: r1((v0 + v1) / 2) };
+  /* (o entorno: o que a ficha marca `arredores: false` não vai pra cena dos arredores; o resto anda com o pedaço em que está,
+     ou sai, se ficou debaixo de um) */
+  const entorno = (o.entorno || []).filter(e => e.arredores !== false).flatMap(e => {
+    if (!pedacos.length) return [e];
+    const c = e.pts ? e.pts.reduce((q, p) => [q[0] + p[0] / e.pts.length, q[1] + p[1] / e.pts.length], [0, 0]) : [e.u, e.v];
+    if (c[0] == null || isNaN(c[0])) return [e];
+    const pc = doPedaco(c[0], c[1]);
+    /* (o que fica e encosta no pedaço que chegou — um canto da caixa, ou do piso, debaixo dele — também sai: senão a árvore
+       cai na calçada da rua que chegou) */
+    const cantos = e.pts || (e.w ? [[e.u - e.w / 2, e.v - (e.d || e.w) / 2], [e.u + e.w / 2, e.v - (e.d || e.w) / 2], [e.u + e.w / 2, e.v + (e.d || e.w) / 2], [e.u - e.w / 2, e.v + (e.d || e.w) / 2]] : []);
+    if (!pc && [c, ...cantos].some(([x, y]) => pedacos.some(q => dentroPoli(q.chegou, x, y)))) return [];
+    if (!pc) return [e];
+    return [Object.assign({}, e, e.pts ? { pts: e.pts.map(([x, y]) => [r1(x + pc.d[0]), r1(y + pc.d[1])]) } : {}, e.u != null ? { u: r1(e.u + pc.d[0]), v: r1(e.v + pc.d[1]) } : {})]; });
   /* (o corte de mais de quatro cantos o dono desenhou de propósito: o quadro é o retângulo dele, e o polígono é o limite do
      que se pisa; fora dele a cena fica escurecida) */
   const limite = corte.length > 4 ? corte : null;
@@ -158,7 +185,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     ...(o.tiras || []).map(t => ({ pts: t, tira: true }))
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno: o.entorno || [], ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.furo ? { furo: o.furo } : {}),
+  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.furo ? { furo: o.furo } : {}),
     vista: [quadro.cu - quadro.u * 0.25, 170, quadro.cv + quadro.v * 1.1, quadro.cu, 0, quadro.cv] }, o.soFora ? { soFora: true } : {});
 
   /* OS PORTÕES: de cada entrada marcada, anda-se em direção ao meio do campo pelo chão até ele acabar — é a parede do

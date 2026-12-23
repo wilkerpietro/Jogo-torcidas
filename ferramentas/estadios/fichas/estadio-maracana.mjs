@@ -53,6 +53,40 @@ const COL = T_COL.map(t => Math.round(((Math.atan2(129.6 * Math.sin(t * RAD), 15
 const BAIXO_D = SUPER(74.6, 47.8, 3.3), BAIXO_F = SUPER(99, 72.5, 2.6), CIMA_D = SUPER(103.5, 77, 2.45), CIMA_M = SUPER(117.2, 92.2, 2.3), CIMA_F = E(149, 127.5), FACH = E(157.5, 137.5);
 /* (a frente da faixa das seis últimas fileiras do lance de cima, 6,6 m antes do fundo) */
 const CIMA_T = E(142.4, 120.9);
+/* O ALTO DA ARQUIBANCADA E A FAIXA DE CÉU (dono, 23/12/2026: "Faça os blocos bege no alto e a faixa de céu"; as fotos IMG_3813,
+   IMG_3807 e IMG_3788). A cobertura nova não encosta no prédio velho: a beira da lona fica a uns 38 m, em cima dos postes das 60
+   colunas, e do gramado se vê uma faixa de céu entre o alto da arquibancada e a lona — na IMG_3813, com a câmera calibrada, a
+   faixa vai de uns 34 a 38 m na beira. No alto da arquibancada, o pé de cada poste é uma caixa bege, e o poste tem o capitel
+   cinza debaixo da viga escura da beira da lona. No meio de cada fundo (nas quatro colunas do meio), um bloco bege grande em
+   cada coluna, quase encostado no do lado: ele fica na faixa de trás do lance de cima, sem cadeiras nos fundos, e vai do alto
+   da última fileira (26 m) a uns 33 m (na IMG_3813, de y 171 a 198). Perto de cada quina, nas colunas a 37° e 43° do eixo,
+   um bloco menor e mais baixo, por cima das últimas fileiras. Na faixa, a grade do corredor do alto, na altura das caixas */
+const BEIRA_LONA = E(152.2, 129.6), H_LONA = 38.3, H_ALTO = 29.1;
+const raioE = (c, a) => 1 / Math.hypot(Math.cos(a * RAD) / c.a, Math.sin(a * RAD) / c.b);
+const naE = (c, a, dr = 0) => { const r = raioE(c, a) + dr; return [r * Math.cos(a * RAD), r * Math.sin(a * RAD)]; };
+const normalE = (c, a) => { const [x, y] = naE(c, a); return Math.atan2(y / (c.b * c.b), x / (c.a * c.a)) / RAD; };
+const COL_BLOCO = new Set([58, 59, 0, 1, 28, 29, 30, 31]), COL_QUINA = new Set([7, 52, 22, 37]), COL_QUINA2 = new Set([6, 53, 23, 36]);
+const ALTO_ARQ = COL.flatMap((c, i) => {
+  const c1 = COL[(i + 1) % 60], c0 = COL[(i + 59) % 60];
+  const meio = (x, y) => { let d = y - x; while (d < -180) d += 360; while (d > 180) d -= 360; return x + d / 2; };
+  const [x0, y0] = naE(CIMA_F, meio(c0, c)), [x1, y1] = naE(CIMA_F, meio(c, c1)), g = normalE(CIMA_F, c);
+  const viga = (dr, w, h, y, cor) => { const [p0, q0] = naE(BEIRA_LONA, c, dr), [p1, q1] = naE(BEIRA_LONA, c1, dr), L = Math.hypot(p1 - p0, q1 - q0);
+    return { u: (p0 + p1) / 2, v: (q0 + q1) / 2, w, d: L, h, y, giro: Math.atan2(p1 - p0, -(q1 - q0)) / RAD, cor, cobertura: true }; };
+  const [pu, pv] = naE(BEIRA_LONA, c, -0.7);
+  const vao = Math.hypot(x1 - x0, y1 - y0);
+  const pe = COL_BLOCO.has(i) ? { w: 5.6, d: vao * 0.9, h: 6.9, c: CIMA_T, dr: 3.1, y: 26, cor: '#cdc4ad' }
+           : COL_QUINA.has(i) ? { w: 5, d: vao * 0.7, h: 5, c: CIMA_F, dr: -2.2, y: H_ALTO - 3.8, cor: '#cdc4ad' }
+           : COL_QUINA2.has(i) ? { w: 4.4, d: vao * 0.62, h: 3.6, c: CIMA_T, dr: 1.4, y: 25.2, cor: '#cdc4ad' }
+           : { w: 2.4, d: 2.2, h: 2.6, c: CIMA_F, dr: 1.2, y: H_ALTO - 0.4, cor: '#d1cab6' };
+  const [bu, bv] = naE(pe.c, c, pe.dr);
+  return [
+    /* o poste, do alto da arquibancada até a lona, com o capitel */
+    { u: pu, v: pv, w: 0.9, d: 0.9, h: H_LONA - 0.3 - H_ALTO, y: H_ALTO, giro: normalE(BEIRA_LONA, c), cor: '#7b7f81', cobertura: true },
+    { u: pu, v: pv, w: 1.5, d: 1.6, h: 1.5, y: H_LONA - 2.6, giro: normalE(BEIRA_LONA, c), cor: '#6c7072', cobertura: true },
+    /* o pé dele, ou o bloco grande */
+    { u: bu, v: bv, w: pe.w, d: pe.d, h: pe.h, y: pe.y, giro: g, cor: pe.cor, casco: false },
+    /* a grade do corredor do alto, de um poste ao outro, e a viga escura debaixo da beira da lona */
+    viga(-0.7, 0.25, 0.5, 31.6, '#55595b'), viga(-0.5, 0.9, 1.1, H_LONA - 1.2, '#4f5355')]; });
 /* a faixa dos camarotes das laterais */
 const FORRO = { larg: 3.4, cor: '#3a3f44', fundo: '#2f3b46' };
 
@@ -292,9 +326,10 @@ export const EM_VOLTA = [
      palmeiras-imperiais na frente do pórtico */
   { tipo: 'estatua', u: 1, v: -281, giro: 270 },
   { tipo: 'palmeiras', h: 15, pts: Array.from({ length: 11 }, (_, i) => [Math.round(36 * Math.cos((40 + 10 * i) * RAD) * 10) / 10, Math.round((-298 + 36 * Math.sin((40 + 10 * i) * RAD)) * 10) / 10]) },
-  /* as rampas retas de acesso dos cantos, no chão */
-  reta(PARTES.ACESSO_B), reta(PARTES.ACESSO_C), reta(PARTES.ACESSO_E), reta(PARTES.ACESSO_F),
-  ...postes2(PARTES.ACESSO_B), ...postes2(PARTES.ACESSO_C), ...postes2(PARTES.ACESSO_E), ...postes2(PARTES.ACESSO_F),
+  /* as rampas retas de acesso dos cantos, no chão (as do oeste, B e C, não vão pra cena dos arredores: lá a Rua Professor
+     Eurico Rabelo chegou no lugar delas, com o quarteirão reduzido — aproximar_arredores.py, 23/12/2026) */
+  { ...reta(PARTES.ACESSO_B), arredores: false }, { ...reta(PARTES.ACESSO_C), arredores: false }, reta(PARTES.ACESSO_E), reta(PARTES.ACESSO_F),
+  ...[...postes2(PARTES.ACESSO_B), ...postes2(PARTES.ACESSO_C)].map(p => ({ ...p, arredores: false })), ...postes2(PARTES.ACESSO_E), ...postes2(PARTES.ACESSO_F),
   /* as árvores do satélite, mancha por mancha */
   ...ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))
 ];
@@ -350,11 +385,11 @@ export default {
     { dentro: CIMA_T, fora: CIMA_F, h: [26.5, 29.2], fileiras: 6, corredorFrente: 1.2, muretaAlt: 0.6,
       trechos: [{ de: COL[14], ate: COL[14] + 360, pinta: pintaTopo, escadasEm: MEIO_COL, vomitorios: false }] }
   ],
-  /* A COBERTURA: a lona branca em 60 gomos, um entre cada duas colunas; a boca 5 m mais alta que a beira de fora (a lona
-     sobe pra dentro, presa nos mastros — pela paralaxe no satélite e pela foto de trás do gol, com a câmera calibrada nas
-     linhas do campo, a boca fica a uns 37 m); a faixa das placas solares na beira de fora; o anel dos mastros a 29% da boca; por
-     baixo, as treliças radiais e a treliça grande da boca, com as luzes */
-  coberturasAnel: [{ fora: E(152.2, 129.6), dentro: E(81.6, 61.9), angulos: [...COL, COL[0] + 360], h: 32, cai: -5,
+  /* A COBERTURA: a lona branca em 60 gomos, um entre cada duas colunas; a boca a uns 37 m (pela foto de trás do gol, com a
+     câmera calibrada nas linhas do campo) e a beira de fora a 38,3 m, em cima dos postes — antes a beira ficava a 32 m, encostada
+     no prédio, e a IMG_3813 mostra a faixa de céu entre o alto da arquibancada e a lona (23/12/2026); a faixa das placas solares
+     na beira de fora; o anel dos mastros a 29% da boca; por baixo, as treliças radiais e a treliça grande da boca, com as luzes */
+  coberturasAnel: [{ fora: BEIRA_LONA, dentro: E(81.6, 61.9), angulos: [...COL, COL[0] + 360], h: H_LONA, cai: H_LONA - 37,
     cor: '#f6f5f0', cor2: '#efeee8', corNervura: '#d9d9d2', larguraNervura: 0.2,
     bordaDentro: { larg: 1.6, cor: '#c9ccce' }, corBeiral: '#eeede8',
     /* (as placas solares vão como anel, e não como `bordaFora`, pra beira de pé continuar branca, como na aérea) */
@@ -383,6 +418,8 @@ export default {
        telão de 12 m aparece a 39° do eixo, uns 95 m do meio do campo, com o pé a 24 m — logo à frente da beira do lance de cima;
        antes ficavam na boca da cobertura, a 67 m, altos e fora da foto) */
     ...[39.1, 140.9, 219.1, 320.9].map(a => ({ u: 95.5 * Math.cos(a * RAD), v: 94.6 * Math.sin(a * RAD), w: 0.8, d: 12, h: 7.5, y: 24.4, giro: a, cor: '#17181b', cobertura: true })),
+    /* o alto da arquibancada: os postes da lona, os pés deles e os blocos bege, a grade do corredor e a viga da beira */
+    ...ALTO_ARQ,
     /* os pilares das rampas compridas (um no meio de cada tabuleiro, a cada 12 m) e os das rampas curvas dos cantos */
     ...fila(0.1, 148, 232, 12, rampaH(234, 140), 1.7), ...fila(-16.2, 148, 232, 12, rampaH(234, 140), 1.7),
     ...fila(-2, -232, -148, 12, rampaH(-236, -142), 1.7), ...fila(15.2, -232, -148, 12, rampaH(-236, -142), 1.7),
@@ -401,7 +438,8 @@ export default {
     laje(PARTES.RAMPA_B, 9.2, 0.9, PISO_R), laje(PARTES.RAMPA_C, 9.2, 0.9, PISO_R), laje(PARTES.RAMPA_E, 9.2, 0.9, PISO_R), laje(PARTES.RAMPA_F, 9.2, 0.9, PISO_R),
     /* o prédio baixo de telhado solar ao lado da rampa A, o prédio de vidro do oeste (com a marquise escura) e as duas torres
        redondas de rampa do lado do Maracanãzinho */
-    laje(PARTES.SOLAR_N, 0, 8, '#4c5a6c'), laje(PARTES.VIDRO, 0, 10, '#7f9a9a'), laje([[-193, -10], [-181, -10], [-181, 9], [-193, 9]], 6.2, 0.5, '#3b3e41'),
+    /* (o prédio de vidro e a marquise não vão pra cena dos arredores: lá a calçada da Eurico Rabelo chegou no lugar deles) */
+    laje(PARTES.SOLAR_N, 0, 8, '#4c5a6c'), { ...laje(PARTES.VIDRO, 0, 10, '#7f9a9a'), arredores: false }, { ...laje([[-193, -10], [-181, -10], [-181, 9], [-193, 9]], 6.2, 0.5, '#3b3e41'), arredores: false },
     laje(PARTES.TORRE_SO, 0, 9, '#d8d4c9'), laje(PARTES.TORRE_S, 0, 9, '#d8d4c9'),
     laje(PARTES.BILHETERIA_1, 0, 3.2, '#d9d4c7'), laje(PARTES.BILHETERIA_2, 0, 3.2, '#d9d4c7')
   ],
