@@ -139,7 +139,16 @@ function medidasDe(ficha, anel, t, arco, prof) {
   const distBoca = i => Math.min(...vomCentros.map(c => Math.abs(i + 0.5 - c)));
   const naAsa = i => emY && vomCentros.length > 0 && distBoca(i) > vomMeia && distBoca(i) <= vomMeia + asa;
   /* a boca pode abrir no MEIO do lance (`vomitorios.f`, fração da fundura; 0 = na frente, dando no corredor) */
-  const vomK0 = Math.round(Math.max(0, Math.min(0.8, (vs && vs.f) || 0)) * N);
+  /* A CAIXA DA BOCA NO ALTO DO LANCE (o Maracanã; dono, 23/12/2026, com as fotos de dentro IMG_3807 e IMG_3808: no lance de
+     baixo, cada escada sobe da frente até uma caixa de concreto nas últimas fileiras, com a boca escura virada pro campo, logo
+     debaixo da faixa do lance de cima): `vomitorios.caixa: { boca, verga, laje, avanco, parapeito, corParede, corBeira,
+     corPiso, corLaje, semCorrimao }` — a vala com as paredes dos lados, como a do Y com patamares, mas com `verga` a parede
+     dos lados sobe em rampa da fileira da frente da caixa até o alto dela (o piso + `boca` + `verga`), a boca escura tem
+     `boca` metros e, em cima da verga, a laje da caixa sai `avanco` m pra frente e entra `laje` m pra trás. Com ela, `f` vai
+     até 0,95: a caixa pode ficar nas últimas fileiras (nunca passa do fundo). */
+  const cx = !md && vs && vs.caixa && !vs.patamares ? vs.caixa : null;
+  const vomK0 = cx ? Math.max(0, Math.min(N - vomRows, Math.round(Math.max(0, Math.min(0.95, vs.f || 0)) * N)))
+                   : Math.round(Math.max(0, Math.min(0.8, (vs && vs.f) || 0)) * N);
   /* AS ESCADAS NOS LUGARES MEDIDOS (o Castelão; dono, 22/12/2026, com os prints de dentro: "Corrija os lances de arquibancada
      com as escadas entre os lances pra ficar batendo com os prints internos"): com `escadasEm: [ângulos]` no trecho ou no anel,
      cada escada sai na coluna desse ângulo (na beira de dentro), em vez de a cada `corredor` metros; com vomitório ligado, toda
@@ -238,7 +247,11 @@ function medidasDe(ficha, anel, t, arco, prof) {
       cels.forEach((c, j) => { const m = c + esc / 2; if (!vomCentros.includes(m)) (sem.includes(j) ? ysSem : retas).push(m); }); } };
   return { n, N, usarEscadas, Nold: t.fileiras || anel.fileiras || 14, prof, arco, frente, fc, fb, fK, passo, larguraCel, corr, esc, vomCentros, vomMeia, vomRows,
     ajustarFundura: (qbF || fb) ? function (pv) { const [a, b, f] = montarFK(pv); this.fc = a; this.fb = b; this.fK = f; } : null,
-    pt: md || pt, tipoY: md ? tipoM : tipoY, corrimaos: md ? () => [] : corrimaos, kP0, kP1, pocoEm: md ? pocoEm : null, montarModulos: md ? montarModulos : null, definirCel: fn => { const m = new Map(); celK = k => { let w = m.get(k); if (w == null) { w = fn(k); m.set(k, w); } return w; }; },
+    pt: md || pt, caixa: cx, tipoY: md ? tipoM : tipoY,
+    /* (`vomitorios.angulos: [ângulos]`: as bocas nesses ângulos, e não nas escadas — o lance de cima do Maracanã, 23/12/2026:
+       na foto IMG_3807 as caixas das bocas ficam no meio dos blocos, entre duas escadas, um bloco sim e outro não; o
+       colunasDe põe cada uma na coluna do ângulo, depois das escadas) */
+    vomAngulos: !md && !pt && vs && vs.angulos ? vs.angulos : null, corrimaos: md ? () => [] : corrimaos, kP0, kP1, pocoEm: md ? pocoEm : null, montarModulos: md ? montarModulos : null, definirCel: fn => { const m = new Map(); celK = k => { let w = m.get(k); if (w == null) { w = fn(k); m.set(k, w); } return w; }; },
     corEscadaEm: md ? null : pt ? (i, k) => tipoY(i, k) === 'patamar' ? (pt.cor || '#c8643c') : null : null,
     semAssento: md ? (i, k) => tipoM(i, k) === 'aba' : pt ? (i, k) => tipoY(i, k) === 'aba' : null,
     /* a cor do fundo da boca e do parapeito em cima dela (`vomitorios.cor`, `vomitorios.corParapeito`: as bocas vermelhas do Mineirão) */
@@ -363,6 +376,25 @@ export function colunasDe(ficha, anel, t) {
       let j = 0; while (j < n - 1 && angs[j + 1] < x) j++; const ci = j + (x - angs[j]) / ((angs[j + 1] - angs[j]) || 1);
       const c = Math.round(ci - G.esc / 2); if (c >= 0 && c + G.esc <= n) cels.push(c); }
     G.usarEscadas(cels.sort((x, y) => x - y)); }
+  /* (as bocas nos ângulos dados, `vomitorios.angulos`: só as que cabem inteiras no trecho) */
+  if (G.vomAngulos) { G.vomCentros.length = 0;
+    if (G.frente > 0 && G.N >= 6) for (const a of G.vomAngulos) { let x = a; while (x < t.de) x += 360; while (x > t.ate) x -= 360; if (x < t.de || x > t.ate) continue;
+      let j = 0; while (j < n - 1 && angs[j + 1] < x) j++; const ci = j + (x - angs[j]) / ((angs[j + 1] - angs[j]) || 1);
+      if (ci - G.vomMeia >= 0 && ci + G.vomMeia <= n) G.vomCentros.push(ci); }
+    G.vomCentros.sort((x, y) => x - y); }
+  /* OS PORTÕES DO GRAMADO (`portoes: [{ em, larg, fileiras, porta, larguraPorta, escada }]` no trecho — o Maracanã, 23/12/2026,
+     as fotos de dentro do dono IMG_3807 e IMG_3808: no pé de duas escadas da lateral leste, uma de cada ponta, a vala aberta até
+     o gramado — o piso no nível do campo, as paredes dos lados em rampa do alto do muro até a laje, e no fundo a porta dupla
+     escura debaixo da laje; por cima da laje a escada segue, mais larga, até a caixa da boca). `em`: o ângulo da escada; `larg`:
+     a largura da vala (m); `fileiras`: quantas fileiras ela corta; `escada`: a largura da escada por cima dela (m) */
+  G.portoes = [];
+  if (t.portoes) for (const pg of t.portoes) { let x = pg.em; while (x < t.de) x += 360; while (x > t.ate) x -= 360; if (x < t.de || x > t.ate) continue;
+    let j = 0; while (j < n - 1 && angs[j + 1] < x) j++; const ci = j + (x - angs[j]) / ((angs[j + 1] - angs[j]) || 1);
+    G.portoes.push({ ...pg, ci, meia: (pg.larg || 5) / G.larguraCel / 2, meiaEsc: (pg.escada || 0) / G.larguraCel / 2, K: Math.max(1, Math.min(G.N - 1, pg.fileiras || 12)) }); }
+  if (G.portoes.length) {
+    G.portaoNaColuna = i => G.portoes.find(pg => Math.abs(i + 0.5 - pg.ci) < pg.meia) || null;
+    const esc0 = G.escada; G.escada = (i, k) => esc0(i, k) || (k != null && G.portoes.some(pg => k >= pg.K && k < G.vomK0 && Math.abs(i + 0.5 - pg.ci) < pg.meiaEsc));
+  }
   G.ma = def(t.muretaAlt, anel.muretaAlt, 1.1);
   return G;
 }
@@ -573,7 +605,7 @@ export function construir(THREE, ficha) {
      túnel, com a parede clara da caixa por cima até o piso da fileira de trás; no meio, o corrimão */
   function desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4) {
     /* (nos módulos do Beira-Rio, cada caixa tem as fileiras dela: `G.pocoEm`) */
-    const pt = G.pt, pc = G.pocoEm ? G.pocoEm(i, k) : null, kv0 = pc ? pc.k0 : G.vomK0, kv1 = pc ? pc.k1 : G.vomK0 + G.vomRows;
+    const pt = G.pt || G.caixa, pc = G.pocoEm ? G.pocoEm(i, k) : null, kv0 = pc ? pc.k0 : G.vomK0, kv1 = pc ? pc.k1 : G.vomK0 + G.vomRows;
     /* (a caixa que começa na beira do lance — a do lance de cima do Beira-Rio, e a dos cadeirantes — é uma ESCADA metida entre
        as paredes: a boca abre no fundo, com o alto dela rente ao patamar, e o piso desce em degraus dali até o corredor da
        frente. Na foto IMG_3805 a caixa de cima é baixa — a boca escura com só uma faixa clara por cima —, e não um paredão) */
@@ -586,11 +618,30 @@ export function construir(THREE, ficha) {
     q4(i, i + 1, f0, f1, hF, emDegraus ? tomL(pt.corPiso || '#a9a79f', k % 2 ? 1 : 0.96) : (pt.corPiso || '#a9a79f'));
     if (emDegraus) { const ha = k > kv0 ? degrauEm(k - 1) : h0; A.quad(Q(i, f0, ha), Q(i + 1, f0, ha), Q(i + 1, f0, hF), Q(i, f0, hF), tomL(pt.corPiso || '#a9a79f', 0.8)); }
     const wf = 0.16 / Math.max(0.05, G.larguraCel);
-    if (!G.noVomitorio(i - 1, k)) { A.quad(Q(i, f0, hF), Q(i, f1, hF), Q(i, f1, hk + par), Q(i, f0, hk + par), cw); q4(i - wf, i, f0, f1, hk + par + 0.02, cb);
+    /* (a caixa de `verga` — o Maracanã: o alto dela, `hCx`, e a parede dos lados em rampa até ele, `hW(f)`; sem verga, a parede
+       acompanha o degrau do lado) */
+    const hCx = pt.verga != null && !emDegraus ? hF + (pt.boca || 2.4) + pt.verga : null, fa = G.fK(kv0), fb = G.fK(kv1), hA = h0 + sobe * (kv0 + 0.5) + par;
+    const hW = f => hCx == null ? hk + par : Math.max(hk + par, hA + (hCx - hA) * Math.max(0, Math.min(1, (f - fa) / ((fb - fa) || 1))));
+    if (!G.noVomitorio(i - 1, k)) { A.quad(Q(i, f0, hF), Q(i, f1, hF), Q(i, f1, hW(f1)), Q(i, f0, hW(f0)), cw);
+      A.quad(Q(i - wf, f0, hW(f0) + 0.02), Q(i - wf, f1, hW(f1) + 0.02), Q(i, f1, hW(f1) + 0.02), Q(i, f0, hW(f0) + 0.02), cb);
       if (grade) gradeNaMureta(G, Q, i - wf / 2, f0, f1, hk + par, cg); }
-    if (!G.noVomitorio(i + 1, k)) { A.quad(Q(i + 1, f1, hF), Q(i + 1, f0, hF), Q(i + 1, f0, hk + par), Q(i + 1, f1, hk + par), cw); q4(i + 1, i + 1 + wf, f0, f1, hk + par + 0.02, cb);
+    if (!G.noVomitorio(i + 1, k)) { A.quad(Q(i + 1, f1, hF), Q(i + 1, f0, hF), Q(i + 1, f0, hW(f0)), Q(i + 1, f1, hW(f1)), cw);
+      A.quad(Q(i + 1, f0, hW(f0) + 0.02), Q(i + 1, f1, hW(f1) + 0.02), Q(i + 1 + wf, f1, hW(f1) + 0.02), Q(i + 1 + wf, f0, hW(f0) + 0.02), cb);
       if (grade) gradeNaMureta(G, Q, i + 1 + wf / 2, f0, f1, hk + par, cg); }
-    if (k === kv1 - 1) { const hT = hk + sobe, hb = Math.min(hT, hF + (pt.boca || 2.4)), eF = 0.16 / G.prof;
+    /* (a caixa do Maracanã, no fundo: a boca escura de `boca` m, a verga clara em cima até o alto da caixa e a laje, que sai
+       `avanco` m pra frente da boca e entra `laje` m pra trás — com as paredes dos lados e a de trás fechando o que fica atrás
+       da boca. Vista do campo, é a caixa de concreto com a boca escura das fotos, no alto de cada escada) */
+    if (hCx != null && k === kv1 - 1) { const hb = hF + (pt.boca || 2.4), fr = f1 - (pt.avanco == null ? 0.5 : pt.avanco) / G.prof, ft = f1 + (pt.laje || 0) / G.prof, cl = pt.corLaje || cw, eL = 0.3;
+      /* (a boca no fundo do lance fica 3 cm pra dentro: na beira de trás pode estar a mureta do anel seguinte — os camarotes) */
+      const fm = kv1 >= G.N ? f1 - 0.03 / G.prof : f1;
+      A.quad(Q(i, fm, hF), Q(i, fm, hb), Q(i + 1, fm, hb), Q(i + 1, fm, hF), G.vomCor);
+      A.quad(Q(i, fm, hb), Q(i, fm, hCx), Q(i + 1, fm, hCx), Q(i + 1, fm, hb), cw);
+      q4(i, i + 1, fr, ft, hCx, cl); q4(i, i + 1, fr, ft, hCx - eL, tomL(cl, 0.7));
+      A.quad(Q(i, fr, hCx - eL), Q(i, fr, hCx), Q(i + 1, fr, hCx), Q(i + 1, fr, hCx - eL), tomL(cl, 0.94));
+      if (ft > f1) { A.quad(Q(i, ft, hF), Q(i, ft, hCx), Q(i + 1, ft, hCx), Q(i + 1, ft, hF), cw);
+        for (const [c, viz] of [[i, i - 1], [i + 1, i + 1]]) if (!G.noVomitorio(viz, k)) A.quad(Q(c, f1, hF), Q(c, ft, hF), Q(c, ft, hCx), Q(c, f1, hCx), cw); }
+      for (const [c, viz] of [[i, i - 1], [i + 1, i + 1]]) if (!G.noVomitorio(viz, k)) A.quad(Q(c, fr, hCx - eL), Q(c, ft, hCx - eL), Q(c, ft, hCx), Q(c, fr, hCx), tomL(cl, 0.94)); }
+    else if (k === kv1 - 1) { const hT = hk + sobe, hb = Math.min(hT, hF + (pt.boca || 2.4)), eF = 0.16 / G.prof;
       A.quad(Q(i, f1, hF), Q(i, f1, hb), Q(i + 1, f1, hb), Q(i + 1, f1, hF), G.vomCor);
       if (hT + par > hb + 0.01) A.quad(Q(i, f1, hb), Q(i, f1, hT + par), Q(i + 1, f1, hT + par), Q(i + 1, f1, hb), cw);
       q4(i, i + 1, f1, f1 + eF, hT + par + 0.02, cb);
@@ -646,22 +697,59 @@ export function construir(THREE, ficha) {
     if (k > 0 && !ehFosso(G, i, k - 1)) A.quad(Q(i + 1, f0, hF), Q(i, f0, hF), Q(i, f0, hk - sobe), Q(i + 1, f0, hk - sobe), cw);
     else if (k === 0) A.quad(Q(i + 1, f0, hF), Q(i, f0, hF), Q(i, f0, h0), Q(i + 1, f0, h0), cw);
   }
+  /* O PORTÃO DO GRAMADO (`portoes` no trecho; o Maracanã, 23/12/2026): a célula `k` da vala (k = -1: o corredor da frente). O piso
+     rente ao gramado; as paredes dos lados com a beira clara em cima, em rampa do alto do muro da frente até a laje — a face de
+     dentro desce até o piso, a de fora até o degrau vizinho —; no fim, a parede do fundo com a porta dupla escura e a laje que sai
+     `avanco` m pra frente dela, com a escada por cima */
+  function desenharPortao(G, pg, i, k, f0, f1, hk, h0, sobe, Q, q4) {
+    const hp = pg.piso == null ? 0.05 : pg.piso, fP = G.fK(pg.K), hL = h0 + sobe * pg.K, hM = h0 + (G.ma == null ? 1.1 : G.ma);
+    const cw = pg.corParede || '#cfcbc0', cb = pg.corBeira || '#dcd8ce', cp = pg.corPiso || '#c4c1b8';
+    const hW = f => hM + (hL - hM) * Math.max(0, Math.min(1, f / fP)), wf = 0.22 / Math.max(0.05, G.larguraCel);
+    const dentro = ii => ii >= 0 && ii < G.n && G.portaoNaColuna(ii) === pg, hv = k < 0 ? h0 - 0.05 : hk - sobe / 2;
+    q4(i, i + 1, f0, f1, hp, k % 2 ? cp : tomL(cp, 0.97));
+    if (!dentro(i - 1)) { const c = i + wf;
+      A.quad(Q(c, f0, hp), Q(c, f1, hp), Q(c, f1, hW(f1)), Q(c, f0, hW(f0)), cw);
+      A.quad(Q(i, f1, hv), Q(i, f0, hv), Q(i, f0, hW(f0)), Q(i, f1, hW(f1)), cw);
+      A.quad(Q(i, f0, hW(f0) + 0.02), Q(i, f1, hW(f1) + 0.02), Q(c, f1, hW(f1) + 0.02), Q(c, f0, hW(f0) + 0.02), cb);
+      if (k < 0) A.quad(Q(i, 0, 0), Q(i, 0, hM), Q(c, 0, hM), Q(c, 0, 0), cw); }
+    if (!dentro(i + 1)) { const c = i + 1 - wf;
+      A.quad(Q(c, f1, hp), Q(c, f0, hp), Q(c, f0, hW(f0)), Q(c, f1, hW(f1)), cw);
+      A.quad(Q(i + 1, f0, hv), Q(i + 1, f1, hv), Q(i + 1, f1, hW(f1)), Q(i + 1, f0, hW(f0)), cw);
+      A.quad(Q(c, f0, hW(f0) + 0.02), Q(c, f1, hW(f1) + 0.02), Q(i + 1, f1, hW(f1) + 0.02), Q(i + 1, f0, hW(f0) + 0.02), cb);
+      if (k < 0) A.quad(Q(c, 0, 0), Q(c, 0, hM), Q(i + 1, 0, hM), Q(i + 1, 0, 0), cw); }
+    if (k !== pg.K - 1) return;
+    const pw = (pg.larguraPorta || 3) / G.larguraCel / 2, hD = hp + (pg.porta || 2.3), hS = hD + 0.15, fl = fP - (pg.avanco == null ? 0.8 : pg.avanco) / G.prof;
+    const cl = pg.corLaje || cb, cPorta = pg.corPorta || '#1f2226', a = Math.max(i, Math.min(i + 1, pg.ci - pw)), b = Math.max(i, Math.min(i + 1, pg.ci + pw));
+    if (a > i) A.quad(Q(i, fP, hp), Q(i, fP, hS), Q(a, fP, hS), Q(a, fP, hp), cw);
+    if (b > a) { A.quad(Q(a, fP, hp), Q(a, fP, hD), Q(b, fP, hD), Q(b, fP, hp), cPorta); A.quad(Q(a, fP, hD), Q(a, fP, hS), Q(b, fP, hS), Q(b, fP, hD), cw); }
+    if (i + 1 > b) A.quad(Q(b, fP, hp), Q(b, fP, hS), Q(i + 1, fP, hS), Q(i + 1, fP, hp), cw);
+    /* (o batente do meio da porta dupla) */
+    { const e = 0.07 / Math.max(0.05, G.larguraCel), fm = fP - 0.03 / G.prof; if (pg.ci + e > i && pg.ci - e < i + 1) A.quad(Q(pg.ci - e, fm, hp), Q(pg.ci - e, fm, hD), Q(pg.ci + e, fm, hD), Q(pg.ci + e, fm, hp), tomL(cw, 0.8)); }
+    /* a laje: a testa clara na frente, o forro escuro por baixo e o patamar em cima, rente ao primeiro degrau da escada */
+    A.quad(Q(i, fl, hS), Q(i, fl, hL), Q(i + 1, fl, hL), Q(i + 1, fl, hS), cl);
+    q4(i, i + 1, fl, fP, hS, tomL(cl, 0.62)); q4(i, i + 1, fl, fP, hL, tomL(cl, 0.95));
+    /* (onde não há escada por cima, o espelho até a fileira de trás) */
+    if (!G.escada(i, pg.K)) A.quad(Q(i, fP, hL), Q(i, fP, hL + sobe), Q(i + 1, fP, hL + sobe), Q(i + 1, fP, hL), CONCRETO_ESC);
+  }
   function desenharLance(t, G, h0, h1, Q, corDe) {
     const { n, N, fc } = G, piso = t.corPiso || ficha.corPiso || '#c1bfb6', ferro = t.corAlambrado || ficha.corAlambrado || '#8b9297';
     const fr = fc > 0 ? Math.min(fc * 0.3, 0.32 / G.prof) : 0;
     const q4 = (i0, i1, f0, f1, h, c) => A.quad(Q(i0, f0, h), Q(i0, f1, h), Q(i1, f1, h), Q(i1, f0, h), c);
     for (let i = 0; i < n; i++) {
-      if (fc > 0) { q4(i, i + 1, 0, fc, h0, i % 2 ? piso : tomL(piso, 0.975)); q4(i, i + 1, 0, fr, h0 + (G.ma == null ? 1.1 : G.ma), ferro); }
+      const pgc = G.portaoNaColuna ? G.portaoNaColuna(i) : null;
+      if (fc > 0) { if (pgc) desenharPortao(G, pgc, i, -1, 0, fc, h0, h0, (h1 - h0) / N, Q, q4);
+        else { q4(i, i + 1, 0, fc, h0, i % 2 ? piso : tomL(piso, 0.975)); q4(i, i + 1, 0, fr, h0 + (G.ma == null ? 1.1 : G.ma), ferro); } }
       for (let k = 0; k < N; k++) {
         const f0 = G.fK(k), f1 = G.fK(k + 1), df = f1 - f0, sobe = (h1 - h0) / N, hk = h0 + sobe * (k + 0.5), hk1 = hk + sobe;
         const rc = recorteEm(G, i, k, f0, f1), escada = G.escada(i, k) || (!!rc && rc.tipo === 'escada');
         let corCad = null;   /* (a cor sorteada da cadeira desta célula: o espelho usa a mesma, sem sortear de novo) */
+        { const pg = pgc && k < pgc.K ? pgc : null; if (pg) { desenharPortao(G, pg, i, k, f0, f1, hk, h0, sobe, Q, q4); continue; } }
         /* (os RECORTES da ficha, `recortes: [{ u0, u1, v0, v1, tipo }]` no quadro do gramado — o Presidente Vargas, 23/12/2026: o
            `fosso` é o vão grande na ponta de cada fundo, colado no gramado, sem degrau nenhum; o `plano`, o patamar sem cadeira
            da frente das laterais, o dos cadeirantes) */
         if (rc && rc.tipo === 'fosso') { desenharFosso(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc); continue; }
         if (rc && rc.tipo === 'saida') { desenharSaida(G, i, k, f0, f1, hk, h0, sobe, Q, q4, rc, false); continue; }
-        if (G.pt && G.noVomitorio(i, k)) { desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4); continue; }
+        if ((G.pt || G.caixa) && G.noVomitorio(i, k)) { desenharVala(G, i, k, f0, f1, hk, h0, sobe, Q, q4); continue; }
         if (G.noVomitorio(i, k)) { q4(i, i + 1, f0, f1, h0 - 0.02, G.vomCor);
           /* (a parede do fundo da boca: escura até o piso da fileira de cima e, dali, o parapeito claro com a placa — sem ela, por
              dentro da boca aparecia o vão debaixo da arquibancada) */
@@ -1019,7 +1107,7 @@ export function construir(THREE, ficha) {
            baixo, plana na altura `frenteDe`, de `larg` metros pra trás — o teto escuro que se vê de dentro do lance de baixo —,
            e com `fundo` a parede escura no fim dela, que é o que aparece pela fresta entre os dois lances) */
         const fz = def(t.frenteDe, anel.frenteDe, 0), rdp = def(t.rodape, anel.rodape, null), fo = def(t.forro, anel.forro, null);
-        Pm.quad(p(a0, 0, fz), p(a0, 0, h0 + G.ma), p(a1, 0, h0 + G.ma), p(a1, 0, fz), t.corMureta || anel.corMureta || ficha.corMureta || '#d9d7cf');
+        if (!(G.portaoNaColuna && G.portaoNaColuna(i))) Pm.quad(p(a0, 0, fz), p(a0, 0, h0 + G.ma), p(a1, 0, h0 + G.ma), p(a1, 0, fz), t.corMureta || anel.corMureta || ficha.corMureta || '#d9d7cf');
         if (rdp) Pm.quad(p(a0, -0.06 / prof, fz), p(a0, -0.06 / prof, fz + rdp[0]), p(a1, -0.06 / prof, fz + rdp[0]), p(a1, -0.06 / prof, fz), rdp[1]);
         if (fo && fz > 0) { const fl = (fo.larg || 10) / prof;
           Pm.quad(p(a0, 0, fz), p(a0, fl, fz), p(a1, fl, fz), p(a1, 0, fz), fo.cor || '#3b3d40');

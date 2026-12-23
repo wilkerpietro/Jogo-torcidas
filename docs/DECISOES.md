@@ -17867,6 +17867,79 @@ de onde se anda, e o túnel de cada torcida cai no patamar, na frente da boca.
 
 Estimado: a distância exata entre os módulos, a fundura das caixas e a largura dos patamares.
 
+## As arquibancadas do Maracanã pelas fotos de dentro (dono, 23/12/2026)
+
+O dono mandou três imagens, sem texto: o mapa dos setores (IMG_3806) e duas fotos de dentro, tiradas do lado dos bancos
+(IMG_3807 e IMG_3808). Como no Beira-Rio, o pedido é deixar as arquibancadas iguais às fotos: as escadas, as bocas, os
+corredores e as cores. O mapa é o da venda de ingressos: mostra as cores dos setores e as rampas A a F, mas não as escadas.
+As escadas seguem o satélite, que bate com as fotos.
+
+### O lance de baixo
+
+- **22 escadas,** iguais pelo comprimento da beira do gramado. Nas laterais elas caem em u = ±9,6, ±28,7 e ±47,6 m; no
+  satélite, em ±10, ±29,5 e ±48.
+  - Nas pontas a escada sai do centro, e nas laterais sai em esquadro com o muro. As duas formas se encontram na quina, onde
+    o esquadro passa pelo centro.
+  - Nas fotos, as caixas do fundo ficam 1,3 a 1,4 vez mais afastadas entre si que as escadinhas da frente. É a mesma conta
+    dos raios: as pontas são mesmo do centro.
+- **A caixa da boca** fica no alto de cada escada, nas 4 últimas fileiras: a boca escura, a verga clara e a laje por cima.
+  Vista do campo, é a caixa de concreto das fotos.
+- **A escadinha branca** fica encostada no muro, do lado do gramado, ao lado de cada escada. Ela corre junto ao muro (nas
+  fotos de frente aparece como um triângulo) e sobe até a escada.
+- **O corredor da frente** tem 1,2 m: nas fotos, a primeira fileira fica logo atrás do muro.
+- **A tampa clara do túnel dos jogadores** fica no meio do oeste, como no satélite, com a porta escura no muro.
+- **Os dois portões do gramado** ficam na lateral leste, um perto de cada ponta.
+  - A IMG_3807 mostra o da penúltima escada antes da quina sudeste. A IMG_3808 mostra o da última escada antes da quina
+    nordeste. O lugar de cada um saiu dos telões e da fila de escadas de cada foto.
+  - É uma vala de uns 5 m que corta as 12 primeiras fileiras: o piso rente ao gramado, as paredes dos lados em rampa do alto
+    do muro até a laje, e a porta dupla escura de 3 m debaixo da laje.
+  - Por cima da laje, a escada segue mais larga, com uns 3,6 m, até a caixa da boca. No pé dessas duas escadas não há
+    escadinha.
+
+### Os camarotes das laterais
+
+Debaixo da fáscia do lance de cima fica a fila de camarotes, cada um com uns 4,4 m. Na frente de cada um ficam duas fileiras de
+cadeiras azuis, atrás delas o vidro escuro, e entre um camarote e outro a divisória branca. O piso fica meio metro acima do
+corredor de trás do lance de baixo. As pontas seguem com o corredor aberto.
+
+### O lance de cima
+
+- As bocas são caixas no meio dos blocos, entre as escadas das colunas, uma em cada dois vãos. No meio das laterais não há
+  boca; no meio de cada ponta há uma.
+- As seis últimas fileiras formam uma faixa à parte, com as escadas no meio dos vãos das colunas.
+
+### As cores das cadeiras
+
+- **Lance de baixo:** as primeiras fileiras são brancas e amarelas, o meio amarelo e o fundo azul com pingos amarelos.
+- **Na frente dos bancos,** no meio do oeste, as fileiras são amarelas e azuis, sem branca.
+- **Lance de cima:** azul com pingos amarelos e uns poucos brancos.
+- **Nas seis últimas fileiras,** metade das cadeiras é amarela.
+
+### No gerador
+
+As opções novas valem só para a ficha que pedir e não mudam os outros estádios.
+- **`vomitorios.caixa`:** a caixa da boca. A boca tem `boca` m de altura. Por cima vem a `verga` e a laje, que sai `avanco` m
+  para a frente e entra `laje` m para trás. As paredes dos lados sobem em rampa até o alto da caixa.
+- **`vomitorios.angulos`:** as bocas nos ângulos pedidos, em vez de espalhadas.
+- **`portoes`** (no trecho): a vala até o gramado no pé de uma escada.
+  - `larg` é a largura da vala, `fileiras` quantas fileiras ela corta e `escada` a largura da escada por cima.
+  - Nessas colunas o muro da frente fica aberto.
+
+### Conferido
+
+- **Com a IMG_3807:** uma vista na câmera da foto, calibrada pelo telão, pelas escadas e pelas escadinhas. Batem a frente do
+  lance de baixo, a faixa dos camarotes, o lance de cima e a cobertura. O portão foi comparado de perto com o recorte da foto.
+- **Vistas do campo:** a lateral leste, o portão nordeste, os camarotes de perto e o lance de cima.
+- **A cena de dentro:**
+  - o chão é uma ilha só, e os marcadores ficam nele;
+  - os túneis das torcidas foram para a frente das caixas novas: o do mandante no meio do fundo norte, o do visitante na
+    escada larga em cima do portão sudeste;
+  - as faixas do mandante ficam no muro da frente do lance de baixo.
+- **A cena dos arredores:** todos os bondes têm caminho até o portão.
+- **Os outros estádios:** dos 99 do jogo, só o Maracanã mudou.
+
+Estimado: a altura do muro da frente, a fundura dos camarotes, o tamanho exato dos portões e a mistura das cores.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
