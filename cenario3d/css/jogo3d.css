@@ -822,3 +822,7 @@ body.jogo3d.j3d-entre-jogos .feed-corpo{pointer-events:auto}
   .j3d-placar-time b{font-size:14px}
   .j3d-placar-gols b{font-size:16px}
 }
+/* o cenário 3D ainda está chegando (a briga espera por ele) */
+.j3d-espera{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:#14161a;color:#e9dfc8;font:600 15px/1.3 system-ui,sans-serif;letter-spacing:.04em}
+.j3d-espera[hidden]{display:none}

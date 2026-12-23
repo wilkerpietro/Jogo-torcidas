@@ -17318,3 +17318,37 @@ O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policia
 - **O corpo**: o PM arma o braço e joga (era o gesto do cassetete), e o estouro tem um clarão.
 
 **Medido** (20 contra 20, forças iguais, praças A e B, rua B e pista, o mesmo jogador simulado nas duas versões): a PM separa 41 de 64 brigas (era 45 de 108) e o jogador ganha 26 de 64 (era 31 de 108; este simulado joga pior que o da seção anterior). A rua B é onde ela menos separa: 5 de 16. A primeira dupla entra perto dos 33 s e a separação começa perto dos 38 s. Não foi visto dentro de um dia de jogo completo.
+
+## A lista de defeitos da briga, corrigida (dono, 23/12/2026)
+
+O dono: "Teste todas as possibilidades em todas as cenas e me aponte o que não está perfeito" e, com a lista na mão, "Pode ir corrigindo tudo".
+
+### O resultado e as regras
+
+- **Empate é empate**: a PM separou sem ninguém por cima (`J.acabou.empatou`), o relatório diz EMPATE e a moral e o prestígio não mexem; a relação entre as torcidas continua pagando a briga. O retrospecto não conta vitória nem derrota. Antes o desempate por caídos dava "derrota" a quem tinha um a mais no chão. Na defesa da casa, empatar é segurar a casa, sem o prêmio de quem venceu.
+- **SEGURA não trava**: quem espera por ser menor espera 14 s (`ESPERA_DURA`); se a gente continua em SEGURA, ele cansa e vem.
+- **A noite não fica presa** (`conferirNoitePresa`): dois minutos sem ninguém se encostar nem cair, e a polícia manda todo mundo embora, empatado.
+- **BATER e CHAMAR pesam mais** (`MAO`, `CHAMADO`): o golpe do botão vale o dobro; derrubar um rival com ele levanta o bonde em volta por 4,5 s; quem atende ao CHAMAR bate 35% mais e leva 18% menos por 7 s. O rival continua com o chamado de antes.
+- **O teto do prestígio** nos textos é ±20, o que o tamanho da briga já dava (diziam ±10).
+- **O ataque marcado que não abre** no mesmo trecho do dia em que a gente é atacado é a régua de 08/09/2026 (um acontecimento por fase, o sofrido na frente). Não mudou.
+
+**Medido** (20 contra 20, forças iguais de verdade, 24 brigas cada): parado ganha 4, batendo 8, batendo e chamando 12. O "bonde grande perde mais" da lista era do teste: o rival sorteado era uns 20% mais forte que o nosso.
+
+### Os lugares
+
+- **Os arredores em 3D** brigam na avenida (`pista`) enquanto o estádio não tem os arredores dele em 3D (`palcoDe`, `semEstadio`); o relatório e a relação com o clube continuam sendo dos arredores. Quem já tem os arredores do Blender usa os dele.
+- **A reunião na praça em 3D** (`pracaDaReuniao`): a praça do Blender com a zona atacada em roda no meio.
+- **O estádio e a hora do jogo atacado**: a investida num jogo da praça abria no estádio do nosso próximo jogo. E o relógio da cena (`J.horaIni`) é o do ponto do dia, com a luz junto; era sempre 18h.
+- **As cenas feitas da foto** (`montarCenario`: bairro, treta, emboscada): quatro fileiras de casas em volta (era chão preto), o grão no asfalto, nove fachadas com pichações diferentes, a parede e o telhado que abrem entre a câmera e o bonde (`paredeQueAbre`), e o posto com cobertura, bombas e totem.
+- **A câmera** vai para quem ficou quando o nosso bonde inteiro saiu ou caiu.
+- **A briga espera o cenário** (`carregando`, no máximo 12 s) com "Montando a cena…" na tela.
+
+### O corpo e a tela
+
+- **Ninguém pula na tela**: quem fica preso na parede ou na grade sai andando, e o policial que empaca dá a volta (`voltaDaPM`) em vez de aparecer no posto.
+- **Uma quebra rara** corrigida: a onda que apagava e voltava no mesmo quarto de segundo parava a simulação (`passoDaOnda`).
+- **O celular deitado**: a cena ocupa a tela toda e os botões ficam por cima, nos cantos (a bola na esquerda). O celular grande deitado também entra nisso.
+- **O computador**: o pad do celular não sobe mais (os quadrados brancos), e a barra de comandos cabe na tela baixa.
+- **O placar** põe a gente primeiro, como na barra NÓS e ELES. O cartão do ataque conta o estoque de bombas, que é o que a cena leva. A dica da bomba diz a tecla certa.
+
+**Continua em 2D**, por não ter cenário 3D: bar, subsede, CT, casa de piscina, sede, festa, assalto e o estádio por dentro.

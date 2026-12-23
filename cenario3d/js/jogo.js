@@ -2424,9 +2424,9 @@ TO.i18n.registrar({
   'Na estrada, rota curta pode cruzar praça de rival — e a caravana vira alvo de emboscada no posto ou na pista. Rota longa e avião custam mais e arriscam menos.':
     {es:'En la ruta, el camino corto puede cruzar territorio rival, y la caravana se vuelve blanco de emboscada en la estación de servicio o en la calle. El camino largo y el avión cuestan más y arriesgan menos.',
      en:'On the road, a short route can cross rival turf — and the convoy becomes an ambush target at the petrol station or on the road. The long route and flying cost more and risk less.'},
-  'O prestígio de uma briga vai até ±10 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.':
-    {es:'El prestigio de una pelea llega hasta ±10 por noche, contado por los caídos y presos de cada lado. Hacer correr al rival sin pelea da de 1 a 6.',
-     en:"A fight's prestige goes up to ±10 a night, counted by the fallen and jailed on each side. Making the rival run without a fight gives 1 to 6."},
+  'O prestígio de uma briga vai até ±20 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.':
+    {es:'El prestigio de una pelea llega hasta ±20 por noche, contado por los caídos y presos de cada lado. Hacer correr al rival sin pelea da de 1 a 6.',
+     en:"A fight's prestige goes up to ±20 a night, counted by the fallen and jailed on each side. Making the rival run without a fight gives 1 to 6."},
   'Vencer em menor número vale mais: o prestígio da vitória é multiplicado pela razão dos efetivos, de 0,5× (esmagando) a 2× (de zebra).':
     {es:'Ganar en inferioridad vale más: el prestigio de la victoria se multiplica por la razón de efectivos, de 0,5× (aplastando) a 2× (dando la sorpresa).',
      en:'Winning outnumbered is worth more: the prestige of a win is multiplied by the headcount ratio, from 0.5× (steamrolling) to 2× (as the underdog).'},
@@ -2945,15 +2945,15 @@ TO.i18n.registrar({
   'Bote na casa de piscina': {es:'Golpe a la casa quinta', en:'Pool house raid'},
   'Marcar o bote no bar': {es:'Agendar el golpe al bar', en:'Schedule the bar raid'},
   'Marcar o bote': {es:'Agendar el golpe', en:'Schedule the raid'},
-  'Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · ganando, R$ 60 por defensor + 22% de la caja · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · win: R$ 60 per defender + 22% of the takings · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos el trapo, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the banner gives extra prestige · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos la bandera, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the flag gives extra prestige · Relationship −26 (lose: −18)'},
+  'Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)':
+    {es:'Prestigio hasta ±20 · ganando, R$ 60 por defensor + 22% de la caja · Relación −26 (perdiendo, −18)',
+     en:'Prestige up to ±20 · win: R$ 60 per defender + 22% of the takings · Relationship −26 (lose: −18)'},
+  'Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)':
+    {es:'Prestigio hasta ±20 · si les quitamos el trapo, prestigio extra · Relación −26 (perdiendo, −18)',
+     en:'Prestige up to ±20 · taking the banner gives extra prestige · Relationship −26 (lose: −18)'},
+  'Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)':
+    {es:'Prestigio hasta ±20 · si les quitamos la bandera, prestigio extra · Relación −26 (perdiendo, −18)',
+     en:'Prestige up to ±20 · taking the flag gives extra prestige · Relationship −26 (lose: −18)'},
   'Prestígio −1 · Moral −1': {es:'Prestigio −1 · Moral −1', en:'Prestige −1 · Morale −1'},
   'Hoje é o dia, chefe: o bar da {nome} tá cheio deles. O bonde desce e leva o caixa.':
     {es:'Hoy es el día, jefe: el bar de la {nome} está lleno de ellos. La banda baja y se lleva la caja.',
@@ -3072,7 +3072,7 @@ TO.i18n.registrar({
   'Na pista':       {es:'En la calle', en:'On the road'},
   'Nos arredores':  {es:'En los alrededores', en:'Around the stadium'},
   'Ir pra Guerra':  {es:'Ir a la guerra', en:'Go to war'},
-  'a briga vale até ±10 de prestígio': {es:'la pelea vale hasta ±10 de prestigio', en:'the fight is worth up to ±10 prestige'},
+  'a briga vale até ±20 de prestígio': {es:'la pelea vale hasta ±20 de prestigio', en:'the fight is worth up to ±20 prestige'},
 
   /* ---------- 3. o ataque sofrido ---------- */
   'Invadiram nosso bar! A {nome} tá na porta quebrando tudo.':
@@ -3169,9 +3169,9 @@ TO.i18n.registrar({
     {es:'{rival} se le vino encima a {aliado} acá en nuestra ciudad, y nuestros {n} de la escolta están con ellos. ¿Nos metemos?',
      en:'{rival} have jumped {aliado} here in our city — and our {n} escort lads are with them. Are we getting involved?'},
   'Entrar na briga': {es:'Meterse en la pelea', en:'Join the fight'},
-  'Relação +10 com o aliado · o prestígio da noite (até ±10) vai pra ele':
-    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±10) es para él',
-     en:"Relationship +10 with the ally · the night's prestige (up to ±10) goes to them"},
+  'Relação +10 com o aliado · o prestígio da noite (até ±20) vai pra ele':
+    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±20) es para él',
+     en:"Relationship +10 with the ally · the night's prestige (up to ±20) goes to them"},
   '−{n} de relação com o aliado': {es:'−{n} de relación con el aliado', en:'−{n} relationship with the ally'},
   /* ---------- 5 e 6. o placar e o resumo do dia ---------- */
   '(ida)':   {es:'(ida)',   en:'(1st leg)'},
@@ -3810,7 +3810,7 @@ TO.i18n.registrar({
   "Alvo do mês: casa de piscina": {es:"Objetivo del mes: casa con pileta", en:"Target of the month: pool house"},
   "Alvo do mês: reunião na praça": {es:"Objetivo del mes: reunión en la plaza", en:"Target of the month: square meeting"},
   "Alvo do mês: treta marcada": {es:"Objetivo del mes: pelea pactada", en:"Target of the month: arranged fight"},
-  "Até 20 da Zona {zona} contra até 20 da deles · Prestígio até ±10 · Relação −26 (perdendo, −18)": {es:"Hasta 20 de la Zona {zona} contra hasta 20 de ellos · Prestigio hasta ±10 · Relación −26 (perdiendo, −18)", en:"Up to 20 from Zone {zona} against up to 20 of theirs · Prestige up to ±10 · Relation −26 (losing, −18)"},
+  "Até 20 da Zona {zona} contra até 20 da deles · Prestígio até ±20 · Relação −26 (perdendo, −18)": {es:"Hasta 20 de la Zona {zona} contra hasta 20 de ellos · Prestigio hasta ±20 · Relación −26 (perdiendo, −18)", en:"Up to 20 from Zone {zona} against up to 20 of theirs · Prestige up to ±20 · Relation −26 (losing, −18)"},
   "Chefe, {situacao}. A Zona {zona} deles faz resenha numa casa com piscina em {bairro}, com a bandeira estendida. Se a gente der o bote {quando}, leva a bandeira e {efeito}.": {es:"Jefe, {situacao}. La Zona {zona} de ellos hace juntada en una casa con pileta en {bairro}, con la bandera colgada. Si les caemos {quando}, nos llevamos la bandera y {efeito}.", en:"Boss, {situacao}. Their Zone {zona} hangs out at a pool house in {bairro}, with the flag up. If we raid them {quando}, we take the flag and {efeito}."},
   "Chefe, {situacao}. A Zona {zona} deles faz resenha numa casa com piscina em {bairro}, com a faixa estendida. Se a gente der o bote {quando}, leva a faixa e {efeito}.": {es:"Jefe, {situacao}. La Zona {zona} de ellos hace juntada en una casa con pileta en {bairro}, con el trapo colgado. Si les caemos {quando}, nos llevamos el trapo y {efeito}.", en:"Boss, {situacao}. Their Zone {zona} hangs out at a pool house in {bairro}, with the banner up. If we raid them {quando}, we take the banner and {efeito}."},
   "Chefe, {situacao}. A Zona {zona} deles faz reunião de alinhamento na praça {todo}. Se a gente pegar a roda {quando}, {efeito}.": {es:"Jefe, {situacao}. La Zona {zona} de ellos hace reunión en la plaza {todo}. Si agarramos la ronda {quando}, {efeito}.", en:"Boss, {situacao}. Their Zone {zona} holds a meeting in the square {todo}. If we catch the circle {quando}, {efeito}."},
@@ -6431,6 +6431,14 @@ TO.i18n.registrar({
   'o bar ficou em cacos: metade da receita por {n} dias': {es:'el bar quedó hecho pedazos: mitad de ingresos por {n} días', en:'the bar was smashed up: half income for {n} days'},
   'Fugimos sem defender o que é nosso': {es:'Huimos sin defender lo nuestro', en:"We ran without defending what's ours"},
   'o ônibus seguiu viagem com meia turma de pé': {es:'el micro siguió viaje con media banda en pie', en:'the bus drove on with half the lads standing'},
+  'EMPATE': {es:'EMPATE', en:'DRAW'},
+  'EMPATE {lugar}': {es:'EMPATE {lugar}', en:'DRAW {lugar}'},
+  'A PM SEPAROU A BRIGA': {es:'LA POLICÍA SEPARÓ LA PELEA', en:'THE POLICE SPLIT IT UP'},
+  'A PM separou, sem ninguém por cima.': {es:'La policía separó, sin ganador.', en:'The police split it up, no one on top.'},
+  'a polícia separou antes de alguém levar a melhor': {es:'la policía separó antes de que alguien ganara', en:'the police split it up before anyone came out on top'},
+  'Eles cansaram de esperar e vieram pra cima.': {es:'Se cansaron de esperar y se vinieron encima.', en:'They got tired of waiting and charged.'},
+  'VOCÊ DERRUBOU UM: O BONDE CRESCEU!': {es:'¡TIRASTE A UNO: LA BANDA CRECIÓ!', en:'YOU DROPPED ONE: THE CREW IS FIRED UP!'},
+  'ELES VIERAM PRA CIMA!': {es:'¡SE VINIERON ENCIMA!', en:'HERE THEY COME!'},
   'eles saíram de lá com a casa na mão': {es:'se fueron de ahí dueños de la casa', en:'they walked out owning the place'},
   'Defendemos o que é nosso': {es:'Defendimos lo nuestro', en:"We defended what's ours"},
   'a pista ficou nossa': {es:'la ruta quedó para nosotros', en:'the road is ours'},
@@ -6513,7 +6521,7 @@ TO.i18n.registrar({
   'Reunião com {nome}. Relação em {n}.': {es:'Reunión con {nome}. Relación en {n}.', en:'Meeting with {nome}. Relationship at {n}.'},
   'Reunião com a diretoria aliada. Relação em {n}.': {es:'Reunión con la directiva aliada. Relación en {n}.', en:"Meeting with the ally's board. Relationship at {n}."},
   'Atacar bar ou sede rival': {es:'Atacar bar o sede rival', en:'Attack a rival bar or HQ'},
-  'a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana': {es:'la pelea vale hasta ±10 de prestigio; en el bar, saqueo de R$ 60 por defensor + 22% de su caja — 1 ataque por semana', en:'the fight is worth up to ±10 prestige; at a bar, R$ 60 loot per defender + 22% of their cash — 1 attack a week'},
+  'a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana': {es:'la pelea vale hasta ±20 de prestigio; en el bar, saqueo de R$ 60 por defensor + 22% de su caja — 1 ataque por semana', en:'the fight is worth up to ±20 prestige; at a bar, R$ 60 loot per defender + 22% of their cash — 1 attack a week'},
   'gente apta de menos ({n} de {min})': {es:'poca gente apta ({n} de {min})', en:'not enough fit members ({n} of {min})'},
   'já saiu bonde pra cima de casa rival esta semana': {es:'ya salió la banda contra una casa rival esta semana', en:'the crew already hit a rival place this week'},
   'nenhum bar ou sede rival mapeado na praça': {es:'ningún bar o sede rival ubicado en la plaza', en:'no rival bar or HQ mapped in town'},
@@ -7455,6 +7463,8 @@ TO.i18n.registrar({
   'A RODA DELES SEGUROU A ESQUINA': {es:'SU RONDA AGUANTÓ LA ESQUINA', en:'THEIR CREW HELD THE CORNER'},
   'A NOSSA RODA FICOU DE PÉ': {es:'NUESTRA RONDA SIGUIÓ EN PIE', en:'OUR CREW HELD THE CORNER'},
   'CORRERAM COM A NOSSA RODA': {es:'CORRIERON A NUESTRA RONDA', en:'THEY RAN OUR CREW OFF'},
+  '{a} contra {b}, na rua': {es:'{a} contra {b}, en la calle', en:'{a} against {b}, on the street'},
+  'Montando a cena…': {es:'Montando la escena…', en:'Setting the scene…'},
   '{a} contra {b}, em {bairro}': {es:'{a} contra {b}, en {bairro}', en:'{a} against {b}, in {bairro}'},
   'A gente já panfletou em {bairro} hoje.': {es:'Ya volanteamos en {bairro} hoy.', en:'We already flyered in {bairro} today.'},
   'Panfletagem em {bairro}: {n} novato entrou.': {es:'Volanteo en {bairro}: entró {n} novato.', en:'Flyering in {bairro}: {n} rookie joined.'},
@@ -24807,11 +24817,11 @@ TO.praca = (function(){
     dia = dia != null ? dia : E.data.dia;
     /* o alvo E O LUGAR são da INVESTIDA marcada num jogo daquele dia —
        o plano do nosso jogo não manda aqui */
-    let alvoId = null, invDoDia = null;
+    let alvoId = null, invDoDia = null, jogoDoDia = null;
     for(const o of PL().outrosJogosNaCidade(E, E.data.semana)){
       if((o.dia || 6) !== dia) continue;
       const inv = PL().investidaDe(E, o.chave);
-      if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; break; }
+      if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; jogoDoDia = o; break; }
     }
     if(!alvoId) return null;
     if(M().saoIrmas(E.torcida.id, alvoId)) return null;
@@ -24834,7 +24844,16 @@ TO.praca = (function(){
          nossa:true};
     return {desfecho:'planejada', praca:true, onde,
             enc: Object.assign(montarEncontro(meu, alvo, onde),
-                               {nossoLado:'mandante'})};
+                               {nossoLado:'mandante',
+                                /* o jogo atacado: o estádio é o DELE e a hora também (abria no estádio do nosso
+                                   próximo jogo, às 18h — 23/12/2026) */
+                                casaId: jogoDoDia.casa.id, foraId: jogoDoDia.vis.id,
+                                horaIni: horaDoAtaque(jogoDoDia.hora, onde)})};
+  }
+  function horaDoAtaque(hora, onde){
+    const r = /^(\d\d?):(\d\d)/.exec(hora || ''); if(!r) return null;
+    const antes = onde && onde.local === 'arredores' ? 180 : onde && onde.local === 'praca' ? 300 : 240;
+    return (+r[1]*60 + +r[2] - antes + 1440) % 1440;
   }
 
   /* O EFETIVO É O REAL DOS DOIS LADOS, e eles são diferentes. Este é o
@@ -30257,7 +30276,7 @@ TO.acoes = (function(){
     if(deles.torcida) TO.relacoes.hostilidade(E, deles.torcida, REL().briga);
     /* o prestígio DELES também se move com a briga (decisão do dono) */
     const dpDeles = deles.torcida
-      ? TO.relacoes.mover(E, deles.torcida, 'prestigio', ganhamos ? -0.4 : 0.4)
+      ? TO.relacoes.mover(E, deles.torcida, 'prestigio', res && res.empatou ? 0 : ganhamos ? -0.4 : 0.4)
       : 0;
     const membros = (res && res.membros) || [];
     const outro = ((res && res.nossoLado) || 'mandante') === 'mandante'
@@ -30281,7 +30300,7 @@ TO.acoes = (function(){
     const cidade = typeof enc.foraDeCasa === 'string' ? enc.foraDeCasa
                  : enc.foraDeCasa ? ((E.proximoJogo || {}).mapaAdv || null) : null;
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: deles.torcida, ganhamos, atacamos: !enc.sofrido,
+      torcidaId: deles.torcida, ganhamos, empatou: !!(res && res.empatou), atacamos: !enc.sofrido,
       local:{cena: enc.local || '', bairro: enc.bairro || '', cidade},
       /* a escolta desce com o aliado junto: o carimbo vai pro jornal
          montar a manchete de apoio (pedido do dono, 31/08/2026) */
@@ -30412,7 +30431,7 @@ TO.acoes = (function(){
     const ganhou = res.ganhamos !== undefined ? !!res.ganhamos : !!res.venceu;
     const antesR = R.nivel(E, alvo.torcidaId);
     R.hostilidade(E, alvo.torcidaId, alvo.panfleto || alvo.contraNos ? REL().panfleto : REL().brigaLivre);
-    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : 0.2);
+    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', res.empatou ? 0 : ganhou ? -0.2 : 0.2);
     if(D && alvo.panfleto && ganhou && D.marcarPanfletoDesfeito) D.marcarPanfletoDesfeito(E, alvo.torcidaId, E.torcida.id, alvo.bid);
     if(D && alvo.contraNos){
       alvo.contraNos.resolvido = true;
@@ -30430,7 +30449,7 @@ TO.acoes = (function(){
     ].filter(x=>x.delta);
     const cena = alvo.panfleto || alvo.contraNos ? 'panfleto' : alvo.roda || alvo.contraRoda ? 'roda' : 'rua-livre';
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: alvo.nosAtacamos !== false,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: alvo.nosAtacamos !== false,
       local:{cena, bairro: alvo.bairro || '', cidade: alvo.cidade || E.torcida.mapa},
       a: {torcidaId:E.torcida.id, nome:E.torcida.nome, n:alvo.nossos || 0,
           caidos: membros.filter(m=>!m.preso && m.caido).length,
@@ -30440,7 +30459,7 @@ TO.acoes = (function(){
           presos: (res && (outro==='mandante' ? res.presosMandante : res.presosVisitante)) || 0,
           venceu:!ganhou},
       efeitos});
-    const titulo = alvo.contraNos
+    const titulo = res.empatou ? _t('A PM SEPAROU A BRIGA') : alvo.contraNos
       ? (ganhou ? _t('A PANFLETAGEM FICOU DE PÉ') : _t('DESFIZERAM A NOSSA PANFLETAGEM'))
       : alvo.contraRoda
         ? (ganhou ? _t('A NOSSA RODA FICOU DE PÉ') : _t('CORRERAM COM A NOSSA RODA'))
@@ -30450,7 +30469,8 @@ TO.acoes = (function(){
         ? (ganhou ? _t('A PANFLETAGEM DELES ACABOU') : _t('A PANFLETAGEM DELES FICOU'))
         : (ganhou ? _t('A RUA FICOU NOSSA') : _t('CORRERAM COM A GENTE NA RUA'));
     return {ganhou, dinheiro:0, efeitos, titulo,
-            linhas:[_t('{a} contra {b}, em {bairro}', {a:alvo.nossos || 0, b:alvo.deles || 0, bairro:alvo.bairro || _t('na rua')})]};
+            linhas:[alvo.bairro ? _t('{a} contra {b}, em {bairro}', {a:alvo.nossos || 0, b:alvo.deles || 0, bairro:alvo.bairro})
+                                 : _t('{a} contra {b}, na rua', {a:alvo.nossos || 0, b:alvo.deles || 0})]};
   }
 
   /* A PANFLETAGEM DO PRESIDENTE (a rua livre, 07/10/2026): o presidente e
@@ -30504,7 +30524,7 @@ TO.acoes = (function(){
     const ganhou = res.ganhamos !== undefined ? !!res.ganhamos : !!res.venceu;
     const diff = (alvo.nossos||0) - (alvo.deles||0);
     const faixa = diff <= -11 ? 'menos' : diff >= 11 ? 'mais' : 'parelho';
-    const T = ganhou
+    const T = res.empatou ? {menos:{p:0, m:0}, parelho:{p:0, m:0}, mais:{p:0, m:0}} : ganhou
       ? {menos:{p: 3, m: 2}, parelho:{p: 2, m: 1}, mais:{p: 1, m: 0.5}}
       : {menos:{p:-1, m:-0.5}, parelho:{p:-2, m:-1}, mais:{p:-3, m:-2}};
     /* a relação com o rival paga pela mesma régua do efetivo (preço do
@@ -30528,7 +30548,7 @@ TO.acoes = (function(){
        dono:_t('com a {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou,
       /* a arquibancada não fica em bairro nenhum (correção do dono,
          21/08/2026): quem nomeia o lugar é a cena */
       local:{cena: alvo.cena || 'estadio-20', bairro:'',
@@ -30538,7 +30558,7 @@ TO.acoes = (function(){
       b: ladoDeles(E, alvo, res, ganhou),
       efeitos});
     return {ganhou, dinheiro:0, efeitos,
-            titulo: ganhou ? _t('A ARQUIBANCADA FICOU NOSSA')
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('A ARQUIBANCADA FICOU NOSSA')
                            : _t('CORRERAM COM A GENTE NO ESTÁDIO'),
             linhas:[_t('éramos {a} contra {b} no setor', {a:alvo.nossos||0, b:alvo.deles||0})]};
   }
@@ -30559,10 +30579,13 @@ TO.acoes = (function(){
     const peso = alvo.tipo === 'bobeira' ? 3 : 4;
     const motivo = ganhou ? _t('Briga em {bairro} contra a {nome}: vencemos', {bairro:alvo.bairro || '', nome:alvo.nome})
                           : _t('Briga em {bairro} contra a {nome}: perdemos', {bairro:alvo.bairro || '', nome:alvo.nome});
-    TO.estado.mexerIndicador(E, 'prestigio', ganhou ? peso/5 : -0.2, motivo);
-    TO.estado.mexerIndicador(E, 'moral', (ganhou ? peso : -peso)/5, motivo);
-    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : peso/5);
-    R.mover(E, alvo.torcidaId, 'moral', (ganhou ? -peso : peso)/5);
+    const vale = res.empatou ? 0 : 1;      // a PM separou sem ninguém por cima: ninguém leva nem paga
+    if(vale){
+      TO.estado.mexerIndicador(E, 'prestigio', ganhou ? peso/5 : -0.2, motivo);
+      TO.estado.mexerIndicador(E, 'moral', (ganhou ? peso : -peso)/5, motivo);
+    }
+    const dpDeles = vale ? R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : peso/5) : 0;
+    if(vale) R.mover(E, alvo.torcidaId, 'moral', (ganhou ? -peso : peso)/5);
     const membros = (res && res.membros) || [];
     const nossoLado = res && res.nossoLado === 'visitante' ? 'Visitante' : 'Mandante';
     const outroLado = nossoLado === 'Visitante' ? 'Mandante' : 'Visitante';
@@ -30573,7 +30596,7 @@ TO.acoes = (function(){
       {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     const reg = {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: alvo.atacamos !== false,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: alvo.atacamos !== false,
       local:{cena: alvo.cena || 'treta-campo', bairro: alvo.bairroId || alvo.bairro || '', cidade: alvo.cidade || null},
       a: {torcidaId:E.torcida.id, nome:E.torcida.nome, n:alvo.nossos,
           caidos: membros.filter(m=>!m.preso && m.caido).length,
@@ -30586,7 +30609,7 @@ TO.acoes = (function(){
     /* o ponto que andou (ou não) no bairro, na tela do fim da noite */
     const linhaDom = reg.dominio && TO.dominio && TO.dominio.linhaDoResultado ? TO.dominio.linhaDoResultado(E, reg.dominio) : '';
     return {ganhou, dinheiro:0,
-            titulo: ganhou ? _t('O BAIRRO SENTIU') : _t('APANHAMOS NO BAIRRO'),
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('O BAIRRO SENTIU') : _t('APANHAMOS NO BAIRRO'),
             linhas:[_t('em {bairro}, {a} nossos contra {b} deles', {bairro:alvo.bairro || '—', a:alvo.nossos || 0, b:alvo.deles || 0})]
               .concat(linhaDom ? [linhaDom] : [])};
   }
@@ -30598,7 +30621,9 @@ TO.acoes = (function(){
   /* a casa invadida ou a caravana fechada na estrada */
   function fecharDefesa(E, alvo, res){
     const R = TO.relacoes;
-    const seguramos = res.ganhamos !== undefined ? !!res.ganhamos : !res.venceu;
+    /* (a PM separou sem ninguém por cima: eles não entraram — a casa ficou de pé, mas sem o prêmio de quem venceu) */
+    const empatou = !!res.empatou;
+    const seguramos = empatou || (res.ganhamos !== undefined ? !!res.ganhamos : !res.venceu);
     const naEstrada = alvo.tipo === 'emboscada';
     /* a conta de quem tenta e não consegue (três e ela desiste) */
     if(R.registrarTentativa) R.registrarTentativa(E, alvo.torcidaId, E.torcida.id, !seguramos);
@@ -30655,6 +30680,8 @@ TO.acoes = (function(){
          perdida na mesma cena. O que é nosso não ficou: sem bônus — a
          perda da faixa ou da bandeira (aplicarFaixa) cobra o resto */
       linhas.push(_t('a casa ficou de pé, mas levaram o nosso pano'));
+    }else if(empatou){
+      linhas.push(_t('a polícia separou antes de alguém levar a melhor'));
     }else{
       TO.estado.mexerIndicador(E, 'moral', 1.5, _t('Defendemos o que é nosso'));
       TO.estado.mexerIndicador(E, 'prestigio', 0.7, _t('Defendemos o que é nosso'));
@@ -30668,8 +30695,8 @@ TO.acoes = (function(){
     };
     R.hostilidade(E, alvo.torcidaId,
                   seguramos ? REL().defesaSegura : REL().defesaPerdida);
-    const dmDelas = R.mover(E, alvo.torcidaId, 'moral', seguramos ? -1.0 : 0.8);
-    R.mover(E, alvo.torcidaId, 'prestigio', seguramos ? -0.5 : 0.6);
+    const dmDelas = R.mover(E, alvo.torcidaId, 'moral', empatou ? 0 : seguramos ? -1.0 : 0.8);
+    if(!empatou) R.mover(E, alvo.torcidaId, 'prestigio', seguramos ? -0.5 : 0.6);
 
     /* a noite inteira na linha (revisão do dono, 27/08/2026): o `antes`
        daqui é depois de aplicarResultadoDaNoite, então a parte da CENA
@@ -30687,7 +30714,7 @@ TO.acoes = (function(){
       {ind:'moral',     delta: dmDelas, dono:_t('da {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: seguramos,
+      torcidaId: alvo.torcidaId, ganhamos: seguramos && !empatou, empatou,
       atacamos: false, cobranca: !!alvo.cobranca,
       local:{cena: alvo.cena || (naEstrada ? 'rua' : alvo.tipo),
              bairro: alvo.bairro || (barAlvo && barAlvo.bairro) || '',
@@ -30703,7 +30730,7 @@ TO.acoes = (function(){
       b: ladoDeles(E, alvo, res, seguramos),
       efeitos});
     return {ganhou:seguramos, linhas, dinheiro:-perdeu, efeitos,
-            titulo: seguramos ? (naEstrada ? _t('A PISTA FICOU NOSSA')
+            titulo: empatou ? _t('A PM SEPAROU A BRIGA') : seguramos ? (naEstrada ? _t('A PISTA FICOU NOSSA')
                                            : _t('A CASA FICOU DE PÉ'))
                               : (naEstrada ? _t('PEGARAM A CARAVANA')
                                            : _t('PERDEMOS A CASA'))};
@@ -30743,7 +30770,7 @@ TO.acoes = (function(){
 
   function fecharAtaque(E, alvo, res){
     const R = TO.relacoes;
-    const ganhou = !!res.venceu;
+    const ganhou = !!res.venceu && !res.empatou;
     /* atacar quem desistiu de nós devolve a vontade a ela */
     if(R.registrarTentativa) R.registrarTentativa(E, E.torcida.id, alvo.torcidaId, ganhou);
     const linhas = [];
@@ -30792,6 +30819,8 @@ TO.acoes = (function(){
       if(alvo.tipo === 'sede') linhas.push(_t('faixa deles rasgada na porta'));
       if(alvo.tipo === 'casa') linhas.push(_t('a resenha deles acabou no grito'));
       if(alvo.tipo === 'reuniao') linhas.push(_t('a reunião deles na praça acabou na correria'));
+    }else if(res.empatou){
+      linhas.push(_t('a polícia separou antes de alguém levar a melhor'));
     }else{
       linhas.push(_t('a gente saiu de lá pior do que entrou'));
     }
@@ -30801,14 +30830,14 @@ TO.acoes = (function(){
     /* o prestígio DELES também entra na conta da briga (decisão do
        dono): apanhar em casa custa mais do que segurar o ataque rende */
     const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio',
-                            ganhou ? -0.6 : 0.4);
+                            res.empatou ? 0 : ganhou ? -0.6 : 0.4);
     /* relação e prestígio são da TORCIDA dona do alvo, e a linha de
        consequência fala dela — "Bar da Falange Coral" é endereço
        (correção do dono, 18/08/2026) */
     const dona = alvo.deQuem
       || ((TO.mundo.torcida(alvo.torcidaId)||{}).nome) || alvo.nome;
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: true,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: true,
       local:{cena: alvo.cena || alvo.tipo, bairro: alvo.bairro || ''},
       zona: alvo.zona || null,
       pano: panoDaNoite(res),
@@ -30824,7 +30853,7 @@ TO.acoes = (function(){
                {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:dona})},
                {ind:'dinheiro',  delta: levou, dono:_t('nosso')}].filter(x=>x.delta)});
     return {ganhou, linhas, dinheiro:levou,
-            titulo: ganhou ? _t('ATAQUE BEM-SUCEDIDO') : _t('ATAQUE FRACASSOU')};
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('ATAQUE BEM-SUCEDIDO') : _t('ATAQUE FRACASSOU')};
   }
 
   /* semanas que a cobrança do elenco dura — hoje só mexe na relação com
@@ -31110,7 +31139,7 @@ TO.acoes = (function(){
     },
     /* --- as duas manuais que abrem cena: não entram no expediente --- */
     {id:'atacar', nome:_t('Atacar bar ou sede rival'), icone:'tijolo', cena:_t('Bar'),
-     efeito:_t('a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
+     efeito:_t('a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
      disponivel(E){
        const aptos = TO.membros.aptosParaOEstadio(E).length;
        if(aptos < MINIMO_SAIDA)
@@ -32054,7 +32083,7 @@ TO.planejamento = (function(){
           if(!visitantes.length) continue;
           fora.push({chave:`${comp.id}|${sem}|${j.c}|${j.f}`,
                      casa, vis, comp:comp.nome, dia:j.d || etapa.dia || 6,
-                     visitantes});
+                     hora: TO.competicoes.horaDoJogo(j), visitantes});
         }
       }
     }
@@ -36245,7 +36274,7 @@ TO.porrada = (function(){
     const apartou = !!(pm && pm.apartou) && !d.semResistencia;
     /* (apartada com a mesma conta dos dois lados não tem vencedor, mesmo
        que a régua da cena tenha dado o desempate pra um deles) */
-    const empate = houveBriga && fA === fB && (!ganhamos || apartou);
+    const empate = houveBriga && (!!d.empatou || fA === fB && (!ganhamos || apartou));
     const venc = d.semResistencia ? b : empate ? null : (ganhamos ? a : b);
     const perd = d.semResistencia ? a : empate ? null : (ganhamos ? b : a);
 
@@ -36381,7 +36410,7 @@ TO.porrada = (function(){
          08/09/2026): uma linha por briga, sempre à vista */
       nossasOutras: (d.outrasNossas || []).map(x=>{
         const xa = x.a || {}, xb = x.b || {};
-        const emp = !x.ganhamos && (xa.caidos||0) === (xb.caidos||0);
+        const emp = !!x.empatou || !x.ganhamos && (xa.caidos||0) === (xb.caidos||0);
         return {
           onde: ondeDe(x),
           a:{nome:xa.nome, id:xa.id, n:xa.n||0, feridos:xa.caidos||0, presos:xa.presos||0},
@@ -37979,7 +38008,7 @@ TO.feed = (function(){
     if(m.kind === 'rodada' && d.nosso) card = cartazDoJogo(d.nosso, E.torcida.clubeId);
     else if(m.kind === 'confronto' && d.a && d.b){
       const a = d.a, b = d.b;
-      const empate = !d.ganhamos && (a.caidos||0) === (b.caidos||0) && ((a.caidos||0) || (b.caidos||0) || (a.n||0));
+      const empate = !!d.empatou || !d.ganhamos && (a.caidos||0) === (b.caidos||0) && ((a.caidos||0) || (b.caidos||0) || (a.n||0));
       card = cartazDaBriga(a, b, empate ? null : !!d.ganhamos, NOMES_CENA[d.cena] || 'na rua',
                            d.cena || 'rua', d.bairro || '');
     }
@@ -39697,7 +39726,7 @@ TO.feed = (function(){
       const res = TO.diaJogo.simular.rodar({config:{
         escalacao: c.membros, efetivoRival: deles,
         bondes:[{nossa:true, lado:'mandante', n:c.n}]}});
-      if(!res.prestigio) res.prestigio = res.ganhamos ? 1 : -1;
+      if(!res.prestigio && !res.empatou) res.prestigio = res.ganhamos ? 1 : -1;
       TO.membros.aplicarResultadoDaNoite(E, res);
       TO.acoes.fecharCena(E, {acao:'defender', alvo:{
         torcidaId:rival.id, nome:rival.nome, tipo:'caravana',
@@ -39844,7 +39873,7 @@ TO.feed = (function(){
     _t('Pra ir à guerra, marque o ataque na semana: o olheiro diz em quantos bondes o rival sai e por onde. Emboscar na ida pega o bonde deles quebrado em pedaços.'),
     _t('O olheiro erra: a confiança da leitura cai quando o rival está cauteloso e quando ele se divide em muitos bondes. Rival num bonde só é tudo ou nada.'),
     _t('Na estrada, rota curta pode cruzar praça de rival — e a caravana vira alvo de emboscada no posto ou na pista. Rota longa e avião custam mais e arriscam menos.'),
-    _t('O prestígio de uma briga vai até ±10 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.'),
+    _t('O prestígio de uma briga vai até ±20 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.'),
     _t('Vencer em menor número vale mais: o prestígio da vitória é multiplicado pela razão dos efetivos, de 0,5× (esmagando) a 2× (de zebra).'),
     _t('Nas brigas do mundo o favorito é efetivo × ficha média — e vence 70% das vezes. A zebra acontece, e quem ganha por baixo leva mais prestígio e moral.'),
     _t('Caixa no vermelho derruba a moral toda semana, pra você e pra qualquer torcida do mundo. Moral baixa esvazia a saída e piora a briga.'),
@@ -42651,10 +42680,10 @@ TO.feed = (function(){
       botoes:[
         {id:'marcar', rot: tipo === 'bar' ? _t('Marcar o bote no bar') : _t('Marcar o bote'), acao:'bote-marcar',
          nota: tipo === 'bar'
-           ? _t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)')
+           ? _t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)')
            : porPeca(alvo.peca,
-               _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-               _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)'))},
+               _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
+               _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)'))},
         {id:'nada', rot:_t('Deixar quieto'), acao:'bote-nao', nota:_t('Prestígio −1 · Moral −5')}
       ]
     };
@@ -42756,7 +42785,7 @@ TO.feed = (function(){
           /* o bar do ALVO (o bairro da pauta), não o primeiro bar deles */
           dados:{alvo:b.alvo, nome:b.nome, bairro:b.bairro || ''},
           botoes:[{id:'atacar', rot:_t('Descer no bar'), acao:'atacar-bar-rival',
-                   nota:comDominio(_t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)'), pvb.linha)},
+                   nota:comDominio(_t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)'), pvb.linha)},
                   ...quieto('ignorar-bar-rival')]
         });
       } else {
@@ -42774,8 +42803,8 @@ TO.feed = (function(){
           dados:{rival:b.rival, nome:b.nome, zona:b.zona, bairro:b.bairro, peca:b.peca},
           botoes:[{id:'atacar', rot:_t('Dar o bote'), acao:'atacar-casa-rival',
                    nota: comDominio(porPeca(b.peca,
-                     _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-                     _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)')), pvb.linha)},
+                     _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
+                     _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)')), pvb.linha)},
                   ...quieto('ignorar-casa-rival')]
         });
       }
@@ -43397,7 +43426,8 @@ TO.feed = (function(){
     const p = PL().plano(E);
     const hoje = E.data.dia;
     const f = PL().efetivoDoAtaque(E);
-    const bombas = p.bombas || 0;
+    /* a mochila leva o estoque inteiro (`bombasDaCena`): o cartão dizia "0 bombas" e a briga abria com 4 */
+    const bombas = Math.max(p.bombas || 0, (E.estoque || {}).bombas || 0);
     const nota = _tn(bombas, '{vao} dos nossos · {n} bomba', '{vao} dos nossos · {n} bombas', {vao:f.vao});
 
     /* a) nosso jogo (em casa ou fora) com ataque marcado */
@@ -43423,7 +43453,7 @@ TO.feed = (function(){
         dados:{tipo: j.casa ? 'casa' : 'fora', nota},
         botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
                  args:{tipo: j.casa ? 'casa' : 'fora'},
-                 nota: nota + ' · ' + _t('a briga vale até ±10 de prestígio')}]
+                 nota: nota + ' · ' + _t('a briga vale até ±20 de prestígio')}]
       });
     }
 
@@ -43446,7 +43476,7 @@ TO.feed = (function(){
         dados:{tipo:'praca', chaveJogo:og.chave, dia:og.dia, nota},
         botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
                  args:{tipo:'praca', chaveJogo:og.chave, dia:og.dia},
-                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±10 de prestígio'), pv.linha)}]
+                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±20 de prestígio'), pv.linha)}]
       });
     }
   }
@@ -44048,7 +44078,7 @@ TO.feed = (function(){
                aliados: a.estimativa},
         botoes:[
           {id:'entrar', rot:_t('Entrar na briga'), acao:'cena-escolta',
-           nota:comDominio(_t('Relação +10 com o aliado · o prestígio da noite (até ±10) vai pra ele'), pv.linha)},
+           nota:comDominio(_t('Relação +10 com o aliado · o prestígio da noite (até ±20) vai pra ele'), pv.linha)},
           {id:'fora',   rot:_t('Ficar de fora'),   acao:'abandonar-escolta',
            nota:_t('−{n} de relação com o aliado', {n:TO.relacoes.REL.largarAliado})}
         ]
@@ -44297,7 +44327,7 @@ TO.feed = (function(){
     E.ultimaBriga = E.data.absoluto || 0;
     /* o placar de brigas do ano dos dois lados (pedido do dono,
        20/08/2026): é o saldo que aparece no ranking */
-    if(TO.relacoes.anotarBriga){
+    if(TO.relacoes.anotarBriga && !d.empatou){
       TO.relacoes.anotarBriga(E, E.torcida.id, !!d.ganhamos);
       const outro = (d.b || {}).torcidaId;
       if(outro && outro !== E.torcida.id)
@@ -44320,7 +44350,7 @@ TO.feed = (function(){
        com o mesmo tanto de ferido — era anunciada como vitória DELES.
        A conta é a mesma que o Futebol e Porrada usa pra decidir a
        manchete, e agora as duas dizem a mesma coisa. */
-    const empatou = !d.ganhamos && (a.caidos||0) === (b.caidos||0) &&
+    const empatou = !!d.empatou || !d.ganhamos && (a.caidos||0) === (b.caidos||0) &&
                     ((a.caidos||0) || (b.caidos||0) || (a.n||0));
     /* O DOMÍNIO DO BAIRRO (o dono, 30/09/2026): quem ganhou soma na barra
        do bairro da briga e quem perdeu perde ali (js/mundo/dominio.js).
@@ -44359,7 +44389,8 @@ TO.feed = (function(){
       const R = TO.relacoes;
       if(R.anotarDividaIA){
         const devia = !!R.dividaIA(E, d.torcidaId, E.torcida.id);
-        if(d.ganhamos && devia){
+        if(d.empatou){ /* ninguém deve nada a ninguém */ }
+        else if(d.ganhamos && devia){
           R.quitarDividaIA(E, d.torcidaId, E.torcida.id);
           if(d.cobranca && R.mover){
             R.mover(E, d.torcidaId, 'moral', -R.VINGANCA_FRUSTRADA.moral);
@@ -44473,7 +44504,7 @@ TO.feed = (function(){
       /* O NÚMERO DA EDIÇÃO É CARIMBADO NA HORA: jornal velho não muda
          de número. Se fosse contado no desenho, a briga de janeiro
          apareceria com o número de dezembro. */
-      dados:{torcidaId:d.torcidaId, ganhamos:!!d.ganhamos,
+      dados:{torcidaId:d.torcidaId, ganhamos:!!d.ganhamos, empatou:!!empatou,
              edicao: (E.brigasNossasTotal = (E.brigasNossasTotal || 0) + 1),
              cena, bairro:(ondeDom && ondeDom.b && ondeDom.b.nome) || (d.local && d.local.bairro) || '',
              dominio: d.dominio ? {cid:d.dominio.cid, bairro:d.dominio.bairro.id, tid:d.dominio.tid,
@@ -47087,8 +47118,9 @@ TO.diaJogo.arredores = (function(){
     // encurralado de verdade
     if(ent.vx!==undefined){ent.vx*=0.2; ent.vy*=0.2;}
     if(!livrePara(ent.x,ent.y,r)){
-      const p=pontoLivreMaisProximo(ent.x,ent.y,r);
-      ent.x=p.x; ent.y=p.y;
+      /* (sai da parede no passo dele: posto de uma vez no chão livre, o boneco "teleportava" uns 2 a 4 m na tela — 23/12/2026) */
+      const p=pontoLivreMaisProximo(ent.x,ent.y,r), qx=p.x-ent.x, qy=p.y-ent.y, qd=hyp(qx,qy), ps=Math.max(1.5, m*1.8);
+      if(qd<=ps){ ent.x=p.x; ent.y=p.y; } else { ent.x+=qx/qd*ps; ent.y+=qy/qd*ps; }
     }
     return false;
   }
@@ -48113,6 +48145,8 @@ TO.diaJogo.combate = (function(){
       /* onde a briga cai: arredores do estádio, praça ou rua. Muda o
          tamanho do bonde rival e a pressa da PM (GDD §12). */
       local: cfg.local || 'arredores',
+      /* a hora da briga, em minutos do dia (o relógio e a luz da cena): a do evento, quando quem abre a cena sabe */
+      horaIni: typeof cfg.horaIni === 'number' ? cfg.horaIni : undefined,
       efetivoRival: cfg.efetivoRival || P.efetivoRival,
       /* Quem de fato chegou na esplanada, vindo do mapa da cidade: cada
          bonde traz o efetivo que sobrou da caminhada e a cor da torcida.
@@ -49389,7 +49423,7 @@ TO.diaJogo.combate = (function(){
     if(PF) marca('separar');
     checarDebandada(J);
     conferirEntrada(J);
-    conferirFim(J);
+    conferirFim(J); conferirNoitePresa(J);
     if(PF) marca('debandada+entrada+fim');
   }
 
@@ -49402,13 +49436,20 @@ TO.diaJogo.combate = (function(){
      vão livre mais próximo, ou na boca do próprio spawn.
      ======================================================= */
   function destravarEncalhados(J, dt){
+    /* (quem voltou pra rua anda até ela: de uma vez, pulava até 9 m na tela — 23/12/2026) */
+    for(const d of J._voltando || []){
+      const q = d._praRua; if(!q) continue;
+      const qx = q.x - d.x, qy = q.y - d.y, qd = hyp(qx, qy), ps = 170*dt;
+      if(qd <= ps || !d.vivo){ if(d.vivo){ d.x = q.x; d.y = q.y; } d._praRua = null; } else { d.x += qx/qd*ps; d.y += qy/qd*ps; }
+    }
     J.tDestravar = (J.tDestravar || 0) + dt;
     if(J.tDestravar < 1) return;
+    J._voltando = J.discos.filter(d => d._praRua);
     J.tDestravar = 0;
     for(const d of J.discos){
-      if(!d.vivo || A.caminhavel(d.x, d.y)) continue;
+      if(!d.vivo || d._praRua || A.caminhavel(d.x, d.y)) continue;
       const q = A.pontoLivreMaisProximo(d.x, d.y, d.r || 7);
-      if(A.caminhavel(q.x, q.y)){ d.x = q.x; d.y = q.y; continue; }
+      if(A.caminhavel(q.x, q.y)){ if(J.t < 0.5){ d.x = q.x; d.y = q.y; } else { d._praRua = q; J._voltando.push(d); } continue; }
       const s = D.spawns.find(x=>x.id===d.spawn) ||
                 D.spawns.find(x=>x.lado===d.lado);
       if(s){ d.x = s.x; d.y = s.y; }
@@ -50165,9 +50206,16 @@ TO.diaJogo.combate = (function(){
       if(!d.vivo || !d.guarda) continue;
       if(inimigoAlcancavel(J,d,170)){ por='visao'; break; }
     }
+    /* (parado na esquina em SEGURA, ninguém percebia ninguém e a cena não acabava: uma hora alguém olha pra trás) */
+    if(!por && J.comandos && !J.furtiva && !J.paz && J.t > 45) por='tempo';
     if(!por) return;
     J.acordou=true; J.acordouPor=por; J.acordouEm=J.t;
     for(const d of J.discos) d.guarda=false;
+    /* (quem viu de longe vem pra cima; sem a ordem, levantava e ia embora pela esquina) */
+    if(por==='tempo'){
+      const eles = J.vemPraCima = OUTRO_LADO[g.lado||'mandante'];
+      for(const id of new Set(J.discos.filter(d=>d.lado===eles).map(d=>d.spawn))) J.bondes[id] = Object.assign(J.bondes[id] || {id}, {humor:'atacar', agirEm:0});
+    }
     logar(J, g.aviso ? _t(g.aviso) : _t('a casa acordou'), 'r');
     aviso(J, g.aviso ? _t(g.aviso) : _t('A CASA ACORDOU'), 'r');
   }
@@ -50396,7 +50444,8 @@ TO.diaJogo.combate = (function(){
      também se tem gente parecida, e com menos gente espera em bloco, os
      fortes na frente. `J.nosAtacamos` falso: quem começou foram eles, e eles
      vêm mesmo menores. Bar, sede e casa (gatilho de lugar) seguem no susto */
-  const PARECIDO = 0.8, ESPERA_ATE = 230;
+  /* (em SEGURA os dois ficavam se olhando até o fim da noite: passados uns segundos, quem esperava vem — 23/12/2026) */
+  const PARECIDO = 0.8, ESPERA_ATE = 230, ESPERA_DURA = 14;
   function comecoDaBriga(J){
     if(!emBloco(J) || (D.gatilho && !D.gatilho.perto)) return;
     const nosso = ladoDoJogador(J), dele = OUTRO_LADO[nosso];
@@ -50422,6 +50471,11 @@ TO.diaJogo.combate = (function(){
     const eles = J.discos.filter(d=>d.lado===J.espera && d.vivo), nos = J.discos.filter(d=>d.lado!==J.espera && d.vivo);
     if(J._contatoEm || J.caidos[J.espera] || J.debandou[J.espera] || J.debandou[OUTRO_LADO[J.espera]] || eles.some(d=>d.apanhou>0) ||
        eles.some(d=>nos.some(o=>U.dist2(o.x,o.y,d.x,d.y) < ESPERA_ATE*ESPERA_ATE))) J.espera = null;
+    else if(J.t > ESPERA_DURA && J.comando !== 'pracima'){
+      J.espera = null;
+      for(const d of eles) d.hostil = Math.max(d.hostil || 0, 2);
+      aviso(J, _t('ELES VIERAM PRA CIMA!'), '#d9705f'); logar(J, _t('Eles cansaram de esperar e vieram pra cima.'), 'a');
+    }
   }
   /* a foto da linha de cada lado, quatro vezes por segundo: o meio da frente,
      quantos estão de pé e a força somada, e o eixo da briga (de nós pra eles) */
@@ -50477,7 +50531,8 @@ TO.diaJogo.combate = (function(){
     /* (a onda é dos dois bondes inteiros: com a PM no meio ou com um lado correndo, fica só a luta de cada um) */
     if(!J._viva || J.aparta || J.debandou.mandante || J.debandou.visitante){ if(J.onda){ J.onda.fase = 'longe'; J.onda.cede = null; J.onda.L = null; } return; }
     const O = J.onda || (J.onda = {fase:'longe', ate:0, cede:null, L:null, sentiu:{}, n:0});
-    if(J.t >= (O.mede||0)){ O.mede = J.t + 0.25; medirLinhas(J); }
+    /* (`!O.L`: a onda que apagou e voltou dentro do mesmo quarto de segundo ficava sem a foto das linhas, e a cena quebrava — 23/12/2026) */
+    if(!O.L || J.t >= (O.mede||0)){ O.mede = J.t + 0.25; medirLinhas(J); }
     const L = O.L, poucos = L.mandante.pe < 4 || L.visitante.pe < 4;
     const contato = J._larga ? J._foco.em : J._contatoEm || 0, tocou = contato && J.t - contato < 0.6;
     if(O.fase === 'longe'){ if(tocou){ O.fase = 'choque'; O.ate = J.t + U.entre(ONDA.choque[0], ONDA.choque[1]); } return; }
@@ -51171,7 +51226,7 @@ TO.diaJogo.combate = (function(){
         }
         /* na bancada ninguém espera o rival vir: vai-se por cima da
            grade, que é a única coisa entre um setor e o outro */
-        else if((D.marchaAoInimigo === true || D.marchaAoInimigo === d.lado) && agressivo(J,d) && setorInimigo(J,d)){
+        else if((D.marchaAoInimigo === true || D.marchaAoInimigo === d.lado || J.vemPraCima === d.lado) && agressivo(J,d) && setorInimigo(J,d)){
           const s=setorInimigo(J,d);
           campo=A.campoDoPonto('setor:'+s.id, s.x, s.y, J.grades, J.versaoGrades);
           usarCampo=true;
@@ -51368,8 +51423,10 @@ TO.diaJogo.combate = (function(){
             d.travado = 0.5;
           }
           if(d.travado>2.0){
-            const q=A.pontoLivreMaisProximo(d.x,d.y,d.r);
-            d.x=q.x; d.y=q.y; d.vx=d.vy=0; d.travado=0;
+            /* (escorrega até o chão livre, no passo dele: o pulo de uma vez aparecia na tela — 23/12/2026) */
+            const q=A.pontoLivreMaisProximo(d.x,d.y,d.r), qx=q.x-d.x, qy=q.y-d.y, qd=hyp(qx,qy), ps=Math.max(vel, 70)*1.3*dt;
+            if(qd<=ps){ d.x=q.x; d.y=q.y; d.travado=0; } else { d.x+=qx/qd*ps; d.y+=qy/qd*ps; }
+            d.vx=d.vy=0;
           }
         }
       }
@@ -51913,26 +51970,28 @@ TO.diaJogo.combate = (function(){
         }
       }
 
+      /* empacou há pouco: contorna pelo campo de rota em vez de insistir na reta (23/12/2026) */
+      if(p.volta){
+        const st = p.volta.ate > J.t && U.dist2(ax, ay, p.volta.x, p.volta.y) < 120*120 ? p.volta.campo.passo(p.x, p.y) : null;
+        if(st && (st.dx || st.dy) && U.dist2(ax, ay, p.x, p.y) > 30*30){ ax = p.x + st.dx*40; ay = p.y + st.dy*40; } else p.volta = null;
+      }
       const dx=ax-p.x, dy=ay-p.y, dist=hyp(dx,dy)||1;
       if(dist>6){
+        const p0x=p.x, p0y=p.y;
         p.vx=dx/dist*vel; p.vy=dy/dist*vel;
-        const andou=A.mover(p, p.vx*dt, p.vy*dt);
+        A.mover(p, p.vx*dt, p.vy*dt);
         A.barrarGrades(p, J.grades);
-        // empacou tentando alcançar algo inalcançável: volta pro posto
-        p.travado = andou ? 0 : (p.travado||0)+dt;
-        if(p.travado>1.0){
-          const v=A.pontoLivreMaisProximo(p.postoX,p.postoY,p.r);
-          const bx=v.x-p.x, by=v.y-p.y, bd=hyp(bx,by)||1;
-          A.mover(p, bx/bd*vel*dt, by/bd*vel*dt);
-          if(p.travado>2.5){p.x=v.x; p.y=v.y; p.travado=0;}
-        }
+        /* empacou tentando alcançar algo inalcançável: dá a volta; nem assim, fica onde está
+           (antes voltava pro posto de uma vez, e o policial "teleportava" na tela) */
+        p.travado = hyp(p.x-p0x, p.y-p0y) > vel*dt*0.2 ? 0 : (p.travado||0)+dt;
+        if(p.travado>0.6 && J.t >= (p.voltaEm||0)){ p.voltaEm = J.t + 2; p.travado = 0; p.volta = voltaDaPM(J, ax, ay); }
       } else {p.vx=p.vy=0; p.travado=0;}
     }
     const vv=J.policiais.filter(p=>p.vivo);
     for(let i=0;i<vv.length;i++)for(let j=i+1;j<vv.length;j++){
       const a=vv[i],b=vv[j],dx=b.x-a.x,dy=b.y-a.y;
       const d=hyp(dx,dy)||0.01, min=a.r+b.r;
-      if(d<min){const e=(min-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*e;a.y-=ny*e;b.x+=nx*e;b.y+=ny*e;}
+      if(d<min){const e=(min-d)/2,nx=dx/d,ny=dy/d;A.empurrar(a,-nx*e,-ny*e);A.empurrar(b,nx*e,ny*e);}
     }
   }
 
@@ -52060,6 +52119,17 @@ TO.diaJogo.combate = (function(){
      sempre que for bater em alguém"): o inimigo de pé mais perto até
      1,8 vez o alcance, de qualquer lado — o boneco vira pra ele no
      ato. Sem ninguém de pé, quem está no chão. */
+  /* A MÃO DO JOGADOR VALE (o teste de 23/12/2026: parado, batendo ou chamando, as brigas davam quase no mesmo): o golpe do
+     botão pesa mais, derrubar um rival levanta o bonde, e quem atende ao CHAMAR bate mais e aguenta mais por uns segundos */
+  const MAO = {dano:2.0, furia:4.5, raio:190}, CHAMADO = {bate:1.35, leva:0.82, dura:7};
+  function presidenteDerrubou(J, l){
+    let n = 0;
+    for(const d of J.discos){
+      if(d === l || d.lado !== l.lado || !d.vivo || d.fugindo || d.derrubado > 0 || U.dist2(d.x, d.y, l.x, l.y) > MAO.raio*MAO.raio) continue;
+      d.furia = Math.max(d.furia || 0, J.t + MAO.furia); d.hesita = 0; d.hostil = Math.max(d.hostil || 0, 3); n++;
+    }
+    if(n > 1) aviso(J, _t('VOCÊ DERRUBOU UM: O BONDE CRESCEU!'), '#f0d68a');
+  }
   const ALCANCE_JOGADOR = 1.8;
   function alvoDoJogador(J, a){
     let melhor=null, md=1e9, chao=null, mc=1e9;
@@ -52218,7 +52288,7 @@ TO.diaJogo.combate = (function(){
     for(const d of meus){
       if(d===quem || d.derrubado>0 || d.preso) continue;
       const p = 0.25 + U.limitar((d.moral||12)/20, 0, 1)*0.6;
-      if(U.rng() < p){ atenderam++; d.chamado = J.t + 5; if(J._viva && d.linha === 'retaguarda') d._voltaPraTras = true; d.linha = 'frente'; d.hostil = Math.max(d.hostil, 3); d.respirou = false; }
+      if(U.rng() < p){ atenderam++; d.chamado = J.t + (lado === ladoDoJogador(J) ? CHAMADO.dura : 5); if(J._viva && d.linha === 'retaguarda') d._voltaPraTras = true; d.linha = 'frente'; d.hostil = Math.max(d.hostil, 3); d.respirou = false; }
     }
     const outro = OUTRO_LADO[lado];
     const inimigosVista = J.discos.filter(d=>d.lado===outro && d.vivo && !d.fugindo && U.dist(d.x,d.y,quem.x,quem.y) < 300).length;
@@ -52455,7 +52525,7 @@ TO.diaJogo.combate = (function(){
     const guardando = J.postura==='proteger' && b.doJogador && !b.lider;
     const bruto=(a.forca*U.entre(0.8,1.2))-b.defesa*0.5;
     const dano = Math.max(1,bruto)*P.dano*0.55*DANO_SEM_DEFESA*(b.fugindo?1.6:1)*(chute?1.3:1)
-                 *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t?1.1:1)*(guardando?0.8:1)
+                 *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t ? (a.doJogador ? CHAMADO.bate : 1.1) : 1)*(b.chamado>J.t && b.doJogador ? CHAMADO.leva : 1)*(a.ataque && a.ataque.meu ? MAO.dano : 1)*(guardando?0.8:1)
                  *(a.furia>J.t?1.15:1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
     b.hp-=dano;
     som(J, chute || joelhada ? 'chute' : 'soco');
@@ -52490,7 +52560,7 @@ TO.diaJogo.combate = (function(){
       b.agarrado=(b.agarrado||0)+0.7;
       if(b.agarrado>=1.2 && b.hp>0) derrubar(J,b);
     }
-    if(b.hp<=0){ tombo(J,a,b); derrubar(J,b); }
+    if(b.hp<=0){ tombo(J,a,b); derrubar(J,b); if(a.ataque && a.ataque.meu && comandosAtivos(J)) presidenteDerrubou(J, a); }
     else if(a.lider && a.doJogador && a.ataque && a.ataque.meu && comandosAtivos(J) && !b.fugindo && !b.seguradoPor && !b.segurando && !a.seguradoPor &&
             b.hp < b.hpMax*0.45 && abrirAperto(J, a, 'derrubar', b)){
       a.segurando = b; b.seguradoPor = a; a.seguraAte = J.aperto.ate + 0.1; b.ataque = null; a.ataque = null; a.golpe = 0;
@@ -52931,6 +53001,13 @@ TO.diaJogo.combate = (function(){
        caminho mínimo da borda até a briga (não brota em cima dela);
        `corrida`: ela é chamada esse tanto antes, pra bomba cair na hora em que a viatura chegava */
   const DUPLA = {entre:[1.6, 4.4], vel:118, joga:[150, 230], teto:18, perto:300, minimo:3, erro:22, corrida:6};
+  /* o campo de rota de quem empacou, dividido por quem vai pro mesmo canto (criar um por policial pesava) */
+  function voltaDaPM(J, x, y){
+    const q = A.pontoLivreMaisProximo(x, y, 12), L = J._voltasPM || (J._voltasPM = []);
+    let v = L.find(o => o.ver === J.versaoGrades && U.dist2(o.x, o.y, q.x, q.y) < 60*60);
+    if(!v){ v = {x:q.x, y:q.y, ver:J.versaoGrades, campo:A.criarCampo(q.x, q.y, A.celulasDeGrades(J.grades))}; L.push(v); if(L.length > 10) L.shift(); }
+    return {x:v.x, y:v.y, campo:v.campo, ate:J.t + 5};
+  }
   function campoDaPM(J, G, c){
     G.x = c.x; G.y = c.y; G.campoEm = J.t + 2.5;
     G.campo = A.criarCampo(c.x, c.y, A.celulasDeGrades(J.grades));
@@ -53149,7 +53226,8 @@ TO.diaJogo.combate = (function(){
     const eu = ladoDoJogador(J), s = balancaDaBriga(J);
     const vence = s > 0.1 ? eu : s < -0.1 ? OUTRO_LADO[eu] : null;
     J.fase = 'acabando';
-    J.acabou = {lado:null, venceu: vence ? vence === 'mandante' : J.caidos.visitante >= J.caidos.mandante,
+    /* (sem ninguém por cima é empate de verdade: o desempate por caídos dava "derrota" a quem tinha um a mais no chão — 23/12/2026) */
+    J.acabou = {lado:null, venceu: vence === 'mandante', empatou: !vence,
                 correram:false, apartada:true, separada:true, balanca:s,
                 tranquila: J.caidos.mandante + J.caidos.visitante === 0,
                 motivo: vence === eu ? _t('a polícia separou, e a gente saiu por cima')
@@ -53158,10 +53236,19 @@ TO.diaJogo.combate = (function(){
     aviso(J, _t('A polícia separou a briga'), '#5fa87d');
     logar(J, J.acabou.motivo, 'pm');
   }
+  /* A NOITE NÃO FICA PRESA (23/12/2026): dois minutos sem ninguém se encostar nem cair, com os dois lados em pé — um setor que
+     não chega no outro, dois bondes se olhando —, e a polícia manda todo mundo embora */
+  const PRESA = 120;
+  function conferirNoitePresa(J){
+    if(J.fase !== 'ativo' || !J.comandos || J.paz || J.furtiva || J.reuniao || J.entrando) return;
+    const k = J.caidos.mandante + J.caidos.visitante + '|' + (J._contatoEm || 0) + '|' + J.discos.reduce((n, d) => n + (d.vivo ? 1 : 0), 0);
+    if(k !== J._presaK){ J._presaK = k; J._presaEm = J.t; return; }
+    if(J.t - J._presaEm > PRESA) encerrarApartada(J);
+  }
   function encerrarApartada(J){
     if(J.fase !== 'ativo') return;
     J.fase = 'acabando';
-    J.acabou = {lado:null, venceu: J.caidos.visitante >= J.caidos.mandante, correram:false, apartada:true,
+    J.acabou = {lado:null, venceu: J.caidos.visitante > J.caidos.mandante, empatou: J.caidos.visitante === J.caidos.mandante, correram:false, apartada:true,
                 tranquila: J.caidos.mandante + J.caidos.visitante === 0,
                 motivo:_t('a polícia apartou a briga')};
     aviso(J, _t('A polícia apartou a briga'), '#5fa87d');
@@ -58817,7 +58904,8 @@ TO.diaJogo.ponte = (function(){
       /* na cena de perto o WASD é relativo à câmera: o renderizador resolve
          (e a bola de controle também — `vetorDaCena`) */
       teclas.vetor = (tres && T) ? vetorDaCena() : null;
-      if(J && !ED.ativo && !pausado){
+      /* (o cenário 3D ainda está chegando: a briga espera por ele, em vez de começar no vazio — 23/12/2026) */
+      if(J && !ED.ativo && !pausado && !(tres && T && T.carregando && T.carregando())){
         for(let p=0; p<passos && !(J.acabou && J.fase==='acabando'); p++)
           for(let i=0; i<velocidade; i++) C.passo(J,dt,teclas,true);
         /* a rua não para porque a briga começou: quem ainda estava andando
@@ -59289,7 +59377,8 @@ TO.diaJogo.ponte = (function(){
     const pl = $('djPlacar');
     /* a conta só é refeita quando muda o que ela mede: a largura da
        faixa ou o texto do placar (nome novo, número que encolheu) */
-    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}`;
+    const bz = $('djBalanca');
+    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}|${bz && !bz.hidden ? bz.textContent : ''}`;
     if(chave === faixaChave) return;
     faixaChave = chave;
     /* MEDIR É PERGUNTAR QUANTO PRECISA, e não quanto está ocupando: em
@@ -59353,7 +59442,7 @@ TO.diaJogo.ponte = (function(){
     if(el('djRelogio')){
       /* a hora da cena: a da cidade, no palco 3D (`horaIni`, em minutos do
          dia, que o palco põe); nas cenas da foto, a noite de sempre, às 18h */
-      const h0 = typeof D.horaIni === 'number' ? D.horaIni : 18*60;
+      const h0 = typeof J.horaIni === 'number' ? J.horaIni : typeof D.horaIni === 'number' ? D.horaIni : 18*60;
       const m=(h0+Math.floor(J.t*0.6))%1440;
       el('djRelogio').textContent=
         `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
@@ -59465,6 +59554,7 @@ TO.diaJogo.ponte = (function(){
          continua na faixa com zero. Sumir do placar seria a faixa
          contando outra história que a cena.
          ===================================================== */
+      const ladoNosso = C.ladoDoJogador(J) || 'mandante', ladoDeles = ladoNosso === 'mandante' ? 'visitante' : 'mandante';
       const torcidasNaCena = ()=>{
         const fora = [];
         for(const d of J.discos){
@@ -59478,9 +59568,10 @@ TO.diaJogo.ponte = (function(){
           g.total++;
           if(d.vivo) g.n++;
         }
-        /* mandante primeiro, como sempre foi; dentro do lado, o maior */
+        /* a gente primeiro, como na barra NÓS | ELES (era o mandante: jogando fora, o placar e a barra ficavam
+           trocados — 23/12/2026); dentro do lado, o maior */
         return fora.sort((a,b)=>
-          (a.lado==='mandante'?0:1) - (b.lado==='mandante'?0:1) ||
+          (a.lado===ladoNosso?0:1) - (b.lado===ladoNosso?0:1) ||
           b.total - a.total);
       };
       const linhaDoTime = g =>
@@ -59489,7 +59580,7 @@ TO.diaJogo.ponte = (function(){
           `<span class="pl-n">${g.n}</span></div>`;
       const rodape = [
         `<span class="pl-dado"><i>${_t('caídos')}</i>`+
-        `${J.caidos.mandante}–${J.caidos.visitante}</span>`];
+        `${J.caidos[ladoNosso]}–${J.caidos[ladoDeles]}</span>`];
       /* "entraram" só existe onde há portão pra entrar */
       if(entradaDeVerdade())
         rodape.push(`<span class="pl-dado"><i>${_t('entraram')}</i>${ent}</span>`);
@@ -59983,7 +60074,8 @@ TO.diaJogo.ponte = (function(){
   };
 
   const LIMIAR_ESTREITO = 900;
-  const estreito = () => innerWidth <= LIMIAR_ESTREITO;
+  /* (o celular grande deitado passa de 900 px de largura, e caía na tela de computador, sem a bola de andar) */
+  const estreito = () => innerWidth <= LIMIAR_ESTREITO || (innerHeight <= 500 && matchMedia('(pointer: coarse)').matches);
   let padMontado = false;
 
   function montarPad(){
@@ -60402,7 +60494,9 @@ TO.diaJogo.ponte = (function(){
        cópia da mesma pergunta, e ela não conhecia o líder. */
     const nossoLado = C.ladoDoJogador(J);
     const outroLado = C.OUTRO_LADO[nossoLado];
-    const ganhamos = nossoLado === 'mandante' ? venceu : !venceu;
+    /* a PM separou sem ninguém por cima: não é vitória nem derrota de lado nenhum */
+    const empatou = !!(J.acabou && J.acabou.empatou);
+    const ganhamos = empatou ? false : nossoLado === 'mandante' ? venceu : !venceu;
     const xpNoite = Math.round(xpBase * (ganhamos?1.5:1));
 
     /* ficha por ficha: é isto que vira Ferido e Preso na gestão */
@@ -60414,7 +60508,7 @@ TO.diaJogo.ponte = (function(){
         caido:d.caido, preso:d.preso, entrou:d.entrou,
         naRua:false,
         xp: xpNoite + (d.entrou?1:0),
-        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : -0.5
+        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : empatou?0 : -0.5
       });
     }
 
@@ -60464,7 +60558,7 @@ TO.diaJogo.ponte = (function(){
            reforco: !!(J.viatura && J.viatura.chegou), aPe: !!(J.viatura && J.viatura.aPe),
            pms: (J.viatura && J.viatura.pms) || 0, noMeio: !!(J.viatura && J.viatura.noMeio),
            apartou: !!(J.acabou && J.acabou.apartada)},
-      venceu, ganhamos, nossoLado, xpNoite,
+      venceu, ganhamos, empatou, nossoLado, xpNoite,
       tranquila, correram,
       /* quantos eram de cada lado, pro cartaz poder dizer de que
          tamanho era o bonde que amarelou */
@@ -60480,7 +60574,7 @@ TO.diaJogo.ponte = (function(){
       /* (simétrica desde 10/10/2026: +1 na vitória, −1 na derrota, −2 na
          debandada — o +1/−0,5 deixava a moral subir só de brigar; o
          tamanho da briga multiplica em aplicarResultadoDaNoite) */
-      moralTorcida: ganhamos ? +1
+      moralTorcida: empatou ? 0 : ganhamos ? +1
                   : (J.debandou && J.debandou[nossoLado]) ? -2 : -1,
       /* a faixa (dono, 09/09/2026): tomada ou não, e por quem */
       faixa: C.fimDaFaixa ? C.fimDaFaixa(J, venceu) : null,
@@ -60501,7 +60595,7 @@ TO.diaJogo.ponte = (function(){
       /* e a conta usa ferido SEM o preso, como o simulado: com
          J.caidos cru o preso pesava 1,5 de caído MAIS 2 de preso —
          3,5 por cabeça, e só na cena jogada (24/08/2026) */
-      prestigio: correram ? prestigioDaFuga(J)
+      prestigio: empatou ? 0 : correram ? prestigioDaFuga(J)
         : (U.limitar(Math.round(((J.caidos[outroLado]-J.presosPor[outroLado])*2
                       - (J.caidos[nossoLado]-J.presosPor[nossoLado])*1.5
                       - J.presosPor[nossoLado]*2 + (J.rompido?6:0)) / 3),
@@ -60534,6 +60628,7 @@ TO.diaJogo.ponte = (function(){
     /* mesmas três palavras da tela de relatório do jogo, e nesta ordem:
        ter vencido diz mais que a noite ter sido calma */
     const titulo = r.correram ? _t('ELES CORRERAM')
+                 : r.empatou ? _t('EMPATE')
                  : ganhou ? _t('SAÍMOS POR CIMA')
                  : r.tranquila ? _t('NOITE TRANQUILA') : _t('SAÍMOS POR BAIXO');
     const dado=(rot,val)=>`<div class="dado-cena"><span>${rot}</span><b>${val}</b></div>`;
@@ -60541,7 +60636,7 @@ TO.diaJogo.ponte = (function(){
     const cx=document.createElement('div');
     cx.id='djFim';
     cx.innerHTML=
-      `<div class="cartaz-cena ${r.correram?'neutra':ganhou?'boa':'ruim'}">
+      `<div class="cartaz-cena ${r.correram||r.empatou?'neutra':ganhou?'boa':'ruim'}">
          <h3>${titulo}</h3>
          <div class="dados-cena">
            ${dado(_t('Feridos deles'), r['caidos'+Cap(dele)]||0)}
@@ -68527,7 +68622,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const caidosDeles = Math.max(0, Math.round(
       res['caidos' + (outro==='mandante'?'Mandante':'Visitante')] || 0));
     cartao.appendChild(el('div',{class:'saldo',
-      html:`${res.ganhamos ? `<span class="bom">${_t('Saímos por cima.')}</span>`
+      html:`${res.empatou ? `<span class="fraco">${_t('A PM separou, sem ninguém por cima.')}</span>` : res.ganhamos ? `<span class="bom">${_t('Saímos por cima.')}</span>`
                            : `<span class="ruim">${_t('Saímos por baixo.')}</span>`} `+
            `<b>${_t('{deles} caídos deles, {nossos} nossos', {deles:caidosDeles, nossos:caidosNossos})}</b>`+
            (res.prestigio ? ` · ${_t('Prestígio')} ${res.prestigio>0?'+':''}${res.prestigio}` : '')+
@@ -77398,6 +77493,10 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     p.guerraJogada = true;
     /* a briga é na praça DELES (o jogo fora): o jogo 3D sabe que não é na cidade dele */
     if(r.fora) r.enc.foraDeCasa = r.cidade || true;
+    /* o segundo jogo da semana tem o estádio dele */
+    if(jogo && jogo.advId && !r.enc.casaId){
+      r.enc.casaId = jogo.casa ? e.torcida.clubeId : jogo.advId; r.enc.foraId = jogo.casa ? jogo.advId : e.torcida.clubeId;
+    }
     abrirConfronto(e, r.enc);
   }
 
@@ -77737,7 +77836,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
                 /* o bairro do encontro (sem caminhada, o jogo 3D briga na praça dele) */
                 bairro: enc.bairro || '',
                 /* a praça da briga, quando não é a nossa (o jogo 3D tem só a nossa em 3D) */
-                foraDeCasa: enc.foraDeCasa || null },
+                foraDeCasa: enc.foraDeCasa || null,
+                casaId: enc.casaId || null, foraId: enc.foraId || null, horaIni: enc.horaIni },
       aoTerminar: res => fecharDiaDeJogo(res, enc)
     });
     /* GUERRA É BRIGA MARCADA: os dois lados vieram pra isso. As cenas
@@ -77879,6 +77979,17 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
      a rua tem versão de perto, e ela abre pela cena `*-3d` de
      dados/cenas.js quando a opção briga3d está ligada.
      ======================================================= */
+  /* A HORA DA BRIGA DA LINHA DO DIA (23/12/2026: o ataque das 6 da manhã abria com o relógio em 18:00): a do ponto em que ela
+     acontece — a concentração, a pista, os arredores, na ida ou na volta —, ou a da parada, na estrada */
+  const PONTO_HORA = {concentracao:-300, pista:-240, arredores:-180, 'arredores-volta':125, 'pista-volta':170};
+  const minutosDe = h => { const r = /^(\d\d?):(\d\d)/.exec(h || ''); return r ? +r[1]*60 + +r[2] : null; };
+  function horaDaBriga(){
+    const w = ITN && ITN.esperando; if(!w) return null;
+    const h = minutosDe(ITN.it && ITN.it.hora), volta = w.parada && w.parada.id === 'volta', pt = w.ev && w.ev.ponto;
+    const d = PONTO_HORA[volta && PONTO_HORA[pt + '-volta'] != null ? pt + '-volta' : pt];
+    const min = h != null && d != null ? h + d : w.parada && typeof w.parada.min === 'number' ? w.parada.min : null;
+    return min == null ? null : ((min % 1440) + 1440) % 1440;
+  }
   function montarCena(m){
     /* toda cena que não é a de assistir ao jogo é de tela cheia: o palco
        emprestado pro cartão volta antes (10/10/2026) */
@@ -77887,6 +77998,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     /* (a pista é cena do Blender, registrada pelo palco 3D: sem ela, a rua de sempre) */
     if(m.config && m.config.local === 'pista' && !(TO.dados.cenas || {}).pista) m.config.local = 'rua';
     const local = String((m.config||{}).local || '');
+    if(m.config && m.config.horaIni == null){ const h = horaDaBriga(); if(h != null) m.config.horaIni = h; }
     /* OS ARREDORES DE VERDADE: a briga nos arredores abre nos quarteirões do estádio do mandante, se ele já tem */
     if(m.config && (!local || local === 'arredores') && !m.config.estadioLP){
       const e0 = E(), pj0 = (e0 && e0.proximoJogo) || null;
@@ -77907,12 +78019,14 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       if(c3) c3.hidden = true;
       if(sobre) sobre.hidden = true;
       if(c2) c2.hidden = false;
+      const lp = m.config.estadioLP;
       if(P3.local) m.config.local = P3.local;
+      if(P3.semEstadio) m.config.estadioLP = null;      // (os arredores que ainda não existem em 3D brigam na avenida)
       m.canvas = c2; m.tres = true; m.renderizador = P3.renderizador;
       m.sobreGL = null; m.bonecos = false;
       TO.diaJogo.ponte.montar(m);
       if(TO.diaJogo.ponte.tres) return;
-      m.config.local = local; m.tres = false; m.renderizador = null;
+      m.config.local = local; m.config.estadioLP = lp; m.tres = false; m.renderizador = null;
       if(P3.falhou) P3.falhou();
     }
     /* (a briga da rua livre que não montou na cidade cai na rua da foto) */
@@ -77991,7 +78105,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
        caídos podia sair do outro lado — ataque bem-sucedido custando
        prestígio. Vitória vale no mínimo +1, derrota no máximo −1. */
     if(!(acao && acao.acao === 'pressionar'))
-      res.prestigio = res.ganhamos ? Math.max(1, res.prestigio || 0)
+      res.prestigio = res.empatou ? 0 : res.ganhamos ? Math.max(1, res.prestigio || 0)
                                    : Math.min(-1, res.prestigio || 0);
     /* na TRETA o prestígio é a conta do dono e só ela: +1 pro ganhador,
        −1 pro perdedor (fecharTreta). O prestígio genérico da noite não
@@ -78538,6 +78652,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const titulo = correu ? _t('ELES CORRERAM')
                  : (fecho && fecho.titulo) ||
                    (res.tranquila ? _t('NOITE TRANQUILA')
+                                  : res.empatou ? _t('EMPATE')
                                   : ganhou ? _t('SAÍMOS POR CIMA') : _t('SAÍMOS POR BAIXO'));
     /* O LADO É DA CENA, NÃO DO CAMPEONATO (correção do dono,
        24/08/2026): na emboscada de caravana a nossa torcida entra como
@@ -78554,7 +78669,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const dado = (rot, val, cor)=>
       `<div class="dado-cena"><span>${rot}</span>`+
       `<b${cor?` class="${cor}"`:''}>${val}</b></div>`;
-    return el('div', {class:`cartaz-cena ${correu?'neutra':ganhou?'boa':'ruim'}`, html:
+    return el('div', {class:`cartaz-cena ${correu||res.empatou?'neutra':ganhou?'boa':'ruim'}`, html:
       `<h3>${titulo}</h3><div class="dados-cena">`+
         dado(_t('Feridos deles'), caidosDeles, caidosDeles?'positivo':'')+
         dado(_t('Feridos nossos'), caidosNossos, caidosNossos?'negativo':'')+
@@ -78957,11 +79072,12 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const lugar = lugarDaCena(ctx.cena, ctx.atacamos);
     const titulo = correu ? _t('ELES CORRERAM {lugar}', {lugar})
                  : res.tranquila ? _t('NOITE TRANQUILA')
+                 : res.empatou ? _t('EMPATE {lugar}', {lugar})
                  : ganhou ? _t('VITÓRIA {lugar}', {lugar}) : _t('DERROTA {lugar}', {lugar});
     $('subRelatorio').textContent = res.motivo || '';
     const cx = $('corpoRelatorio');
     cx.innerHTML = '';
-    cx.appendChild(el('h3',{class:`fim-titulo ${correu?'neutra':ganhou?'boa':'ruim'}`, texto:titulo}));
+    cx.appendChild(el('h3',{class:`fim-titulo ${correu||res.empatou?'neutra':ganhou?'boa':'ruim'}`, texto:titulo}));
     /* O TROFÉU DA NOITE (pedido do dono, 10/09/2026): a peça tomada
        vira uma foto dos nossos segurando o pano numa viela */
     const trofeu = blocoTrofeu(res, nossoLado, e, ctx);
@@ -79047,7 +79163,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     cx.appendChild(cons);
     /* o que a ação deixou (aposta, saque, faixa rasgada) fica em uma linha */
     if(fecho && (fecho.linhas||[]).length)
-      cx.appendChild(el('div',{class:`fecho-cena ${fecho.ganhou?'boa':'ruim'}`,
+      cx.appendChild(el('div',{class:`fecho-cena ${fecho.ganhou && !res.empatou?'boa':'ruim'}`,
         html:(fecho.linhas||[]).map(l=>`<small>${l}</small>`).join('')}));
     $('telaRelatorio').classList.remove('oculto');
   }
