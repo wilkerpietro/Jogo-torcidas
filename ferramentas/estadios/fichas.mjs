@@ -636,54 +636,6 @@ export const FICHAS = {
     jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2 } }
   },
 
-  /* BEIRA-RIO (Internacional) — pelas plantas de setores e pelas fotos do
-     dono (14/11/2026). O quadro é o das plantas: o oeste em cima, o norte à
-     direita. Oval, com o gramado largo em volta do campo. Dois lances de
-     cadeira vermelha que dão a volta inteira — o Inferior e o Superior — e,
-     entre eles, o anel dos camarotes. A cobertura branca é a das 65 folhas:
-     cada uma nasce no chão do lado de fora, sobe pela fachada e vai até o
-     anel de dentro, que deixa a abertura oval em cima do campo. Os dois
-     telões pendurados atrás dos gols. Do lado oeste, a avenida e o Guaíba;
-     do norte, o estacionamento e o ginásio. Torcida adversária no lance de
-     cima da quina noroeste (em cima, à direita); a nossa atrás do gol sul. */
-  'estadio-beira-rio': {
-    id: 'estadio-beira-rio', alambrado: false, muro: false, nome: 'Beira-Rio', clubes: ['internacional'], norte: 37.7, vazado: 0.34, folga: 34,
-    chao: { cor: '#8c8b86', esplanada: { a: 170, b: 144, forma: 'elipse' }, corEsplanada: '#a9a59b' },
-    campo: { corMargem: '#4a9a56' },
-    corMureta: '#e9e6e0',
-    aneis: [
-      /* (as escadas de concreto entre os blocos, e a boca de acesso no meio do lance, uma a cada duas divisas: o espaçamento da foto) */
-      { dentro: E(78, 51), fora: E(96, 69), h: [1.2, 9], fileiras: 20,
-        trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 11, vomitorios: { f: 0.5, cada: 2, larg: 3.2, fundo: 3 } }] },
-      /* o anel dos camarotes */
-      { dentro: E(96, 69), fora: E(100, 73), h: [10.5, 12], fileiras: 3, corredorFrente: 0, vomitorios: false, passoFileira: 2,
-        trechos: [{ de: 0, ate: 360, cor: '#4a2428', cor2: '#e9e6e0', padrao: 'blocos', bloco: 2, semCadeiras: true, corredor: 0 }] },
-      { dentro: E(100, 73), fora: E(124, 98), h: [14, 30], fileiras: 26, corredorFrente: 2,
-        trechos: [{ de: 0, ate: 360, cor: BEI_V, cor2: BEI_V2, padrao: 'mosaico', mistura: 0.35, corredor: 12, parapeito: 2, vomitorios: { f: 0.3, cada: 2, larg: 3.2, fundo: 3 } }] }
-    ],
-    /* as 65 folhas: a ponta no chão, a perna alargando pela fachada, o ombro, o alto e o anel de dentro */
-    folhas: [{ fora: E(128, 102), dentro: E(93, 66), n: 65, bojo: 3, fenda: 0.05, cor: '#f7f7f3', cor2: '#f1f1ed',
-      perfil: [[0, 38, 1], [0.4, 42.5, 1], [0.8, 41.5, 1], [1, 38, 1], [1.14, 31, 0.94], [1.26, 20, 0.7], [1.35, 9, 0.4], [1.41, 0.6, 0.07]] }],
-    fachada: { cor: '#8d8780' },
-    blocos: [
-      { u: 96, v: 0, w: 1.8, d: 24, h: 8, y: 33, cor: '#17181b' }, { u: -96, v: 0, w: 1.8, d: 24, h: 8, y: 33, cor: '#17181b' },
-      /* os bancos de reserva do lado oeste */
-      { u: -18, v: 38, w: 12, d: 2.2, h: 1.6, cor: '#e9e6e0' }, { u: 18, v: 38, w: 12, d: 2.2, h: 1.6, cor: '#e9e6e0' }
-    ],
-    entorno: [
-      /* o oeste: a avenida e o Guaíba */
-      { tipo: 'agua', u: 0, v: 236, w: 700, d: 90 }, { tipo: 'rua', de: [-320, 176], ate: [320, 168], larg: 18 }, { tipo: 'arvores', u: -40, v: 190, w: 300, d: 10, n: 22 },
-      /* o norte: o estacionamento e o ginásio */
-      { tipo: 'estacionamento', u: 236, v: 30, w: 100, d: 180, cheio: 0.3 }, { tipo: 'cupula', u: 214, v: -128, r: 34, h: 12 },
-      /* o leste e o sul: a avenida, o parque e a cidade */
-      { tipo: 'rua', de: [-320, -164], ate: [320, -176], larg: 14 }, { tipo: 'rua', de: [-196, -260], ate: [-186, 260], larg: 12 },
-      { tipo: 'arvores', u: -240, v: 40, w: 60, d: 200, n: 26 }, { tipo: 'grama', u: -240, v: 40, w: 70, d: 210, cor: '#6f9a55' },
-      { tipo: 'casas', u: -60, v: -214, nu: 16, nv: 3, passo: 14 }, { tipo: 'predio', u: 120, v: -210, w: 22, d: 22, h: 44 }, { tipo: 'predio', u: 156, v: -214, w: 20, d: 22, h: 56 }
-    ],
-    jogo: { mandante1: [2, 42], mandante2: [303, 343], mandante3: [261, 301], visitante: [173, 211], tunelMandante: 180, tunelVisitante: 27, folgaPM: 5,
-            fracao: { mandante1: 0.2, visitante1: 0.72, visitante2: 0.72, visitante3: 0.72 } }
-  },
-
   /* ARENA ROMEIRÃO (Icasa, Juazeiro do Norte) — pelas cinco fotos do dono
      (14/11/2026). Retangular, colada no gramado, de um lance só de cadeira
      verde-clara, as escadas brancas e três bocas de acesso no meio de cada
@@ -856,3 +808,4 @@ import castelaoMa from './fichas/estadio-castelao-ma.mjs'; FICHAS[castelaoMa.id]
 import albertao from './fichas/estadio-albertao.mjs'; FICHAS[albertao.id] = albertao;
 import freiEpifanio from './fichas/estadio-frei-epifanio.mjs'; FICHAS[freiEpifanio.id] = freiEpifanio;
 import maracana from './fichas/estadio-maracana.mjs'; FICHAS[maracana.id] = maracana;
+import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = beiraRio;

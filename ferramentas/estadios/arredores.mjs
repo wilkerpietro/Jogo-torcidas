@@ -115,10 +115,12 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     for (const p of pts) for (let i = 0; i < 12; i++) { const a0 = i * 30 * RAD, a1 = (i + 1) * 30 * RAD; C.tri(P(p[0], p[1], y), P(p[0] + Math.cos(a0) * meia, p[1] + Math.sin(a0) * meia, y), P(p[0] + Math.cos(a1) * meia, p[1] + Math.sin(a1) * meia, y), h); } };
   /* (o estádio cavado no terreno — `chao.nivel` e `chao.buraco` da ficha, o Mineirão: o grupo dos arredores sobe pro nível da
      esplanada, e o chão e os pisos que cobrem o meio do estádio se abrem na parede de fora) */
-  const chF = ficha.chao || {}, cavado = !!(chF.nivel && chF.buraco);
-  const buraco = () => new THREE.Path(Array.from({ length: 240 }, (_, i) => { const a = i * 1.5, r = raioDe(a, chF.buraco); return new THREE.Vector2(Math.cos(a * RAD) * r, Math.sin(a * RAD) * r); }));
+  /* (`furo` dos arredores, o Beira-Rio: sem cavar o estádio, os pisos que cobrem o meio dele se abrem nesse contorno — o
+     calçadão do quarteirão ficava na mesma altura do gramado largo em volta do campo, e os dois brigavam) */
+  const chF = ficha.chao || {}, cavado = !!(chF.nivel && chF.buraco), furo = cavado ? chF.buraco : ar.furo;
+  const buraco = () => new THREE.Path(Array.from({ length: 240 }, (_, i) => { const a = i * 1.5, r = raioDe(a, furo); return new THREE.Vector2(Math.cos(a * RAD) * r, Math.sin(a * RAD) * r); }));
   const cobreMeio = pts => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const yi = pts[i][1], yj = pts[j][1]; if ((yi > 0) !== (yj > 0) && 0 < (pts[j][0] - pts[i][0]) * (0 - yi) / (yj - yi) + pts[i][0]) c = !c; } return c; };
-  const poli = (pts, y, h) => { const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))); if (cavado && cobreMeio(pts)) sh.holes.push(buraco()); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(h)); m.position.y = y; m.receiveShadow = true; grupo.add(m); };
+  const poli = (pts, y, h) => { const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))); if (furo && cobreMeio(pts)) sh.holes.push(buraco()); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(h)); m.position.y = y; m.receiveShadow = true; grupo.add(m); };
   /* o chão dos quarteirões (aberto no buraco do estádio, quando ele é cavado no terreno) */
   if (cavado) { const W = MU + 60, H = MV + 60, sh = new THREE.Shape([[cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H]].map(([x, y]) => new THREE.Vector2(x, y)));
     sh.holes.push(buraco());

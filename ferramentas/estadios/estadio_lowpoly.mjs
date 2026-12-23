@@ -1221,6 +1221,40 @@ export function construir(THREE, ficha) {
     for (let i = 0; i < n * 2; i++) { const a0 = 180 * i / n, a1 = 180 * (i + 1) / n;
       R.quad(pt(a0, 0.01, hd), pt(a1, 0.01, hd), pt(a1, -la, hd), pt(a0, -la, hd), i % 2 ? '#e3e6e8' : '#d3d7da');
       R.quad(pt(a0, -la, hd), pt(a1, -la, hd), pt(a1, -la, hd - 2.4), pt(a0, -la, hd - 2.4), '#c5c9cc'); }
+    /* AS FOLHAS POR DENTRO (o Beira-Rio; dono, 23/12/2026, com as três fotos de dentro):
+       · `luzBaixo` e `corBaixo`: a face de baixo das folhas, em cima das cadeiras, acende — a lona é translúcida e, de dentro,
+         é clara; sai numa malha à parte, de material que brilha sozinho;
+       · `trelicas: { alt, cor, ate, passos }`: debaixo de cada junta entre duas folhas, o arco de treliça de aço que as segura —
+         a corda de cima na junta, a de baixo `alt` mais funda (mais rasa perto do anel de dentro) e o zigue-zague entre elas,
+         do anel até `ate` (o ombro);
+       · `luzAnel`: a fileira de luz em volta da abertura, debaixo do anel de dentro (a foto da noite). */
+    if (fo.luzBaixo) { const Lz = Malha(), cb = fo.corBaixo || '#eeeeea';
+      for (let i = 0; i < n; i++) { const ac = passo * (i + 0.5);
+        /* (sem a fenda: por baixo, a junta é a treliça, e o céu não aparece entre uma folha e outra) */
+        const est = perfil.filter(q => q[0] <= 1).map(([f, h, w]) => T.map(t => pt(ac + t * (passo / 2) * w, f, h - 0.45 + bojo * Math.max(0.25, w) * (1 - t * t))));
+        for (let k = 0; k < est.length - 1; k++) for (let j = 0; j < T.length - 1; j++) Lz.quad(est[k][j], est[k + 1][j], est[k + 1][j + 1], est[k][j + 1], cb); }
+      coberturas.add(Lz.malha({ emissive: new THREE.Color(cb), emissiveIntensity: fo.luzBaixo })); }
+    if (fo.trelicas) { const tr = fo.trelicas, ct = tr.cor || '#d9dcdf', ate = tr.ate == null ? 1.14 : tr.ate, alt = tr.alt || 2.5, m = tr.passos || 14, g = 0.28, e = 0.1;
+      const hDe = f => { for (let k = 0; k < perfil.length - 1; k++) { const [f0, h0] = perfil[k], [f1, h1] = perfil[k + 1]; if (f <= f1) return h0 + (h1 - h0) * (f - f0) / (f1 - f0); } return perfil[perfil.length - 1][1]; };
+      const fundo = f => alt * (0.45 + 0.55 * Math.min(1, f));
+      for (let i = 0; i < n; i++) { const a = passo * i;
+        for (let j = 0; j < m; j++) { const f0 = ate * j / m, f1 = ate * (j + 1) / m, h0 = hDe(f0) - 0.3, h1 = hDe(f1) - 0.3, b0 = h0 - fundo(f0), b1 = h1 - fundo(f1), d = (f1 - f0) * e;
+          R.quad(pt(a, f0, h0), pt(a, f1, h1), pt(a, f1, h1 - g), pt(a, f0, h0 - g), ct); R.quad(pt(a, f0, b0 + g), pt(a, f1, b1 + g), pt(a, f1, b1), pt(a, f0, b0), ct);
+          if (j % 2) R.quad(pt(a, f0, b0), pt(a, f0 + d, b0), pt(a, f1, h1), pt(a, f1 - d, h1), ct); else R.quad(pt(a, f0, h0), pt(a, f0 + d, h0), pt(a, f1, b1), pt(a, f1 - d, b1), ct); } }
+      /* (`voltas`: as terças de volta, de uma treliça à outra, nas frações dadas) */
+      for (const f of tr.voltas || []) { const hv = hDe(f) - 0.3 - fundo(f) * 0.5;
+        for (let i = 0; i < n; i++) { const a0 = passo * i, a1 = passo * (i + 1); R.quad(pt(a0, f, hv + 0.25), pt(a1, f, hv + 0.25), pt(a1, f, hv - 0.25), pt(a0, f, hv - 0.25), ct); } } }
+    /* (`pe: { esp, cor }`: debaixo da ponta de cada folha, a coluna fina até o chão — a ponta não encosta no chão) */
+    if (fo.pe) { const [fp, hp] = perfil[perfil.length - 1];
+      for (let i = 0; i < n; i++) { const ac = passo * (i + 0.5), q = ponto(ac, raioDe(ac, fo.dentro) + (raioDe(ac, fo.fora) - raioDe(ac, fo.dentro)) * fp); barra([q[0], q[1], 0], [q[0], q[1], hp + 0.3], fo.pe.esp || 0.6, fo.pe.cor || '#cfd2d4', cena); } }
+    /* (com a luz, o anel vira uma caixa fechada da altura da folha inteira: a face de baixo é a fileira de luz, e a face de
+       fora tampa a boca de cada folha — senão, de dentro, cada uma terminava num arco escuro aberto pro anel) */
+    if (fo.luzAnel) { const Lz = Malha(), cl = fo.corLuzAnel || '#fffbe8', hb = perfil[0][1] - 0.6, ca = fo.corAnel || '#e6e8e9';
+      for (let i = 0; i < n * 2; i++) { const a0 = 180 * i / n, a1 = 180 * (i + 1) / n;
+        Lz.quad(pt(a0, -la, hb), pt(a1, -la, hb), pt(a1, 0.03, hb), pt(a0, 0.03, hb), cl);
+        R.quad(pt(a0, -la, hd - 2.4), pt(a1, -la, hd - 2.4), pt(a1, -la, hb), pt(a0, -la, hb), '#c5c9cc');
+        R.quad(pt(a0, 0.005, hb), pt(a1, 0.005, hb), pt(a1, 0.005, hd), pt(a0, 0.005, hd), ca); }
+      coberturas.add(Lz.malha({ emissive: new THREE.Color(cl), emissiveIntensity: fo.luzAnel })); }
   }
   /* ---- A COBERTURA DE ABÓBADAS (o Romeirão; dono, 14/11/2026): uma fileira de módulos de lona branca ao longo de
      uma arquibancada reta. Cada módulo é uma casca abaulada que nasce baixa atrás da arquibancada, sobe em arco e

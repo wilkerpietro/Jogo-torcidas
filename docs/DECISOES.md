@@ -17756,6 +17756,69 @@ As mudanças valem para todas as fichas e não mudam as outras:
 Estimado: o desenho do dente dos pórticos, a altura do Mineirinho, o tamanho das touceiras da mata, a profundidade das
 treliças e a altura do telão.
 
+## O Beira-Rio refeito pelas fotos do dono (dono, 23/12/2026)
+
+O dono: "Depois do Mineirão vá pro Beira-Rio", com cinco fotos: as duas aéreas dos 65 módulos (de dia e de noite), o mapa
+dos setores e três de dentro (do lance de baixo, a do cartão-postal do lance de cima e a da noite atrás do gol). A ficha de
+14/11 tinha as 65 folhas e os dois lances, mas a abertura e as folhas estavam grandes demais, a ponta das folhas ia até o
+chão e o entorno era inventado.
+
+As referências ficam fora do repositório: o satélite do Google (z19, alinhado com o mapa) e as fotos do dono. Do
+OpenStreetMap vieram as ruas, os prédios e a lagoa. Estão na ficha com a atribuição da ODbL. A ficha saiu do `fichas.mjs`
+para um arquivo só dela (`fichas/estadio-beira-rio.mjs`), como as do Maracanã e do Mineirão.
+
+### O estádio
+
+- **As medidas, do satélite:** a abertura tem 179 × 119 m (antes 186 × 132). A ponta das folhas, no pé, fica a 140 × 111 m
+  do meio.
+- **As folhas não encostam no chão.** Na aérea de dia, cada folha desce pela fachada e termina numa ponta fina a uns 6 m do
+  chão, e uma coluna fina desce dela até o chão. A folha fica larga até perto do fim e afina de uma vez na ponta.
+- **A fachada debaixo das folhas:** o estádio de concreto antigo, com as galerias abertas de circulação em quatro andares
+  (a beira branca de cada laje e o vão escuro) e o térreo de vidro com os caixilhos vermelhos.
+- **Por dentro, pelas três fotos de dentro:**
+  - A lona é clara: ela é translúcida, e o sol passa por ela. Por baixo, a junta entre duas folhas não deixa ver o céu.
+  - Debaixo de cada junta corre o arco de treliça branca, do anel da abertura até o ombro, com três voltas de uma treliça
+    à outra.
+  - O anel da abertura é uma caixa clara da altura da folha. Embaixo dele fica a fileira de luz da foto da noite. Antes,
+    de dentro, cada folha terminava num arco escuro aberto.
+  - Entre os dois lances fica só a faixa escura dos camarotes, com o lance de cima por cima dela. Antes saía um patamar
+    largo e claro.
+- **Os dois telões** pendurados atrás dos gols, debaixo da lona: a tela preta de 13 × 8 m virada para o campo e, atrás, a
+  caixa de treliça de barras avermelhadas que se vê do lance de cima na foto da noite.
+
+### Em volta
+
+- Na cena do estádio:
+  - as ruas e os prédios do mapa (o edifício-garagem e a garagem do clube saem como galpão);
+  - o Gigantinho redondo, com a parede branca e o teto em cone baixo, como no satélite;
+  - o parque do outro lado da avenida, com a mata fechada e a lagoa;
+  - 147 manchas de árvores tiradas do satélite pela cor, no quadro inteiro dos arredores.
+- **Na cena dos arredores do jogo:**
+  - O Gigantinho ficou de pé. O mapa marca ele como estádio, e estádio do mapa não sai como casa.
+  - O parque ficou verde, com a lagoa e as árvores, e sem casas. Antes, 25 casas inventadas entravam na mata.
+  - O gramado largo em volta do campo saía bege e piscando: o calçadão do quarteirão ficava na mesma altura dele. Agora o
+    calçadão se abre na fachada.
+
+### No gerador
+
+As mudanças valem para todas as fichas e não mudam as outras:
+- **Nas folhas (`folhas`):**
+  - `luzBaixo` e `corBaixo`: a face de baixo acende;
+  - `trelicas: { alt, cor, ate, passos, voltas }`: o arco de treliça debaixo de cada junta;
+  - `luzAnel`: o anel da abertura vira uma caixa fechada, com a fileira de luz embaixo;
+  - `pe: { esp, cor }`: a coluna da ponta de cada folha até o chão.
+- **Nos arredores:** o `AJUSTES` aceita `furo`, o contorno em que os pisos que cobrem o meio do estádio se abrem, para o
+  estádio que não é cavado no terreno.
+
+### Conferido
+
+- A vista de cima bate com o satélite: a abertura, as pontas das folhas, o Gigantinho, o edifício-garagem e as ruas.
+- Foram comparadas as quatro fotos com a câmera no lugar de cada uma: a aérea de dia e as três de dentro.
+- O chão de dentro é uma ilha só. Na cena dos arredores, todos os bondes têm caminho até o portão.
+- Nos 99 estádios do jogo, só o Beira-Rio mudou.
+
+Estimado: a altura da ponta das folhas, o desenho das treliças de dentro, o tamanho dos telões e a altura do Gigantinho.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -37,6 +37,7 @@ import { solidoDe } from './arredores_padrao.mjs';
 import { preparar } from './arredores.mjs';
 import { EM_VOLTA as MAR_EM_VOLTA, MARACANAZINHO } from './fichas/estadio-maracana.mjs';
 import { MINEIRINHO, MATA_AR, ARVORES_MATA, VERDES as MIN_VERDES, ARVORES as MIN_ARVORES } from './fichas/estadio-mineirao.mjs';
+import { GIGANTINHO, ARVORES as BEI_ARVORES, MATA as BEI_MATA, LAGO as BEI_LAGO } from './fichas/estadio-beira-rio.mjs';
 
 const RAD = Math.PI / 180;
 
@@ -85,7 +86,16 @@ export const AJUSTES = {
     entorno: [{ ...MINEIRINHO, w: 2 * MINEIRINHO.r, d: 2 * MINEIRINHO.r },
       ...MATA_AR.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5f7f4f' })), ...MIN_VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
       ...ARVORES_MATA.map(([u, v]) => ({ tipo: 'arvores', u, v, w: 22, d: 22, n: 4 })), ...MIN_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],
-    tiras: [Array.from({ length: 36 }, (_, i) => [MINEIRINHO.u + (MINEIRINHO.r + 1) * Math.cos(i * 10 * RAD), MINEIRINHO.v + (MINEIRINHO.r + 1) * Math.sin(i * 10 * RAD)])] }
+    tiras: [Array.from({ length: 36 }, (_, i) => [MINEIRINHO.u + (MINEIRINHO.r + 1) * Math.cos(i * 10 * RAD), MINEIRINHO.v + (MINEIRINHO.r + 1) * Math.sin(i * 10 * RAD)])] },
+  /* Beira-Rio (dono, 23/12/2026, com as aéreas dos 65 módulos): o Gigantinho em pé do lado do estádio (o mapa marca ele como
+     estádio, e estádio do mapa não sai como casa), o parque com a lagoa do outro lado da avenida, sem casa dentro, e as árvores
+     do satélite em volta. `furo`: o calçadão do quarteirão se abre na fachada — o gramado largo em volta do campo fica na mesma
+     altura dele, e os dois brigavam (o gramado saía bege e piscando) */
+  'estadio-beira-rio': { furo: { a: 129, b: 103, forma: 'elipse' }, reservas: [BEI_MATA],
+    entorno: [{ ...GIGANTINHO, w: 2 * GIGANTINHO.r, d: 2 * GIGANTINHO.r },
+      { tipo: 'piso', pts: BEI_MATA, padrao: 'liso', cor: '#62804f' }, { tipo: 'piso', pts: BEI_LAGO, padrao: 'liso', cor: '#6b8a8c', y: 0.115 },
+      ...BEI_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],
+    tiras: [Array.from({ length: 36 }, (_, i) => [GIGANTINHO.u + (GIGANTINHO.r + 1) * Math.cos(i * 10 * RAD), GIGANTINHO.v + (GIGANTINHO.r + 1) * Math.sin(i * 10 * RAD)])] }
 };
 const dentroPoli = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const VIAS = new Set(['trunk', 'primary', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'living_street', 'unclassified', 'pedestrian', 'service']);
@@ -148,7 +158,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     ...(o.tiras || []).map(t => ({ pts: t, tira: true }))
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno: o.entorno || [], ...(o.reservas ? { reservas: o.reservas } : {}),
+  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno: o.entorno || [], ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.furo ? { furo: o.furo } : {}),
     vista: [quadro.cu - quadro.u * 0.25, 170, quadro.cv + quadro.v * 1.1, quadro.cu, 0, quadro.cv] }, o.soFora ? { soFora: true } : {});
 
   /* OS PORTÕES: de cada entrada marcada, anda-se em direção ao meio do campo pelo chão até ele acabar — é a parede do
