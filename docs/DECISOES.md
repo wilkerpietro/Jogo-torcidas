@@ -18082,8 +18082,8 @@ jogabilidade fica melhor."
 - **Saíram do entorno** 26 grupos de árvores, 4 postes e 2 pisos, que ficaram debaixo dos pedaços. O estacionamento do norte
   virou uma faixa.
 - **As marcas do dono andam com o pedaço:**
-  - a chegada da casa 1 fica na Artur, a 154 m do portão em linha reta (antes eram 180 m);
-  - a da casa 2 e 3 andou 106 m para leste e fica a 143 m do portão (antes eram 212 m).
+  - a chegada da casa 1 fica na Artur. Andando, ela fica a 195 m do portão (antes eram 229 m);
+  - a da casa 2 e 3 andou 106 m para leste. Andando, ela fica a 188 m do portão (antes eram 259 m).
 - **Os portões não andam:**
   - o P2 ficou na esquina da Artur com a Eurico, na calçada;
   - o P1 fica a 19 m da calçada da Eurico, com as rampas curvas dos cantos no meio.
@@ -18107,8 +18107,28 @@ jogabilidade fica melhor."
 - **A calçada mais perto** fica a 6 m do estádio nas duas travas: a rampa curva do noroeste e a esquina do noroeste.
 - **Os arredores dos outros 18 estádios com marcas** saem iguais aos de antes.
 
-Ficaram como estavam o leste (a Rei Pelé) e o sul. A visitante chega pela Avenida Maracanã e dá a volta até o portão leste.
-No sul ficam o Maracanãzinho e o parque aquático.
+### O leste e o sul (medidos e deixados como estão)
+
+O dono pediu o resto ("pode ir fazendo tudo que está pendente de fazer dos arredores do maracanã"). Foi medido com a mesma
+ferramenta, com a mesma folga de 6 m:
+
+| Pedaço | Anda sem tirar nada | Trava em | Tirando também | Anda |
+|---|---|---|---|---|
+| Leste (a Rei Pelé, andando de frente para o estádio) | 1,2 m | a rampa reta do canto nordeste, já a 7 m da calçada | as duas rampas do canto nordeste (a reta e a curva) | 20,9 m, até a ponta da rampa comprida do norte |
+| Sul (a Avenida Maracanã, subindo pela Eurico) | 3,4 m | a bilheteria do lado do Maracanãzinho | essa bilheteria e a torre redonda do lado do Maracanãzinho | 19,8 m, com a estátua do Bellini debaixo da avenida |
+| Sudoeste (a Eurico abaixo da Isidro) | 4,7 m | a outra bilheteria | a bilheteria e a torre do lado oeste | 27,3 m, até o Maracanãzinho |
+
+- **Ficaram como estão:**
+  - Do leste e do sul, o que sobra entre a avenida e o estádio é o próprio complexo: as rampas dos cantos, as
+    bilheterias, as torres, a praça do Bellini, o Maracanãzinho e o parque aquático.
+  - Em nenhum desses lados o bairro consegue chegar perto sem tirar alguma dessas peças.
+- **A visitante não ganha com isso:**
+  - Ela chega pela Avenida Maracanã e entra pelo portão leste: anda 370 e 460 m.
+  - Mover esses lados quase não encurta essa caminhada (no máximo uns 20 m): ela vem do sul, e o portão é do leste.
+  - No Fla-Flu, ela chega pela Rei Pelé e anda 119 e 174 m.
+- **Fica com o dono:**
+  - tirar essas peças;
+  - ou mudar a chegada ou o portão da visitante, que são marcas dele.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

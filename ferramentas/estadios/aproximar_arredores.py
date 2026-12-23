@@ -29,10 +29,11 @@ O arquivo de pedaços:
             meio delas, se estiverem a até 14 m).
 
 Por enquanto supõe o norte da ficha igual ao rumo das marcas do dono (sem giro), como no Maracanã.
+Pra experimentar sem mexer nos arquivos do estádio: APROX_CFG=<outro .json> APROX_SAIDA=<outra saída>.
 
   python3 ferramentas/estadios/aproximar_arredores.py estadio-maracana
 """
-import json, math, subprocess, sys
+import json, math, os, subprocess, sys
 from pathlib import Path
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union, nearest_points
@@ -47,7 +48,8 @@ ARR = RAIZ / 'arredores'
 t = (ARR / (ID + '.osm.mjs')).read_text()
 CAB = t.split('export default ', 1)[0]
 OSM = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
-CFG = json.loads((ARR / (ID + '.aproximar.json')).read_text())
+# (APROX_CFG e APROX_SAIDA: outro arquivo de pedaços e outra saída, pra experimentar sem mexer nos do estádio)
+CFG = json.loads(Path(os.environ.get('APROX_CFG') or (ARR / (ID + '.aproximar.json'))).read_text())
 FOLGA = CFG.get('folga', 6.0)
 CALC = CFG.get('calcada', 2.6)
 log = lambda *a: print(*a, flush=True)
@@ -360,5 +362,5 @@ txt = ('/* GERADO por ferramentas/estadios/aproximar_arredores.py a partir de %s
        '   %g m do estádio. Dados do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). */\n' % (ID, ID, FOLGA))
 txt += 'export const PEDACOS = ' + json.dumps(PEDACOS, ensure_ascii=False, separators=(',', ':')) + ';\n'
 txt += 'export default ' + json.dumps(saida, ensure_ascii=False, separators=(',', ':')).replace('},{"nome"', '},\n{"nome"') + ';\n'
-(ARR / (ID + '.perto.mjs')).write_text(txt)
+Path(os.environ.get('APROX_SAIDA') or (ARR / (ID + '.perto.mjs'))).write_text(txt)
 log('gravado: arredores/%s.perto.mjs' % ID)
