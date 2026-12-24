@@ -24,6 +24,36 @@ if (FICHA && !CONF) { console.log('com FICHA=... diga também CONF=<pasta das fo
 const bin = u => Buffer.from(u.split(',')[1], 'base64');
 /* (o JSON da saída com recuo, menos a linha do alambrado — 180 números —, que vai numa linha só) */
 const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]]*\]/g, m => m.replace(/\s+/g, ''));
+/* O BONDE CHEGA NO TÚNEL DELE? (24/12/2026, o teste das cenas no jogo: "PORTÃO SELADO" nos cinco estádios já feitos) — a
+   mesma conta do jogo (`criarCampo` e `conferirPortoes` no jogo.js): a célula de 8 px só passa se o corpo cabe nela (ela e as
+   quatro vizinhas livres), as grades (as divisórias da visitante e as dos escanteios) fecham 9 px pra cada lado da linha e
+   2 px além das pontas, o passo em diagonal não corta quina, o túnel semeia na célula boa mais perto (até 6 células) e o
+   bonde acha a rota se ela passa a até 3 células dele. O 1º escalão de cada lado, até o túnel do lado dele */
+function tuneis(mascara, largura, cena) {
+  const linhas = mascara.split(';'), C = largura / 8, R = linhas.length, m = new Uint8Array(C * R);
+  linhas.forEach((l, y) => { let c = 0, v = 0; for (const n of l.split(',')) { for (let k = 0; k < +n && c < C; k++, c++) m[y * C + c] = v; v ^= 1; } });
+  const livre = (c, r) => c >= 0 && r >= 0 && c < C && r < R && m[r * C + c] === 1;
+  const corpo = new Uint8Array(C * R);
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) corpo[r * C + c] = livre(c, r) && livre(c - 1, r) && livre(c + 1, r) && livre(c, r - 1) && livre(c, r + 1) ? 1 : 0;
+  for (const g of cena.grades || []) { const dx = g.ate.x - g.de.x, dy = g.ate.y - g.de.y, L = Math.hypot(dx, dy); if (L < 1) continue; /* (a grade de comprimento zero, a divisória num ângulo sem arquibancada, não fecha nada: no jogo ela sai com rumo NaN) */
+    ux = dx / L, uy = dy / L, mx = (g.de.x + g.ate.x) / 2, my = (g.de.y + g.ate.y) / 2;
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const x = (c + 0.5) * 8 - mx, y = (r + 0.5) * 8 - my;
+      if (Math.abs(x * ux + y * uy) <= L / 2 + 2 && Math.abs(-x * uy + y * ux) <= (g.espessura || 10) / 2 + 4) corpo[r * C + c] = 0; } }
+  const passa = (c, r) => c >= 0 && r >= 0 && c < C && r < R && corpo[r * C + c] === 1, res = [];
+  for (const sid of ['mandante1', 'visitante1']) {
+    const sp = cena.spawns.find(s => s.id === sid); if (!sp) continue; const e = cena.entradas.find(x => x.id === sp.entrada);
+    if (!e) { res.push(sid + ' → ' + sp.entrada + ' (não existe)'); continue; }
+    const ci = Math.floor(e.x / 8), ri = Math.floor(e.y / 8); let s0 = -1, md = Infinity;
+    for (let dr = -6; dr <= 6; dr++) for (let dc = -6; dc <= 6; dc++) if (passa(ci + dc, ri + dr) && dc * dc + dr * dr < md) { md = dc * dc + dr * dr; s0 = (ri + dr) * C + ci + dc; }
+    const visto = new Uint8Array(C * R), f = s0 < 0 ? [] : [s0]; if (s0 >= 0) visto[s0] = 1;
+    while (f.length) { const k = f.pop(), c = k % C, r = (k - c) / C;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nc = c + dc, nr = r + dr;
+        if (!passa(nc, nr) || visto[nr * C + nc] || (dc && dr && (!passa(c + dc, r) || !passa(c, r + dr)))) continue; visto[nr * C + nc] = 1; f.push(nr * C + nc); } }
+    const sc = Math.floor(sp.x / 8), sr = Math.floor(sp.y / 8); let achou = false;
+    for (let dr = -3; dr <= 3 && !achou; dr++) for (let dc = -3; dc <= 3; dc++) { const c = sc + dc, r = sr + dr; if (c >= 0 && r >= 0 && c < C && r < R && visto[r * C + c]) { achou = true; break; } }
+    if (!achou) res.push(sid + ' → ' + e.id + (s0 < 0 ? ' (o túnel não tem chão em volta)' : ' (sem caminho)')); }
+  return res.length ? 'SELADO: ' + res.join(', ') : 'os dois';
+}
 (async () => {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
@@ -70,7 +100,14 @@ const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]
   /* MARCAS=1: refaz só os marcadores (bondes, faixas, alambrado, grades, PM) das cenas já assadas, sem fotografar de novo */
   if (process.env.MARCAS) {
     const cab = fs.readFileSync(saida, 'utf8').split('window.__ESTADIOS = ')[0];
-    for (const id of ids.filter(i => dados[i])) dados[id].cena = await pg.evaluate(id => window.marcasDe(id), id);
+    /* (SÓ OS TÚNEIS no estádio cuja imagem de dentro é mais velha que a ficha: os bondes, as faixas e as grades de agora
+       cairiam fora do desenho dela. O Castelão: a imagem é a de 18/11/2026, e a ficha mudou muito depois — lances, escadas,
+       camarotes, pelas 12 fotos de dentro —; refazer a imagem com a ficha de agora é decisão do dono, em aberto. Os túneis
+       novos (no setor e no nível do bonde) caem nos mesmos lances nos dois desenhos. Tirar daqui quando a imagem for refeita) */
+    const SO_TUNEIS = ['estadio-castelao'];
+    for (const id of ids.filter(i => dados[i])) { const novo = await pg.evaluate(id => window.marcasDe(id), id);
+      dados[id].cena = SO_TUNEIS.includes(id.split('@')[0]) ? Object.assign({}, dados[id].cena, { entradas: novo.entradas }) : novo;
+      console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena)); }
     fs.writeFileSync(saida, cab + 'window.__ESTADIOS = ' + compacto(dados) + ';\n');
     console.log('marcadores refeitos:', ids.filter(i => dados[i]).length); await nav.close(); return;
   }
@@ -94,6 +131,7 @@ const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]
       const confere = (rot, p) => { const i = Math.floor(p.y / 8) * C + Math.floor(p.x / 8); if (ilha[i] !== maior) fora.push(rot); };
       r.cena.spawns.forEach(p => confere(p.id, p)); r.cena.entradas.forEach(p => confere(p.id, p)); r.cena.pmPostos.forEach((p, k) => confere('pm' + k, p));
       console.log(id, 'chão:', tam.length === 1 ? 'um só' : tam.length + ' ilhas ' + JSON.stringify(tam.sort((a, b) => b - a).slice(0, 6)), '· marcadores fora da ilha maior:', fora.length ? fora.join(', ') : 'nenhum'); }
+    console.log(id, 'túnel ao alcance do 1º escalão:', tuneis(r.mascara, r.largura, r.cena));
     console.log(id, 'escala', r.escala, 'px/m ·', Math.round(bin(r.imagem).length / 1024), 'KB ·', Date.now() - t0, 'ms');
   }
   if (!FICHA) fs.writeFileSync(saida, '/* GERADO por ferramentas/estadios/assar.js — não editar à mão.\n   Os estádios low-poly das cenas: a foto de cima, a máscara de onde se anda\n   e os marcadores de cada um; `clubes` diz quem manda o jogo ali. */\nwindow.__ESTADIOS = ' + compacto(dados) + ';\n');

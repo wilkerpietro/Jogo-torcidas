@@ -59489,7 +59489,10 @@ TO.diaJogo.ponte = (function(){
         else if(k==='e') tocarComando('bomba');
         else if(k==='escape') cancelarMira();
         else if(k===' ' || k==='p'){ e.preventDefault(); alternarPausa(); }
-        else if(k==='enter' && entradaDeVerdade()) mandarEntrarOuSair();
+        /* (o Enter também não passa adiante, como o espaço: com um botão do
+           painel em foco o navegador o apertava de novo — o teste das
+           cenas, 24/12/2026) */
+        else if(k==='enter' && entradaDeVerdade()){ e.preventDefault(); mandarEntrarOuSair(); }
         return;
       }
       if(k==='r'){C.alternarRecuo(J);atualizarBotoes();}
@@ -60207,7 +60210,10 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
           get zoom(){return zoom;},
           set zoom(v){ zoom=U.limitar(+v||1, 1/kMundo(), ZOOM_MAX); },
           get velocidade(){return velocidade;},
-          set velocidade(v){ velocidade = velocidades.includes(v) ? v : 1;
+          /* (a lista é a do momento — `velocidadesDe` —: o setter lia uma
+             `velocidades` que não existe aqui e o botão Relógio da bancada
+             da chegada caía em ReferenceError; o teste das cenas, 24/12/2026) */
+          set velocidade(v){ velocidade = velocidadesDe().includes(v) ? v : 1;
                              atualizarBotaoVelocidade(); },
           get config(){return config;},
           /* o vetor da bola de controle, pra quem quiser conferir de fora */
@@ -78252,7 +78258,13 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const naIda = !naRua && !!(TO.jogo3d && TO.jogo3d.dia && TO.jogo3d.dia.idaJogada);
     const cab = $('telaRelatorio') && $('telaRelatorio').querySelector('header h2');
     if(cab) cab.textContent = daRua || naIda ? _t('Fim da briga') : _t('Fim da noite');
-    $('btFecharRelatorio').textContent = naRua ? _t('Voltar pra rua') : naIda ? _t('Seguir pro estádio') : _t('Voltar pra sede');
+    /* (e a briga de uma parada da linha do dia ANTES do jogo — a dos
+       arredores na chegada, a da pista na ida —: fechando o relatório, o
+       dia segue pro estádio. O botão dizia "Voltar pra sede" e seguia pro
+       jogo; o teste das cenas, 24/12/2026) */
+    const pr = ITN && ITN.esperando && ITN.esperando.parada, pts = (ITN && ITN.it && ITN.it.paradas) || [];
+    const antesDoJogo = !!pr && pts.indexOf(pr) >= 0 && pts.findIndex(x => x.jogo) > pts.indexOf(pr);
+    $('btFecharRelatorio').textContent = naRua ? _t('Voltar pra rua') : (naIda || antesDoJogo) ? _t('Seguir pro estádio') : _t('Voltar pra sede');
     const nossoLado = res.nossoLado === 'visitante' ? 'visitante' : 'mandante';
     const outro = nossoLado === 'mandante' ? 'visitante' : 'mandante';
     const Cap = l => l === 'mandante' ? 'Mandante' : 'Visitante';

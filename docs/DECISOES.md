@@ -18765,6 +18765,65 @@ no jogo e 71 prédios na planta. Do lado de cá da Padre Cacique, o prédio fica
   estádio e o Gigantinho no lugar, a garagem e os estacionamentos, o parque escurecido além da Nestor e a 1ª fileira inteira.
 - Na foto de cima, o quarteirão do estádio sai em concreto, e o Gigantinho sai branco, sem as listras vermelhas do telhado.
 
+## O túnel no setor e no nível do bonde (24/12/2026)
+
+O dono pediu (24/12/2026): "em todos os estadios, inclusive aqueles que já foram feitos, voce vai rodar uma cena de teste de
+arredores e depois uma simulação de jogo dentro do estádio com as torcidas posicionadas pra vermos se funciona".
+
+**O teste.** Um roteiro de Playwright dirige o jogo de verdade, fora do repositório:
+- a cena dos arredores sai pela mesma porta da bancada da chegada (`ferramentas/chegada/chegada.js`): o bonde caminha, briga e
+  entra pelo portão;
+- a cena de dentro sai pelo "Iniciar partida" do itinerário, e o jogo para com o placar correndo.
+- Ele confere cada torcida no setor da ficha, as fotos e os avisos do console.
+
+Nos cinco estádios já feitos (Castelão, PV, Maracanã, Mineirão e Beira-Rio), as duas cenas funcionaram: todo bonde chegou ao
+portão dele nos arredores, e 100% dos discos ficaram dentro do setor da ficha na arquibancada. Mas a cena de dentro avisou
+"PORTÃO SELADO" nos cinco: o 1º escalão da casa não tinha caminho até o túnel dele.
+
+**Por quê.** O túnel é a saída do bonde do jogador na briga da arquibancada. O botão de sair só acende com o líder nele.
+- As grades dos escanteios e as divisórias da visitante partem a arquibancada em pedaços.
+- O túnel pedido na ficha (`jogo.tunelMandante`) é, muitas vezes, o dos jogadores, no meio da lateral do outro lado do
+  estádio. Nas 91 fichas, o túnel da casa caía fora do setor do 1º escalão em 41, e o da visitante fora do curral em 35.
+- No estádio de dois níveis, a boca era sempre a do lance de baixo. Com o bonde no de cima, a barreira entre os dois ficava
+  no meio (o Beira-Rio, a Fonte Nova). Na Arena Conda, a boca mais perto do ângulo pedido ficava do outro lado da divisória.
+
+**A regra nova, no gerador** (`marcadores` em `estadio_lowpoly.mjs`):
+- o ângulo pedido vale se cai dentro do setor, a 2 graus da beira; fora dele, vale o meio do setor;
+- a boca é a do anel em que o 1º escalão daquele lado está, e só contam as que caem dentro do setor. Entre elas, fica a mais
+  perto do ângulo;
+- sem boca ali, o túnel vai pro fundo daquele anel.
+
+**A conferência no assado.** O `assar.js` diz, cena por cena, "túnel ao alcance do 1º escalão". Ele usa a mesma conta do jogo
+(`criarCampo` e `conferirPortoes`):
+- a célula de 8 px só passa se o corpo cabe nela;
+- as grades fecham 9 px pra cada lado da linha;
+- o passo em diagonal não corta quina;
+- o túnel semeia na célula boa mais perto.
+
+A divisória de comprimento zero (num ângulo sem arquibancada, como no PV) não fecha nada. No jogo, ela sai com rumo NaN.
+
+**O resultado.** As 99 cenas de dentro tiveram os marcadores refeitos (`MARCAS=1`), sem fotografar de novo.
+- Os dois túneis chegam ao 1º escalão nas 99. Mudaram os túneis de 84.
+- As duas variantes do Fla-Flu no Maracanã ganharam também bondes, faixas e grades novos, de até 11 px. Elas tinham sido
+  marcadas com a ficha de antes da última foto, e agora batem com a imagem.
+- O teste do jogo rodou de novo na cena de dentro dos cinco estádios: nenhum aviso de portão selado, e as torcidas no setor.
+
+**O Castelão fica com os marcadores da imagem.** A imagem de dentro dele é a de 18/11/2026. A ficha mudou muito depois:
+lances, escadas e camarotes, pelas 12 fotos de dentro. Refazer a imagem com a ficha de agora é decisão do dono, ainda em aberto.
+- Até lá, o `MARCAS=1` troca só os túneis dele (a lista `SO_TUNEIS` no `assar.js`). Os bondes, as faixas e as grades de
+  agora cairiam fora do desenho velho.
+- Os túneis novos caem nos mesmos lances nos dois desenhos.
+
+**Três defeitos pequenos do jogo que o teste achou.**
+- O `velocidade` da ponte do dia de jogo lia uma lista que não existe ali. O botão "Relógio" da bancada da chegada caía em
+  erro.
+- O Enter (entrar pelo portão) não parava no teclado. Com um botão do painel em foco, o navegador o apertava de novo.
+- O relatório da briga de uma parada antes do jogo (os arredores na chegada, a pista na ida) dizia "Voltar pra sede" e
+  seguia pro estádio. Agora diz "Seguir pro estádio".
+
+**Em observação.** Às vezes um bonde fica pra trás nos arredores: 2 em umas 9 rodadas, sem causa achada ainda. O teste
+dos outros estádios vai juntar mais casos.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

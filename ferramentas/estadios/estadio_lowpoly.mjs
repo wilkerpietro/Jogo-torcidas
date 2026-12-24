@@ -2108,27 +2108,47 @@ export function marcadores(ficha, paraPx, pxPorMetro) {
   bonde('visitante1', 'VISITANTE 1º ESCALÃO', 'visitante', vd + (va - vd) * 0.5, 'portao_visitante', false, sv);
   bonde('visitante2', 'VISITANTE 2º ESCALÃO', 'visitante', vd + (va - vd) * 0.22, 'portao_visitante', false, sv);
   bonde('visitante3', 'VISITANTE 3º ESCALÃO', 'visitante', vd + (va - vd) * 0.78, 'portao_visitante', false, sv);
-  /* o túnel é o vomitório do lance de baixo mais perto do ângulo pedido (sem vomitório ali, o fundo da arquibancada) */
-  const vomitorioEm = ang => {
-    const anel = ficha.aneis[0], t = trechoEm(anel, ang); if (!t || t.tipo) return null;
+  /* O TÚNEL DENTRO DO SETOR E NO NÍVEL DO BONDE (24/12/2026, o teste das cenas no jogo: "PORTÃO SELADO" nos cinco estádios já
+     feitos). O túnel é a saída do bonde do jogador na briga da arquibancada — o botão de sair só acende com o líder nele —, e
+     as grades dos escanteios e as divisórias da visitante partem a arquibancada em pedaços: o túnel pedido do outro lado do
+     estádio (o dos jogadores, no meio da lateral, em 41 das 91 fichas; o da visitante fora do curral em 35) ficava sem caminho
+     nenhum. E no estádio de dois níveis a boca era sempre a do lance de baixo, com o bonde no de cima e a barreira entre os
+     dois no meio (o Beira-Rio, a Fonte Nova). Agora: o ângulo pedido vale se cai dentro do setor (2 graus pra dentro da beira),
+     fora dele vale o meio do setor; a boca é a do anel em que o 1º escalão daquele lado está, a mais perto do ângulo entre as
+     que caem dentro do setor; sem boca ali, o fundo daquele anel (num anel raso — menos de 12 m andáveis — mais pra frente,
+     senão cai fora do chão: a arquibancadinha de 4 m do Ulrico Mursa). A conferência, com a mesma conta do jogo, é a do
+     assar.js ("túnel ao alcance do 1º escalão") */
+  const noSetor = (ang, [d, a]) => { const x = (((ang - d - 2) % 360) + 360) % 360; return x <= a - d - 4; };
+  const tunelEm = (pedido, setor) => pedido != null && noSetor(pedido, setor) ? pedido : meio(setor);
+  /* (em que anel está um ponto da cena — o bonde —; sem anel, o de baixo) */
+  const anelDoPx = p => { const q = paraMetros0(p.x, p.y), r = Math.hypot(q[0], q[1]), ang = ((Math.atan2(q[1], q[0]) / RAD) % 360 + 360) % 360;
+    const k = ficha.aneis.findIndex(anel => { const t = trechoEm(anel, ang); if (!t || t.tipo === 'vazio') return false;
+      return r >= raioDe(ang, t.dentro || anel.dentro) - 0.5 && r <= raioDe(ang, t.fora || anel.fora) + 0.5; });
+    return Math.max(0, k); };
+  const vomitorioEm = (ang, setor, k) => {
+    const anel = ficha.aneis[k], t = anel && trechoEm(anel, ang); if (!t || t.tipo) return null;
     const G = colunasDe(ficha, anel, t); if (!G.vomCentros.length) return null;
-    let melhor = null; for (const c of G.vomCentros) { const a = G.angEm(c), d = Math.abs(((a - ang + 540) % 360) - 180); if (!melhor || d < melhor.d) melhor = { a, d }; }
+    let melhor = null; for (const c of G.vomCentros) { const a = G.angEm(c); if (!noSetor(a, setor)) continue; const d = Math.abs(((a - ang + 540) % 360) - 180); if (!melhor || d < melhor.d) melhor = { a, d }; }
+    if (!melhor) return null;
     /* (a boca é sólida: o túnel fica na saída dela, a fileira logo na frente da caixa — ou no corredor da frente, quando a
        boca abre nele) */
     const fq = G.vomK0 > 0 ? G.fK(Math.max(0.3, G.vomK0 - 1.8)) : G.fc * 0.5;
     const q = G.pos(melhor.a, fq), p = paraPx(q[0], q[1]);
     return { x: Math.round(p[0]), y: Math.round(p[1]), ang: melhor.a };
   };
-  /* (sem vomitório, o túnel fica no fundo da arquibancada; numa arquibancada rasa — menos de 12 m andáveis — ele vem mais pra
-     frente, senão cai fora do chão: a arquibancadinha de 4 m do Ulrico Mursa) */
-  const fundoEm = ang => { const c = contornoEm(ang); return raioDe(ang, c.f) - raioDe(ang, c.d) < 12 ? 0.7 : 0.9; };
-  const tunel = (id, rot, lado, ang) => { const v = vomitorioEm(ang);
+  /* (o fundo do anel k neste ângulo, como fração do contorno inteiro — a medida de `pt`) */
+  const fundoEm = (ang, k) => { const c = contornoEm(ang), r0 = raioDe(ang, c.d), r1 = raioDe(ang, c.f), anel = ficha.aneis[k], t = anel && trechoEm(anel, ang);
+    if (!t || t.tipo === 'vazio') return r1 - r0 < 12 ? 0.7 : 0.9;
+    const rd = raioDe(ang, t.dentro || anel.dentro), rf = raioDe(ang, t.fora || anel.fora);
+    return Math.min(1, Math.max(0, (rd + (rf - rd) * (rf - rd < 12 ? 0.7 : 0.9) - r0) / ((r1 - r0) || 1))); };
+  const tunel = (id, rot, lado, ang, setor, k) => { const v = vomitorioEm(ang, setor, k);
     /* (o túnel na boca que caiu em cima da barreira entre níveis vai pro fundo do lance, como quando não há boca) */
     const naBarra = v && (() => { const q = paraMetros0(v.x, v.y); return [-1.2, 0, 1.2].some(e => barreira(ficha, q[0] + e, q[1]) || barreira(ficha, q[0], q[1] + e)
       || naBoca(ficha, q[0] + e, q[1]) || naBoca(ficha, q[0], q[1] + e) || !andavel(ficha, q[0] + e, q[1]) || !andavel(ficha, q[0], q[1] + e)); })();
-    return v && !naBarra ? { id, rot, lado, raio: 40, dir: dirPx(v.ang, 1), x: v.x, y: v.y } : Object.assign({ id, rot, lado, raio: 40, dir: dirPx(ang, 1) }, pt(ang, fundoEm(ang))); };
-  const entradas = [tunel('portao_mandante', 'TÚNEL MANDANTE', 'mandante', j.tunelMandante == null ? meio(j.mandante1) : j.tunelMandante),
-                    tunel('portao_visitante', 'TÚNEL VISITANTE', 'visitante', j.tunelVisitante == null ? meio(j.visitante) : j.tunelVisitante)];
+    return v && !naBarra ? { id, rot, lado, raio: 40, dir: dirPx(v.ang, 1), x: v.x, y: v.y } : Object.assign({ id, rot, lado, raio: 40, dir: dirPx(ang, 1) }, pt(ang, fundoEm(ang, k))); };
+  const kM = anelDoPx(spawns.find(s => s.id === 'mandante1')), kV = anelDoPx(spawns.find(s => s.id === 'visitante1'));
+  const entradas = [tunel('portao_mandante', 'TÚNEL MANDANTE', 'mandante', tunelEm(j.tunelMandante, j.mandante1), j.mandante1, kM),
+                    tunel('portao_visitante', 'TÚNEL VISITANTE', 'visitante', tunelEm(j.tunelVisitante, j.visitante), j.visitante, kV)];
   const grades = [vd, va].map((ang, i) => { const a = pt(ang, 0.04), b = pt(ang, 0.96);
     return { id: 'div_v' + (i + 1), rot: 'DIVISÓRIA', de: a, ate: b, modulos: Math.max(3, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 28)), espessura: 10 }; });
   /* AS GRADES DOS ESCANTEIOS (dono, 15/11/2026, com fotos do Castelão: "a cada escanteio de estádio deve ter uma grade

@@ -185,11 +185,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      0.99,
+      -0.16
      ],
-     "x": 650,
-     "y": 1024
+     "x": 2263,
+     "y": 909
     },
     {
      "id": "portao_visitante",
@@ -197,11 +197,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -0.94,
+      0.33
      ],
-     "x": 2422,
-     "y": 1024
+     "x": 852,
+     "y": 1266
     }
    ],
    "pmPostos": [
@@ -501,10 +501,10 @@ window.__ESTADIOS = {
      "raio": 40,
      "dir": [
       0.99,
-      -0.1
+      0.1
      ],
      "x": 2771,
-     "y": 894
+     "y": 1154
     },
     {
      "id": "portao_visitante",
@@ -801,11 +801,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      -1
+      0.96,
+      -0.29
      ],
-     "x": 1536,
-     "y": 218
+     "x": 2586,
+     "y": 703
     },
     {
      "id": "portao_visitante",
@@ -813,11 +813,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -0.74,
+      -0.67
      ],
-     "x": 2598,
-     "y": 1024
+     "x": 750,
+     "y": 316
     }
    ],
    "pmPostos": [
@@ -1085,11 +1085,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -1,
+      -0.01
      ],
-     "x": 2129,
-     "y": 1024
+     "x": 635,
+     "y": 1016
     },
     {
      "id": "portao_visitante",
@@ -1097,11 +1097,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.73,
-      0.68
+      1,
+      -0.09
      ],
-     "x": 1196,
-     "y": 1426
+     "x": 2433,
+     "y": 946
     }
    ],
    "pmPostos": [
@@ -1396,11 +1396,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      0.87,
+      -0.5
      ],
-     "x": 2704,
-     "y": 1024
+     "x": 2515,
+     "y": 459
     },
     {
      "id": "portao_visitante",
@@ -1408,11 +1408,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.36,
+      0.93
      ],
-     "x": 368,
-     "y": 1024
+     "x": 1203,
+     "y": 1890
     }
    ],
    "pmPostos": [
@@ -1696,7 +1696,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 893,
+     "x": 894,
      "y": 1024
     },
     {
@@ -1705,11 +1705,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.9,
-      -0.44
+      0.98,
+      -0.17
      ],
-     "x": 2181,
-     "y": 710
+     "x": 2178,
+     "y": 911
     }
    ],
    "pmPostos": [
@@ -2007,7 +2007,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2660,
+     "x": 2669,
      "y": 1024
     },
     {
@@ -2016,11 +2016,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.96,
+      0.29
      ],
-     "x": 590,
-     "y": 1024
+     "x": 644,
+     "y": 1297
     }
    ],
    "pmPostos": [
@@ -2319,11 +2319,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.78,
+      -0.63
      ],
-     "x": 622,
-     "y": 1024
+     "x": 963,
+     "y": 560
     },
     {
      "id": "portao_visitante",
@@ -2331,11 +2331,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.9,
-      -0.44
+      0.67,
+      -0.74
      ],
-     "x": 2429,
-     "y": 588
+     "x": 2043,
+     "y": 460
     }
    ],
    "pmPostos": [
@@ -2630,11 +2630,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.99,
-      -0.15
+      0.9,
+      -0.43
      ],
-     "x": 877,
-     "y": 924
+     "x": 2089,
+     "y": 758
     },
     {
      "id": "portao_visitante",
@@ -2642,11 +2642,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.9,
-      -0.43
+      -0.98,
+      0.21
      ],
-     "x": 2089,
-     "y": 758
+     "x": 627,
+     "y": 1217
     }
    ],
    "pmPostos": [
@@ -3259,8 +3259,8 @@ window.__ESTADIOS = {
       -0.97,
       0.24
      ],
-     "x": 717,
-     "y": 1228
+     "x": 715,
+     "y": 1229
     },
     {
      "id": "portao_visitante",
@@ -3570,11 +3570,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.95,
-      0.32
+      -1,
+      0.03
      ],
-     "x": 673,
-     "y": 1328
+     "x": 530,
+     "y": 1050
     },
     {
      "id": "portao_visitante",
@@ -4512,11 +4512,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.96,
-      -0.28
+      -0.99,
+      0.1
      ],
      "x": 581,
-     "y": 743
+     "y": 1124
     },
     {
      "id": "portao_visitante",
@@ -5467,11 +5467,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.43,
-      0.9
+      0.66,
+      0.75
      ],
-     "x": 1757,
-     "y": 1610
+     "x": 2143,
+     "y": 1722
     }
    ],
    "pmPostos": [
@@ -7027,11 +7027,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      0.92,
+      -0.39
      ],
-     "x": 2493,
-     "y": 1024
+     "x": 2310,
+     "y": 695
     },
     {
      "id": "portao_visitante",
@@ -7039,11 +7039,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.87,
-      0.5
+      -0.93,
+      0.36
      ],
-     "x": 627,
-     "y": 1549
+     "x": 656,
+     "y": 1340
     }
    ],
    "pmPostos": [
@@ -7341,11 +7341,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.02,
-      -1
+      1,
+      0
      ],
-     "x": 1522,
-     "y": 241
+     "x": 2758,
+     "y": 1024
     },
     {
      "id": "portao_visitante",
@@ -7353,11 +7353,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.94,
+      -0.34
      ],
-     "x": 314,
-     "y": 1024
+     "x": 425,
+     "y": 620
     }
    ],
    "pmPostos": [
@@ -7659,8 +7659,8 @@ window.__ESTADIOS = {
       0.16,
       0.99
      ],
-     "x": 1668,
-     "y": 1855
+     "x": 1664,
+     "y": 1835
     },
     {
      "id": "portao_visitante",
@@ -7671,8 +7671,8 @@ window.__ESTADIOS = {
       -0.37,
       0.93
      ],
-     "x": 1202,
-     "y": 1850
+     "x": 1210,
+     "y": 1830
     }
    ],
    "pmPostos": [
@@ -8288,7 +8288,7 @@ window.__ESTADIOS = {
       -1
      ],
      "x": 1536,
-     "y": 280
+     "y": 278
     },
     {
      "id": "portao_visitante",
@@ -8299,8 +8299,8 @@ window.__ESTADIOS = {
       0.53,
       0.85
      ],
-     "x": 1934,
-     "y": 1661
+     "x": 1929,
+     "y": 1653
     }
    ],
    "pmPostos": [
@@ -8602,7 +8602,7 @@ window.__ESTADIOS = {
       1
      ],
      "x": 1503,
-     "y": 1655
+     "y": 1656
     },
     {
      "id": "portao_visitante",
@@ -8912,11 +8912,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0.05
+      0.25,
+      0.97
      ],
-     "x": 2249,
-     "y": 1056
+     "x": 1643,
+     "y": 1494
     },
     {
      "id": "portao_visitante",
@@ -8924,11 +8924,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.72,
-      0.7
+      -0.83,
+      0.56
      ],
-     "x": 1136,
-     "y": 1496
+     "x": 768,
+     "y": 1555
     }
    ],
    "pmPostos": [
@@ -9227,11 +9227,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      1,
+      0.05
      ],
-     "x": 500,
-     "y": 1024
+     "x": 2525,
+     "y": 1076
     },
     {
      "id": "portao_visitante",
@@ -9239,11 +9239,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.77,
-      -0.64
+      -0.91,
+      -0.41
      ],
-     "x": 820,
-     "y": 424
+     "x": 563,
+     "y": 591
     }
    ],
    "pmPostos": [
@@ -9545,8 +9545,8 @@ window.__ESTADIOS = {
       0.75,
       -0.66
      ],
-     "x": 2362,
-     "y": 306
+     "x": 2369,
+     "y": 300
     },
     {
      "id": "portao_visitante",
@@ -9557,8 +9557,8 @@ window.__ESTADIOS = {
       -0.91,
       -0.42
      ],
-     "x": 457,
-     "y": 521
+     "x": 444,
+     "y": 515
     }
    ],
    "pmPostos": [
@@ -10173,7 +10173,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 743,
+     "x": 741,
      "y": 1024
     },
     {
@@ -10185,8 +10185,8 @@ window.__ESTADIOS = {
       0.65,
       0.76
      ],
-     "x": 2059,
-     "y": 1640
+     "x": 2050,
+     "y": 1628
     }
    ],
    "pmPostos": [
@@ -10499,7 +10499,7 @@ window.__ESTADIOS = {
       -0.98,
       -0.21
      ],
-     "x": 379,
+     "x": 380,
      "y": 778
     }
    ],
@@ -10802,7 +10802,7 @@ window.__ESTADIOS = {
       -1
      ],
      "x": 1536,
-     "y": 250
+     "y": 238
     },
     {
      "id": "portao_visitante",
@@ -10813,8 +10813,8 @@ window.__ESTADIOS = {
       0.41,
       0.91
      ],
-     "x": 1811,
-     "y": 1642
+     "x": 1814,
+     "y": 1649
     }
    ],
    "pmPostos": [
@@ -11115,8 +11115,8 @@ window.__ESTADIOS = {
       0.29,
       0.96
      ],
-     "x": 1764,
-     "y": 1769
+     "x": 1765,
+     "y": 1773
     },
     {
      "id": "portao_visitante",
@@ -11127,7 +11127,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 425,
+     "x": 420,
      "y": 1024
     }
    ],
@@ -11430,7 +11430,7 @@ window.__ESTADIOS = {
       1
      ],
      "x": 1536,
-     "y": 1710
+     "y": 1712
     },
     {
      "id": "portao_visitante",
@@ -11441,7 +11441,7 @@ window.__ESTADIOS = {
       1,
       0.03
      ],
-     "x": 2597,
+     "x": 2599,
      "y": 1061
     }
    ],
@@ -11743,7 +11743,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2598,
+     "x": 2600,
      "y": 1024
     },
     {
@@ -11755,7 +11755,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 428,
+     "x": 436,
      "y": 1024
     }
    ],
@@ -12057,7 +12057,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 646,
+     "x": 643,
      "y": 1024
     },
     {
@@ -12069,7 +12069,7 @@ window.__ESTADIOS = {
       0.99,
       -0.16
      ],
-     "x": 2452,
+     "x": 2455,
      "y": 879
     }
    ],
@@ -12371,8 +12371,8 @@ window.__ESTADIOS = {
       -0.28,
       0.96
      ],
-     "x": 1317,
-     "y": 1788
+     "x": 1312,
+     "y": 1806
     },
     {
      "id": "portao_visitante",
@@ -12383,7 +12383,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2525,
+     "x": 2528,
      "y": 1024
     }
    ],
@@ -12999,7 +12999,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2686,
+     "x": 2689,
      "y": 1024
     },
     {
@@ -13011,7 +13011,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 479,
+     "x": 477,
      "y": 1024
     }
    ],
@@ -13314,7 +13314,7 @@ window.__ESTADIOS = {
       1
      ],
      "x": 1536,
-     "y": 1722
+     "y": 1725
     },
     {
      "id": "portao_visitante",
@@ -13325,8 +13325,8 @@ window.__ESTADIOS = {
       1,
       0.02
      ],
-     "x": 2428,
-     "y": 1040
+     "x": 2424,
+     "y": 1039
     }
    ],
    "pmPostos": [
@@ -14252,11 +14252,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.99,
-      0.12
+      0.64,
+      -0.77
      ],
-     "x": 999,
-     "y": 1090
+     "x": 1821,
+     "y": 678
     },
     {
      "id": "portao_visitante",
@@ -14264,11 +14264,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.64,
-      -0.77
+      -0.83,
+      0.56
      ],
-     "x": 1821,
-     "y": 678
+     "x": 936,
+     "y": 1424
     }
    ],
    "pmPostos": [
@@ -14570,7 +14570,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 701,
+     "x": 840,
      "y": 1024
     },
     {
@@ -14582,8 +14582,8 @@ window.__ESTADIOS = {
       0.6,
       0.8
      ],
-     "x": 1988,
-     "y": 1624
+     "x": 1946,
+     "y": 1567
     }
    ],
    "pmPostos": [
@@ -14881,10 +14881,10 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
+      1,
       0
      ],
-     "x": 603,
+     "x": 2269,
      "y": 1024
     },
     {
@@ -14893,11 +14893,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -0.74,
+      0.67
      ],
-     "x": 2469,
-     "y": 1024
+     "x": 922,
+     "y": 1600
     }
    ],
    "pmPostos": [
@@ -15199,7 +15199,7 @@ window.__ESTADIOS = {
       -1,
       0.02
      ],
-     "x": 481,
+     "x": 478,
      "y": 1042
     },
     {
@@ -15211,7 +15211,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2497,
+     "x": 2476,
      "y": 1024
     }
    ],
@@ -15513,8 +15513,8 @@ window.__ESTADIOS = {
       -0.31,
       -0.95
      ],
-     "x": 1327,
-     "y": 381
+     "x": 1325,
+     "y": 375
     },
     {
      "id": "portao_visitante",
@@ -15827,8 +15827,8 @@ window.__ESTADIOS = {
       0.09,
       1
      ],
-     "x": 1589,
-     "y": 1628
+     "x": 1591,
+     "y": 1648
     },
     {
      "id": "portao_visitante",
@@ -15839,7 +15839,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 636,
+     "x": 648,
      "y": 1024
     }
    ],
@@ -16138,11 +16138,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.09,
-      -1
+      0,
+      1
      ],
-     "x": 1468,
-     "y": 246
+     "x": 1536,
+     "y": 1679
     },
     {
      "id": "portao_visitante",
@@ -16150,11 +16150,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.67,
-      -0.74
+      0.57,
+      -0.82
      ],
-     "x": 2216,
-     "y": 269
+     "x": 2082,
+     "y": 245
     }
    ],
    "pmPostos": [
@@ -16452,11 +16452,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      -0.02
+      -0.99,
+      0.15
      ],
-     "x": 2443,
-     "y": 1008
+     "x": 647,
+     "y": 1163
     },
     {
      "id": "portao_visitante",
@@ -16464,11 +16464,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -1,
-      0.02
+      0.96,
+      -0.29
      ],
-     "x": 629,
-     "y": 1040
+     "x": 2380,
+     "y": 770
     }
    ],
    "pmPostos": [
@@ -17081,11 +17081,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      1
+      -0.01,
+      -1
      ],
-     "x": 1536,
-     "y": 1704
+     "x": 1531,
+     "y": 397
     },
     {
      "id": "portao_visitante",
@@ -17096,8 +17096,8 @@ window.__ESTADIOS = {
       0.87,
       -0.5
      ],
-     "x": 2365,
-     "y": 545
+     "x": 2373,
+     "y": 541
     }
    ],
    "pmPostos": [
@@ -17395,11 +17395,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.19,
-      0.98
+      -0.52,
+      0.85
      ],
-     "x": 1648,
-     "y": 1652
+     "x": 1035,
+     "y": 1841
     },
     {
      "id": "portao_visitante",
@@ -17709,11 +17709,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      1
+      -0.99,
+      -0.1
      ],
-     "x": 1536,
-     "y": 1756
+     "x": 365,
+     "y": 901
     },
     {
      "id": "portao_visitante",
@@ -17724,7 +17724,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2680,
+     "x": 2683,
      "y": 1024
     }
    ],
@@ -18023,11 +18023,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.15,
-      0.99
+      -0.99,
+      -0.12
      ],
-     "x": 1620,
-     "y": 1655
+     "x": 482,
+     "y": 893
     },
     {
      "id": "portao_visitante",
@@ -18337,11 +18337,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      1
+      1,
+      0
      ],
-     "x": 1536,
-     "y": 1745
+     "x": 2620,
+     "y": 1024
     },
     {
      "id": "portao_visitante",
@@ -18352,8 +18352,8 @@ window.__ESTADIOS = {
       -0.87,
       0.5
      ],
-     "x": 573,
-     "y": 1580
+     "x": 569,
+     "y": 1582
     }
    ],
    "pmPostos": [
@@ -18655,8 +18655,8 @@ window.__ESTADIOS = {
       -0.02,
       -1
      ],
-     "x": 1522,
-     "y": 218
+     "x": 1525,
+     "y": 408
     },
     {
      "id": "portao_visitante",
@@ -18667,8 +18667,8 @@ window.__ESTADIOS = {
       0.69,
       0.72
      ],
-     "x": 2114,
-     "y": 1623
+     "x": 2000,
+     "y": 1505
     }
    ],
    "pmPostos": [
@@ -18970,7 +18970,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 609,
+     "x": 606,
      "y": 1024
     },
     {
@@ -18982,7 +18982,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2509,
+     "x": 2512,
      "y": 1024
     }
    ],
@@ -19284,7 +19284,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 484,
+     "x": 481,
      "y": 1024
     },
     {
@@ -19296,7 +19296,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2619,
+     "x": 2628,
      "y": 1024
     }
    ],
@@ -19596,11 +19596,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.98,
+      0.2
      ],
-     "x": 805,
-     "y": 1024
+     "x": 968,
+     "y": 1132
     },
     {
      "id": "portao_visitante",
@@ -19608,11 +19608,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      0.98,
+      0.2
      ],
-     "x": 2206,
-     "y": 1024
+     "x": 2074,
+     "y": 1129
     }
    ],
    "pmPostos": [
@@ -19913,7 +19913,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2553,
+     "x": 2555,
      "y": 1024
     },
     {
@@ -19925,7 +19925,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 535,
+     "x": 533,
      "y": 1024
     }
    ],
@@ -20228,7 +20228,7 @@ window.__ESTADIOS = {
       -1,
       0
      ],
-     "x": 709,
+     "x": 871,
      "y": 1024
     },
     {
@@ -20238,10 +20238,10 @@ window.__ESTADIOS = {
      "raio": 40,
      "dir": [
       1,
-      0
+      -0.1
      ],
-     "x": 2363,
-     "y": 1024
+     "x": 2266,
+     "y": 955
     }
    ],
    "pmPostos": [
@@ -20540,11 +20540,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.22,
+      0.97
      ],
-     "x": 882,
-     "y": 1024
+     "x": 1421,
+     "y": 1522
     },
     {
      "id": "portao_visitante",
@@ -20552,11 +20552,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -0.66,
+      -0.75
      ],
-     "x": 2190,
-     "y": 1024
+     "x": 995,
+     "y": 413
     }
    ],
    "pmPostos": [
@@ -20855,11 +20855,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      -1
+      -0.9,
+      -0.44
      ],
-     "x": 1536,
-     "y": 368
+     "x": 828,
+     "y": 679
     },
     {
      "id": "portao_visitante",
@@ -20867,11 +20867,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.74,
-      0.67
+      0.47,
+      0.88
      ],
-     "x": 2082,
-     "y": 1516
+     "x": 1811,
+     "y": 1545
     }
    ],
    "pmPostos": [
@@ -21174,7 +21174,7 @@ window.__ESTADIOS = {
       -1
      ],
      "x": 1536,
-     "y": 397
+     "y": 387
     },
     {
      "id": "portao_visitante",
@@ -21182,11 +21182,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      -0.09
+      0.97,
+      -0.23
      ],
-     "x": 2687,
-     "y": 923
+     "x": 2393,
+     "y": 828
     }
    ],
    "pmPostos": [
@@ -21484,11 +21484,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.1,
-      -0.99
+      -1,
+      0
      ],
-     "x": 1607,
-     "y": 348
+     "x": 546,
+     "y": 1024
     },
     {
      "id": "portao_visitante",
@@ -21496,11 +21496,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.47,
-      -0.88
+      1,
+      0
      ],
-     "x": 1895,
-     "y": 348
+     "x": 2599,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -21799,11 +21799,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.98,
-      0.17
+      0,
+      1
      ],
-     "x": 2308,
-     "y": 1160
+     "x": 1536,
+     "y": 1691
     },
     {
      "id": "portao_visitante",
@@ -21811,11 +21811,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.98,
-      -0.17
+      0,
+      -1
      ],
-     "x": 2308,
-     "y": 888
+     "x": 1536,
+     "y": 357
     }
    ],
    "pmPostos": [
@@ -22119,7 +22119,7 @@ window.__ESTADIOS = {
       -1
      ],
      "x": 1536,
-     "y": 331
+     "y": 328
     },
     {
      "id": "portao_visitante",
@@ -22130,8 +22130,8 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2595,
-     "y": 1024
+     "x": 2424,
+     "y": 1027
     }
    ],
    "pmPostos": [
@@ -22431,10 +22431,10 @@ window.__ESTADIOS = {
      "raio": 40,
      "dir": [
       0,
-      1
+      -1
      ],
      "x": 1536,
-     "y": 1772
+     "y": 264
     },
     {
      "id": "portao_visitante",
@@ -22443,10 +22443,10 @@ window.__ESTADIOS = {
      "raio": 40,
      "dir": [
       -1,
-      0
+      -0.09
      ],
-     "x": 349,
-     "y": 1024
+     "x": 409,
+     "y": 918
     }
    ],
    "pmPostos": [
@@ -22744,11 +22744,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.17,
-      -0.98
+      0.99,
+      0.12
      ],
-     "x": 1611,
-     "y": 597
+     "x": 2433,
+     "y": 1134
     },
     {
      "id": "portao_visitante",
@@ -22756,11 +22756,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.17,
-      -0.98
+      -0.93,
+      -0.37
      ],
-     "x": 1461,
-     "y": 597
+     "x": 639,
+     "y": 662
     }
    ],
    "pmPostos": [
@@ -23059,11 +23059,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.03,
-      1
+      -0.9,
+      0.44
      ],
-     "x": 1524,
-     "y": 1449
+     "x": 864,
+     "y": 1352
     },
     {
      "id": "portao_visitante",
@@ -23071,11 +23071,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.03,
-      1
+      0.83,
+      -0.56
      ],
-     "x": 1524,
-     "y": 1449
+     "x": 2033,
+     "y": 684
     }
    ],
    "pmPostos": [
@@ -23375,11 +23375,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      1,
+      -0.03
      ],
-     "x": 1428,
-     "y": 1790
+     "x": 2426,
+     "y": 993
     },
     {
      "id": "portao_visitante",
@@ -23387,11 +23387,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      0.15,
+      -0.99
      ],
-     "x": 1644,
-     "y": 1790
+     "x": 1640,
+     "y": 358
     }
    ],
    "pmPostos": [
@@ -23691,11 +23691,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.99,
-      -0.14
+      0,
+      -1
      ],
-     "x": 287,
-     "y": 848
+     "x": 1536,
+     "y": 342
     },
     {
      "id": "portao_visitante",
@@ -23703,11 +23703,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.99,
-      0.14
+      1,
+      0
      ],
-     "x": 287,
-     "y": 1200
+     "x": 2733,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -24006,11 +24006,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      -1,
+      -0.02
      ],
-     "x": 1436,
-     "y": 1732
+     "x": 722,
+     "y": 1010
     },
     {
      "id": "portao_visitante",
@@ -24018,11 +24018,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      0,
+      -1
      ],
-     "x": 1636,
-     "y": 1732
+     "x": 1536,
+     "y": 436
     }
    ],
    "pmPostos": [
@@ -24322,11 +24322,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.03,
-      -1
+      0.07,
+      1
      ],
-     "x": 1558,
-     "y": 406
+     "x": 1573,
+     "y": 1628
     },
     {
      "id": "portao_visitante",
@@ -24334,11 +24334,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.17,
-      -0.98
+      -1,
+      0.03
      ],
-     "x": 1427,
-     "y": 406
+     "x": 596,
+     "y": 1057
     }
    ],
    "pmPostos": [
@@ -24636,11 +24636,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      0.05,
+      -1
      ],
-     "x": 1430,
-     "y": 1776
+     "x": 1560,
+     "y": 562
     },
     {
      "id": "portao_visitante",
@@ -24648,11 +24648,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      -1,
+      0
      ],
-     "x": 1642,
-     "y": 1776
+     "x": 853,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -24951,11 +24951,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      -0.26,
+      -0.97
      ],
-     "x": 1471,
-     "y": 1486
+     "x": 1338,
+     "y": 285
     },
     {
      "id": "portao_visitante",
@@ -24963,11 +24963,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1607,
-     "y": 1531
+     "x": 2366,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -25267,11 +25267,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
+      -0.12,
       0.99
      ],
-     "x": 1437,
-     "y": 1732
+     "x": 1460,
+     "y": 1631
     },
     {
      "id": "portao_visitante",
@@ -25279,11 +25279,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      -0.55,
+      -0.84
      ],
-     "x": 1635,
-     "y": 1732
+     "x": 1145,
+     "y": 425
     }
    ],
    "pmPostos": [
@@ -25582,11 +25582,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0.14,
+      -0.11,
       -0.99
      ],
-     "x": 1643,
-     "y": 260
+     "x": 1462,
+     "y": 352
     },
     {
      "id": "portao_visitante",
@@ -25594,11 +25594,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.14,
-      -0.99
+      -0.56,
+      0.83
      ],
-     "x": 1429,
-     "y": 260
+     "x": 1134,
+     "y": 1611
     }
    ],
    "pmPostos": [
@@ -25897,11 +25897,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      0,
+      -1
      ],
-     "x": 1433,
-     "y": 1757
+     "x": 1536,
+     "y": 461
     },
     {
      "id": "portao_visitante",
@@ -25909,11 +25909,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1639,
-     "y": 1757
+     "x": 2275,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -26211,11 +26211,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      0,
+      -1
      ],
-     "x": 1446,
-     "y": 1663
+     "x": 1536,
+     "y": 305
     },
     {
      "id": "portao_visitante",
@@ -26223,11 +26223,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1626,
-     "y": 1663
+     "x": 2491,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -26527,11 +26527,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      0,
+      -1
      ],
-     "x": 1449,
-     "y": 1643
+     "x": 1536,
+     "y": 314
     },
     {
      "id": "portao_visitante",
@@ -26539,11 +26539,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1623,
-     "y": 1643
+     "x": 2589,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -26842,11 +26842,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      -1,
+      0.08
      ],
-     "x": 1450,
-     "y": 1636
+     "x": 986,
+     "y": 1066
     },
     {
      "id": "portao_visitante",
@@ -26854,11 +26854,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      0.99,
+      -0.16
      ],
-     "x": 1622,
-     "y": 1636
+     "x": 2086,
+     "y": 934
     }
    ],
    "pmPostos": [
@@ -27157,11 +27157,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      -1,
+      0
      ],
-     "x": 1462,
-     "y": 1550
+     "x": 827,
+     "y": 1024
     },
     {
      "id": "portao_visitante",
@@ -27169,11 +27169,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1610,
-     "y": 1550
+     "x": 2245,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -27475,8 +27475,8 @@ window.__ESTADIOS = {
       -0.14,
       0.99
      ],
-     "x": 1436,
-     "y": 1739
+     "x": 1441,
+     "y": 1699
     },
     {
      "id": "portao_visitante",
@@ -27484,11 +27484,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      -0.03
      ],
-     "x": 1636,
-     "y": 1739
+     "x": 2574,
+     "y": 988
     }
    ],
    "pmPostos": [
@@ -27787,11 +27787,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.19,
-      0.98
+      -1,
+      0.08
      ],
-     "x": 1443,
-     "y": 1515
+     "x": 892,
+     "y": 1075
     },
     {
      "id": "portao_visitante",
@@ -27799,11 +27799,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.19,
-      0.98
+      1,
+      0.08
      ],
-     "x": 1629,
-     "y": 1515
+     "x": 2180,
+     "y": 1075
     }
    ],
    "pmPostos": [
@@ -28103,11 +28103,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      -1,
+      -0.01
      ],
-     "x": 1426,
-     "y": 1806
+     "x": 786,
+     "y": 1015
     },
     {
      "id": "portao_visitante",
@@ -28115,11 +28115,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0.07
      ],
-     "x": 1646,
-     "y": 1806
+     "x": 2284,
+     "y": 1074
     }
    ],
    "pmPostos": [
@@ -28417,11 +28417,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -0.14,
-      0.99
+      0,
+      -1
      ],
-     "x": 1434,
-     "y": 1750
+     "x": 1536,
+     "y": 271
     },
     {
      "id": "portao_visitante",
@@ -28429,11 +28429,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.14,
-      0.99
+      1,
+      0
      ],
-     "x": 1638,
-     "y": 1750
+     "x": 2354,
+     "y": 1024
     }
    ],
    "pmPostos": [
@@ -28732,11 +28732,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.88,
+      0.47
      ],
-     "x": 650,
-     "y": 1024
+     "x": 903,
+     "y": 1361
     },
     {
      "id": "portao_visitante",
@@ -28744,11 +28744,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      0.65,
+      0.76
      ],
-     "x": 2422,
-     "y": 1024
+     "x": 2006,
+     "y": 1574
     }
    ],
    "pmPostos": [
@@ -29035,11 +29035,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      0.99,
+      -0.1
      ],
-     "x": 650,
-     "y": 1024
+     "x": 2268,
+     "y": 947
     },
     {
      "id": "portao_visitante",
@@ -29047,11 +29047,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -0.88,
+      0.48
      ],
-     "x": 2422,
-     "y": 1024
+     "x": 907,
+     "y": 1366
     }
    ],
    "pmPostos": [
@@ -29323,11 +29323,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      -1,
-      0
+      -0.88,
+      0.47
      ],
-     "x": 650,
-     "y": 1024
+     "x": 903,
+     "y": 1361
     },
     {
      "id": "portao_visitante",
@@ -29338,7 +29338,7 @@ window.__ESTADIOS = {
       1,
       0
      ],
-     "x": 2422,
+     "x": 2272,
      "y": 1024
     }
    ],
@@ -29626,11 +29626,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      -1
+      0.99,
+      0.14
      ],
-     "x": 1536,
-     "y": 368
+     "x": 2353,
+     "y": 1139
     },
     {
      "id": "portao_visitante",
@@ -29638,11 +29638,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.74,
-      0.67
+      -0.24,
+      -0.97
      ],
-     "x": 2082,
-     "y": 1516
+     "x": 1402,
+     "y": 493
     }
    ],
    "pmPostos": [
@@ -29942,11 +29942,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      -1
+      -0.89,
+      -0.45
      ],
-     "x": 1536,
-     "y": 368
+     "x": 837,
+     "y": 668
     },
     {
      "id": "portao_visitante",
@@ -29954,11 +29954,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.74,
-      0.67
+      0.99,
+      0.15
      ],
-     "x": 2082,
-     "y": 1516
+     "x": 2351,
+     "y": 1146
     }
    ],
    "pmPostos": [
@@ -30258,11 +30258,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      0,
-      -1
+      0.99,
+      0.14
      ],
-     "x": 1536,
-     "y": 368
+     "x": 2353,
+     "y": 1139
     },
     {
      "id": "portao_visitante",
@@ -30270,11 +30270,11 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      0.74,
-      0.67
+      -0.89,
+      -0.46
      ],
-     "x": 2082,
-     "y": 1516
+     "x": 842,
+     "y": 663
     }
    ],
    "pmPostos": [
@@ -30463,53 +30463,53 @@ window.__ESTADIOS = {
      ]
     },
     "visitante1": {
-     "x": 1739,
-     "y": 712,
+     "x": 1732,
+     "y": 711,
      "len": 130,
      "dir": [
-      -0.088,
-      0.996
+      -0.081,
+      0.997
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     },
     "visitante2": {
-     "x": 1814,
-     "y": 721,
+     "x": 1805,
+     "y": 720,
      "len": 130,
      "dir": [
-      -0.188,
-      0.982
+      -0.175,
+      0.985
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     },
     "visitante3": {
-     "x": 1673,
+     "x": 1667,
      "y": 707,
      "len": 130,
      "dir": [
-      -0.037,
+      -0.033,
       0.999
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     }
@@ -30547,24 +30547,24 @@ window.__ESTADIOS = {
      "rot": "VISITANTE 1º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1871,
-     "y": 509
+     "x": 1860,
+     "y": 505
     },
     {
      "id": "visitante2",
      "rot": "VISITANTE 2º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1971,
-     "y": 550
+     "x": 1960,
+     "y": 545
     },
     {
      "id": "visitante3",
      "rot": "VISITANTE 3º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1772,
-     "y": 480
+     "x": 1762,
+     "y": 478
     }
    ],
    "entradas": [
@@ -30574,11 +30574,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -1,
+      -0.01
      ],
-     "x": 2129,
-     "y": 1024
+     "x": 635,
+     "y": 1016
     },
     {
      "id": "portao_visitante",
@@ -30586,29 +30586,29 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.73,
-      0.68
+      0.53,
+      -0.85
      ],
-     "x": 1196,
-     "y": 1426
+     "x": 1878,
+     "y": 477
     }
    ],
    "pmPostos": [
     {
-     "x": 2047,
-     "y": 692
+     "x": 2038,
+     "y": 685
     },
     {
-     "x": 2194,
-     "y": 597
+     "x": 2184,
+     "y": 587
     },
     {
-     "x": 1614,
+     "x": 1605,
      "y": 534
     },
     {
-     "x": 1642,
-     "y": 355
+     "x": 1630,
+     "y": 354
     }
    ],
    "grades": [
@@ -30616,12 +30616,12 @@ window.__ESTADIOS = {
      "id": "div_v1",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 1884,
-      "y": 732
+      "x": 1876,
+      "y": 729
      },
      "ate": {
-      "x": 2214,
-      "y": 455
+      "x": 2202,
+      "y": 445
      },
      "modulos": 15,
      "espessura": 10
@@ -30630,12 +30630,12 @@ window.__ESTADIOS = {
      "id": "div_v2",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 1631,
-      "y": 694
+      "x": 1625,
+      "y": 693
      },
      "ate": {
-      "x": 1761,
-      "y": 238
+      "x": 1747,
+      "y": 235
      },
      "modulos": 17,
      "espessura": 10
@@ -30644,12 +30644,12 @@ window.__ESTADIOS = {
      "id": "canto_1",
      "rot": "GRADE DO ESCANTEIO",
      "de": {
-      "x": 1945,
-      "y": 782
+      "x": 1938,
+      "y": 776
      },
      "ate": {
-      "x": 2330,
-      "y": 553
+      "x": 2322,
+      "y": 540
      },
      "modulos": 16,
      "espessura": 10
@@ -30775,53 +30775,53 @@ window.__ESTADIOS = {
      ]
     },
     "visitante1": {
-     "x": 1739,
-     "y": 712,
+     "x": 1732,
+     "y": 711,
      "len": 130,
      "dir": [
-      -0.088,
-      0.996
+      -0.081,
+      0.997
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     },
     "visitante2": {
-     "x": 1814,
-     "y": 721,
+     "x": 1805,
+     "y": 720,
      "len": 130,
      "dir": [
-      -0.188,
-      0.982
+      -0.175,
+      0.985
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     },
     "visitante3": {
-     "x": 1673,
+     "x": 1667,
      "y": 707,
      "len": 130,
      "dir": [
-      -0.037,
+      -0.033,
       0.999
      ],
      "de": [
-      1864,
-      739
+      1855,
+      737
      ],
      "ate": [
-      1632,
+      1626,
       711
      ]
     }
@@ -30859,24 +30859,24 @@ window.__ESTADIOS = {
      "rot": "VISITANTE 1º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1871,
-     "y": 509
+     "x": 1860,
+     "y": 505
     },
     {
      "id": "visitante2",
      "rot": "VISITANTE 2º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1971,
-     "y": 550
+     "x": 1960,
+     "y": 545
     },
     {
      "id": "visitante3",
      "rot": "VISITANTE 3º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 1772,
-     "y": 480
+     "x": 1762,
+     "y": 478
     }
    ],
    "entradas": [
@@ -30886,11 +30886,11 @@ window.__ESTADIOS = {
      "lado": "mandante",
      "raio": 40,
      "dir": [
-      1,
-      0
+      -1,
+      -0.01
      ],
-     "x": 2129,
-     "y": 1024
+     "x": 635,
+     "y": 1016
     },
     {
      "id": "portao_visitante",
@@ -30898,29 +30898,29 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "raio": 40,
      "dir": [
-      -0.73,
-      0.68
+      0.53,
+      -0.85
      ],
-     "x": 1196,
-     "y": 1426
+     "x": 1878,
+     "y": 477
     }
    ],
    "pmPostos": [
     {
-     "x": 2047,
-     "y": 692
+     "x": 2038,
+     "y": 685
     },
     {
-     "x": 2194,
-     "y": 597
+     "x": 2184,
+     "y": 587
     },
     {
-     "x": 1614,
+     "x": 1605,
      "y": 534
     },
     {
-     "x": 1642,
-     "y": 355
+     "x": 1630,
+     "y": 354
     }
    ],
    "grades": [
@@ -30928,12 +30928,12 @@ window.__ESTADIOS = {
      "id": "div_v1",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 1884,
-      "y": 732
+      "x": 1876,
+      "y": 729
      },
      "ate": {
-      "x": 2214,
-      "y": 455
+      "x": 2202,
+      "y": 445
      },
      "modulos": 15,
      "espessura": 10
@@ -30942,12 +30942,12 @@ window.__ESTADIOS = {
      "id": "div_v2",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 1631,
-      "y": 694
+      "x": 1625,
+      "y": 693
      },
      "ate": {
-      "x": 1761,
-      "y": 238
+      "x": 1747,
+      "y": 235
      },
      "modulos": 17,
      "espessura": 10
@@ -30956,12 +30956,12 @@ window.__ESTADIOS = {
      "id": "canto_1",
      "rot": "GRADE DO ESCANTEIO",
      "de": {
-      "x": 1945,
-      "y": 782
+      "x": 1938,
+      "y": 776
      },
      "ate": {
-      "x": 2330,
-      "y": 553
+      "x": 2322,
+      "y": 540
      },
      "modulos": 16,
      "espessura": 10

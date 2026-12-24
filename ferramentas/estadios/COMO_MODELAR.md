@@ -972,6 +972,15 @@ visitante (`visitante1`, `visitante2`, `visitante3`). `torcidas` fixa uma torcid
 setor (os ids estão em `cenario3d/js/jogo.js`, procure por
 `"clubeId": "<clube>"`).
 
+O TÚNEL é a saída do bonde do jogador na briga da arquibancada (o botão de sair
+só acende com o líder nele), não o túnel dos jogadores (24/12/2026, "PORTÃO
+SELADO" no teste das cenas). `tunelMandante` vale se cai DENTRO de `mandante1`
+(e `tunelVisitante` dentro de `visitante`); fora do setor, o gerador põe o
+túnel no meio dele. A boca é a do anel em que o 1º escalão está (no estádio de
+dois níveis, a do lance de cima, se o bonde está lá), entre as que caem dentro
+do setor; sem boca ali, o fundo daquele anel. O assado confere com a conta do
+jogo: "túnel ao alcance do 1º escalão: os dois".
+
 As GRADES DOS ESCANTEIOS nascem sozinhas (uma por canto, pela linha mais
 curta de chão perto do canto, fora dos setores das torcidas). Confira na
 briga de teste se nenhuma ficou num lugar estranho; `gradesCanto: false`
