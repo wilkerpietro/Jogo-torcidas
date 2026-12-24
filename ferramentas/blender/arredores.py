@@ -20,6 +20,8 @@ O QUE AS FOTOS DO STREET VIEW MOSTRAM, e o que entra:
     fios (os da luz e os cabos pretos da internet); a calçada de cimento; o carro parado na beira.
   O ENTORNO DO ESTÁDIO: a grade alta cinza com a mureta, a esplanada de concreto, o pórtico de cada portão.
   O COMÉRCIO: a porta de enrolar, o letreiro; o galpão de telhado de amianto atrás da platibanda.
+AS CASAS MEDIDAS NO STREET VIEW (o Maracanã, casas_streetview.py): o prédio que traz a ficha (`casa`) sai com os andares, as
+  cores, o térreo e o telhado dela (predio_casa), e o muro da frente pega a cor da casa de trás.
 """
 import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -590,8 +592,9 @@ def _convexo(pts):
     return True
 
 
-def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None):
-    """o telhado: a laje com platibanda e caixa d'água; a telha ou o amianto em duas águas (o lote retangular) ou em pirâmide"""
+def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None, oitao='cru'):
+    """o telhado: a laje com platibanda e caixa d'água; a telha, o amianto ou o metal do galpão em duas águas (o lote
+    retangular) ou em pirâmide. `oitao`: o material (a chave em M) do triângulo da parede debaixo da cumeeira"""
     from mathutils import geometry
     n = len(pts); A = area(pts)
     cx = sum(p[0] for p in pts) / n; cy = sum(p[1] for p in pts) / n
@@ -617,7 +620,8 @@ def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None):
             Q = P.Quadro(K, cx, cy, rnd.random() * 3)
             for k in range(1 if A < 150 else 2): P.caixa_dagua(Q, M, k * 1.8, 0, hl)
         return h + 0.6
-    mat = M['telha'] if tipo == 'telha' else M['fibro']
+    chave = {'telha': 'telha', 'metal': 'metal_tel'}.get(tipo, 'fibro'); mat = M[chave]
+    incl = 0.3 if tipo == 'telha' else 0.12 if tipo == 'metal' else 0.18
     # (o retângulo que melhor cobre o contorno: se cobre bem, duas águas com a cumeeira no lado comprido)
     melhor = None
     for i in range(n):
@@ -640,7 +644,7 @@ def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None):
             ox, oy = ax + ux * u0 + (-uy) * v0, ay + uy * u0 + ux * v0
             Q = P.Quadro(K, ox, oy, ang)
         K.face([(x, y, h) for x, y in pts], M['madeira'])          # (o forro, visto de baixo do beiral)
-        P.telhado_duas_aguas(Q, M, w, d, h, inclin=0.3 if tipo == 'telha' else 0.18, beiral=0.4, mat='telha' if tipo == 'telha' else 'fibro', oitao='cru')
+        P.telhado_duas_aguas(Q, M, w, d, h, inclin=incl, beiral=0.4, mat=chave, oitao=oitao)
         return h + d / 2 * 0.3
     # (o contorno CÔNCAVO — em L, em U: a pirâmide até o meio dobraria por cima de si e o telhado sairia preto; vai uma água só,
     # quase deitada, triangulada no contorno de verdade)
@@ -660,13 +664,219 @@ def telhado(pts, h, tipo, rnd, mat_parede, mat_laje=None):
     return h + hz
 
 
+# ---------------------------------------------------------------------
+# AS CASAS MEDIDAS NO STREET VIEW (o Maracanã — dono, 23/12/2026: "Bote o street view pra modelar as casas ao redor"). O
+# prédio com a ficha (`casa`, de casas_streetview.py) sai como a rua e o satélite mostram: os andares contados na foto (o
+# térreo de 3 m, ou 3,8 m com loja, garagem, pilotis, vitrine, galpão ou escola; 2,9 m cada andar de cima), a cor da parede,
+# a segunda cor onde ela está (`onde2`: o térreo, a faixa na beira de cada laje, as varandas, a metade do prédio, as
+# venezianas das janelas, o portão, o muro da frente, o letreiro), o térreo do jeito dele (a loja de porta de enrolar com o
+# letreiro, a garagem, a portaria com a grade e a porta de vidro, a grade na frente, o pilotis vazado, a vitrine, o muro com
+# o portão, a escola, o galpão, a casa) e o telhado do satélite (a laje na cor vista de cima, com a platibanda da cor da
+# parede, a caixa d'água e, no prédio de 4 andares ou mais, a casa de máquinas; a telha de barro, o amianto, o metal do
+# galpão, com o oitão da cor da parede). A parede da frente é a que dá pra rua; o prédio de 4 andares ou mais tem janela
+# em volta toda, menos na empena (a parede colada no vizinho, cega)
+# ---------------------------------------------------------------------
+TERREO_ALTO = ('loja', 'garagem', 'pilotis', 'galpao', 'vidro', 'escola')
+M['metal_tel'] = MAT('telha_metalica', 'enrolar', (0.80, 0.82, 0.84), 2.0, rug=0.45, metal=0.5)
+M['gradil_cz'] = MAT('gradil_cinza', 'barras', (0.30, 0.31, 0.33), 1.0, alfa=True, rug=0.5, metal=0.3)
+_CHAVE = {}
+
+
+def chave_cor(cor, tex='reboco', metros=3.0, nome='parede', **kw):
+    """a cor da ficha como chave de M (as peças pedem o material pelo nome)"""
+    k = '%s_%s_%s' % (nome, tex, cor.lstrip('#'))
+    if k not in M: M[k] = MAT(k, tex, _lin(cor), metros, **kw) if kw else mat_cor(cor, tex, metros, nome)
+    return k
+
+
+_CASAS_PTS = []                                        # (o contorno de todo prédio, pra achar a empena)
+for _p in D['predios']:
+    _q = TL(_p['pts'])
+    _CASAS_PTS.append((min(x for x, _ in _q), max(x for x, _ in _q), min(y for _, y in _q), max(y for _, y in _q), _q, _p))
+
+
+def colado(x, y, eu):
+    """o ponto cai dentro de outro prédio?"""
+    for x0, x1, y0, y1, q, p_ in _CASAS_PTS:
+        if p_ is not eu and x0 <= x <= x1 and y0 <= y <= y1 and dentro(x, y, q): return p_
+    return None
+
+
+M['aluminio_br'] = MAT('aluminio_branco', None, (0.86, 0.86, 0.85), rug=0.4, metal=0.1)
+M['vidro_casa'] = MAT('vidro_casa', None, (0.20, 0.24, 0.28), rug=0.12)
+
+
+def janela_casa(Q, x, z, w, hj, cor_venez=None, grade=False):
+    """a janela da casa medida, como a das fotos: o vidro, a esquadria branca de alumínio de correr (o caixilho em volta e o
+    montante do meio), o peitoril e, embaixo, a grade; `cor_venez`: as duas folhas da veneziana abertas dos lados, na
+    segunda cor"""
+    Q.quad((x - w / 2, -0.01, z), (x + w / 2, -0.01, z), (x + w / 2, -0.01, z + hj), (x - w / 2, -0.01, z + hj), M['vidro_casa'])
+    e = 0.06
+    for (a0, a1, b0, b1) in ((x - w / 2 - e, x + w / 2 + e, z + hj, z + hj + e), (x - w / 2 - e, x + w / 2 + e, z - 0.02, z + 0.04),
+                             (x - w / 2 - e, x - w / 2, z, z + hj), (x + w / 2, x + w / 2 + e, z, z + hj), (x - 0.03, x + 0.03, z, z + hj)):
+        Q.quad((a0, -0.02, b0), (a1, -0.02, b0), (a1, -0.02, b1), (a0, -0.02, b1), M['aluminio_br'])
+    Q.caixa(x, -0.07, z - 0.07, w + 0.16, 0.14, 0.07, M['concreto'])
+    if grade: Q.quad((x - w / 2, -0.1, z), (x + w / 2, -0.1, z), (x + w / 2, -0.1, z + hj), (x - w / 2, -0.1, z + hj), M['grade_tex'])
+    if cor_venez is not None:
+        for sx in (-1, 1):
+            x0 = x + sx * (w / 2 + 0.06); x1 = x0 + sx * w / 2
+            Q.quad((min(x0, x1), -0.03, z), (max(x0, x1), -0.03, z), (max(x0, x1), -0.03, z + hj), (min(x0, x1), -0.03, z + hj), cor_venez)
+
+
+def fachada_casa(pts, i, ca, h, t0, rnd, par, seg, onde2, frente, alto):
+    """a parede `i` da casa medida: o térreo (só na frente) e os andares de cima, com a janela, a faixa e a varanda"""
+    (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+    L = math.hypot(bx - ax, by - ay); Q = P.Quadro(K, ax, ay, math.atan2(by - ay, bx - ax))
+    n_and = max(1, int(ca.get('n', 1))); terreo = ca.get('terreo', 'casa')
+    seg_k = chave_cor(ca['parede2']) if seg is not None else None
+    portao_k = chave_cor(ca['parede2'], 'enrolar', 1.2, 'portao', rug=0.5) if onde2 == 'portao' else None
+    venez = seg if onde2 == 'janelas' else None
+    if onde2 == 'metade' and frente:
+        # (o prédio de duas cores lado a lado: a outra metade da parede, de baixo até em cima)
+        Q.quad((L / 2, -0.006, 0), (L, -0.006, 0), (L, -0.006, h), (L / 2, -0.006, h), seg)
+    if frente:
+        if terreo in ('loja', 'posto'):
+            nn = max(1, int((L - 0.6) / 3.4)); w = (L - 0.6) / nn; hp = min(2.8, t0 - 0.9)
+            for k in range(nn):
+                P.enrolar(Q, M, 0.3 + w * (k + 0.5), w - 0.4, hp, aberta=rnd.choice([0.0, 1.0, 1.0, 0.4]),
+                          mat=portao_k or rnd.choice(['enrolar', 'enrolar', 'enrolar_az']))
+            if L > 2.5:
+                Q.caixa(L / 2, -0.07, hp + 0.25, L - 0.3, 0.12, min(0.7, t0 - hp - 0.3),
+                        seg if onde2 == 'letreiro' else rnd.choice([M['branco'], M['lona_vm'], M['lona_az'], M['amarelo']]))
+            if onde2 == 'letreiro' or rnd.random() < 0.3:
+                P.toldo(Q, M, L / 2, min(L - 0.6, 6.0), hp + 0.15, mat=seg_k if onde2 == 'letreiro' else rnd.choice(['lona_az', 'lona_vm', 'lona_vd']))
+        elif terreo == 'vidro':
+            # (a vitrine: o vidro do chão até a viga, a esquadria de alumínio a cada 1,5 m)
+            Q.quad((0.2, -0.012, 0.1), (L - 0.2, -0.012, 0.1), (L - 0.2, -0.012, t0 - 0.4), (0.2, -0.012, t0 - 0.4), M['vidro'])
+            nk = max(1, int((L - 0.4) / 1.5))
+            for k in range(nk + 1): Q.caixa(0.2 + k * (L - 0.4) / nk, -0.04, 0.1, 0.06, 0.06, t0 - 0.5, M['aluminio'])
+            Q.caixa(L / 2, -0.04, t0 - 0.45, L - 0.3, 0.08, 0.08, M['aluminio'])
+        elif terreo == 'garagem':
+            # (os portões da garagem, de 2,6 m, com a parede entre eles, e a portinha)
+            ng = max(1, int((L - 1.6) / 3.4)); w = (L - 1.6) / ng
+            for k in range(ng):
+                P.enrolar(Q, M, 0.3 + w * (k + 0.5), min(2.8, w - 0.5), 2.5, mat=portao_k or rnd.choice(['portao_br', 'portao_br', 'portao_cz']))
+            P.porta(Q, M, L - 0.75, 0.85, 2.1, rnd.choice(['ferro_br', 'ferro']))
+        elif terreo == 'portaria':
+            # (a portaria do prédio: a porta de vidro de duas folhas no meio, o portão da garagem do lado e a grade na frente)
+            xm = L * 0.55 if L > 8 else L / 2
+            Q.quad((xm - 1.0, -0.012, 0.05), (xm + 1.0, -0.012, 0.05), (xm + 1.0, -0.012, 2.4), (xm - 1.0, -0.012, 2.4), M['vidro'])
+            Q.caixa(xm, -0.05, 2.4, 2.2, 0.1, 0.12, M['aluminio']); Q.caixa(xm, -0.05, 0.05, 0.05, 0.05, 2.35, M['aluminio'])
+            if L > 7: P.enrolar(Q, M, 1.8, 2.8, 2.4, mat=portao_k or rnd.choice(['portao_br', 'portao_cz']))
+            if L > 3: Q.quad((0.1, -0.9, 0.0), (L - 0.1, -0.9, 0.0), (L - 0.1, -0.9, 2.3), (0.1, -0.9, 2.3), M['gradil_cz'])
+        elif terreo == 'grade':
+            x = 1.0
+            while x < L - 1.0:
+                janela_casa(Q, x + 0.6, 1.0, 1.2, 1.2, venez, grade=True); x += 2.4
+            P.porta(Q, M, min(L - 0.8, 1.4), 0.9, 2.1, 'ferro_br')
+            if L > 3: Q.quad((0.1, -1.2, 0.0), (L - 0.1, -1.2, 0.0), (L - 0.1, -1.2, 2.2), (0.1, -1.2, 2.2), M['gradil_cz'])
+        elif terreo == 'pilotis':
+            # (o pilotis: o térreo vazado e escuro, a portaria de vidro lá dentro e os pilares na beira)
+            Q.quad((0.0, -0.01, 0.0), (L, -0.01, 0.0), (L, -0.01, t0 - 0.3), (0.0, -0.01, t0 - 0.3), M['escuro'])
+            Q.quad((L * 0.35, -0.02, 0.05), (L * 0.65, -0.02, 0.05), (L * 0.65, -0.02, 2.5), (L * 0.35, -0.02, 2.5), M['vidro'])
+            npi = max(1, int(L / 4.5))
+            for k in range(npi + 1): Q.caixa(0.3 + k * (L - 0.6) / npi, -0.3, 0, 0.5, 0.5, t0, par)
+            Q.caixa(L / 2, -0.3, t0 - 0.35, L, 0.6, 0.35, par)
+        elif terreo in ('muro', 'escola'):
+            # (o muro do térreo com o portão — a escola com as janelas altas)
+            mur = seg if onde2 == 'muro' else None
+            if mur is not None: Q.quad((0.0, -0.008, 0.0), (L, -0.008, 0.0), (L, -0.008, min(2.6, t0)), (0.0, -0.008, min(2.6, t0)), mur)
+            if L > 4.5:
+                if rnd.random() < 0.55 or portao_k: P.enrolar(Q, M, L * 0.3, min(2.8, L * 0.4), 2.2, mat=portao_k or rnd.choice(['portao_br', 'portao_cz', 'ferro_br']))
+                else: portao_lanca(Q, M, L * 0.3, min(2.6, L * 0.4), 1.9, y=-0.05)
+            P.porta(Q, M, L * 0.75 if L > 3 else L / 2, 0.85, 2.0, rnd.choice(['ferro_br', 'ferro']))
+            if terreo == 'escola':
+                x = 1.0
+                while x < L - 1.2:
+                    janela_casa(Q, x + 0.8, 2.0, 1.6, 0.9, venez, grade=True); x += 2.6
+            if rnd.random() < 0.4: P.pichar(Q, M, L * rnd.uniform(0.3, 0.7), 0.4, min(L * 0.6, 3.0), 0.7, rnd.randrange(4))
+        elif terreo == 'galpao':
+            if L > 6: P.enrolar(Q, M, L * 0.4, min(5.0, L * 0.5), min(4.0, h - 0.6), aberta=rnd.choice([0, 0, 1]), mat=portao_k or rnd.choice(['enrolar', 'enrolar_az']))
+            if rnd.random() < 0.5: P.pichar(Q, M, L * 0.75, 0.4, min(L * 0.3, 3.0), 0.8, rnd.randrange(4))
+        else:
+            # (a casa: a porta, a janela de grade, às vezes o portão da garagem)
+            x = 0.9
+            while x < L - 0.8:
+                r = rnd.random()
+                if (r < 0.3 or portao_k) and x < L - 3.2:
+                    P.enrolar(Q, M, x + 1.3, 2.6, 2.3, mat=portao_k or rnd.choice(['portao_br', 'portao_br', 'portao_cz'])); x += 3.4; portao_k = None
+                elif r < 0.55:
+                    P.porta(Q, M, x + 0.45, 0.85, 2.1, rnd.choice(['madeira', 'ferro_br', 'ferro'])); x += 1.7
+                else:
+                    janela_casa(Q, x + 0.6, 1.0, 1.2, 1.1, venez, grade=True); x += 2.2
+            if rnd.random() < 0.35: P.pichar(Q, M, L * rnd.uniform(0.3, 0.7), 0.4, min(L * 0.6, 3.0), 0.7, rnd.randrange(4))
+    # (os andares de cima)
+    passo = 2.6 if n_and <= 3 else 2.2
+    for a in range(1, n_and):
+        z = t0 + 2.9 * (a - 1)
+        if onde2 == 'faixas': Q.caixa(L / 2, -0.05, z - 0.25, L + 0.1, 0.12, 0.45, seg)          # (a faixa na beira da laje)
+        else: Q.caixa(L / 2, -0.04, z - 0.12, L + 0.04, 0.1, 0.16, M['laje'])
+        if frente and onde2 == 'varandas' and L > 3.4:
+            # (a varanda corrida: a laje que avança 1,1 m e o guarda-corpo cheio na segunda cor; atrás, as portas de vidro)
+            Q.caixa(L / 2, -0.55, z - 0.12, L - 0.4, 1.1, 0.14, M['laje'])
+            Q.caixa(L / 2, -1.05, z + 0.02, L - 0.4, 0.1, 1.0, seg)
+            for sx in (0.25, L - 0.25): Q.caixa(sx, -0.6, z + 0.02, 0.1, 1.0, 1.0, seg)
+            x = 1.0
+            while x < L - 1.0:
+                P.porta(Q, M, x + 0.7, 1.4, 2.2, 'vidro'); x += 2.6
+            continue
+        if frente and onde2 != 'varandas' and n_and >= 4 and a % 2 == 1 and L > 6 and rnd.random() < 0.5:
+            # (a sacada do prédio, um andar sim, um não)
+            Q.caixa(L * 0.3, -0.45, z - 0.12, 2.8, 0.9, 0.14, M['laje'])
+            for k in range(9): Q.caixa(L * 0.3 - 1.35 + 2.7 * k / 8, -0.88, z + 0.02, 0.025, 0.025, 0.95, M['ferro'])
+            Q.caixa(L * 0.3, -0.88, z + 0.95, 2.8, 0.05, 0.05, M['ferro'])
+        x = 1.0
+        while x < L - 1.0:
+            janela_casa(Q, x + 0.7, z + 0.9, 1.4 if alto else 1.2, 1.3 if alto else 1.1, venez, grade=(a == 1 and not alto and rnd.random() < 0.5)); x += passo
+    if frente and n_and >= 2 and rnd.random() < 0.2 and h < 10: P.pichar(Q, M, L * 0.5, t0 + 0.2, min(L * 0.5, 2.6), 0.5, rnd.randrange(4))
+
+
+def predio_casa(p, pts, rnd):
+    ca = p['casa']; h = float(p['altura']); n_and = max(1, int(ca.get('n', 1))); terreo = ca.get('terreo', 'casa')
+    t0 = h if terreo == 'posto' or n_and == 1 else 3.0 + (0.8 if terreo in TERREO_ALTO else 0.0)
+    par = mat_cor(ca['parede'], 'reboco', 3.0, 'parede')
+    seg = mat_cor(ca['parede2'], 'reboco', 3.0, 'parede') if ca.get('parede2') else None
+    onde2 = ca.get('onde2', 'terreo') if seg is not None else None
+    baixo = seg if onde2 == 'terreo' else par
+    if baixo is par or t0 >= h: K.prisma(pts, 0, h, baixo, topo=False)
+    else: K.prisma(pts, 0, t0, baixo, topo=False); K.prisma(pts, t0, h - t0, par, topo=False)
+    tipo = p['telhado'] if p['telhado'] in ('laje', 'telha', 'fibro', 'metal') else 'laje'
+    # (a laje na cor do satélite. A textura do concreto escurece: medida a laje de cima contra o satélite, o Blender saía 1,43
+    # vez mais escuro na conta linear — a cor sobe isso)
+    mat_laje = None
+    if p.get('cor_telhado') and tipo == 'laje':
+        c_ = [min(0.92, 1.43 * x) for x in _lin(p['cor_telhado'])]
+        c_ = [(1.055 * x ** (1 / 2.4) - 0.055) if x > 0.0031308 else 12.92 * x for x in c_]
+        mat_laje = mat_cor('#%02x%02x%02x' % tuple(int(round(255 * x)) for x in c_), 'concreto', 2.5, 'laje')
+    telhado(pts, h, tipo, rnd, par, mat_laje, oitao=chave_cor(ca['parede']))
+    A = area(pts); cx = sum(x for x, _ in pts) / len(pts); cy = sum(y for _, y in pts) / len(pts)
+    if tipo == 'laje' and n_and >= 4 and A > 60 and dentro(cx, cy, pts):
+        # (a casa de máquinas e a caixa d'água de concreto do prédio, no meio da laje)
+        K.caixa(cx, cy, h, 4.4, 3.2, 2.6, par); K.caixa(cx, cy, h + 2.6, 4.6, 3.4, 0.12, M['laje'])
+    frentes = set(p.get('frente', [])); alto = n_and >= 4
+    for i in range(len(pts)):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+        L = math.hypot(bx - ax, by - ay)
+        if L < 1.2: continue
+        fr = i in frentes
+        if not fr:
+            if not alto or L < 3: continue
+            # (a empena: a parede colada no vizinho fica cega)
+            mx, my = (ax + bx) / 2, (ay + by) / 2; nx, ny = (by - ay) / L, -(bx - ax) / L
+            if colado(mx + nx * 0.8, my + ny * 0.8, p) is not None: continue
+        fachada_casa(pts, i, ca, h, t0, rnd, par, seg, onde2, fr, alto)
+
+
 GALPAO = ('industrial', 'warehouse', 'commercial', 'retail', 'supermarket', 'hangar', 'service')
-nf = 0; tri0 = 0
+nf = 0; tri0 = 0; n_casa = 0
 for p in D['predios']:
     pts = TL(p['pts'])
     if area(pts) < 0: pts = pts[::-1]
     if not any(-20 <= x <= LARG_M + 20 and -ALT_M - 20 <= y <= 20 for x, y in pts): continue
     rnd = random.Random(int(p.get('osm') or 0) or len(pts) * 7919)
+    if p.get('casa'):
+        predio_casa(p, pts, rnd); nf += 1; n_casa += 1
+        continue
     h = float(p['altura']); n_and = max(1, int(round(h / 3.0)))
     A = area(pts)
     galpao = (p['tipo'] in GALPAO or p['telhado'] == 'fibro') and A > 250
@@ -714,7 +924,7 @@ for p in D['predios']:
         fachada(pts, i, h, n_and, rnd, comercio, baixo, cima)
     nf += 1
 placas_setores()
-print('prédios:', nf, '| faces até aqui:', len(K.bm.faces), flush=True)
+print('prédios:', nf, '| com a ficha do Street View:', n_casa, '| faces até aqui:', len(K.bm.faces), flush=True)
 
 # O POSTO (a cobertura em pilares, as ilhas com as bombas, o pátio de concreto e o totem, sem marca)
 def _tri(pts, z, mat, cima=True):
@@ -744,6 +954,36 @@ for po in D.get('postos', []):
 # ---------------------------------------------------------------------
 # OS MUROS DA FRENTE (rua de casa): um lote a cada 7–12 m, cada um do seu jeito
 # ---------------------------------------------------------------------
+_CASAS_FICHA = [c_ for c_ in _CASAS_PTS if c_[5].get('casa')]
+
+
+def _dist_seg(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy
+    t = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def casa_atras(x, y, lim=7.0):
+    """a casa medida do lote atrás do muro: a da fachada que a foto mostrou (a `frente_sv` da ficha) bem de frente pro ponto, a
+    até 12 m — o muro fica na frente dela, e o contorno do vizinho pode estar mais perto —; senão, a mais perto (até `lim` m)"""
+    melhor = None
+    for x0, x1, y0, y1, q, p_ in _CASAS_FICHA:
+        fsv = p_['casa'].get('frente_sv')
+        if not fsv: continue
+        (ax, ay), (bx, by) = T(*fsv[0]), T(*fsv[1]); Lf = math.hypot(bx - ax, by - ay)
+        if Lf < 1: continue
+        t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / Lf
+        if -0.5 <= t <= Lf + 0.5:
+            dd = abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / Lf
+            if dd <= 12 and (melhor is None or dd < melhor[0]): melhor = (dd, p_)
+    if melhor: return melhor[1]
+    for x0, x1, y0, y1, q, p_ in _CASAS_FICHA:
+        if not (x0 - lim <= x <= x1 + lim and y0 - lim <= y <= y1 + lim): continue
+        dd = 0.0 if dentro(x, y, q) else min(_dist_seg(x, y, *q[k], *q[(k + 1) % len(q)]) for k in range(len(q)))
+        if dd <= lim and (melhor is None or dd < melhor[0]): melhor = (dd, p_)
+    return melhor[1] if melhor else None
+
+
 def muro(pts, rnd):
     # (a linha inteira, andando: cada lote com a cor, a altura e o portão dele)
     segs = []
@@ -757,18 +997,38 @@ def muro(pts, rnd):
         w = rnd.uniform(7, 12); lotes.append((t, min(total, t + w))); t += w
     # (cada lote: o material, a altura)
     estilos = []
-    for _ in lotes:
+    for l0, l1 in lotes:
         r = rnd.random()
         mat = rnd.choice(REBOCOS) if r < 0.4 else M['cinza_pint'] if r < 0.52 else M['cru'] if r < 0.68 else M['descascado'] if r < 0.8 else M['bloco'] if r < 0.9 else M['grafite']
-        estilos.append((mat, rnd.uniform(2.1, 2.7)))
+        # (o lote na frente de uma casa medida no Street View: o muro da cor dela — a do muro, quando a ficha diz — e o portão
+        # da cor da ficha, quando ela diz)
+        portao, grade = None, False
+        if _CASAS_FICHA:
+            t, pos = (l0 + l1) / 2, 0.0; mx, my = segs[-1][1]
+            for a_, b_, L_ in segs:
+                if pos + L_ >= t: f_ = (t - pos) / L_; mx, my = a_[0] + (b_[0] - a_[0]) * f_, a_[1] + (b_[1] - a_[1]) * f_; break
+                pos += L_
+            cs = casa_atras(mx, my)
+            if cs is not None:
+                ca = cs['casa']; o2 = ca.get('onde2') if ca.get('parede2') else None
+                mat = mat_cor(ca['parede2'] if o2 == 'muro' else ca['parede'], 'reboco', 3.0, 'parede')
+                if o2 == 'portao': portao = chave_cor(ca['parede2'], 'enrolar', 1.2, 'portao', rug=0.5)
+                grade = ca.get('terreo') in ('portaria', 'grade', 'pilotis')
+        estilos.append((mat, rnd.uniform(2.1, 2.7), portao, grade))
     pos = 0.0
     for a, b, L in segs:
         ang = math.atan2(b[1] - a[1], b[0] - a[0]); Q = P.Quadro(K, a[0], a[1], ang)
         for k, (l0, l1) in enumerate(lotes):
             s0, s1 = max(l0, pos), min(l1, pos + L)
             if s1 - s0 < 0.05: continue
-            mat, hm = estilos[k]
+            mat, hm, _, grade = estilos[k]
             x0, x1 = s0 - pos, s1 - pos
+            if grade:
+                # (na frente do prédio de portaria: a mureta da cor dele com a grade de ferro em cima, como nas fotos)
+                Q.caixa((x0 + x1) / 2, 0.08, 0, x1 - x0, 0.16, 0.7, M['cru'], mats={'frente': mat})
+                Q.quad((x0, 0.08, 0.7), (x1, 0.08, 0.7), (x1, 0.08, hm), (x0, 0.08, hm), M['gradil_cz'])
+                Q.caixa((x0 + x1) / 2, 0.08, hm, x1 - x0, 0.06, 0.05, M['ferro'])
+                continue
             Q.caixa((x0 + x1) / 2, 0.08, 0, x1 - x0, 0.16, hm, M['cru'], mats={'frente': mat})
             Q.caixa((x0 + x1) / 2, 0.08, hm, x1 - x0 + 0.02, 0.24, 0.07, M['concreto'])
         pos += L
@@ -782,7 +1042,7 @@ def muro(pts, rnd):
                 xm = min(max(meio - pos, 1.6), L - 1.6); r = rnd.random()
                 if r < 0.62:
                     w = min(2.8, L - 0.6)
-                    P.enrolar(Q, M, xm, w, min(2.1, estilos[k][1] - 0.15), mat=rnd.choice(['portao_br', 'portao_br', 'portao_cz', 'ferro_br']))
+                    P.enrolar(Q, M, xm, w, min(2.1, estilos[k][1] - 0.15), mat=estilos[k][2] or rnd.choice(['portao_br', 'portao_br', 'portao_cz', 'ferro_br']))
                 elif r < 0.85:
                     portao_lanca(Q, M, xm, min(2.6, L - 0.6), 1.9, y=-0.05)
                 if L > 6 and rnd.random() < 0.7:

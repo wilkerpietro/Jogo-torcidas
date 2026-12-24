@@ -18,12 +18,14 @@ import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
   if (extra) { const m = await import(extra + (extra.includes('?') ? '&' : '?') + 't=' + Date.now()); const f = m.default || m.FICHA; FICHAS[f.id] = f; window.SO_FICHA = f.id; } }
 /* OS ARREDORES DE VERDADE PELAS MARCAS DO DONO (17/11/2026): a ficha diferenciada que não tem `arredores` escrito à mão e
    tem marcas na prancheta ganha o dela, montado por arredores_marcas.mjs com as ruas do mapa (arredores/<id>.osm.mjs) */
+var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do mapa, por estádio: a planta 3D leva junto o satélite e os pontos) */
 { const { MARCAS } = await import('./marcas_do_dono.mjs'), { arredoresDasMarcas, AJUSTES } = await import('./arredores_marcas.mjs');
   for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores) continue;
     /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
        aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
     const aj = AJUSTES[id] || {}, mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
     f.arredores = arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS }) : aj);
+    if (mapa.PEDACOS) PERTO[id] = { pedacos: mapa.PEDACOS, meia: mapa.default.meia };
     /* AS VARIANTES DOS ESTÁDIOS DE DOIS CLUBES (`<id>@<mandante>` e, no clássico, `<id>@<mandante>@<visitante>`): o mesmo
        estádio e os mesmos portões, com outros bondes e outros setores; o jogo escolhe pela partida */
     for (const [k, v] of Object.entries(f.arredores.variantes || {})) {
@@ -219,6 +221,7 @@ window.dadosArredores = function (id, px) {
     lotes: prep.lotes, predios: prep.osm.predios.filter(p => p.tipo !== 'stadium').map(p => Object.assign({}, p, (ar.predios && ar.predios[p.nome]) || {})),
     areas: prep.osm.areas, pisos: ar.pisos || [], portoes: ar.portoes || [], grades: ar.grades || [], filas: ar.filas || [], pm: ar.pm || [], muros: ar.muros || [],
     limite: ar.limite || null, entorno: ar.entorno || [], corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
+    pedacos: (PERTO[id.split('@')[0]] || {}).pedacos || null, meia: (PERTO[id.split('@')[0]] || {}).meia || null,
     mascara: px ? mascaraArredores(prep, paraMetros, WA, HA, CEL) : null,
     cena: px ? Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) : null };
 };

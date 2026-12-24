@@ -245,7 +245,7 @@ trilhos = novas_linhas(OSM.get('trilhos', []))
 # as casas medidas pelo Street View e pelo satélite (casas_streetview.py juntar, dono, 23/12/2026: "Bote o street view pra
 # modelar as casas ao redor"): cada uma vai junto com o prédio dela — andares, altura, térreo, paredes e telhado
 CASAS = json.loads((ARR / (ID + '.casas.json')).read_text())['predios'] if (ARR / (ID + '.casas.json')).exists() else {}
-CAMPOS = ('n', 'h', 'terreo', 'parede', 'parede2', 'telhado', 'teto', 'frente')
+CAMPOS = ('n', 'h', 'terreo', 'parede', 'parede2', 'onde2', 'telhado', 'teto', 'frente')
 n_casa, n_errada = 0, 0
 
 # os prédios: o de dentro de um pedaço anda inteiro; o que fica e é coberto sai

@@ -8,7 +8,8 @@ Roda no python do sistema (numpy, PIL e shapely), antes do Blender. Junta:
                 áreas do mapa, os portões e os pontos do combate (spawns, entradas, PM, filas, fugas), em px de 13 por metro;
   pontos.mjs    arredores/<id>.pontos.mjs (osm_arredores.py): cada prédio do mapa com andares e altura, as árvores, os
                 postes, os portões, os pontos de ônibus...;
-  satelite.jpg  o satélite no quadro da ficha a 2 px/m (streetview.py): o telhado de cada prédio pela cor de cima;
+  satelite.jpg  o satélite no quadro da ficha a 2 px/m (streetview.py): o telhado de cada prédio pela cor de cima (no mapa de
+                perto, o do levantamento, do tamanho da `meia` do mapa: os pedaços andam nele e ele é recortado no quadro);
   solido.json   o contorno do estádio que a ficha põe em pé (solidoDe, arredores_padrao.mjs).
 
 e grava a planta da cena: o chão (asfalto, calçada, piso, verde, quintal), cada prédio (o contorno, a altura, o telhado), os
@@ -54,6 +55,41 @@ if CASTELAO and '--sem-puxar' not in sys.argv:       # (o pedaço do noroeste an
 calc = d['calcada']
 px_uv = lambda x, y: (cu + (x - WA / 2) / S, cv - (y - HA / 2) / S)
 log = lambda *a: print(*a, flush=True)
+# O QUARTEIRÃO REDUZIDO (o mapa de perto de aproximar_arredores.py — o Maracanã, dono, 23/12/2026): pedaços inteiros do bairro
+# andaram até o estádio, e os dados da bancada trazem `pedacos` (o contorno de cada um no lugar de antes e quanto andou) e a
+# `meia` do mapa. O satélite (o do levantamento, do tamanho da meia) e os pontos (as árvores, os postes) andam junto: o que é
+# de um pedaço anda com ele, o que o pedaço cobriu quando chegou sai; depois o satélite é recortado no quadro. Os prédios vêm
+# dos dados, já no lugar novo, cada um com a ficha da casa do Street View (`casa`)
+PEDACOS = d.get('pedacos') or []
+if PEDACOS:
+    from shapely import affinity as _af
+    _PG = [(Polygon(pc['poli']).buffer(0), tuple(pc['d'])) for pc in PEDACOS]
+    _CHEGOU = [_af.translate(g, dx, dy) for g, (dx, dy) in _PG]
+
+    def anda_ponto(u, v):
+        pt = Point(u, v)
+        for g, (dx, dy) in _PG:
+            if g.contains(pt): return (u + dx, v + dy)
+        if any(g.contains(pt) for g in _CHEGOU): return None
+        return (u, v)
+    _n0 = len(P['pontos']); _novos = []
+    for pt in P['pontos']:
+        q_ = anda_ponto(*pt['p'])
+        if q_ is not None: _novos.append(dict(pt, p=[round(q_[0], 2), round(q_[1], 2)]))
+    P['pontos'] = _novos
+    MU, MV = d['meia']
+    if SAT.shape[:2] == (int(round(4 * MV)), int(round(4 * MU))):
+        _sat = SAT.copy()
+        for g, (dx, dy) in _PG:
+            m_ = Image.new('L', (SAT.shape[1], SAT.shape[0]), 0)
+            ImageDraw.Draw(m_).polygon([((x + MU) * 2, (MV - y) * 2) for x, y in g.exterior.coords], fill=255)
+            mk_ = np.asarray(m_) > 0; ys_, xs_ = np.nonzero(mk_)
+            yd_, xd_ = ys_ - int(round(dy * 2)), xs_ + int(round(dx * 2))
+            ok_ = (yd_ >= 0) & (yd_ < SAT.shape[0]) & (xd_ >= 0) & (xd_ < SAT.shape[1])
+            _sat[yd_[ok_], xd_[ok_]] = SAT[ys_[ok_], xs_[ok_]]
+        x0_, y0_ = int(round((cu - U + MU) * 2)), int(round((MV - cv - V) * 2))
+        SAT = np.ascontiguousarray(_sat[y0_:y0_ + int(round(4 * V)), x0_:x0_ + int(round(4 * U))])
+    log('mapa de perto: %d pedaços; pontos %d → %d; satélite %s' % (len(PEDACOS), _n0, len(P['pontos']), SAT.shape[1::-1]))
 
 
 def faixa(pts, meia):
@@ -146,13 +182,22 @@ def telhado(g):
 
 
 predios = []
-for p in P['predios']:
+for p in (d['predios'] if PEDACOS else P['predios']):
     if p['tipo'] in FORA or len(p['pts']) < 3: continue
     g = Polygon(p['pts']).buffer(0)
     if g.is_empty or g.area < 6 or not GRANDE.intersects(g): continue
     if isinstance(g, MultiPolygon): g = max(g.geoms, key=lambda x: x.area)
     if SOLIDO.intersection(g).area > 0.4 * g.area: continue          # (é do estádio: o estádio vem da ficha)
+    ca = p.get('casa')
+    if ca:
+        # (a casa medida no Street View e no satélite: os andares, a altura, o térreo, as cores da parede e o telhado)
+        predios.append({'osm': p.get('osm'), 'tipo': p['tipo'], 'nome': p.get('nome', ''), 'altura': ca['h'], 'andares': ca['n'],
+                        'telhado': ca['telhado'], 'cor_telhado': ca.get('teto'), 'rua': '', 'uso': '', 'loja': '',
+                        'casa': dict({k_: ca[k_] for k_ in ('n', 'terreo', 'parede', 'parede2', 'onde2') if k_ in ca}, frente_sv=ca.get('frente')),
+                        'g': g.simplify(0.15)})
+        continue
     h = num(p.get('altura')); n = num(p.get('andares'))
+    if PEDACOS: h, n = h or None, n or None                         # (no mapa de perto, a altura 0 é a que o mapa não tem)
     if h is None: h = (n or (4 if p['tipo'] in ('apartments', 'residential') and g.area > 250 else 1)) * 3.0 + 0.6
     if h < 2.6: h = 3.2
     k, cor = telhado(g)
@@ -160,7 +205,44 @@ for p in P['predios']:
     predios.append({'osm': p.get('osm'), 'tipo': p['tipo'], 'nome': p.get('nome', ''), 'altura': round(h, 1), 'andares': max(1, int(round(h / 3))),
                     'telhado': k, 'cor_telhado': cor, 'rua': p.get('rua', ''), 'uso': p.get('uso', ''), 'loja': p.get('loja', ''),
                     'g': g.simplify(0.15)})
-log('prédios:', len(predios), '| telhados:', {k: sum(1 for p in predios if p['telhado'] == k) for k in ('laje', 'telha', 'fibro')})
+log('prédios:', len(predios), '| telhados:', {k: sum(1 for p in predios if p['telhado'] == k) for k in ('laje', 'telha', 'fibro', 'metal')},
+    '| com a ficha do Street View:', sum(1 for p in predios if p.get('casa')))
+# (A LOJA QUE DÁ NA CALÇADA: o contorno do mapa de alguns prédios fica uns metros atrás da calçada — o mapa desenhou só o corpo
+# do prédio, ou desenhou fora do lugar —, e ali a planta punha o muro do lote. Quando a ficha do Street View diz que o térreo
+# é loja, vitrine, galpão ou posto, a frente vem até a calçada, como nas fotos: a parede que olha pra rua, a até 10 m dela e
+# sem outro prédio no meio, anda até a beira da calçada. No prédio de 5 andares ou mais, só a loja: a torre fica onde está e a
+# faixa vira o térreo de loja na frente dela, de um andar)
+if any(p.get('casa') for p in predios):
+    import math as _m
+    from shapely.geometry.polygon import orient as _orient_
+    _rp = unary_union([via, piso]); _rp4 = _rp.buffer(0.5); _todos = unary_union([p['g'] for p in predios]); _n_puxa = _n_podio = 0; _podios = []
+    for p in predios:
+        ca = p.get('casa')
+        if not ca or ca.get('terreo') not in ('loja', 'vidro', 'galpao', 'posto'): continue
+        g = _orient_(p['g'], 1.0); cs_ = list(g.exterior.coords)[:-1]; melhor = None; ja = False
+        for i in range(len(cs_)):
+            (x0, y0), (x1, y1) = cs_[i], cs_[(i + 1) % len(cs_)]
+            L = _m.hypot(x1 - x0, y1 - y0)
+            if L < 2.2: continue
+            nx, ny = (y1 - y0) / L, -(x1 - x0) / L; mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            if _rp4.contains(Point(mx + nx * 4, my + ny * 4)): ja = True; break          # (já dá na rua)
+            if L < 3: continue
+            t0 = next((k / 2 for k in range(9, 21) if _rp.contains(Point(mx + nx * k / 2, my + ny * k / 2))), None)
+            if t0 is None: continue
+            fx = Polygon([(x0, y0), (x1, y1), (x1 + nx * t0, y1 + ny * t0), (x0 + nx * t0, y0 + ny * t0)])
+            if fx.buffer(-0.3).intersects(_todos.difference(g.buffer(0.2))): continue    # (outro prédio no meio)
+            if melhor is None or t0 < melhor[0]: melhor = (t0, fx)
+        if ja or melhor is None: continue
+        if int(ca.get('n', 1)) >= 5:
+            o2 = ca.get('onde2') if ca.get('parede2') else None
+            _podios.append({'osm': None, 'tipo': 'yes', 'nome': '', 'altura': 3.8, 'andares': 1, 'telhado': 'laje', 'cor_telhado': p.get('cor_telhado'),
+                            'rua': '', 'uso': '', 'loja': '', 'g': melhor[1].simplify(0.15),
+                            'casa': {'n': 1, 'terreo': ca['terreo'], 'parede': ca['parede2'] if o2 == 'terreo' else ca['parede'], 'podio': True}})
+            _n_podio += 1; continue
+        ng = unary_union([g, melhor[1]]).buffer(0.05, join_style=2).buffer(-0.05, join_style=2)
+        if ng.geom_type == 'Polygon': p['g'] = ng.simplify(0.15); _n_puxa += 1
+    predios += _podios
+    log('lojas puxadas até a calçada (o térreo que dá na rua, nas fotos): %d prédios inteiros, %d térreos de loja na frente da torre' % (_n_puxa, _n_podio))
 # (A FACHADA QUE A FICHA DÁ PELO NOME, `arredores.predios[nome].fachada`: as aletas brancas do ginásio, o brise verde da
 # federação — o Street View)
 _fic = {p['nome']: p for p in d.get('predios', []) if p.get('nome') and p.get('fachada')}
@@ -499,6 +581,24 @@ for p in predios:
         nx, ny = (y1 - y0) / L, -(x1 - x0) / L
         if rua_ou_piso.contains(Point((x0 + x1) / 2 + nx * 4, (y0 + y1) / 2 + ny * 4)): fr.append(i)
     p['frente'] = fr
+# (a casa medida no Street View: a parede que a foto mostrou — a da ficha, `frente` — também é frente, mesmo recuada atrás do
+# jardim, da garagem ou do muro: é a parede paralela a ela com o meio mais perto, a até 6 m)
+_n_sv = 0
+for p in predios:
+    fsv = (p.get('casa') or {}).get('frente_sv')
+    if not fsv: continue
+    (ax, ay), (bx, by) = fsv; Lf = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+    if Lf < 1: continue
+    ux, uy = (bx - ax) / Lf, (by - ay) / Lf; mxf, myf = (ax + bx) / 2, (ay + by) / 2
+    cs = list(p['g'].exterior.coords)[:-1]; best = None
+    for i in range(len(cs)):
+        (x0, y0), (x1, y1) = cs[i], cs[(i + 1) % len(cs)]
+        L = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        if L < 2.2 or abs((x1 - x0) / L * ux + (y1 - y0) / L * uy) < 0.9: continue
+        dm = (((x0 + x1) / 2 - mxf) ** 2 + ((y0 + y1) / 2 - myf) ** 2) ** 0.5
+        if best is None or dm < best[0]: best = (dm, i)
+    if best and best[0] < 6 and best[1] not in p['frente']: p['frente'].append(best[1]); _n_sv += 1
+log('a parede da foto do Street View que não dava pra rua (recuada) vira frente: %d prédios' % _n_sv)
 # O CHÃO DO SATÉLITE: o terreno aberto que o mapa não marca (o estacionamento, o gramado, o calçamento em volta do estádio)
 # sai da cor do satélite, em quadrados de 2 m, com o filtro da maioria pra não sair sarapintado
 blk = SAT[:SAT.shape[0] // 4 * 4, :SAT.shape[1] // 4 * 4].reshape(SAT.shape[0] // 4, 4, SAT.shape[1] // 4, 4, 3).mean(axis=(1, 3))

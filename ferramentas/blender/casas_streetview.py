@@ -16,13 +16,14 @@ ficam fora do repositório; entram só as medidas.
 
 A REVISÃO (arredores/<id>.casas_revisao.json, feita olhando as folhas e, onde a árvore tapa, um segundo panorama de longe e
 de lado): por prédio, `n` (andares contando o térreo), `terreo` (loja, garagem, portaria, casa, muro, grade, pilotis, vidro,
-galpao, escola, posto), `parede` e `parede2` (a faixa, o térreo ou a outra metade), `telhado` (quando o satélite engana),
-`nota` e `fonte` (foto; arvore = tapada, estimado; satelite = sem panorama). Juntando:
+galpao, escola, posto), `parede` e `parede2` (a segunda cor), `onde2` (onde ela vai: terreo, faixas — a beira de cada laje —,
+varandas, metade — o prédio de duas cores lado a lado —, janelas, portao, muro — o da frente —, letreiro), `telhado` (quando
+o satélite engana), `nota` e `fonte` (foto; arvore = tapada, estimado; satelite = sem panorama). Juntando:
 
   python3 ferramentas/blender/casas_streetview.py juntar <id> SAIDA/medidas.json
 
 grava arredores/<id>.casas.json: cada prédio da região (pelo número dele no <id>.osm.mjs) com `n`, `h`, `terreo`, `parede`,
-`parede2`, `telhado`, `teto` (a cor do satélite), `frente` (a parede que dá pra rua) e `c` (o meio, pra conferir que o
+`parede2` e `onde2`, `telhado`, `teto` (a cor do satélite), `frente` (a parede que dá pra rua) e `c` (o meio, pra conferir que o
 número ainda é o mesmo prédio). O prédio sem revisão (o do miolo da quadra, que nenhuma rua mostra) sai do telhado: o de
 barro e o de amianto são casa de 2 andares, o claro e liso é galpão, a laje vai de 2 a 4 andares pelo tamanho. Vai pro
 aproximar_arredores.py (que leva cada um junto com o prédio, ande ele ou não) e pra cena.
@@ -299,7 +300,7 @@ def juntar(ID, PMED):
         # (o prédio alto não tem telhado de barro nem de amianto à mostra: é laje, e a cor vista de cima continua a do satélite)
         if n >= 5 and tel in ('telha', 'fibro'): tel = 'laje'
         o = {'c': m['c'], 'n': n, 'h': altura_de(n, terreo), 'terreo': terreo, 'parede': parede}
-        if r.get('parede2'): o['parede2'] = r['parede2']
+        if r.get('parede2'): o['parede2'] = r['parede2']; o['onde2'] = r.get('onde2', 'terreo')
         o.update(telhado=tel, teto=m.get('teto') or '#8f8d88', fonte=fonte)
         if m.get('A'): o['frente'] = [m['A'], m['B']]
         if m.get('data'): o['foto'] = m['data']

@@ -18224,6 +18224,96 @@ São 167 prédios na cena:
   - A máscara de onde se anda e os marcadores saem iguais aos de antes; só a imagem mudou.
 - **Os arredores dos outros 18 estádios com marcas** saem iguais aos de antes.
 
+### A cena 3D no Blender
+
+É a mesma montagem do Castelão e do PV (`arredores_planta.py` e `arredores.py`), agora no mapa de perto e com a ficha de cada
+casa.
+
+- **O mapa de perto na planta:**
+  - A bancada passa à planta os pedaços que andaram (`pedacos`: o contorno de cada um no lugar de antes e quanto andou) e a
+    `meia` do mapa.
+  - A planta leva junto o satélite do levantamento (o do tamanho da meia) e os pontos (as árvores, os postes, os
+    semáforos). O que é de um pedaço anda com ele, e o que o pedaço cobriu quando chegou sai: 1272 pontos viram 1139.
+    Depois o satélite é recortado no quadro.
+  - Os prédios vêm dos dados, já no lugar novo, cada um com a ficha da casa.
+- **A segunda cor tem lugar:** a revisão ganhou `onde2`, que diz onde a segunda cor de cada um dos 43 prédios de duas cores
+  aparece. As opções são:
+  - o térreo;
+  - a faixa na beira de cada laje;
+  - as varandas;
+  - a metade do prédio (duas cores lado a lado);
+  - as venezianas das janelas;
+  - o portão;
+  - o muro da frente;
+  - o letreiro.
+- **O prédio pela ficha** (`predio_casa`):
+  - **Andares e cores:** os andares contados na foto sobem na cor da parede.
+  - **O térreo, como a rua mostra:**
+    - a loja: as portas de enrolar e o letreiro;
+    - a vitrine;
+    - a garagem;
+    - a portaria: a porta de vidro, o portão e a grade;
+    - a grade na frente;
+    - o pilotis: vazado e escuro, com os pilares na beira;
+    - o muro com o portão;
+    - a escola, com as janelas altas;
+    - o galpão;
+    - a casa.
+  - **As janelas:** a esquadria branca de alumínio de correr, como nas fotos.
+  - **As paredes de lado:** o prédio de 4 andares ou mais tem janela em volta toda, menos na empena (a parede colada no
+    vizinho fica cega).
+  - **A laje:**
+    - a platibanda da cor da parede;
+    - a caixa d'água;
+    - a casa de máquinas, no prédio de 4 andares ou mais;
+    - a cor do satélite. Medidas 103 lajes de cima contra o satélite, o Blender saía 1,43 vez mais escuro na conta
+      linear, porque a textura do concreto escurece. A cor sobe isso.
+  - **Os outros telhados:** a telha de barro, o amianto e o metal do galpão, com o oitão da cor da parede.
+- **O muro da frente:**
+  - O lote diante de uma casa medida pega a cor dela: a do muro, quando a ficha diz que a segunda cor é o muro. Se a ficha
+    diz que é o portão, o portão sai nessa cor.
+  - A casa do lote é a da fachada que a foto mostrou, bem de frente pro muro; o contorno do vizinho pode estar mais perto.
+  - Diante de prédio de portaria, de grade ou de pilotis, o muro vira a mureta com a grade de ferro em cima.
+- **A loja que dá na calçada:**
+  - O contorno do mapa de alguns prédios fica uns metros atrás da calçada, e ali a planta punha o muro do lote. Na foto, a
+    loja dá direto na calçada.
+  - Quando o térreo é loja, vitrine, galpão ou posto, a parede da frente vem até a beira da calçada (a até 10 m, sem outro
+    prédio no meio). Saíram 5 prédios inteiros.
+  - No prédio de 5 andares ou mais, a torre fica onde está e só a faixa da frente vira o térreo de loja, com um andar.
+    Saíram 4.
+- **A casa recuada:** a parede que a foto do Street View mostrou também é frente, com a porta e a janela, mesmo atrás do
+  jardim ou da garagem. São 26 prédios.
+
+Conferido:
+- **Contra o Street View:** 10 casas, cada uma do panorama em que foi vista (a mesma posição, o mesmo rumo e a mesma lente;
+  a câmera e o alvo andam com o pedaço deles). Batem:
+  - as faixas azuis do prédio branco da Visconde de Itamarati e as do rosa;
+  - as faixas salmão da torre da Dona Zulmira;
+  - o prédio vermelho de portas de enrolar cinza-escuras, dando na calçada;
+  - o letreiro vermelho da São Francisco Xavier;
+  - o muro de tijolo das casas antigas;
+  - as venezianas azuis do sobrado da Av. Maracanã;
+  - as varandas corridas do prédio de tijolo da Eurico Rabelo;
+  - a grade da portaria.
+- **A vista de cima** ao lado do satélite andado, e três vistas de drone.
+- **A planta do Maracanã:** os bondes chegam ao portão como antes.
+- **O Castelão e o PV não mudam:**
+  - A planta deles, rodada com o código de antes e o de agora, sai igual byte a byte.
+  - No Blender, a cena do PV montada com os dois códigos tem a mesma geometria e as mesmas texturas nos 90 materiais.
+  - Só muda o recorte da pichação. O `pichar` sorteia esse recorte sem semente, e com o código de antes ele já mudava de
+    uma rodada para outra.
+- **A cena do jogo**, assada de novo com o `onde2` no mapa de perto, sai idêntica: a imagem, a máscara e os marcadores.
+
+Fica diferente das fotos:
+- a varanda de grade vazada (aqui o guarda-corpo é cheio);
+- o grafite e o azulejo colorido da fachada do sobrado;
+- a árvore de cada rua (a do mapa, não a da foto) e o jardim na frente da casa;
+- a garagem que a casa comum às vezes ganha por sorteio, onde não tem;
+- a torre da Conselheiro Olegário: as varandas brancas da foto saem como janelas comuns.
+
+A cena do Blender é a de conferência: o GLB, as vistas e a foto de cima ficam fora do repositório, como as do Castelão e do
+PV.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
