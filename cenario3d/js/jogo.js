@@ -76866,8 +76866,18 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
      estádio pequeno do Athletic. Com a mensagem da partida em mãos,
      vale o mandante dela; `proximoJogo` fica só de reserva. */
   /* (o estádio low-poly do clube mandante, se ele já foi modelado) */
-  const estadioLowPolyDe = clubeId => { const LP = TO.dados.estadiosLowPoly || {};
-    for(const id in LP) if(!id.includes('@') && (LP[id].clubes || []).includes(clubeId)) return id; return null; };
+  /* (O CLUBE NA CASA DELE, 24/12/2026: com os estádios das fotos do dono, um
+     clube pode estar em duas fichas — o Paysandu no Mangueirão e na Curuzu,
+     o Vila Nova no Serra Dourada e no OBA. Vale a ficha em que ele é o
+     PRIMEIRO dos `clubes` (a casa dele); sem ela, a primeira que o tem. E o
+     clássico que tem cena própria num estádio — o Re-Pa no Mangueirão,
+     `estadio-mangueirao@paysandu@remo` — vai pra lá mesmo assim) */
+  const estadioLowPolyDe = (clubeId, adv) => { const LP = TO.dados.estadiosLowPoly || {};
+    if(adv) for(const id in LP){ const p = id.split('@'); if(p.length === 3 && p[1] === clubeId && p[2] === adv && LP[p[0]]) return p[0]; }
+    let outro = null;
+    for(const id in LP) if(!id.includes('@')){ const c = LP[id].clubes || [];
+      if(c[0] === clubeId) return id; if(!outro && c.includes(clubeId)) outro = id; }
+    return outro; };
   /* OS ESTÁDIOS DE DOIS CLUBES (dono, 17/11/2026: "classico no estadio de dois clubes cada um usa a sua entrada"): a cena
      do estádio tem variantes pelo mandante (`<id>@<mandante>`) e, no clássico, pelo visitante também
      (`<id>@<mandante>@<visitante>`); sem variante pra partida, vale a do estádio. */
@@ -76880,7 +76890,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const pj0 = e.proximoJogo || null;
     const mandante = (d && d.casaId) || (pj0 ? (pj0.casa ? e.torcida.clubeId : pj0.advId) : null);
     const visitante = (d && d.foraId) || (pj0 ? (pj0.casa ? pj0.advId : e.torcida.clubeId) : null);
-    const lp = mandante && estadioLowPolyDe(mandante);
+    const lp = mandante && estadioLowPolyDe(mandante, visitante);
     if(lp) return varianteDoEstadio(TO.dados.estadiosLowPoly, lp, mandante, visitante);
     const casa = d && d.casaId && TO.mundo.time ? TO.mundo.time(d.casaId) : null;
     if(casa && casa.capacidade) return faixaDoEstadio(casa.capacidade);
@@ -77206,7 +77216,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       const e0 = E(), pj0 = (e0 && e0.proximoJogo) || null;
       const mand = m.config.casaId || (m.dados && m.dados.casaId) || (pj0 ? (pj0.casa ? e0.torcida.clubeId : pj0.advId) : null);
       const adv0 = m.config.foraId || (m.dados && m.dados.foraId) || (pj0 ? (pj0.casa ? pj0.advId : e0.torcida.clubeId) : null);
-      const lp0 = mand && estadioLowPolyDe(mand);
+      const lp0 = mand && estadioLowPolyDe(mand, adv0);
       if(lp0 && (TO.dados.arredoresReais || {})[lp0]) m.config.estadioLP = varianteDoEstadio(TO.dados.arredoresReais, lp0, mand, adv0);
     }
     /* O PALCO NA CIDADE (o jogo 3D, 27/09/2026): a cena que tem lugar na
