@@ -41,6 +41,20 @@ import { GIGANTINHO, ARVORES as BEI_ARVORES, MATA as BEI_MATA, LAGO as BEI_LAGO 
 
 const RAD = Math.PI / 180;
 
+/* O BEIRA-RIO COM O DESENHO DE VERDADE (dono, 24/12/2026, "Manter e cortar o quadro"): a Av. Padre Cacique já passa colada
+   no estádio, quase debaixo das pontas das folhas, e nada anda (arredores/estadio-beira-rio.aproximar.json não tem pedaços:
+   o mapa de perto só leva as casas do Street View). O quadro pega só o complexo e a 1ª fileira de casas do outro lado da
+   Padre Cacique:
+   · o que se pisa vai do corte do dono a oeste (u -234, no estacionamento da visitante) ao corte a leste (u 338), e do corte
+     de cima (v 253) à 1ª fileira de casas além da Padre Cacique (até 45 m depois da calçada de baixo dela). Em cima, ele para
+     na pista de baixo da Av. Beira-Rio (8,5 m acima do meio dela) e, a leste, na calçada de fora da Rua Nestor Ludwig (9,2 m
+     a leste do meio). O prédio que tem o meio nessa faixa entra inteiro, até o fundo dele (a concessionária grande não sai
+     cortada ao meio). O que fica fora (o parque com a lagoa, a orla, o 2º quarteirão) sai escurecido, e o quadro é a caixa;
+   · casa inventada só do outro lado da Padre Cacique, depois da calçada de baixo dela: o resto é o complexo, o parque e a
+     orla, sem casa */
+const BEI_LIMITE = [[-33.5, -194.4], [-41.9, -193.7], [-41.6, -190.8], [-75, -184.9], [-173.8, -174.2], [-234, -170.3], [-234, 171.6], [-158.5, 201.9], [-41.7, 253], [181.4, 253], [167.8, 177.6], [165.1, 152.6], [166.8, 133.1], [174.2, 114.9], [200.4, 78.6], [338, -97.9], [338, -253.5], [335.7, -253.5], [336.2, -255.1], [331.6, -256.4], [331.3, -255], [322.1, -257.1], [322.7, -259.2], [316.2, -260.6], [314.3, -252.1], [288.7, -250], [249.4, -244.1], [249.2, -245.9], [243.8, -245.1], [243.9, -244.2], [230, -243.4], [220.7, -241.1], [221.2, -238.1], [172.4, -229.6], [171.1, -235.4], [154.5, -231.8], [155.7, -226.3], [104.9, -217.1], [104.1, -220.9], [78.6, -214.8], [77.7, -218.5], [65.2, -215.7], [66.4, -210.1], [31.6, -203.8], [29.1, -231.9], [-10, -228.7], [-7.2, -196.9], [-13.5, -195.8], [-13.7, -199.6], [-15, -199.5], [-15.2, -201.2], [-22.6, -200.6], [-22, -194.3], [-33.3, -192.3]];
+const BEI_SUL = [[-531.9, -111.8], [-275.7, -122.7], [-169.9, -129.4], [-118, -134.7], [-68.6, -140.3], [291.3, -205.1], [333.2, -208.5], [378.3, -208.8], [429.8, -199.2], [900, -62.6], [900, -900], [-900, -900], [-900, -94]];
+
 /* O MINEIRÃO NO MEIO DE QUATRO AVENIDAS (dono, 24/12/2026, "Encolher a esplanada": "as avenidas e o que fica do outro lado
    (quadras da UFMG, Mineirinho, São José, mata) chegam perto do estádio, como no Castelão, com a entrada na calçada"). No
    mapa de perto (arredores/estadio-mineirao.aproximar.json) a Oscar Paschoal, a Abrahão Caram, a Rei Pelé e a Carlos Luz
@@ -134,7 +148,7 @@ export const AJUSTES = {
      estádio, e estádio do mapa não sai como casa), o parque com a lagoa do outro lado da avenida, sem casa dentro, e as árvores
      do satélite em volta. `furo`: o calçadão do quarteirão se abre na fachada — o gramado largo em volta do campo fica na mesma
      altura dele, e os dois brigavam (o gramado saía bege e piscando) */
-  'estadio-beira-rio': { furo: { a: 129, b: 103, forma: 'elipse' }, reservas: [BEI_MATA],
+  'estadio-beira-rio': { perto: true, quadro: caixaDe(BEI_LIMITE), limite: BEI_LIMITE, lotesSo: [BEI_SUL], furo: { a: 129, b: 103, forma: 'elipse' }, reservas: [BEI_MATA],
     entorno: [{ ...GIGANTINHO, w: 2 * GIGANTINHO.r, d: 2 * GIGANTINHO.r },
       { tipo: 'piso', pts: BEI_MATA, padrao: 'liso', cor: '#62804f' }, { tipo: 'piso', pts: BEI_LAGO, padrao: 'liso', cor: '#6b8a8c', y: 0.115 },
       ...BEI_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],

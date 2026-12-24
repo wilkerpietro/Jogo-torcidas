@@ -61,9 +61,12 @@ log = lambda *a: print(*a, flush=True)
 # andaram até o estádio, e os dados da bancada trazem `pedacos` (o contorno de cada um no lugar de antes e quanto andou) e a
 # `meia` do mapa. O satélite (o do levantamento, do tamanho da meia) e os pontos (as árvores, os postes) andam junto: o que é
 # de um pedaço anda com ele, o que o pedaço cobriu quando chegou sai; depois o satélite é recortado no quadro. Os prédios vêm
-# dos dados, já no lugar novo, cada um com a ficha da casa do Street View (`casa`)
+# dos dados, já no lugar novo, cada um com a ficha da casa do Street View (`casa`). O mapa de perto sem pedaço nenhum (o
+# Beira-Rio, que fica com o desenho de verdade — dono, 24/12/2026) vale do mesmo jeito: nada anda, e os prédios e o satélite
+# recortado no quadro vêm igual
 PEDACOS = d.get('pedacos') or []
-if PEDACOS:
+PERTO = d.get('pedacos') is not None
+if PERTO:
     from shapely import affinity as _af
     # (`camada`: onde dois pedaços chegam no mesmo lugar, o de camada mais alta — o canto que leva o cruzamento — fica por cima)
     _PG = [(Polygon(pc['poli']).buffer(0), tuple(pc['d']), pc.get('camada', 0)) for pc in PEDACOS]
@@ -198,7 +201,7 @@ def telhado(g):
 
 
 predios = []
-for p in (d['predios'] if PEDACOS else P['predios']):
+for p in (d['predios'] if PERTO else P['predios']):
     if p['tipo'] in FORA or len(p['pts']) < 3: continue
     g = Polygon(p['pts']).buffer(0)
     if g.is_empty or g.area < 6 or not GRANDE.intersects(g): continue
@@ -213,7 +216,7 @@ for p in (d['predios'] if PEDACOS else P['predios']):
                         'g': g.simplify(0.15)})
         continue
     h = num(p.get('altura')); n = num(p.get('andares'))
-    if PEDACOS: h, n = h or None, n or None                         # (no mapa de perto, a altura 0 é a que o mapa não tem)
+    if PERTO: h, n = h or None, n or None                         # (no mapa de perto, a altura 0 é a que o mapa não tem)
     if h is None: h = (n or (4 if p['tipo'] in ('apartments', 'residential') and g.area > 250 else 1)) * 3.0 + 0.6
     if h < 2.6: h = 3.2
     k, cor = telhado(g)
@@ -509,7 +512,7 @@ canteiro = _dif(_dif(ilhas, asfalto), piso)
 fech = _dif(_dif(A_av.buffer(8.0, join_style=2).buffer(-8.0, join_style=2), asfalto), ilhas)
 meio = soma(x for x in getattr(fech, 'geoms', [fech]) if x.geom_type == 'Polygon' and x.area > 60
             and max(x.minimum_rotated_rectangle.exterior.length / 2 - 2 * x.area / max(1e-6, x.minimum_rotated_rectangle.exterior.length / 2), 0) > 18)
-meio = meio.difference(piso)
+meio = _dif(meio, piso)
 calcada = unary_union([calcada, meio]); calc_av = calc_av.difference(meio); calc_rua = unary_union([calc_rua.difference(meio), meio])
 for pt in pontos:
     if pt['k'] == 'arvore' and canteiro.contains(Point(pt['p'])): pt['k'] = 'palmeira'
@@ -1812,7 +1815,7 @@ log('contornos com partes tirados: %d' % (_n0 - len(predios)))
 # térreo e a altura; o telhado é o que o satélite mostra, quando a planta o viu, senão o da ficha (o térreo de galpão só no
 # galpão). A arquibancada, a cobertura, a igreja, o prédio de fachada própria (`fachada`) e os pedaços do setor do estádio ficam
 # como estão.
-_FICHAS = [p_['casa'] for p_ in (d['predios'] if PEDACOS else P['predios']) if p_.get('casa') and p_['casa'].get('parede')]
+_FICHAS = [p_['casa'] for p_ in (d['predios'] if PERTO else P['predios']) if p_.get('casa') and p_['casa'].get('parede')]
 _CASA_DO_MAPA = ('yes', 'house', 'residential', 'apartments', 'detached', 'semidetached_house', 'terrace', 'commercial', 'retail', 'office',
                  'industrial', 'warehouse', 'garage', 'garages', 'shed', 'kiosk', 'service')
 _GALPOES = ('industrial', 'warehouse', 'commercial', 'retail', 'service')

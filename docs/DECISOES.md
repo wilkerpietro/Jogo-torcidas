@@ -18699,6 +18699,72 @@ uns 5 minutos.
 - Os quatro blocos compridos da UFMG na beira oeste, que o satélite mostra, não estão no mapa do OSM: não saem nem no jogo nem
   no Blender. Eles ficam fora do limite, no fundo da cena.
 
+## O Beira-Rio com o desenho de verdade e a 1ª fileira da Padre Cacique (dono, 24/12/2026)
+
+**O pedido.** "Pode seguir pro Beira-Rio agora." Perguntado se encolhia como o Mineirão, o dono escolheu "Manter e cortar o
+quadro": "O desenho de verdade fica: estádio, Gigantinho, garagem, estacionamentos e Centro de Eventos. O quadro pega só o
+complexo e a 1ª fileira de casas do outro lado da Padre Cacique. Essas casas saem pelo Street View, as inventadas só aparecem
+do lado de lá da Padre Cacique, e a cena vai pro Blender."
+
+**Por que não encolher.** O levantamento mediu quanto cada lado andaria até a calçada ficar a 6 m do estádio. A conta foi
+contra o casco; contando as pontas das folhas (140 × 111 m do meio), cada lado anda uns 14 m a menos.
+- Ao sul, a Av. Padre Cacique já passa quase debaixo das pontas das folhas: 8 m, e trava no Gigantinho.
+- A leste, a Rua Nestor Ludwig: 63 m, e também trava no Gigantinho.
+- Ao norte, a Av. Beira-Rio (a orla): de 105 a 120 m, com a garagem de 3 andares no meio.
+- A oeste, a Rua Fernando Lúcio da Costa: de 145 a 159 m, com o estacionamento da visitante no meio.
+- As chegadas do Inter marcadas pelo dono ficam nos cantos de nordeste e de sudeste, e os portões do lado leste. A da
+  visitante fica no estacionamento do oeste. Encolher encurtava pouco as caminhadas e tirava o que o Beira-Rio tem de dele.
+
+**O mapa de perto sem pedaço nenhum.** O ajuste pede `perto`, e `arredores/estadio-beira-rio.aproximar.json` não tem pedaços.
+- Sem pedaços, `aproximar_arredores.py` deixa as ruas, os trilhos, as áreas e os prédios como estão. O mapa de perto é o do
+  levantamento, e cada prédio da 1ª fileira leva a ficha do Street View (`casa`).
+- O Maracanã e o Mineirão, gerados de novo, saem iguais, byte a byte.
+- A planta do Blender (`arredores_planta.py`) agora reconhece o mapa de perto mesmo sem pedaços (`pedacos: []`, que não é
+  `null`): os prédios vêm dos dados, com a ficha, e o satélite grande é recortado no quadro. Antes, ela pegava os prédios dos
+  pontos, sem a ficha.
+
+**O quadro.** O que se pisa (`limite`, `BEI_LIMITE` em `arredores_marcas.mjs`):
+- de oeste a leste, os cortes do dono (u −234, no estacionamento da visitante, e u 338), e em cima o corte de cima (v 253);
+- em cima, até a pista de baixo da Av. Beira-Rio (8,5 m acima do meio dela); a leste, até a calçada de fora da Nestor
+  Ludwig (9,2 m a leste do meio). O parque com a lagoa e a orla saem escurecidos;
+- ao sul, a 1ª fileira além da Padre Cacique: até 45 m depois da calçada de baixo dela. O prédio que tem o meio nessa faixa
+  entra inteiro, até o fundo (46 prédios; a concessionária grande não sai cortada ao meio).
+- O quadro da cena é a caixa disso: 572 × 514 m (u −234 a 338, v −261 a 253). A cena tem 2648 × 2376 px, a 4,63 px/m.
+- Os portões e as chegadas não mudam, e todos os bondes chegam ao portão.
+
+**As casas inventadas.** Só do outro lado da Padre Cacique, depois da calçada de baixo dela (`lotesSo`, `BEI_SUL`). Do lado
+de cá são o complexo, o parque e a orla, sem casa. São 29 lotes, e os que ficam além da 1ª fileira saem escurecidos.
+
+**As casas da 1ª fileira pelo Street View.** Como no Maracanã e no Mineirão (`casas_streetview.py`):
+- um ponto a cada 20 m na Padre Cacique e a cada 15 m na Monroe e na Otávio Dutra. Vieram 40 panoramas, de agosto de 2024 e
+  de julho de 2025, que gastaram 960 pedaços da cota do dia;
+- 47 prédios do mapa na faixa, 27 com a fachada medida na rua. A revisão (`estadio-beira-rio.casas_revisao.json`) tem 38: 24
+  pela foto, 3 atrás de árvore e 11 pelo satélite (os puxados pequenos do fundo dos lotes saem térreos). Os 9 do miolo saem
+  do telhado;
+- na revisão, por exemplo:
+  - o portal do colégio, com o painel de azulejo azul, e o prédio do colégio atrás da cerca de ripas rosa;
+  - a loja de conveniência do posto da esquina da Monroe, e o prédio salmão de 3 andares do outro lado da Monroe;
+  - as concessionárias de chapa cinza e vidro, uma com o pilar vermelho e outra com a vitrine cor de tijolo, e a loja de
+    seminovos branca de marquise curva;
+  - os três blocos do conjunto de 4 andares, brancos com os painéis laranja, com os bares vermelhos no térreo;
+  - o prédio público branco de pilotis com a faixa de vidro no alto, o sobrado cor-de-rosa do bar das tendas, a loja de
+    pneus de letreiro azul, o sobrado da sacada de cobogó e o bar do letreiro vermelho grande;
+  - na Otávio Dutra, o prédio cáqui de 5 andares, o de pedrisco cinza de 4 e as casas térreas de telhado de barro.
+- O terreno de um prédio da Padre Cacique está vazio e cercado na foto de julho de 2025, mas o satélite, mais velho, ainda
+  mostra o telhado. Ele sai como um muro térreo.
+- Marca e nome de loja ficam de fora: o pilar fica vermelho sem a marca, e o letreiro sai só na cor.
+
+**A ficha genérica.** Com 47 fichas, as casas inventadas e os prédios sem ficha do lado sul saem pelo modelo delas: 29 lotes
+no jogo e 71 prédios na planta. Do lado de cá da Padre Cacique, o prédio fica como era.
+
+**A cena no Blender.** A planta e a cena rodaram com o quadro novo, num tempo de uns 6 minutos.
+- Na planta: 136 prédios, 47 pela ficha do Street View e 71 pela genérica; o chão pelo satélite grande; uma grade de
+  465 × 417 células, 41% delas andáveis. Os 6 bondes chegam ao portão, andando 172, 217 e 217 m (o Inter) e 145, 153 e 153 m
+  (a visitante).
+- As 4 vistas de drone (da Padre Cacique, do Gigantinho, do oeste e da garagem) e a foto de cima batem com o satélite: o
+  estádio e o Gigantinho no lugar, a garagem e os estacionamentos, o parque escurecido além da Nestor e a 1ª fileira inteira.
+- Na foto de cima, o quarteirão do estádio sai em concreto, e o Gigantinho sai branco, sem as listras vermelhas do telhado.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

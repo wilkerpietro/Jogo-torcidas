@@ -47,6 +47,8 @@ nele, pra elas continuarem retas. As chaves a mais:
             outro se parte em duas.
 
 Por enquanto supõe o norte da ficha igual ao rumo das marcas do dono (sem giro), como no Maracanã.
+Sem pedaços (`pedacos: []`), o mapa sai igual, e o mapa de perto só leva as casas do Street View (o Beira-Rio, dono, 24/12/2026:
+"Manter e cortar o quadro").
 Pra experimentar sem mexer nos arquivos do estádio: APROX_CFG=<outro .json> APROX_SAIDA=<outra saída>.
 Se existir arredores/<id>.casas.json (casas_streetview.py juntar), cada prédio leva a ficha dele (`casa`: andares, altura,
 térreo, paredes, telhado e a parede da frente, que anda junto).
@@ -315,8 +317,11 @@ def novas_linhas(lista):
 
 
 n_ruas = len(OSM['ruas'])
-ruas = novas_linhas(OSM['ruas'])
-trilhos = novas_linhas(OSM.get('trilhos', []))
+# (sem pedaços — o Beira-Rio, que fica com o desenho de verdade —, as ruas, os trilhos e as áreas saem como estão: o mapa de
+# perto só leva as casas do Street View)
+SEM = not PED
+ruas = [dict(r) for r in OSM['ruas']] if SEM else novas_linhas(OSM['ruas'])
+trilhos = list(OSM.get('trilhos', [])) if SEM else novas_linhas(OSM.get('trilhos', []))
 
 # as casas medidas pelo Street View e pelo satélite (casas_streetview.py juntar, dono, 23/12/2026: "Bote o street view pra
 # modelar as casas ao redor"): cada uma vai junto com o prédio dela — andares, altura, térreo, paredes e telhado
@@ -344,8 +349,8 @@ for k_, p in enumerate(OSM['predios']):
 if CASAS: log('casas do Street View: %d de %d prédios levam a ficha%s' % (n_casa, len(CASAS), ' (%d com o número trocado ficaram sem)' % n_errada if n_errada else ''))
 
 # as áreas: recortadas (a esplanada do complexo fica com o buraco do pedaço que chegou); as de linha, como as ruas
-areas = []
-for a in OSM['areas']:
+areas = list(OSM['areas']) if SEM else []
+for a in ([] if SEM else OSM['areas']):
     pts = a['pts']
     if len(pts) < 2: continue
     fechada = len(pts) > 3 and math.dist(pts[0], pts[-1]) < 0.5
