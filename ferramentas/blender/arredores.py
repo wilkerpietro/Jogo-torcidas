@@ -1427,7 +1427,15 @@ for o in novos:
     if 'Color' in o.data.color_attributes: continue
     m = o.data.materials[0] if o.data.materials else None
     c = (0.8, 0.8, 0.8)
-    if m and m.use_nodes and m.node_tree.nodes.get('Principled BSDF'): c = tuple(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3])
+    if m and m.use_nodes and m.node_tree.nodes.get('Principled BSDF'):
+        bc_ = m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; c = tuple(bc_.default_value[:3])
+        # (a cor que vem de uma textura — o piso do entorno, no padrão desenhado dele — não é a do valor solto, que fica branco:
+        # o gramado do canto da esplanada do Mineirão saía um triângulo branco. Vale a média da imagem, passada pra linear)
+        tx_ = next((n_ for n_ in m.node_tree.nodes if n_.type == 'TEX_IMAGE' and n_.image), None) if bc_.is_linked else None
+        if tx_ is not None and tx_.image.size[0] > 0:
+            import numpy as _npt
+            px_ = _npt.asarray(tx_.image.pixels[:], dtype=_npt.float32).reshape(-1, 4)[:, :3].mean(axis=0)
+            c = tuple(float(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92) for x in px_)
     at = o.data.color_attributes.new('Color', typ, dom)
     for d_ in at.data: d_.color = (*c, 1.0)
 bpy.ops.object.select_all(action='DESELECT')

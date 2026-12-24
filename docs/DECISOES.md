@@ -18679,6 +18679,26 @@ os 28 lotes são todos do São José.
   mapa.
 - O Maracanã não tem `lotesSo` e não muda.
 
+**A cena no Blender.** A planta (`arredores_planta.py`) e a cena (`arredores.py`) rodaram com o quadro novo, num tempo de
+uns 5 minutos.
+- Na planta:
+  - 47 prédios do mapa e 1 casa vista só no satélite;
+  - 26 casas pela ficha do Street View e 8 pela ficha genérica, todas no São José;
+  - o chão pelo satélite grande;
+  - uma grade de 545 × 517 células, 37% delas andáveis;
+  - todos os 6 bondes chegam ao portão deles.
+- As 4 vistas de drone (do São José, do nordeste, do sudoeste e do noroeste) e a foto de cima batem com o satélite andado
+  como no mapa: as quatro avenidas encostadas no estádio, a quadra do São José inteira, a mata ao sul e o Mineirinho ao norte.
+- A primeira rodada mostrou três manchas brancas na esplanada: um triângulo no canto nordeste, outro junto do Mineirinho e uma
+  faixa no leste.
+  - Eram os gramados do mapa (`landuse=greenery`), que o jogo põe no entorno com o padrão desenhado.
+  - O Blender, ao juntar o estádio num material só, pegava a cor solta do material, que fica branca quando a cor vem da
+    textura.
+  - Agora, quando a cor vem de uma textura, vale a média da imagem, passada pra linear: as três saem no verde do mapa.
+  - Nas cenas dos outros estádios, isso só muda pisos que saíam brancos pelo mesmo motivo.
+- Os quatro blocos compridos da UFMG na beira oeste, que o satélite mostra, não estão no mapa do OSM: não saem nem no jogo nem
+  no Blender. Eles ficam fora do limite, no fundo da cena.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
