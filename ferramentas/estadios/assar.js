@@ -12,13 +12,14 @@
      · cenario3d/img/cenas/arredores_<id>.webp e cenario3d/dados/arredores_cenas.js.
      ARREDORES=1 SO=estadio-independencia CONF=/tmp/x node ferramentas/estadios/assar.js
    Pra conferir UMA FICHA AVULSA sem gravar nada no jogo (só as fotos de conferência em CONF):
-     FICHA=ferramentas/estadios/fichas/estadio-x.mjs CONF=/tmp/x node ferramentas/estadios/assar.js */
+     FICHA=ferramentas/estadios/fichas/estadio-x.mjs CONF=/tmp/x node ferramentas/estadios/assar.js
+   Com outro servidor (uma cópia do repositório servida noutra porta, pra vários estádios ao mesmo tempo): PORTA=8801 */
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 const fs = require('fs'), path = require('path');
 const RAIZ = path.resolve(__dirname, '..', '..');
 const SO = process.env.SO ? process.env.SO.split(',') : null, CONF = process.env.CONF || null;
-const FICHA = process.env.FICHA ? process.env.FICHA.replace(/^\/+/, '') : null;
+const FICHA = process.env.FICHA ? process.env.FICHA.replace(/^\/+/, '') : null, PORTA = process.env.PORTA || 8799;
 if (FICHA && !CONF) { console.log('com FICHA=... diga também CONF=<pasta das fotos de conferência>'); process.exit(1); }
 const bin = u => Buffer.from(u.split(',')[1], 'base64');
 /* (o JSON da saída com recuo, menos a linha do alambrado — 180 números —, que vai numa linha só) */
@@ -27,7 +28,7 @@ const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
   pg.on('pageerror', e => console.log('ERRO', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
-  await pg.goto('http://127.0.0.1:8799/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
+  await pg.goto('http://127.0.0.1:' + PORTA + '/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
   /* (a bancada carrega o mapa de todos os estádios antes de ficar pronta: com o swiftshader, passa de um minuto) */
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
   const ids = FICHA ? [await pg.evaluate(() => window.SO_FICHA)] : (await pg.evaluate(() => window.FICHAS)).filter(id => !SO || SO.includes(id));

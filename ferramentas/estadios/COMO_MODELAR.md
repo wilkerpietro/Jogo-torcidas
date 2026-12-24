@@ -1021,6 +1021,18 @@ trecho `passagem` no mesmo ângulo fecha o chão.
    A linha tem de terminar em "caminho até o portão: todos".
 Procure a lista de portões e setores do estádio ANTES; o que a fonte não disser (o ponto na fachada), diga que é seu.
 
+**Sem as marcas do dono** (dono, 24/12/2026: os 31 estádios das fotos dele, "fachada e arredores com a máxima precisão"): a
+ficha leva as marcas dela mesma, no formato da prancheta (`marcas_do_dono.mjs`), tiradas do satélite, do mapa e das fotos —
+
+```js
+marcas: { rumo: <o norte da ficha>, centro: [lat, lon], pontos: [{ k: 'entrada', de: '<clube>', u, v }, { k: 'chegada', de: 'visitante', u, v }, ...],
+          corte: [[u, v], [u, v], [u, v], [u, v]] },
+ajusteArredores: { ... }   // o que seria a linha de AJUSTES (arredores_marcas.mjs) do estádio
+```
+
+com `rumo` igual ao `norte` da ficha e o `.osm.mjs` baixado com o mesmo centro e o mesmo norte. As do dono, onde houver,
+mandam. Pra vários estádios ao mesmo tempo, cada cópia do repositório serve noutra porta: `PORTA=8801 node .../assar.js`.
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):

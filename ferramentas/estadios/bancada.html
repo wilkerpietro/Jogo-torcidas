@@ -19,11 +19,15 @@ import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 /* OS ARREDORES DE VERDADE PELAS MARCAS DO DONO (17/11/2026): a ficha diferenciada que não tem `arredores` escrito à mão e
    tem marcas na prancheta ganha o dela, montado por arredores_marcas.mjs com as ruas do mapa (arredores/<id>.osm.mjs) */
 var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do mapa, por estádio: a planta 3D leva junto o satélite e os pontos) */
-{ const { MARCAS } = await import('./marcas_do_dono.mjs'), { arredoresDasMarcas, AJUSTES } = await import('./arredores_marcas.mjs');
+{ const { MARCAS: DO_DONO } = await import('./marcas_do_dono.mjs'), { arredoresDasMarcas, AJUSTES } = await import('./arredores_marcas.mjs');
+  /* AS MARCAS NOSSAS (dono, 24/12/2026: os 31 estádios das fotos dele, "fachada e arredores com a máxima precisão"): o estádio
+     que ele não marcou na prancheta leva na ficha `marcas` no mesmo formato ({ rumo, centro, pontos, corte }), tiradas por nós
+     do satélite, do mapa e das fotos, e `ajusteArredores` no lugar da linha de AJUSTES. As do dono mandam */
+  const MARCAS = Object.assign({}, ...Object.values(FICHAS).filter(f => f.marcas && !f.variante).map(f => ({ [f.id]: Object.assign({ nome: f.nome }, f.marcas) })), DO_DONO);
   for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores) continue;
     /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
        aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
-    const aj = AJUSTES[id] || {}, mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
+    const aj = Object.assign({}, f.ajusteArredores || {}, AJUSTES[id] || {}), mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
     /* (o mapa de perto que já traz o entorno, as reservas e as tiras do ajuste andados e partidos nos pedaços — o Mineirão,
        em que a mata passa de um pedaço pro outro — vale no lugar dos do ajuste) */
     f.arredores = arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS },
