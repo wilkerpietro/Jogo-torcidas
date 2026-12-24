@@ -18497,6 +18497,75 @@ outros estádios, apareceram dois defeitos dela, e os dois foram corrigidos:
   - Assados hoje, o bloco do Couto Pereira ficaria com 1 a 3 fileiras de fundo em vez de um bloco.
   - O dado guardou os valores de antes; isso fica pra ver à parte.
 
+## O Maracanã só com os quarteirões vizinhos, e as casas inventadas pelo modelo do Street View (dono, 24/12/2026)
+
+**O pedido.** "aplique os modelos genéricos às demais casas do maracanã e reduza o mapa dos arredores pra pegar somente os
+quarteirões vizinhos do estádio mesmo". Perguntado, o dono escolheu as duas opções recomendadas:
+- **as casas:** só as inventadas passam pro modelo das casas do Street View; os prédios do mapa ficam com a ficha deles;
+- **o mapa:** o complexo e a primeira fileira de quarteirões.
+
+**O mapa.** O quadro passou de 530 × 610 m (u −332 a 197, v −343 a 267) pra 499 × 562 m (u −302 a 197, v −322 a 240).
+- Ficam o complexo (o estádio, o Maracanãzinho, o parque aquático, a praça do Bellini), os três quarteirões a oeste da
+  Prof. Eurico Rabelo e o da Artur Menezes.
+- Saem o quarteirão de cima da Conselheiro Olegário, o canto da Dona Zulmira (a oeste da São Francisco Xavier) e as casas do
+  outro lado da Av. Maracanã. A avenida fica, porque a visitante chega por ela.
+- As ruas que fecham esses quarteirões correm tortas no quadro: a Av. Maracanã desce 46 m de um lado ao outro, e a
+  Conselheiro Olegário sobe 23 m. O retângulo não acompanha, e sobra uma cunha do quarteirão de lá.
+  - A cunha fica fora do limite do que se pisa (`MAR_LIMITE`, `arredores_marcas.mjs`). Ela sai escurecida, como as beiras
+    do Couto Pereira e do Arruda; ninguém pisa nela e nenhum bonde nasce ali.
+  - O limite corre na beira de fora das ruas: a pista de 8 m da Av. Maracanã (a do lado das casas), a calçada de cima da
+    Artur Menezes, a de fora da São Francisco Xavier e a de cima da Conselheiro Olegário.
+  - A cunha de baixo tem 24 m de casas no canto sudoeste e some em u −122. A de cima tem 24 m em u −260 e some em u −102,
+    onde a Conselheiro Olegário encontra a Eurico Rabelo.
+- O ajuste agora pode dar o `limite`. Antes ele só vinha do corte do dono de mais de quatro cantos, e o do Maracanã tem quatro.
+
+**Onde nasce o bonde.** O bonde nasce no ponto de rua mais perto da marca do dono (`naRua`, `arredores.mjs`).
+- Quando o ponto mais perto de um trecho caía fora do quadro, o trecho inteiro era pulado.
+- No Fla×Flu, a marca da visitante na Rei Pelé fica 19 m acima do quadro novo. Os bondes 2 e 3 dela iam nascer numa rua de
+  serviço do complexo, a 54 e 68 m das marcas.
+- Agora vale o ponto do mesmo trecho mais perto da marca que fica dentro do quadro e do limite. É a Rei Pelé, na beira de
+  cima, a 27 e 39 m das marcas.
+- Nas outras 19 cenas com marcas do dono, só um bonde muda: o 3º da casa no Couto Pereira, que passa de 44 m pra 11 m da
+  marca, na mesma rua (Barão de Guaraúna). A cena do Couto Pereira não foi assada de novo; muda quando for.
+- No Maracanã, o 3º bonde da visitante (o que nasce 15 m atrás da 2ª chegada, só com três torcidas) nascia na pista de 8 m
+  da Av. Maracanã, a do lado das casas, que ficou na beira de fora do quadro. Agora ele nasce na pista de cima, no mesmo
+  ponto do 2º, como os bondes 2 e 3 da casa.
+
+**As casas inventadas no jogo.** Os lotes são as casas que o mapa não tem, na beira das ruas. Antes eles saíam pelo gerador
+de casas da rua 3D (`casas3d.js`).
+- Agora, onde o mapa traz as fichas das casas do Street View (hoje, só o Maracanã), cada lote sai pelo mesmo prédio da ficha
+  (`predioDaCasa`), com uma ficha genérica (`fichaGenerica`, `arredores.mjs`). Nas outras cenas, os lotes seguem saindo
+  pelo gerador da rua 3D.
+- A ficha genérica é a de uma casa de verdade do bairro, sorteada pelo lugar do lote entre as do mesmo tamanho:
+  - a casa térrea entre as de 1 andar, o sobrado entre as de 2;
+  - o prédio entre as do número de andares dele (um a mais ou a menos, se forem menos de 3);
+  - o galpão entre as de telhado de metal ou de fibrocimento.
+- Vêm dela a parede (e a segunda cor), o térreo, o telhado e a cor dele, e a altura. No prédio de outro número de andares, a
+  altura é 2,9 m por andar e mais 0,9 m, como nas fichas.
+- A escola, o posto e a vitrine de vidro não entram no sorteio, e o térreo de galpão só entra no galpão.
+- Se o lote sorteia a mesma ficha do vizinho de calçada, sorteia de novo, pra não sair duas casas gêmeas lado a lado.
+- O lote vira o prédio inteiro, a 15 cm do vizinho e do fundo.
+- O prédio do mapa sem ficha (fora da região medida) também sai pela ficha genérica, se for de casa, loja ou galpão. A
+  arquibancada, a cobertura e a igreja ficam como estão.
+- No quadro novo são 22 lotes, 9 dentro do limite: 7 sobrados, 1 casa térrea e 1 galpão.
+
+**As casas inventadas no Blender.** A planta (`arredores_planta.py`) não usa os lotes do jogo; ela põe casas onde o satélite
+mostra telhado e o mapa não tem prédio.
+- Dentro do quadro novo, os 114 prédios têm a ficha do Street View, e a planta não pôs nenhuma casa a mais.
+- Na margem que as vistas de drone mostram, 38 casas do mapa ficaram fora da região medida. Elas agora saem pela ficha
+  genérica (`ficha_generica`, a mesma conta do jogo), com o telhado do satélite quando a planta o viu.
+- O quadro menor deixou a planta sem ilha de avenida, e a diferença com a coleção vazia quebrava no GEOS ("Unable to determine
+  overlay result geometry dimension"). A conta agora trata o vazio.
+- A planta agora também usa o `limite`: a cunha não anda no 3D, como no jogo. A grade andável caiu de 58% pra 57% do quadro.
+
+**Conferido.**
+- As 3 cenas do Maracanã saem com 2360 × 2664 px, 4,733 px/m (eram 4,419), 22 lotes, 22 casas, 0 falhas e "caminho até o
+  portão: todos".
+- No dado (`arredores_cenas.js`) só mudam as 3 cenas do Maracanã: a imagem, a escala, a máscara e as posições em pixel (bondes,
+  entradas, PM, filas, grades). Os `assentos` não mudam.
+- Todos os bondes nascem em rua andável dentro do limite, na cena de base e nas duas do Fla×Flu.
+- A planta do Blender leva cada bonde até a entrada dele: 206, 194 e 194 m os da casa; 405, 505 e 505 m os da visitante.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

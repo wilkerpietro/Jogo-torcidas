@@ -475,8 +475,22 @@ for pt in P['pontos']:
 # 35 m no meio dele)
 A_av = soma(faixa(r['pts'], r['larg'] / 2) for r in ruas if r['tipo'] in ('trunk', 'primary') and not r.get('tunel')).intersection(GRANDE)
 ilhas = soma(Polygon(h) for pg in getattr(A_av, 'geoms', [A_av]) if pg.geom_type == 'Polygon' for h in pg.interiors if Polygon(h).area > 150)
-canteiro = ilhas.difference(asfalto).difference(piso)
-fech = A_av.buffer(8.0, join_style=2).buffer(-8.0, join_style=2).difference(asfalto).difference(ilhas)
+# (a diferença em que um lado é a coleção vazia não fecha no GEOS — "Unable to determine overlay result geometry dimension": o
+# Maracanã com o quadro dos quarteirões vizinhos, 24/12/2026, não tem mais ilha de avenida dentro do quadro —; e, se der o
+# mesmo erro com os dois cheios, refaz com os dois na grade de 1 cm)
+
+
+def _dif(a, b):
+    if a.is_empty: return Polygon()
+    if b.is_empty: return a
+    try: return a.difference(b)
+    except Exception:
+        import shapely as _sh
+        return _sh.set_precision(a, 0.01).difference(_sh.set_precision(b, 0.01))
+
+
+canteiro = _dif(_dif(ilhas, asfalto), piso)
+fech = _dif(_dif(A_av.buffer(8.0, join_style=2).buffer(-8.0, join_style=2), asfalto), ilhas)
 meio = soma(x for x in getattr(fech, 'geoms', [fech]) if x.geom_type == 'Polygon' and x.area > 60
             and max(x.minimum_rotated_rectangle.exterior.length / 2 - 2 * x.area / max(1e-6, x.minimum_rotated_rectangle.exterior.length / 2), 0) > 18)
 meio = meio.difference(piso)
@@ -1674,6 +1688,9 @@ log('CFO só com o ginásio: %d parte(s) baixa(s) cobrindo o pátio tirada(s) (%
 bloq = unary_union([casas.buffer(0.15), particular, (TERRENO_P if TERRENO_P is not None else Polygon()), CANTEIROS.buffer(0.2), (_corte if trincheira else Polygon()), soma(LineString(c['pts']).buffer(0.3) for c in cercas),
                     soma(LineString(m).buffer(0.2) for m in muros), SOLIDO, piscinas, terreno, cfo_patio])
 anda_g = QUADRO.difference(bloq)
+# (o limite do que se pisa, quando o ajuste do estádio dá um: no Maracanã, a cunha do quarteirão do outro lado da rua torta,
+# que no jogo sai escurecida e onde ninguém pisa — aqui também não anda)
+if d.get('limite'): anda_g = anda_g.intersection(Polygon(d['limite']).buffer(0)); log('limite do que se pisa: %d cantos' % len(d['limite']))
 
 
 # ---------------- AS GRADES (CEL px) ----------------
@@ -1771,6 +1788,49 @@ for p in predios:
         if g_.geom_type == 'Polygon' and g_.area > 12: _nov.append(dict(p, g=Polygon(g_.exterior).simplify(0.1)))
 predios = _nov
 log('contornos com partes tirados: %d' % (_n0 - len(predios)))
+# A FICHA GENÉRICA DAS CASAS QUE NÃO TÊM A DELAS (dono, 24/12/2026: "aplique os modelos genéricos às demais casas do
+# maracanã"). Onde o mapa traz as fichas das casas do Street View (casas_streetview.py — hoje, o Maracanã), a casa que ficou
+# sem a dela — a que a planta pôs onde o satélite mostra telhado, o prédio do mapa fora da região medida — sai pelo mesmo
+# prédio da ficha (predio_casa, arredores.py), com a ficha de uma casa de verdade do bairro sorteada (pelo lugar dela) entre
+# as do mesmo número de andares: a mesma conta do jogo (fichaGenerica, arredores.mjs). Vêm dela a parede, a segunda cor, o
+# térreo e a altura; o telhado é o que o satélite mostra, quando a planta o viu, senão o da ficha (o térreo de galpão só no
+# galpão). A arquibancada, a cobertura, a igreja, o prédio de fachada própria (`fachada`) e os pedaços do setor do estádio ficam
+# como estão.
+_FICHAS = [p_['casa'] for p_ in (d['predios'] if PEDACOS else P['predios']) if p_.get('casa') and p_['casa'].get('parede')]
+_CASA_DO_MAPA = ('yes', 'house', 'residential', 'apartments', 'detached', 'semidetached_house', 'terrace', 'commercial', 'retail', 'office',
+                 'industrial', 'warehouse', 'garage', 'garages', 'shed', 'kiosk', 'service')
+_GALPOES = ('industrial', 'warehouse', 'commercial', 'retail', 'service')
+
+
+def ficha_generica(fichas, n, galpao, sorteio):
+    comuns = [f for f in fichas if f.get('terreo') not in ('escola', 'posto', 'vidro')]
+    lista = ([f for f in comuns if f.get('terreo') == 'galpao' or f.get('telhado') in ('metal', 'fibro')] if galpao
+             else [f for f in comuns if int(f['n']) == n and f.get('terreo') != 'galpao'])
+    if len(lista) < 3 and not galpao: lista = [f for f in comuns if abs(int(f['n']) - n) <= 1 and f.get('terreo') != 'galpao']
+    if not lista: lista = comuns or fichas
+    f = lista[min(len(lista) - 1, int(sorteio * len(lista)))]; nn = int(f['n']) if galpao else n
+    ca = {'n': nn, 'h': f['h'] if int(f['n']) == nn else round(nn * 2.9 + 0.9, 1), 'terreo': f['terreo'], 'parede': f['parede'],
+          'telhado': f['telhado'], 'teto': f['teto']}
+    if f.get('parede2'): ca['parede2'] = f['parede2']; ca['onde2'] = f.get('onde2')
+    return ca
+
+
+_n_gen = 0; _gen_feitas = []
+if len(_FICHAS) >= 20:
+    import math as _mg
+    for p in predios:
+        if p.get('casa') or p.get('fachada') or p.get('tipo') not in _CASA_DO_MAPA: continue     # (o pedaço do setor é 'parte')
+        c_ = p['g'].centroid; x_ = _mg.sin(c_.x * 12.9898 + c_.y * 78.233) * 43758.5453; s_ = x_ - _mg.floor(x_)
+        n_, gal_ = max(1, int(p.get('andares') or 1)), p['tipo'] in _GALPOES and p['g'].area > 250
+        ca = ficha_generica(_FICHAS, n_, gal_, s_)
+        # (a mesma ficha de uma casa genérica a menos de 15 m: sorteia de novo — duas casas gêmeas lado a lado)
+        if any(q_[0] == (ca['parede'], ca['teto']) and q_[1].distance(c_) < 15 for q_ in _gen_feitas): ca = ficha_generica(_FICHAS, n_, gal_, (s_ + 0.5) % 1)
+        _gen_feitas.append(((ca['parede'], ca['teto']), c_))
+        p['casa'] = dict({k_: ca[k_] for k_ in ('n', 'terreo', 'parede', 'parede2', 'onde2') if k_ in ca}, frente_sv=None, generica=True)
+        p['altura'] = ca['h']; p['andares'] = ca['n']
+        if not p.get('cor_telhado'): p['telhado'] = ca['telhado']; p['cor_telhado'] = ca['teto']
+        _n_gen += 1
+    log('ficha genérica (tirada das %d fichas do Street View) nas casas sem a delas: %d' % (len(_FICHAS), _n_gen))
 meiofio = asfalto.boundary.intersection(calcada.buffer(0.3))
 # OS TRIÂNGULOS DAS ENTRADAS DA ROTATÓRIA (entre o anel e as avenidas que chegam) são o calçamento claro de concreto com o
 # poste no meio, no satélite e nos drones — não grama

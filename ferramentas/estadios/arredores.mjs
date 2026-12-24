@@ -179,9 +179,18 @@ export function preparar(ficha) {
     entorno = entorno.flatMap(e => { if (!postas.has(e)) return [e]; const pts = postas.get(e); return pts.length ? [{ tipo: 'arvores', pts }] : []; });
   }
   const andavel = (u, v) => { const q = cel(u, v); return q >= 0 && (via[q] > 0 || piso[q] > 0) && (!ar.limite || dentroPoli(ar.limite, u, v)); };
-  /* o ponto de rua (no eixo) mais perto de um lugar: é onde nasce o bonde */
+  /* o ponto de rua (no eixo) mais perto de um lugar: é onde nasce o bonde. (Se o ponto do trecho mais perto da marca cai fora
+     do quadro ou do limite, vale o ponto do mesmo trecho mais perto dela que fica dentro — 24/12/2026, o Maracanã só com os
+     quarteirões vizinhos: a chegada do Fla×Flu na Rei Pelé ficou fora do quadro, e o bonde ia nascer numa rua de serviço do
+     complexo em vez de na avenida) */
+  const dentro = (x, y) => Math.abs(x - cu) <= MU - 4 && Math.abs(y - cv) <= MV - 4 && (!ar.limite || dentroPoli(ar.limite, x, y));
   const naRua = (u, v) => { let m = null; for (const r of ruas) for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy || 1e-9;
-      const t = Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / q)), x = ax + dx * t, y = ay + dy * t, d = Math.hypot(u - x, v - y); if (Math.abs(x - cu) > MU - 4 || Math.abs(y - cv) > MV - 4 || (ar.limite && !dentroPoli(ar.limite, x, y))) continue; if (!m || d < m.d) m = { d, u: x, v: y }; }
+      const t = Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / q)); let x = ax + dx * t, y = ay + dy * t;
+      if (!dentro(x, y)) { const L = Math.sqrt(q); let ach = null;
+        for (let s = 0.5; s <= L && !ach; s += 0.5) for (const tt of [t - s / L, t + s / L]) { if (tt < 0 || tt > 1) continue; const xx = ax + dx * tt, yy = ay + dy * tt;
+          if (dentro(xx, yy) && (!ach || Math.hypot(u - xx, v - yy) < Math.hypot(u - ach[0], v - ach[1]))) ach = [xx, yy]; }
+        if (!ach) continue; [x, y] = ach; }
+      const d = Math.hypot(u - x, v - y); if (!m || d < m.d) m = { d, u: x, v: y }; }
     return m ? [m.u, m.v] : [u, v]; };
   return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
 }
@@ -246,6 +255,28 @@ function predioDaCasa(THREE, T, P, pts0, ca, grupo, mat, sombra) {
   T.quad(P(c[0][0], c[0][1], y1), P(c[1][0], c[1][1], y1), P(c[2][0], c[2][1], y1), P(c[3][0], c[3][1], y1), grande ? misturar(teto, '#c9c6be', 0.5) : corC);
   for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4]; T.quad(P(a[0], a[1], y0), P(b[0], b[1], y0), P(b[0], b[1], y1), P(a[0], a[1], y1), corC); } }
 
+/* ---- A FICHA GENÉRICA (dono, 24/12/2026: "aplique os modelos genéricos às demais casas do maracanã") ----
+   A casa que o mapa não tem — a do lote — sai pelo mesmo prédio das casas medidas no Street View (predioDaCasa), com a ficha
+   de uma casa de verdade do bairro sorteada (pelo lugar do lote) entre as do mesmo tamanho: a térrea entre as de 1 andar, o
+   sobrado entre as de 2, o prédio entre as do número de andares dele (um a mais ou a menos, se forem menos de 3), o galpão
+   entre as de telhado de metal ou de fibrocimento. Vêm dela a parede (e a segunda cor, e onde), o térreo, o telhado e a cor
+   dele, e a altura (no prédio de outro número de andares, 2,9 m por andar e mais 0,9 m, como nas fichas). A escola, o posto e
+   a vitrine de vidro não entram no sorteio, e o térreo de galpão só no do galpão. (A mesma conta no Blender: ficha_generica,
+   arredores_planta.py) */
+const ESPECIAIS = new Set(['escola', 'posto', 'vidro']);
+/* (os tipos de prédio do mapa que são casa, loja ou galpão do bairro — os que a ficha genérica pode vestir —, e os de galpão) */
+const CASA_DO_MAPA = new Set(['yes', 'house', 'residential', 'apartments', 'detached', 'semidetached_house', 'terrace', 'commercial', 'retail', 'office', 'industrial', 'warehouse', 'garage', 'garages', 'shed', 'kiosk', 'service']);
+const GALPOES = new Set(['industrial', 'warehouse', 'commercial', 'retail', 'service']);
+export function fichaGenerica(fichas, n, galpao, sorteio) {
+  const comuns = fichas.filter(f => !ESPECIAIS.has(f.terreo));
+  let lista = galpao ? comuns.filter(f => f.terreo === 'galpao' || f.telhado === 'metal' || f.telhado === 'fibro') : comuns.filter(f => f.n === n && f.terreo !== 'galpao');
+  if (lista.length < 3 && !galpao) lista = comuns.filter(f => Math.abs(f.n - n) <= 1 && f.terreo !== 'galpao');
+  if (!lista.length) lista = comuns.length ? comuns : fichas;
+  const f = lista[Math.min(lista.length - 1, Math.floor(sorteio * lista.length))], nn = galpao ? f.n : n;
+  const ca = { n: nn, h: f.n === nn ? f.h : Math.round((nn * 2.9 + 0.9) * 10) / 10, terreo: f.terreo, parede: f.parede, telhado: f.telhado, teto: f.teto, generica: true };
+  if (f.parede2) Object.assign(ca, { parede2: f.parede2, onde2: f.onde2 });
+  return ca; }
+
 /* ---- O DESENHO: as ruas, as calçadas, as casas, os prédios do mapa, os portões ---- */
 export function construirArredores(THREE, ficha, prep, casasMod) {
   const { ar, osm, MU, MV, cu, cv, calc, ruas, lotes } = prep, grupo = new THREE.Group();
@@ -284,9 +315,23 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   /* o chão andável fora das ruas: o calçadão, o estacionamento, a rua de serviço */
   for (const p of ar.pisos || []) { if (p.tira) continue; if (p.larg) faixa(p.pts, p.larg / 2, p.y || 0.07, p.cor || '#a9a59a'); else poli(p.pts, p.y || 0.06, p.cor || '#a9a59a'); }
   grupo.add(C.malha());
-  /* AS CASAS do jogo 3D antigo, no modo chapado */
+  /* AS CASAS DOS LOTES: onde o mapa traz as fichas das casas do Street View (casas_streetview.py — hoje, o Maracanã), cada lote
+     sai pelo prédio da ficha, com a ficha genérica (acima) do tamanho dele — o lote inteiro, a 15 cm do vizinho e do fundo;
+     sem as fichas, as casas do jogo 3D antigo, no modo chapado */
   let casas = 0, falhas = 0;
-  if (casasMod) { casasMod.OPCOES_CASAS.tudoLowPoly = true; const destino = { casas: [] };
+  const T = Malha(); let comCasa = 0;
+  const fichasDoMapa = osm.predios.filter(p => p.casa).map(p => p.casa);
+  const sorteio = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); };
+  if (fichasDoMapa.length >= 20) {
+    /* (o lote vem depois do vizinho dele na mesma calçada: se a ficha sorteada for a mesma do vizinho, sorteia de novo — duas
+       casas gêmeas lado a lado) */
+    let antes = null;
+    for (const l of lotes) { const n = l.tipo === 'casa' ? 1 : l.tipo === 'sobrado' ? 2 : Math.max(3, Math.round(l.alt / 3)), w = l.w / 2 - 0.15, d = l.d - 0.15, s = sorteio(l.u, l.v);
+      const pts = [[l.u - l.tx * w, l.v - l.ty * w], [l.u + l.tx * w, l.v + l.ty * w], [l.u + l.tx * w + l.nx * d, l.v + l.ty * w + l.ny * d], [l.u - l.tx * w + l.nx * d, l.v - l.ty * w + l.ny * d]];
+      let ca = fichaGenerica(fichasDoMapa, n, l.tipo === 'galpao', s);
+      if (antes && ca.parede === antes.parede && ca.teto === antes.teto) ca = fichaGenerica(fichasDoMapa, n, l.tipo === 'galpao', (s + 0.5) % 1);
+      predioDaCasa(THREE, T, P, pts, ca, grupo, mat, sombra); antes = ca; casas++; comCasa++; } }
+  else if (casasMod) { casasMod.OPCOES_CASAS.tudoLowPoly = true; const destino = { casas: [] };
     for (const l of lotes) { let ang = Math.atan2(l.nx, l.ny); if (Math.abs(ang) < 1e-4) ang = 1e-4;
       const lote = { ang, vf: 1, cx: (l.u + l.nx * l.d / 2) * M, cy: -(l.v + l.ny * l.d / 2) * M, w: l.w * M, h: l.d * M, tipo: l.tipo, alt: l.alt * M, nobre: false };
       if (l.placa) lote.placa = true;
@@ -299,10 +344,17 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   /* OS PRÉDIOS QUE O MAPA TEM (o contorno é do mapa; a altura, da ficha ou do tipo) e as áreas. O que tem `casa` — a ficha
      tirada do Street View e do satélite (casas_streetview.py; dono, 23/12/2026: "Bote o street view pra modelar as casas ao
      redor") — sobe os andares dele, com a parede da cor vista na rua e o telhado do tipo e da cor vistos de cima */
-  const T = Malha(); let comCasa = 0;
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue;
     const o = (ar.predios && ar.predios[p.nome]) || {};
     if (p.casa && !o.h) { predioDaCasa(THREE, T, P, p.pts, p.casa, grupo, mat, sombra); comCasa++; continue; }
+    /* (o prédio de casa que o mapa tem e a ficha não — fora da região medida —, onde o mapa traz as fichas: pela ficha genérica,
+       com os andares do mapa; o galpão, de mais de 250 m², entre os de metal e de fibrocimento. A arquibancada, a cobertura e a
+       igreja ficam como estão) */
+    if (fichasDoMapa.length >= 20 && !o.h && !o.cor && CASA_DO_MAPA.has(p.tipo)) {
+      const n = +p.andares || (+p.altura ? Math.max(1, Math.round(+p.altura / 3)) : p.tipo === 'apartments' ? 12 : 2), pm = anel(p.pts);
+      let A = 0; for (let i = 0; i < pm.length; i++) { const a = pm[i], b = pm[(i + 1) % pm.length]; A += (a[0] * b[1] - b[0] * a[1]) / 2; }
+      const mu = pm.reduce((q, x) => q + x[0], 0) / pm.length, mv = pm.reduce((q, x) => q + x[1], 0) / pm.length;
+      predioDaCasa(THREE, T, P, p.pts, fichaGenerica(fichasDoMapa, n, GALPOES.has(p.tipo) && Math.abs(A) > 250, sorteio(mu, mv)), grupo, mat, sombra); comCasa++; continue; }
     const h = o.h || (+p.altura) || (+p.andares ? +p.andares * 3 : p.tipo === 'apartments' ? 36 : 7);
     const sh = new THREE.Shape(p.pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
     grupo.add(sombra(new THREE.Mesh(g, mat(o.cor || (p.tipo === 'apartments' ? '#d6d2c6' : '#b9b4a8'), { flatShading: true }))));

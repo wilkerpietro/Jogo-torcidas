@@ -50,6 +50,18 @@ const RAD = Math.PI / 180;
 const MAR_COMPLEXO = [[-223, -270], [-221, -213], [-219, -164], [-219, -147], [-217, -102], [-215, -29], [-177, -28], [-176, 10], [-175, 23], [-172, 117],
   [-104, 121], [-103, 135], [-103, 156], [-100, 232], [-101, 306], [-104, 323], [-112, 336], [-112, 420], [300, 420], [300, -323], [191, -323], [159, -321],
   [71, -312], [-60, -297], [-92, -291], [-158, -276], [-199, -272], [-207, -272]];
+/* SÓ OS QUARTEIRÕES VIZINHOS DO MARACANÃ (dono, 24/12/2026: "reduza o mapa dos arredores pra pegar somente os quarteirões
+   vizinhos do estádio mesmo"; escolhido: o complexo e a primeira fileira). Ficam o complexo, os três quarteirões a oeste da
+   Prof. Eurico Rabelo e o da Artur Menezes; saem o quarteirão de cima da Conselheiro Olegário, o canto da Dona Zulmira e as
+   casas do outro lado da Av. Maracanã — a avenida fica, que a visitante chega por ela. O quadro fecha nas ruas que cercam esses
+   quarteirões (a calçada de fora da São Francisco Xavier, a de cima da Conselheiro Olegário, a pista de baixo da Av. Maracanã),
+   e onde a rua corre torta no quadro sobra uma cunha do quarteirão de lá: ela fica fora do `limite` (escurecida, ninguém pisa,
+   o bonde nasce na rua de dentro). O contorno, no mapa de perto: a beira das casas do outro lado da Av. Maracanã (a pista de
+   8 m, a do lado delas), a calçada de cima da Artur Menezes até a São Francisco Xavier, a calçada de fora dela até a
+   Conselheiro Olegário e a calçada de cima desta até a Eurico Rabelo; o resto passa por fora do quadro */
+const MAR_LIMITE = [[-312, -297.2], [-312, 117], [-298.5, 117.6], [-294.9, 130], [-289, 150], [-281.5, 175], [-272.4, 200], [-268.5, 210],
+  [-266.5, 216.5], [-260, 216.4], [-250, 219.5], [-200, 226.4], [-150, 232.9], [-110, 238.1], [-103, 239], [-100, 252], [212, 252],
+  [212, -345], [0, -338.6], [-50, -332.5], [-100, -326.8], [-150, -315.9], [-200, -307.6], [-250, -304.3]];
 export const AJUSTES = {
   /* "Arena Corinthians, Allianz Parque, Engenhão, Couto Pereira": só se briga do lado de fora */
   'estadio-neo-quimica-arena': { soFora: true }, 'estadio-allianz-parque': { soFora: true }, 'estadio-nilton-santos': { soFora: true },
@@ -83,8 +95,8 @@ export const AJUSTES = {
   /* Maracanã: o quarteirão reduzido como no Castelão (dono, 23/12/2026: "aprimore os arredores do maracanã pra ficar mais
      reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
      aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
-     o que o bairro andou */
-  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+     o que o bairro andou; e só com os quarteirões vizinhos (24/12/2026, `MAR_LIMITE`, acima) */
+  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -302, v0: -322, v1: 240 }, limite: MAR_LIMITE, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
@@ -158,7 +170,8 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     return [Object.assign({}, e, e.pts ? { pts: e.pts.map(([x, y]) => [r1(x + pc.d[0]), r1(y + pc.d[1])]) } : {}, e.u != null ? { u: r1(e.u + pc.d[0]), v: r1(e.v + pc.d[1]) } : {})]; });
   /* (o corte de mais de quatro cantos o dono desenhou de propósito: o quadro é o retângulo dele, e o polígono é o limite do
      que se pisa; fora dele a cena fica escurecida) */
-  const limite = corte.length > 4 ? corte : null;
+  /* (`limite`: o ajuste também pode dar o contorno — no quadro já girado —, quando o corte do dono é de quatro cantos) */
+  const limite = o.limite || (corte.length > 4 ? corte : null);
 
   /* O SÓLIDO e o meio dele */
   const solido = o.solido || solidoDe(ficha, true), su = solido.reduce((q, p) => q + p[0], 0) / solido.length, sv = solido.reduce((q, p) => q + p[1], 0) / solido.length;
