@@ -18314,6 +18314,92 @@ Fica diferente das fotos:
 A cena do Blender é a de conferência: o GLB, as vistas e a foto de cima ficam fora do repositório, como as do Castelão e do
 PV.
 
+## A fachada de fora do Maracanã pelas fotos do dono (dono, 24/12/2026)
+
+O dono viu as vistas de drone do Blender e perguntou: "Que visão esquisita da fachada externa do Maracanã é essa". Depois
+mandou cinco fotos de fora:
+- o drone por cima do estacionamento;
+- a de longe, de frente pro prédio de vidro do oeste;
+- a aérea por cima da rampa comprida do sul, com o pórtico "ESTÁDIO MÁRIO FILHO";
+- a panorâmica da rua;
+- a das colunas de perto.
+
+**Por que estava esquisita.** Eram dois erros:
+- **O Blender apagava a lona e a fachada.** Na hora de trazer o estádio, o `arredores.py` apagava tudo o que passava de 300 m
+  de lado, pra tirar o chão do gerador. O Maracanã tem 315 m, e lá se foram a lona e as galerias da fachada. Sobrou o fundo
+  branco do lance de cima, os pilares em caixa e um anel cinza solto, sem telhado.
+  - Agora só sai o que é chato e grande (menos de 0,3 m de altura).
+  - No Castelão e no PV, a regra nova apaga as mesmas duas peças da velha: o chão de 1400 m e o piso do estádio. Os dois
+    foram exportados de novo e conferidos peça por peça.
+- **A fachada não era a das fotos.** Eram pilares retos em caixa e uma laje lisa a 31,3 m.
+
+**O que as fotos mostram.** As alturas saem do perfil de brilho da foto de longe, entre duas colunas ao lado do prédio de
+vidro. A régua são os dois anéis das rampas (10,6 e 19,5 m) e o vão entre colunas (15,5 m). De baixo pra cima:
+
+| O quê | Altura |
+|---|---|
+| térreo, com os portões recuados | 0 a 3,9 m |
+| faixas brancas das lajes | 3,9–5,8; 6,3–7,8; 9,8–12,6 (o anel de baixo); 13,6–15,3; 18,3–20,4 m (o anel das rampas compridas) |
+| corredor de cima, alto e aberto | 20,4 a 27 m |
+| viga reta, onde as colunas encostam | 27 a 29 m |
+| vão escuro | 29 a 30,5 m |
+| viga redonda, gorda | 30,5 a 33,3 m |
+
+- **As 60 colunas** são escoras curvas. Nascem rente às faixas e vão se inclinando pra fora, uns 4,6 m, até a viga reta.
+  - Lá em cima, abrem em Y, com os lados curvos (o drone de frente).
+  - Por cima da viga redonda, cada uma vira uma nervura em arco, que acaba em cima dela.
+- **A viga redonda é solta.** Atrás dela, o alto é aberto: o drone vê, por cima dela, o terraço do alto das galerias, os
+  postes da lona e o campo lá dentro.
+- **As faixas** ficam 5,5 m pra dentro da frente da viga redonda (a linha da fachada medida no satélite), com o corredor
+  escuro atrás.
+- **O prédio de vidro** é uma caixa alta, de vidro escuro, entre duas colunas.
+  - Sai só uns 2,5 m da linha das faixas, e as colunas passam na frente dela lá em cima.
+  - Vai até uns 21 m, logo acima da faixa do anel das rampas (a foto de longe, ampliada).
+
+**No gerador** (`estadio_lowpoly.mjs`), três peças novas:
+- `fachada.perfis`: um desenho no plano do raio, varrido em volta do estádio inteiro. No Maracanã, a viga reta e a redonda.
+- `pilares.capitel`: a cabeça em Y. São fatias retangulares no plano da fachada, de baixo pra cima, ligadas uma na outra.
+- `galerias.tampa`: a laje de cima, do fundo da arquibancada até a linha de fora. No Maracanã, o terraço a 29,1 m, onde
+  ficam os postes da lona.
+
+**Na ficha:** o desenho de cada coluna (`PERFIL_COLUNA`, com a curva `CURVA_COL`), a cabeça (`CAPITEL_COL`), as duas vigas,
+as cinco faixas e a linha delas (`FACH_L`). Também mudaram:
+- o prédio de vidro: a caixa alta até 21 m, e o contorno do satélite, na frente, baixo e claro, como as coberturas brancas no
+  pé da caixa na foto do estacionamento;
+- uma "árvore" da lista do satélite, que caía dentro do prédio de vidro (era a faixa amarela da beira dele), saiu.
+
+Conferido:
+- **Nas vistas da bancada**, nos ângulos das fotos: o drone, as colunas de perto e a de longe.
+- **De dentro, nada muda.** A viga redonda não aparece do gramado. A faixa de céu, os postes e a lona ficam como estavam
+  (IMG_3813).
+- **A cena de dentro do jogo:** a máscara e os marcadores saem idênticos; muda só a imagem.
+  - As duas variantes do Fla-Flu estavam com os dados de antes do fundo dos gols (IMG_3813): os túneis, a máscara e a
+    arquibancada. Assadas de novo, agora batem com a base.
+- **Os arredores do jogo:** muda só a imagem. O sólido do estádio, que corta o chão dos arredores, sai igual nos 99
+  estádios.
+- **Os outros estádios de fachada não mudam.**
+  - Mineirão, PV, Beira-Rio e Morumbi, assados de novo, saem iguais aos do repositório.
+  - Castelão e Mangueirão, assados com o gerador de agora e com o do commit anterior, saem iguais pixel a pixel.
+  - A Fonte Nova difere da do repositório só em ruído de sombra (até 21 de 255, em 0,03% dos pixels).
+  - No caminho apareceu que a cena de dentro do Castelão no jogo é de 18/11, mais velha que a ficha dele (que mudou até
+    22/12). Ficou como está, pra decisão do dono.
+- **No Blender**, a cena dos arredores montada de novo, com vistas de drone e de rua nos ângulos das fotos: voltam a lona e a
+  fachada, e o drone de frente bate com o da foto (as colunas em Y, a viga reta, o vão, a viga redonda com as nervuras, o
+  terraço com os postes atrás). A vista de longe bate com a do estacionamento, com a caixa de vidro entre as colunas. As
+  vistas e o GLB ficam fora do repositório, como as outras.
+
+**O GLB do Blender sem o que a ficha tira dos arredores.** O exportador (`bancada.html`, `exportar3d`) levava tudo, e o salão
+baixo do prédio de vidro caía em cima da Rua Professor Eurico Rabelo, que no mapa de perto passa ali. Agora ele tira o que a
+ficha marca `arredores: false`, como a foto de cima do jogo já tirava. Só o Maracanã tem peças assim: o salão baixo e a
+marquise. A caixa alta de vidro passou a ir pros arredores: fica debaixo do terraço, longe da rua, e a foto de cima dos
+arredores sai igual, pixel a pixel.
+
+Fica diferente das fotos:
+- as janelas e os caixilhos das galerias de baixo: aqui é só o vão escuro;
+- o fundo do corredor de cima: aqui é escuro, e na foto tem trechos de parede clara com portas;
+- a beira recortada da lona, que a foto mostra ondulada por cima da fachada;
+- a altura do contorno baixo do prédio de vidro, que as fotos não mostram.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

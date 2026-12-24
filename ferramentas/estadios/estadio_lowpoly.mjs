@@ -1649,7 +1649,16 @@ export function construir(THREE, ficha) {
       if (fc.pilares.perfil) { const rc = raioDe(a, c), b0 = ponto(a, rc), es = fc.pilares.esp || 1.1;
         const sh = new THREE.Shape(fc.pilares.perfil.map(([dr, h]) => new THREE.Vector2(dr, h))), g = new THREE.ExtrudeGeometry(sh, { depth: es, bevelEnabled: false });
         g.translate(0, 0, -es / 2); const m = sombra(new THREE.Mesh(g, mat(fc.pilares.cor || '#f4f4ef', { flatShading: true })));
-        m.position.set(b0[0], 0, -b0[1]); m.rotation.y = a * RAD; cena.add(m); continue; }
+        m.position.set(b0[0], 0, -b0[1]); m.rotation.y = a * RAD; cena.add(m);
+        /* A CABEÇA EM Y (o Maracanã; as fotos de fora de 24/12/2026 — o drone de frente: a coluna se abre, com os lados curvos,
+           onde encosta na viga reta). `capitel: [[altura, meia largura, pra fora do contorno, meio fundo], ...]`, de baixo pra
+           cima: fatias retangulares no plano da fachada, ligadas uma na outra (as de cima e de baixo ficam dentro da coluna e da
+           viga, sem tampa) */
+        if (fc.pilares.capitel) { const fs = fc.pilares.capitel, cs = Math.cos(a * RAD), sn = Math.sin(a * RAD);
+          const canto = ([h, w, dr, f], sw, sf) => { const r = rc + dr + sf * f; return P(cs * r - sn * sw * w, sn * r + cs * sw * w, h); };
+          for (let k = 0; k < fs.length - 1; k++) for (const [s1, f1, s2, f2] of [[-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1]])
+            Tc.quad(canto(fs[k], s1, f1), canto(fs[k], s2, f2), canto(fs[k + 1], s2, f2), canto(fs[k + 1], s1, f1), fc.pilares.cor || '#f4f4ef'); }
+        continue; }
       const comp = Math.hypot(w1[0] - w0[0], w1[1] - w0[1], alt);
       const m = sombra(new THREE.Mesh(new THREE.BoxGeometry(fc.pilares.esp || 1.1, comp, fc.pilares.fundo || 2.2), mat(fc.pilares.cor || '#f4f4ef')));
       m.position.set((w0[0] + w1[0]) / 2, alt / 2, -(w0[1] + w1[1]) / 2);
@@ -1681,6 +1690,10 @@ export function construir(THREE, ficha) {
     const hEG = x => Array.isArray(x) ? [x[0], x[1] == null ? esp : x[1], x[2] == null ? gd : x[2]] : [x, esp, gd];
     for (const x of g.pisos || []) { const [h, e2, g2] = hEG(x); laje(g.dentro, g.fora, h, g.corPiso || '#cfccc2'); faixaV(g.fora, 0, h - e2, h + g2, g.cor || '#eeede7'); }
     for (const x of g.bordas || []) { const [h, e2, g2] = hEG(x); faixaV(g.fora, 0.05, h - e2, h + g2, g.cor || '#eeede7'); }
+    /* (`tampa: [altura, até]`: a laje de cima, do fundo até `até` metros pra fora do contorno de fora — o Maracanã: o terraço
+       do alto das galerias, onde ficam os postes da lona, por trás da viga redonda) */
+    if (g.tampa) { const [ht, dt] = g.tampa, q = (ang, c, dr) => { const w = ponto(ang, raioDe(ang, c) + dr); return P(w[0], w[1], ht); };
+      for (let a = A0; a < A1 - 1e-6; a += passo) Gm.quad(q(a, g.dentro, 0), q(a, g.fora, dt), q(a + passo, g.fora, dt), q(a + passo, g.dentro, 0), g.corPiso || '#cfccc2'); }
     /* (`faixas: [[de, até, cor, recuo], ..]`: faixas em pé de outra cor, `recuo` metros pra dentro da beira de fora — os portões
        de grade do térreo do Maracanã) */
     for (const [h0, h1, cor, rc] of g.faixas || []) faixaV(g.fora, -(rc || 0), h0, h1, cor);
@@ -1690,6 +1703,18 @@ export function construir(THREE, ficha) {
       laje(g.fora, d.fora, d.h, d.corPiso || '#d6d3c8');
       faixaV(d.fora, 0, d.h - 0.7, d.h + gdd, d.cor || '#eeede7'); faixaV(d.fora, -0.3, 0, d.h - 0.7, d.corVao || '#3f4144'); }
     if (!Gm.vazia) cena.add(Gm.malha());
+  }
+  /* ---- OS ANÉIS DE PERFIL (o Maracanã; dono, 24/12/2026, com cinco fotos de fora: "Que visão esquisita da fachada externa do
+     Maracanã é essa"): um desenho no plano do raio, `pontos: [[pra fora do contorno, altura], ...]`, varrido em volta do estádio
+     inteiro — no Maracanã, a viga reta onde as colunas encostam e a viga redonda do alto, por cima dela.
+     `fachada.perfis: [{ contorno, pontos, cor, passo, fechado }]` (`fechado`: o último ponto volta ao primeiro) ---- */
+  for (const pf of fc.perfis || []) {
+    const c = pf.contorno || fc.contorno || lim.fora, passo = pf.passo || 2, Fm = Malha(), pts = pf.pontos, n = pts.length, cr = pf.cor || '#e9e6de';
+    for (let a = 0; a < 360 - 1e-6; a += passo) { const r0 = raioDe(a, c), r1 = raioDe(a + passo, c);
+      for (let k = 0; k < n - (pf.fechado ? 0 : 1); k++) { const [d0, h0] = pts[k], [d1, h1] = pts[(k + 1) % n];
+        const q00 = ponto(a, r0 + d0), q10 = ponto(a + passo, r1 + d0), q01 = ponto(a, r0 + d1), q11 = ponto(a + passo, r1 + d1);
+        Fm.quad(P(q00[0], q00[1], h0), P(q10[0], q10[1], h0), P(q11[0], q11[1], h1), P(q01[0], q01[1], h1), cr); } }
+    if (!Fm.vazia) cena.add(Fm.malha());
   }
   /* ---- O ANEL DE LUZ (o Castelão; as fotos do meio do campo): atrás da última fileira do lance de cima, a faixa de vidro
      claro em volta do estádio inteiro e, logo acima, a fileira de refletores pretos presos debaixo da cobertura.

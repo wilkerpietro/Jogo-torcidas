@@ -1371,7 +1371,10 @@ novos = [o for o in bpy.data.objects if o not in antes and o.type == 'MESH']
 for o in list(novos):
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     ex = max(b.x for b in bb) - min(b.x for b in bb); ey = max(b.y for b in bb) - min(b.y for b in bb); ez = max(b.z for b in bb) - min(b.z for b in bb)
-    if ex > 300 or ey > 300 or (ez < 0.05 and ex * ey > 20000):     # (o chão do gerador: o chão é o nosso)
+    # (o chão do gerador: o chão é o nosso. Só o que é CHATO e grande: antes ia tudo o que passava de 300 m, e o Maracanã, de
+    # 315 m, perdeu a lona e as galerias da fachada — o dono, 24/12/2026: "Que visão esquisita da fachada externa do Maracanã
+    # é essa". No Castelão e no PV, a regra nova apaga as mesmas duas peças da velha: o chão de 1400 m e o piso do estádio)
+    if ez < 0.3 and (ex > 300 or ey > 300 or ex * ey > 20000):
         bpy.data.objects.remove(o); novos.remove(o)
 for o in novos:
     if len(o.data.polygons) > 100000:
