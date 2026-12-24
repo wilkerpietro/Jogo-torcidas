@@ -84,9 +84,7 @@ export const AJUSTES = {
      reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
      aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
      o que o bairro andou */
-  /* (as árvores do satélite em ordem, na calçada e em fileiras, fora do asfalto — dono, 24/12/2026: "Tem árvore no meio da
-     rua, corrija e organize isso"; arredores.mjs) */
-  'estadio-maracana': { perto: true, arvoresEmOrdem: true, reservas: [MAR_COMPLEXO], quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -332 }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
@@ -196,7 +194,9 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.furo ? { furo: o.furo } : {}),
-    ...(o.arvoresEmOrdem ? { arvoresEmOrdem: true } : {}),
+    /* (as árvores do satélite em ordem, na calçada e em fileiras, fora do asfalto, em toda cena do mapa — arredores.mjs;
+       `arvoresEmOrdem: false` no ajuste desliga) */
+    ...(o.arvoresEmOrdem === false ? { arvoresEmOrdem: false } : {}),
     vista: [quadro.cu - quadro.u * 0.25, 170, quadro.cv + quadro.v * 1.1, quadro.cu, 0, quadro.cv] }, o.soFora ? { soFora: true } : {});
 
   /* OS PORTÕES: de cada entrada marcada, anda-se em direção ao meio do campo pelo chão até ele acabar — é a parede do

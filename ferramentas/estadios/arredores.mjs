@@ -93,27 +93,43 @@ export function preparar(ficha) {
   /* AS ÁRVORES EM ORDEM (dono, 24/12/2026, na vista de rua do Maracanã: "Tem árvore no meio da rua, corrija e organize isso").
      A mancha de árvores do satélite (`arvores`: o retângulo da copa e quantas árvores) sorteava os troncos dentro do
      retângulo; a copa cobre a rua, então o tronco caía no asfalto, e onde o quarteirão foi reduzido a mancha ficava em cima
-     da rua que chegou. Com `arvoresEmOrdem`, cada mancha vira árvores postas:
+     da rua que chegou. Em toda cena do mapa de verdade (cada estádio é uma cena de arredores diferente; `arvoresEmOrdem:
+     false` desliga), cada mancha vira árvores postas — o molde dos 9 quarteirões (`padrao`) já põe as dele na calçada:
      - na calçada: dos dois lados de cada rua, um tronco a cada 8 m (contados do começo da rua, pra fileira seguir de uma
        mancha pra outra), a 0,9 m do meio-fio, onde a mancha cobre (com 3 m de folga), até o tanto de árvores dela. Fica longe
        do cruzamento (a 2,5 m do asfalto da outra rua) e de prédio;
      - o resto da mancha, no chão livre de dentro dela (a esplanada, o estacionamento, a praça, o quintal): em fileiras de
-       7 m no rumo da rua mais perto, a 1,5 m do asfalto e a 2,5 m de prédio, de lote de casa e do estádio, no mínimo;
-     - entre duas árvores, 5 m no mínimo.
-     A mancha continua guardando o lugar dela das casas (acima), como antes: os lotes não mudam. */
+       7 m no rumo da rua mais perto, a 1,5 m do asfalto e a 2,5 m de prédio, de lote de casa e do estádio, no mínimo; a
+       mancha de poucas árvores pra tanto chão espalha as dela pela mancha toda (cada uma no ponto da grade mais longe das
+       outras), em vez de juntá-las no meio;
+     - a mancha no verde desenhado (o piso verde do entorno: a mata, o canteiro, o gramado do parque) fica solta, como no
+       mato, a 3 m uma da outra (a copa fechada da mata do satélite) — a mata da UFMG no Mineirão, o parque do lago no
+       Beira-Rio;
+     - entre duas árvores, 5 m no mínimo (3 m no verde).
+     O piso de pedra desenhado no entorno (a rampa, o ladrilho) e a água não levam árvore. A mancha continua guardando o
+     lugar dela das casas (acima), como antes: os lotes não mudam. */
   let entorno = ar.entorno || [];
-  if (ar.arvoresEmOrdem) {
+  if (ar.arvoresEmOrdem !== false && !ar.padrao) {
     const rd = x => Math.round(x * 100) / 100, bloq = new Uint8Array(GW * GH);
     for (const p of osm.predios) pintarPoli(p.pts, 1, bloq);
     for (const a of osm.areas) if (/pitch|railway|water|swimming/.test(a.tipo) && a.pts.length > 3) pintarPoli(a.pts, 1, bloq);
     for (const p of ar.pisos || []) if (p.tira && !p.larg) pintarPoli(p.pts, 1, bloq);
-    for (const e of entorno) if (e.tipo === 'piso' && e.pts) pintarPoli(e.pts, 1, bloq);
+    /* (o verde: o matiz entre o amarelo-esverdeado e o verde-água, com cor de verdade — o cinza do ladrilho e o azul do lago não) */
+    const verdeDe = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      return mx === g && mx - mn >= 0.12 * (mx + mn) && (b - r) / (mx - mn) <= 0.83; };
+    const verde = new Uint8Array(GW * GH);
+    for (const e of entorno) if (e.tipo === 'piso' && e.pts) pintarPoli(e.pts, 1, verdeDe(e.cor) ? verde : bloq);
     for (let q = 0; q < ocup.length; q++) if (ocup[q] === 2) bloq[q] = 1;
     const perto = (u, v, raio, f) => { for (let a = -raio; a <= raio; a += 0.5) for (let b = -raio; b <= raio; b += 0.5) { if (a * a + b * b > raio * raio) continue;
       const q = cel(u + a, v + b); if (q >= 0 && f(q)) return true; } return false; };
     const noQuadro = (u, v) => Math.abs(u - cu) < MU - 2 && Math.abs(v - cv) < MV - 2;
-    const manchas = entorno.filter(e => e.tipo === 'arvores' && e.w && e.d && e.n), postas = new Map(manchas.map(e => [e, []])), todas = [];
-    const longe = (u, v) => todas.every(t => Math.hypot(t[0] - u, t[1] - v) >= 5);
+    const manchas = entorno.filter(e => e.tipo === 'arvores' && e.w && e.d && e.n), postas = new Map(manchas.map(e => [e, []]));
+    /* (as postas numa grade de 5 m, pra conferir a distância só com as vizinhas: a mata do Beira-Rio passa de mil árvores) */
+    const grade5 = new Map(), ch5 = (i, j) => i * 65536 + j;
+    const longe = (u, v, dm = 5) => { const i0 = Math.floor(u / 5), j0 = Math.floor(v / 5);
+      for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const t of grade5.get(ch5(i, j)) || []) if (Math.hypot(t[0] - u, t[1] - v) < dm) return false;
+      return true; };
+    const por = (e, t) => { postas.get(e).push(t); const k = ch5(Math.floor(t[0] / 5), Math.floor(t[1] / 5)); if (!grade5.has(k)) grade5.set(k, []); grade5.get(k).push(t); };
     const hash = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); };
     /* (a calçada: os pontos de 8 em 8 m de cada rua; cada um vai pra mancha de meio mais perto que o cobre) */
     const PASSO = 8, cand = new Map(manchas.map(e => [e, []]));
@@ -130,20 +146,36 @@ export function preparar(ficha) {
           if (m) cand.get(m).push([u, v, dm]); }
         s0 += L; } }
     for (const e of manchas) for (const [u, v] of cand.get(e).sort((a, b) => a[2] - b[2])) { if (postas.get(e).length >= e.n) break;
-      if (!longe(u, v)) continue; const t = [rd(u), rd(v), rd(2 + hash(u, v) * 0.8)]; postas.get(e).push(t); todas.push(t); }
+      if (!longe(u, v)) continue; por(e, [rd(u), rd(v), rd(2 + hash(u, v) * 0.8)]); }
     /* (o chão livre de dentro da mancha: a grade de 7 m no rumo da rua mais perto, presa no zero do quadro, pra duas manchas
        vizinhas no mesmo rumo caírem nas mesmas fileiras) */
-    const F = 7;
+    const F = 7, livre = (u, v, q) => !(q < 0 || via[q] || bloq[q] || !noQuadro(u, v) || perto(u, v, 1.5, qq => via[qq] === 1) || perto(u, v, 2.5, qq => bloq[qq]));
     for (const e of manchas) { let falta = e.n - postas.get(e).length; if (falta <= 0) continue;
+      /* (no verde: solta, como no mato — os pontos do sorteio vêm do lugar da mancha, não da ordem das fichas) */
+      let chao = 0, noVerde = 0;
+      for (let a = -e.w / 2 + 1; a < e.w / 2; a += 2) for (let b = -e.d / 2 + 1; b < e.d / 2; b += 2) { const q = cel(e.u + a, e.v + b); if (q < 0 || via[q] || bloq[q]) continue; chao++; if (verde[q]) noVerde++; }
+      if (chao && noVerde * 2 >= chao) {
+        for (let k = 0; k < e.n * 16 && falta > 0; k++) {
+          const u = e.u + (hash(e.u + k * 1.618, e.v - k * 2.414) - 0.5) * e.w, v = e.v + (hash(e.v + k * 3.303, e.u + k * 0.577) - 0.5) * e.d;
+          if (!livre(u, v, cel(u, v)) || !longe(u, v, 3)) continue;
+          por(e, [rd(u), rd(v), rd(2.4 + hash(v, u) * 2)]); falta--; }
+        continue; }
       let mp = null; for (const r of ruas) for (let i = 0; i < r.pts.length - 1; i++) { const d = dSeg(e.u, e.v, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]); if (!mp || d < mp.d) mp = { d, a: r.pts[i], b: r.pts[i + 1] }; }
       const Lm = mp ? Math.hypot(mp.b[0] - mp.a[0], mp.b[1] - mp.a[1]) || 1 : 1, tx = mp ? (mp.b[0] - mp.a[0]) / Lm : 1, ty = mp ? (mp.b[1] - mp.a[1]) / Lm : 0;
       const a0 = Math.round((e.u * tx + e.v * ty) / F), b0 = Math.round((-e.u * ty + e.v * tx) / F), N = Math.ceil(Math.hypot(e.w, e.d) / 2 / F) + 1, lista = [];
       for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { const a = (a0 + i) * F, b = (b0 + j) * F, u = a * tx - b * ty, v = a * ty + b * tx;
         if (Math.abs(u - e.u) > e.w / 2 || Math.abs(v - e.v) > e.d / 2) continue;
-        const q = cel(u, v); if (q < 0 || via[q] || bloq[q] || !noQuadro(u, v) || perto(u, v, 1.5, qq => via[qq] === 1) || perto(u, v, 2.5, qq => bloq[qq])) continue;
+        if (!livre(u, v, cel(u, v))) continue;
         lista.push([u, v, Math.hypot(u - e.u, v - e.v)]); }
-      for (const [u, v] of lista.sort((x, y) => x[2] - y[2])) { if (falta <= 0) break; if (!longe(u, v)) continue;
-        const t = [rd(u), rd(v), rd(2.4 + hash(u, v) * 2)]; postas.get(e).push(t); todas.push(t); falta--; } }
+      /* (a mancha de poucas árvores pra tanto chão espalha as dela pela mancha toda, nas fileiras da grade: a primeira no
+         ponto do meio, cada outra no ponto mais longe das que já estão nela — as da calçada contam —, com buracos iguais) */
+      lista.sort((x, y) => x[2] - y[2]);
+      const dm = lista.map(p => postas.get(e).reduce((m, t) => Math.min(m, Math.hypot(t[0] - p[0], t[1] - p[1])), Infinity)), usado = new Uint8Array(lista.length);
+      while (falta > 0) { let k = -1;
+        for (let i = 0; i < lista.length; i++) if (!usado[i] && (k < 0 || dm[i] > dm[k] + 1e-6)) k = i;
+        if (k < 0) break; usado[k] = 1; const [u, v] = lista[k]; if (!longe(u, v)) continue;
+        por(e, [rd(u), rd(v), rd(2.4 + hash(u, v) * 2)]); falta--;
+        for (let i = 0; i < lista.length; i++) if (!usado[i]) dm[i] = Math.min(dm[i], Math.hypot(lista[i][0] - u, lista[i][1] - v)); } }
     entorno = entorno.flatMap(e => { if (!postas.has(e)) return [e]; const pts = postas.get(e); return pts.length ? [{ tipo: 'arvores', pts }] : []; });
   }
   const andavel = (u, v) => { const q = cel(u, v); return q >= 0 && (via[q] > 0 || piso[q] > 0) && (!ar.limite || dentroPoli(ar.limite, u, v)); };

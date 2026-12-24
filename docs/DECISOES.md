@@ -18451,6 +18451,52 @@ Conferido:
   - As árvores saem do meio da rua e ficam na calçada, de folhas, como as do mapa.
   - Das 210 árvores postas, 93 já têm árvore do mapa a menos de 4,5 m (fica a do mapa) e 1 caía na guarita. Entram 116.
 
+## As árvores em ordem em todas as cenas de arredores (dono, 24/12/2026)
+
+**A pergunta.** Depois das árvores do Maracanã, o dono perguntou: "Tem a noção que cada estádio desse vai ser uma cena
+diferente de arredores do estádio?". Sim, e a correção não podia ficar só no Maracanã.
+- O jogo tem 99 cenas de arredores: 91 estádios e mais 8 variantes dos estádios de dois clubes, com outros bondes.
+- 23 cenas vêm do mapa de verdade (o OSM com as marcas do dono, ou os arredores escritos à mão na ficha).
+- As outras 68 são o molde dos 9 quarteirões (`arredores_padrao.mjs`). O molde já põe as árvores dele na calçada.
+
+**O que mudou.** As árvores em ordem (`arredores.mjs`, a seção acima) passaram a valer em toda cena do mapa de verdade.
+`arvoresEmOrdem: false` no ajuste do estádio desliga; o Maracanã não tem mais o ajuste próprio. Ao levar a regra pros
+outros estádios, apareceram dois defeitos dela, e os dois foram corrigidos:
+- **O verde desenhado sumia.** A regra tirava a árvore de todo piso desenhado do entorno. No Maracanã esses pisos são as
+  rampas de ladrilho, mas no Mineirão são a mata da UFMG e os canteiros, e no Beira-Rio o parque do lago. A mata do
+  Mineirão caiu de 879 árvores pra 139, e o parque do Beira-Rio de 1383 pra 179.
+  - Agora o piso verde (o matiz do verde, com cor de verdade) leva árvore, e o cinza do ladrilho e o azul da água não.
+  - No verde, a árvore fica solta, como no mato, a 3 m uma da outra. A copa fechada da mata do satélite chega a uma árvore
+    a cada 11 m², e com 4 m entre os troncos o sorteio não cabia.
+- **A mancha de poucas árvores se juntava no meio.** No chão de pedra, as árvores iam pros pontos da grade de 7 m mais
+  perto do meio da mancha. Doze árvores numa mancha de 30 × 70 m, no Couto Pereira, viravam um tufo de 3 × 4.
+  - Agora a primeira fica no ponto do meio, e cada outra no ponto da grade mais longe das que já estão na mancha (as da
+    calçada contam). As fileiras continuam, com buracos iguais.
+
+**O resultado, cena por cena.** Os números são de árvores no asfalto e em prédio, antes e agora.
+
+| Cena | Antes | Agora | Árvores postas |
+|---|---|---|---|
+| Mineirão | 41 e 1 | 0 e 0 | 787 (cabem ~806 no quadro, fora da rua) |
+| Beira-Rio | 33 e 18 | 0 e 0 | 1042 (cabem ~1118) |
+| Serra Dourada | 7 e 0 | 0 e 0 | 52 (cabem ~54) |
+| Couto Pereira | 4 e 1 | 0 e 0 | 16 (cabem ~17) |
+| Independência | 0 e 0 | 0 e 0 | 12, agora em fileira |
+| Maracanã | 0 e 0 | 0 e 0 | 210: 4 mudaram de lugar, espalhadas na mancha |
+
+- No Couto Pereira, a mancha grande do nordeste (46 árvores) fica fora do quadro da cena. Antes ela também não aparecia.
+- Nas 91 cenas, nenhum tronco fica no asfalto nem em prédio: 2119 árvores nas 23 do mapa e 5405 nas 68 do molde.
+
+**Conferido.**
+- As 8 cenas assadas de novo saem com "caminho até o portão: todos" e com os mesmos lotes e casas.
+- No dado (`arredores_cenas.js`) só muda a imagem.
+- A cena de dentro dos estádios não passa por aqui e não muda.
+- **Um resto antigo, deixado como estava:** os `assentos` do Couto Pereira e do Independência.
+  - Os `assentos` dizem onde aparece, na arquibancada, quem entra pelo portão.
+  - As duas cenas foram assadas em 17/11, e a conta deles mudou depois.
+  - Assados hoje, o bloco do Couto Pereira ficaria com 1 a 3 fileiras de fundo em vez de um bloco.
+  - O dado guardou os valores de antes; isso fica pra ver à parte.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
