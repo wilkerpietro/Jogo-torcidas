@@ -83,6 +83,9 @@ export function preparar(ficha) {
       for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], L = Math.hypot(bx - ax, by - ay); if (L < 1) continue;
         const tx = (bx - ax) / L, ty = (by - ay) / L, nx = -ty * lado, ny = tx * lado, rec = r.larg / 2 + calc + 0.3;
         while (s + 6 <= L) { const w = Math.min(L - s, eixo ? 7 + rnd() * 6 : 7 + rnd() * 5), d0 = 15 + rnd() * 9, fu = ax + tx * (s + w / 2) + nx * rec, fv = ay + ty * (s + w / 2) + ny * rec;
+          /* (`lotesSo`: a casa inventada só nasce dentro desses contornos — o Mineirão, em que fora do São José o outro lado
+             das avenidas é a UFMG, o Mineirinho e a mata, sem casa) */
+          if (ar.lotesSo && !ar.lotesSo.some(pg => dentroPoli(pg, fu, fv))) { s += 2; continue; }
           let d = 0; for (const dd of [d0, d0 * 0.75, 10.5, 8]) if (cabe(fu, fv, tx, ty, nx, ny, w, dd)) { d = dd; break; }
           if (d) { marcar(fu, fv, tx, ty, nx, ny, w, d); const h = rnd(), g = rnd();
             const o = eixo ? (h < 0.28 ? { tipo: 'casa', placa: true, alt: 3.7 } : h < 0.5 ? { tipo: 'sobrado', placa: true, alt: 6.8 } : h < 0.72 ? { tipo: 'predio', alt: 9 + 3 * Math.floor(g * 3), placa: g < 0.5 } : h < 0.8 ? { tipo: 'galpao', alt: 6 } : { tipo: 'sobrado', alt: 6.4 })

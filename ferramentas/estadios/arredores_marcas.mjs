@@ -41,6 +41,21 @@ import { GIGANTINHO, ARVORES as BEI_ARVORES, MATA as BEI_MATA, LAGO as BEI_LAGO 
 
 const RAD = Math.PI / 180;
 
+/* O MINEIRÃO NO MEIO DE QUATRO AVENIDAS (dono, 24/12/2026, "Encolher a esplanada": "as avenidas e o que fica do outro lado
+   (quadras da UFMG, Mineirinho, São José, mata) chegam perto do estádio, como no Castelão, com a entrada na calçada"). No
+   mapa de perto (arredores/estadio-mineirao.aproximar.json) a Oscar Paschoal, a Abrahão Caram, a Rei Pelé e a Carlos Luz
+   chegaram a 6 m das tendas. As contas são no quadro girado delas — X' ao longo da Oscar Paschoal e da Rei Pelé, 28° do
+   rumo das marcas; Y' ao longo da Abrahão Caram —, já com as avenidas no lugar novo:
+   · o que se pisa: da Carlos Luz até 25 m além dela (o estacionamento da visitante, X' -240) até a primeira fileira de
+     casas do São José além da Abrahão Caram (X' 270), e de 40 m de mata além da Rei Pelé (Y' -225) à beira das quadras da
+     UFMG além da Oscar Paschoal (Y' 225); o quadro é a caixa disso no rumo da cena;
+   · casa inventada só no São José (além da Abrahão Caram e ao sul da Av. das Palmeiras, X' > 196 e Y' < -80): do outro
+     lado das outras avenidas é a UFMG, o Mineirinho e a mata, sem casa */
+const MIN_GIRO = 28 * RAD, minDoGiro = ([x, y]) => [Math.round((x * Math.cos(MIN_GIRO) - y * Math.sin(MIN_GIRO)) * 10) / 10, Math.round((x * Math.sin(MIN_GIRO) + y * Math.cos(MIN_GIRO)) * 10) / 10];
+const MIN_LIMITE = [[-240, -225], [270, -225], [270, 225], [-240, 225]].map(minDoGiro);
+const MIN_SAO_JOSE = [[196, -80], [900, -80], [900, -900], [196, -900]].map(minDoGiro);
+const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...pts.map(p => p[0])), v0: Math.min(...pts.map(p => p[1])), v1: Math.max(...pts.map(p => p[1])) });
+
 /* O QUE CADA ESTÁDIO TEM DE DIFERENTE (as respostas do dono, 17/11/2026) */
 /* O LADO DO COMPLEXO DO MARACANÃ (dono, 23/12/2026: "Bote o street view pra modelar as casas ao redor"): com as casas do
    Street View no lugar (casas_streetview.py), a casa inventada do lote só ficava onde o mapa não tem prédio — e, conferido no
@@ -106,7 +121,8 @@ export const AJUSTES = {
   /* Mineirão (dono, 23/12/2026, com a foto aérea das placas solares): o Mineirinho em pé (o mapa só tem o contorno dele, e a
      casa do mapa sai rasa debaixo da cúpula), a mata da UFMG do lado sudeste sem casas dentro, os canteiros verdes da esplanada
      e as árvores do satélite em volta */
-  'estadio-mineirao': { predios: { 'Estádio Jornalista Felipe Drummond': { h: 0.3 } }, reservas: [...MATA_AR, ...MIN_VERDES],
+  'estadio-mineirao': { perto: true, quadro: caixaDe(MIN_LIMITE), limite: MIN_LIMITE, lotesSo: [MIN_SAO_JOSE],
+    predios: { 'Estádio Jornalista Felipe Drummond': { h: 0.3 } }, reservas: [...MATA_AR, ...MIN_VERDES],
     entorno: [{ ...MINEIRINHO, w: 2 * MINEIRINHO.r, d: 2 * MINEIRINHO.r },
       ...MATA_AR.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5f7f4f' })), ...MIN_VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
       ...ARVORES_MATA.map(([u, v]) => ({ tipo: 'arvores', u, v, w: 22, d: 22, n: 4 })), ...MIN_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],
@@ -144,9 +160,13 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   /* O QUARTEIRÃO REDUZIDO (aproximar_arredores.py, dono, 23/12/2026): os pedaços do bairro que andaram até o estádio levam
      junto as marcas do dono e o entorno que estava neles; o entorno que ficou debaixo de onde eles chegaram sai. (Os pedaços
      estão no rumo do levantamento, como as marcas) */
-  const pedacos = (o.pedacos || []).map(pc => Object.assign({}, pc, { chegou: pc.poli.map(([x, y]) => [x + pc.d[0], y + pc.d[1]]) }));
+  const pedacos = (o.pedacos || []).map(pc => Object.assign({ camada: 0 }, pc, { chegou: pc.poli.map(([x, y]) => [x + pc.d[0], y + pc.d[1]]) }));
   const doPedaco = (u, v) => pedacos.find(pc => dentroPoli(pc.poli, u, v));
-  const coberto = (u, v) => !doPedaco(u, v) && pedacos.some(pc => dentroPoli(pc.chegou, u, v));
+  /* (coberto: o que ficou, debaixo de um pedaço que chegou; ou o que andou, debaixo de um pedaço de camada mais alta — o
+     canto que leva o cruzamento chega por cima do lado) */
+  const coberto = (u, v) => { const pc = doPedaco(u, v);
+    if (!pc) return pedacos.some(q => dentroPoli(q.chegou, u, v));
+    return pedacos.some(q => q.camada > pc.camada && dentroPoli(q.chegou, u + pc.d[0], v + pc.d[1])); };
   const anda = (u, v) => { const pc = doPedaco(u, v); return pc ? [r1(u + pc.d[0]), r1(v + pc.d[1])] : [u, v]; };
   const pontos = [...M.pontos, ...(o.extras || [])].map(p => { if (coberto(p.u, p.v)) console.warn(ficha.id + ': marca debaixo do pedaço que chegou', p);
     return Object.assign({}, p, (([u, v]) => ({ u, v }))(gira(anda(p.u, p.v)))); });
@@ -157,8 +177,9 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const quadro = { u: r1((u1 - u0) / 2), v: r1((v1 - v0) / 2), cu: r1((u0 + u1) / 2), cv: r1((v0 + v1) / 2) };
   /* (o entorno: o que a ficha marca `arredores: false` não vai pra cena dos arredores; o resto anda com o pedaço em que está,
      ou sai, se ficou debaixo de um) */
+  /* (`entornoAndado`: o mapa de perto já trouxe o entorno andado e partido nos pedaços — aproximar_arredores.py, `leva_entorno`) */
   const entorno = (o.entorno || []).filter(e => e.arredores !== false).flatMap(e => {
-    if (!pedacos.length) return [e];
+    if (!pedacos.length || o.entornoAndado) return [e];
     const c = e.pts ? e.pts.reduce((q, p) => [q[0] + p[0] / e.pts.length, q[1] + p[1] / e.pts.length], [0, 0]) : [e.u, e.v];
     if (c[0] == null || isNaN(c[0])) return [e];
     const pc = doPedaco(c[0], c[1]);
@@ -167,6 +188,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     const cantos = e.pts || (e.w ? [[e.u - e.w / 2, e.v - (e.d || e.w) / 2], [e.u + e.w / 2, e.v - (e.d || e.w) / 2], [e.u + e.w / 2, e.v + (e.d || e.w) / 2], [e.u - e.w / 2, e.v + (e.d || e.w) / 2]] : []);
     if (!pc && [c, ...cantos].some(([x, y]) => pedacos.some(q => dentroPoli(q.chegou, x, y)))) return [];
     if (!pc) return [e];
+    if ([c, ...cantos].some(([x, y]) => pedacos.some(q => q.camada > pc.camada && dentroPoli(q.chegou, x + pc.d[0], y + pc.d[1])))) return [];
     return [Object.assign({}, e, e.pts ? { pts: e.pts.map(([x, y]) => [r1(x + pc.d[0]), r1(y + pc.d[1])]) } : {}, e.u != null ? { u: r1(e.u + pc.d[0]), v: r1(e.v + pc.d[1]) } : {})]; });
   /* (o corte de mais de quatro cantos o dono desenhou de propósito: o quadro é o retângulo dele, e o polígono é o limite do
      que se pisa; fora dele a cena fica escurecida) */
@@ -206,7 +228,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     ...(o.tiras || []).map(t => ({ pts: t, tira: true }))
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.furo ? { furo: o.furo } : {}),
+  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.lotesSo ? { lotesSo: o.lotesSo } : {}), ...(o.furo ? { furo: o.furo } : {}),
     /* (as árvores do satélite em ordem, na calçada e em fileiras, fora do asfalto, em toda cena do mapa — arredores.mjs;
        `arvoresEmOrdem: false` no ajuste desliga) */
     ...(o.arvoresEmOrdem === false ? { arvoresEmOrdem: false } : {}),

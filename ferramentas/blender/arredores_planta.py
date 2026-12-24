@@ -63,14 +63,18 @@ log = lambda *a: print(*a, flush=True)
 PEDACOS = d.get('pedacos') or []
 if PEDACOS:
     from shapely import affinity as _af
-    _PG = [(Polygon(pc['poli']).buffer(0), tuple(pc['d'])) for pc in PEDACOS]
-    _CHEGOU = [_af.translate(g, dx, dy) for g, (dx, dy) in _PG]
+    # (`camada`: onde dois pedaços chegam no mesmo lugar, o de camada mais alta — o canto que leva o cruzamento — fica por cima)
+    _PG = [(Polygon(pc['poli']).buffer(0), tuple(pc['d']), pc.get('camada', 0)) for pc in PEDACOS]
+    _CHEGOU = [(_af.translate(g, dx, dy), k) for g, (dx, dy), k in _PG]
 
     def anda_ponto(u, v):
         pt = Point(u, v)
-        for g, (dx, dy) in _PG:
-            if g.contains(pt): return (u + dx, v + dy)
-        if any(g.contains(pt) for g in _CHEGOU): return None
+        for g, (dx, dy), k in _PG:
+            if g.contains(pt):
+                q_ = Point(u + dx, v + dy)
+                if any(k2 > k and c2.contains(q_) for c2, k2 in _CHEGOU): return None
+                return (u + dx, v + dy)
+        if any(g.contains(pt) for g, _ in _CHEGOU): return None
         return (u, v)
     _n0 = len(P['pontos']); _novos = []
     for pt in P['pontos']:
@@ -80,7 +84,7 @@ if PEDACOS:
     MU, MV = d['meia']
     if SAT.shape[:2] == (int(round(4 * MV)), int(round(4 * MU))):
         _sat = SAT.copy()
-        for g, (dx, dy) in _PG:
+        for g, (dx, dy), _k in sorted(_PG, key=lambda x_: x_[2]):
             m_ = Image.new('L', (SAT.shape[1], SAT.shape[0]), 0)
             ImageDraw.Draw(m_).polygon([((x + MU) * 2, (MV - y) * 2) for x, y in g.exterior.coords], fill=255)
             mk_ = np.asarray(m_) > 0; ys_, xs_ = np.nonzero(mk_)

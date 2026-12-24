@@ -18566,6 +18566,82 @@ mostra telhado e o mapa não tem prédio.
 - Todos os bondes nascem em rua andável dentro do limite, na cena de base e nas duas do Fla×Flu.
 - A planta do Blender leva cada bonde até a entrada dele: 206, 194 e 194 m os da casa; 405, 505 e 505 m os da visitante.
 
+## O Mineirão no meio das quatro avenidas, sem a esplanada (dono, 24/12/2026)
+
+**O pedido.** "Pode seguir pro Mineirão agora." Perguntado como encolher, o dono escolheu "Encolher a esplanada": "as avenidas
+e o que fica do outro lado (quadras da UFMG, Mineirinho, São José, mata) chegam perto do estádio, como no Castelão, com a
+entrada na calçada. A caminhada fica curta, mas o Mineirão deixa de parecer o de verdade". Vem junto o que a opção anterior
+tinha: casa inventada só onde há casa, as casas do São José pelo Street View, o quadro só com o complexo e a primeira fileira
+do São José, e a cena no Blender.
+
+**O estádio no meio de quatro avenidas.** No satélite, o Mineirão fica num retângulo girado 28° do rumo das marcas:
+- a Av. Coronel Oscar Paschoal ao norte (do outro lado, o centro esportivo da UFMG);
+- a Av. Antônio Abrahão Caram a leste, em ângulo reto com ela (o Mineirinho, o posto e o começo do São José);
+- a Av. Rei Pelé ao sul, paralela à Oscar Paschoal (a mata da UFMG);
+- a Av. Presidente Carlos Luz a oeste, 6° torta, que faz a curva do sudoeste e vira a Rei Pelé. Entre a curva e a esplanada
+  fica o estacionamento grande; do outro lado da curva, o da visitante.
+
+As contas são no quadro girado: X' ao longo da Oscar Paschoal e Y' ao longo da Abrahão Caram. Cada lado anda inteiro até a
+calçada da avenida dele ficar a 6 m do contorno do estádio (o casco, que leva as seis tendas de entrada):
+
+| pedaço | o que leva | anda |
+|---|---|---|
+| norte | a Oscar Paschoal e as quadras da UFMG | 25,2 m pro sul (trava na tenda norte) |
+| sul | a Rei Pelé e a mata | 22,0 m pro norte (tenda sul) |
+| leste | a Abrahão Caram, o Mineirinho, o posto | 92,3 m pro oeste (tenda leste) |
+| oeste | a Carlos Luz com a curva, o estacionamento da visitante, a UFMG | os 22 m do sul e mais 165,2 m ao longo da Rei Pelé (trava na curva, do lado da tenda sudoeste) |
+
+- A Carlos Luz reta fica a 12,5 m da tenda oeste: quem trava o pedaço oeste é a curva.
+- O pedaço oeste leva a curva junto, e por isso anda primeiro o que o sul andou: a curva continua na Rei Pelé, que só desliza
+  no rumo dela.
+- Os cantos (o cruzamento da Oscar Paschoal com a Abrahão Caram, o da Abrahão Caram com a Rei Pelé e o fim da Oscar Paschoal
+  na Carlos Luz) não procuram. Cada um anda o que mantém inteiras as duas avenidas que ele divide com os vizinhos: o mesmo
+  andar do vizinho atravessado à avenida, deslizando ao longo dela.
+  - O canto norte anda 92,3 m pro oeste e 25,1 pro sul; o leste, 92,3 pro oeste e 22,0 pro norte.
+  - No canto oeste, a Carlos Luz é torta: o canto anda 158,9 m (6,3 a menos que o pedaço de baixo) pra ela continuar.
+- Onde dois pedaços chegam no mesmo lugar, o canto fica por cima dos lados, e o oeste por cima do sul. O que o de baixo
+  trazia ali sai (a ponta da Oscar Paschoal que o canto cobre, o começo da Rei Pelé que a curva cobre).
+- O que fica no meio é o estádio e a esplanada que sobrou: um anel de pelo menos 6 m, mais largo nos quatro cantos, onde o
+  estádio redondo deixa espaço no retângulo.
+
+**A ferramenta.** `aproximar_arredores.py` ganhou o jeito das quatro avenidas, e o Maracanã continua saindo igual (o mapa de
+perto dele gerado de novo é o mesmo, byte a byte):
+- `eixos`: o quadro girado. O pedaço pode ser um polígono nele (`poli`), e o rumo, um eixo dele (`x+`, `y-`);
+- `junto`: o canto anda junto com os dois vizinhos;
+- `camada`: quem fica por cima;
+- `frente: '*'`: todas as ruas de carro do pedaço contam na busca (a Carlos Luz tem trechos sem nome no mapa);
+- `livre_entorno: false`: só o estádio fica livre. O Mineirinho e a mata são do entorno do ajuste e andam com os pedaços;
+- `leva_entorno`: o mapa de perto traz o entorno, as reservas e as tiras do ajuste já andados (`ENTORNO`, `RESERVAS`,
+  `TIRAS`). A mata passa de um pedaço pro outro, e o polígono dela se parte em dois. A cena (`bancada.html`) usa esses no lugar
+  dos do ajuste. Do entorno, 201 itens viraram 122: a mata e as árvores da esplanada que os pedaços cobriram saem.
+- A planta do Blender (`arredores_planta.py`) pinta o satélite dos pedaços na ordem da camada e tira o ponto (árvore, poste)
+  que andou e caiu debaixo de um pedaço de camada mais alta.
+
+**As marcas do dono.** As chegadas e as entradas andam com o pedaço em que estão.
+- As três chegadas do Cruzeiro estão na Abrahão Caram e andam 92 m com ela. As três da visitante estão no estacionamento
+  dela e andam com a curva.
+- A entrada do Cruzeiro do lado do estacionamento do nordeste (137,6; 148,2) ficou debaixo do pedaço leste que chegou, na
+  Abrahão Caram. O portão sai dela andando pelo chão rumo ao meio do campo, então a ENTRADA 1 continua no mesmo lugar.
+- A entrada marcada na Oscar Paschoal andou com ela, e a ENTRADA 2 passou 8 m pra leste na fachada.
+- Do bonde até o portão, em linha reta: o Cruzeiro de 163, 262 e 226 m pra 78, 178 e 135 m; a visitante de 230, 237 e 211 m
+  pra 147, 139 e 122 m. Todos os bondes chegam ao portão.
+
+**O quadro.** O que se pisa (`limite`) é o retângulo girado: da Carlos Luz até 25 m além dela, no estacionamento da
+visitante (X' −240), à primeira fileira de casas do São José além da Abrahão Caram (X' 270), e de 40 m de mata além da Rei
+Pelé (Y' −225) à beira das quadras da UFMG (Y' 225).
+- O quadro da cena é a caixa disso no rumo da cena: 662 × 637 m (u −317 a 344, v −311 a 325). Antes eram 630 × 624 m.
+- O retângulo girado ocupa pouco mais da metade da caixa, e o resto sai escurecido: o Mineirinho, as quadras e a mata.
+- A cena tem 2560 × 2464 px, a 3,87 px/m.
+- No canto oeste da caixa, fora do limite, o pedaço oeste andou 165 m e trouxe a beira do mapa do levantamento: ali o chão
+  fica liso.
+
+**As casas inventadas.** Fora do São José, o outro lado das avenidas é a UFMG, o Mineirinho e a mata, sem casa. Mas os lotes
+nasciam na beira de toda rua: na calçada das quadras da UFMG, nos dois lados da Oscar Paschoal, no Mineirinho, no campo, no
+canto de terra do sudeste e na mata.
+- O ajuste agora diz onde a casa inventada pode nascer (`lotesSo`, `arredores.mjs`): no Mineirão, só no São José, além da
+  Abrahão Caram e ao sul da Av. das Palmeiras.
+- Os lotes passaram de 87 pra 33.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -28,6 +28,24 @@ O arquivo de pedaços:
   fronteiras os nomes das ruas em que as pontas cortadas na fronteira de um pedaço se apoiam (aparadas ou esticadas até o
             meio delas, se estiverem a até 14 m).
 
+O ESTÁDIO NO MEIO DE QUATRO AVENIDAS (o Mineirão, dono, 24/12/2026: "as avenidas e o que fica do outro lado chegam perto do
+estádio"): cada lado anda até a avenida dele ficar a `folga` m, e cada canto anda junto com as duas avenidas que se cruzam
+nele, pra elas continuarem retas. As chaves a mais:
+  eixos     o rumo (graus, no quadro das marcas) do eixo X de um quadro girado, o das avenidas: `poli` e os rumos 'x+', 'x-',
+            'y+', 'y-' são nele;
+  pedacos[].poli    o contorno do pedaço no quadro girado (no lugar de `lados`), com `frente`: os nomes das ruas que ele leva e
+            que não podem chegar perto do estádio;
+  pedacos[].rumo    também 'x+', 'x-', 'y+', 'y-' (o eixo do quadro girado) ou '-<linha>' (a linha ao contrário);
+  pedacos[].junto   [{ pedaco, eixo: 'x'|'y' }, { pedaco, linha }]: o canto não procura, anda o que mantém cada avenida que
+            ele divide com o vizinho inteira — o mesmo andar do vizinho atravessado à avenida (`eixo` 'y': a avenida corre no
+            X; `linha`: a avenida corre na linha) —, e só desliza ao longo dela;
+  pedacos[].camada  quem fica por cima onde dois pedaços chegam no mesmo lugar (0; o canto, que leva o cruzamento, por cima
+            dos lados): o que o de baixo trazia ali sai;
+  livre_entorno     false: só o estádio fica livre (o entorno da ficha — o Mineirinho, a mata — anda com os pedaços);
+  leva_entorno      true: o entorno, as reservas e as tiras do ajuste do estádio (arredores_marcas.mjs) saem andados e
+            recortados pelos pedaços no mapa de perto (`ENTORNO`, `RESERVAS`, `TIRAS`): a mata que passa de um pedaço pro
+            outro se parte em duas.
+
 Por enquanto supõe o norte da ficha igual ao rumo das marcas do dono (sem giro), como no Maracanã.
 Pra experimentar sem mexer nos arquivos do estádio: APROX_CFG=<outro .json> APROX_SAIDA=<outra saída>.
 Se existir arredores/<id>.casas.json (casas_streetview.py juntar), cada prédio leva a ficha dele (`casa`: andares, altura,
@@ -66,11 +84,13 @@ const { solidoDe } = await import(R + '/arredores_padrao.mjs');
 const { AJUSTES } = await import(R + '/arredores_marcas.mjs');
 const { raioDe } = await import(R + '/estadio_lowpoly.mjs');
 const { MARCAS } = await import(R + '/marcas_do_dono.mjs');
-const f = FICHAS[id], RAD = Math.PI / 180, out = { solido: solidoDe(f, true), polis: [], circulos: [], giro: (((f.norte || 0) - ((MARCAS[id] || {}).rumo || 0)) % 360 + 360) % 360 };
+const f = FICHAS[id], RAD = Math.PI / 180, aj = AJUSTES[id] || {}, out = { solido: solidoDe(f, true), polis: [], circulos: [], giro: (((f.norte || 0) - ((MARCAS[id] || {}).rumo || 0)) % 360 + 360) % 360,
+  entorno: (aj.entorno || []).filter(e => e.arredores !== false), reservas: aj.reservas || [], tiras: aj.tiras || [] };
 const fach = f.fachada && f.fachada.pilares && f.fachada.pilares.contorno;
 if (fach) out.polis.push(Array.from({ length: 360 }, (_, i) => { const r = raioDe(i, fach) + (f.fachada.pilares.fundo ? 0 : 0); return [Math.cos(i * RAD) * r, Math.sin(i * RAD) * r]; }));
 for (const tl of f.telhados || []) if (tl.arredores !== false && tl.pontos && tl.pontos.length > 2) out.polis.push(tl.pontos);
-for (const e of ((AJUSTES[id] || {}).entorno || [])) { if (e.arredores === false) continue;
+out.n_fachada = out.polis.length;
+for (const e of (aj.entorno || [])) { if (e.arredores === false) continue;
   if (e.tipo === 'cupula') out.circulos.push([e.u, e.v, e.r]);
   else if (e.tipo === 'piso' && e.pts && e.pts.length > 2) out.polis.push(e.pts); }
 process.stdout.write(JSON.stringify(out));
@@ -82,6 +102,9 @@ F = json.loads(r.stdout)
 if abs(F['giro']) > 0.01 and abs(F['giro'] - 360) > 0.01:
     # (os pedaços andam no rumo do levantamento, e o estádio está no da ficha: os dois têm de ser o mesmo)
     sys.exit('o norte da ficha e o rumo das marcas do dono diferem em %.1f°: girar o mapa antes' % F['giro'])
+# (`livre_entorno: false`: só o estádio — a fachada e as lajes da ficha —; o entorno anda com os pedaços)
+if CFG.get('livre_entorno', True) is False:
+    F['polis'], F['circulos'] = F['polis'][:F['n_fachada']], []
 LIVRE = unary_union([Polygon(F['solido']).buffer(0)] + [Polygon(p).buffer(0) for p in F['polis']] +
                     [Point(u, v).buffer(rr, 48) for u, v, rr in F['circulos']])
 LIVRE_P = prep(LIVRE.buffer(FOLGA - 0.01))
@@ -118,14 +141,39 @@ def lado_de(linha, lado, desloca):
     return Polygon(cs + ex).buffer(0)
 
 
+# (o quadro girado das avenidas: X' no rumo `eixos`)
+EIXOS = math.radians(CFG.get('eixos', 0.0)); EC, ES = math.cos(EIXOS), math.sin(EIXOS)
+EIXO = {'x': (EC, ES), 'y': (-ES, EC)}
+de_eixos = lambda p: (p[0] * EC - p[1] * ES, p[0] * ES + p[1] * EC)
+
+
+def rumo_de(r):
+    """o rumo em que o pedaço anda: a linha `r` da primeira ponta pra última ('-' na frente: ao contrário) ou o eixo do
+    quadro girado ('x+', 'x-', 'y+', 'y-')"""
+    if r in ('x+', 'x-', 'y+', 'y-'):
+        ex, ey = EIXO[r[0]]; s = 1 if r[1] == '+' else -1
+        return (s * ex, s * ey)
+    rl = LINHAS[r.lstrip('-')]; dx, dy = rl[-1][0] - rl[0][0], rl[-1][1] - rl[0][1]; L = math.hypot(dx, dy); s = -1 if r.startswith('-') else 1
+    return (s * dx / L, s * dy / L)
+
+
+def normal_de(j):
+    """atravessado à avenida que o canto divide com o vizinho: o eixo dado, ou a normal da linha"""
+    if 'eixo' in j: return EIXO['y' if j['eixo'] == 'y' else 'x']
+    rl = LINHAS[j['linha']]; dx, dy = rl[-1][0] - rl[0][0], rl[-1][1] - rl[0][1]; L = math.hypot(dx, dy)
+    return (-dy / L, dx / L)
+
+
 PED = []
 for pc in CFG['pedacos']:
     g = None
-    for l in pc['lados']:
+    if pc.get('poli'):
+        g = Polygon([de_eixos(p) for p in pc['poli']])
+    for l in pc.get('lados', []):
         h = lado_de(l['linha'], l['lado'], l.get('desloca', 0))
         g = h if g is None else g.intersection(h)
-    rl = LINHAS[pc['rumo']]; dx, dy = rl[-1][0] - rl[0][0], rl[-1][1] - rl[0][1]; L = math.hypot(dx, dy)
-    PED.append({'nome': pc['nome'], 'g': g.buffer(0), 'rumo': (dx / L, dy / L), 'max': pc.get('max', 400.0), 'depois': pc.get('depois'), 'lados': pc['lados']})
+    PED.append({'nome': pc['nome'], 'g': g.buffer(0), 'rumo': rumo_de(pc['rumo']) if pc.get('rumo') else None, 'max': pc.get('max', 400.0),
+                'depois': pc.get('depois'), 'lados': pc.get('lados', []), 'frente': pc.get('frente'), 'junto': pc.get('junto'), 'camada': pc.get('camada', 0)})
 # (um pedaço não pega o que já é de um pedaço anterior)
 for i in range(1, len(PED)):
     for j in range(i):
@@ -144,10 +192,15 @@ def conteudo(pc):
     calçada, até 8 m além da beira do pedaço — a ponta cortada ali se estica até a rua de fronteira de fora —, e os prédios.
     (As outras ruas que atravessam a fronteira continuam nos trechos que ficam, que já estavam ali; a rua de fronteira de fora
     entra nos `esticas` da busca)"""
-    gs, frente = [], {RUA_DA_LINHA.get(l['linha']) for l in pc['lados'] if l.get('desloca', 0) > 0}
-    zona = pc['g'].buffer(8)
+    gs = []
+    # (`frente: '*'`: todas as ruas de carro do pedaço, cortadas na beira dele — o contorno do pedaço corre na beira da calçada)
+    todas = pc.get('frente') == '*'
+    frente = set() if todas else set(pc['frente']) if pc.get('frente') else {RUA_DA_LINHA.get(l['linha']) for l in pc['lados'] if l.get('desloca', 0) > 0}
+    zona = pc['g'] if todas else pc['g'].buffer(8)
     for r in ruas_vivas():
-        if r.get('nome') not in frente: continue
+        if todas:
+            if r['tipo'] in ('footway', 'path', 'steps', 'cycleway', 'pedestrian'): continue
+        elif r.get('nome') not in frente: continue
         ln = LineString(r['pts']).intersection(zona)
         if ln.is_empty: continue
         gs.append(ln.buffer(r['larg'] / 2 + (0 if r['tipo'] == 'service' else CALC)))
@@ -161,7 +214,19 @@ def conteudo(pc):
 # (`depois`: o pedaço anda primeiro o que o outro andou — a rua de baixo dele foi junto com o outro — e então desliza nela)
 POR_NOME = {p['nome']: p for p in PED}
 for pc in PED:
-    C = conteudo(pc); ux, uy = pc['rumo']
+    C = conteudo(pc)
+    if pc['junto']:
+        # (o canto: d·n1 = d1·n1 e d·n2 = d2·n2 — cada avenida que ele divide com um vizinho continua inteira)
+        (n1, n2), (t1, t2) = [normal_de(j) for j in pc['junto']], [sum(a * b for a, b in zip(POR_NOME[j['pedaco']]['d'], normal_de(j))) for j in pc['junto']]
+        det = n1[0] * n2[1] - n1[1] * n2[0]
+        dx, dy = (t1 * n2[1] - t2 * n1[1]) / det, (n1[0] * t2 - n2[0] * t1) / det
+        pc['d'] = (round(dx, 2), round(dy, 2)); pc['D'] = round(math.hypot(dx, dy), 2)
+        pc['m'] = affinity.translate(pc['g'], *pc['d']); g = affinity.translate(C, *pc['d'])
+        a, b = nearest_points(g, LIVRE); pc['trava'] = (r2(a.coords[0]), r2(b.coords[0]))
+        log('%s: anda (%.1f, %.1f) junto com %s; a %.1f m do estádio em %s%s' % (pc['nome'], dx, dy, ' e '.join(j['pedaco'] for j in pc['junto']),
+            math.dist(*pc['trava']), pc['trava'][1], '  AVISO: perto demais' if LIVRE_P.intersects(g) else ''))
+        continue
+    ux, uy = pc['rumo']
     bx, by = POR_NOME[pc['depois']]['d'] if pc['depois'] else (0.0, 0.0)
     # (as ruas que se esticam até a esquina que este pedaço leva: o trecho novo delas também não pode chegar perto)
     esticas = []
@@ -193,15 +258,26 @@ for pc in PED:
     log('%s: anda %.1f m rumo (%.3f, %.3f)%s%s; trava em %s, a %.1f m de %s' % (pc['nome'], lo, ux, uy, (' depois do ' + pc['depois']) if pc['depois'] else '',
         ' (o máximo)' if lo >= pc['max'] - 0.01 else '', pc['trava'][0], math.dist(*pc['trava']), pc['trava'][1]))
 
-# ---- o mapa novo: o que fica (menos o que os pedaços cobrem) + cada pedaço andado
+# ---- o mapa novo: o que fica (menos o que os pedaços cobrem) + cada pedaço andado (menos o que um pedaço de camada mais
+# alta cobre onde ele chegou)
 DONO = [prep(pc['g']) for pc in PED]
 COBRE = unary_union([pc['m'] for pc in PED]); COBRE_P = prep(COBRE)
 FICA = unary_union([pc['g'] for pc in PED])
+for pc in PED:
+    sup = [q['m'] for q in PED if q['camada'] > pc['camada']]
+    pc['acima'] = unary_union(sup) if sup else None
+    pc['acima_p'] = prep(pc['acima']) if sup else None
 
 
 def novo(g):
     fica = g.difference(FICA).difference(COBRE)
-    vem = [affinity.translate(g.intersection(pc['g']), *pc['d']) for pc in PED]
+    vem = []
+    for pc in PED:
+        x = g.intersection(pc['g'])
+        if x.is_empty: continue
+        x = affinity.translate(x, *pc['d'])
+        if pc['acima'] is not None: x = x.difference(pc['acima'])
+        vem.append(x)
     return unary_union([x for x in [fica] + vem if not x.is_empty])
 
 
@@ -259,6 +335,7 @@ for k_, p in enumerate(OSM['predios']):
     i = next((k for k, d in enumerate(DONO) if d.contains(c)), None)
     if i is not None:
         dx, dy = PED[i]['d']
+        if PED[i]['acima_p'] and PED[i]['acima_p'].intersects(affinity.translate(q, dx, dy)): sai_p += 1; continue
         p = dict(p, pts=[r2(x) for x in affinity.translate(Polygon(p['pts']), dx, dy).exterior.coords])
         if ca and 'frente' in p['casa']: p['casa'] = dict(p['casa'], frente=[r2((x + dx, y + dy)) for x, y in p['casa']['frente']])
         predios.append(p)
@@ -369,13 +446,49 @@ for r in ruas:
 for dd, n, q in sorted(perto)[:8]:
     log('  calçada a %5.1f m do estádio: %s (em %s)' % (dd, n, q))
 
+# ---- o entorno do ajuste do estádio, as reservas e as tiras (`leva_entorno`): o polígono se parte nos pedaços e cada parte
+# anda com o dela (a que ficou e foi coberta sai); o que tem ponto (a cúpula, as árvores) anda inteiro com o pedaço do
+# meio dele e sai se um canto dele cai debaixo de um pedaço que chegou por cima
+def poligonos(pts):
+    if len(pts) < 3: return []
+    out = []
+    for q in partes(novo(Polygon(pts).buffer(0)), 'Polygon'):
+        if q.area < 4: continue
+        out.append([r2(c) for c in limpa([tuple(c) for c in q.exterior.coords])])
+    return out
+
+
+def anda_item(e):
+    if e.get('pts'):
+        return [dict(e, pts=q) for q in poligonos(e['pts'])]
+    if e.get('u') is None: return [e]
+    c = (e['u'], e['v']); w, dd = e.get('w') or 0, e.get('d') or e.get('w') or 0
+    cantos = [c] + ([(c[0] + sx * w / 2, c[1] + sy * dd / 2) for sx in (-1, 1) for sy in (-1, 1)] if w else [])
+    i = next((k for k, d in enumerate(DONO) if d.contains(Point(c))), None)
+    if i is None:
+        return [] if any(COBRE_P.contains(Point(x)) for x in cantos) else [e]
+    dx, dy = PED[i]['d']
+    if PED[i]['acima_p'] and any(PED[i]['acima_p'].contains(Point(x + dx, y + dy)) for x, y in cantos): return []
+    return [dict(e, u=round(e['u'] + dx, 1), v=round(e['v'] + dy, 1))]
+
+
+EXTRA = {}
+if CFG.get('leva_entorno'):
+    EXTRA['ENTORNO'] = [x for e in F['entorno'] for x in anda_item(e)]
+    EXTRA['RESERVAS'] = [q for r_ in F['reservas'] for q in poligonos(r_)]
+    EXTRA['TIRAS'] = [[r2(c) for c in s.coords] for t_ in F['tiras'] if len(t_) > 1 for s in partes(novo(LineString(t_)), 'LineString') if s.length > 4]
+    log('entorno do ajuste: %d → %d; reservas %d → %d; tiras %d → %d' % (len(F['entorno']), len(EXTRA['ENTORNO']), len(F['reservas']), len(EXTRA['RESERVAS']),
+        len(F['tiras']), len(EXTRA['TIRAS'])))
+
 saida = dict(OSM, ruas=ruas, trilhos=trilhos, predios=predios, areas=areas,
              aproximado={p['nome']: p['D'] for p in PED})
-PEDACOS = [{'nome': p['nome'], 'poli': [r2(c) for c in p['g'].exterior.coords], 'd': list(p['d'])} for p in PED]
+PEDACOS = [dict({'nome': p['nome'], 'poli': [r2(c) for c in p['g'].exterior.coords], 'd': list(p['d'])}, **({'camada': p['camada']} if p['camada'] else {})) for p in PED]
 txt = ('/* GERADO por ferramentas/estadios/aproximar_arredores.py a partir de %s.osm.mjs e %s.aproximar.json — não editar à mão.\n'
        '   O mapa dos arredores com o quarteirão do estádio reduzido: pedaços inteiros do bairro andaram até a calçada ficar a\n'
        '   %g m do estádio. Dados do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). */\n' % (ID, ID, FOLGA))
 txt += 'export const PEDACOS = ' + json.dumps(PEDACOS, ensure_ascii=False, separators=(',', ':')) + ';\n'
+for k_, v_ in EXTRA.items():
+    txt += 'export const %s = ' % k_ + json.dumps(v_, ensure_ascii=False, separators=(',', ':')) + ';\n'
 txt += 'export default ' + json.dumps(saida, ensure_ascii=False, separators=(',', ':')).replace('},{"nome"', '},\n{"nome"') + ';\n'
 Path(os.environ.get('APROX_SAIDA') or (ARR / (ID + '.perto.mjs'))).write_text(txt)
 log('gravado: arredores/%s.perto.mjs' % ID)

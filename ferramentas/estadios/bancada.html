@@ -24,7 +24,10 @@ var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do 
     /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
        aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
     const aj = AJUSTES[id] || {}, mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
-    f.arredores = arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS }) : aj);
+    /* (o mapa de perto que já traz o entorno, as reservas e as tiras do ajuste andados e partidos nos pedaços — o Mineirão,
+       em que a mata passa de um pedaço pro outro — vale no lugar dos do ajuste) */
+    f.arredores = arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS },
+      mapa.ENTORNO ? { entorno: mapa.ENTORNO, reservas: mapa.RESERVAS, tiras: mapa.TIRAS, entornoAndado: true } : {}) : aj);
     if (mapa.PEDACOS) PERTO[id] = { pedacos: mapa.PEDACOS, meia: mapa.default.meia };
     /* AS VARIANTES DOS ESTÁDIOS DE DOIS CLUBES (`<id>@<mandante>` e, no clássico, `<id>@<mandante>@<visitante>`): o mesmo
        estádio e os mesmos portões, com outros bondes e outros setores; o jogo escolhe pela partida */
