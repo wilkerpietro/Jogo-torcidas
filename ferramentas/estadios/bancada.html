@@ -227,7 +227,7 @@ window.dadosArredores = function (id, px) {
     ruas: prep.ruas.map(r => ({ nome: r.nome || '', tipo: r.tipo, larg: r.larg, ponte: !!r.ponte, tunel: !!r.tunel, pts: r.pts })),
     lotes: prep.lotes, predios: prep.osm.predios.filter(p => p.tipo !== 'stadium').map(p => Object.assign({}, p, (ar.predios && ar.predios[p.nome]) || {})),
     areas: prep.osm.areas, pisos: ar.pisos || [], portoes: ar.portoes || [], grades: ar.grades || [], filas: ar.filas || [], pm: ar.pm || [], muros: ar.muros || [],
-    limite: ar.limite || null, entorno: prep.entorno || [], corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
+    limite: ar.limite || null, lotesSo: ar.lotesSo || null, entorno: prep.entorno || [], corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
     pedacos: (PERTO[id.split('@')[0]] || {}).pedacos || null, meia: (PERTO[id.split('@')[0]] || {}).meia || null,
     mascara: px ? mascaraArredores(prep, paraMetros, WA, HA, CEL) : null,
     cena: px ? Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) : null };

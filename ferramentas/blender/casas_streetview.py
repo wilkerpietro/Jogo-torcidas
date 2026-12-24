@@ -9,7 +9,9 @@ ficam fora do repositório; entram só as medidas.
 
   PASTA_SV      panos.json e panos/<pano>.jpg: o panorama inteiro (zoom 3, do alto até 45° pra baixo), no quadro ORIGINAL do
                 mapa (o <id>.osm.mjs, antes de o bairro andar);
-  SATELITE.jpg  o satélite no quadro da ficha a 2 px/m, do tamanho da `meia` do mapa (o do levantamento);
+  SATELITE.jpg  o satélite no quadro da ficha a 2 px/m, do tamanho da `meia` do mapa (o do levantamento), ou maior: com o
+                SATELITE.json ao lado (U0, U1, V0, V1 e pxm 2), vale o quadro que ele diz (o prédio além da meia também
+                ganha o telhado);
   SAIDA/        medidas.json (o que a máquina mediu) e as folhas de conferência, uma figura por prédio: a fachada
                 endireitada (a parede do mapa entre os dois traços, as réguas de 3 em 3 m, a altura medida em vermelho), as
                 cores achadas e o telhado do satélite.
@@ -181,6 +183,12 @@ def main():
     osm = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
     rumo = Rumo(osm['norte']); meia = osm['meia']
     SAT = np.asarray(Image.open(PSAT).convert('RGB'))
+    # (o satélite maior que a meia: o canto de cima à esquerda dele, no lugar da meia)
+    sj = os.path.splitext(PSAT)[0] + '.json'
+    meia_s = meia
+    if os.path.exists(sj):
+        j_ = json.load(open(sj))
+        if j_.get('pxm') == 2: meia_s = (-j_['U0'], j_['V1'])
     panos = json.load(open(os.path.join(PSV, 'panos.json')))
     REG = None
     if opt.get('--regiao'):
@@ -249,7 +257,7 @@ def main():
                 sc2 = sc + verde * 60
                 if best is None or sc2 < best[0]: best = (sc2, pid, d, ca, verde)
             frentes.append({'A': (ax, ay), 'B': (bx, by), 'L': L, 'pano': best, 'recuo': rec})
-        tk, tc = telhado_sat(SAT, meia, g)
+        tk, tc = telhado_sat(SAT, meia_s, g)
         m = {'i': i, 'c': [round(g.centroid.x, 1), round(g.centroid.y, 1)], 'area': round(g.area), 'tipo': p['tipo'], 'nome': p.get('nome', ''),
              'telhado': tk, 'teto': tc, 'frentes': len(frentes)}
         vistas = [f for f in frentes if f['pano']]
@@ -308,9 +316,12 @@ def juntar(ID, PMED):
         out[k] = o; cont[fonte] = cont.get(fonte, 0) + 1
     falta = sorted(set(rev) - set(out), key=int)
     if falta: log('na revisão e fora da medição (o número do prédio mudou?):', falta)
-    doc = {'sobre': 'As casas em volta do estádio pelo Street View (2024-05 a 2026-04) e pelo satélite: andares, térreo, cor da '
+    # (as datas das fotos que contaram, da mais velha à mais nova)
+    fotos = sorted(o['foto'] for o in out.values() if o.get('foto'))
+    quando = ' (%s a %s)' % (fotos[0], fotos[-1]) if fotos else ''
+    doc = {'sobre': 'As casas em volta do estádio pelo Street View%s e pelo satélite: andares, térreo, cor da '
                     'parede e o telhado (tipo e cor vistos de cima), por prédio do %s.osm.mjs (o número é a posição dele em '
-                    '`predios`; `c` é o meio, pra conferir). Gerado por ferramentas/blender/casas_streetview.py juntar.' % ID,
+                    '`predios`; `c` é o meio, pra conferir). Gerado por ferramentas/blender/casas_streetview.py juntar.' % (quando, ID),
            'fontes': cont, 'predios': out}
     txt = json.dumps(doc, ensure_ascii=False, indent=0)
     # (um prédio por linha)

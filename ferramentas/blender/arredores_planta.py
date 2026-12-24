@@ -9,7 +9,9 @@ Roda no python do sistema (numpy, PIL e shapely), antes do Blender. Junta:
   pontos.mjs    arredores/<id>.pontos.mjs (osm_arredores.py): cada prédio do mapa com andares e altura, as árvores, os
                 postes, os portões, os pontos de ônibus...;
   satelite.jpg  o satélite no quadro da ficha a 2 px/m (streetview.py): o telhado de cada prédio pela cor de cima (no mapa de
-                perto, o do levantamento, do tamanho da `meia` do mapa: os pedaços andam nele e ele é recortado no quadro);
+                perto, o do levantamento, do tamanho da `meia` do mapa: os pedaços andam nele e ele é recortado no quadro;
+                ou maior, com o satelite.json ao lado — U0, U1, V0, V1 e pxm 2 —, pro pedaço que anda de longe trazer o
+                chão de lá);
   solido.json   o contorno do estádio que a ficha põe em pé (solidoDe, arredores_padrao.mjs).
 
 e grava a planta da cena: o chão (asfalto, calçada, piso, verde, quintal), cada prédio (o contorno, a altura, o telhado), os
@@ -82,16 +84,26 @@ if PEDACOS:
         if q_ is not None: _novos.append(dict(pt, p=[round(q_[0], 2), round(q_[1], 2)]))
     P['pontos'] = _novos
     MU, MV = d['meia']
-    if SAT.shape[:2] == (int(round(4 * MV)), int(round(4 * MU))):
+    # (o canto de cima à esquerda do satélite: o da meia, ou o que o satelite.json ao lado diz, se ele cobre a meia)
+    import os as _os
+    _sj = _os.path.splitext(sys.argv[3])[0] + '.json'
+    _sj = json.load(open(_sj)) if _os.path.exists(_sj) else None
+    if _sj and _sj.get('pxm') == 2 and _sj['U0'] <= -MU and _sj['U1'] >= MU and _sj['V0'] <= -MV and _sj['V1'] >= MV:
+        SU0, SV1 = _sj['U0'], _sj['V1']
+    elif SAT.shape[:2] == (int(round(4 * MV)), int(round(4 * MU))):
+        SU0, SV1 = -MU, MV
+    else:
+        SU0 = None
+    if SU0 is not None:
         _sat = SAT.copy()
         for g, (dx, dy), _k in sorted(_PG, key=lambda x_: x_[2]):
             m_ = Image.new('L', (SAT.shape[1], SAT.shape[0]), 0)
-            ImageDraw.Draw(m_).polygon([((x + MU) * 2, (MV - y) * 2) for x, y in g.exterior.coords], fill=255)
+            ImageDraw.Draw(m_).polygon([((x - SU0) * 2, (SV1 - y) * 2) for x, y in g.exterior.coords], fill=255)
             mk_ = np.asarray(m_) > 0; ys_, xs_ = np.nonzero(mk_)
             yd_, xd_ = ys_ - int(round(dy * 2)), xs_ + int(round(dx * 2))
             ok_ = (yd_ >= 0) & (yd_ < SAT.shape[0]) & (xd_ >= 0) & (xd_ < SAT.shape[1])
             _sat[yd_[ok_], xd_[ok_]] = SAT[ys_[ok_], xs_[ok_]]
-        x0_, y0_ = int(round((cu - U + MU) * 2)), int(round((MV - cv - V) * 2))
+        x0_, y0_ = int(round((cu - U - SU0) * 2)), int(round((SV1 - cv - V) * 2))
         SAT = np.ascontiguousarray(_sat[y0_:y0_ + int(round(4 * V)), x0_:x0_ + int(round(4 * U))])
     log('mapa de perto: %d pedaços; pontos %d → %d; satélite %s' % (len(PEDACOS), _n0, len(P['pontos']), SAT.shape[1::-1]))
 
@@ -1820,11 +1832,14 @@ def ficha_generica(fichas, n, galpao, sorteio):
 
 
 _n_gen = 0; _gen_feitas = []
+# (`lotesSo`, como no jogo: a ficha genérica só lá dentro — no Mineirão, fora do São José é a UFMG e o Mineirinho, não casa)
+_LOTES_SO = unary_union([Polygon(pg).buffer(0) for pg in d['lotesSo']]) if d.get('lotesSo') else None
 if len(_FICHAS) >= 20:
     import math as _mg
     for p in predios:
         if p.get('casa') or p.get('fachada') or p.get('tipo') not in _CASA_DO_MAPA: continue     # (o pedaço do setor é 'parte')
         c_ = p['g'].centroid; x_ = _mg.sin(c_.x * 12.9898 + c_.y * 78.233) * 43758.5453; s_ = x_ - _mg.floor(x_)
+        if _LOTES_SO is not None and not _LOTES_SO.contains(c_): continue
         n_, gal_ = max(1, int(p.get('andares') or 1)), p['tipo'] in _GALPOES and p['g'].area > 250
         ca = ficha_generica(_FICHAS, n_, gal_, s_)
         # (a mesma ficha de uma casa genérica a menos de 15 m: sorteia de novo — duas casas gêmeas lado a lado)

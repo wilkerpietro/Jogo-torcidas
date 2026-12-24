@@ -100,11 +100,31 @@
    "poli": [
     [
      264.0,
-     -164.0
+     -67.6
+    ],
+    [
+     295.0,
+     -67.6
+    ],
+    [
+     355.8,
+     -87.0
+    ],
+    [
+     380.5,
+     -95.0
+    ],
+    [
+     453.7,
+     -117.2
+    ],
+    [
+     524.9,
+     -140.1
     ],
     [
      2000.0,
-     -164.0
+     -614.2
     ],
     [
      2000.0,
@@ -246,7 +266,7 @@
   },
   {
    "nome": "canto leste",
-   "nota": "o cruzamento da Abrahão Caram com a Rei Pelé (o São José)",
+   "nota": "o cruzamento da Abrahão Caram com a Rei Pelé e a quadra do São José inteira: a beira de cima corre 9 m ao norte da Av. das Palmeiras, e os 22 m que ele anda pro norte a mais que o leste caem no terreno vazio de lá",
    "poli": [
     [
      264.0,
@@ -258,11 +278,31 @@
     ],
     [
      2000.0,
-     -164.0
+     -614.2
+    ],
+    [
+     524.9,
+     -140.1
+    ],
+    [
+     453.7,
+     -117.2
+    ],
+    [
+     380.5,
+     -95.0
+    ],
+    [
+     355.8,
+     -87.0
+    ],
+    [
+     295.0,
+     -67.6
     ],
     [
      264.0,
-     -164.0
+     -67.6
     ]
    ],
    "frente": "*",

@@ -352,11 +352,12 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     if (p.casa && !o.h) { predioDaCasa(THREE, T, P, p.pts, p.casa, grupo, mat, sombra); comCasa++; continue; }
     /* (o prédio de casa que o mapa tem e a ficha não — fora da região medida —, onde o mapa traz as fichas: pela ficha genérica,
        com os andares do mapa; o galpão, de mais de 250 m², entre os de metal e de fibrocimento. A arquibancada, a cobertura e a
-       igreja ficam como estão) */
-    if (fichasDoMapa.length >= 20 && !o.h && !o.cor && CASA_DO_MAPA.has(p.tipo)) {
-      const n = +p.andares || (+p.altura ? Math.max(1, Math.round(+p.altura / 3)) : p.tipo === 'apartments' ? 12 : 2), pm = anel(p.pts);
+       igreja ficam como estão. Com `lotesSo`, só lá dentro: no Mineirão, fora do São José é a UFMG e o Mineirinho, não casa) */
+    const pm_ = anel(p.pts), mu_ = pm_.reduce((q, x) => q + x[0], 0) / pm_.length, mv_ = pm_.reduce((q, x) => q + x[1], 0) / pm_.length;
+    if (fichasDoMapa.length >= 20 && !o.h && !o.cor && CASA_DO_MAPA.has(p.tipo) && (!ar.lotesSo || ar.lotesSo.some(pg => dentroPoli(pg, mu_, mv_)))) {
+      const n = +p.andares || (+p.altura ? Math.max(1, Math.round(+p.altura / 3)) : p.tipo === 'apartments' ? 12 : 2), pm = pm_;
       let A = 0; for (let i = 0; i < pm.length; i++) { const a = pm[i], b = pm[(i + 1) % pm.length]; A += (a[0] * b[1] - b[0] * a[1]) / 2; }
-      const mu = pm.reduce((q, x) => q + x[0], 0) / pm.length, mv = pm.reduce((q, x) => q + x[1], 0) / pm.length;
+      const mu = mu_, mv = mv_;
       predioDaCasa(THREE, T, P, p.pts, fichaGenerica(fichasDoMapa, n, GALPOES.has(p.tipo) && Math.abs(A) > 250, sorteio(mu, mv)), grupo, mat, sombra); comCasa++; continue; }
     const h = o.h || (+p.altura) || (+p.andares ? +p.andares * 3 : p.tipo === 'apartments' ? 36 : 7);
     const sh = new THREE.Shape(p.pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);

@@ -18601,6 +18601,13 @@ calçada da avenida dele ficar a 6 m do contorno do estádio (o casco, que leva 
   - No canto oeste, a Carlos Luz é torta: o canto anda 158,9 m (6,3 a menos que o pedaço de baixo) pra ela continuar.
 - Onde dois pedaços chegam no mesmo lugar, o canto fica por cima dos lados, e o oeste por cima do sul. O que o de baixo
   trazia ali sai (a ponta da Oscar Paschoal que o canto cobre, o começo da Rei Pelé que a curva cobre).
+- O canto leste anda 22 m pro norte a mais que o lado leste, e alguma coisa do leste fica debaixo dele. O corte entre os dois
+  corria na Rei Pelé, no meio da quadra do São José: uma faixa de 22 m de casas sumia e a quadra ficava com um degrau.
+  - Agora o canto leva a quadra inteira, e o corte corre 9 m ao norte da Av. das Palmeiras (a calçada de cima acaba a 7,6 m
+    do meio da pista). O que fica debaixo do canto é o terreno vazio de terra e grama entre a Palmeiras e o Mineirinho.
+  - A Palmeiras e a esquina dela com a Abrahão Caram andam com o canto. A Abrahão Caram só desliza ao longo dela mesma.
+  - O lado leste continua travando nos mesmos 92,3 m, e o canto fica a 8,2 m do estádio. Dos 61 prédios do mapa, 52 ficam
+    (eram 49).
 - O que fica no meio é o estádio e a esplanada que sobrou: um anel de pelo menos 6 m, mais largo nos quatro cantos, onde o
   estádio redondo deixa espaço no retângulo.
 
@@ -18618,29 +18625,59 @@ perto dele gerado de novo é o mesmo, byte a byte):
   que andou e caiu debaixo de um pedaço de camada mais alta.
 
 **As marcas do dono.** As chegadas e as entradas andam com o pedaço em que estão.
-- As três chegadas do Cruzeiro estão na Abrahão Caram e andam 92 m com ela. As três da visitante estão no estacionamento
-  dela e andam com a curva.
+- As três chegadas do Cruzeiro estão na Abrahão Caram e andam 92 m com ela. A terceira, na esquina da Palmeiras, anda
+  também os 22 m do canto pro norte. As três da visitante estão no estacionamento dela e andam com a curva.
 - A entrada do Cruzeiro do lado do estacionamento do nordeste (137,6; 148,2) ficou debaixo do pedaço leste que chegou, na
   Abrahão Caram. O portão sai dela andando pelo chão rumo ao meio do campo, então a ENTRADA 1 continua no mesmo lugar.
 - A entrada marcada na Oscar Paschoal andou com ela, e a ENTRADA 2 passou 8 m pra leste na fachada.
-- Do bonde até o portão, em linha reta: o Cruzeiro de 163, 262 e 226 m pra 78, 178 e 135 m; a visitante de 230, 237 e 211 m
+- Do bonde até o portão, em linha reta: o Cruzeiro de 163, 262 e 226 m pra 78, 178 e 142 m; a visitante de 230, 237 e 211 m
   pra 147, 139 e 122 m. Todos os bondes chegam ao portão.
 
 **O quadro.** O que se pisa (`limite`) é o retângulo girado: da Carlos Luz até 25 m além dela, no estacionamento da
 visitante (X' −240), à primeira fileira de casas do São José além da Abrahão Caram (X' 270), e de 40 m de mata além da Rei
 Pelé (Y' −225) à beira das quadras da UFMG (Y' 225).
-- O quadro da cena é a caixa disso no rumo da cena: 662 × 637 m (u −317 a 344, v −311 a 325). Antes eram 630 × 624 m.
+- Do lado do São José (da calçada de dentro da Abrahão Caram pra lá, X' 175), o limite desce até a calçada de baixo da Rua
+  Rebelo Horta (Y' −246), pra quadra inteira ficar dentro.
+- O quadro da cena é a caixa disso no rumo da cena: 671 × 637 m (u −317 a 354, v −311 a 325). Antes eram 630 × 624 m.
 - O retângulo girado ocupa pouco mais da metade da caixa, e o resto sai escurecido: o Mineirinho, as quadras e a mata.
-- A cena tem 2560 × 2464 px, a 3,87 px/m.
-- No canto oeste da caixa, fora do limite, o pedaço oeste andou 165 m e trouxe a beira do mapa do levantamento: ali o chão
-  fica liso.
+- A cena tem 2576 × 2440 px, a 3,84 px/m.
 
 **As casas inventadas.** Fora do São José, o outro lado das avenidas é a UFMG, o Mineirinho e a mata, sem casa. Mas os lotes
 nasciam na beira de toda rua: na calçada das quadras da UFMG, nos dois lados da Oscar Paschoal, no Mineirinho, no campo, no
 canto de terra do sudeste e na mata.
 - O ajuste agora diz onde a casa inventada pode nascer (`lotesSo`, `arredores.mjs`): no Mineirão, só no São José, além da
-  Abrahão Caram e ao sul da Av. das Palmeiras.
-- Os lotes passaram de 87 pra 33.
+  Abrahão Caram e ao sul do meio da Av. das Palmeiras (a Palmeiras já andada). Ao norte dela é o terreno vazio.
+- Os lotes passaram de 87 pra 28.
+
+**As casas do São José pelo Street View.** Como no Maracanã (`casas_streetview.py`): um ponto a cada 20 m na Abrahão Caram e
+a cada 15 m na Palmeiras, na Artur Itabirano e na Rebelo Horta.
+- Vieram 41 panoramas, de 2019 a 2026 (27 de 2023 e 2024, 10 de 2026), que gastaram 984 pedaços da cota do dia.
+- Foram medidos os 26 prédios do mapa na quadra (da Palmeiras à Rebelo Horta, da Abrahão Caram à Artur Itabirano), na beira
+  de lá da Artur Itabirano e um logo abaixo da Rebelo Horta.
+- 20 têm a fachada vista na rua: 14 na foto, 5 atrás de árvore (estimados) e 1 pelo satélite (o muro com concertina, que a
+  foto de longe confunde com o galpão do lado). Os 6 do miolo das quadras, que nenhuma rua mostra, saem do telhado.
+- A revisão (`estadio-mineirao.casas_revisao.json`) tem, por exemplo:
+  - na esquina da Palmeiras, o prédio de 3 andares sobre pilotis, branco com os painéis cinza das janelas (a foto é de
+    agosto de 2026);
+  - o salão atrás do muro alto de pedra com ameias e o portão de madeira em arco;
+  - a loja de fachada de chapa cinza com o letreiro grande, com a ponta sul vermelha;
+  - os dois prédios brancos de 4 andares do fim da quadra: um de varandas de grade branca, janelas em arco e pérgola no
+    terraço, o outro de telhado de barro atrás do muro cinza;
+  - as casas térreas de telhado de barro com grade verde, a casa verde atrás do pinheiro e o sobrado creme de janelas em arco.
+- O prédio na beira da Artur Itabirano passava da beira do satélite do levantamento (u 420) e ficava sem telhado.
+  - O satélite agora pode ser maior que a meia: com o `.json` ao lado (U0, U1, V0, V1, pxm 2, o que o baixador grava), vale o
+    quadro que ele diz (`casas_streetview.py` e `arredores_planta.py`).
+  - O do Mineirão tem 980 × 860 m, a 2 px/m, e não gasta a cota do Street View. Na planta, ele também dá o chão do que os
+    pedaços trouxeram de além da meia: o oeste andou 165 m.
+
+**A ficha genérica só onde há casa.** Com 26 fichas (o mínimo é 20), as casas inventadas saem pelo modelo delas (`fichaGenerica`):
+os 28 lotes são todos do São José.
+- O prédio do mapa sem ficha também ia pela ficha genérica. No Mineirão, fora do São José, eles são da UFMG: os do centro
+  esportivo, além da Oscar Paschoal, e os da mata. Dois deles ficam dentro do limite.
+- Com `lotesSo`, a ficha genérica agora só vale lá dentro, no jogo (`arredores.mjs`) e na planta do Blender
+  (`arredores_planta.py`, que agora recebe o `lotesSo` da bancada). Fora dele, o prédio fica como era: o bloco na altura do
+  mapa.
+- O Maracanã não tem `lotesSo` e não muda.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

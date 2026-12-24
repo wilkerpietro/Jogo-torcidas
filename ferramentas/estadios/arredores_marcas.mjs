@@ -48,12 +48,15 @@ const RAD = Math.PI / 180;
    rumo das marcas; Y' ao longo da Abrahão Caram —, já com as avenidas no lugar novo:
    · o que se pisa: da Carlos Luz até 25 m além dela (o estacionamento da visitante, X' -240) até a primeira fileira de
      casas do São José além da Abrahão Caram (X' 270), e de 40 m de mata além da Rei Pelé (Y' -225) à beira das quadras da
-     UFMG além da Oscar Paschoal (Y' 225); o quadro é a caixa disso no rumo da cena;
-   · casa inventada só no São José (além da Abrahão Caram e ao sul da Av. das Palmeiras, X' > 196 e Y' < -80): do outro
-     lado das outras avenidas é a UFMG, o Mineirinho e a mata, sem casa */
+     UFMG além da Oscar Paschoal (Y' 225). Do lado do São José (da calçada de dentro da Abrahão Caram pra lá, X' 175), o
+     limite desce até a calçada de baixo da Rua Rebelo Horta (Y' -246), pra quadra inteira ficar dentro. O quadro é a caixa
+     disso no rumo da cena;
+   · casa inventada só no São José, além da Abrahão Caram e ao sul do meio da Av. das Palmeiras (a Palmeiras andada, no
+     quadro girado): do outro lado das outras avenidas é a UFMG, o Mineirinho e a mata, sem casa, e ao norte da Palmeiras
+     é um terreno vazio */
 const MIN_GIRO = 28 * RAD, minDoGiro = ([x, y]) => [Math.round((x * Math.cos(MIN_GIRO) - y * Math.sin(MIN_GIRO)) * 10) / 10, Math.round((x * Math.sin(MIN_GIRO) + y * Math.cos(MIN_GIRO)) * 10) / 10];
-const MIN_LIMITE = [[-240, -225], [270, -225], [270, 225], [-240, 225]].map(minDoGiro);
-const MIN_SAO_JOSE = [[196, -80], [900, -80], [900, -900], [196, -900]].map(minDoGiro);
+const MIN_LIMITE = [[-240, -225], [175, -225], [175, -246], [270, -246], [270, 225], [-240, 225]].map(minDoGiro);
+const MIN_SAO_JOSE = [[196, -50], [200, -54.1], [260.8, -73.5], [285.5, -81.6], [358.7, -103.8], [429.8, -126.6], [900, -270], [900, -900], [196, -900]].map(minDoGiro);
 const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...pts.map(p => p[0])), v0: Math.min(...pts.map(p => p[1])), v1: Math.max(...pts.map(p => p[1])) });
 
 /* O QUE CADA ESTÁDIO TEM DE DIFERENTE (as respostas do dono, 17/11/2026) */
