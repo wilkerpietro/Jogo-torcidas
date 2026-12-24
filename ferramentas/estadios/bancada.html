@@ -142,8 +142,9 @@ window.assarArredores = async function (id) {
   const WA = ar.quadro.px || Math.round(Math.sqrt(W * H * ar.quadro.u / ar.quadro.v) / CEL) * CEL, s = WA / (2 * ar.quadro.u), HA = Math.round(2 * ar.quadro.v * s / CEL) * CEL;
   const prep = preparar(ficha);
   const casas = await import('/cenario3d/js/casas3d.js');
-  /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou) */
-  const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: ar.entorno || [],
+  /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
+     entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
+  const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: prep.entorno || [],
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
   const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
@@ -179,7 +180,7 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
   const ar = ficha.arredores, prep = preparar(ficha), casas = await import('/cenario3d/js/casas3d.js');
   /* (o que a ficha marca `arredores: false` fica de fora, como na foto de cima: antes o salão do prédio de vidro do Maracanã
      ia pro GLB e ficava em cima da rua — 24/12/2026) */
-  const { scene } = montar(Object.assign({}, ficha, { entorno: ar.entorno || [],
+  const { scene } = montar(Object.assign({}, ficha, { entorno: prep.entorno || [],
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
   const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
@@ -223,7 +224,7 @@ window.dadosArredores = function (id, px) {
     ruas: prep.ruas.map(r => ({ nome: r.nome || '', tipo: r.tipo, larg: r.larg, ponte: !!r.ponte, tunel: !!r.tunel, pts: r.pts })),
     lotes: prep.lotes, predios: prep.osm.predios.filter(p => p.tipo !== 'stadium').map(p => Object.assign({}, p, (ar.predios && ar.predios[p.nome]) || {})),
     areas: prep.osm.areas, pisos: ar.pisos || [], portoes: ar.portoes || [], grades: ar.grades || [], filas: ar.filas || [], pm: ar.pm || [], muros: ar.muros || [],
-    limite: ar.limite || null, entorno: ar.entorno || [], corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
+    limite: ar.limite || null, entorno: prep.entorno || [], corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
     pedacos: (PERTO[id.split('@')[0]] || {}).pedacos || null, meia: (PERTO[id.split('@')[0]] || {}).meia || null,
     mascara: px ? mascaraArredores(prep, paraMetros, WA, HA, CEL) : null,
     cena: px ? Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) : null };

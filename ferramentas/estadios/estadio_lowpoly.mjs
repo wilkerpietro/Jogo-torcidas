@@ -1878,6 +1878,13 @@ export function construir(THREE, ficha) {
       const du = e.ate[0] - e.de[0], dv = e.ate[1] - e.de[1], q = Math.hypot(du, dv);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(q, e.larg || 9), mat(e.cor || '#5d5e61')); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(dv, du);
       m.position.set((e.de[0] + e.ate[0]) / 2, 0.01, -(e.de[1] + e.ate[1]) / 2); m.receiveShadow = true; cena.add(m);
+    } else if (e.tipo === 'arvores' && e.pts) {
+      /* (as árvores postas, uma a uma — `pts: [[u, v, raio da copa], ...]`, as da calçada e das fileiras dos arredores,
+         arredores.mjs, `arvoresEmOrdem`. O verde sai do lugar, não do sorteio, pra não mexer no resto da cena; e o tronco e a
+         copa têm nome, pro Blender trocar pela árvore de folhas dele) */
+      for (const [u, v, r] of e.pts) { const t = caixa(0.6, 3, 0.6, '#6b5a45', u, 1.5, -v); t.name = 'arvore_tronco';
+        const h = Math.sin(u * 3.17 + v * 5.71) * 9301.7, verde = ['#3f8a47', '#4a9a52', '#357a3e'][Math.floor((h - Math.floor(h)) * 3)];
+        const m = sombra(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(verde, { flatShading: true }))); m.name = 'arvore_copa'; m.position.set(u, 3 + r * 0.7, -v); cena.add(m); }
     } else if (e.tipo === 'arvores') {
       for (let i = 0; i < e.n; i++) { const u = e.u + (rnd() - 0.5) * e.w, v = e.v + (rnd() - 0.5) * e.d, r = 2.4 + rnd() * 2;
         caixa(0.6, 3, 0.6, '#6b5a45', u, 1.5, -v);

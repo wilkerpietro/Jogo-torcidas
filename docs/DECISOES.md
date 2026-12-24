@@ -18400,6 +18400,57 @@ Fica diferente das fotos:
 - a beira recortada da lona, que a foto mostra ondulada por cima da fachada;
 - a altura do contorno baixo do prédio de vidro, que as fotos não mostram.
 
+## As árvores dos arredores do Maracanã fora da rua e em ordem (dono, 24/12/2026)
+
+**O pedido.** Na vista de rua do Blender, com a fachada nova, o dono escreveu: "Tem árvore no meio da rua, corrija e
+organize isso".
+
+**Por que estava assim.** As manchas de árvores do satélite da ficha (`ARVORES`: o retângulo da copa e quantas árvores)
+vão pros arredores junto com o resto do `EM_VOLTA`, e o gerador sorteava os troncos dentro do retângulo.
+- A copa cobre a rua, então o tronco caía no asfalto.
+- Onde o quarteirão foi reduzido, o bairro andou até o estádio, e a mancha ficou em cima da rua que chegou.
+- No GLB, de 534 troncos, 85 estavam no asfalto e 25 dentro de prédio.
+- As árvores do mapa do OSM, que só o Blender desenha, já estavam todas na calçada.
+
+**Como ficou.** Com `arvoresEmOrdem` (só no Maracanã, em `arredores_marcas.mjs`), o `preparar()` (`arredores.mjs`) põe
+cada mancha em lugares certos:
+- **Na calçada**: dos dois lados de cada rua, um tronco a cada 8 m, a 0,9 m do meio-fio.
+  - Só onde a mancha cobre (com 3 m de folga) e até o tanto de árvores dela.
+  - Os 8 m contam do começo da rua, pra fileira seguir de uma mancha pra outra.
+  - Longe do cruzamento (a 2,5 m do asfalto da outra rua) e de prédio.
+- **O resto da mancha**, no chão livre de dentro dela (a esplanada, o estacionamento, a praça):
+  - em fileiras de 7 m, no rumo da rua mais perto;
+  - a 1,5 m do asfalto, no mínimo;
+  - a 2,5 m de prédio, de lote de casa e do estádio, no mínimo.
+- **Entre duas árvores**, 5 m no mínimo.
+- **A mancha continua guardando o lugar dela das casas**, como antes: os lotes e as casas não mudam.
+
+No GLB ficam 210 árvores: 85 na calçada e o resto em fileiras no chão livre. Nenhuma fica no asfalto. São menos que antes
+porque a conta velha vinha da copa vista de cima (uma mancha densa contava até 20 árvores), e muitas caíam na rua, em
+prédio ou no quintal; com 8 m na calçada e 7 m nas fileiras, cabem menos.
+
+**As peças:**
+- **No gerador** (`estadio_lowpoly.mjs`), `arvores` aceita `pts`: as árvores postas, uma a uma, com o raio da copa.
+  - O verde sai do lugar, não do sorteio: o resto da cena não muda.
+  - O tronco e a copa têm nome (`arvore_tronco`, `arvore_copa`).
+- **Na bancada** (`bancada.html`), a foto de cima, o GLB e os dados do Blender tiram o entorno do `preparar()`.
+- **No Blender** (`arredores.py`), as árvores postas do GLB viram as árvores de folhas dele, no mesmo lugar, e as low-poly
+  saem.
+  - Onde o mapa do OSM já tem árvore a menos de 4,5 m, fica a do mapa: é a mesma árvore.
+  - Também sai a árvore posta que cai dentro de um prédio da planta, ou a menos de 1 m dele. A planta redesenha alguns
+    prédios pelo satélite, maiores que os do jogo: a guarita do lado norte virou um retângulo de 16 m, e a árvore da
+    calçada caía dentro dela.
+
+Conferido:
+- **A cena dos arredores do jogo** (as três, a base e as duas do Fla-Flu): muda só a imagem. A máscara, os marcadores e os
+  lotes ficam iguais (33 lotes, 33 casas, 0 falhas), e o caminho até o portão continua em todos.
+- **Os outros estádios** não mudam: sem `arvoresEmOrdem`, o entorno que sai do `preparar()` é o mesmo de antes.
+- **A cena de dentro do estádio** usa as manchas da ficha, sem `pts`: assada de novo, sai igual, pixel a pixel.
+- **No Blender**, a cena montada de novo com três vistas, com o GLB novo e com o de antes: a de rua da fachada, a de dentro
+  da Eurico Rabelo e a aérea do oeste.
+  - As árvores saem do meio da rua e ficam na calçada, de folhas, como as do mapa.
+  - Das 210 árvores postas, 93 já têm árvore do mapa a menos de 4,5 m (fica a do mapa) e 1 caía na guarita. Entram 116.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

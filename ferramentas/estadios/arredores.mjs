@@ -90,12 +90,68 @@ export function preparar(ficha) {
             if (d < 9.5 && o.tipo === 'predio') { o.tipo = 'sobrado'; o.alt = 6.4; delete o.placa; }
             lotes.push(Object.assign({ u: fu, v: fv, tx, ty, nx, ny, w, d }, o)); s += w; } else s += 2; }
         s = Math.max(0, s - L); } } }
+  /* AS ÁRVORES EM ORDEM (dono, 24/12/2026, na vista de rua do Maracanã: "Tem árvore no meio da rua, corrija e organize isso").
+     A mancha de árvores do satélite (`arvores`: o retângulo da copa e quantas árvores) sorteava os troncos dentro do
+     retângulo; a copa cobre a rua, então o tronco caía no asfalto, e onde o quarteirão foi reduzido a mancha ficava em cima
+     da rua que chegou. Com `arvoresEmOrdem`, cada mancha vira árvores postas:
+     - na calçada: dos dois lados de cada rua, um tronco a cada 8 m (contados do começo da rua, pra fileira seguir de uma
+       mancha pra outra), a 0,9 m do meio-fio, onde a mancha cobre (com 3 m de folga), até o tanto de árvores dela. Fica longe
+       do cruzamento (a 2,5 m do asfalto da outra rua) e de prédio;
+     - o resto da mancha, no chão livre de dentro dela (a esplanada, o estacionamento, a praça, o quintal): em fileiras de
+       7 m no rumo da rua mais perto, a 1,5 m do asfalto e a 2,5 m de prédio, de lote de casa e do estádio, no mínimo;
+     - entre duas árvores, 5 m no mínimo.
+     A mancha continua guardando o lugar dela das casas (acima), como antes: os lotes não mudam. */
+  let entorno = ar.entorno || [];
+  if (ar.arvoresEmOrdem) {
+    const rd = x => Math.round(x * 100) / 100, bloq = new Uint8Array(GW * GH);
+    for (const p of osm.predios) pintarPoli(p.pts, 1, bloq);
+    for (const a of osm.areas) if (/pitch|railway|water|swimming/.test(a.tipo) && a.pts.length > 3) pintarPoli(a.pts, 1, bloq);
+    for (const p of ar.pisos || []) if (p.tira && !p.larg) pintarPoli(p.pts, 1, bloq);
+    for (const e of entorno) if (e.tipo === 'piso' && e.pts) pintarPoli(e.pts, 1, bloq);
+    for (let q = 0; q < ocup.length; q++) if (ocup[q] === 2) bloq[q] = 1;
+    const perto = (u, v, raio, f) => { for (let a = -raio; a <= raio; a += 0.5) for (let b = -raio; b <= raio; b += 0.5) { if (a * a + b * b > raio * raio) continue;
+      const q = cel(u + a, v + b); if (q >= 0 && f(q)) return true; } return false; };
+    const noQuadro = (u, v) => Math.abs(u - cu) < MU - 2 && Math.abs(v - cv) < MV - 2;
+    const manchas = entorno.filter(e => e.tipo === 'arvores' && e.w && e.d && e.n), postas = new Map(manchas.map(e => [e, []])), todas = [];
+    const longe = (u, v) => todas.every(t => Math.hypot(t[0] - u, t[1] - v) >= 5);
+    const hash = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); };
+    /* (a calçada: os pontos de 8 em 8 m de cada rua; cada um vai pra mancha de meio mais perto que o cobre) */
+    const PASSO = 8, cand = new Map(manchas.map(e => [e, []]));
+    for (const r of ruas) { if (r.tipo === 'service' || r.tipo === 'pedestrian' || r.ponte || r.tunel) continue;
+      const off = r.larg / 2 + Math.min(0.9, calc * 0.4); let s0 = 0;
+      for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], L = Math.hypot(bx - ax, by - ay);
+        if (L < 0.5) { s0 += L; continue; }
+        const tx = (bx - ax) / L, ty = (by - ay) / L;
+        for (let s = Math.ceil((s0 - PASSO / 2) / PASSO) * PASSO + PASSO / 2 - s0; s < L; s += PASSO) for (const lado of [1, -1]) {
+          const u = ax + tx * s - ty * off * lado, v = ay + ty * s + tx * off * lado, q = cel(u, v);
+          if (q < 0 || via[q] !== 2 || bloq[q] || !noQuadro(u, v) || perto(u, v, 1, qq => bloq[qq])) continue;
+          if (ruas.some(o => o !== r && !(r.nome && o.nome === r.nome) && o.pts.some((p, i) => i < o.pts.length - 1 && dSeg(u, v, p[0], p[1], o.pts[i + 1][0], o.pts[i + 1][1]) < o.larg / 2 + 2.5))) continue;
+          let m = null, dm = 1e9; for (const e of manchas) if (Math.abs(u - e.u) <= e.w / 2 + 3 && Math.abs(v - e.v) <= e.d / 2 + 3) { const d = Math.hypot(u - e.u, v - e.v); if (d < dm) { dm = d; m = e; } }
+          if (m) cand.get(m).push([u, v, dm]); }
+        s0 += L; } }
+    for (const e of manchas) for (const [u, v] of cand.get(e).sort((a, b) => a[2] - b[2])) { if (postas.get(e).length >= e.n) break;
+      if (!longe(u, v)) continue; const t = [rd(u), rd(v), rd(2 + hash(u, v) * 0.8)]; postas.get(e).push(t); todas.push(t); }
+    /* (o chão livre de dentro da mancha: a grade de 7 m no rumo da rua mais perto, presa no zero do quadro, pra duas manchas
+       vizinhas no mesmo rumo caírem nas mesmas fileiras) */
+    const F = 7;
+    for (const e of manchas) { let falta = e.n - postas.get(e).length; if (falta <= 0) continue;
+      let mp = null; for (const r of ruas) for (let i = 0; i < r.pts.length - 1; i++) { const d = dSeg(e.u, e.v, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]); if (!mp || d < mp.d) mp = { d, a: r.pts[i], b: r.pts[i + 1] }; }
+      const Lm = mp ? Math.hypot(mp.b[0] - mp.a[0], mp.b[1] - mp.a[1]) || 1 : 1, tx = mp ? (mp.b[0] - mp.a[0]) / Lm : 1, ty = mp ? (mp.b[1] - mp.a[1]) / Lm : 0;
+      const a0 = Math.round((e.u * tx + e.v * ty) / F), b0 = Math.round((-e.u * ty + e.v * tx) / F), N = Math.ceil(Math.hypot(e.w, e.d) / 2 / F) + 1, lista = [];
+      for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { const a = (a0 + i) * F, b = (b0 + j) * F, u = a * tx - b * ty, v = a * ty + b * tx;
+        if (Math.abs(u - e.u) > e.w / 2 || Math.abs(v - e.v) > e.d / 2) continue;
+        const q = cel(u, v); if (q < 0 || via[q] || bloq[q] || !noQuadro(u, v) || perto(u, v, 1.5, qq => via[qq] === 1) || perto(u, v, 2.5, qq => bloq[qq])) continue;
+        lista.push([u, v, Math.hypot(u - e.u, v - e.v)]); }
+      for (const [u, v] of lista.sort((x, y) => x[2] - y[2])) { if (falta <= 0) break; if (!longe(u, v)) continue;
+        const t = [rd(u), rd(v), rd(2.4 + hash(u, v) * 2)]; postas.get(e).push(t); todas.push(t); falta--; } }
+    entorno = entorno.flatMap(e => { if (!postas.has(e)) return [e]; const pts = postas.get(e); return pts.length ? [{ tipo: 'arvores', pts }] : []; });
+  }
   const andavel = (u, v) => { const q = cel(u, v); return q >= 0 && (via[q] > 0 || piso[q] > 0) && (!ar.limite || dentroPoli(ar.limite, u, v)); };
   /* o ponto de rua (no eixo) mais perto de um lugar: é onde nasce o bonde */
   const naRua = (u, v) => { let m = null; for (const r of ruas) for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy || 1e-9;
       const t = Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / q)), x = ax + dx * t, y = ay + dy * t, d = Math.hypot(u - x, v - y); if (Math.abs(x - cu) > MU - 4 || Math.abs(y - cv) > MV - 4 || (ar.limite && !dentroPoli(ar.limite, x, y))) continue; if (!m || d < m.d) m = { d, u: x, v: y }; }
     return m ? [m.u, m.v] : [u, v]; };
-  return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua };
+  return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
 }
 
 /* ---- O PRÉDIO DA FICHA DAS CASAS (casas_streetview.py): a parede até a altura medida e o telhado visto de cima ----

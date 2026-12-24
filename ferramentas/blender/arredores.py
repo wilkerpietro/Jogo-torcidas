@@ -1247,6 +1247,43 @@ def mangueira(x, y, h, r, cx, cy, rnd):
         else: K.cilindro(bx, by, h * zf - rr * 0.5, rr, rr, M['folha'], lados=8, r2=rr * 0.6)
 
 
+# (AS ÁRVORES POSTAS DO GLB do estádio — a calçada e as fileiras dos arredores, `arvoresEmOrdem` do arredores.mjs, dono,
+# 24/12/2026: "Tem árvore no meio da rua, corrija e organize isso" —: o tronco tem nome; vira a árvore de folhas daqui, no mesmo
+# lugar, e a low-poly do GLB sai na hora de trazer o estádio. A do mapa a menos de 4,5 m é a mesma árvore: fica a do mapa)
+def _troncos_glb(arq):
+    import struct
+    from mathutils import Matrix, Quaternion, Vector as V_
+    with open(arq, 'rb') as f_: b_ = f_.read()
+    if b_[:4] != b'glTF': return []
+    g_ = json.loads(b_[20:20 + struct.unpack('<I', b_[12:16])[0]]); out = []
+    def anda(i_, M_):
+        nd = g_['nodes'][i_]
+        if 'matrix' in nd: L_ = Matrix([nd['matrix'][c::4] for c in range(4)])
+        else:
+            q_ = nd.get('rotation', [0, 0, 0, 1]); s_ = nd.get('scale', [1, 1, 1])
+            L_ = Matrix.Translation(V_(nd.get('translation', [0, 0, 0]))) @ Quaternion((q_[3], q_[0], q_[1], q_[2])).to_matrix().to_4x4() @ Matrix.Diagonal((*s_, 1))
+        W_ = M_ @ L_
+        if (nd.get('name') or '').startswith('arvore_tronco'): p_ = W_.to_translation(); out.append([round(p_.x, 2), round(-p_.z, 2)])
+        for c_ in nd.get('children', []): anda(c_, W_)
+    for i_ in g_['scenes'][g_.get('scene', 0)]['nodes']: anda(i_, Matrix.Identity(4))
+    return out
+_ARV = ('arvore', 'arvore_nova', 'arvore_grande', 'palmeira', 'palmeira_azul')
+_do_mapa = [pt['p'] for pt in D['pontos'] if pt['k'] in _ARV]
+def _perto_do_predio(p, pts, folga=1.0):
+    """dentro do contorno, ou a menos de `folga` da parede (a planta redesenha alguns prédios pelo satélite, maiores que os
+    do jogo: a guarita do lado norte do Maracanã virou um retângulo de 16 m, e a árvore da calçada do jogo caía dentro dela)"""
+    x, y = p; c = False
+    for i in range(len(pts)):
+        (x1, y1), (x2, y2) = pts[i], pts[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+        dx, dy = x2 - x1, y2 - y1; t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy or 1e-9)))
+        if math.hypot(x - x1 - dx * t, y - y1 - dy * t) < folga: return True
+    return c
+_pred = [b['pts'] for b in D.get('predios', []) if b.get('pts') and len(b['pts']) >= 3]
+_glb = [p for p in _troncos_glb(ESTADIO) if all(math.dist(p, q) >= 4.5 for q in _do_mapa) and not any(_perto_do_predio(p, q) for q in _pred)]
+D['pontos'] += [{'k': 'arvore', 'p': p} for p in _glb]
+print('árvores postas do GLB: %d (as outras são as do mapa)' % len(_glb), flush=True)
+
 for i, pt in enumerate(D['pontos']):
     x, y = T(*pt['p']); r = random.Random(i * 13 + 1); k = pt['k']
     if k == 'arvore_grande':
@@ -1368,6 +1405,9 @@ ob = K.terminar('arredores')
 antes = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=ESTADIO)
 novos = [o for o in bpy.data.objects if o not in antes and o.type == 'MESH']
+# (as árvores postas do GLB já estão na cena, de folhas: a low-poly sai)
+for o in [o for o in novos if o.name.startswith(('arvore_tronco', 'arvore_copa'))]:
+    bpy.data.objects.remove(o); novos.remove(o)
 for o in list(novos):
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     ex = max(b.x for b in bb) - min(b.x for b in bb); ey = max(b.y for b in bb) - min(b.y for b in bb); ez = max(b.z for b in bb) - min(b.z for b in bb)
