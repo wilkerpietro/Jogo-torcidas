@@ -1085,3 +1085,4 @@ import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = bei
 import oba from './fichas/estadio-oba.mjs'; FICHAS[oba.id] = oba;
 import arruda from './fichas/estadio-arruda.mjs'; FICHAS[arruda.id] = arruda;
 import ilha from './fichas/estadio-ilha-do-retiro.mjs'; FICHAS[ilha.id] = ilha;
+import curuzu from './fichas/estadio-curuzu.mjs'; FICHAS[curuzu.id] = curuzu;

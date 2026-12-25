@@ -17,3 +17,4 @@
 | Amigão | (34; -122), a fachada da cobertura | (-84; -84), a ponta esquerda | (-72; 90), a lateral de cima | leitura minha |
 | Castelão de São Luís | (-148; 0), a curva da esquerda | (0; -136), a entrada principal | (148; 0), a curva da direita | leitura minha |
 | Mangueirão | Remo: (-165; 81) e (-33; 156). Paysandu: (187; -31) e (46; -153) | (a mesma coluna) | jogo do Remo: (68; -149); do Paysandu: (-54; 151) | marcas do dono, 3,8 m a menos em v (o meio do campo novo) |
+| Curuzu | (72; -42), o portão do pátio | (68; 52), a esquina da avenida | (-71; 0), o portão da rua da esquerda | leitura minha |

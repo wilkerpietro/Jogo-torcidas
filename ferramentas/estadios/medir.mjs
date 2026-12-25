@@ -34,3 +34,13 @@ export const TORRE = (u, v, o = {}) => { const h = o.h || 45, b = o.base || 7, t
   const nl = Math.max(2, Math.round(pl / 1.5)), na = Math.max(2, Math.round(pa / 1.5));
   for (let i = 0; i < nl; i++) for (let j = 0; j < na; j++) { const s = (i + 0.5) / nl * pl - pl / 2; out.push({ u: u + Math.cos(r) * 0.4 - Math.sin(r) * s, v: v + Math.sin(r) * 0.4 + Math.cos(r) * s, w: 0.4, d: pl / nl * 0.7, h: pa / na * 0.7, y: hb + (j + 0.15) / na * pa, giro: g, cor: '#dfe3e4' }); }
   return out; };
+/* um contorno em POLÍGONO de quinas vivas (o terreno, uma divisa enviesada), em raios de meio em meio grau */
+export const POLI = (pts, a, b) => ({ forma: 'raios', a, b, raios: Array.from({ length: 720 }, (_, i) => { const t = i * Math.PI / 360, dx = Math.cos(t), dy = Math.sin(t); let r = 0;
+  for (let k = 0; k < pts.length; k++) { const [x1, y1] = pts[k], [x2, y2] = pts[(k + 1) % pts.length], ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+    const q = (x1 * ey - y1 * ex) / den, w = (x1 * dy - y1 * dx) / den; if (q > 0 && w >= -1e-6 && w <= 1 + 1e-6) r = Math.max(r, q); }
+  return Math.round(r * 100) / 100; }) });
+/* O LETREIRO DE PONTOS: letras de 5 × 7 pra pintar em cadeira ou degrau. `letraEm(letra, x, y)`: x e y de 0 a 1 dentro da letra
+   (y de baixo pra cima) */
+const L5 = { A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'], P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'], Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'], S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  N: ['10001', '11001', '10101', '10101', '10011', '10001', '10001'], D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'], U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'], C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'] };
+export const letraEm = (c, x, y) => { const g = L5[c]; if (!g || x < 0 || x >= 1 || y < 0 || y >= 1) return false; return g[6 - Math.floor(y * 7)][Math.floor(x * 5)] === '1'; };
