@@ -21,3 +21,4 @@
 | Colina | (-5; -54), a entrada do painel | (-80; -46), a torre do estacionamento | (80; 0), a rua do norte | leitura minha |
 | Canindé | (-92; -16), o pátio da esquerda | (40; -74), o pátio da Marginal | (93; 16), o estacionamento da direita | leitura minha |
 | Ulrico Mursa | (60; -48), o prédio da entrada | (66; 38), o estacionamento | (40; -52), a avenida | leitura minha |
+| São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
