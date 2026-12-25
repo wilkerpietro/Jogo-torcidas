@@ -19,4 +19,8 @@ usa a cena inteira.
 **Quem distribui** (`mobiliar`): encosta cada peça numa parede ou muro, de frente pra rua, com 2,6 m livres na frente e 5 m entre uma e outra; no aberto da praça, 7 m. Longe de onde os
 bondes nascem. O tema muda com o lugar (popular, médio, comércio) e a mesma cena sai sempre igual.
 
+**Onde nada entra** (`K.vetados`): a quadra, o campo e o parquinho. Na primeira rodada um pergolado caiu dentro da quadra; as 13 cenas afetadas foram refeitas.
+
+**Detalhe pequeno que ficou.** Na praça dos trailers (`m3-c`) o guarda-sol das flores encosta num trailer.
+
 **A precisão do modelo** subiu de 14 pra 17 bits: em 14 a posição arredondava em 1,2 cm e a placa afundava na chapa.
