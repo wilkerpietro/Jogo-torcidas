@@ -20738,7 +20738,7 @@ falhas" e "caminho até o portão: todos". O gerador não foi mexido.
 
 **O que não mudou.** Em 16/11 o dono decidiu: "Vamos agrupar os dois no serra dourada mesmo, e os dois do Pará no mangueirão". Depois, em 24/12, ele mandou as fotos do OBA e da Curuzu entre os 31 estádios. A cena de perto segue a casa do clube; os dados da planilha continuam como em 16/11. São `times.js`, `estadios.js` e `cidades.js`, gerados por `ferramentas/importar_planilha.py` e pelos outros importadores. Neles o Vila Nova tem o Serra Dourada como estádio, e o dia de jogo na cidade 3D (`dia_de_jogo.js`, os estádios com modelo no mapa da praça) continua no Serra Dourada. Pôr o OBA na praça é mudança na planilha, do dono.
 
-## As casas em volta do Vila Belmiro pelo Street View (25/12/2026)
+## As casas em volta da Vila Belmiro pelo Street View (25/12/2026)
 
 **O pedido.** É o passo de casa por casa (ver "Casa por casa pelo Street View nos 31 estádios"): cada prédio da 1ª fileira
 em volta do estádio ganha a ficha dele, como no Beira-Rio. A Vila Belmiro ocupa o quarteirão inteiro entre quatro ruas
