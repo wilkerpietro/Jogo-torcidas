@@ -34,8 +34,8 @@
    acorda a casa, a faixa e o depósito).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { Construtor, METRO } from './construtor3d.js?v=c027511f25';
-import * as K from './detalhe3d.js?v=c027511f25';
+import { Construtor, METRO } from './construtor3d.js?v=fabc2ee59b';
+import * as K from './detalhe3d.js?v=fabc2ee59b';
 
 const M = METRO;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

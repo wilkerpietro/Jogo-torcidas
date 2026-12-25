@@ -20160,6 +20160,127 @@ escalão: os dois". Nos arredores, "caminho até o portão: todos". O gerador n�
   zip_interna_1.
 - O "BAR" da curva sul e as faixas da torcida não entraram.
 
+## Jorge Ismael de Biasi pelas fotos do dono (24/12/2026)
+
+O dono mandou, pra cada estádio, 4 fotos panorâmicas de dentro e 4 de fora, mais o satélite: "voce vai pegar as fotos dos 31
+estadios via satelite e descartar algumas fotos que nao fazem sentido". O Jorjão (Novo Horizonte, do Novorizontino) tem 5
+de fora e 4 de dentro. A ficha nova tem a planta pelo satélite e as cores e as peças pelas fotos mais novas.
+
+**As fotos são de quatro épocas.** O estádio mudou muito de 2018 pra cá, e cada foto serve pra uma coisa:
+- `externa_4`, `interna_1` e `interna_2` (2018–2019): a fachada branca, com a cara do tigre. **Descartadas**: a fachada e a
+  arquibancada de hoje são outras.
+- `externa_3` e `externa_5`: a fachada amarela e preta, que continua igual. A comprida ainda tem blocos palha e pretos, e a
+  ponta do noroeste é uma rampa de cimento com o muro de tijolo. Servem **só pra fachada**.
+- `externa_2` e o satélite: a comprida no cimento cinza-claro, com as escadas brancas; a ponta do sudeste em degraus palha;
+  a do noroeste, a rampa lisa com a plataforma de cadeirante; os cantos cinza-escuro. Servem **pra planta**.
+- `interna_3` e `interna_4` (o Paulista de 2025): a comprida em blocos amarelos e pretos, a ponta do noroeste em degraus
+  amarelos com a torcida da casa, o canto leste preto, a torre atrás e o placar em cima da comprida (u ≈ 25). Servem pra
+  coberta (o telhado, a faixa amarela e preta, a escada em zigue-zague), pra torre, pro placar e pras alturas, mas não pras
+  cores da comprida.
+- `externa_1` (fim de 2025, a mais nova; tirada do canto sul): a comprida e a ponta do sudeste com cadeiras cinza-azuladas; a
+  ponta do noroeste pintada de ocre, com as faixas da torcida organizada; o canto leste preto; a coberta com as pontas pretas
+  e o meio coberto em branco, palha, branco, palha e branco; o telhado escuro, as cabines brancas e a faixa de patrocínio.
+  **É o estado modelado**, com a planta do satélite.
+
+**A planta, medida no satélite** (3 px/m, no quadro da ficha):
+- **A comprida** (do lado sudoeste no mundo, v < 0): as cadeiras de v = -42,5 a -55,5. Atrás delas vai o telhado de telha
+  ondulada, de -55,5 a -66,5, mais baixo que o topo (a sombra da arquibancada cai nele). As escadas brancas ficam em u = -58,7,
+  -20,7, 18,7 e 58.
+- **Os cantos** da comprida são em curva, com as fileiras concêntricas: o do sul vai até u = -90,5 e o do leste até 84,5, os
+  dois até v = -55,5. Pela `interna_4`, o topo deles fica na altura do topo da comprida.
+- **A ponta do sudeste**: o fundo é reto, de (-71,6; 38) a (-88,4; -33), e o muro de fora fica em u = -84,3 e depois -91,3.
+- **A ponta do noroeste**: o muro de tijolo segue u = 71 - 0,233 (v - 30). A arquibancada é a rampa pintada (sem cadeira), em
+  degraus de espelho ocre.
+- **A coberta** (do lado nordeste, v > 0): as cadeiras de v = 45 a 56, de u = -49,3 a 42,3, em 14 fileiras de 0,78 m (contadas
+  na escada da foto). O telhado vai de u = -27,3 a 15 e de v = 48,3 a 64,3–66, e sobe pra frente. O prédio de trás vai de
+  v = 56 a 62. Os bancos e o túnel ficam em u = -30,5, -2,85 e 26,35.
+- O canto norte, a leste da coberta, não tem prédio de telhado vermelho: o vermelho que se via era terra, de u = 68 a 95.
+
+**O que mudou, e por quê.** A ficha velha era um anel simétrico. Saíram:
+- a comprida, os dois cantos em curva e as duas pontas de fundo reto, cada uma com a cor de 2025: a comprida e a ponta do
+  sudeste em cinza-azulado, a do noroeste em ocre pintado, os cantos em preto (com o degrau escuro);
+- a coberta com as pontas pretas, o meio coberto em blocos brancos e palha e o telhado da foto: claro em cima e escuro
+  embaixo, com a faixa preta da frente. Os pilares pretos ficam embaixo do telhado, e as cabines são brancas;
+- a fachada da Av. Domingos Baraldo, amarela e preta: as pilastras pretas a cada 4 m, as faixas pretas, o núcleo alto
+  amarelo, o painel preto do escudo e o letreiro "ESTÁDIO DR. JORGE ISMAEL DE BIASI";
+- o telhado de telha atrás da comprida, com o muro amarelo da Rua Francisco Alves do Vale, mais o muro claro do sudeste e o de
+  tijolo do noroeste;
+- a torre redonda de 28 m atrás do canto leste, o placar em cima da comprida e os prédios dos cantos de cima.
+A faixa de patrocínio virou "SETOR CADEIRAS CATIVAS", sem o nome da marca. O `jogo` não mudou: a casa na comprida (a Garra do
+Tigre no meio), na ponta do sudeste e na coberta, e a visitante na ponta do noroeste.
+
+**Os arredores de verdade.** O mapa do OpenStreetMap (`arredores/estadio-jorge-ismael-de-biasi.osm.mjs`, meia de 250 × 210 m)
+traz 38 ruas, 16 prédios, a lagoa, a Praça das Bandeiras e os estacionamentos. Os 2 portões do `.pontos.mjs` são da delegacia
+do outro lado da rua, não do estádio. O dono não marcou este estádio, e as marcas, que vão na ficha, são nossas:
+- **a casa entra por três portões:**
+  - o 1º escalão pelo portão do meio do muro amarelo, na Rua Francisco Alves do Vale;
+  - o 2º pelo portão do canto sul, na mesma rua;
+  - o 3º pela fachada da coberta, debaixo do escudo, na Av. Domingos Baraldo;
+- **a visitante** vem pela Rua Francisco Alves do Vale, do lado do pasto, e entra pelo canto leste, junto da torre;
+- **as chegadas da casa** são três: pela Alameda Doutor Vitor Garbarino, pela Av. Domingos Baraldo (do oeste) e pela Av.
+  Cônego Alfredo Reith (de cima);
+- **o corte** vai de u = -190 a 190 e de v = -150 a 125.
+Onde fica cada portão é leitura nossa: a venda de ingressos só diz os números (a arquibancada inferior pelo portão 1, a geral
+da casa pelo 3, a geral visitante pelo 4).
+
+O `ajusteArredores`, pelo satélite, marca o que não é rua nem casa:
+- o terreno do estádio (a avenida passa colada na fachada, e o lote do lado do estádio caía dentro da coberta);
+- o gramado do sudeste, com a fileira de árvores, e o pátio cimentado abaixo dele;
+- o bosque entre as duas pistas da Av. Domingos Baraldo e o de trás do estacionamento (eram casas);
+- o pasto seco até a lagoa. A beira da lagoa é um brejo verde, e a água começa uns 20 m acima do contorno do mapa;
+- o gramado entre a delegacia e a Rua João Dorival Cardoso (eram casas);
+- a Praça das Bandeiras, que no satélite é chão seco, com a pista de skate.
+A grama de volta do campo brigava, na vista de longe, com o calçadão dos arredores, que fica na mesma altura (a grama verde
+salpicada de cinza). Como no Beira-Rio, o `furo` abre o calçadão no contorno da grama.
+
+**As casas da 1ª fileira pelo Street View.** Como no Maracanã, no Mineirão e no Beira-Rio (`casas_streetview.py`):
+- um ponto a cada 15 m na Rua Francisco Alves do Vale e a cada 20 m na pista de lá da Av. Cônego Alfredo Reith. Do lado de
+  cima não há fileira: entre as duas pistas da Av. Domingos Baraldo só há árvores, e do lado do noroeste fica o pasto;
+- vieram 36 panoramas: 29 de novembro de 2022 e 7 de agosto de 2026. Gastaram 864 pedaços da cota do dia: 168 os de 2026,
+  232 os de 2022 na primeira descida e 464 os de 2022 de novo;
+- **o baixador contava o zoom sempre a partir do 5.** O panorama de 2022 tem 7680 px e só vai até o zoom 4. Ele saía com a
+  metade da largura e da altura, e vinha só o quarto de cima à esquerda da esfera: o céu e meio horizonte, sem fachada
+  nenhuma. Agora o zoom máximo sai da largura de cada panorama (`streetview.py`), e o de 16384 px continua igual. Os 29
+  foram baixados de novo;
+- 17 prédios na 1ª fileira:
+  - 3 do mapa: a marcenaria da esquina, o sobrado da Rua Francisco Alves do Vale e a delegacia;
+  - 14 desenhados à mão (`estadio-jorge-ismael-de-biasi.contornos.json`), em contornos soltos, porque cada casa tem um recuo:
+    - na Rua Francisco Alves do Vale, o galpão e o quiosque da praça e três casas perto da Rua Doutor Raul Hermes de
+      Oliveira;
+    - a fileira inteira da avenida, 9 casas: o mapa não tem nenhuma ali.
+  A faixa comprida que se via no satélite, na esquina da Domingos Baraldo, é o canal das palmeiras, cercado: não é prédio;
+- a revisão (`estadio-jorge-ismael-de-biasi.casas_revisao.json`) tem os 17: 13 pela foto, 3 atrás de árvore e 1 pelo satélite
+  (a casa do fundo do lote da piscina, que a rua não mostra). Nenhum sai só do telhado. O telhado foi corrigido em 3: o galpão
+  é de metal, e duas casas que o satélite lia como laje são de barro;
+- na revisão, por exemplo:
+  - a delegacia, creme, de aletas verticais, com a faixa vermelha, atrás do gramado de palmeiras e da grade preta;
+  - a marcenaria de frente preta, com o portão de enrolar branco;
+  - o quiosque amarelo da praça, do lado do muro grafitado da pista de skate;
+  - o sobrado branco atrás do muro de bloco marrom, e a casa bege do portão de madeira, do lado do muro branco;
+  - na avenida, o açougue da esquina, com a faixa escura do letreiro, a casa de alpendre com arcos, a casa amarela atrás da
+    árvore grande e do muro comprido, e o sobrado moderno cinza-escuro de torre redonda.
+- Marca e nome de loja ficam de fora: o letreiro sai só na cor.
+- Com 17 fichas (o mínimo é 20), as casas inventadas dos outros quarteirões ficam como eram, sem a ficha genérica.
+- O mapa de perto (`estadio-jorge-ismael-de-biasi.aproximar.json`, sem pedaços) é o do levantamento com as 17 fichas, e a
+  ficha liga `perto: true`. O `aproximar_arredores.py` só lia as marcas e o ajuste de `marcas_do_dono.mjs` e de `AJUSTES`.
+  Com as marcas na própria ficha, o rumo saía 0, e ele parava com um giro de 315,6°. Agora vale o da ficha, como na bancada.
+  Os mapas de perto do Beira-Rio e do Mineirão saem iguais.
+
+**Os testes:**
+- a cena de dentro: "chão: um só · marcadores fora da ilha maior: nenhum" e "túnel ao alcance do 1º escalão: os dois";
+- a dos arredores: 91 lotes, 91 casas, 0 falhas, "caminho até o portão: todos".
+
+**O que ainda difere:**
+- a mancha escura azulada no meio da comprida, no satélite, deve ser uma bandeira, e não entrou;
+- o canto sul em 2025 não aparece em nenhuma foto: saiu preto, como o leste;
+- a ponta do noroeste: o dono tinha dito preta, e as fotos de 2025 mostram ocre pintado. Valeu a foto;
+- a visitante: o mapa de setores do dono põe a visitante na ponta do noroeste, onde as fotos de 2025 mostram as faixas da
+  casa. Valeu o mapa do dono;
+- o portão da coberta, na vista de cima, fica debaixo da beira do telhado;
+- a pista de cima da Av. Domingos Baraldo é do mapa. No satélite ela fica debaixo das copas.
+
+**Na integração (25/12/2026), pelo teste das cenas.** O assado avisou "bonde na beira do lance: mandante3 (1.4 m)": com a fração 0,5, o 3º escalão, na coberta, caía a 1,4 m da beira da frente do lance. Com 0,65 ele fica no meio do lance. O teste das cenas passou nos arredores (Garra do Tigre 20/20, Independente 82/82, Dragões da Real 34/35) e no jogo, com as três torcidas nos setores.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
