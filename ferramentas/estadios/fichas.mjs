@@ -5,7 +5,6 @@
 const VERM = '#c8102e', PRETO = '#18181a', BRANCO = '#f1f0ea', AMARELO = '#e8c020';
 const E = (a, b) => ({ a, b, forma: 'elipse' });
 const MOR_V = '#c9373b', MOR_V2 = '#b32d31';
-const ILHA_V = '#c93a43';
 const ROM_V = '#c3cf9c', ROM_V2 = '#b2c088';
 /* o arco da abóbada do Romeirão, da treliça da frente ao pé de trás */
 const ROM_ARCO = [[0, 20.5], [0.18, 23], [0.4, 23.6], [0.6, 21.5], [0.78, 17], [0.9, 11], [1, 4.5]];
@@ -63,10 +62,6 @@ const GRE_SUBESTACAO = [{ tipo: 'piso', pts: [[-185, 14], [-158, 14], [-158, -20
   ...[[-176, -8], [-170, -8], [-164, -8], [-176, -22], [-170, -22], [-164, -22], [-168, -36]].map(([u, v]) => ({ tipo: 'predio', u, v, w: 3.5, d: 5, h: 3.5, cor: '#6d6f70', cor2: '#6d6f70' }))];
 const GRE_TENDAS = [[-138.5, 74, 11, 0], [-146.5, 62, 11, 0], [-95, -118, 12, -30], [60, 141, 17, 22], [75.5, 134, 17, 22]].map(([u, v, w, giro]) => ({ tipo: 'predio', u, v, w, d: 10, h: 4.5, giro, cor: '#f1f1ec', cor2: '#e2e2dc' }));
 const GRE_QUADRA = { tipo: 'piso', pts: [[92.1, -124], [106.5, -115.9], [111.5, -122.8], [97.1, -129.6]], padrao: 'liso', cor: '#7da86e', y: 0.06 };
-/* o contorno de fora do andar de cima do Arruda, a `d` metros do de dentro */
-const ARR_FORA = d => ({ a: 90 + d, b: 59 + d, r: 59 + d });
-const ARR_BANDAS = [['#c3202d', 30], ['#efeee9', 13], ['#1d1d1f', 30], ['#efeee9', 13]];
-const ILHA_TETO = { h: 26, larg: 11, avanco: 2.5, cai: 1.2, cor: '#8f8e89', cor2: '#7d7c78', listras: true, corTrelica: '#5f5e5b', corPilar: '#8a8985' };
 /* A NEO QUÍMICA ARENA PELO SATÉLITE E PELAS FOTOS DO DONO (24/12/2026). As medidas são do meio do campo, em metros, tiradas do
    satélite de perto (3 px/m) com o desvio da foto tirado: a câmera do satélite fica pro sul, e o que é alto aparece puxado pro
    norte 0,2 m por metro de altura (e 0,04 m pro oeste) — a boca da cobertura, a uns 44 m, aparece 8,8 m mais pro norte que o
@@ -531,90 +526,7 @@ export const FICHAS = {
             torcidas: { leoes_da_tuf: 'mandante1', jovem_garra_tricolor: 'mandante2' } }
   },
 
-  /* ILHA DO RETIRO (Sport) — pela planta de setores, pelas fotos e pelas
-     correções do dono (14/11/2026). O quadro é o da planta, a TV em cima:
-     · EM CIMA, o LADO COBERTO (Sociais e Cadeiras), o único de dois
-       andares: o de baixo de cadeira vermelha, a faixa preta com a frase
-       em amarelo e o de cima preto com SPORT em vermelho, uma letra por
-       bloco entre as escadas amarelas, e a cobertura de concreto no alto;
-     · EMBAIXO, o LADO DESCOBERTO (a Arquibancada Central), um andar só e
-       fundo: preto, a faixa vermelha no alto e o friso amarelo. A GANG DA
-       ILHA fica na ponta dele do lado da Sede;
-     · À DIREITA, atrás do gol, a ARQUIBANCADA DA SEDE, um andar só, de
-       degrau listrado, mais funda no meio — é onde fica a JOVEM;
-     · À ESQUERDA, atrás do outro gol, a ARQUIBANCADA VISITANTE, um andar
-       só, um bloco solto listrado de vermelho e preto;
-     · na quina SUDOESTE, entre a visitante e a Central, a curva preta com
-       SPORT pintado em vermelho. */
-  'estadio-ilha-do-retiro': {
-    id: 'estadio-ilha-do-retiro', nome: 'Ilha do Retiro', clubes: ['sport-recife'], norte: 334.9, vazado: 0.45, corEscada: AMARELO,
-    chao: { cor: '#8b8a85' },
-    campo: { corMargem: '#3f9a50' },
-    corMureta: '#2a2a2c',
-    aneis: [
-      { dentro: { a: 77, b: 42.5, r: 34 }, fora: { a: 91, b: 55, r: 46 }, reto: true, h: [1.2, 8], fileiras: 12,
-        trechos: [
-          /* a Sede: a curva do lado da Central, o meio fundo atrás do gol (a Jovem) e a curva do lado das cadeiras */
-          { de: -45.5, ate: -14.4, padrao: 'faixas', cores: [ILHA_V, PRETO], faixaM: 2.4, semCadeiras: true, corredor: 13 },
-          { de: -14.4, ate: 19, fora: { a: 106, b: 71.5, r: 58 }, h: [1.2, 15], padrao: 'faixas', cores: [ILHA_V, PRETO], faixaM: 2.4, semCadeiras: true, corredor: 13, faixaTopo: { n: 1, cor: AMARELO } },
-          { de: 19, ate: 26, padrao: 'faixas', cores: [ILHA_V, PRETO], faixaM: 2.4, semCadeiras: true, corredor: 0 },
-          /* o lado coberto, o andar de baixo: cadeira vermelha */
-          { de: 26, ate: 148, cor: ILHA_V, cor2: '#b9454c', padrao: 'mosaico', mistura: 0.25, corredor: 11 },
-          /* a Visitante (antes da folga, pra a divisória valer a fundura dela) e a folga ao lado */
-          { de: 156, ate: 192, fora: { a: 112, b: 76, r: 18 }, reto: false, h: [1.2, 16], padrao: 'faixas', cores: [PRETO, VERM], faixaM: 3, semCadeiras: true, corredor: 14, faixaTopo: { n: 1, cor: AMARELO } },
-          { de: 148, ate: 156, tipo: 'passagem' },
-          /* a curva sudoeste: SPORT pintado na curva */
-          { de: 192, ate: 226, cor: PRETO, texto: 'SPORT', corTexto: VERM, textoLargura: 0.86, textoAltura: 0.66, semCadeiras: true, corredor: 0, vomitorios: false, faixaTopo: { n: 1, cor: ILHA_V } },
-          /* o lado descoberto: um andar só, fundo */
-          { de: 226, ate: 314.5, fora: { a: 106, b: 71.5, r: 58 }, h: [1.2, 15], padrao: 'fracoes', fracoes: [[0.66, '#2b2b2d'], [0.95, ILHA_V], [1, AMARELO]], corredor: 14, corEscada: '#8f8e89' }
-        ] },
-      /* o andar de cima, só no lado coberto */
-      { dentro: { a: 91, b: 55, r: 46 }, fora: { a: 106, b: 71.5, r: 58 }, reto: true, h: [9, 20], fileiras: 16, corredorFrente: 1.8,
-        trechos: [
-          { de: 19, ate: 50.7, cor: ILHA_V, cor2: '#b9454c', padrao: 'mosaico', mistura: 0.25, corredor: 12 },
-          { de: 50.7, ate: 66.4, cor: PRETO, cor2: '#2c2c2e', padrao: 'mosaico', mistura: 0.3, corredor: 7, cobertura: ILHA_TETO },
-          { de: 66.4, ate: 75.9, cor: PRETO, texto: 'T', corTexto: VERM, textoLargura: 0.74, textoAltura: 0.78, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 75.9, ate: 86.3, cor: PRETO, texto: 'R', corTexto: VERM, textoLargura: 0.74, textoAltura: 0.78, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 86.3, ate: 96.8, cor: PRETO, texto: 'O', corTexto: VERM, textoLargura: 0.74, textoAltura: 0.78, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 96.8, ate: 107, cor: PRETO, texto: 'P', corTexto: VERM, textoLargura: 0.74, textoAltura: 0.78, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 107, ate: 116.1, cor: PRETO, texto: 'S', corTexto: VERM, textoLargura: 0.74, textoAltura: 0.78, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 116.1, ate: 121, cor: PRETO, cor2: '#2c2c2e', padrao: 'mosaico', mistura: 0.3, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 121, ate: 129.3, cor: ILHA_V, cor2: '#b9454c', padrao: 'mosaico', mistura: 0.25, corredor: 0, escadaNaBorda: true, vomitorios: false, cobertura: ILHA_TETO },
-          { de: 129.3, ate: 148, cor: ILHA_V, cor2: '#b9454c', padrao: 'mosaico', mistura: 0.25, corredor: 12 }
-        ] }
-    ],
-    fachada: { cor: '#b3262e' },
-    blocos: [
-      /* a faixa preta com a frase, entre os dois andares do lado coberto */
-      { u: 0, v: 55.3, w: 88, d: 1.9, h: 0.5, y: 8.6, cor: '#151515', texto: 'O SPORT QUE EMOCIONA    O SPORT QUE A GENTE AMA', corTexto: AMARELO, textoLargura: 0.94, textoAltura: 0.62 },
-      /* a antena no teto */
-      { u: 6, v: 68, w: 6, d: 6, h: 9, y: 27, cor: '#b9b6ad', cobertura: true },
-      /* as cabines pretas no meio do lado descoberto */
-      { u: -24, v: -58, w: 5, d: 3.4, h: 2.6, y: 7.4, cor: '#19191b' }, { u: 0, v: -58, w: 5, d: 3.4, h: 2.6, y: 7.4, cor: '#19191b' }, { u: 24, v: -58, w: 5, d: 3.4, h: 2.6, y: 7.4, cor: '#19191b' },
-      /* o tapete rubro-negro atrás do gol da Sede e o escudo atrás do outro */
-      { u: 56, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: PRETO }, { u: 58.1, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: VERM }, { u: 60.2, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: PRETO },
-      { u: 62.3, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: VERM }, { u: 64.4, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: PRETO }, { u: 66.5, v: 0, w: 2.1, d: 34, h: 0.06, y: 0.14, cor: VERM },
-      { u: -62, v: -12, w: 5, d: 5, h: 0.06, y: 0.14, cor: VERM }, { u: -62, v: -12, w: 3, d: 3, h: 0.06, y: 0.22, cor: AMARELO },
-      /* os bancos amarelos na beira do campo, do lado coberto */
-      { u: -24, v: 39.8, w: 9, d: 1.7, h: 1.3, cor: AMARELO }, { u: 0, v: 39.8, w: 7, d: 1.7, h: 1.3, cor: AMARELO }, { u: 24, v: 39.8, w: 9, d: 1.7, h: 1.3, cor: AMARELO }
-    ],
-    /* as quatro torres de luz atrás da visitante */
-    refletores: [[-118, 46, 40], [-119, 26, 40], [-119, -8, 40], [-118, -30, 40]],
-    entorno: [
-      /* atrás do lado coberto: os prédios altos, o rio e as piscinas do clube */
-      { tipo: 'agua', u: 0, v: 134, w: 400, d: 26 },
-      { tipo: 'predio', u: -86, v: 104, w: 18, d: 18, h: 96 }, { tipo: 'predio', u: -46, v: 106, w: 18, d: 18, h: 96 }, { tipo: 'predio', u: -6, v: 106, w: 18, d: 18, h: 86 }, { tipo: 'predio', u: 30, v: 106, w: 18, d: 18, h: 90 },
-      { tipo: 'piscina', u: 76, v: 104, w: 34, d: 16 }, { tipo: 'piscina', u: 108, v: 100, w: 16, d: 12 },
-      /* atrás do lado descoberto: o estacionamento, os galpões e as quadras */
-      { tipo: 'estacionamento', u: -10, v: -104, w: 90, d: 30 }, { tipo: 'predio', u: -96, v: -98, w: 44, d: 26, h: 9, cor: '#e4e2da', cor2: '#bdbbb2' },
-      { tipo: 'quadra', u: 70, v: -100, w: 30, d: 18 }, { tipo: 'quadra', u: 104, v: -100, w: 26, d: 18, cor: '#c9773f' },
-      { tipo: 'rua', de: [-200, -124], ate: [200, -124], larg: 10 }, { tipo: 'rua', de: [128, -160], ate: [128, 160], larg: 10 }, { tipo: 'rua', de: [-134, -160], ate: [-134, 160], larg: 10 },
-      { tipo: 'arvores', u: 120, v: 40, w: 8, d: 70, n: 6 }
-    ],
-    /* a Jovem no meio da Sede; a Gang da Ilha na ponta do lado descoberto perto da Sede; as outras, no lado coberto */
-    jogo: { mandante1: [-16, 4], mandante2: [291, 313], mandante3: [315, 355], visitante: [153, 187], tunelMandante: 6, tunelVisitante: 174, folgaPM: 8,
-            torcidas: { jovem_sport: 'mandante1', gang_da_ilha: 'mandante2' } }
-  },
+
 
   /* AFLITOS (Náutico) — refeito pelas fotos do dono (24/12/2026) e pelo satélite medido raio a
      raio, de 3 em 3 graus, a partir do meio do campo de verdade (as constantes AFL_, lá em cima). Eixo norte-sul, o norte à
@@ -878,65 +790,6 @@ export const FICHAS = {
     /* (a vista de conferência: do gramado, no meio do campo, pra lateral oeste — a foto de dentro 4 do dono) */
     vista: [0, 1.2, 8, 0, 21, -80, 72],
     jogo: { mandante1: [150, 210], mandante2: [222, 266], mandante3: [274, 318], visitante: [-6, 24], tunelMandante: 180, tunelVisitante: 10, folgaPM: 5 }
-  },
-
-  /* ARRUDA (Santa Cruz) — pela planta e pelas fotos do dono (14/11/2026).
-     Oval de dois andares, o norte em cima. O andar de BAIXO dá a volta
-     inteira. O de CIMA é fino atrás do gol da esquerda (oeste) e vai
-     ficando mais fundo pelo norte até o gol da direita (leste), onde é o
-     maior, em cinco degraus: cada trecho tem a sua fundura e a sua altura. Os dois são de
-     degrau pintado no redemoinho tricolor (vermelho, branco, preto). Só a
-     lateral de baixo (sul) é coberta, e só o andar de cima dela: as
-     cadeiras, também nas cores corais, debaixo da cobertura de concreto. Em volta do gramado,
-     a margem larga de terra clara. Nota do dono: Inferno Coral no leste,
-     Raça Coral no norte, visitante no oeste. */
-  'estadio-arruda': {
-    id: 'estadio-arruda', nome: 'Arruda', clubes: ['santa-cruz'], norte: 180.0, vazado: 0.5, folga: 16,
-    chao: { cor: '#8b8a85' },
-    campo: { corMargem: '#cfc8b2' },
-    corMureta: '#eeeeea',
-    aneis: [
-      { dentro: { a: 80, b: 49, r: 49 }, fora: { a: 90, b: 59, r: 59 }, h: [1.5, 7], fileiras: 8, corredorFrente: 1.8,
-        trechos: [
-          { de: -25, ate: 205, padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 123, torcao: 8, semCadeiras: true, corredor: 20 },
-          /* (o lado coberto também é todo nas cores corais: correção do dono, 14/11/2026) */
-          { de: 205, ate: 335, padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 123, torcao: 8, semCadeiras: true, corredor: 18 }
-        ] },
-      /* o andar de cima, EM DEGRAUS (correção do dono, 14/11/2026: "deve se inspirar na imagem em anexo" — a vista
-         aérea em que cada trecho tem o seu tamanho): cinco trechos, cada um mais fundo e mais alto que o anterior,
-         do oeste até o leste; e a lateral coberta */
-      { dentro: { a: 90, b: 59, r: 59 }, fora: ARR_FORA(34), h: [9, 20], fileiras: 16, corredorFrente: 2,
-        trechos: [
-          { de: -25, ate: 25, fora: ARR_FORA(34), h: [9, 26], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 25, ate: 75, fora: ARR_FORA(28), h: [9, 23], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 75, ate: 125, fora: ARR_FORA(22), h: [9, 20], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 125, ate: 165, fora: ARR_FORA(16), h: [9, 17], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 165, ate: 205, fora: ARR_FORA(13), h: [9, 15.5], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          /* a lateral coberta: só o andar de cima, as cadeiras debaixo do concreto */
-          { de: 205, ate: 335, fora: ARR_FORA(22), h: [9, 20], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, corredor: 16,
-            cobertura: { h: 30, larg: 21, avanco: 3, cai: 1.5, cor: '#7b7972', cor2: '#696761', listras: true, corTrelica: '#4f4e4a', corPilar: '#8a8985' } }
-        ] }
-    ],
-    fachada: { cor: '#d9d6cb' },
-    blocos: [
-      /* o gramado em volta do campo, dentro da margem de terra */
-      { u: 0, v: 0, w: 121, d: 80, h: 0.02, y: 0.07, cor: '#4c9656' },
-      /* os bancos de reserva do lado coberto e o placar no alto do norte */
-      { u: -22, v: -41.5, w: 10, d: 2, h: 1.6, cor: '#d98a92' }, { u: 22, v: -41.5, w: 10, d: 2, h: 1.6, cor: '#d98a92' },
-      { u: 2, v: 77, w: 14, d: 2, h: 5, y: 20, cor: '#17181b' }
-    ],
-    refletores: [[-82, 86, 46], [84, 90, 46], [-94, -88, 46], [96, -86, 46]],
-    entorno: [
-      { tipo: 'casas', u: -40, v: 118, nu: 16, nv: 3, passo: 13 }, { tipo: 'agua', u: 60, v: 142, w: 200, d: 10 },
-      { tipo: 'casas', u: -146, v: 10, nu: 3, nv: 14, passo: 13 }, { tipo: 'casas', u: 158, v: 60, nu: 3, nv: 6, passo: 13 },
-      { tipo: 'arvores', u: 150, v: -30, w: 30, d: 70, n: 14 }, { tipo: 'predio', u: 150, v: 118, w: 26, d: 18, h: 8, cor: '#d9d6cb', cor2: '#b5b2a7' },
-      { tipo: 'estacionamento', u: -30, v: -112, w: 110, d: 22, cheio: 0.25 }, { tipo: 'quadra', u: 96, v: -116, w: 44, d: 26 },
-      { tipo: 'rua', de: [-220, -98], ate: [220, -98], larg: 9 }, { tipo: 'rua', de: [-124, -160], ate: [-124, 160], larg: 9 }, { tipo: 'rua', de: [136, -160], ate: [136, 160], larg: 9 },
-      { tipo: 'rua', de: [-220, 100], ate: [220, 100], larg: 8 }
-    ],
-    /* o Inferno Coral atrás do gol do leste; a Raça Coral no norte; a visitante atrás do gol do oeste */
-    jogo: { mandante1: [-21, 15], mandante2: [72, 108], mandante3: [110, 150], visitante: [180, 214], tunelMandante: 0, tunelVisitante: 180,
-            torcidas: { inferno_coral: 'mandante1', raca_coral: 'mandante2' } }
   },
 
   /* ARENA DO GRÊMIO PELAS FOTOS DO DONO (24/12/2026; a primeira, de 14/11/2026, era pela planta de setores). As medidas são do
@@ -1230,3 +1083,6 @@ import freiEpifanio from './fichas/estadio-frei-epifanio.mjs'; FICHAS[freiEpifan
 import maracana from './fichas/estadio-maracana.mjs'; FICHAS[maracana.id] = maracana;
 import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = beiraRio;
 import oba from './fichas/estadio-oba.mjs'; FICHAS[oba.id] = oba;
+import arruda from './fichas/estadio-arruda.mjs'; FICHAS[arruda.id] = arruda;
+import ilha from './fichas/estadio-ilha-do-retiro.mjs'; FICHAS[ilha.id] = ilha;
+import curuzu from './fichas/estadio-curuzu.mjs'; FICHAS[curuzu.id] = curuzu;

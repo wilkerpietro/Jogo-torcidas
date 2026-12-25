@@ -566,6 +566,10 @@ export function construir(THREE, ficha) {
          0 a 1 da esquerda pra direita DE QUEM OLHA DO CAMPO, `y` de 0 (a fileira da frente) a 1 (a do fundo); devolve a cor,
          ou nada pra deixar a pintura de sempre. */
       if (t.pinta) { const c = t.pinta((n - 1 - i + 0.5) / n, (k + 0.5) / N, rnd); if (c) return c; }
+      /* `pintaEm(u, v, f)` (o Arruda, 25/12/2026): a mesma coisa com o PONTO da célula em metros, no quadro do gramado, e `f` a
+         fração da subida — a pintura que atravessa escadas e setores sai do polígono medido no satélite, sem fazer a conta de
+         cada trecho. Só nos anéis (as `retas` não têm o ângulo da coluna). */
+      if (t.pintaEm && G.angEm) { const f = G.fK(k + 0.5), q = G.pos(G.angEm(i + 0.5), f), c = t.pintaEm(q[0], q[1], (k + 0.5) / N); if (c) return c; }
       if (t.padrao === 'mosaico') return rnd() < (t.mistura || 0.45) ? (t.cor2 || '#ffffff') : t.cor;
       if (t.padrao === 'blocos') return (Math.floor(i / bloco) + Math.floor(k / blocoF)) % 2 ? (t.cor2 || t.cor) : t.cor;
       if (t.padrao === 'vazias') return rnd() < (t.mistura || 0.5) ? CONCRETO : t.cor;
@@ -820,7 +824,8 @@ export function construir(THREE, ficha) {
         /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
            fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
            da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
-        const espelho = escada ? CONCRETO_ESC : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
+        /* (`corEspelhoEscada`: a escada pintada por inteiro, com a face de pé também na cor — as amarelas da Ilha do Retiro, 25/12/2026) */
+        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
         if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
         if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }
@@ -1120,6 +1125,12 @@ export function construir(THREE, ficha) {
         if (fo && fz > 0) { const fl = (fo.larg || 10) / prof;
           Pm.quad(p(a0, 0, fz), p(a0, fl, fz), p(a1, fl, fz), p(a1, 0, fz), fo.cor || '#3b3d40');
           if (fo.fundo) Pm.quad(p(a0, fl, 0), p(a1, fl, 0), p(a1, fl, fz), p(a0, fl, fz), fo.fundo); }
+        /* (`fundoLaje: { esp, cor }` — o Arruda, 25/12/2026, a foto da beira do canal: o lance de cima não tem parede embaixo, e da
+           rua se vê o fundo inclinado da laje de concreto, não o degrau pintado. A laje corre `esp` metros por baixo dos degraus,
+           da beira da frente (`frenteDe`) ao fundo, e a ponta do lance acaba nela em vez de descer até o chão) */
+        const fl2 = def(t.fundoLaje, anel.fundoLaje, null);
+        if (fl2) { const c2 = fl2.cor || '#8d897f', e2 = fl2.esp || 0.7; if (G.fc) Pm.quad(p(a0, 0, fz), p(a0, G.fc, fz), p(a1, G.fc, fz), p(a1, 0, fz), c2);
+          Pm.quad(p(a0, G.fc, fz), p(a0, 1, hEm(a0, h1) - e2), p(a1, 1, hEm(a1, h1) - e2), p(a1, G.fc, fz), c2); }
         if (ia === ficha.aneis.length - 1 || t.paredeAtras) {
           const par = t.parapeito == null ? 1.2 : t.parapeito, hfa = hEm(a0, h1) + par, hfb = hEm(a1, h1) + par, cf2 = t.corFachada || (ficha.fachada && ficha.fachada.cor) || '#c9c6bb';
           fachadaCel(a0, a1, i, p, pos, prof, G.larguraCel, h1, hfa, hfb, cf2, t, ia === ficha.aneis.length - 1 && !(ficha.fachada && ficha.fachada.contorno));
@@ -1137,7 +1148,9 @@ export function construir(THREE, ficha) {
         if (outro && outro !== t && outro.tipo !== 'passagem' && outro.tipo !== 'vazio' && !degrau) continue;
         /* (`corLado`: a cor da lateral quando não é a da parede de trás — as pontas de concreto claro dos camarotes do Castelão, que
            nos prints dos cantos descem da laje até o lance de baixo; com o `corFachada` do vidro elas saíam pretas) */
-        Pm.quad(p(ang, 0, 0), p(ang, 1, 0), p(ang, 1, hEm(ang, h1)), p(ang, 0, h0), t.corLado || t.corFachada || (ficha.fachada && degrau && ficha.fachada.cor) || CONCRETO_ESC);
+        const fl3 = def(t.fundoLaje, anel.fundoLaje, null), fz3 = def(t.frenteDe, anel.frenteDe, 0);
+        if (fl3) Pm.quad(p(ang, 0, fz3), p(ang, 1, hEm(ang, h1) - (fl3.esp || 0.7)), p(ang, 1, hEm(ang, h1) + (t.parapeito || 0)), p(ang, 0, h0 + G.ma), t.corLado || CONCRETO_ESC);
+        else Pm.quad(p(ang, 0, 0), p(ang, 1, 0), p(ang, 1, hEm(ang, h1)), p(ang, 0, h0), t.corLado || t.corFachada || (ficha.fachada && degrau && ficha.fachada.cor) || CONCRETO_ESC);
       }
       /* as bocas de acesso (as caixinhas de concreto no meio da arquibancada) */
       if (t.bocas) { const bc = t.bocas, f = bc.f == null ? 0.3 : bc.f;
@@ -1222,7 +1235,11 @@ export function construir(THREE, ficha) {
     /* `normal: true` (com a beira de dentro em retângulo de canto redondo ou chanfrado): cada divisa sai PERPENDICULAR à beira
        de dentro e vai reta até o contorno de fora, que pode ter qualquer desenho (a telha de uma lateral reta não abre em leque) */
     const memoN = new Map(), porNormal = ang => { let q = memoN.get(ang); if (q) return q;
-      const cd = cb.dentro, pm = paramDe(ang, cd), a = pontoPor(pm, cd), ph = cd.chanfro ? Math.PI / 4 : pm.phi, nx = pm.tipo === 'h' ? 0 : pm.tipo === 'v' ? pm.sx : pm.sx * Math.cos(ph), ny = pm.tipo === 'h' ? pm.sy : pm.tipo === 'v' ? 0 : pm.sy * Math.sin(ph);
+      const cd = cb.dentro; let a, nx, ny;
+      /* (na beira medida ponto a ponto, a perpendicular sai da derivada do raio, como nas colunas dos lances — a laje da social do Arruda) */
+      if (curva(cd)) { const r0 = raioDe(ang, cd), dd = 3, rp = (raioDe(ang + dd, cd) - raioDe(ang - dd, cd)) / (2 * dd * RAD), co = Math.cos(ang * RAD), si = Math.sin(ang * RAD),
+        tx = rp * co - r0 * si, ty = rp * si + r0 * co, L = Math.hypot(tx, ty) || 1; a = [co * r0, si * r0]; nx = ty / L; ny = -tx / L; }
+      else { const pm = paramDe(ang, cd), ph = cd.chanfro ? Math.PI / 4 : pm.phi; a = pontoPor(pm, cd); nx = pm.tipo === 'h' ? 0 : pm.tipo === 'v' ? pm.sx : pm.sx * Math.cos(ph); ny = pm.tipo === 'h' ? pm.sy : pm.tipo === 'v' ? 0 : pm.sy * Math.sin(ph); }
       const sai = s => { const x = a[0] + nx * s, y = a[1] + ny * s; return Math.hypot(x, y) - raioDe(Math.atan2(y, x) / RAD, cb.fora); };
       let s0 = 0, s1 = 2; while (sai(s1) < 0 && s1 < 400) s1 *= 2;
       for (let k = 0; k < 40; k++) { const m = (s0 + s1) / 2; if (sai(m) < 0) s0 = m; else s1 = m; }
@@ -1231,6 +1248,10 @@ export function construir(THREE, ficha) {
        do Mangueirão: a beira de dentro sobe em arco no meio das laterais e desce nas pontas). Sem ela, valem `h` e `cai`. */
     const alt = (ang, f) => { if (!cb.alturas) return hd + (hf - hd) * f; const [x1, x0] = cb.alturas(ang); return x0 + (x1 - x0) * f; };
     const pu = cb.normal ? (ang, f, dh) => { const [a, b] = porNormal(ang); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, alt(ang, f) + (dh || 0)]; }
+      /* `angulosFora: [..]` (a Arena das Dunas, 25/12/2026): a divisa não sai no raio do meio do campo — começa num ângulo na beira
+         de dentro (`angulos`) e acaba noutro na de fora; entre duas divisas, o desvio é repartido por igual */
+      : cb.angulosFora ? (ang, f, dh) => { const B = cb.angulosFora; let k = 0; while (k < angs.length - 2 && ang > angs[k + 1]) k++; const t = (ang - angs[k]) / ((angs[k + 1] - angs[k]) || 1), af = B[k] + (B[k + 1] - B[k]) * t;
+        const a = ponto(ang, raioDe(ang, cb.dentro)), b = ponto(af, raioDe(af, cb.fora)); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, alt(ang, f) + (dh || 0)]; }
       : (ang, f, dh) => { const r0 = raioDe(ang, cb.dentro), r1 = raioDe(ang, cb.fora), q = ponto(ang, r0 + (r1 - r0) * f); return [q[0], q[1], alt(ang, f) + (dh || 0)]; };
     const pt = (ang, f, dh) => { const q = pu(ang, f, dh); return P(q[0], q[1], q[2]); };
     const faixa = (f0, f1, c1, c2, dh) => { for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1]; R.quad(pt(a0, f0, dh), pt(a0, f1, dh), pt(a1, f1, dh), pt(a1, f0, dh), i % 2 ? (c2 || c1) : c1); } };
@@ -1356,7 +1377,8 @@ export function construir(THREE, ficha) {
       /* (`bico`: quanto a ponta da aleta passa da beira de fora, em fração da largura da cobertura) */
       const pe = pu(a, al.de == null ? 0.3 : al.de, 0.15), topo = pu(a, 1 + (al.bico || 0), al.h == null ? 3 : al.h), beira = pu(a, 1, 0);
       barra(pe, topo, e, c, grupo); barra(beira, topo, e, c, grupo);
-      if (al.coluna !== false) barra([beira[0], beira[1], al.base || 0], beira, e * 0.9, c, cena); }
+      /* (`naPonta: true`, 25/12/2026: a coluna fina desce da PONTA da aleta, que passa bem da beira da laje, e não da beira — a foto de perto do Mangueirão) */
+      const pt0 = al.naPonta ? topo : beira; if (al.coluna !== false) barra([pt0[0], pt0[1], al.base || 0], pt0, al.espColuna || e * 0.9, c, cena); }
     if (cb.trelicas) for (const a of cb.trelicas.angs) { const tr = cb.trelicas, e = tr.esp || 1.4, h0 = tr.alt == null ? 1.1 : tr.alt, c = tr.cor || '#e6e8ea';
       barra(pu(a, 0.02, h0), pu(a, 1.02, h0), e, c, grupo);
       for (const f of [0.02, 0.35, 0.68, 1.02]) barra(pu(a, f, 0), pu(a, f, h0), e * 0.35, c, grupo); }
@@ -1674,9 +1696,10 @@ export function construir(THREE, ficha) {
      `fachada.galerias: { dentro, fora, pisos: [altura, ...], bordas: [altura, ...] (só a beira, onde o piso já existe),
      esp, guarda, cor, corPiso, corFundo, topo, pilares: { n, recuo, larg, h, cor }, deck: { fora, h, guarda, cor, corPiso,
      corVao } }`. ---- */
-  if (fc.galerias) {
+  /* (`galerias` pode ser uma LISTA: cada pedaço da volta com a sua fachada — o Arruda, com a social de um jeito e as gerais de outro) */
+  for (const g of Array.isArray(fc.galerias) ? fc.galerias : fc.galerias ? [fc.galerias] : []) {
     /* (malha própria: as do chão e das paredes já foram fechadas mais acima) */
-    const g = fc.galerias, passo = g.passo || 3, esp = g.esp == null ? 0.45 : g.esp, gd = g.guarda == null ? 1 : g.guarda, Gm = Malha();
+    const passo = g.passo || 3, esp = g.esp == null ? 0.45 : g.esp, gd = g.guarda == null ? 1 : g.guarda, Gm = Malha();
     /* (`de`, `ate`: as galerias só num arco — a ferradura da Fonte Nova, aberta num dos fundos) */
     const A0 = g.de || 0, A1 = g.ate == null ? A0 + 360 : g.ate;
     const faixaV = (c, dr, h0, h1, cor) => { for (let a = A0; a < A1 - 1e-6; a += passo) { const q0 = ponto(a, raioDe(a, c) + dr), q1 = ponto(a + passo, raioDe(a + passo, c) + dr);
@@ -1703,6 +1726,14 @@ export function construir(THREE, ficha) {
       laje(g.fora, d.fora, d.h, d.corPiso || '#d6d3c8');
       faixaV(d.fora, 0, d.h - 0.7, d.h + gdd, d.cor || '#eeede7'); faixaV(d.fora, -0.3, 0, d.h - 0.7, d.corVao || '#3f4144'); }
     if (!Gm.vazia) cena.add(Gm.malha());
+  }
+  /* ---- AS LÂMINAS (o Arruda, 25/12/2026: os pórticos de concreto que seguram as gerais, com a perna inclinada em cima da
+     avenida): uma chapa em pé de `esp` metros no plano que vai de `de` a `ate` (pontos [u, v]), com o desenho `perfil: [[x,
+     altura], ...]`, x em metros a partir de `de` na direção de `ate`. `laminas: [{ de, ate, perfil, esp, cor }]` ---- */
+  for (const lm of ficha.laminas || []) {
+    const es = lm.esp || 0.8, sh = new THREE.Shape(lm.perfil.map(([x, h]) => new THREE.Vector2(x, h))), g = new THREE.ExtrudeGeometry(sh, { depth: es, bevelEnabled: false });
+    g.translate(0, 0, -es / 2); const m = sombra(new THREE.Mesh(g, mat(lm.cor || '#b5b1a6', { flatShading: true })));
+    m.position.set(lm.de[0], 0, -lm.de[1]); m.rotation.y = Math.atan2(lm.ate[1] - lm.de[1], lm.ate[0] - lm.de[0]); cena.add(m);
   }
   /* ---- OS ANÉIS DE PERFIL (o Maracanã; dono, 24/12/2026, com cinco fotos de fora: "Que visão esquisita da fachada externa do
      Maracanã é essa"): um desenho no plano do raio, `pontos: [[pra fora do contorno, altura], ...]`, varrido em volta do estádio

@@ -1,0 +1,24 @@
+## As três entradas de cada estádio, pra sessão dos arredores (25/12/2026)
+
+**O pedido.** "Você já faz as marcações das 3 entradas e avisa a sessão dos arredores que esse estádio tá pronto pros arredores serem modelados".
+
+**Como fica.** Duas entradas da casa e uma da visitante, em metros do meio do campo, no quadro da ficha nova.
+- Onde o dono marcou na prancheta (`marcas_do_dono.mjs`), valem as marcas dele. Aqui só estão passadas pro quadro da ficha.
+- Onde ele não marcou, a ficha traz a chave `entradas`, no formato das `marcas`. Ela não liga nada sozinha: a sessão dos arredores a passa pra
+  `marcas` quando tiver o mapa (`arredores/<id>.osm.mjs`), as chegadas e o corte.
+
+| estádio | casa 1 | casa 2 | visitante | de onde veio |
+|---|---|---|---|---|
+| Arruda | (106; -5), sul, o túnel do canal | (0; 101), leste | (-103; -32), norte | marcas do dono |
+| Ilha do Retiro | (114; -14), a Sede | (63; -108), a descoberta | (-126; 18), a visitante | marcas do dono, giradas 180° e no meio do campo novo |
+| Frasqueirão | (-44; 66), a lateral do escudo | (-72; -56), o portão A | (78; -56), o outro canto da avenida | leitura minha |
+| Arena das Dunas | (-147; 40), o gol do norte | (0; 130), o meio do leste | (153; 0), o gol do sul | leitura minha |
+| Almeidão | (-14; 118), a fachada da cobertura | (98; 78), a ponta direita | (-86; -82), o estacionamento | leitura minha |
+| Amigão | (34; -122), a fachada da cobertura | (-84; -84), a ponta esquerda | (-72; 90), a lateral de cima | leitura minha |
+| Castelão de São Luís | (-148; 0), a curva da esquerda | (0; -136), a entrada principal | (148; 0), a curva da direita | leitura minha |
+| Mangueirão | Remo: (-165; 81) e (-33; 156). Paysandu: (187; -31) e (46; -153) | (a mesma coluna) | jogo do Remo: (68; -149); do Paysandu: (-54; 151) | marcas do dono, 3,8 m a menos em v (o meio do campo novo) |
+| Curuzu | (72; -42), o portão do pátio | (68; 52), a esquina da avenida | (-71; 0), o portão da rua da esquerda | leitura minha |
+| Colina | (-5; -54), a entrada do painel | (-80; -46), a torre do estacionamento | (80; 0), a rua do norte | leitura minha |
+| Canindé | (-92; -16), o pátio da esquerda | (40; -74), o pátio da Marginal | (93; 16), o estacionamento da direita | leitura minha |
+| Ulrico Mursa | (60; -48), o prédio da entrada | (66; 38), o estacionamento | (40; -52), a avenida | leitura minha |
+| São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
