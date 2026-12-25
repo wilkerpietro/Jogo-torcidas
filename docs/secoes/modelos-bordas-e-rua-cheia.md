@@ -10,7 +10,7 @@ na foto de cima, e bloqueia. O ponto de fuga continua na frente dela: quem corre
 **Sem parede invisível no meio.** A briga pequena na rua do parque (`bairro-m1-rua`) e no barzinho do society (`bairro-n3-bar`) usava um pedaço fechado da cena, sem nada mostrando o limite. Agora
 usa a cena inteira.
 
-**43 peças novas** (`ferramentas/modelos/urbano.py`; o catálogo passou de 84 pra 127):
+**46 peças novas** (`ferramentas/modelos/urbano.py`; o catálogo passou de 81 pra 127):
 - barracas de frutas, pastel, churros, coco, milho, açaí, flores, capinha de celular e brinquedos; banca de jornal, chaveiro, bicicleta de café;
 - praça: banco de madeira, mesa de xadrez, mesa de pingue-pongue, busto, relógio, bebedouro, bicicletário, canteiro, vaso, lixeiras de reciclagem, pergolado, palquinho;
 - rua: contêiner de lixo, hidrante, caixa de correio, armário de telefonia com cartaz, placas, semáforo, ponto de táxi, carroça de papelão, carrinho de mão, obra na calçada, sofá e
