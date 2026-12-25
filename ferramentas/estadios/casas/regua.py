@@ -32,7 +32,7 @@ def _x(o, s0):
             if k in ('x', 'x0', 'x1', 'xm') and isinstance(v, (int, float)): r[k] = round(v - s0, 3)
             elif k == 'ate' and isinstance(v, (int, float)): r[k] = round(v - s0, 3)
             elif k == 'ate' and isinstance(v, (list, tuple)): r[k] = [round(v[0] - s0, 3), v[1]]
-            elif k in ('vao', 'pilares', 'entra', 'volumes', 'niveis', 'corpo', 'xs') : r[k] = _x(v, s0)
+            elif k in ('vao', 'vazados', 'pilares', 'entra', 'volumes', 'niveis', 'corpo', 'xs') : r[k] = _x(v, s0)
             else: r[k] = v
         return r
     if isinstance(o, list): return [_x(i, s0) if isinstance(i, (dict, list)) else (round(i - s0, 3) if isinstance(i, (int, float)) else i) for i in o]

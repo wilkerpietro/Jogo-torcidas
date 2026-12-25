@@ -41087,7 +41087,7 @@ window.__ARREDORES = {
  "estadio-vila-belmiro": {
   "nome": "Vila Belmiro",
   "escala": 8.288,
-  "imagem": "img/cenas/arredores_estadio_vila_belmiro.webp?v=ba6e6122",
+  "imagem": "img/cenas/arredores_estadio_vila_belmiro.webp?v=074f6f65",
   "largura": 2760,
   "altura": 2280,
   "celula": 8,

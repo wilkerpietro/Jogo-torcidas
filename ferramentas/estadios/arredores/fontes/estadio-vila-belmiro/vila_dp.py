@@ -59,7 +59,7 @@ fora(97, 92, 90, 100)
 # ---- Dom Pedro I, a leste da Paysandú (a régua começa na curva da rotatória) ----
 casa(113, 'dx', 1.6, 14.7, "o sobrado cinza-areia da curva: a base de pedra de junta branca, o portão branco, a varandinha aberta no térreo, as venezianas brancas em cima, as duas cimalhas",
   dict(contorno_xy=[[1.6, 0], [8.2, -.7], [14.7, 0], [14.7, 9], [1.6, 9]], andares=2, niveis=N(4.4, 4.2), telhado=laje(.55), volumes=[dict(t='sacada', andar=1, x0=5.0, x1=7.4, fora=.8, guarda='alvenaria')]),
-  dict(parede='#aaa28f', lados='#a59d8a', telha='laje', guarda='#aaa28f', rufo='branco sujo', manchas='media', barrado={'h': 1.1, 'cor': 'pedra irregular #8f877e'}, faixas=[FX(1.6, 14.7, 4.25, 4.45, 'branco', relevo=.07), FX(1.6, 14.7, 8.5, 8.7, 'branco sujo', relevo=.12)]),
+  dict(parede='#aaa28f', lados='#a59d8a', telha='laje', guarda='#aaa28f', rufo='branco sujo', manchas='media', barrado={'h': 1.1, 'cor': 'pedra junta #8f9093'}, faixas=[FX(1.6, 14.7, 4.25, 4.45, 'branco', relevo=.07), FX(1.6, 14.7, 8.5, 8.7, 'branco sujo', relevo=.12)]),
   [J('chapa', 2.0, 4.2, 0, 2.35, cor='branco'), J('tijolo_vidro', 2.8, 3.9, 2.7, 3.7), J('vao', 5.6, 8.0, 1.5, 3.8, fundo=1.6), J('chapa', 9.0, 10.1, 0, 2.5, cor='branco'), J('correr2', 9.3, 10.1, 2.8, 3.9, grade='reta'), J('veneziana_aberta', 2.8, 4.1, 5.2, 6.9, cor='branco'), J('balcao', 6.1, 7.3, 4.5, 6.8), J('correr2', 9.2, 10.0, 5.8, 7.0), J('veneziana', 12.2, 13.9, 5.2, 7.4, cor='branco'), J('correr2', 12.0, 13.6, 2.0, 3.5, grade='reta')],
   [], [], [], [NC('ar_split', 8.2, 6.2), NC('relogio_luz', 11.3, 1.4)])
 casa(112, 'de', -.7, 6.6, "o sobrado de azulejo marrom em ripa: a garagem de grade embaixo, o arco da varanda, as janelas de arco de moldura branca, a sacada corrida",
