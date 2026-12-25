@@ -495,12 +495,36 @@ if CFG.get('leva_entorno'):
     log('entorno do ajuste: %d → %d; reservas %d → %d; tiras %d → %d' % (len(F['entorno']), len(EXTRA['ENTORNO']), len(F['reservas']), len(EXTRA['RESERVAS']),
         len(F['tiras']), len(EXTRA['TIRAS'])))
 
+# O MAPA INTEIRO ANDA (`andar_tudo: [du, dv]` no .aproximar.json — o Barradão, 25/12/2026): o levantamento foi centrado no
+# meio do contorno do gramado do mapa, e o meio do campo de verdade fica noutro ponto; sem pedaço nenhum, o mapa todo (as
+# ruas, os trilhos, as áreas e os prédios, com o meio e a parede da frente da ficha de cada casa) anda d, e PEDACOS leva um
+# pedaço só, o quadro inteiro, pra as marcas do dono andarem junto na cena. Sem a chave, nada muda
+AT = CFG.get('andar_tudo')
+if AT:
+    if PED: sys.exit('andar_tudo não se mistura com pedaços')
+    du, dv = AT
+    anda = lambda pts: [[round(q[0] + du, 1), round(q[1] + dv, 1)] for q in pts]
+    ruas, trilhos, areas = [[dict(x, pts=anda(x['pts'])) for x in L] for L in (ruas, trilhos, areas)]
+    def anda_predio(x):
+        y = dict(x, pts=anda(x['pts']))
+        if x.get('casa'):
+            ca = dict(x['casa'])
+            if ca.get('frente'): ca['frente'] = anda(ca['frente'])
+            if ca.get('c'): ca['c'] = anda([ca['c']])[0]
+            y['casa'] = ca
+        return y
+    predios = [anda_predio(x) for x in predios]
+    log('o mapa inteiro andou d = [%g, %g]' % (du, dv))
 saida = dict(OSM, ruas=ruas, trilhos=trilhos, predios=predios, areas=areas,
              aproximado={p['nome']: p['D'] for p in PED})
 PEDACOS = [dict({'nome': p['nome'], 'poli': [r2(c) for c in p['g'].exterior.coords], 'd': list(p['d'])}, **({'camada': p['camada']} if p['camada'] else {})) for p in PED]
+if AT:
+    MU, MV = OSM['meia']
+    PEDACOS = [{'nome': 'o mapa inteiro', 'poli': [[-MU, -MV], [MU, -MV], [MU, MV], [-MU, MV]], 'd': [du, dv]}]
 txt = ('/* GERADO por ferramentas/estadios/aproximar_arredores.py a partir de %s.osm.mjs e %s.aproximar.json — não editar à mão.\n'
        '   O mapa dos arredores com o quarteirão do estádio reduzido: pedaços inteiros do bairro andaram até a calçada ficar a\n'
-       '   %g m do estádio. Dados do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). */\n' % (ID, ID, FOLGA))
+       '   %g m do estádio.%s Dados do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). */\n'
+       % (ID, ID, FOLGA, (' O mapa inteiro andou d = [%g, %g] (andar_tudo: a nota do .aproximar.json diz por quê).' % (du, dv)) if AT else ''))
 txt += 'export const PEDACOS = ' + json.dumps(PEDACOS, ensure_ascii=False, separators=(',', ':')) + ';\n'
 for k_, v_ in EXTRA.items():
     txt += 'export const %s = ' % k_ + json.dumps(v_, ensure_ascii=False, separators=(',', ':')) + ';\n'

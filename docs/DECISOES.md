@@ -20281,6 +20281,104 @@ salpicada de cinza). Como no Beira-Rio, o `furo` abre o calçadão no contorno d
 
 **Na integração (25/12/2026), pelo teste das cenas.** O assado avisou "bonde na beira do lance: mandante3 (1.4 m)": com a fração 0,5, o 3º escalão, na coberta, caía a 1,4 m da beira da frente do lance. Com 0,65 ele fica no meio do lance. O teste das cenas passou nos arredores (Garra do Tigre 20/20, Independente 82/82, Dragões da Real 34/35) e no jogo, com as três torcidas nos setores.
 
+## Barradão pelas fotos do dono (24/12/2026)
+
+**O pedido.** "cada estádio tem 4 fotos panoramicas internas e 4 fotos panoramicas externas pra voce ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e descartar as que não fazem sentido, "como a externa 2 do barradão".
+Sem perguntar nada: o que foi decidido fica aqui e no cabeçalho da ficha (`fichas/estadio-barradao.mjs`).
+
+**Como foi medido.** O satélite de 3 px/m lado a lado com a vista de cima assada na mesma escala, com a grade de 10 m (e o
+de 1 px/m pros arredores). O rumo continua o do contorno do gramado do OpenStreetMap, 158,1 graus, mas o MEIO DO CAMPO não
+é o meio desse contorno, que leva a grama de fora até o prédio da tribuna: pelo círculo central, pela linha do meio e pelas
+linhas das grandes áreas, ele fica 1,0 m pra trás e 6,3 m pro lado da lateral. O quadro da ficha é o do meio do campo; o
+campo tem 105,5 x 68 m. A câmera da primeira foto de dentro foi calibrada por seis pontos dela (o meio do campo, os dois
+gols, a torre de luz da direita da tribuna e as duas pontas do fundo da direita; 17 px de erro numa foto de 640): é a
+vista de perto da ficha, no alto do canto da lateral com o fundo da esquerda, olhando o leão do fundo da direita.
+
+**O que mudou por dentro.** Uma arquibancada só em U, de três lados, octogonal, do muro vermelho até o alto:
+- o muro do pé (com o alambrado amarelo) a 64,25 m do meio nos fundos e a 50,5 m na lateral, os cantos de dentro
+  chanfrados em 4,25 m, e o corredor de 2 m até a primeira fileira; o alto a 102 m nos fundos e a 87,2 m na lateral (36,7
+  a 37,75 m de fundura), os cantos de fora chanfrados em 27,5 m;
+- as colunas saem perpendiculares ao muro (`normal: true`), sem leque: as escadas dos lados correm retas, como no
+  satélite; o chão andável acaba na perpendicular da ponta de cada lance (`andarReto`), sem a cunha invisível depois dela;
+- a pintura: a listra preta de baixo até 74,3 m (fundos) e 60,25 m (lateral), o vermelho até 94,2/93,2 e 80,25 m, e dali
+  a faixa preta do alto — nas fileiras, até 22,5% preto e de 79% pra cima preto;
+- os fundos acabam numa reta a 50 m do meio, do lado da tribuna. No da esquerda, a 11,5 m, o muro branco de topo vermelho
+  da visitante, subindo em degraus com a arquibancada;
+- as escadas amarelas, com o corrimão amarelo: no fundo da direita a -20,6 e 11 m, no da esquerda a -19,6 m, na lateral a
+  -44,5, -36,8, -14, 0,35 (a que sobe pra cabine), 15, 29,8 e 45,5 m, e a diagonal pintada no meio de cada canto (a
+  célula de 0,1222 dá 61 colunas, um número ímpar: a do meio é a escada, de 1,45 m embaixo a 1 m no alto);
+- cadeiras entre as escadas de ±45 m da lateral; fora delas, o degrau pintado;
+- o leão preto nos dois fundos, de perfil, com a cabeça pra esquerda de quem olha do campo, uns 23,5 m dos 31 m do setor
+  (de -16 a 7-8 m), da listra de baixo até quase a faixa de cima;
+- a cabine do alto da lateral (20,2 x 10 m, três andares, o letreiro ESTÁDIO MANOEL BARRADAS), as quatro torres de luz
+  pelas sombras (o sol a uns 50 graus), as duas caixas brancas do alto e as quatro tendas dos bancos;
+- o prédio da tribuna (de -43 a 50 m, de 77 a 93 m do meio): vermelho de faixa preta, os telhados de cada pedaço na cor do
+  satélite e o placar no meio, numa torre vermelha.
+Estimado: as alturas (o muro de 2,8 m e o alto a 19,2 m, 40 fileiras de 0,87 m).
+
+**A fachada.** O estádio é cavado no morro: a avenida, o estacionamento e as casinhas de trás da lateral ficam na altura do
+alto da arquibancada, e o vale do CT, atrás da tribuna, no nível do gramado (a foto de drone de fora). O gerador não faz
+terreno inclinado (o `chao.nivel` levantaria também o lado da tribuna, que está no nível do campo): a parede de fora ficou
+da cor do barranco, com a passarela do alto em cima — 6 m nos fundos e 3,3 m na lateral, onde as casinhas encostam nela.
+
+**Os arredores.**
+- O mapa de perto (`arredores/estadio-barradao.perto.mjs`) é o do OpenStreetMap andado inteiro d = [-1,0; 6,3] (`PEDACOS`:
+  um pedaço só, o mapa todo): o estádio cai no lugar dele entre as ruas, e as marcas do dono andam junto. O quadro do dono
+  anda igual (`quadro` do ajuste). As entradas e as chegadas ficam onde o dono marcou.
+- As matas, pelo satélite de 1 px/m em células de 20 m (o dígito é quanto da célula é copa, de 0 a 9, sem os campos e o
+  estádio): árvores onde passa de 3; o chão verde onde passa de 5; e onde passa de 4 o gerador não inventa lote de casa
+  (as reservas) — os lotes inventados caíram de 124 pra 54, só onde o bairro existe (à esquerda e embaixo, à esquerda).
+- A grama do lado da tribuna (o terreno do estádio do mapa, a esplanada, ia por cima dela).
+- O que o mapa não tem, pelo satélite de 3 px/m: a fila de casinhas da passarela de trás da lateral, os prédios do clube
+  da rua de trás do fundo da esquerda, os dois campos do lado da avenida com a arquibancadinha vermelha entre eles, os
+  prédios da rua que sobe pro CT e a arquibancadinha vermelha do campo do CT.
+
+**O jogo.** Os Imbatíveis atrás do gol da direita; a Camisa 12 na lateral, perto do fundo da casa; a visitante na ponta do
+fundo da esquerda do lado da tribuna, entre o muro branco e o fim do fundo (`visitante: [154, 172]`), onde o dono marcou a
+entrada dela. Com a folga de 7 graus da PM, os dois postos caíam depois da ponta do fundo, no lado vazio, e a conferência
+acusava "marcadores fora da ilha maior: pm0, pm1": `folgaPM: 1` põe os postos no degrau, e a entrada da visitante fica 2,3
+graus dentro do setor. A conferência: "chão: um só · marcadores fora da ilha maior: nenhum", "túnel ao alcance do 1º
+escalão: os dois", "bonde na beira do lance: nenhum" e, nos arredores, "caminho até o portão: todos". A câmera da TV (a
+conta fixa, 6 m pra dentro do contorno de fora, a 16 m de altura) agora cai dentro da lateral, que tem 19,2 m no alto: a
+foto da TV mostra o lance por baixo. A referência de dentro é a vista de perto.
+
+**As fotos descartadas.** A externa 2 (o dono descartou: é a maquete de um estádio novo, fechado); a externa 3 (a foto aérea
+de 2007, do Vitória x Remo, a configuração antiga); e a interna 5 (a pintura antiga, cinza com as ondas vermelhas e
+pretas: serviu só pra estrutura). Serviram: a externa 1 (o drone atrás da lateral, o estádio cavado no morro), a 4 (a aérea
+do canto), a 5 (a cabine) e as internas 1 a 4 (a câmera calibrada, o leão, o alambrado amarelo, a cabine, as escadas
+amarelas e os bancos; o patrocínio das tendas ficou genérico).
+
+**As casas da 1ª fileira pelo Street View.** Como no Maracanã, no Mineirão e no Beira-Rio (`casas_streetview.py`):
+- o Barradão não tem casa de frente: do outro lado da Avenida Artêmio Castro Valente é mata (e, depois dela, o terreno de
+  areia e o estacionamento grande). A 1ª fileira são os prédios do clube na beira da avenida, que o mapa não tem;
+- um ponto a cada 20 m nos quatro trechos da avenida (a pista da frente do estádio e o trecho até a rotatória). Vieram 34
+  panoramas, 26 de setembro de 2024 e os outros de 2017 a 2022, que gastaram 795 pedaços da cota do dia;
+- 9 prédios desenhados à mão pelo satélite de 2 px/m (`estadio-barradao.contornos.json`): os seis da beira do
+  estacionamento da avenida e três do lado dos campos. A máquina mediu uma fachada só (a entrada: as outras ficam a 31-35 m
+  do panorama mais perto, além dos 30 m da medida), e a revisão (`estadio-barradao.casas_revisao.json`) olhou cada uma na
+  foto virada pra ela: 5 pela foto, 2 atrás do barranco gramado da avenida (estimados) e 2 pelo satélite;
+- na revisão, por exemplo:
+  - a entrada do clube, de uns 10 m: branca, as portas vermelhas embaixo e, em cima, a faixa preta alta com o escudo e o
+    nome do clube e a faixa vermelha com o nome do estádio;
+  - os portões da arquibancada e da visitante, térreos, brancos com a faixa vermelha no alto e as portas de enrolar
+    vermelhas, atrás da grade vermelha, e a bilheteria da ponta, com a casinha branca em cima;
+  - a loja do clube, bege, com a marquise cinza-escura do letreiro;
+  - o pavilhão de telha do pé da arquibancadinha dos campos e o anexo de telha laranja dele, que da avenida só mostram o
+    alto da parede rosa-avermelhada;
+- na cena dos arredores cada um vem do mapa de perto com a ficha dele (a cor da parede, a altura pelos andares e o telhado
+  do satélite); na cena do estádio, as mesmas caixas. Com menos de 20 fichas, as casas inventadas dos outros quarteirões
+  (longe, depois da mata) ficam como o gerador faz. O mapa de perto sai em dois passos: o `aproximar_arredores.py` sem
+  pedaço andando (`estadio-barradao.aproximar.json`), que leva as fichas, e depois o mapa inteiro andado d.
+
+**O que ainda fica diferente.** O terreno: no jogo a parede de fora sobe 19 m do chão plano, e da avenida se vê o barranco
+verde onde de verdade se vê o céu por cima dos prédios do clube. As fileiras dos cantos saem em arco, e as de verdade são
+retas, paralelas ao chanfro. As alturas são estimadas. O prédio da tribuna tem mais volumes do que as caixas. As matas são
+por células de 20 m. Na cena dos arredores a fachada do prédio é a caixa da cor da parede: as portas e as faixas ficam só
+na ficha.
+
+**Na integração (25/12/2026): o mapa inteiro andando pela própria ferramenta.** O mapa de perto do Barradão anda inteiro d = [-1,0; 6,3] até o meio do campo de verdade. Ele tinha saído em dois passos: `aproximar_arredores.py` e depois um script de fora do repositório que andava cada coordenada. Rodar a ferramenta de novo apagaria o deslocamento. Agora o `.aproximar.json` diz `andar_tudo: [-1.0, 6.3]`, e a ferramenta anda o mapa todo e grava o pedaço único (o quadro inteiro, com o mesmo d) pra as marcas do dono andarem junto. O mapa que ela grava é igual ao do agente: as 149 ruas, os 91 prédios com as fichas, as 22 áreas e o pedaço. Sem a chave nada muda: os mapas de perto do Maracanã, do Mineirão, do Beira-Rio e do Jorjão saem iguais, byte a byte. O teste das cenas passou nos arredores (Os Imbatíveis 101/101, Camisa 12 27/27, Tubarões da Fiel 33/34) e no jogo.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

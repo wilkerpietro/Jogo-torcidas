@@ -1,0 +1,203 @@
+{
+ "sobre": "Os prédios da 1ª fileira do Barradão que o mapa não tem (25/12/2026): a sede do clube na beira da avenida (a fachada que dá pra avenida e pro estacionamento dela) e os prédios do clube do lado dos campos, desenhados pelo satélite de 2 px/m (o quadro do mapa, o do levantamento) e conferidos nas fotos de rua. Do outro lado da avenida é mata, sem casa. Ver contornos.py.",
+ "predios": [
+  {
+   "pts": [
+    [
+     -92,
+     -131
+    ],
+    [
+     -61,
+     -131
+    ],
+    [
+     -61,
+     -124
+    ],
+    [
+     -92,
+     -124
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o prédio da esquerda da sede, de telhado claro"
+  },
+  {
+   "pts": [
+    [
+     -25,
+     -134
+    ],
+    [
+     8,
+     -134
+    ],
+    [
+     8,
+     -125
+    ],
+    [
+     -25,
+     -125
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o portão do clube, de telhado curvo"
+  },
+  {
+   "pts": [
+    [
+     12,
+     -132
+    ],
+    [
+     43,
+     -132
+    ],
+    [
+     43,
+     -120
+    ],
+    [
+     12,
+     -120
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o prédio grande de telhado branco"
+  },
+  {
+   "pts": [
+    [
+     45,
+     -130
+    ],
+    [
+     81,
+     -130
+    ],
+    [
+     81,
+     -124
+    ],
+    [
+     45,
+     -124
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o prédio comprido de telhado cinza"
+  },
+  {
+   "pts": [
+    [
+     81,
+     -130
+    ],
+    [
+     101,
+     -130
+    ],
+    [
+     101,
+     -123
+    ],
+    [
+     81,
+     -123
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o da ponta direita da sede"
+  },
+  {
+   "pts": [
+    [
+     83,
+     -141
+    ],
+    [
+     89,
+     -141
+    ],
+    [
+     89,
+     -135
+    ],
+    [
+     83,
+     -135
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o quiosque de telhado em pirâmide"
+  },
+  {
+   "pts": [
+    [
+     -225,
+     -138
+    ],
+    [
+     -188,
+     -138
+    ],
+    [
+     -188,
+     -112
+    ],
+    [
+     -225,
+     -112
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o pavilhão de telha do pé da arquibancadinha dos campos"
+  },
+  {
+   "pts": [
+    [
+     -235,
+     -140
+    ],
+    [
+     -225,
+     -140
+    ],
+    [
+     -225,
+     -120
+    ],
+    [
+     -235,
+     -120
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o anexo de telha laranja do pavilhão"
+  },
+  {
+   "pts": [
+    [
+     -133,
+     -129
+    ],
+    [
+     -124,
+     -129
+    ],
+    [
+     -124,
+     -107
+    ],
+    [
+     -133,
+     -107
+    ]
+   ],
+   "tipo": "commercial",
+   "nota": "o prédio de telha laranja da beira do campo"
+  }
+ ]
+}

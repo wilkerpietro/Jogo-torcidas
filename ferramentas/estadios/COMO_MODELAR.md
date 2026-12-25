@@ -1067,6 +1067,8 @@ Beira-Rio:
    levantamento, com a ficha em cada prédio. `perto: true` no `ajusteArredores` faz a cena ler o `.perto.mjs`; com 20 fichas
    ou mais, as casas inventadas das outras quadras se vestem por elas.
 Os panoramas, as vistas e as folhas ficam fora do repositório; o número do panorama do Google não entra em arquivo nenhum.
+Se o meio do campo de verdade não cai no centro do levantamento (o Barradão: o mapa centrado no contorno do gramado do
+OpenStreetMap), `andar_tudo: [du, dv]` no `.aproximar.json` anda o mapa inteiro e as marcas junto, sem pedaço nenhum.
 
 ## O que conferir antes de entregar
 
