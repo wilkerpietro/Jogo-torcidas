@@ -19279,6 +19279,70 @@ Um registro temporário no jogo mostrou como. O curral visitante tem uns 5° de 
 
 **Conferido.** Na Vila Belmiro, a visitante ficou a 139°, 11/11 dentro da faixa, e os arredores passaram sem alerta. A cena do estádio dos outros 9 já no jogo (Castelão, Presidente Vargas, Maracanã, Mineirão, Beira-Rio, Arena do Grêmio, Moisés Lucarelli, Allianz Parque e Neo Química Arena) foi rodada de novo: 9 de 9 OK.
 
+## Arena da Baixada pelas fotos do dono (24/12/2026)
+
+Refeita a ficha `estadio-arena-da-baixada` (Athletico, Curitiba) pelas 4 fotos de dentro e 3 de fora do dono, pelas 3 de fora
+da internet, pelo satélite (de perto, 3 px/m, e de longe, 1 px/m, os dois já no quadro da ficha) e pelo mapa (OpenStreetMap).
+O gerador não mudou: tudo está na ficha.
+
+**O que o satélite mostrou.** A foto do satélite é inclinada: a câmera estava a oeste, e tudo o que é alto aparece deslocado
+pra direita (+u) e um pouco pra baixo, uns 0,62 m por metro de altura em u e 0,18 em v. As ruas, no chão, batem com o mapa;
+o teto, a uns 43 m, aparece 26,9 m pra direita e 7,8 m pra baixo do lugar dele. A faixa escura na beira esquerda do teto, que
+a ficha antiga tinha tomado por um prédio de 30 m colado no estádio, é a FACHADA OESTE vista de lado. Corrigida a inclinação,
+o teto é um retângulo de 197,3 × 158,8 m centrado no meio do campo das marcas do dono. No satélite ele está fechado: o painel
+móvel, de uns 99 × 75,5 m, uns 5 m acima do teto (pela sombra), tapa a abertura, e os trilhos riscam o teto a ±35,3 m do
+meio; o teto fixo tem 20 abóbadas de 9,9 m. Embaixo, colados na fachada, o prédio de vidro, a torre escura (com placas
+solares em cima) e o estacionamento de um piso com carros em cima; na Buenos Aires, a fileira de palmeiras e os quiosques.
+
+**O que as fotos mostraram.** Dentro: dois anéis de cadeira cinza-clara com desenhos grandes de cadeira cinza-escura; entre
+eles, a faixa de LED vermelha (com ATHLETICO e SEJAM BEM-VINDOS AO ESTÁDIO JOAQUIM AMÉRICO GUIMARÃES na foto do meio do
+campo) e, debaixo dela, o vidro dos camarotes; acima do anel de cima, a cortina clara das placas translúcidas e, por cima, as
+treliças pretas. A foto do meio do campo (teto fechado) foi calibrada: câmera a 1,5 m de altura, 4 m atrás da lateral, abertura
+vertical de uns 59°. Com ela: o anel de baixo vai de 1,2 a 9,3 m (17 fileiras), a faixa de LED de 10,6 a 11,7 m, o anel de
+cima de 10,8 a 22,9 m (26 fileiras, as bocas a um quarto da altura), a cortina até uns 36 m, a treliça da volta de 36 m até o
+teto e as duas vigas grandes da beira da abertura de uns 31 m até o teto. Fora (a foto mais nova, da praça): a ponta da Buenos
+Aires com vidro escuro até uns 57% da altura (24,5 m), placas claras até 86% (36 m) e a testeira branca com CLUB ATHLETICO
+PARANAENSE (letras de uns 2,8 m, uns 48 m de comprimento); duas placas pretas com o escudo vermelho; os murais vermelhos dos
+dois lados; e o anexo preto de 4 andares no meio. A foto aérea de 2023 mostra o teto aberto, com os dois painéis estacionados
+em cima das pontas, e o anexo ainda branco.
+
+**O que mudou.**
+- A caixa: fachada reta de 197,3 × 158,8 m (antes, 199 × 157 m e um corpo escuro de 9,6 × 157 m × 30 m no lado esquerdo, que
+  saiu: era a fachada inclinada no satélite). Vidro escuro até 24,5 m, placas claras até a testeira, testeira branca de 36 a
+  42,8 m; o nome do clube na ponta da Buenos Aires; as placas pretas com o escudo e os murais vermelhos embaixo.
+- O teto: a laje com a abertura (97 × 70,6 m, pelo painel e pelos trilhos), sem sombra (é translúcido); os dois painéis
+  estacionados nas pontas; as calhas das 20 abóbadas; os trilhos; e por baixo as treliças vazadas, em xis: as duas vigas
+  grandes, a treliça da volta e uma transversal em cada calha.
+- Dentro: o anel de baixo com 17 fileiras (antes 16, até 8,2 m); a passagem de trás a 9,4 m; o anel de cima com 26 fileiras
+  de 10,8 a 22,9 m (antes 20, de 11,5 a 24 m); a faixa de LED vermelha solta na frente dele, com os letreiros; o vidro dos
+  camarotes debaixo dela; a cadeira cinza com os desenhos escuros; os telões das pontas.
+- Em volta (blocos da ficha, fora do sólido do jogo): o anexo preto da Buenos Aires (18,4 × 79,2 m, 21 m, com as faixas de
+  janela e a torre da escada), o prédio de vidro de 5 andares encostado na fachada de baixo e a torre escura de 25 m.
+- O entorno da cena de dentro (antes feito à mão): as ruas e os prédios do mapa, a praça calçada da Buenos Aires com as
+  palmeiras (nos canteiros do mapa) e os quiosques, o Quadra Bistrô e o estacionamento de um piso, e a Praça Afonso Botelho.
+- Os arredores (`ajusteArredores`): o sólido é a caixa mais o anexo; a praça da Buenos Aires é chão (antes o gerador enchia a
+  faixa entre o estádio e a rua de casas); o prédio de vidro e a torre escura não são chão; as palmeiras, os quiosques e as
+  árvores da Praça Afonso Botelho. As entradas do dono ficaram: a ENTRADA 1 (Buenos Aires, perto da Getúlio Vargas) cai na
+  quina do anexo — sem o anexo no sólido, o portão caía dentro dele —, a ENTRADA 2 na fachada de baixo, à esquerda do prédio
+  de vidro, e a VISITANTE na fachada da esquerda, pela Petit Carneiro. Caminho até o portão: todos.
+- O jogo (setores e frações das torcidas) não mudou.
+
+**Fotos descartadas.** A externa 5 da internet: é a fachada prateada antiga, de antes do revestimento atual. Da interna 2 só
+valeu a estrutura (fileiras, bocas e telão do fundo): é da troca do gramado pelo sintético, com as cadeiras do anel de baixo
+sendo instaladas, e as placas de patrocínio do telão não entram. Da aérea de 2023 (externa 4) não vale a cor do anexo, que
+era branco e hoje é preto (foto do dono mais nova).
+
+**O que ainda é diferente.**
+- O teto fica aberto (no satélite está fechado), com a abertura estimada pelo painel e pelos trilhos.
+- As fachadas compridas e a da Coronel Dulcídio seguem a da Buenos Aires (a foto mais nova); na aérea de 2023 a parte de
+  baixo delas era de vidro cinza em grade, mais clara.
+- Os desenhos das cadeiras são aproximados (manchas e barras escuras, não as letras e formas de verdade).
+- A vista de TV padrão das conferências cai dentro do anel de cima (a câmera fica 6 m pra dentro da fachada, e aqui o anel
+  vai até 2,4 m dela); a vista de dentro da ficha (`vista`) é a da câmera da transmissão, no alto do anel de cima.
+- Os prédios em volta que o mapa não tem (o prédio bege da esquina da Getúlio Vargas com a Buenos Aires, as casas) ficam com
+  as casas genéricas do gerador.
+- Nada de patrocínio nem do nome comercial do estádio: o logotipo da fachada (nas fotos de noite) não foi pintado.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
