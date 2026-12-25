@@ -152,6 +152,19 @@ const CLUBE = [
   { tipo: 'predios', lista: [[-93.5, -83.5, 47, 30, -3, 7, 'g']] },
   { tipo: 'arvores', u: 185, v: -2, w: 66, d: 84, n: 40 }, { tipo: 'arvores', u: 140, v: -32, w: 18, d: 36, n: 8 }
 ];
+/* ONDE NÃO NASCE CASA INVENTADA (as `reservas` dos arredores; o chão andável não muda): o terreno do clube, pelo meio das ruas
+   em volta — a pista de dentro da Av. Imperatriz, a Rua Conde D'Eu, a pista de dentro da Av. Princesa d'Oeste, o lado de fora
+   da Rua Avelino Amaral (o miolo da volta dela é o quarteirão dos prédios), a Rua Moacir Chagas e a Av. Guarani —, em que o
+   Street View só mostra o muro do clube, a mata e os prédios dele; e a quadra do posto, entre a Conde D'Eu e a Princesa, que é
+   o posto, a troca de óleo, o estacionamento e as árvores */
+const TERRENO_DO_CLUBE = [[-130, -112], [-134, -35], [-135, -2], [-138, 69], [-124, 73], [-112, 77], [-98, 86], [-89, 98], [-83, 112], [-76, 134],
+  [-74, 138], [-38, 138], [62, 138], [92, 137], [101, 116], [114, 88], [128, 70], [147, 54], [159, 49], [168, 47], [182, 46], [197, 48], [213, 53],
+  [222, 62], [231, 77], [237, 93], [240, 115], [246, 150], [248, 165], [249, 189], [300, 189], [300, -40], [252, -48], [221, -112], [205, -112],
+  [181, -114], [165, -117], [131, -130], [111, -137], [88, -142], [65, -143], [43, -143], [20, -140], [-4, -134], [-43, -119], [-51, -116],
+  [-63, -113], [-75, -110], [-92, -109]];
+const QUADRA_DO_POSTO = [[-74, 138], [-76, 134], [-83, 112], [-89, 98], [-98, 86], [-112, 77], [-124, 73], [-138, 69], [-155, 69], [-174, 73],
+  [-188, 79], [-197, 86], [-208, 106], [-212, 124], [-212, 134], [-211, 142], [-206, 155], [-175, 151], [-163, 150], [-144, 147], [-121, 144],
+  [-99, 141], [-89, 140]];
 
 export default {
   id: 'estadio-brinco-de-ouro', nome: 'Brinco de Ouro', clubes: ['guarani'], norte: 0, vazado: 0.4, folga: 20, corEscada: ESC_BRANCA,
@@ -257,6 +270,10 @@ export default {
     ],
     corte: [[-185, 185], [242, 185], [242, -172], [-185, -172]] },
   ajusteArredores: {
+    /* o mapa de perto (aproximar_arredores.py, sem pedaços): o mesmo do levantamento, com as casas da 1ª fileira pelo Street
+       View — as do mapa e as desenhadas em arredores/estadio-brinco-de-ouro.contornos.json */
+    perto: true,
+    reservas: [TERRENO_DO_CLUBE, QUADRA_DO_POSTO],
     pisos: [
       /* a praça do gol sul, da Av. Imperatriz até o calçadão */
       { pts: [[-134, -45], [-134, 42], [-114, 42], [-114, -45]], cor: '#b9b3a4' },

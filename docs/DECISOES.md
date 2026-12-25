@@ -20820,6 +20820,127 @@ porque os lotes de casa inventada não pisam nas casas desenhadas.
 
 **Na integração (25/12/2026): o véu pela própria ferramenta.** A correção da cor da telha tinha sido feita numa cópia do satélite, por um script de fora do repositório. Agora `casas_streetview.py` faz a mesma conta com `--veu=125,110,116` (a telha típica medida), sobre o satélite original. Com os mesmos 46 panoramas, ela refaz a medição do agente: 69 dos 70 telhados saem do mesmo tipo (sem o véu, só 30), e a cor do teto fica a 1 ponto por canal na mediana. Só o 111, uma casa desenhada de telhado misto, sai telha em vez de laje, porque a cópia em JPEG mudava o grupo de cor dele. O `casas.json` gravado é o da medição do agente. O teste dos arredores passou (Torcida Jovem 121/121, Sangue Jovem 30/30, Garra do Tigre 7/8). Ficou um alerta: 3 discos da Torcida Jovem só entraram pela regra do emperro, travados perto do portão. O alerta já vinha de antes das casas: sem o mapa de perto, são 4.
 
+## As casas em volta do Brinco de Ouro pelo Street View (25/12/2026)
+
+**O pedido.** É o passo de casa por casa (ver "Casa por casa pelo Street View nos 31 estádios"): cada prédio da 1ª fileira
+em volta do estádio ganha a ficha dele, como no Beira-Rio. O quarteirão do Brinco é o do clube, e as casas ficam do outro
+lado das ruas em volta dele:
+- ao sul da Av. Imperatriz Dona Tereza Cristina;
+- a leste da Av. Guarani;
+- no miolo da volta da Rua Avelino Amaral;
+- do outro lado da Av. Princesa d'Oeste.
+
+Do lado de cá dessas ruas fica o clube: o muro, a mata, as piscinas e os prédios dele.
+
+**O mapa de perto sem pedaço nenhum.** O `ajusteArredores` da ficha pede `perto`.
+`arredores/estadio-brinco-de-ouro.aproximar.json` não tem pedaços: nada anda, e o mapa de perto é o do levantamento. São 65
+prédios antes e depois: os 19 do mapa e os 46 desenhados. Cada um dos 55 prédios da 1ª fileira leva a ficha dele.
+
+**As casas que o mapa não tem.** O OpenStreetMap tem 19 prédios no mapa todo e 12 dentro do corte. Só 9 deles ficam na faixa
+da 1ª fileira (1, 2, 5, 6, 11, 12, 14, 15 e 18). Os outros três são as duas coberturas de posto e a social do estádio. As
+outras 46 casas foram desenhadas pelo satélite (2 px/m) e pelas fachadas do Street View, em
+`arredores/estadio-brinco-de-ouro.contornos.json` (os números 19 a 64):
+- 11 do outro lado da Imperatriz, entre a Conde D'Eu e a Guarani. A escola ocupa cinco delas: o anexo, o prédio da placa, o
+  prédio da esquina da Conde D'Eu, a quadra coberta e o prédio branco;
+- 18 na Guarani: 17 do outro lado dela, da Imperatriz até a Moacir Chagas, e a casa do outro lado da Moacir Chagas;
+- 7 no miolo da volta da Avelino Amaral: a loja azul da esquina, os prédios de apartamentos, o bloco da garagem e o
+  depósito;
+- 4 prédios do clube na beira da Princesa d'Oeste;
+- 2 na quadra do posto: a troca de óleo e a loja de conveniência;
+- 4 do outro lado da Princesa d'Oeste.
+
+Onde fica a frente das casas desenhadas:
+- A frente fica na beira do lote vista no satélite, nunca na calçada do mapa. A calçada do mapa vai até larg/2 + 2,6 m do
+  meio da rua; na rua de serviço, até 4,5 m.
+- Em volta do Brinco, as ruas do mapa correm 4 a 8 m a leste das do satélite: a Guarani, a Moacir Chagas, a Manoel Barradas
+  e a Uruguaiana. Ali a casa da esquina perdeu a ponta que caía na calçada (a 30, a 34, a 43, a 46, a 47 e a 64, e pontas
+  pequenas da escola e da troca de óleo). A fileira dessas casas passou a vir casa por casa.
+- O depósito da volta da Avelino Amaral fica do lado de baixo da entrada de serviço da loja, que o mapa tem como rua.
+- A 49 entrava 38 m² na 50 e perdeu o canto.
+
+Nenhuma casa desenhada pisa num prédio do mapa, em outra casa ou numa rua.
+
+**As casas da 1ª fileira pelo Street View.** Como no Beira-Rio (`casas_streetview.py`).
+
+Os panoramas:
+- Um ponto a cada 20 m na Guarani e na Imperatriz, a cada 30 m na volta da Avelino Amaral e a cada 100 m na Princesa
+  d'Oeste. Os dois últimos são mais espaçados que o de costume, pra caber na cota de 1.100 pedaços do estádio.
+- Os pontos ficaram só dentro do corte; o satélite cobre o mapa todo.
+- Vieram 46 panoramas, que gastaram 1.095 pedaços da cota do dia: 41 de fevereiro de 2025, 1 de outubro de 2023, 1 de junho
+  de 2022 e 3 de julho de 2012.
+- Nenhum veio quebrado: 43 têm 4096 px e os 3 de 2012 têm 3328 px.
+- Os três de 2012 ficam na Imperatriz depois da Guarani, onde não há casa (é o parque do campo). Eles ficaram fora da
+  medição, porque a foto velha ganhava da nova na casa da esquina.
+
+A medição e a revisão:
+- 55 prédios na faixa, 41 com a fachada medida na rua: 39 pelas fotos de fevereiro de 2025, o galpão do clube atrás do
+  tobogã pela de junho de 2022 e o prédio de tijolo perto da esquina da Moacir Chagas pela de outubro de 2023.
+- A revisão (`estadio-brinco-de-ouro.casas_revisao.json`) tem os 55: 46 pela foto, 6 atrás de árvore e 3 pelo satélite.
+  Os 3 pelo satélite são o prédio pequeno do clube ao lado do gol norte e dois do outro lado da Princesa, tapados por um
+  caminhão parado na frente. Nenhum sai só do telhado.
+- Dos 14 sem a fachada medida, 11 saíram de vistas de outro ângulo ou de mais longe (de 17 a 62 m): os prédios do clube e
+  do posto na Princesa, a loja grande e o depósito da volta da Avelino Amaral, o prédio da escola da esquina da Conde D'Eu,
+  o bloco da garagem, o sobrado da torre redonda e a ponta do prédio comercial do outro lado da Princesa.
+- Os andares: 12 casas térreas, 33 prédios de 2 andares, 5 de 3 andares e o prédio comercial de 5 andares do mapa. As quatro
+  torres da volta da Avelino Amaral têm 8, 9, 10 e 10 andares, contados nas vistas de mais longe.
+
+O telhado do satélite:
+- A telha de barro saiu como telha nas casas, e não houve névoa que apagasse a cor.
+- A revisão corrigiu 6 telhados:
+  - os dois galpões do clube (o ginásio e o galpão atrás do tobogã) e a quadra coberta da escola: o satélite lia laje, e
+    eles são de chapa (`metal`);
+  - o telhado de barro na sombra do prédio alto, do outro lado da Princesa, e o sobrado escuro de beiral largo da esquina da
+    Moacir Chagas: o satélite lia laje, e eles são de telha;
+  - o terraço cor de barro com a piscina, no bloco da garagem: o satélite lia telha, e ele é laje.
+
+Na revisão, por exemplo:
+- na Imperatriz:
+  - o sobrado de tijolo à vista com as janelas em arco e a sacada brancas;
+  - a escola de muro branco com os pilares de tijolo, a placa colorida e a cobertura curva da quadra;
+  - a casa creme do portão pichado;
+- na Guarani:
+  - a casa térrea de tijolo de colunas brancas;
+  - o sobrado creme da torre redonda, atrás da cerca viva;
+  - o prédio comercial novo de pedra e vidro, vazio pra alugar;
+  - o sobrado branco de balaústre e térreo cinza-escuro, ao lado do verde-claro;
+  - o prédio de tijolo de 3 andares com os toldos amarelos;
+  - o galpão do clube colado no fundo do tobogã, de concreto com o portão verde e a chapa cinza em cima;
+- na volta da Avelino Amaral:
+  - a loja azul da esquina;
+  - o prédio verde-claro e branco de varandas;
+  - o prédio amarelo de faixas brancas, no pilotis;
+  - as torres de empena cega atrás do muro cor de tijolo;
+  - o depósito de bloco cinza com o portão de chapa;
+- na Princesa d'Oeste:
+  - a estrutura de concreto abandonada do clube: três lajes abertas, com os pilares espetados em cima;
+  - o paredão comprido de concreto do clube;
+  - o prédio comercial de concreto bege em faixas, da esquina em curva;
+  - a loja de conveniência do posto e a troca de óleo.
+
+Marca e nome de loja ficam de fora: a escola, as lojas e o posto saem só nas cores.
+
+**Onde não nasce casa inventada.** O ajuste da ficha ganhou `reservas` em dois lugares:
+- o terreno do clube, pelo meio das ruas em volta: a pista de dentro da Imperatriz, a Conde D'Eu, a pista de dentro da
+  Princesa, o lado de fora da Avelino Amaral, a Moacir Chagas e a Guarani;
+- a quadra do posto, entre a Conde D'Eu e a Princesa.
+
+Antes saía casa inventada na beira do clube, na Guarani e na Princesa, em volta das piscinas e no estacionamento do posto.
+Nesses lugares, o Street View só mostra o muro do clube, a mata, as piscinas e o estacionamento. O chão andável não muda.
+
+**A ficha genérica.** Com 55 fichas, as casas inventadas que sobram saem pelo modelo delas. Elas ficam do outro lado das
+ruas, entre as casas desenhadas. A cena dos arredores tem agora 79 lotes (eram 207).
+
+**O que ainda fica diferente.**
+- Na Avelino Amaral e na Princesa os pontos ficaram mais espaçados, e as fachadas da Princesa foram vistas de 33 a 60 m.
+- As torres do miolo da volta da Avelino Amaral não entraram, porque não são 1ª fileira: a de vidro escuro, a creme de
+  varandas e a alta atrás da loja azul.
+- A cena desenha a parede de uma cor só. A segunda cor (`parede2` e `onde2`) fica guardada na ficha, e o térreo cinza-escuro
+  ou o muro da frente ainda não aparecem.
+
+**Conferido.** A cena dos arredores dá "79 lotes, 79 casas, 0 falhas" e "caminho até o portão: todos".
+
+**Na integração (25/12/2026).** O teste dos arredores passou: Fúria Independente 80/80, Sangue Rubro 13/14, sua torcida entrando pelo portão.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
