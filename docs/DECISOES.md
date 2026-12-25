@@ -19732,6 +19732,98 @@ escala, e a vista da ficha e a da TV com as fotos de dentro.
 - Os anúncios dos camarotes e das placas são genéricos.
 - As torres saem como os postes finos do gerador, não como as colunas brancas grossas das fotos.
 
+## Orlando Scarpelli pelas fotos do dono (24/12/2026)
+
+O dono mandou 4 fotos de dentro e 4 de fora de cada estádio ("pra voce ver e modelar a parte interna, fachada e arredores com
+a máxima precisão"), mais as que vieram da internet, e o satélite de perto e de longe. Do Orlando Scarpelli eram 12 fotos. Uma
+ficou de fora:
+
+- **zip_interna_1**: é foto antiga, da troca do gramado (campo de terra, caminhão em cima), borrada e esticada, e as escadas
+  ainda eram brancas — hoje são amarelas em todas as outras fotos e no satélite.
+
+As outras onze foram usadas. A melhor de todas é a **web_externa_6**, uma foto de drone tirada bem de cima: ela foi endireitada
+pro quadro da ficha pelos quatro cantos do campo e pelas pontas da linha do meio (erro de menos de 25 cm no chão). Tudo o que
+está no chão (a frente das arquibancadas, as escadas, a faixa, os bancos) foi medido nela; o que é alto sai empurrado pra fora
+do meio na foto (o drone estava a uns 300 m), e foi medido no satélite. A web_externa_5 (a fachada do prédio do clube na rua)
+tem um painel de patrocinador: ficou de fora do modelo, como manda a regra.
+
+### O quadro: o campo não é norte-sul certinho
+
+O ponto dado como meio do campo é o meio do gramado do OpenStreetMap, e ficou. Mas o campo está **girado 3,4°**: a ponta norte
+aponta 3,4° pro oeste do norte. Quatro coisas dizem a mesma coisa: no satélite os dois gols estão a 3,3° um do outro; a faixa
+FIGUEIRENSE no chão e a beira da grama sobem 2 m em 34 m (3,4°); o gramado desenhado no OpenStreetMap está girado 3,4–3,5°; e,
+girando o satélite 3,4°, as escadas do leste e a faixa do oeste caem em cima das da foto de drone (girado 0°, o satélite ficava
+3 m pra um lado no leste e 4,5 m pro outro no oeste). Agora o **norte é -3,4** (era 0) e o mapa do OpenStreetMap foi baixado
+de novo com ele: as ruas caem em cima das do satélite e o estádio fica certo no meio delas. O satélite também é uma foto um
+pouco de lado: o que é alto sai 0,33 m pra cima (pro oeste) a cada metro de altura — medido nos postes das torres de luz do
+leste, que aparecem deitados do pé até a cabeça.
+
+### O estádio
+
+- **A frente das arquibancadas**: o muro da frente fica a 51 m do meio nas laterais e a 79 m atrás dos gols, com canto de 34 m
+  de raio (era 46 e 77, com canto de 42). Entre a grama e o muro corre um anel de **asfalto escuro** de 7 a 8 m (a grama vai até
+  72 m e 42,5 m); antes era tudo grama.
+- **A coberta (oeste)**: é **um lance só**, do muro da frente (51 m) até 75 m, de u = 40 a -58 — a foto de dentro tirada do
+  leste mostra as cadeiras subindo direto até debaixo do telhado, sem corredor no meio. Antes eram dois lances e um prédio de 21
+  m. O **telhado** é uma laje chata de fibrocimento velho e remendado, de 57 a 82 m e de u = -56 a 34,5, a uns 16 m do chão (no
+  satélite ele aparece de 63 a 88 m, empurrado 5,5 m pela inclinação da foto; na foto de drone, de 60 a 87 m, empurrado pra
+  fora). Por cima, as costelas claras a cada 9–13 m e os remendos brancos; na frente, a testeira preta com **FIGUEIRENSE
+  FUTEBOL CLUBE** no meio; debaixo do fundo do telhado, a faixa escura das cabines. O **FFC** em cadeira branca ficou no lance,
+  lido do campo (F, F e C de sul pra norte).
+- **Na frente da coberta**: a faixa preta **FIGUEIRENSE** no chão, lida de quem está na coberta, de u = -13 a 12 com os dois
+  escudos (-18,3 e 15,3), e os **três bancos** de vidro (u = -31,4 a -19,3, -2,9 a 2,9 e 18,6 a 30,7), tudo pela foto de drone.
+  No satélite a faixa está 5 m mais pro sul e escrita pro outro lado: é de outra época. As tendas brancas da ficha antiga não
+  aparecem na foto de drone nem nas de dentro e saíram.
+- **O leste**: reto de u = -41 a 41, da frente a 50,5 m até o fundo a **76 m** (14 m de altura), com as **cinco escadas
+  largas** (2,7 m) em u = -41, -20,5, 0, 20,5 e 41 — as cinco batem na foto de drone. A ponta norte do leste é comida pela Rua
+  Humaitá: o fundo sobe de -76 a -72,5. Atrás do meio, o **prédio do clube** (u = -29 a 27, até -82 m, 15 m) com as duas faixas
+  pretas viradas pro estacionamento, ESTÁDIO ORLANDO SCARPELLI em cima e FIGUEIRENSE FUTEBOL CLUBE no meio (fotos de drone do
+  leste). O **estacionamento** murado do clube vai até a calçada da Rua Humaitá.
+- **As torres de luz**: as duas do leste ficam atrás da arquibancada, nas pontas do prédio (no satélite o pé está atrás e a
+  cabeça cai por cima das cadeiras, pela inclinação da foto — antes estavam no meio da arquibancada). As duas do oeste seguem
+  atrás da coberta, como na foto de dentro.
+- **O norte**: o mais fundo, até **105,5 m** (18 m de altura), de -24° a 16°; no meio da frente, a saída branca do túnel (u = 72
+  a 86). Fica o vomitório que o satélite mostra; nos outros lados nenhuma foto mostra boca, e os vomitórios saíram.
+- **Os cantos do norte**: o noroeste mais baixo (10 m), com o fundo encostado na Avenida Santa Catarina (canto de 46,5 m de
+  raio); o nordeste é cortado pela Rua Norton Flores Boppré — na foto de drone o muro passa por (43,9; -68,3), (68,3; -59,2) e
+  (80,4; -46,4), um arco de 48,3 m de raio. Nele ficam o **pedaço verde do canto** e, entre ele e o norte, o **patamar velho de
+  concreto sem cadeira** (cinza, sem escada).
+- **A curva sul**: baixa (9 m), com o fundo a 94,5 m atrás do gol; o lado do sudoeste (71 m) é um pouco mais fundo que o do
+  sudeste (68 m). As pontas da coberta e do leste agora são retas, perpendiculares à lateral (`corteDe`/`corteAte`), como na
+  foto de drone — antes saíam em raio do meio e ficavam tortas.
+
+### Os arredores
+
+O estádio estava nos arredores genéricos. Agora tem os de verdade: o mapa do OpenStreetMap baixado com o centro e o norte
+novos, e as **marcas** na ficha (sem as marcas do dono). O mapa não tem portão marcado em volta do estádio, o clube não publica
+o mapa dos setores e as páginas de ingresso não dizem onde fica a visitante, então as entradas são **leitura minha**:
+
+- **A Gaviões Alvinegros** (a única organizada do Figueirense no jogo) no **norte**, atrás do gol — o lugar mais fundo, o de
+  sempre das organizadas —, com a entrada no meio do fundo, de frente pra Avenida Santa Catarina que contorna o norte. Chega
+  pela Santa Catarina, pelo nordeste.
+- **A visitante** no **pedaço verde do canto nordeste**: o patamar sem cadeira entre ele e o norte tem cara de faixa de
+  isolamento, e a foto de drone do leste mostra a **BILHETERIA** no muro desse canto, na Rua Norton Flores Boppré. Chega pela
+  Rua Humaitá, que sobe do sudoeste até a esquina do canto — não cruza com o caminho da Gaviões.
+- O **corte** pega o quarteirão do estádio e o primeiro anel de quarteirões (de -200 a 215 m ao longo do campo e ±185 m de lado).
+- Na cena de dentro, o **entorno** agora é o do mapa: as ruas, os prédios que o mapa tem (o ginásio municipal como galpão, as
+  torres de apartamento), a torre alta atrás da coberta (das fotos de dentro e do satélite), o terreno baldio grande do nordeste
+  e casas genéricas nos quarteirões, uma a cada 12 m, viradas pra rua mais perto e longe das ruas, do estádio e dos lotes.
+
+Conferido: "chão: um só", "marcadores fora da ilha maior: nenhum", "túnel ao alcance do 1º escalão: os dois" e, nos arredores,
+"caminho até o portão: todos". O gerador não foi mexido.
+
+### O que ainda fica diferente
+
+- A **altura do telhado** da coberta (16 m) é estimada pela foto de dentro, comparando com a curva do lado; a do fundo do norte
+  (18 m) e da curva (9 m), pelo deslocamento na foto de drone. O satélite e a foto de drone não dão altura sozinhos.
+- A **torre de luz da esquerda do oeste** ficou onde estava (u = -28); pela foto de dentro ela pode estar uns 5 m mais pro sul,
+  mas o satélite não mostra o pé.
+- Os **painéis de patrocinador** em cima do leste e na testeira da coberta ficaram de fora (marca genérica), e a grade de vidro
+  na frente das arquibancadas é a mureta de sempre.
+- O **muro do nordeste** passa a 1–2 m da linha do meio da Rua Norton Flores Boppré no mapa: o mapa tem a rua uns 4 m fora do
+  lugar ali (na foto de drone o muro é a beira da rua). O caminho até o portão passa do mesmo jeito.
+- As **casas** da cena de dentro são genéricas: o mapa só tem 26 prédios em volta.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
