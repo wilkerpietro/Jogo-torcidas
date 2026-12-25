@@ -90,7 +90,9 @@ const { solidoDe } = await import(R + '/arredores_padrao.mjs');
 const { AJUSTES } = await import(R + '/arredores_marcas.mjs');
 const { raioDe } = await import(R + '/estadio_lowpoly.mjs');
 const { MARCAS } = await import(R + '/marcas_do_dono.mjs');
-const f = FICHAS[id], RAD = Math.PI / 180, aj = AJUSTES[id] || {}, out = { solido: solidoDe(f, true), polis: [], circulos: [], giro: (((f.norte || 0) - ((MARCAS[id] || {}).rumo || 0)) % 360 + 360) % 360,
+/* (o estádio que tem as marcas e o ajuste na própria ficha — `marcas` e `ajusteArredores`, o Jorjão —, e não em
+   marcas_do_dono.mjs e AJUSTES: vale o da ficha, como na bancada; sem isso o rumo saía 0 e o giro, o norte inteiro) */
+const f = FICHAS[id], RAD = Math.PI / 180, mk = MARCAS[id] || f.marcas || {}, aj = AJUSTES[id] || f.ajusteArredores || {}, out = { solido: solidoDe(f, true), polis: [], circulos: [], giro: (((f.norte || 0) - (mk.rumo || 0)) % 360 + 360) % 360,
   entorno: (aj.entorno || []).filter(e => e.arredores !== false), reservas: aj.reservas || [], tiras: aj.tiras || [] };
 const fach = f.fachada && f.fachada.pilares && f.fachada.pilares.contorno;
 if (fach) out.polis.push(Array.from({ length: 360 }, (_, i) => { const r = raioDe(i, fach) + (f.fachada.pilares.fundo ? 0 : 0); return [Math.cos(i * RAD) * r, Math.sin(i * RAD) * r]; }));
@@ -107,7 +109,11 @@ if r.returncode:
 F = json.loads(r.stdout)
 if abs(F['giro']) > 0.01 and abs(F['giro'] - 360) > 0.01:
     # (os pedaços andam no rumo do levantamento, e o estádio está no da ficha: os dois têm de ser o mesmo)
-    sys.exit('o norte da ficha e o rumo das marcas do dono diferem em %.1f°: girar o mapa antes' % F['giro'])
+    if CFG.get('pedacos'):
+        sys.exit('o norte da ficha e o rumo das marcas do dono diferem em %.1f°: girar o mapa antes' % F['giro'])
+    # (sem pedaços nada anda: o mapa de perto fica no rumo do levantamento, como o .osm.mjs, e a cena gira os dois igual —
+    #  a Vila Belmiro, 4,6°, e a Ilha do Retiro, 180°, nas casas pelo Street View de 25/12/2026)
+    log('o norte da ficha e o rumo das marcas diferem em %.1f°: sem pedaços, o mapa de perto fica no rumo do levantamento' % F['giro'])
 # (`livre_entorno: false`: só o estádio — a fachada e as lajes da ficha —; o entorno anda com os pedaços)
 if CFG.get('livre_entorno', True) is False:
     F['polis'], F['circulos'] = F['polis'][:F['n_fachada']], []

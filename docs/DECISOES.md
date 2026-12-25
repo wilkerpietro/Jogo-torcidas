@@ -19518,6 +19518,13 @@ As casas desenhadas entram depois dos prédios do mapa, com o número seguinte, 
 
 **A cota.** Cada panorama gasta uns 24 pedaços. Uns 40 panoramas cobrem a 1ª fileira de um estádio, cerca de 1.000 pedaços, como no Mineirão (984) e no Beira-Rio (960). Os 31 estádios dão uns 31 mil pedaços, ou três dias da cota (14 mil por dia do Pacífico, num contador só para todas as frentes).
 
+**Três tropeços nas ferramentas, achados no Jorjão e na conferência (25/12/2026).**
+- **O panorama antigo vinha cortado.** `streetview.py` contava o zoom sempre a partir do 5, que é o do panorama de 16.384 px. O de 7.680 px (os de 2022) e o de 5.472 px (os de 2012 a 2017) só vão até o 4, e deles vinha só o quarto de cima à esquerda da esfera: o céu e meio horizonte, sem fachada nenhuma. Agora o zoom máximo sai da largura de cada panorama, e o de 16.384 px baixa igual. Até a correção, três panoramas tinham vindo cortados: um no Barradão e dois na Vila Belmiro.
+- **As marcas da própria ficha.** `aproximar_arredores.py` lia o rumo e o ajuste só de `marcas_do_dono.mjs` e de `AJUSTES`. No estádio que tem `marcas` e `ajusteArredores` na ficha, que são quase todos os 31, o rumo saía 0 e a ferramenta parava com um giro falso, do tamanho do norte inteiro. Agora vale o da ficha quando o dono não marcou.
+- **O giro sem pedaços.** A mesma ferramenta parava quando o norte da ficha difere do rumo das marcas do dono: 4,6° na Vila Belmiro e 180° na Ilha do Retiro. Isso só importa quando um pedaço anda. Sem pedaços, o mapa de perto fica no rumo do levantamento, como o `.osm.mjs`, e a cena gira os dois igual. Nos dois estádios, o mapa de perto saiu com as ruas, os prédios e as áreas iguais aos do `.osm.mjs`.
+
+Os mapas de perto do Maracanã, do Mineirão e do Beira-Rio continuam saindo iguais, byte a byte.
+
 ## Couto Pereira pelas fotos do dono (24/12/2026)
 
 **O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte

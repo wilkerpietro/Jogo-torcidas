@@ -103,7 +103,11 @@ def pontos_nas_ruas(dados, passo):
 def panorama(ses, pid, meta, zoom):
     """o panorama, só na faixa das fachadas (no zoom 3, as duas fileiras do meio: de 35 graus pra cima a 75 pra baixo —
     o céu e o carro do Google ficam de fora, e cada panorama gasta 14 pedaços em vez de 28)"""
-    W = meta['imageWidth'] >> (5 - zoom); H = meta['imageHeight'] >> (5 - zoom)
+    # (o zoom máximo é o do panorama: o de 16384 px vai até o 5, mas o mais velho, de 7680 px — os de 2022 do Jorjão —, só
+    #  até o 4. Contando sempre do 5, o de 7680 saía com a metade da largura e da altura do zoom pedido, e vinha só o quarto
+    #  de cima à esquerda da esfera: o céu e meio horizonte, sem fachada nenhuma)
+    zmax = max(zoom, math.ceil(math.log2(meta['imageWidth'] / meta.get('tileWidth', 512)) - 1e-9))
+    W = meta['imageWidth'] >> (zmax - zoom); H = meta['imageHeight'] >> (zmax - zoom)
     nx, ny = math.ceil(W / 512), math.ceil(H / 512)
     fileiras = [y for y in range(ny) if (y + 1) * 512 > H * 0.30 and y * 512 < H * 0.80] if zoom >= 3 else list(range(ny))
     gastar(nx * len(fileiras))
