@@ -3,6 +3,7 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # (`tinta`: 1 ou 2, a cor que quem usa a peça escolhe)
+    'saco_az': dict(cor='#22466f', asp=0.45), 'papelao': dict(cor='#a07d52', asp=0.95), 'granito': dict(cor='#4a4846', asp=0.35), 'telha': dict(cor='#a5502f', asp=0.9), 'telha2': dict(cor='#934427', asp=0.9), 'areia_p': dict(cor='#c2a678', asp=1.0),
     'lona3': dict(cor='#b3201b', asp=0.85), 'lona': dict(cor='#1d5fa8', asp=0.85, tinta=1), 'lona2': dict(cor='#f0efe9', asp=0.85, tinta=2),
     # a torcida e a cavalaria (`imagem`: a estampa que quem usa der)
     'estampa': dict(cor='#ffffff', asp=0.9, imagem=1), 'pele': dict(cor='#ece6d8', asp=0.6), 'feltro': dict(cor='#e9e4da', asp=1.0), 'bambu': dict(cor='#b99a55', asp=0.6), 'bambu_no': dict(cor='#8d7238', asp=0.7), 'dourado': dict(cor='#d3a436', asp=0.25, met=0.9), 'chama': dict(cor='#ff5a1a', asp=1.0, luz='#ff3c10', forca=3.0),

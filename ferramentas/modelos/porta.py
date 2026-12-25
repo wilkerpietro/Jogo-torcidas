@@ -191,6 +191,12 @@ def mesa_de_bar():
 def mesa_com_sol():
     """a mesa de plástico com o guarda-sol fincado no meio"""
     p = mesa_de_bar(); p.nome = 'mesa_sol'; guarda_sol(p, 0, 0, 1.2, 2.2, m1='lona2', m2='lona3', pe=False); return p
+def espreguicadeira():
+    """a espreguiçadeira de plástico, com o encosto levantado e a toalha"""
+    p = Peca('espreguicadeira'); p.caixa(-.95, .35, -.32, .32, .28, .32, 'plastico_br', .01); p.face([(.33, -.32, .31), (.33, .32, .31), (.90, .32, .82), (.90, -.32, .82)], 'plastico_br'); p.face([(.33, .32, .29), (.33, -.32, .29), (.92, -.32, .80), (.92, .32, .80)], 'plastico_br'); [p.tubo((x, y, 0), (x, y, .30), .02, 'plastico_br', 5) for x in (-.85, .28) for y in (-.28, .28)]; lona(p, [(-.7, -.26, .33), (.30, -.26, .33), (.30, .26, .33), (-.7, .26, .33)], 'lona'); p.altura = .5; return p
+def churrasqueira():
+    """a churrasqueira de alvenaria com a coifa e a pia"""
+    p = Peca('churrasqueira'); p.caixa(-.45, .45, -.6, .6, 0, .80, 'tijolo'); p.caixa(-.45, .45, -.6, -.45, .8, 1.6, 'tijolo'); p.caixa(-.45, .45, .45, .6, .8, 1.6, 'tijolo'); p.caixa(-.45, -.30, -.45, .45, .8, 1.6, 'tijolo'); p.caixa(-.28, .40, -.44, .44, .80, .86, 'brasa'); [p.tubo((-.25, y, 1.05), (.42, y, 1.05), .008, 'ferro', 3) for y in (-.3, -.15, 0, .15, .3)]; p.caixa(-.45, .45, -.6, .6, 1.6, 1.75, 'tijolo'); p.caixa(-.35, .20, -.35, .35, 1.75, 3.1, 'tijolo'); p.caixa(-.45, .45, .6, 2.4, .80, .88, 'concreto'); p.caixa(-.42, .40, .6, 2.36, 0, .80, 'branco'); p.caixa(-.2, .25, 1.2, 1.8, .85, .885, 'inox'); [p.caixa(-.1 + i * .1, -.03 + i * .1, -.2, .2, 1.06, 1.12, ('carne', 'frango')[i % 2], .01) for i in range(4)]; p.altura = 1.7; return p
 def canoa():
     """a canoa de madeira puxada pra beira, com o remo"""
     p = Peca('canoa'); n = 9; S = []
@@ -211,4 +217,4 @@ def torre_de_luz():
     for y in (-.62, -.21, .21, .62): p.caixa(.36, .50, y - .17, y + .17, 6.62, 6.90, 'preto', .02, gira=rot('Y', 25), centro=(.35, y, 6.6)); q = p.caixa(.50, .505, y - .15, y + .15, 6.64, 6.88, 'refletor', gira=rot('Y', 25), centro=(.35, y, 6.6))
     [p.tubo((x, y * .5, .45), (x, y * 1.0, .02), .03, 'ferro', 5) for x in (-.8, .6) for y in (-1, 1)]; p.altura = 1.5; return p
 TODAS = dict(espetinho=espetinho, cerveja=cerveja, isopor=vendedor_isopor, pipoca=pipoca, lanche=lanche, camelo=camelo, varal_camisas=varal_de_camisas, banca_caldo=caldo, tenda_revista=tenda_revista, gradil=gradil, catraca=catraca, catracas=catracas, bilheteria=bilheteria, cone=cone, cavalete=cavalete, barreira=barreira,
-             banheiro=banheiro, banheiros=lambda: banheiro(4, 'banheiros'), cacamba=cacamba, mesa_bar=mesa_de_bar, caixa_som=caixa_de_som, torre_luz=torre_de_luz, mesa_sol=mesa_com_sol, canoa=canoa, tabela=tabela)
+             banheiro=banheiro, banheiros=lambda: banheiro(4, 'banheiros'), cacamba=cacamba, mesa_bar=mesa_de_bar, caixa_som=caixa_de_som, torre_luz=torre_de_luz, mesa_sol=mesa_com_sol, canoa=canoa, tabela=tabela, espreguicadeira=espreguicadeira, churrasqueira=churrasqueira)

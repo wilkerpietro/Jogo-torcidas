@@ -127,8 +127,8 @@ if VAR == 'a':
     no_piso(P.trave, K, M, (cx0 + cx1) / 2, Y(cy0 + 0.8), math.pi / 2, 3.0, 2.0)
     no_piso(P.trave, K, M, (cx0 + cx1) / 2, Y(cy1 - 0.8), math.pi / 2, 3.0, 2.0)
     # o lado oeste: o quiosque, a academia, as árvores, os canteiros
-    no_piso(P.quiosque, K, M, 32.0, Y(26.5), math.pi, M['reboco1'], 'LANCHES')
-    no_piso(P.academia, K, M, 33.0, Y(52.0), 0.0)
+    P.quiosque(K, M, 32.0, Y(26.5), math.pi, M['reboco1'], 'LANCHES')
+    P.academia(K, M, 33.0, Y(52.0), 0.0)
     for x, y in ((40.0, 25.0), (28.5, 40.0), (42.0, 44.5), (68.0, 55.0), (68.0, 26.0)):
         no_piso(P.arvore_grande, K, M, x, Y(y), rnd)
     canteiro(IX0, IX0 + 4.0, IY0, IY0 + 3.0); canteiro(IX0, IX0 + 4.0, IY1 - 3.0, IY1)
@@ -150,9 +150,9 @@ elif VAR == 'b':
     no_piso(P.trave, K, M, mx, Y(qy0 + 1.6), math.pi / 2, 3.0, 2.0)
     no_piso(P.trave, K, M, mx, Y(qy1 - 1.6), math.pi / 2, 3.0, 2.0)
     # o lado leste: o parquinho, a academia, o quiosque, as árvores
-    no_piso(P.parquinho, K, M, 80.5, Y(27.0), 0.0)
-    no_piso(P.academia, K, M, 80.5, Y(52.0), 0.0)
-    no_piso(P.quiosque, K, M, 62.0, Y(25.0), math.pi, M['reboco3'], 'AÇAÍ')
+    P.parquinho(K, M, 80.5, Y(27.0), 0.0)
+    P.academia(K, M, 80.5, Y(52.0), 0.0)
+    P.quiosque(K, M, 62.0, Y(25.0), math.pi, M['reboco3'], 'AÇAÍ')
     for x, y in ((50.0, 25.0), (75.0, 40.5), (86.0, 40.0), (50.0, 56.0), (73.0, 56.5)):
         no_piso(P.arvore_grande, K, M, x, Y(y), rnd)
     canteiro(IX1 - 4.0, IX1, IY0 + 8.0, IY0 + 11.0)
@@ -168,9 +168,9 @@ else:
     no_piso(P.trave, K, M, 44.0, Y(31.0), 0.0, 3.0, 2.0)
     for x, y in ((35.0, 49.0), (78.0, 27.0), (83.0, 51.0), (66.0, 26.0)):
         no_piso(P.arvore_grande, K, M, x, Y(y), rnd)
-    no_piso(P.trailer_lanche, K, M, 79.0, Y(36.0), math.pi / 2)
+    P.trailer_lanche(K, M, 79.0, Y(36.0), math.pi / 2)
     for x, y in ((30.0, 55.0), (86.0, 24.0)): no_piso(P.entulho, K, M, x, Y(y), rnd)
-    for x, y in ((50.5, 24.0), (75.0, 56.0)): no_piso(P.sacos_de_lixo, K, M, x, Y(y), 4)
+    for x, y in ((50.5, 24.0), (75.0, 56.0)): P.sacos_de_lixo(K, M, x, Y(y), 4)
     no_piso(P.carro, K, M, 70.0, Y(IY0 + 0.2), 0.0, rnd.choice(M['carro']))
 
 # os bancos em volta do largo do meio (a reunião se senta nas cadeiras dela, no meio)
