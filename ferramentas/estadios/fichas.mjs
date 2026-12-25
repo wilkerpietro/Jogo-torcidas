@@ -132,6 +132,111 @@ const NEO_PRACA = [
   { tipo: 'arvores', pts: [-140, -131].flatMap(u => Array.from({ length: 18 }, (_, k) => [u, -64 + k * 8, 2.6])) }, { tipo: 'quadra', u: -126.5, v: -103, w: 17, d: 30, cor: '#2f4c70' }];
 const NEO_OBRA = [[233, -34], [261, 79], [272, 96], [291, 105], [307, 103], [382, 89], [397, 78], [407, 59], [408, -3], [392, -236], [366, -238], [317, -140], [258, -128], [260, -40]];
 
+/* AFLITOS (Náutico): as medidas do satélite e das fotos do dono (24/12/2026), do meio do campo de verdade. Os ângulos saem do
+   gol sul (à direita, +u) e andam no sentido anti-horário; a arquibancada do NÁUTICO fica no leste (em cima) e a social coberta
+   no oeste (embaixo). As tabelas são [ângulo, raio] de 3 em 3 graus, interpoladas em linha reta. */
+const AFL_RAD = Math.PI / 180, AFL_MOD = a => ((a % 360) + 360) % 360;
+/* um contorno em 720 raios (de meio em meio grau) */
+const AFL_RAIOS = (f, a, b) => ({ forma: 'raios', a, b, raios: Array.from({ length: 720 }, (_, i) => +f(i / 2).toFixed(2)) });
+const AFL_TAB = pares => { const ps = pares.map(([a, r]) => [AFL_MOD(a), r]).sort((x, y) => x[0] - y[0]);
+  return ang => { const a = AFL_MOD(ang); let i = ps.findIndex(p => p[0] > a); if (i < 0) i = 0;
+    const p1 = ps[i], p0 = ps[(i - 1 + ps.length) % ps.length], d = AFL_MOD(p1[0] - p0[0]) || 1;
+    return p0[1] + (p1[1] - p0[1]) * AFL_MOD(a - p0[0]) / d; }; };
+/* a distância, na direção `ang`, até uma linha quebrada de pontos [u, v] (a menor entre os segmentos que o raio cruza) */
+const AFL_POLI = pts => ang => { const dx = Math.cos(ang * AFL_RAD), dy = Math.sin(ang * AFL_RAD); let m = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) { const [px, py] = pts[i], ex = pts[i + 1][0] - px, ey = pts[i + 1][1] - py, den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) continue; const t = (px * ey - py * ex) / den, s = (px * dy - py * dx) / den;
+    if (t > 0 && s >= -1e-6 && s <= 1 + 1e-6) m = Math.min(m, t); } return m; };
+/* A BEIRA DO GRAMADO: o gramado passa muito do campo — 22 m atrás de cada gol (a pista antiga), 6,7 m na lateral leste e 5 m
+   na oeste — e acaba numa mureta vermelha baixa */
+const AFL_GRAMA_T = AFL_TAB([[0, 74.8], [3, 75], [6, 75.2], [9, 75.3], [12, 75.2], [15, 74.7], [18, 74], [21, 73], [24, 71.9], [27, 70.8],
+  [30, 69.5], [33, 67.4], [36, 64.9], [39, 62.2], [42, 60], [45, 57.8], [48, 55.3], [51, 52.6], [54, 50.5], [57, 48.5], [60, 47], [63, 45.8],
+  [66, 44.8], [69, 43.8], [72, 43], [75, 42.3], [78, 41.8], [81, 41.3], [84, 41], [87, 40.8], [90, 40.7], [93, 40.7], [96, 40.9], [99, 41.2],
+  [102, 41.7], [105, 42.1], [108, 42.6], [111, 43.2], [114, 44.1], [117, 45.3], [120, 46.4], [123, 47.8], [126, 49.5], [129, 51.3], [132, 53.5],
+  [135, 56.1], [138, 58.8], [141, 61.4], [144, 63.7], [147, 65.8], [150, 67.5], [153, 69], [156, 70.2], [159, 71.2], [162, 71.9], [165, 72.4],
+  [168, 73], [171, 73.9], [174, 74.8], [177, 75.2], [180, 75.3], [183, 75.1], [186, 74.4], [189, 73.6], [192, 72.9], [195, 72.3], [198, 71.3],
+  [201, 70.2], [204, 69.1], [207, 68.1], [210, 67.4], [213, 66.4], [216, 64.6], [219, 62.7], [222, 60.6], [225, 58.7], [228, 57.1], [231, 55.9],
+  [234, 54.5], [237, 53], [240, 51.8], [243, 50.4], [246, 48.1], [249, 45.8], [252, 44], [255, 42.4], [258, 41.3], [261, 40.5], [264, 40.1],
+  [267, 39.7], [270, 39.1], [273, 38.7], [276, 38.8], [279, 39.2], [282, 40], [285, 41.1], [288, 42.4], [291, 43.6], [294, 45.3], [297, 47.6],
+  [300, 49.6], [303, 51.4], [306, 53], [309, 54.6], [312, 56.4], [315, 57.9], [318, 59.8], [321, 61.6], [324, 63.8], [327, 65.6], [330, 67.3],
+  [333, 68.6], [336, 69.7], [339, 70.7], [342, 71.6], [345, 72.4], [348, 73.1], [351, 73.7], [354, 74], [357, 74.4]]);
+/* A FRENTE DAS ARQUIBANCADAS (onde começa a primeira fileira): oval atrás dos gols e na social, reta na arquibancada do NÁUTICO
+   (v = 44 m, de quina a quina, de u = -45,5 a 45) */
+const AFL_BLOCO_V = 44, AFL_BLOCO_DE = 44.4, AFL_BLOCO_ATE = 135.6;
+const AFL_FRENTE_T = AFL_TAB([[0, 81.2], [3, 81.5], [6, 81.2], [9, 79.8], [12, 78.4], [15, 77.3], [18, 76.2], [21, 75.8], [24, 75.4], [27, 74.2],
+  [30, 72.4], [33, 70.8], [36, 68.9], [39, 66], [42, 64], [AFL_BLOCO_DE, 62.9], [AFL_BLOCO_ATE, 62.9], [138, 64.1], [141, 65.3], [144, 67.3],
+  [147, 69.4], [150, 71.3], [153, 73.3], [156, 74.9], [159, 75.7], [162, 76.3], [165, 77], [168, 77.6], [171, 78.5], [174, 79.3], [177, 79.7],
+  [180, 79.7], [183, 79.4], [186, 78.5], [189, 77.7], [192, 77], [195, 76], [198, 75], [201, 74.3], [204, 72.9], [207, 71.2], [210, 70],
+  [213, 68.9], [216, 67.6], [219, 66.3], [222, 64.2], [225, 62.2], [228, 61.2], [231, 60], [234, 58.5], [237, 57.3], [240, 56.5], [243, 55.6],
+  [246, 54.4], [249, 53.6], [252, 53], [255, 52.5], [258, 52.1], [261, 51.8], [264, 51.6], [267, 51.5], [270, 51.5], [273, 51.6], [276, 51.8],
+  [279, 52.2], [282, 52.7], [285, 53.2], [288, 53.7], [291, 54.1], [294, 54.6], [297, 55.2], [300, 55.9], [303, 57], [306, 58.3], [309, 60.2],
+  [312, 62.2], [315, 63.6], [318, 64.6], [321, 65.2], [324, 66.1], [327, 67.4], [330, 68.8], [333, 70.1], [336, 71.6], [339, 73.3], [342, 74.6],
+  [345, 75.6], [348, 77], [351, 78.5], [354, 79.6], [357, 80.5]]);
+const aflFrente = ang => { const a = AFL_MOD(ang); return a > AFL_BLOCO_DE && a < AFL_BLOCO_ATE ? AFL_BLOCO_V / Math.sin(a * AFL_RAD) : AFL_FRENTE_T(a); };
+/* A BEIRA DE FORA. Atrás de cada gol a metade do lado da social é mais funda — mais umas 7 fileiras vermelhas por trás da faixa
+   branca — e a do lado leste acaba na faixa (o degrau fica a 13° e a 167°); na social, a beira de trás da cobertura */
+const AFL_FUNDO_T = AFL_TAB([[0, 99.5], [3, 99.5], [6, 99.3], [9, 98.3], [12, 97.2], [13, 97], [16, 96.5], [25, 96], [150, 96], [164, 95.8],
+  [167, 95.8], [170, 96], [174, 96.8], [177, 97.8], [180, 98.3], [183, 98], [186, 96.8], [189, 95.5], [192, 94.7], [195, 94.1], [198, 93.3],
+  [201, 91.8], [204, 91], [207, 90.7], [210, 90.2], [213, 89.5], [216, 87.5], [219, 85.8], [222, 85], [226, 84], [229.5, 83.2], [233, 80.4],
+  [237, 77.8], [240, 76.6], [244, 75], [248.5, 73.6], [255, 72.4], [262, 71.4], [268, 71], [275, 70.9], [282, 71.6], [289, 72.9], [294, 74.4],
+  [298, 76.1], [302.5, 78.2], [306.5, 80.8], [311, 82.6], [314, 84.2], [318, 85.6], [321, 87], [324, 88.2], [327, 89.5], [330, 90.6], [333, 92],
+  [336, 93.4], [339, 94.5], [342, 95.6], [345, 97.2], [348, 98], [351, 98.7], [354, 99.3], [357, 99.5]]);
+const AFL_RASO_T = AFL_TAB([[0, 92], [13, 91.5], [15, 91], [18, 90], [21, 88.6], [24, 87.1], [27, 85.6], [30, 84], [33, 82.4], [36, 80.5],
+  [39, 78.6], [42, 77], [45, 75.6], [48, 75.4], [52, 75.8], [60, 77], [120, 77], [128, 77.2], [132, 77], [135, 77], [138, 78], [141, 79.4],
+  [144, 80.8], [147, 82.2], [150, 83.5], [153, 85], [156, 86.4], [159, 87.5], [162, 88.5], [165, 89.4], [167, 90], [180, 92]]);
+/* O FUNDO DA ARQUIBANCADA DO NÁUTICO: um arco raso, 70,9 m no meio, que cai pra 59 m nas quinas de trás (u = ±49) */
+const AFL_VFUNDO = u => { const x = Math.abs(u); return x <= 25 ? 71 - 0.0055 * x * x : 67.56 - 0.336 * (x - 25); };
+const AFL_BLOCO_FUNDO = AFL_POLI(Array.from({ length: 61 }, (_, i) => { const u = 60 - 2 * i; return [u, +AFL_VFUNDO(u).toFixed(2)]; }));
+const AFL_GRAMA = AFL_RAIOS(AFL_GRAMA_T, 74.8, 40.7), AFL_FRENTE = AFL_RAIOS(aflFrente, 81.2, 44);
+const AFL_FUNDO = AFL_RAIOS(AFL_FUNDO_T, 99.5, 96), AFL_RASO = AFL_RAIOS(AFL_RASO_T, 92, 77);
+const AFL_BLOCO = AFL_RAIOS(ang => { const r = AFL_BLOCO_FUNDO(ang); return isFinite(r) ? r : AFL_RASO_T(ang); }, 92, 70.9);
+/* a beira de fora do estádio inteiro (o quadro da imagem, a esplanada e os arredores) */
+const aflFora = ang => { const a = AFL_MOD(ang); if (a < 13 || a > 167) return AFL_FUNDO_T(a); const b = AFL_BLOCO_FUNDO(a); return isFinite(b) ? Math.max(b, AFL_RASO_T(a)) : AFL_RASO_T(a); };
+const AFL_CONTORNO = AFL_RAIOS(aflFora, 99.5, 77);
+/* a beira da frente das coberturas da social: 4,2 m pra dentro da primeira fileira (as fileiras da frente ficam no sol) */
+const AFL_TETO = AFL_RAIOS(ang => aflFrente(ang) + 4.2, 85, 48);
+/* AS CORES (as fotos de drone, medidas: o vermelho das cadeiras desbotado, #b2545e na média das três; no satélite, mais claro
+   ainda): cadeiras vermelhas, com umas brancas soltas; a faixa branca; as escadas brancas */
+const AFL_V = '#b9444f', AFL_V2 = '#ab3c47', AFL_B = '#e9e3df', AFL_ESC = '#e4d8d2', AFL_MURO = '#b2333b', AFL_ESCURO = '#262a31';
+const AFL_FACH = '#e5e1d8', AFL_AZUL = '#1e2b4c';
+/* A FAIXA BRANCA das pontas e dos cantos: a 10–12,7 m da primeira fileira (no lado leste ela é o alto; no da social, o meio) */
+const aflFaixa = (de, ate, fora) => (x, y) => { const ang = de + (1 - x) * (ate - de), p = fora(ang) - aflFrente(ang), d = 0.8 + y * (p - 0.8);
+  return d >= 10 && d <= 12.7 ? AFL_B : undefined; };
+/* A ARQUIBANCADA DO NÁUTICO pintada (o satélite e a foto de drone de cima da social): o escudo à esquerda (o círculo com o CNC e
+   os remos cruzados embaixo), o 1901 no alto à direita, as três listras brancas em diagonal em cada ponta; o NÁUTICO vem do
+   `texto` do trecho */
+const AFL_DIGITOS = { 1: ['010', '110', '010', '010', '111'], 9: ['111', '101', '111', '001', '111'], 0: ['111', '101', '101', '101', '111'] };
+const aflBloco = (x, y) => {
+  const u = -45.5 + 90.5 * x, v = 44.8 + y * (AFL_VFUNDO(u) - 44.8);
+  const dc = Math.hypot(u + 29.7, v - 58.6);
+  if (dc < 3.3) return dc > 2.5 || (Math.abs(v - 58.6) < 0.75 && Math.abs(u + 29.7) < 1.8) ? AFL_B : AFL_AZUL;
+  if (v > 48.6 && v < 55.4 && u > -33.6 && u < -25.8) { const t = (v - 48.6) / 6.8; if (Math.abs(u - (-33.2 + 6.8 * t)) < 0.5 || Math.abs(u - (-26.2 - 6.8 * t)) < 0.5) return AFL_B; }
+  if (u > 24.4 && u < 30.7 && v > 52.6 && v < 58.2) { const k = Math.floor((u - 24.4) / 1.65), du = u - 24.4 - k * 1.65;
+    if (du < 1.35) { const g = AFL_DIGITOS['1901'[k]], i = Math.min(4, Math.floor((58.2 - v) / 1.12)), j = Math.min(2, Math.floor(du / 0.45)); if (g && g[i][j] === '1') return AFL_B; } }
+  if (u > -46 && u < -33.6) for (const k of [-1, 0, 1]) if (Math.abs(v - 48 - (u + 44) - 4.6 * k) < 1.2) return AFL_B;
+  if (u > 29.5 && u < 47) for (const k of [-1, 0, 1]) if (Math.abs(v - 48 - 0.83 * (u - 31.5) - 4.2 * k) < 1.1) return AFL_B;
+  return undefined;
+};
+/* as fachadas (a foto de drone do gol sul): o térreo aberto de pilares, a parede clara e a faixa vermelha lá em cima */
+const AFL_FACHADA = { paredeAtras: true, corFachada: AFL_FACH, parapeito: 1.2,
+  terreo: { ate: 3.6, recuo: 2.2, cor: '#3c3f44', corForro: '#77797a', pilares: { passo: 6, larg: 0.7, cor: '#ebe8e1' } },
+  faixasFundo: [[6.8, AFL_FACH], [9.2, '#bd2430'], [99, AFL_FACH]] };
+/* (o degrau debaixo das cadeiras pintado da cor delas: de longe a arquibancada é uma mancha vermelha, como no satélite) */
+const AFL_DEGRAU = { cor: AFL_V, cor2: AFL_B, padrao: 'mosaico', mistura: 0.06, pisoPintado: true, corEscada: AFL_ESC, larguraEscada: 1.1, corredor: 14, escadaNaBorda: true, vomitorios: false };
+/* O QUE ESTÁ EM VOLTA (o mesmo na cena de dentro e na dos arredores): os dois escudos pintados no gramado, nos cantos (o satélite
+   e as fotos de drone); as piscinas do clube atrás da social (o mapa); as árvores do satélite — a mata do campo de treino, a
+   sudoeste, a do pé da social e as da ribanceira de grama atrás do NÁUTICO, a noroeste */
+const AFL_ESCUDOS = [{ tipo: 'cupula', u: 62, v: 27, r: 2.6, h: 0.3, cor: AFL_B, cor2: AFL_V }, { tipo: 'cupula', u: -63, v: -25.6, r: 2.6, h: 0.3, cor: AFL_B, cor2: AFL_V }];
+const AFL_PISCINAS = [{ tipo: 'piso', pts: [[16.8, -99.3], [3.7, -77.5], [-41, -104.3], [-27.9, -126.1]], padrao: 'liso', cor: '#5cb3d8', y: 0.07 },
+  { tipo: 'piso', pts: [[-26.3, -93.1], [-41.3, -102], [-48.4, -90.1], [-33.5, -81.2]], padrao: 'liso', cor: '#62b9dc', y: 0.07 }];
+const AFL_ARVORES = [{ tipo: 'arvores', u: -118, v: -52, w: 34, d: 60, n: 22 }, { tipo: 'arvores', u: -70, v: -88, w: 40, d: 20, n: 10 },
+  { tipo: 'arvores', u: -108, v: 88, w: 20, d: 20, n: 6 }, { tipo: 'arvores', u: -52, v: 88, w: 30, d: 12, n: 5 }];
+/* O CAMINHO DA VISITANTE (os arredores): a entrada que o dono marcou fica no canto noroeste, entre o NÁUTICO e o prédio comprido
+   de apartamentos, fora da esplanada do mapa; o portão caía no fundo de uma fresta de 6 m entre o prédio e a arquibancada, que
+   o funil da fila fechava, e a visitante não chegava nele. O chão do canto é a passagem entre o prédio e a ribanceira de grama,
+   da calçada da Rua Manuel de Carvalho até a parede (a 4 m do prédio, que o mapa tem) */
+const AFL_CORREDOR = [[-92, 96], [-60, 96], [-49, 70], [-50, 62], [-58, 53], [-70, 56], [-77, 64], [-74, 79], [-90, 84]];
+
 /* o Castelão (dono, 18/11/2026): os trechos do lance de baixo entre os quatro vãos dos escanteios (o canto fica a uns 34° do
    eixo), a lateral sul de quatro lances, o camarote e o lance de cima */
 /* OS VÃOS DOS ESCANTEIOS (dono, 18/11/2026: "Os vãos na parte inferior existem nos 4 escanteios. Na parte superior só nos
@@ -511,39 +616,101 @@ export const FICHAS = {
             torcidas: { jovem_sport: 'mandante1', gang_da_ilha: 'mandante2' } }
   },
 
-  /* AFLITOS (Náutico) — eixo norte-sul, norte à esquerda. A arquibancada
-     vermelha e branca do lado leste (em cima) com NÁUTICO nas cadeiras,
-     dando a volta atrás dos dois gols; do lado oeste (embaixo) as sociais
-     cobertas, com os refletores no teto e a piscina do clube atrás. */
+  /* AFLITOS (Náutico) — refeito pelas fotos do dono (24/12/2026) e pelo satélite medido raio a
+     raio, de 3 em 3 graus, a partir do meio do campo de verdade (as constantes AFL_, lá em cima). Eixo norte-sul, o norte à
+     esquerda: o gol sul à direita, a arquibancada do NÁUTICO no leste (em cima) e a social coberta no oeste (embaixo).
+     · O gramado é largo — 22 m atrás de cada gol, onde corria a pista — e acaba numa mureta vermelha; entre ela e a primeira
+       fileira, o corredor de cimento (na social ele tem 12 m, com os dois bancos de reserva e o túnel);
+     · as pontas e os cantos são uma bacia oval de cadeiras vermelhas, com a faixa de cadeiras brancas a uns 10 m da frente; do
+       lado da social, as duas pontas são mais fundas (mais umas 7 fileiras por trás da faixa), e o degrau fica a 13° e a 167°;
+     · a arquibancada do NÁUTICO tem a frente reta e o fundo em arco raso (70,9 m no meio), mais alta que os cantos, com as
+       letras, o escudo, o 1901, as listras e as duas bocas no alto (a foto de drone de cima da social);
+     · a social: a cobertura de lajes de concreto escuras no meio e as duas de telha de metal clara nos cantos, com as cadeiras
+       vermelhas e brancas debaixo das lajes e as escuras debaixo do metal; os refletores em quatro torres atrás da social e quatro
+       atrás do NÁUTICO.
+     ESTIMADO: as alturas (a bacia sobe meio metro por metro de fundura; o NÁUTICO chega a uns 14,5 m no fundo), a fachada de
+     fora (só a do gol sul aparece numa foto) e as torres de luz da social (a foto de drone mostra três ou quatro). */
   'estadio-aflitos': {
-    id: 'estadio-aflitos', nome: 'Aflitos', clubes: ['nautico'], norte: 180.3,
+    id: 'estadio-aflitos', nome: 'Aflitos', clubes: ['nautico'], norte: 180.3, folga: 20, corEscada: AFL_ESC,
     chao: { cor: '#8b8a85' },
     campo: { corMargem: '#4c9656' },
+    corMureta: AFL_MURO,
+    /* a mureta vermelha baixa na beira do gramado (sem alambrado alto): sai do alambrado do gerador, baixo e opaco */
+    alambrado: { h: 0.9, cor: AFL_MURO, corBase: AFL_MURO, corTela: AFL_MURO, opacidade: 0.95 },
     aneis: [
-      { dentro: { a: 59, b: 40, r: 26 }, fora: { a: 81, b: 62, r: 47 }, h: [1.2, 12], fileiras: 13,
+      /* O CORREDOR DE CIMENTO entre o gramado e a primeira fileira (vem primeiro: a mureta nasce na beira dele) */
+      { dentro: AFL_GRAMA, fora: AFL_FRENTE, h: [0.06, 0.06], fileiras: 2, corredorFrente: 0,
+        trechos: [{ de: -40, ate: 218, tipo: 'passagem', cor: '#a59d96' }, { de: 218, ate: 320, tipo: 'passagem', cor: '#8f897e' }] },
+      /* A BACIA: a escada sai em esquadro com a frente (na arquibancada do NÁUTICO, reta, ela sobe em pé) */
+      { dentro: AFL_FRENTE, fora: AFL_FUNDO, normal: true, h: [1.2, 11], inclinacao: 0.5, corredorFrente: 0.8,
         trechos: [
-          { de: -44, ate: 44, cor: VERM, cor2: BRANCO, padrao: 'mosaico', mistura: 0.38, corredor: 13 },
-          { de: 44, ate: 136, cor: VERM, texto: 'CNC NÁUTICO 1901', corTexto: BRANCO, textoLargura: 0.9, textoAltura: 0.7, corredor: 0, fileiras: 26, celula: 0.85 },
-          { de: 136, ate: 224, cor: VERM, cor2: BRANCO, padrao: 'mosaico', mistura: 0.38, corredor: 13 },
-          { de: 224, ate: 236, tipo: 'passagem' },
-          { de: 236, ate: 304, cor: '#b9b7ae', cor2: VERM, padrao: 'mosaico', mistura: 0.25, h: [1.2, 11], corredor: 11,
-            cobertura: { h: 17, larg: 20, avanco: 3, cai: 1.5, cor: '#a3a6a8', cor2: '#96999b', listras: true, corPilar: '#7d8083' } },
-          { de: 304, ate: 316, tipo: 'passagem' }
-        ] }
+          /* o gol sul, o lado fundo (da social até o degrau de 13°) */
+          { de: -40, ate: 13, fora: AFL_FUNDO, ...AFL_DEGRAU, pinta: aflFaixa(-40, 13, AFL_FUNDO_T), ...AFL_FACHADA },
+          /* o canto sudeste, raso, com a faixa branca no alto e uma boca embaixo (a foto de drone de cima da social) */
+          { de: 13, ate: AFL_BLOCO_DE, fora: AFL_RASO, ...AFL_DEGRAU, vomitorios: { em: [0.5], f: 0.12, larg: 3.2, fundo: 3 },
+            pinta: aflFaixa(13, AFL_BLOCO_DE, AFL_RASO_T), ...AFL_FACHADA },
+          /* A ARQUIBANCADA DO NÁUTICO */
+          { de: AFL_BLOCO_DE, ate: AFL_BLOCO_ATE, fora: AFL_BLOCO, cor: AFL_V, cor2: AFL_V2, padrao: 'mosaico', mistura: 0.12, pisoPintado: true,
+            texto: 'NÁUTICO', corTexto: AFL_B, textoLargura: 0.4, textoAltura: 0.79, textoMeio: 0.64, pinta: aflBloco,
+            corredor: 0, escadaNaBorda: false, escadasEm: [64.5, 114.4], corEscada: '#ad1c28',
+            vomitorios: { em: [0.265, 0.718], f: 0.6, larg: 3.6, fundo: 3.6 },
+            paredeAtras: true, corFachada: AFL_FACH, parapeito: 1.3, faixasFundo: [[11.5, AFL_FACH], [13.6, '#bd2430'], [99, AFL_FACH]] },
+          /* o canto nordeste, raso (a visitante fica aqui, com um vão vazio do lado do NÁUTICO: a foto de drone de dia de jogo) */
+          { de: AFL_BLOCO_ATE, ate: 167, fora: AFL_RASO, ...AFL_DEGRAU, vomitorios: { em: [0.5], f: 0.12, larg: 3.2, fundo: 3 },
+            pinta: aflFaixa(AFL_BLOCO_ATE, 167, AFL_RASO_T), ...AFL_FACHADA },
+          /* o gol norte, o lado fundo */
+          { de: 167, ate: 218, fora: AFL_FUNDO, ...AFL_DEGRAU, pinta: aflFaixa(167, 218, AFL_FUNDO_T), ...AFL_FACHADA },
+          /* A SOCIAL: os cantos de cadeiras escuras debaixo das telhas claras e o meio, de cadeiras vermelhas e brancas alternadas
+             (a foto de dentro, debaixo da laje) */
+          { de: 218, ate: 234, fora: AFL_FUNDO, h: [1.4, 11], inclinacao: 0.45, cor: AFL_ESCURO, cor2: '#30353d', padrao: 'mosaico', mistura: 0.3, pisoPintado: true,
+            corEscada: '#b9b6ae', corredor: 14, escadaNaBorda: true, vomitorios: false, ...AFL_FACHADA },
+          { de: 234, ate: 309, fora: AFL_FUNDO, h: [1.4, 11], inclinacao: 0.45, cor: AFL_V, cor2: AFL_B, padrao: 'mosaico', mistura: 0.45, pisoPintado: true,
+            corEscada: '#b9b6ae', corredor: 14, escadaNaBorda: true, vomitorios: false, ...AFL_FACHADA },
+          { de: 309, ate: 320, fora: AFL_FUNDO, h: [1.4, 11], inclinacao: 0.45, cor: AFL_ESCURO, cor2: '#30353d', padrao: 'mosaico', mistura: 0.3, pisoPintado: true,
+            corEscada: '#b9b6ae', corredor: 14, escadaNaBorda: true, vomitorios: false, ...AFL_FACHADA }
+        ] },
+      /* (a beira de fora do estádio inteiro, pro resto do gerador — o quadro, a esplanada, os arredores —, sem desenhar nada) */
+      { dentro: AFL_CONTORNO, fora: AFL_CONTORNO, trechos: [{ de: 0, ate: 360, tipo: 'vazio' }] }
     ],
-    fachada: { cor: '#b3262e' },
-    blocos: [{ u: 0, v: -70, w: 60, d: 12, h: 13, cor: '#bdbab0' }, { u: 0, v: 66, w: 8, d: 3, h: 5, y: 13, cor: '#1c1c1e' }],
-    refletores: [[-62, -64, 34], [-38, -66, 34], [-13, -67, 34], [13, -67, 34], [38, -66, 34], [62, -64, 34]],
+    /* AS COBERTURAS DA SOCIAL (as fotos de drone): as lajes de concreto escurecidas no meio, em dez gomos; as telhas de metal claras
+       nos dois cantos, um pouco mais baixas */
+    coberturasAnel: [
+      { de: 234, ate: 309, dentro: AFL_TETO, fora: AFL_FUNDO, h: 13.2, cai: 0.5, n: 10, cor: '#56595c', cor2: '#4c4f52', corNervura: '#2e3033',
+        larguraNervura: 0.5, corBaixo: '#b4b5b1', luzBaixo: 0.35, beiral: [0.8, 0.6], corBeiral: '#6b6e70' },
+      { de: 218, ate: 234, dentro: AFL_TETO, fora: AFL_FUNDO, h: 12.4, cai: 1, n: 3, cor: '#c6c9c8', cor2: '#bfc2c1', corNervura: '#a3a7a7',
+        larguraNervura: 0.12, corBaixo: '#8f9291', beiral: [0.3, 0.3], corBeiral: '#b8bbba' },
+      { de: 309, ate: 320, dentro: AFL_TETO, fora: AFL_FUNDO, h: 12.4, cai: 1, n: 2, cor: '#c6c9c8', cor2: '#bfc2c1', corNervura: '#a3a7a7',
+        larguraNervura: 0.12, corBaixo: '#8f9291', beiral: [0.3, 0.3], corBeiral: '#b8bbba' }
+    ],
+    fachada: { cor: AFL_FACH },
+    refletores: [[-36, 75, 34], [-12, 76, 34], [12, 76, 34], [36, 75, 34], [-51, -68, 32], [-17, -74, 32], [17, -74, 32], [51, -68, 32]],
+    blocos: [
+      /* os dois bancos de reserva, de teto vermelho, e o túnel dos jogadores entre eles (o satélite e a foto de dentro) */
+      { u: -14, v: -43.6, w: 12, d: 2.4, h: 2.3, cor: '#c22a32' }, { u: 13.5, v: -43.6, w: 11, d: 2.4, h: 2.3, cor: '#c22a32' },
+      { u: 2, v: -48.3, w: 4.4, d: 6.4, h: 2.4, cor: '#b8232c' },
+      /* a caixa escura no alto do meio do NÁUTICO (o satélite) */
+      { u: 2.3, v: 63.3, w: 9.6, d: 2.2, h: 1.6, y: 10.6, cor: '#2a2d31' },
+      /* o letreiro do gol sul, na faixa vermelha da fachada (a foto de drone) */
+      { u: 99.8, v: 0, w: 0.3, d: 22, h: 1.9, y: 7.1, cor: '#bd2430', texto: 'HEXA É LUXO', corTexto: AFL_B, textoFace: true, giro: 0, textoLargura: 0.9, textoAltura: 0.62 }
+    ],
     entorno: [
-      { tipo: 'piscina', u: 4, v: -102, w: 34, d: 17 },
-      { tipo: 'predio', u: -108, v: 84, w: 20, d: 18, h: 70 }, { tipo: 'predio', u: -60, v: 104, w: 18, d: 18, h: 86 }, { tipo: 'predio', u: -14, v: 106, w: 18, d: 18, h: 78 },
-      { tipo: 'predio', u: 34, v: 106, w: 18, d: 18, h: 90 }, { tipo: 'predio', u: 84, v: 100, w: 20, d: 18, h: 72 }, { tipo: 'predio', u: 122, v: 52, w: 20, d: 20, h: 80 },
-      { tipo: 'predio', u: 124, v: -20, w: 18, d: 22, h: 64 }, { tipo: 'predio', u: -124, v: 20, w: 18, d: 22, h: 60 }, { tipo: 'predio', u: -120, v: -60, w: 22, d: 18, h: 52 },
-      { tipo: 'predio', u: 70, v: -104, w: 26, d: 16, h: 12, cor: '#cfcabd', cor2: '#aaa59a' }, { tipo: 'predio', u: -62, v: -104, w: 30, d: 16, h: 10, cor: '#cfcabd', cor2: '#aaa59a' },
-      { tipo: 'rua', de: [-200, -128], ate: [200, -128], larg: 10 }, { tipo: 'rua', de: [-200, 128], ate: [200, 128], larg: 10 },
-      { tipo: 'arvores', u: 0, v: -86, w: 150, d: 6, n: 10 }
+      ...AFL_ESCUDOS, ...AFL_PISCINAS,
+      /* os prédios: o comprido de apartamentos a noroeste e o vizinho (o mapa), as torres de leste (o satélite e a foto de dentro),
+         o ginásio do clube a sudoeste */
+      { tipo: 'predios', lista: [[-90.4, 51.1, 57.3, 8.4, 65.4, 44], [-113.1, 59.5, 21.9, 17.4, 67.4, 30], [55.6, -81.4, 33.7, 62.4, -67.5, 10, 'g']] },
+      { tipo: 'predio', u: 92, v: 54, w: 30, d: 20, h: 78 }, { tipo: 'predio', u: 118, v: 6, w: 20, d: 24, h: 60 }, { tipo: 'predio', u: -10, v: 112, w: 20, d: 18, h: 72 },
+      { tipo: 'predio', u: 40, v: 108, w: 18, d: 18, h: 88 },
+      ...AFL_ARVORES
     ],
-    jogo: { mandante1: [-3, 37], mandante2: [39, 79], mandante3: [319, 355], visitante: [109, 167], tunelMandante: 90, tunelVisitante: 0 }
+    /* A VISTA DE DENTRO (a foto debaixo da laje da social): do meio da social, olhando o NÁUTICO */
+    vista: [6, 9.6, -66, 0, 6, 60, 70],
+    /* OS ARREDORES: os prédios do mapa já vêm do mapa (o de perto, com as casas da 1ª fileira pelo Street View: `perto`); a cena de
+       fora leva os escudos, as piscinas e as árvores, e o chão do canto da visitante. `lotesSo` é o quadro inteiro, com os 30 m de
+       beira da planta: com as fichas da 1ª fileira, os prédios do mapa sem ficha saem pela ficha genérica, e um prédio que o mapa
+       cortou na beira dele (um fiapo em u 430, longe do quadro) não tem parede pra ela; os lotes ficam os mesmos */
+    ajusteArredores: { meioDoCampo: [1.2, -3.5], perto: true, furo: AFL_FRENTE, pisos: [{ pts: AFL_CORREDOR, cor: '#b9b3a4' }], entorno: [...AFL_ESCUDOS, ...AFL_PISCINAS, ...AFL_ARVORES],
+      lotesSo: [[[-366, -328], [320, -328], [320, 326], [-366, 326]]] },
+    jogo: { mandante1: [-15, 11], mandante2: [52, 84], mandante3: [320, 342], visitante: [142, 166], tunelMandante: 0, tunelVisitante: 151 }
   },
 
   /* MORUMBI (São Paulo) — pelas fotos do dono (14/11/2026). Oval sem

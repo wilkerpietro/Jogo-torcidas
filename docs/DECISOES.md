@@ -20941,6 +20941,127 @@ ruas, entre as casas desenhadas. A cena dos arredores tem agora 79 lotes (eram 2
 
 **Na integração (25/12/2026).** O teste dos arredores passou: Fúria Independente 80/80, Sangue Rubro 13/14, sua torcida entrando pelo portão.
 
+## Aflitos pelas fotos do dono (24/12/2026)
+
+A ficha do Aflitos (embutida em `ferramentas/estadios/fichas.mjs`, com as constantes `AFL_`) foi refeita pelas fotos do dono
+(três de fora e quatro de dentro do zip, duas de fora da lista) e pelo satélite de perto (3 px/m), medido raio a raio, de 3
+em 3 graus, a partir do meio do campo de verdade. Antes ela era um retângulo arredondado genérico, com o letreiro
+"CNC NÁUTICO 1901" num trecho qualquer e torres inventadas em volta.
+
+**O meio do campo.** Pelas quatro linhas do gramado no satélite (105,7 × 68,3 m), o meio do campo fica 1,2 m pra direita e
+3,5 m pra baixo do centro das marcas do dono, no quadro do levantamento. O ajuste dos arredores leva `meioDoCampo: [1.2,
+-3.5]`, e as marcas, as ruas e os prédios andam isso de volta. O `norte` continua 180,3: o gramado pode estar torto uns
+0,6 a 0,9°, pouco pra girar o mapa e as marcas.
+
+**O que o satélite e as fotos mostraram, e o que mudou.**
+- O gramado passa muito do campo: vai a 74,8–75,3 m do meio atrás de cada gol (22 m de grama, onde era a pista antiga), a
+  40,7 m na lateral leste e a 38,7–39,1 m na oeste. Ele acaba numa mureta vermelha baixa (o alambrado do gerador, de 0,9 m,
+  vermelho e quase opaco), e em volta corre um caminho de cimento até a frente das arquibancadas.
+- O contorno virou tabela medida (720 raios) no lugar dos dois retângulos arredondados. A frente das arquibancadas fica a
+  81,2 m no gol sul, a 79,7 m no gol norte e a 51,5 m no meio da social coberta; a do NÁUTICO é reta, em v = 44 (de u -45,5
+  a 45). O fundo fica a 99,5 m no gol sul e a 98,3 m no gol norte. Os cantos do lado do NÁUTICO são mais rasos: depois do
+  degrau de 13° e do de 167°, onde acaba o fundo dos gols, a beira de fora desce de uns 91 m até uns 76 m junto do bloco.
+- O NÁUTICO é um bloco à parte, de 44,4° a 135,6°. O fundo é um arco de 70,9 m no meio, que cai pra uns 59 m nas pontas
+  (u ±49); as pontas do bloco são inclinadas (as colunas seguem a perpendicular da frente, `normal: true`). Em cima dele
+  estão o "NÁUTICO" branco (u -17,8 a 18,1), o escudo com os remos à esquerda (o meio em (-29,7; 58,6), 3,3 m de raio), o
+  "1901" à direita, as listras diagonais brancas dos dois lados, as duas bocas de cima (u -20 e 21) e a caixa escura no alto
+  do meio, tudo onde o satélite mostra. O NÁUTICO não tem a faixa branca nem escada no meio: só as duas escadas das bocas,
+  vermelho-escuras.
+- A faixa branca. Nos gols e nos cantos, uma faixa branca dá a volta a 10–12,7 m da frente (o satélite e as fotos de drone).
+  Ela é pintada fileira a fileira (`pinta`), e o degrau debaixo das cadeiras tem a cor delas (`pisoPintado`): de longe a
+  arquibancada é uma mancha vermelha, como no satélite.
+- As cores. O vermelho das cadeiras é desbotado: a média das três fotos de drone dá #b2545e, e no satélite ele é mais claro
+  ainda. A ficha usa #b9444f, com cadeiras brancas espalhadas. As escadas são estreitas (1,1 m) e claras, a cada 14 m.
+- A social coberta (oeste). A laje escura vai de u -41,8 a 46,7, em dez vãos, e por baixo é clara (`luzBaixo`), como na foto
+  de dentro debaixo dela. Os cantos têm telhado de metal claro até u ±60. As cadeiras da social são vermelhas e brancas
+  misturadas, e nos dois cantos cobertos são escuras. O fundo fica a 71 m, no mesmo lugar do telhado do mapa (70,8 m).
+- No gramado ficam os bancos vermelhos (v -43 a -44,5) e o túnel (u 0 a 4, até v -51,5), além dos dois escudos pintados nos
+  cantos, em (62; 27) e (-63; -25,6). Na fachada do gol sul fica a faixa vermelha com "HEXA É LUXO" (a foto de drone; é
+  frase do clube, não marca). As quatro torres de luz ficam atrás do NÁUTICO e as quatro atrás da social.
+- Em volta, na cena de dentro e na de fora: as duas piscinas do clube atrás da social (o mapa), as árvores do satélite (a
+  mata do campo de treino a sudoeste, a do pé da social e a da ribanceira de grama atrás do NÁUTICO) e, na cena de dentro, o
+  prédio comprido de apartamentos a noroeste e as torres de leste nos lugares medidos.
+- A `vista` sai do meio da social, debaixo da laje, olhando o NÁUTICO (como a foto de dentro).
+- Os setores do `jogo` foram postos na arquibancada nova. A casa fica no gol sul, na metade sul do NÁUTICO e no canto
+  sudoeste. A visitante fica no canto nordeste, do lado do gol norte: na foto de jogo (web_externa_5), o NÁUTICO está cheio,
+  o pedaço do canto encostado nele está vazio (a separação) e a visitante está no resto do canto. O túnel da casa fica no gol
+  sul, e o da visitante, nesse canto (151°).
+- Na cena de dentro: "chão: um só · marcadores fora da ilha maior: nenhum", "túnel ao alcance do 1º escalão: os dois",
+  "bonde na beira do lance: nenhum".
+
+**Os arredores.** As marcas são as do dono; elas não mudaram. As ruas do mapa batem com o satélite: a Rua Manoel de Carvalho
+e a Manuel de Carvalho ao norte, a Rua da Angustura a leste, a Av. Conselheiro Rosa e Silva ao sul e a Rua Carneiro Vilela
+a oeste. O campo de treino e as piscinas também ficam no lugar.
+- A visitante não chegava no portão dela ("FALTA visitante1 → ent_p2" e as outras duas). A entrada que o dono marcou fica no
+  canto noroeste, entre o NÁUTICO e o prédio comprido de apartamentos, fora da esplanada do mapa. O portão caía no fundo de
+  uma fresta de 6 m entre o prédio e o casco do estádio, e o funil da fila a fechava.
+  - O ajuste ganhou um piso nesse canto (`AFL_CORREDOR`): a passagem entre o prédio e a ribanceira de grama, da calçada da
+    Manuel de Carvalho até a parede, a 4 m do prédio do mapa.
+  - O portão continua no mesmo lugar (meio metro de diferença), e o cordão da visitante e os dois funis ficam de pé.
+- A cena de fora leva os escudos, as piscinas e as árvores da ficha (`entorno` do ajuste): sem isso, a piscina sumia e a
+  mata do campo de treino era chão pelado.
+- Resultado: "caminho até o portão: todos" (com o mapa de perto das casas, abaixo).
+
+**As casas da 1ª fileira pelo Street View.** Como no Beira-Rio (`casas_streetview.py`), mas aqui o mapa quase não tem prédio
+em volta do estádio: do lado norte da Manuel de Carvalho e da Manoel de Carvalho e dos dois lados da Rua da Angustura não
+havia contorno nenhum.
+- Um ponto a cada 15 m na Rua da Angustura, na Manoel de Carvalho e na Manuel de Carvalho, e a cada 20 m na Av. Conselheiro
+  Rosa e Silva, num quadro só da 1ª fileira. Vieram 45 panoramas: 30 de junho de 2024, 14 de março de 2026 e 1 de agosto de
+  2017. Eles gastaram 1.077 pedaços da cota do dia.
+- 47 casas e prédios foram desenhados à mão (`estadio-aflitos.contornos.json`): 21 contornos soltos (as torres e os
+  prédios grandes) e 26 casas em 5 fileiras. São elas:
+  - as onze do lado norte da Manuel de Carvalho e da Manoel de Carvalho;
+  - as quatro do lado sul da Manuel de Carvalho (a frente do condomínio das torres compridas);
+  - as cinco do lado do estádio do trecho da Manoel de Carvalho que sobe pra Angustura;
+  - as vinte e uma do lado de lá da Angustura;
+  - as seis do lado do estádio da Angustura (as torres ao norte da esplanada, as casas do lado delas e os prédios do clube).
+- Na faixa ficam 71 prédios: os 47 desenhados e 24 do mapa (os da Rosa e Silva). A revisão
+  (`estadio-aflitos.casas_revisao.json`) tem 61: 50 pela foto, 8 atrás de árvore e 3 pelo satélite. Os 10 do fundo dos lotes
+  da Rosa e Silva saem do telhado.
+- O véu do satélite deixa o telhado de barro arroxeado, e a máquina leu 61 dos 71 como laje. A revisão corrigiu 12 casas
+  com o barro visto na foto. No fim são 49 lajes, 16 telhados de barro e 6 de metal.
+- Na revisão, por exemplo:
+  - na Manuel de Carvalho, a torre branca de 16 andares com as faixas azuis das janelas, atrás do muro de pedra, e a torre
+    salmão e branca de 14 andares, com a escada branca na frente;
+  - as casas térreas de telhado de barro, e a de frente de madeira escura, entre as torres;
+  - na Angustura, a casa térrea verde de janelas brancas e grade verde, os sobrados amarelos e o prédio de escritórios de
+    pele de vidro azulada;
+  - os prédios de 5 e 6 andares do lado de lá, e o prédio comprido fechado atrás do muro cinza pichado;
+  - do lado do estádio, o prédio comprido do clube, branco com a faixa vermelha no alto e os portões vermelhos, e o muro
+    vermelho do clube;
+  - na Rosa e Silva, a casa antiga de janelas em arco com a loja de letreiro azul, e o galpão escuro de colunas vermelhas.
+- Marca e nome de loja ficam de fora; o letreiro sai só na cor.
+- O mapa de perto (`estadio-aflitos.aproximar.json`, sem pedaços: nada anda) leva as 71 fichas, e o ajuste ganhou
+  `perto: true`.
+- Com mais de 20 fichas, as casas inventadas dos outros quarteirões e os prédios do mapa sem ficha saem pela ficha genérica:
+  447 lotes, 0 falhas.
+  - Um prédio que o mapa cortou na beira dele (um fiapo em u 430, longe do quadro) não tinha parede pra ela, e a cena de fora
+    quebrava.
+  - O ajuste ganhou `lotesSo` com o quadro inteiro e os 30 m de beira da planta. Assim os lotes ficam os mesmos e o fiapo
+    fica de fora.
+- Os portões foram conferidos de novo: "caminho até o portão: todos".
+
+**As fotos descartadas.**
+- A zip_interna_2 é de antes das cadeiras: degraus de cimento branco, escadas vermelhas e placas de patrocínio de uns
+  2008–2010.
+- A zip_interna_4 também é antiga: o gramado com as marcas de futebol americano e o cimento sem cadeira. Ela serviu só pra
+  estrutura.
+- A web_externa_4 é de antes das cadeiras (cimento branco e escadas vermelhas) e tem marca-d'água.
+- A metade esquerda da zip_externa_2 repete a zip_externa_1, e a direita é outro lugar (um centro de treinamento com uma
+  rotatória e o escudo).
+- Da zip_externa_3 ficou de fora só a bandeira provisória pendurada no NÁUTICO.
+
+**O que ainda fica diferente.**
+- As alturas são estimadas: a arquibancada sobe meio metro por metro de fundura (o fundo dos gols fica com uns 10 m, o do
+  NÁUTICO com uns 14 m), e a laje da social fica a 13,2 m.
+- O fundo do NÁUTICO é uma parábola com duas retas, não a curva exata.
+- Os escudos do gramado são cúpulas baixas, não pintura.
+- No satélite, os prédios altos tombam pro leste (o comprido do mapa, de uns 44 m, aparece 14 m deslocado). As torres
+  desenhadas pelo telhado podem estar até uns 15 m a leste do pé delas.
+- A esplanada do clube sai toda de piso: no satélite, atrás do NÁUTICO é ribanceira de grama com árvores.
+- O andar de cada torre foi contado até onde a foto alcança (a folha vai até 30 m), e o resto, estimado.
+- O gerador não foi mexido.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
