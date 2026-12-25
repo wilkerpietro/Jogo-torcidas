@@ -21,6 +21,7 @@ import { CASCA } from './jogo_casca.js?v=ff3968804e';
 
 const carregarScript = src => new Promise((ok, erro) => {
   const s = document.createElement('script');
+  s.async = false;   // (baixam juntos e rodam na ordem em que entraram)
   s.src = src; s.charset = 'utf-8'; s.onload = ok; s.onerror = () => erro(new Error(src));
   document.head.appendChild(s);
 });
@@ -30,16 +31,19 @@ async function montarJogo() {
   const caixa = document.createElement('div');
   caixa.innerHTML = CASCA;
   while (caixa.firstChild) document.body.appendChild(caixa.firstChild);
-  /* os escudos, as fotos das praças e as bandeiras embutidos (o `IMG()` do jogo procura aqui antes do caminho) */
-  await carregarScript('dados/imagens_jogo.js?v=ff3968804e').catch(() => {});
-  /* os estádios low-poly das cenas (ferramentas/estadios/assar.js): antes do jogo, que monta as cenas quando carrega */
-  await carregarScript('dados/estadios_cenas.js?v=ff3968804e').catch(() => {});
-  await carregarScript('dados/arredores_cenas.js?v=ff3968804e').catch(() => {});
   /* sem o rolo do feed: a tela entre os jogos é o portal */
   window.TO = window.TO || {};
   TO.semFeed = true;
-  await carregarScript('js/jogo.js?v=ff3968804e');
-  await carregarScript('js/portal.js?v=ff3968804e').catch(err => console.error('o portal não carregou:', err));
+  /* O PESO ATÉ O MENU (25/12/2026): os escudos e as fotos vinham embutidos num arquivo só (dados/imagens_jogo.js, 5,6 MB) antes de
+     tudo; agora cada um é buscado em img/ quando aparece (`TO.imagem`, nucleo.js). E os quatro scripts baixam juntos, em vez de
+     um esperar o outro: os estádios e os arredores (ferramentas/estadios/assar.js) rodam antes do jogo, que monta as cenas
+     quando carrega */
+  const estadios = carregarScript('dados/estadios_cenas.js?v=ff3968804e').catch(() => {});
+  const arredores = carregarScript('dados/arredores_cenas.js?v=ff3968804e').catch(() => {});
+  const doJogo = carregarScript('js/jogo.js?v=ff3968804e');
+  const doPortal = carregarScript('js/portal.js?v=ff3968804e').catch(err => console.error('o portal não carregou:', err));
+  await Promise.all([estadios, arredores, doJogo, doPortal]);
+  ligar();
   /* o boneco das cenas de imagem (os dois níveis afinados, em base64) */
   if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=ff3968804e').catch(() => {});
   await import('./bonecos3_global.js?v=ff3968804e').catch(err => console.error('o boneco das cenas não carregou:', err));
@@ -47,7 +51,6 @@ async function montarJogo() {
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
      abre na cena de cima, como sempre */
   import('./briga3d.js?v=ff3968804e').catch(err => console.error('a briga em 3D não carregou:', err));
-  ligar();
 }
 
 function ligar() {

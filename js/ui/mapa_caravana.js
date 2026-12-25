@@ -220,7 +220,7 @@ TO.mapaCaravana = (function(){
      ======================================================= */
   const PARTES = 100;                      // a linha em cem passos iguais
   const PONTO_NA_LINHA = {concentracao:20, pista:50, arredores:80};
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
 
   /* =======================================================
      AS RUAS DA PLANTA (pedido do dono, 10/10/2026: "faça o traçado da

@@ -3197,6 +3197,15 @@ TO.diaJogo.combate = (function(){
           }
           const al=campo.alvo, falta=al ? hyp(al.x-d.x, al.y-d.y) : 1e9;
           let o=d._raia*Math.min(1, Math.max(0, (falta-60)/150));
+          /* QUEM NÃO GANHA CAMINHO LARGA A RAIA (25/12/2026): numa quina, o ponto sem o desvio e o ponto com ele mandam pra lados
+             opostos, e o disco ia e vinha no mesmo lugar até o prazo da entrada — um só segurava a cena dos arredores por 150 s.
+             Dois segundos sem encurtar o caminho, e ele segue a linha do campo por quatro */
+          if(campo.dist){
+            const v=campo.dist[Math.floor(d.y/A.CEL)*A.COLS+Math.floor(d.x/A.CEL)];
+            if(d._campoDe!==campo.alvo || d._perto===undefined || v<d._perto-2){ d._campoDe=campo.alvo; d._perto=v; d._pertoEm=J.t; }
+            else if(J.t-d._pertoEm>2){ d._semRaiaAte=J.t+4; d._perto=v; d._pertoEm=J.t; }
+            if(J.t<(d._semRaiaAte||0)) o=0;
+          }
           if(Math.abs(o)>3 && campo.dist){
             /* (parede, gradil e grade de pé são células sem distância no próprio campo:
                é por elas que se sabe se um lado está tapado, sem varrer as grades) */

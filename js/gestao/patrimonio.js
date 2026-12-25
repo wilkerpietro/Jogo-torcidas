@@ -677,7 +677,7 @@ TO.patrimonio = (function(){
     const m = (TO.dados && TO.dados.escudos || {})[tipo === 'c' ? 'clubes' : 'torcidas'];
     if(!m || !id || !m[id]) return null;
     const caminho = `img/escudos/${tipo === 'c' ? 'clube' : 'torcida'}-${id}.png`;
-    return (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho;
+    return TO.imagem(caminho);
   };
   /* O PANO NO VARAL (referência do dono, 09/09/2026): a faixa não é
      reta — está presa em TRÊS pontos (esquerda, meio, direita), como
@@ -798,7 +798,7 @@ TO.patrimonio = (function(){
     if(!Array.isArray(L) || !L.length) return null;
     const n = L.length, k = (((variante || 0) % n) + n) % n;
     const caminho = `img/faixas/${o.id}.webp`;
-    return {src: (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho,
+    return {src: TO.imagem(caminho),
             k, n, w: L[k], h: ALT_REAL, y: ALT_REAL*k, proporcao: L[k]/ALT_REAL};
   }
   /* quanto a faixa k é mais comprida que alta (a arte, sem a margem do

@@ -17,7 +17,7 @@
    ========================================================= */
 TO.cartaz = (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
   const escudo = (tipo, id) => {
     const m = (TO.dados.escudos||{})[tipo === 'c' ? 'clubes' : 'torcidas'];
     return m && id && m[id] ? IMG(`img/escudos/${tipo === 'c' ? 'clube' : 'torcida'}-${id}.png`) : null;

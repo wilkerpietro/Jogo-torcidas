@@ -4045,7 +4045,7 @@
     const dataDe = dia => { try { return dd(TO.estado.dataDaSemana(e.data.ano, semana, dia)); } catch(_) { return ''; } };
     const hesc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
     const escudo = c => ((TO.dados.escudos || {}).clubes || {})[c.id]
-      ? `<img class="semc-escudo" src="${IMG((TO.semFeed ? '../' : '') + 'img/escudos/clube-' + c.id + '.png')}" alt="">`
+      ? `<img class="semc-escudo" src="${IMG('img/escudos/clube-' + c.id + '.png')}" alt="">`
       : `<i class="semc-escudo sem" style="background:${hesc(c.cor || '#666')}"></i>`;
     raiz.appendChild(el('div',{class:'semc-cab', html:
       `<div class="semc-titulo"><small>${_t('Planejamento')}</small><b>${_t('Semana {n}', {n:semana})}</b></div>`+
@@ -8330,7 +8330,7 @@
   /* no jogo de arquivo único as imagens dinâmicas moram num dicionário
      embutido pelo empacotador; servido normal, o caminho vale como é */
   const IMG = caminho =>
-    (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho;
+    TO.imagem(caminho);
   const escudoDe = (tipo, id) => {
     const m = (TO.dados.escudos||{})[tipo === 'c' ? 'clubes' : 'torcidas'];
     return m && id && m[id]

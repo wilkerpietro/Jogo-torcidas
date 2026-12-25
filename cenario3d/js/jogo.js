@@ -9,6 +9,12 @@
 window.TO = window.TO || {};
 TO.dados = TO.dados || {};
 
+/* O ENDEREÇO DE UMA IMAGEM DO JOGO (25/12/2026): a embutida, se a página trouxe (`__EMBUTIDOS`), senão o arquivo. O jogo
+   (cenario3d/jogo.html) mora uma pasta abaixo, e os escudos, as fotos das praças, as bandeiras e as logos ficam em img/, na
+   raiz. Antes as 358 iam num arquivo só, baixado inteiro antes do menu (5,6 MB) */
+TO.imagem = caminho => (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) ||
+  (TO.semFeed && /^img\/(escudos|cidades|bandeiras|competicoes)\//.test(caminho) ? '../' + caminho : caminho);
+
 TO.util = (function(){
 
   /* ---------- número ---------- */
@@ -29413,7 +29419,7 @@ TO.patrimonio = (function(){
     const m = (TO.dados && TO.dados.escudos || {})[tipo === 'c' ? 'clubes' : 'torcidas'];
     if(!m || !id || !m[id]) return null;
     const caminho = `img/escudos/${tipo === 'c' ? 'clube' : 'torcida'}-${id}.png`;
-    return (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho;
+    return TO.imagem(caminho);
   };
   /* O PANO NO VARAL (referência do dono, 09/09/2026): a faixa não é
      reta — está presa em TRÊS pontos (esquerda, meio, direita), como
@@ -29534,7 +29540,7 @@ TO.patrimonio = (function(){
     if(!Array.isArray(L) || !L.length) return null;
     const n = L.length, k = (((variante || 0) % n) + n) % n;
     const caminho = `img/faixas/${o.id}.webp`;
-    return {src: (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho,
+    return {src: TO.imagem(caminho),
             k, n, w: L[k], h: ALT_REAL, y: ALT_REAL*k, proporcao: L[k]/ALT_REAL};
   }
   /* quanto a faixa k é mais comprida que alta (a arte, sem a margem do
@@ -51011,6 +51017,15 @@ TO.diaJogo.combate = (function(){
           }
           const al=campo.alvo, falta=al ? hyp(al.x-d.x, al.y-d.y) : 1e9;
           let o=d._raia*Math.min(1, Math.max(0, (falta-60)/150));
+          /* QUEM NÃO GANHA CAMINHO LARGA A RAIA (25/12/2026): numa quina, o ponto sem o desvio e o ponto com ele mandam pra lados
+             opostos, e o disco ia e vinha no mesmo lugar até o prazo da entrada — um só segurava a cena dos arredores por 150 s.
+             Dois segundos sem encurtar o caminho, e ele segue a linha do campo por quatro */
+          if(campo.dist){
+            const v=campo.dist[Math.floor(d.y/A.CEL)*A.COLS+Math.floor(d.x/A.CEL)];
+            if(d._campoDe!==campo.alvo || d._perto===undefined || v<d._perto-2){ d._campoDe=campo.alvo; d._perto=v; d._pertoEm=J.t; }
+            else if(J.t-d._pertoEm>2){ d._semRaiaAte=J.t+4; d._perto=v; d._pertoEm=J.t; }
+            if(J.t<(d._semRaiaAte||0)) o=0;
+          }
           if(Math.abs(o)>3 && campo.dist){
             /* (parede, gradil e grade de pé são células sem distância no próprio campo:
                é por elas que se sabe se um lado está tapado, sem varrer as grades) */
@@ -54443,7 +54458,7 @@ TO.diaJogo.festas = (function(){
       const im = new Image();
       im.onload = ()=>{ im._ok = true; };
       im.onerror = ()=>{ im._erro = true; };
-      im.src = url;
+      im.src = TO.imagem(url);
       imgs[url] = im;
     }
     return imgs[url];
@@ -60628,7 +60643,7 @@ TO.icones = (function(){
    ========================================================= */
 TO.cartaz = (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
   const escudo = (tipo, id) => {
     const m = (TO.dados.escudos||{})[tipo === 'c' ? 'clubes' : 'torcidas'];
     return m && id && m[id] ? IMG(`img/escudos/${tipo === 'c' ? 'clube' : 'torcida'}-${id}.png`) : null;
@@ -61799,7 +61814,7 @@ TO.mapaPlanta = (function(){
   const D = () => TO.dominio;
   const E = () => TO.estado && TO.estado.E;
   const MB = () => TO.mapaBrasil;
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
   const P = cid => (TO.dados && TO.dados.plantas && TO.dados.plantas[cid]) || null;
 
   /* o que fica guardado entre um redesenho do painel e outro: a imagem
@@ -62766,7 +62781,7 @@ TO.mapaCaravana = (function(){
      ======================================================= */
   const PARTES = 100;                      // a linha em cem passos iguais
   const PONTO_NA_LINHA = {concentracao:20, pista:50, arredores:80};
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
 
   /* =======================================================
      AS RUAS DA PLANTA (pedido do dono, 10/10/2026: "faça o traçado da
@@ -68472,7 +68487,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const dataDe = dia => { try { return dd(TO.estado.dataDaSemana(e.data.ano, semana, dia)); } catch(_) { return ''; } };
     const hesc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
     const escudo = c => ((TO.dados.escudos || {}).clubes || {})[c.id]
-      ? `<img class="semc-escudo" src="${IMG((TO.semFeed ? '../' : '') + 'img/escudos/clube-' + c.id + '.png')}" alt="">`
+      ? `<img class="semc-escudo" src="${IMG('img/escudos/clube-' + c.id + '.png')}" alt="">`
       : `<i class="semc-escudo sem" style="background:${hesc(c.cor || '#666')}"></i>`;
     raiz.appendChild(el('div',{class:'semc-cab', html:
       `<div class="semc-titulo"><small>${_t('Planejamento')}</small><b>${_t('Semana {n}', {n:semana})}</b></div>`+
@@ -72757,7 +72772,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   /* no jogo de arquivo único as imagens dinâmicas moram num dicionário
      embutido pelo empacotador; servido normal, o caminho vale como é */
   const IMG = caminho =>
-    (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho;
+    TO.imagem(caminho);
   const escudoDe = (tipo, id) => {
     const m = (TO.dados.escudos||{})[tipo === 'c' ? 'clubes' : 'torcidas'];
     return m && id && m[id]
