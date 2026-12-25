@@ -1062,7 +1062,14 @@ tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferr
 
 1. AS FOTOS. `streetview.py` baixa os panoramas das ruas da 1ª fileira (um ponto a cada 15 m; com `SV_CONTADOR=<contador da
    sessão>`: a cota do dia é uma só) e o satélite. A casa que o mapa não tem vai desenhada pelo satélite em
-   `arredores/<id>.contornos.json` (`contornos.py`). Depois:
+   `arredores/<id>.contornos.json` (`contornos.py`). Depois, O ALINHAMENTO, antes de ler qualquer medida:
+   `casas_fotos.py alinhar <id> <pasta do Street View> <arquivo de fotos>`. A posição que o Google dá do carro erra até uns 6 m, e o
+   erro muda ao longo da rua. O programa compara o chão que cada panorama vê, posto de cima, com o satélite e com o chão dos
+   panoramas vizinhos, e grava `desvios.json`; todos os comandos daqui pra frente usam o carro no lugar certo. Conferir com
+   `casas_fotos.py mosaico ... --quadro=u0,v0,u1,v1 --px=9 --mapa --saida=<arq>`: o chão da rua inteira de cima, com os panoramas
+   por cima do satélite. A linha pintada e o meio-fio têm de passar de um panorama pro outro sem degrau; onde não passam (rua na
+   sombra, curva), achar o lugar com `horizonte` (abaixo) ou no olho e refazer com `--fixo="40:-2.2,-3;41:-2.1,0"` (o número do
+   panorama e o desvio em metros). Depois:
    `python3 ferramentas/blender/casas_fotos.py baixar <id> <pasta do Street View> <arquivo de fotos>` guarda, por casa, a
    foto de frente, de quina dos dois lados, da calçada (olhando pra baixo) e o satélite de perto; e
    `casas_fotos.py medidas <id> ...` faz, por casa, a `prancha_a.jpg` — a planta do satélite com a rua embaixo e a régua em
@@ -1082,6 +1089,11 @@ tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferr
 4. CONFERIR: `casas_fotos.py jogo <id> <pasta do Street View> <arquivo de fotos> <saída> --partes=1,2 [--antes=<pasta>]` põe a
    cena do jogo na mesma câmera de cada foto e monta as folhas foto × jogo, 3 casas por folha. Corrigir a ficha até a casa
    do jogo ser a da foto. `PARTES` (no ambiente do `vistas.js`) desenha só as partes pedidas.
+5. O PRÉDIO ALTO: o satélite não olha a prumo, e o telhado de um prédio de 10 andares sai uns 8 m fora do pé dele. O quanto é por metro
+   de altura vai em `inclinacao` no `.chao.json` (medir num prédio que mostra a fachada de um lado: o deslocamento do alto ÷ a
+   altura), e as casas medidas no telhado voltam sozinhas pro lugar do chão. Prédio de 4 andares pra cima: conferir com
+   `casas_fotos.py horizonte ... --panos=37,38 --de=0 --ate=110`, a faixa do horizonte com a direção em graus — dois panoramas que
+   veem a mesma quina dão o lugar dela, e o ângulo do alto dá a altura. Medido assim, `prumo: true` na ficha da casa.
 Faltando no cardápio o que uma casa tem, o cardápio cresce (o módulo da parte e `cardapio.mjs`), não a casa vira outra.
 
 PARTE 1, O FORMATO (`formato`; `casas/formato.mjs` e `casas/telhado.mjs`):
@@ -1160,6 +1172,30 @@ ou `y`, `topo`; `topo2` pra testa inclinada; `ate_y` ou `ate` pra lateral; `pila
 elétrica, cacos, lanças, telhinha —, `faixa`, `vao` pra porta), `portoes` (20 tipos) e `itens` (o número da casa, o relógio de luz,
 o interfone, a caixa de correio, o toldo, o letreiro, o split, a antena, o padrão, as placas solares, a pichação…), presos no muro,
 na casa (`no: "casa"`) ou no telhado (`no: "telhado"`). Marca e nome de verdade não entram: o letreiro sai com letras genéricas.
+
+PARTE 6, A CALÇADA E A RUA (`casas/chao.mjs`): uma ficha só pra vizinhança toda, `arredores/<id>.chao.json`, tudo em (u, v) da cena. Lê-se
+no `mosaico` de perto, sem o mapa (`--px=32`, uns 45 × 30 m por recorte: um metro tem 32 pontos, dá pra ver a pedrinha):
+- `ruas: { "Nome": [{ eixo, larg }] }`: o asfalto de verdade (a linha do meio e de fio a fio) no lugar do que o mapa diz; as duas pistas
+  de uma avenida com canteiro são duas entradas.
+- `calcadas`: uma por quadra e lado. `fio`: a beira do asfalto, ponto a ponto (na esquina, de metro em metro); `muro`: a linha de
+  dentro, o pé dos muros (ou `larg`); `trechos`, na ordem do fio: `{ piso, ate: [u, v], cor, cor2, mato, jardim, cor_fio, mancha, giro }` —
+  um por casa, que é quem faz a calçada: 41 pisos no cardápio (a portuguesa lisa, em ondas, de andorinhas, em triângulos, com
+  moldura…, o paver em espinha, o bloquete, o ladrilho hidráulico, o cimento velho, a brita, as placas na grama…). `mato`: de 0 a
+  1,5. `jardim`: a faixa de terra no pé do muro, em metros, onde vão as plantas da ficha da casa. `rebaixos`: `[[a, b], …]`; na frente
+  de cada portão de carro das fichas ele nasce sozinho. `cor_fio`: caiado, branco, amarelo, amarelo_branco, cimento, granito,
+  quebrado, nenhum. `fundo: 0` do lado que não tem quintal.
+- `canteiros` (`pol`, `piso`), `remendos` (`pol`, `piso` ou `cor`; `alto: true` em cima da calçada) e `pintura` (15 tipos: a dupla amarela, a
+  tracejada, a faixa de pedestre `de`/`ate`/`n`/`larg`, a retenção, a palavra no chão com `topo`, as vagas, o zebrado…).
+O muro, o portão e o que se prende neles, nas fichas das casas, vão sozinhos pra linha `muro` da calçada: o raio da foto que passa
+pela peça encontra a linha. `y` na peça só pro muro recuado mais de 1,2 m. As ruas que a ficha não mede ganham calçada pelo
+mapa, cada lote com o piso dele.
+
+PARTE 7, OS ITENS DA CALÇADA (`casas/rua.mjs`): `itens` no mesmo `.chao.json`, `{ t, u, v, … }`, um por um, no lugar do pé de cada um no
+mosaico: 66 tipos — o poste (`placa: "AV. TAL|100 - 200"`, `caixas`, `cruz`, `trafo`, `luz`, `inclina`, `pe: false` sem a cal), as placas
+de trânsito, o semáforo, a boca de lobo e a grelha (vão sozinhas pro meio-fio), as tampas, o cesto de lixo, o container (`na_rua:
+true`), a gola de árvore, o canteiro de mureta, o banco, o orelhão, o piso tátil, os blocos de concreto, a árvore da calçada
+(`planta`, com `de`)… `rumo: [du, dv]`: pra onde olha a frente (sem dizer, pra rua). `fios`: os postes ligados pela fiação, na ordem
+(`telefone`: quantos cabos embaixo; `alta: false` no poste só de luz).
 
 ## O que conferir antes de entregar
 

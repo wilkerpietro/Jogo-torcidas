@@ -18,7 +18,7 @@ const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
   const id = avulsa ? await pg.evaluate(() => window.SO_FICHA) : FICHA;
   const PARTES = process.env.PARTES ? process.env.PARTES.split(',').map(Number) : null, VW = +process.env.VW || 0, VH = +process.env.VH || 0;
-  await pg.evaluate(([v, p, w, h]) => { window.VISTAS = v; if (p) window.PARTES = p; if (w) { window.VW = w; window.VH = h; } }, [VISTAS.map(x => x.v), PARTES, VW, VH]);
+  await pg.evaluate(([v, p, w, h]) => { window.VISTAS = v; window.SEM_NOMES = true; if (p) window.PARTES = p; if (w) { window.VW = w; window.VH = h; } }, [VISTAS.map(x => x.v), PARTES, VW, VH]);
   const r = await pg.evaluate(id => window.assarArredores(id), id);
   fs.mkdirSync(SAIDA, { recursive: true });
   (r.pertos || []).forEach((d, i) => fs.writeFileSync(path.join(SAIDA, VISTAS[i].nome + '.jpg'), Buffer.from(d.split(',')[1], 'base64')));

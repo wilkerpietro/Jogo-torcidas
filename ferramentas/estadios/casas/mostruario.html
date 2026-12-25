@@ -4,6 +4,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { iniciar, casa, malhaDasCasas, Malha, prontas } from './casa.mjs';
 import { CARDAPIO } from './cardapio.mjs';
 import { MODELOS, casaDoLote } from './modelos.mjs';
+import { ruasDoChao, prepararChao, desenharChao } from './chao.mjs';
+import { itemDaRua, fiacao } from './rua.mjs';
 iniciar(THREE, './texturas/');
 const cv = document.getElementById('cv'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace;
@@ -11,17 +13,18 @@ let ceu = null; try { ceu = await new Promise((ok, no) => new THREE.TextureLoade
 /* uma casa na cena, no meio de um lote de grama com a calçada na frente; a câmera enquadra ela */
 window.cena = async (itens, w, h, partes) => { const out = [];
   for (const it of itens) { const scene = new THREE.Scene(); scene.background = ceu || new THREE.Color('#cfdfea'); scene.environment = window._amb || null;
-    const B = new Malha(); let pl; try { const spec = it.modelo ? casaDoLote(Object.assign({}, it.lote, { modelo: it.modelo }), { [it.lote.tipo === 'casa' && it.lote.placa ? 'comercio' : it.lote.tipo === 'sobrado' && it.lote.placa ? 'sobrado_loja' : it.lote.tipo]: Object.fromEntries(Object.keys(MODELOS).map(k => [k, k === it.modelo ? 1 : 0])) }) : JSON.parse(JSON.stringify(it.ex)); pl = casa(B, spec, null, partes || undefined); } catch (e) { out.push({ id: it.id, erro: e.stack }); continue; }
+    const B = new Malha(), noChao = it.ex && it.ex.chao; let pl; try { if (noChao) { const C = JSON.parse(JSON.stringify(noChao)), R = ruasDoChao([], C), P = prepararChao(C, R); desenharChao(B, P, R, {}); for (const o of C.itens || []) itemDaRua(B, o, { noAlto: P.noAlto, perto: (u, v) => { const K = P.cal[0].K, r = K.perto([u, v]); return { d: r.d, p: K.p(r.s), fora: [0, -1] }; } }); for (const f of C.fios || []) fiacao(B, f); } else { const spec = it.modelo ? casaDoLote(Object.assign({}, it.lote, { modelo: it.modelo }), { [it.lote.tipo === 'casa' && it.lote.placa ? 'comercio' : it.lote.tipo === 'sobrado' && it.lote.placa ? 'sobrado_loja' : it.lote.tipo]: Object.fromEntries(Object.keys(MODELOS).map(k => [k, k === it.modelo ? 1 : 0])) }) : JSON.parse(JSON.stringify(it.ex)); pl = casa(B, spec, null, partes || undefined); } } catch (e) { out.push({ id: it.id, erro: e.stack }); continue; }
     scene.add(malhaDasCasas(B));
-    const chao = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: '#8c9a6e', roughness: 1 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+    const chao = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: '#8c9a6e', roughness: 1 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; if (noChao) chao.position.y = 0.01; scene.add(chao);
     const calc = new THREE.Mesh(new THREE.PlaneGeometry(120, 2.6), new THREE.MeshStandardMaterial({ color: '#b9b4a8', roughness: 1 })); calc.rotation.x = -Math.PI / 2; calc.receiveShadow = true;
     const box = new THREE.Box3().setFromObject(scene.children[0]), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const yRua = -(it.lote ? -0.4 : 0) , zf = (it.lote ? box.max.z : box.max.z); calc.position.set(c.x, 0.02, zf + 1.6); scene.add(calc); void yRua;
-    const rua = new THREE.Mesh(new THREE.PlaneGeometry(120, 7), new THREE.MeshStandardMaterial({ color: '#56575b', roughness: 1 })); rua.rotation.x = -Math.PI / 2; rua.position.set(c.x, 0.015, zf + 6.4); rua.receiveShadow = true; scene.add(rua);
-    scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x8a8478, 1.5)); const sol = new THREE.DirectionalLight(0xfff2dc, 2.6); sol.position.set(c.x - 18, 26, c.z + 22); sol.target.position.copy(c); scene.add(sol.target); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+    const yRua = -(it.lote ? -0.4 : 0) , zf = (it.lote ? box.max.z : box.max.z); calc.position.set(c.x, 0.02, zf + 1.6); if (!noChao) scene.add(calc); void yRua;
+    const rua = new THREE.Mesh(new THREE.PlaneGeometry(120, 7), new THREE.MeshStandardMaterial({ color: '#56575b', roughness: 1 })); rua.rotation.x = -Math.PI / 2; rua.position.set(c.x, 0.015, zf + 6.4); rua.receiveShadow = true; if (!noChao) scene.add(rua);
+    scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x8a8478, 1.5)); const sol = new THREE.DirectionalLight(0xfff2dc, 2.6); if (noChao) { c.set(3.5, 1, 0); s.set(12, 4, 12); } sol.position.set(c.x - 18, 26, c.z + 22); sol.target.position.copy(c); scene.add(sol.target); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
     const q = sol.shadow.camera, m = Math.max(s.x, s.z) * 0.9 + 4; q.left = -m; q.right = m; q.top = m; q.bottom = -m; q.near = 1; q.far = 90; sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02; scene.add(sol);
     await prontas(); r.setSize(w, h, false); const cam = new THREE.PerspectiveCamera(38, w / h, 0.1, 500), k = Math.max(s.x, s.y * 1.35, s.z * 0.55);
-    if (it.vista === 'cima') { cam.position.set(c.x, k * 2.6, c.z + 0.01); cam.up.set(0, 0, -1); cam.lookAt(c.x, 0, c.z); }
+    if (noChao) { const V = { chao: [3.5, 3.6, 4.6, 3.5, 0, -1.05], rua_baixo: [3.5, 3.8, 9.4, 3.5, 0, 1.6], rua_perto: [4.7, 1.75, 3.4, 3.5, 0.55, -1.2], rua_medio: [5.4, 1.9, 6.4, 3.5, 1.45, -0.8], rua_alto: [8.6, 3.4, 18.5, 3.7, 5.6, -0.6], rua_praca: [5.4, 2.4, 8.6, 3.5, 2.3, -0.8] }[it.vista] || [3.5, 3, 6, 3.5, 0.5, -1]; cam.position.set(V[0], V[1], V[2]); cam.lookAt(V[3], V[4], V[5]); }
+    else if (it.vista === 'cima') { cam.position.set(c.x, k * 2.6, c.z + 0.01); cam.up.set(0, 0, -1); cam.lookAt(c.x, 0, c.z); }
     else if (it.vista === 'arvore') { const H = Math.max(5, box.max.y); cam.position.set(c.x + H * 0.35, H * 0.42, c.z + 1 + H * 1.55); cam.lookAt(c.x, H * 0.47, c.z + 1); }
     else if (it.vista === 'detalhe') { cam.position.set(c.x + 0.9, 1.65, c.z + s.z / 2 + 4.1); cam.lookAt(c.x + 0.05, 1.35, c.z + s.z / 2); }
     else if (it.vista === 'perto') { cam.position.set(c.x + 1.6, 1.9, c.z + s.z / 2 + 5.2); cam.lookAt(c.x + 0.4, 1.7, c.z); }

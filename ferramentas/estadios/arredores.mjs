@@ -27,6 +27,10 @@
                meio de um estacionamento);
      grades    [{ de, ate }] (o cordão que separa a visitante), filas
                [{ pts }] (o gradil de organizar fila), pm [[u, v], ..];
+     chao      (arredores/<id>.chao.json, posto pela bancada.html) o chão lido no
+               Street View (casas/chao.mjs): as ruas com o eixo e a largura de
+               verdade, as calçadas trecho por trecho, os canteiros, a pintura e os
+               itens da calçada
      predios   { 'nome no mapa': { h, cor } }: a altura dos prédios que o
                mapa tem contorno; `entorno`: o que é feito à mão (os mesmos
                tipos do `entorno` da ficha).
@@ -39,6 +43,8 @@ import { iniciar, casa as montarCasa, malhaDasCasas, Malha as MalhaDasCasas, PAR
 import { casaDoLote, casaDoMapa } from './casas/modelos.mjs';
 import { anel, sorteador as sorteadorVerde } from './casas/nucleo.mjs';
 import { planta, arvoresDasCasas, zerarArvores } from './casas/verde.mjs';
+import { ruasDoChao, prepararChao, desenharChao, asfalto, calcadasDoMapa, mancha, deitado, linha, ALT as ALTO_CALCADA } from './casas/chao.mjs';
+import { itemDaRua, fiacao } from './casas/rua.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
 const M = 34 / 1.75;
@@ -54,8 +60,10 @@ export function preparar(ficha) {
   const via = new Uint8Array(GW * GH), ocup = new Uint8Array(GW * GH), piso = new Uint8Array(GW * GH);
   const cel = (u, v) => { const i = Math.floor(u - x0), j = Math.floor(v - y0); return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : j * GW + i; };
   const calc = ar.calcada == null ? 2.6 : ar.calcada;
-  const ruas = osm.ruas.filter(r => (VIAS.has(r.tipo) || (ar.servico && r.tipo === 'service')) && !(ar.semRua || []).includes(r.nome)).map(r => Object.assign({}, r, { larg: (ar.largura && ar.largura[r.nome]) || r.larg }))
+  const ruasMapa = osm.ruas.filter(r => (VIAS.has(r.tipo) || (ar.servico && r.tipo === 'service')) && !(ar.semRua || []).includes(r.nome)).map(r => Object.assign({}, r, { larg: (ar.largura && ar.largura[r.nome]) || r.larg }))
     .sort((a, b) => b.larg - a.larg);
+  /* (o chão lido no Street View: as ruas no lugar certo e as calçadas de verdade) */
+  const ruas = ruasDoChao(ruasMapa, ar.chao), chao = ar.chao ? prepararChao(ar.chao, ruas) : null;
   const pintarFaixa = (pts, meia, valor, alvo) => { for (let k = 0; k < pts.length - 1; k++) { const ax = pts[k][0], ay = pts[k][1], bx = pts[k + 1][0], by = pts[k + 1][1];
       const i0 = Math.max(0, Math.floor(Math.min(ax, bx) - meia - x0)), i1 = Math.min(GW - 1, Math.ceil(Math.max(ax, bx) + meia - x0));
       const j0 = Math.max(0, Math.floor(Math.min(ay, by) - meia - y0)), j1 = Math.min(GH - 1, Math.ceil(Math.max(ay, by) + meia - y0));
@@ -65,9 +73,11 @@ export function preparar(ficha) {
       if (dentroPoli(pts, x0 + i + 0.5, y0 + j + 0.5)) alvo[j * GW + i] = valor; };
   /* as vias: 2 = calçada, 1 = asfalto */
   for (const r of ruas) if (r.tipo !== 'service') pintarFaixa(r.pts, r.larg / 2 + calc, 2, via);
+  if (chao) for (const c of chao.contornos) pintarPoli(c, 2, via);
   /* (a rua de serviço não tem calçada: com 5 m, na escala da cena, o corpo do boneco não cabia nela e o bonde ficava preso;
      anda-se numa faixa de pelo menos 9 m — o asfalto desenhado continua com a largura do mapa) */
   for (const r of ruas) pintarFaixa(r.pts, r.tipo === 'service' ? Math.max(r.larg / 2, ar.servicoMeia || 4.5) : r.larg / 2, 1, via);
+  if (chao) for (const c of chao.canteiros) if (!c.fechado) pintarPoli(c.pol, 2, via);
   /* onde não cabe casa: as vias, o estádio, os prédios e as áreas do mapa, e o que a ficha reservar */
   for (let q = 0; q < via.length; q++) if (via[q]) ocup[q] = 1;
   for (const a of osm.areas) if (/stadium|pitch|park|parking|wood|railway/.test(a.tipo) && a.pts.length > 3) pintarPoli(a.pts, 1, ocup);
@@ -99,7 +109,7 @@ export function preparar(ficha) {
     for (const lado of [1, -1]) { let s = rnd() * 3;
       for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], L = Math.hypot(bx - ax, by - ay); if (L < 1) continue;
         const tx = (bx - ax) / L, ty = (by - ay) / L, nx = -ty * lado, ny = tx * lado, rec = r.larg / 2 + calc + 0.3;
-        while (s + 6 <= L) { const w = Math.min(L - s, eixo ? 7 + rnd() * 6 : 7 + rnd() * 5), d0 = 15 + rnd() * 9, fu = ax + tx * (s + w / 2) + nx * rec, fv = ay + ty * (s + w / 2) + ny * rec;
+        while (s + 6 <= L) { const w = Math.min(L - s, eixo ? 7 + rnd() * 6 : 7 + rnd() * 5), d0 = 15 + rnd() * 9; let rc = rec; if (chao) for (let k = 0; k < 14; k++) { let livre = true; for (const b of [-0.45, 0, 0.45]) { const q = cel(ax + tx * (s + w * (0.5 + b)) + nx * (rc + 0.3), ay + ty * (s + w * (0.5 + b)) + ny * (rc + 0.3)); if (q >= 0 && via[q]) livre = false; } if (livre) break; rc += 0.5; } const fu = ax + tx * (s + w / 2) + nx * rc, fv = ay + ty * (s + w / 2) + ny * rc;
           /* (`lotesSo`: a casa inventada só nasce dentro desses contornos — o Mineirão, em que fora do São José o outro lado
              das avenidas é a UFMG, o Mineirinho e a mata, sem casa) */
           if (ar.lotesSo && !ar.lotesSo.some(pg => dentroPoli(pg, fu, fv))) { s += 2; continue; }
@@ -213,7 +223,7 @@ export function preparar(ficha) {
         if (!ach) continue; [x, y] = ach; }
       const d = Math.hypot(u - x, v - y); if (!m || d < m.d) m = { d, u: x, v: y }; }
     return m ? [m.u, m.v] : [u, v]; };
-  return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
+  return { chao, ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
 }
 
 /* ---- O DESENHO: as ruas, as calçadas, as casas, os prédios do mapa, os portões ---- */
@@ -244,10 +254,12 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     sh.holes.push(buraco());
     const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(ar.corQuadra || '#8d887d')); m.receiveShadow = true; grupo.add(m); }
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry((MU + 60) * 2, (MV + 60) * 2), mat(ar.corQuadra || '#8d887d')); m.rotation.x = -Math.PI / 2; m.position.set(cu, 0.0, -cv); m.receiveShadow = true; grupo.add(m); }
-  /* as calçadas, o asfalto e a faixa do meio das ruas maiores */
+  /* as calçadas, o asfalto e a faixa do meio das ruas maiores (com o chão lido no Street View, `prep.chao`, o asfalto, as
+     calçadas medidas, a pintura e os itens saem de casas/chao.mjs e casas/rua.mjs, depois das casas) */
+  const partes = (typeof window !== 'undefined' && window.PARTES) || PARTES, medido = !!(prep.chao && partes.includes(6)), novo = !ar.padrao && partes.includes(6);
   for (const r of ruas) if (r.tipo !== 'service') faixa(r.pts, r.larg / 2 + calc, 0.05, r.tipo === 'pedestrian' ? '#c9c2b0' : '#b9b5aa');
-  for (const r of ruas) if (r.tipo !== 'pedestrian') faixa(r.pts, r.larg / 2, r.tipo === 'service' ? 0.085 : 0.09, r.tipo === 'service' ? '#646569' : r.larg >= 10 ? '#4f5054' : '#57585c');
-  for (const r of ruas) { if (r.larg < 10) continue; let s = 2;
+  if (!novo) for (const r of ruas) if (r.tipo !== 'pedestrian') faixa(r.pts, r.larg / 2, r.tipo === 'service' ? 0.085 : 0.09, r.tipo === 'service' ? '#646569' : r.larg >= 10 ? '#4f5054' : '#57585c');
+  for (const r of ruas) { if (r.larg < 10 || medido) continue; let s = 2;
     for (let k = 0; k < r.pts.length - 1; k++) { const ax = r.pts[k][0], ay = r.pts[k][1], bx = r.pts[k + 1][0], by = r.pts[k + 1][1], L = Math.hypot(bx - ax, by - ay) || 1, tx = (bx - ax) / L, ty = (by - ay) / L, nx = -ty * 0.11, ny = tx * 0.11;
       for (; s + 3 < L; s += 7) { const u0 = ax + tx * s, v0 = ay + ty * s, u1 = ax + tx * (s + 3), v1 = ay + ty * (s + 3); C.quad(P(u0 + nx, v0 + ny, 0.11), P(u1 + nx, v1 + ny, 0.11), P(u1 - nx, v1 - ny, 0.11), P(u0 - nx, v0 - ny, 0.11), '#d9c36a'); }
       s = Math.max(0, s - L); } }
@@ -263,7 +275,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
      - o lote sem prédio no mapa: um modelo de casa de rua (casas/modelos.mjs) sorteado pelo lugar.
      `window.PARTES` (as folhas do passo a passo) desenha só algumas partes */
   let casas = 0, falhas = 0; iniciar(THREE, new URL('./casas/texturas/', import.meta.url).href);
-  zerarArvores(); const B = new MalhaDasCasas(), partes = (typeof window !== 'undefined' && window.PARTES) || PARTES, fichas = ar.casas || {};
+  zerarArvores(); const B = new MalhaDasCasas(), fichas = ar.casas || {}, B2 = medido ? new MalhaDasCasas() : B, gates = [], ch = prep.chao, noAlto = (u, v) => medido && ch.noAlto(u, v);
   const ptsDoLote = l => { const w = l.w / 2 - 0.05, d = l.d; return [[l.u - l.tx * w, l.v - l.ty * w], [l.u + l.tx * w, l.v + l.ty * w], [l.u + l.tx * w + l.nx * d, l.v + l.ty * w + l.ny * d], [l.u - l.tx * w + l.nx * d, l.v - l.ty * w + l.ny * d]]; };
   /* (o que está colado: os contornos dos prédios e dos lotes, em baldes de 16 m) */
   const pegadas = []; for (const q of lotes.map(ptsDoLote).concat(osm.predios.filter(p => p.tipo !== 'stadium').map(p => p.pts))) { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
@@ -272,27 +284,44 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   for (const g of pegadas) for (let i = Math.floor(g.a0 / 16); i <= Math.floor(g.a1 / 16); i++) for (let j = Math.floor(g.b0 / 16); j <= Math.floor(g.b1 / 16); j++) { const k = bk(i, j); if (!baldes.has(k)) baldes.set(k, []); baldes.get(k).push(g); }
   const ctx = { naRua: (u, v) => { const k = prep.cel(u, v); return k >= 0 && (prep.via[k] > 0 || prep.piso[k] > 0); },
     colado: (u, v, eu) => (baldes.get(bk(Math.floor(u / 16), Math.floor(v / 16))) || []).some(g => g.q !== eu && u >= g.a0 && u <= g.a1 && v >= g.b0 && v <= g.b1 && dentroPoli(g.q, u, v)) };
-  const poe = (spec, nome) => { try { montarCasa(B, spec, ctx, partes); casas++; } catch (e) { falhas++; if (falhas < 6) console.error('casa ' + nome + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); } };
+  const poe = (spec, nome) => { try { const c = spec.contorno || spec.frente || [[0, 0]], m = c.reduce((q, p) => [q[0] + p[0] / c.length, q[1] + p[1] / c.length], [0, 0]), pl = montarCasa(noAlto(m[0], m[1]) || spec.noAlto ? B2 : B, spec, ctx, partes); casas++; for (const g of pl.portoes || []) gates.push(g); } catch (e) { falhas++; if (falhas < 6) console.error('casa ' + nome + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); } };
   for (const l of lotes) poe(casaDoLote(l, ar.modelos), 'do lote ' + l.u.toFixed(0) + ',' + l.v.toFixed(0));
+  /* A CASA MEDIDA NO LUGAR DO CHÃO: o telhado foi medido no satélite, que não olha a prumo — o alto sai deslocado
+     `chao.inclinacao` metros por metro de altura (menos a casa que a ficha diz `prumo`: medida no chão); e a ficha leva as linhas do pé dos muros que passam na frente dela */
+  const beiral = F => { if (!F) return 3; if (F.h) return F.h; const n = Math.max(1, Math.round(F.andares || 1)), N = F.niveis || []; let z = +F.base || 0; for (let i = 0; i < n; i++) z += (N[i] && N[i].h) || F.pe || 3; return z; };
+  const noChao = f => { if (!ch || !f.frente) return f; const k = f.prumo ? [0, 0] : ch.ch.inclinacao || [0, 0], h = beiral(f.formato), a = [-k[0] * h, -k[1] * h], an = q => q && q.map(p => [p[0] + a[0], p[1] + a[1]]), fr = an(f.frente), m = [(fr[0][0] + fr[1][0]) / 2, (fr[0][1] + fr[1][1]) / 2], g = Object.assign({}, f, { frente: fr, contorno: an(f.contorno), linha_uv: ch.cal.filter(C => C.W.perto(m).d < 24).map(C => C.W.pts) }); if (f.desvio) g.desvio = [f.desvio[0] - a[0], f.desvio[1] - a[1]]; return g; };
   /* os prédios que o mapa tem (o contorno é do mapa; a altura e a cor, da ficha do estádio em `ar.predios`, pelo nome) */
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue; const o = (ar.predios && ar.predios[p.nome]) || {}, d = p.d || [0, 0], f = p.id != null ? fichas[p.id] : null, an = q => q && q.map(x => [x[0] + d[0], x[1] + d[1]]);
     if (f && f.fora) continue;
-    if (f && f.formato) { poe(Object.assign({}, f, { contorno: an(f.contorno) || p.pts, frente: an(f.frente) }), String(p.id)); continue; }
+    if (f && f.formato) { poe(noChao(Object.assign({}, f, { contorno: an(f.contorno) || p.pts, frente: an(f.frente) })), String(p.id)); continue; }
     const s = casaDoMapa(o.h ? Object.assign({}, p, { altura: o.h, tipo: 'office' }) : p, ctx); if (o.h) s.formato = Object.assign(s.formato, { h: o.h, andares: Math.max(1, Math.round(o.h / 3.2)) }); if (o.cor) s.cores = { parede: o.cor }; poe(s, p.nome || p.tipo); }
   /* (as casas medidas que o mapa não tinha: `contorno` na ficha, sem prédio com esse id) */
-  for (const [k, f] of Object.entries(fichas)) if (f.contorno && f.formato && !f.fora && !osm.predios.some(p => String(p.id) === k)) poe(f, k);
+  for (const [k, f] of Object.entries(fichas)) if (f.contorno && f.formato && !f.fora && !osm.predios.some(p => String(p.id) === k)) poe(noChao(Object.assign({}, f)), k);
   /* as árvores do satélite (postas em ordem no preparar): as da pasta casas/, no lugar das bolotas do estádio; onde a ficha de uma
      casa já põe a árvore da foto, a do satélite sai */
   if (partes.includes(4)) { const h = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); }, daCasa = arvoresDasCasas();
-    for (const e of prep.entorno || []) if (e.tipo === 'arvores' && e.pts) for (const [u, v, r] of e.pts) { if (daCasa.some(t => Math.hypot(t[0] - u, t[1] - v) < 4.5)) continue; const k = h(u, v); planta(B, ['oiti', 'sibipiruna', 'ficus', 'oiti', 'pata_de_vaca', 'sibipiruna', 'ipe_rosa', 'mangueira'][Math.floor(k * 8)], u, v, 0, { h: 3.2 + r * 1.5, w: r * 2.15, leve: true, florida: 0.5 }, sorteadorVerde(u, v)); } }
-  grupo.add(malhaDasCasas(B));
-  for (const a of osm.areas) { if (a.pts.length < 4 || dentroDoEstadio(osm, a.pts)) continue;
-    if (a.tipo === 'leisure=pitch') poli(a.pts, 0.06, /Quadra/.test(a.nome) ? '#b5553f' : '#4f9a55'); else if (a.tipo === 'leisure=park' || a.tipo === 'natural=wood') poli(a.pts, 0.06, '#6f9a5c'); }
+    for (const e of prep.entorno || []) if (e.tipo === 'arvores' && e.pts) for (const [u, v, r] of e.pts) { if (daCasa.some(t => Math.hypot(t[0] - u, t[1] - v) < 4.5) || (medido && (ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v))))) continue; const k = h(u, v); planta(B, ['oiti', 'sibipiruna', 'ficus', 'oiti', 'pata_de_vaca', 'sibipiruna', 'ipe_rosa', 'mangueira'][Math.floor(k * 8)], u, v, noAlto(u, v) ? ALTO_CALCADA : 0, { h: 3.2 + r * 1.5, w: r * 2.15, leve: true, florida: 0.5 }, sorteadorVerde(u, v)); } }
+  if (novo) { /* O CHÃO QUE NINGUÉM MEDIU: a terra dos quarteirões, o asfalto e a calçada das ruas do mapa, com a textura das casas */
+    if (!furo) { const W = MU + 60, H = MV + 60; deitado(B, 'terra_batida', [cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H], 0.012, (ch && ch.ch.cor_quintal) || ar.corQuintal || '#8a8375'); } if (!medido) asfalto(B, ruas.filter(r => r.tipo !== 'pedestrian')); calcadasDoMapa(B, ruas, calc, medido ? (u, v) => ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v)) || ch.cal.some(C => C.K.perto([u, v]).d < 1.2) : undefined); }
+  if (medido) { /* O CHÃO E OS ITENS DA RUA: o rebaixo do meio-fio nasce sozinho na frente de cada portão de carro */
+    for (const [a, b, t] of gates) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.1 || /^porta_/.test(t)) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let q = null; for (const C of ch.cal) { const d = C.W.perto(m).d; if (d < 1.6 && (!q || d < q.d)) q = { d, C }; } if (!q) continue; const s0 = q.C.K.perto(a).s, s1 = q.C.K.perto(b).s, r = [Math.min(s0, s1) + 0.1, Math.max(s0, s1) - 0.1]; if (r[1] - r[0] > 1.2 && !q.C.reb.some(x => x[0] < r[1] + 0.6 && x[1] > r[0] - 0.6)) q.C.reb.push(r); }
+    const av = [], aviso = x => av.push(x), verde = partes.includes(4); desenharChao(B, ch, ruas, { verde, aviso });
+    const perto = (u, v) => { let m = null; for (const C of ch.cal) { const r = C.K.perto([u, v]); if (!m || r.d < m.d) { const t = C.K.t(r.s), n = C.nor(t); m = { d: r.d, s: r.s, p: C.K.p(r.s), fora: [-n[0], -n[1]], C }; } } return m; };
+    const cx = { perto, noAlto: ch.noAlto, noCanteiro: (u, v) => ch.canteiros.some(c => dentroPoli(c.pol, u, v)), verde, aviso };
+    if (partes.includes(7)) { for (const o of ch.ch.itens || []) try { itemDaRua(B, o, cx); } catch (e) { av.push(o.t + ': ' + e.message); } for (const f of ch.ch.fios || []) fiacao(B, f.pts || f, f.pts ? f : {}); } if (av.length) console.error('chão: ' + av.slice(0, 8).join(' ; ')); }
+  grupo.add(malhaDasCasas(B)); if (B2 !== B) { const g2 = malhaDasCasas(B2); g2.position.y = ALTO_CALCADA; grupo.add(g2); }
+  const verdes = []; for (const a of osm.areas) { if (a.pts.length < 4 || dentroDoEstadio(osm, a.pts)) continue;
+    if (a.tipo === 'leisure=pitch') poli(a.pts, 0.06, /Quadra/.test(a.nome) ? '#b5553f' : '#4f9a55'); else if (a.tipo === 'leisure=park' || a.tipo === 'natural=wood') { if (novo && !(furo && cobreMeio(a.pts))) verdes.push(a.pts); else poli(a.pts, 0.06, '#6f9a5c'); } }
+  if (verdes.length) { const V = new MalhaDasCasas(); for (const p of verdes) mancha(V, 'grama', anel(p), 0.06, '#6c8d4b'); grupo.add(malhaDasCasas(V)); }
   /* O NOME DAS RUAS, escrito no asfalto (uma vez cada, no trecho mais comprido dentro do quadro) */
   const vistos = new Map();
   for (const r of ruas) { if (!r.nome || (ar.semNome || []).includes(r.nome)) continue;
     for (let k = 0; k < r.pts.length - 1; k++) { const a = r.pts[k], b = r.pts[k + 1], mu = (a[0] + b[0]) / 2, mv = (a[1] + b[1]) / 2, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (Math.abs(mu - cu) > MU - 25 || Math.abs(mv - cv) > MV - 12 || L < 34 || (ar.limite && !dentroPoli(ar.limite, mu, mv))) continue;
       const q = vistos.get(r.nome); if (!q || L > q.L) vistos.set(r.nome, { L, mu, mv, tx: (b[0] - a[0]) / L, ty: (b[1] - a[1]) / L, larg: r.larg }); } }
+  /* (a rua medida vem em pontos juntos: o nome vai no pedaço mais reto dela que caiba) */
+  if (medido) { const melhor = new Map(); for (const r of ruas) { if (!r.medida || !r.nome || (ar.semNome || []).includes(r.nome)) continue; const K = linha(r.pts), w = Math.min(K.L * 0.8, r.nome.length * 1.9); if (w < 20) continue;
+      for (let s = 2; s + w < K.L - 2; s += 3) { const a = K.p(s), b = K.p(s + w), mu = (a[0] + b[0]) / 2, mv = (a[1] + b[1]) / 2, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (Math.abs(mu - cu) > MU - 25 || Math.abs(mv - cv) > MV - 12 || (ar.limite && !dentroPoli(ar.limite, mu, mv))) continue; let t = 0; for (let k = 1; k < 8; k++) { const p = K.p(s + w * k / 8); t = Math.max(t, Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L); } const nota = t + 0.004 * Math.hypot(mu - cu, mv - cv); if (!melhor.has(r.nome) || nota < melhor.get(r.nome).nota) melhor.set(r.nome, { nota, L: w / 0.8, mu, mv, tx: (b[0] - a[0]) / L, ty: (b[1] - a[1]) / L, larg: r.larg }); } }
+    for (const [n, q] of melhor) vistos.set(n, q); }
   const letreiro = (txt, u, v, y, tx, ty, larg, alt, corTexto, fundo) => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.max(32, Math.round(1024 * alt / larg)); const x = cv.getContext('2d');
     if (fundo) { x.fillStyle = fundo; x.fillRect(0, 0, cv.width, cv.height); }
     x.fillStyle = corTexto; x.textAlign = 'center'; x.textBaseline = 'middle'; let px = cv.height * 0.72; x.font = '700 ' + px + 'px Arial, Helvetica, sans-serif';
@@ -302,7 +331,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(larg, alt), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
     if (tx < -0.01 || (Math.abs(tx) <= 0.01 && ty < 0)) { tx = -tx; ty = -ty; }
     pl.rotation.order = 'YXZ'; pl.rotation.x = -Math.PI / 2; pl.rotation.y = Math.atan2(ty, tx); pl.position.set(u, y, -v); grupo.add(pl); };
-  for (const [nome, q] of vistos) letreiro(nome.toUpperCase(), q.mu, q.mv, 0.13, q.tx, q.ty, Math.min(q.L * 0.8, nome.length * 2.1), Math.min(3, q.larg * 0.36), 'rgba(236,233,220,0.78)');
+  if (!(typeof window !== 'undefined' && window.SEM_NOMES)) for (const [nome, q] of vistos) letreiro(nome.toUpperCase(), q.mu, q.mv, 0.13, q.tx, q.ty, Math.min(q.L * 0.8, nome.length * 2.1), Math.min(3, q.larg * 0.36), 'rgba(236,233,220,0.78)');
   /* OS PORTÕES: os dois pilares, a viga com o nome em cima e as catracas */
   for (const g of ar.portoes || []) { const dl = Math.hypot(g.dir[0], g.dir[1]) || 1, du = g.dir[0] / dl, dv = g.dir[1] / dl, tx = -dv, ty = du, larg = g.larg || 9, giro = Math.atan2(ty, tx), cor = g.cor || '#1f6a45';
     for (const sg of [-1, 1]) caixa(0.7, 4, 0.7, '#e9ebe6', g.u + tx * sg * larg / 2, 2, g.v + ty * sg * larg / 2);
@@ -312,7 +341,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     for (let k = 0; k < 4; k++) { const f = (k + 0.5) / 4 - 0.5; caixa(0.9, 1.1, 0.5, '#3b3e42', g.u + tx * f * (larg - 1.4) + du * 1.2, 0.55, g.v + ty * f * (larg - 1.4) + dv * 1.2, giro); } }
   /* os muros da ficha (a rua de serviço, o fundo dos lotes) */
   for (const m of ar.muros || []) for (let k = 0; k < m.pts.length - 1; k++) { const a = m.pts[k], b = m.pts[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); caixa(L, m.h || 2.6, m.esp || 0.4, m.cor || '#d9d6cc', (a[0] + b[0]) / 2, (m.h || 2.6) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])); }
-  return { grupo, casas, falhas };
+  void linha; return { grupo, casas, falhas };
 }
 function dentroDoEstadio(osm, pts) { const e = osm.areas.find(a => a.tipo === 'leisure=stadium'); if (!e) return false; const cu = pts.reduce((q, p) => q + p[0], 0) / pts.length, cv = pts.reduce((q, p) => q + p[1], 0) / pts.length; return dentroPoli(e.pts, cu, cv); }
 

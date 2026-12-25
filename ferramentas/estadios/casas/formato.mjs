@@ -59,7 +59,7 @@ export function planejar(casa) { const F = Object.assign({}, casa.formato || {})
   let q = casa.frente && F.corpo || !pts ? quadro(casa.frente[0], casa.frente[1]) : quadro(pts[i0], pts[(i0 + 1) % pts.length]);
   if (pts) { const c = meio(pts), [, d] = q.local(c[0], c[1]); if (d > 0) q = quadro(q.b, q.a); }
   /* `giro`: [graus, x, y] — a casa torta em relação à rua: o quadro gira em volta do ponto (graus anti-horários na planta) */
-  if (F.giro) { const [g, gx = 0, gy = 0] = F.giro, r = g * Math.PI / 180; q = quadro(q.uv(gx, -gy), q.uv(gx + Math.cos(r), -(gy + Math.sin(r)))); }
+  const qr = q; if (F.giro) { const [g, gx = 0, gy = 0] = F.giro, r = g * Math.PI / 180; q = quadro(q.uv(gx, -gy), q.uv(gx + Math.cos(r), -(gy + Math.sin(r)))); }
   let pol = null, partes = [];
   if (F.contorno_xy) { pol = F.contorno_xy.map(p => p.slice()); if (area(pol) < 0) pol.reverse(); }
   else if (F.circulo) { const [cx, cy, r] = F.circulo, n = 28; pol = Array.from({ length: n }, (_, k) => [cx + r * Math.cos(2 * Math.PI * k / n), cy + r * Math.sin(2 * Math.PI * k / n)]); }
@@ -103,7 +103,7 @@ export function planejar(casa) { const F = Object.assign({}, casa.formato || {})
       pl.paredes.push({ nivel: nv.i, a, b: c, L: l, z0: nv.z0, z1: nv.z1, lado: lo, perfil: nv.i === n - 1 ? perfilDaParede(telhados, a, c, nv.z1) : [[0, nv.z1], [l, nv.z1]], vaos: [], corpo: true, topo: nv.i === n - 1, frente: lo === 'frente' && Math.abs(a[1] - (nv.m.recuo || 0)) < 0.3 + (nv.m.balanco || 0) }); } }
   for (const v of F.volumes || []) volume(pl, v);
   for (const r of partes) volume(pl, Object.assign({}, r, { t: 'caixa', x0: r.x0 - o[0], x1: r.x1 - o[0], y0: r.y0 - o[1], y1: r.y1 - o[1], h: r.h || (r.andares ? r.andares * 2.9 : pl.h), telhado: r.telhado || T0, parte: true }));
-  pl.o = o; pl.q0 = q0; return pl; }
+  pl.o = o; pl.q0 = q0; pl.qr = qr; /* (qr: o quadro da rua, sem o giro da casa) */ return pl; }
 
 /* ---- OS VOLUMES ---- (o ponto x: `x` de 0 a 1 da largura ou `xm` em metros; a faixa: `de`/`ate` ou `x0`/`x1`) */
 const faixaDe = (pl, v, wP) => { const x0 = v.x0 != null ? v.x0 : v.de != null ? v.de * pl.L : null, x1 = v.x1 != null ? v.x1 : v.ate != null ? v.ate * pl.L : null; if (x0 != null && x1 != null) return [x0, x1];

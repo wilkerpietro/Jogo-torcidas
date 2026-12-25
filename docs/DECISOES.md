@@ -21153,6 +21153,31 @@ muro, portões e itens em 40.
 
 O nome das lojas, da escola e as marcas das fotos não entram: letreiro e placa saem com letras genéricas.
 
+## As casas do zero, partes 6 e 7: a calçada e os itens dela (25/12/2026)
+
+O dono: "Também se atente a desenhar a calçada de forma fidedigna, eu quero o máximo de realismo" e "Adicione mais um passo que é
+replicar os itens da calçada: postes, bueiros, meio-fios, e quaisquer outros detalhes que estejam na calçada".
+
+**O chão visto de cima, a 3 cm por ponto.** O Street View olha pro chão: posto de cima, cada panorama mostra a calçada a uns 3 cm por ponto,
+mais que o satélite. `casas_fotos.py mosaico` junta os panoramas da rua numa planta só, com régua. É de lá que saem o meio-fio, o
+desenho da pedra, as faixas pintadas, os bueiros, as tampas e o pé de cada poste, em metros.
+
+**O carro não estava onde o Google dizia.** O primeiro mosaico saiu quebrado: a posição do carro erra até 6 m, e os portões e
+janelas lidos antes vinham com esse erro. `casas_fotos.py alinhar` acha o lugar de cada panorama comparando o chão dele com o
+satélite e com o do vizinho. Nos prédios da Rua Avelino do Amaral, na sombra, a comparação errou, e quatro panoramas foram
+postos pela posição de quinas de prédio vistas de dois lugares (`horizonte`). O que já estava lido foi corrigido pela conta
+(`desvio` na ficha), sem ler de novo.
+
+**A rua do mapa era larga demais.** A Avenida Imperatriz tem duas pistas, de 6,7 m e de 4,8 m, com um canteiro no meio; a cena desenhava duas de 12.
+As ruas do Brinco têm agora o eixo e a largura de verdade.
+
+**O satélite também não olha a prumo:** o alto de um prédio sai 28 cm deslocado por metro de altura. As casas medidas no telhado
+voltam pro lugar do chão; seis prédios da Avelino foram refeitos pela posição das quinas, e entrou um que o mapa não tinha.
+
+No Brinco: 10 calçadas medidas (1,6 km de meio-fio), 57 trechos de piso, 5 canteiros, 60 pinturas de rua, 135 itens e a fiação
+entre os postes. O cardápio ficou com 706 itens nas sete partes (68 da calçada, 67 dos itens dela). As ruas que ninguém mediu
+ganharam asfalto, meio-fio e calçada com textura, um piso por lote.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -23,14 +23,21 @@ a vegetação, o acabamento, a calçada, os itens da calçada) olham pra mesma p
   SAIDA/<n>/info.json         as câmeras das fotos (pra pôr a cena do jogo na mesma vista)
   SAIDA/indice_NN.jpg         tudo lado a lado, 3 casas por folha
 
+  python3 ferramentas/blender/casas_fotos.py alinhar <id> PASTA_SV SAIDA [--perto=9]     (ANTES de tudo: acerta o GPS das fotos)
+  python3 ferramentas/blender/casas_fotos.py mosaico <id> PASTA_SV SAIDA --quadro=u0,v0,u1,v1 --saida=ARQ.jpg [--px=20] [--mapa] [--so-sat]
+  python3 ferramentas/blender/casas_fotos.py horizonte <id> PASTA_SV SAIDA --panos=37,38 --de=0 --ate=120 --saida=ARQ.jpg [--alto=55]
   python3 ferramentas/blender/casas_fotos.py baixar <id> PASTA_SV SAIDA [--casas=19,20] [--zoom=4]
   python3 ferramentas/blender/casas_fotos.py medidas <id> PASTA_SV SAIDA [--casas=..] [--muro=-3.5]     (a planta e as elevações)
   python3 ferramentas/blender/casas_fotos.py chao    <id> PASTA_SV SAIDA [--casas=..]     (o chão retificado, pras partes 6 e 7)
   python3 ferramentas/blender/casas_fotos.py jogo   <id> PASTA_SV SAIDA SAIDA_JOGO [--casas=..] [--porta=8799] [--ficha=..]
-        [--partes=1,2,...] [--antes=PASTA] [--por-folha=3]
+        [--partes=1,2,...] [--antes=PASTA] [--por-folha=3] (a cena sem os nomes das ruas)
 
 `baixar`: as casas vêm de arredores/<id>.casa_a_casa.json (o contorno e a parede da frente de cada uma) e, enquanto ele não
 tem a casa, do mapa (osm + contornos) com a parede da foto do levantamento de antes (só a posição: nada da formação antiga).
+`alinhar`: a posição que o Google dá do carro erra até uns 6 m. O chão que o panorama vê (as faixas, o meio-fio, a grama), posto de
+cima, é comparado com o satélite em todos os deslocamentos de até 8 m; vale o que melhor encaixa, somado com os dos panoramas
+vizinhos da mesma rua e do mesmo dia (o erro muda devagar ao longo da rua). Sai em PASTA_SV/desvios.json, e todos os comandos
+daqui pra frente usam o carro no lugar certo.
 `jogo`: põe a cena do jogo (vistas.js, com as partes pedidas) na mesma câmera de cada foto e monta a folha foto × jogo
 (com --antes, a do meio é a de uma rodada anterior).
 
@@ -88,6 +95,9 @@ NORTE = float(OSM['norte'])
 SN, CS = math.sin(math.radians(NORTE)), math.cos(math.radians(NORTE))
 Q = sv.Quadro(OSM['centro'][0], OSM['centro'][1], NORTE)
 PANOS = json.load(open(os.path.join(PSV, 'panos.json'))); CHAVES = list(PANOS)
+# (o carro no lugar certo: os desvios do `alinhar`)
+DESVIOS = json.load(open(os.path.join(PSV, 'desvios.json'))) if os.path.exists(os.path.join(PSV, 'desvios.json')) and 'sem-desvio' not in OPT else {}
+for _p, _d in DESVIOS.items(): _q = PANOS[_p]; _q['u0'], _q['v0'] = _q['u'], _q['v']; _q['u'] += _d['du']; _q['v'] += _d['dv']
 
 
 def bussola(du, dv):
@@ -355,6 +365,180 @@ def chaos():
     log('cota do dia: %d' % sv.gastar(0))
 
 
+def _alisa(a, s):
+    """o borrão gaussiano separável (sem depender de mais nada)"""
+    r = int(3 * s) + 1; k = np.exp(-0.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
+    p = np.pad(a, r, mode='edge'); p = np.apply_along_axis(lambda x: np.convolve(x, k, 'valid'), 0, p); return np.apply_along_axis(lambda x: np.convolve(x, k, 'valid'), 1, p)
+
+
+PASSO, BUSCA = 0.16, 7.0
+
+
+def _rumo_da_rua(q):
+    """a direção da rua do mapa mais perto do panorama"""
+    P = np.array([q['u'], q['v']], float); m = None
+    for r in OSM['ruas']:
+        if r['tipo'] in ('footway', 'steps', 'path', 'service', 'cycleway'): continue
+        for a, b in zip(r['pts'][:-1], r['pts'][1:]):
+            a = np.array(a, float); d = np.array(b, float) - a; L2 = float(d @ d) or 1e-9; t = max(0.0, min(1.0, float((P - a) @ d) / L2)); x = float(np.hypot(*(P - (a + t * d))))
+            if m is None or x < m[0]: m = (x, d / math.sqrt(L2))
+    return m[1] if m else np.array([1.0, 0.0])
+
+
+def encaixe(q, pid, raio=14.0):
+    """quanto o chão do panorama se parece com o satélite em cada deslocamento (du, dv) de ± BUSCA: a correlação com máscara do
+    desenho do chão sem a luz (a claridade menos a média em volta, pela variação dali: as faixas pintadas, o meio-fio, a calçada
+    clara). A média de duas: só o asfalto em volta do carro (5 m pra cada lado) e a rua com as calçadas (9 m), que tem mais
+    coisa pra encaixar mas também os carros parados"""
+    p = PASSO; n = int(round(raio / p)); b = int(round(BUSCA / p)); xs = np.arange(-n, n + 1) * p; U, V = np.meshgrid(xs, -xs); D = np.hypot(U, V); t = _rumo_da_rua(q); lado = np.abs(-U * t[1] + V * t[0])
+    e_ = SN * U - CS * V; n_ = CS * U + SN * V; im = np.asarray(amostrar(pid, np.degrees(np.arctan2(e_, n_)), np.arctan2(-2.5, np.maximum(D, 0.05)), 3), np.float32)
+    N2 = n + b; x2 = np.arange(-N2, N2 + 1) * p; U2, V2 = np.meshgrid(x2, -x2); sat = np.asarray(sat_em(U2 + q['u'], V2 + q['v'])[0], np.float32); cz = np.array([.3, .59, .11], np.float32)
+    H = 2 ** math.ceil(math.log2(2 * N2 + 1 + 2 * n + 1)); F = lambda a: np.fft.rfft2(a, (H, H)); G = lambda a: np.fft.irfft2(a, (H, H))[2 * n:2 * N2 + 1, 2 * n:2 * N2 + 1]; fl = lambda a: a[::-1, ::-1]; tot = 0
+    for lat, larg in ((5.0, 1.3), (9.0, 2.0)):
+        R = []
+        for x in (im @ cz, sat @ cz): z = _alisa(x, 0.18 / p); d = z - _alisa(z, larg / p); R.append(np.clip(d / (np.sqrt(_alisa(d * d, 2.0 / p)) + 4.0), -2.5, 2.5))
+        M = ((D > 2.6) & (D < raio) & (lado < lat)).astype(np.float32); A = R[0] * M; B = R[1]; k = M.sum(); fm, fa, fb, fb2 = F(fl(M)), F(fl(A)), F(B), F(B * B)
+        sb, sb2, sab, sa, sa2 = G(fb * fm), G(fb2 * fm), G(fb * fa), A.sum(), (A * A).sum(); tot = tot + 0.5 * (sab - sa * sb / k) / np.sqrt(np.maximum((sa2 - sa * sa / k) * (sb2 - sb * sb / k), 1e-6))
+    return _alisa(tot, 1.6)
+
+
+def _desenho(im, larg):
+    z = _alisa(np.asarray(im, np.float32) @ np.array([.3, .59, .11], np.float32), 0.18 / PASSO); d = z - _alisa(z, larg / PASSO); return np.clip(d / (np.sqrt(_alisa(d * d, 2.0 / PASSO)) + 4.0), -2.5, 2.5)
+
+
+def vizinhos(a, b, ua, ub, alcance=3.0):
+    """quanto o chão de um panorama se parece com o do vizinho, no pedaço que os dois veem, em cada diferença de desvio (d_b − d_a)
+    de até `alcance`: as duas fotos são do mesmo dia, com a mesma tinta no chão; é a prova mais fina de todas. Devolve o mapa"""
+    p = PASSO; mx, my = (ua[0] + ub[0]) / 2, (ua[1] + ub[1]) / 2; r = 8.0; n = int(round(r / p)); k = int(round(alcance / p)); xs = np.arange(-n - k, n + k + 1) * p; U, V = np.meshgrid(xs + mx, -xs + my)
+    R = []
+    for pid, (u, v) in ((a, ua), (b, ub)):
+        du, dv = U - u, V - v; D = np.hypot(du, dv); im = amostrar(pid, np.degrees(np.arctan2(SN * du - CS * dv, CS * du + SN * dv)), np.arctan2(-2.5, np.maximum(D, 0.05)), 3); R.append((_desenho(im, 1.6), (D > 2.6) & (D < 15.5)))
+    # (o de `a` fica parado, o de `b` anda: só vale onde os dois veem o chão)
+    (A, MA), (B, MB) = R; H = 2 ** math.ceil(math.log2(2 * A.shape[0])); F = lambda x: np.fft.rfft2(x.astype(np.float32), (H, H)); G = lambda x: np.fft.irfft2(x, (H, H)); c = lambda x, y: np.roll(G(np.conj(F(x)) * F(y)), (k, k), (0, 1))[:2 * k + 1, :2 * k + 1]
+    A = A * MA; B = B * MB; N = np.maximum(c(MA, MB), 1.0); sab, sa, sb, sa2, sb2 = c(A, B), c(A, MB), c(MA, B), c(A * A, MB), c(MA, B * B)
+    m = (sab - sa * sb / N) / np.sqrt(np.maximum((sa2 - sa * sa / N) * (sb2 - sb * sb / N), 1e-6)); m[N < 0.25 * N.max()] = 0; m *= np.sqrt(N / N.max())
+    # (o deslocamento que alinha: a peça vista em x por `a` e em x + s por `b` pede d_b − d_a = −s)
+    return _alisa(m[::-1, ::-1], 1.2)
+
+
+def _picos(m, K=14):
+    g = np.arange(-(m.shape[0] // 2), m.shape[0] // 2 + 1) * PASSO; m = m.copy(); X, Y = np.meshgrid(g, -g); out = []
+    for _ in range(K):
+        j, i = np.unravel_index(int(m.argmax()), m.shape); out.append((float(X[j, i]), float(Y[j, i]), float(m[j, i]))); m[np.hypot(X - X[j, i], Y - Y[j, i]) < 0.9] = -9
+    return out
+
+
+def alinhar():
+    """o desvio de cada panorama usado nas casas (ou a até --perto m de uma), em metros no quadro da ficha"""
+    perto = float(OPT.get('perto') or 0); usados = set()
+    for k in os.listdir(SAIDA) if os.path.isdir(SAIDA) else []:
+        a = os.path.join(SAIDA, k, 'info.json')
+        if os.path.exists(a): usados |= {f.get('chave') or CHAVES[f['pano'] - 1] for f in json.load(open(a)).get('fotos', {}).values()}
+    if not usados or perto:
+        fr = [c['frente'] for c in casas().values() if c.get('frente')]
+        for pid, q in PANOS.items():
+            if any(LineString(f).distance(Point(q['u'], q['v'])) < 22 for f in fr): usados.add(pid)
+    base = {p: (q.get('u0', q['u']), q.get('v0', q['v'])) for p, q in PANOS.items()}; C = {}; MAPA = {}; fixo = {}
+    for x in (OPT.get('fixo') or '').split(';'):
+        if ':' in x: n, d = x.split(':'); fixo[CHAVES[int(n) - 1]] = tuple(float(y) for y in d.split(','))      # (--fixo="6:-1.9,0.2;7:-3,1": o que os olhos acertaram)
+    for pid in sorted(usados):
+        if pid in fixo: C[pid] = [(*fixo[pid], 1.0)]; continue
+        try: MAPA[pid] = encaixe(dict(PANOS[pid], u=base[pid][0], v=base[pid][1]), pid); C[pid] = _picos(MAPA[pid], 18)
+        except Exception as e: log('panorama %d: %s' % (CHAVES.index(pid) + 1, e))
+    # a corrente: cada panorama ligado ao vizinho mais perto do mesmo dia (a árvore de menor caminho), e o conjunto de picos que mais
+    # encaixa sem pular de um pro outro (o erro anda uns 3 cm por metro)
+    ids = list(C); dist = lambda a, b: math.hypot(base[a][0] - base[b][0], base[a][1] - base[b][1]); fora = set(ids); out = {}
+    so = {p: [x[2] - 0.012 * max(0.0, math.hypot(x[0], x[1]) - 3) for x in C[p]] for p in ids}; PAR = {}
+    def par(a, b):
+        if (a, b) not in PAR:
+            if (b, a) in PAR: PAR[(a, b)] = PAR[(b, a)][::-1, ::-1]
+            else:
+                try: PAR[(a, b)] = vizinhos(a, b, base[a], base[b])
+                except Exception as e: log('par: %s' % e); PAR[(a, b)] = np.zeros((39, 39))
+        return PAR[(a, b)]
+    def lig(a, i, b, j):
+        x, y = C[b][j][0] - C[a][i][0], C[b][j][1] - C[a][i][1]; liso = -0.05 * min(12.0, (math.hypot(x, y) / (0.35 + 0.03 * dist(a, b))) ** 2)
+        if dist(a, b) > 27: return liso
+        m = par(a, b); k = m.shape[0] // 2; c, r = k + x / PASSO, k - y / PASSO; ci, ri = int(round(c)), int(round(r))
+        return liso + (0.9 * float(m[max(0, ri - 1):ri + 2, max(0, ci - 1):ci + 2].max()) if 0 <= ci <= 2 * k and 0 <= ri <= 2 * k else 0.0)
+    while fora:
+        r = min(fora, key=ids.index); fora.discard(r); arv = {r: []}; ordem = [r]
+        while True:
+            m = min(((dist(a, b), a, b) for a in arv for b in fora if PANOS[a].get('data') == PANOS[b].get('data')), default=None)
+            if not m or m[0] > 50: break
+            arv[m[1]].append(m[2]); arv[m[2]] = []; ordem.append(m[2]); fora.discard(m[2])
+        T, volta = {}, {}
+        for p in reversed(ordem):
+            T[p] = list(so[p])
+            for f in arv[p]:
+                for i in range(len(C[p])): j = max(range(len(C[f])), key=lambda j: T[f][j] + lig(p, i, f, j)); T[p][i] += T[f][j] + lig(p, i, f, j); volta[(p, i, f)] = j
+        i = max(range(len(C[r])), key=lambda i: T[r][i]); pilha = [(r, i)]
+        while pilha:
+            p, i = pilha.pop(); out[p] = {'du': round(C[p][i][0], 2), 'dv': round(C[p][i][1], 2), 'nota': round(C[p][i][2], 3), 'pico': i + 1}; pilha += [(f, volta[(p, i, f)]) for f in arv[p]]
+    # o acerto fino: o melhor lugar perto do pico escolhido, somando o satélite e o encaixe com os vizinhos (3 voltas)
+    for _ in range(3 if 'sem-fino' not in OPT else 0):
+        for p in ids:
+            if p in fixo: continue
+            m = MAPA[p]; k = m.shape[0] // 2; melhor = None
+            for dy in range(-9, 10):
+                for dx in range(-9, 10):
+                    x, y = out[p]['du'] + dx * PASSO, out[p]['dv'] + dy * PASSO; c, r = int(round(k + x / PASSO)), int(round(k - y / PASSO))
+                    if not (0 <= c < m.shape[1] and 0 <= r < m.shape[0]): continue
+                    t = float(m[r, c])
+                    for f in ids:
+                        if f == p or PANOS[f].get('data') != PANOS[p].get('data') or dist(p, f) > 27: continue
+                        z = par(p, f); kk = z.shape[0] // 2; c2, r2 = int(round(kk + (out[f]['du'] - x) / PASSO)), int(round(kk - (out[f]['dv'] - y) / PASSO)); t += (1.2 * float(z[r2, c2]) if 0 <= c2 <= 2 * kk and 0 <= r2 <= 2 * kk else 0) - 0.05 * min(12.0, ((out[f]['du'] - x) ** 2 + (out[f]['dv'] - y) ** 2) / (0.35 + 0.03 * dist(p, f)) ** 2)
+                    if melhor is None or t > melhor[0]: melhor = (t, x, y)
+            out[p].update(du=round(melhor[1], 2), dv=round(melhor[2], 2))
+    for p in sorted(out, key=CHAVES.index): q = PANOS[p]; log('panorama %3d (%s, %s) em %.0f, %.0f: %+.1f, %+.1f · nota %.2f, o %dº pico' % (CHAVES.index(p) + 1, q.get('rua'), q.get('data'), *base[p], out[p]['du'], out[p]['dv'], out[p]['nota'], out[p]['pico']))
+    json.dump(out, open(os.path.join(PSV, OPT.get('saida') or 'desvios.json'), 'w'), indent=0); log('%d panoramas · cota do dia: %d' % (len(out), sv.gastar(0)))
+
+
+def mosaico():
+    """o chão do bairro visto de cima: em cada ponto, o panorama mais perto (até 12 m; fora disso, o satélite), com a régua do
+    quadro da ficha. É daqui que saem o meio-fio, o canteiro, as faixas pintadas, o desenho da calçada, as tampas, os bueiros e
+    o pé de cada poste e árvore, tudo no lugar certo"""
+    u0, v0, u1, v1 = map(float, OPT['quadro'].split(',')); e = float(OPT.get('px') or 20); W, H = int((u1 - u0) * e), int((v1 - v0) * e)
+    U, V = np.meshgrid(u0 + (np.arange(W) + 0.5) / e, v1 - (np.arange(H) + 0.5) / e); im = np.asarray(sat_em(U, V)[0], np.float32).copy(); perto = np.full(U.shape, 12.0 if 'so-sat' not in OPT else 0.0); quem = np.zeros(U.shape, int)
+    PS = [(i + 1, p, q) for i, (p, q) in enumerate(PANOS.items()) if p in DESVIOS and u0 - 12 < q['u'] < u1 + 12 and v0 - 12 < q['v'] < v1 + 12]
+    for n, p, q in PS:
+        # (o que está bem debaixo do carro sai borrado: um pouco de desconto pro vizinho cobrir)
+        d = np.hypot(U - q['u'], V - q['v']); d2 = np.where(d < 2.2, 9.0 + (2.2 - d), d); m = d2 < perto; perto[m] = d2[m]; quem[m] = n
+    for n, p, q in PS:
+        m = quem == n
+        if not m.any(): continue
+        js, is_ = np.nonzero(m); j0, j1, i0, i1 = js.min(), js.max() + 1, is_.min(), is_.max() + 1; du, dv = U[j0:j1, i0:i1] - q['u'], V[j0:j1, i0:i1] - q['v']
+        g = np.asarray(amostrar(p, np.degrees(np.arctan2(SN * du - CS * dv, CS * du + SN * dv)), np.arctan2(-2.5, np.maximum(np.hypot(du, dv), 0.05)), 4 if e > 12 else 3), np.float32); mm = m[j0:j1, i0:i1]; im[j0:j1, i0:i1][mm] = g[mm]
+    im = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); d0 = ImageDraw.Draw(im); px = lambda p: ((p[0] - u0) * e, (v1 - p[1]) * e); passo = 1 if e >= 25 else 5 if e >= 8 else 10
+    for t in range(math.ceil(u0 / passo) * passo, int(u1) + 1, passo): x = (t - u0) * e; c5 = t % 5 == 0; d0.line([(x, 0), (x, H)], fill=(255, 255, 0) if c5 else (170, 170, 170), width=1); (c5 or e > 40) and d0.text((x + 2, 2), str(t), fill=(255, 240, 90), font=F1 if c5 else F2, stroke_width=1, stroke_fill=(0, 0, 0))
+    for t in range(math.ceil(v0 / passo) * passo, int(v1) + 1, passo): y = (v1 - t) * e; c5 = t % 5 == 0; d0.line([(0, y), (W, y)], fill=(255, 255, 0) if c5 else (170, 170, 170), width=1); (c5 or e > 40) and d0.text((2, y + 2), str(t), fill=(255, 240, 90), font=F1 if c5 else F2, stroke_width=1, stroke_fill=(0, 0, 0))
+    if 'mapa' in OPT:
+        from shapely.ops import unary_union
+        RR = [r for r in OSM['ruas'] if r['tipo'] not in ('footway', 'steps', 'path', 'service', 'cycleway')]; VI = unary_union([LineString(r['pts']).buffer(r['larg'] / 2) for r in RR])
+        for q in (VI.geoms if hasattr(VI, 'geoms') else [VI]):
+            for a in [q.exterior] + list(q.interiors): d0.line([px(p) for p in a.coords], fill=(255, 40, 40), width=2)
+        for k, c in casas().items(): d0.line([px(p) for p in c['contorno'] + [c['contorno'][0]]], fill=(80, 255, 120), width=1); cx, cy = Polygon(c['contorno']).centroid.coords[0]; d0.text(px((cx, cy)), k, fill=(120, 255, 140), font=F1, stroke_width=2, stroke_fill=(0, 0, 0))
+    for n, p, q in PS: x, y = px((q['u'], q['v'])); d0.ellipse([x - 5, y - 5, x + 5, y + 5], outline=(255, 60, 255), width=2); d0.text((x + 7, y - 8), str(n), fill=(255, 120, 255), font=F1, stroke_width=1, stroke_fill=(0, 0, 0))
+    im.save(OPT['saida'], quality=90); log('%s: %d × %d, %d panoramas' % (OPT['saida'], W, H, len(PS)))
+
+
+def horizonte():
+    """a faixa do horizonte de cada panorama pedido (o número dele no mosaico), com a régua da direção no quadro da ficha (0 = +u,
+    90 = +v, em graus) e da altura (graus acima do olho, a 2,5 m do chão): dois panoramas que veem a mesma quina dizem onde ela
+    está (a linha que sai de cada carro), e a altura sai da distância. É assim que se põem os prédios altos, que o satélite
+    mostra inclinados"""
+    a0, a1 = float(OPT.get('de') or 0), float(OPT.get('ate') or 360); alto = float(OPT.get('alto') or 55); e = 1600 / (a1 - a0); L = []
+    for n in OPT['panos'].split(','):
+        pid = CHAVES[int(n) - 1]; q = PANOS[pid]; W, H = 1600, int((alto + 14) * e); A, B = np.meshgrid(a1 - (np.arange(W) + 0.5) / e, alto - (np.arange(H) + 0.5) / e); r = np.radians(A); du, dv = np.cos(r), np.sin(r)
+        im = amostrar(pid, np.degrees(np.arctan2(SN * du - CS * dv, CS * du + SN * dv)), np.radians(B), 3 if e < 14 else 4); d0 = ImageDraw.Draw(im)
+        for t in range(math.ceil(a0), int(a1) + 1): x = (a1 - t) * e; c5 = t % 5 == 0; (c5 or e > 12) and d0.line([(x, 0 if c5 else H - 10), (x, H)], fill=(255, 255, 0) if c5 else (200, 200, 200), width=1); c5 and d0.text((x + 2, 2), str(t), fill=(255, 240, 90), font=F1, stroke_width=2, stroke_fill=(0, 0, 0))
+        for t in range(-10, int(alto) + 1, 5): y = (alto - t) * e; d0.line([(0, y), (W, y)], fill=(255, 60, 60) if t == 0 else (190, 190, 190), width=1); d0.text((2, y - 17), str(t), fill=(255, 240, 90), font=F2, stroke_width=1, stroke_fill=(0, 0, 0))
+        d0.text((60, 24), 'panorama %s em u %.1f, v %.1f (%s)' % (n, q['u'], q['v'], q.get('data')), fill=(120, 255, 140), font=F1, stroke_width=2, stroke_fill=(0, 0, 0)); L.append(im)
+    o = Image.new('RGB', (1600, sum(i.height + 6 for i in L))); y = 0
+    for i in L: o.paste(i, (0, y)); y += i.height + 6
+    o.save(OPT['saida'], quality=88); log('%s: %d panoramas' % (OPT['saida'], len(L)))
+
+
 def enquadrar(c, q, altura, W, H, folga=1.5, piso=-2.4):
     """a câmera no panorama: a mira no meio da parede da frente e as aberturas que cobrem a parede e a casa do chão ao alto"""
     mx, my, nx, ny, tx, ty, L = normal_da_frente(c); pu, pv = q['u'], q['v']; (ax, ay), (bx, by) = c['frente']
@@ -436,7 +620,7 @@ def medidas():
         if fr:
             pid = fr.get('chave') or CHAVES[fr['pano'] - 1]; q = PANOS[pid]; elevacao(k, c, P, q, pid, 0, 'elevacao')
             (ax, ay), (tx, ty), (fx, fy), L = quadro_da_frente(c); info['camera'] = [round((q['u'] - ax) * tx + (q['v'] - ay) * ty, 2), round((q['u'] - ax) * fx + (q['v'] - ay) * fy, 2)]
-            info['frente_ordenada'] = [[round(ax, 2), round(ay, 2)], [round(ax + tx * L, 2), round(ay + ty * L, 2)]]
+            info['alinhada'] = bool(DESVIOS); info['frente_ordenada'] = [[round(ax, 2), round(ay, 2)], [round(ax + tx * L, 2), round(ay + ty * L, 2)]]
             muro = OPT.get('muro'); y = float(muro) if muro else (-(r - 2.6) if r and r - 2.6 > 0.8 else None)
             if y is not None: elevacao(k, c, P, q, pid, y, 'elevacao_muro'); info['plano_do_muro'] = round(y, 2)
         json.dump(info, open(a, 'w'), indent=0); log('casa %s: planta e elevações · da frente ao asfalto do mapa %s m' % (k, info['rua_a_frente']))
@@ -481,6 +665,7 @@ def indice(ks):
 
 
 def jogo():
+    CS_ = casas()
     PJ = RESTO[0]; porta = OPT.get('porta') or '8799'; os.makedirs(PJ, exist_ok=True); vs = []
     ks = [k for k in sorted((d for d in os.listdir(SAIDA) if d.isdigit()), key=int) if not SO or k in SO]
     vistas_ = OPT.get('vistas', 'frente').split(',')
@@ -488,10 +673,9 @@ def jogo():
         info = json.load(open(os.path.join(SAIDA, k, 'info.json')))
         for n in vistas_:
             if n in info['fotos']:
-                v = list(info['fotos'][n]['v']); dx = float((NOVAS.get(k) or {}).get('dx') or 0)      # (o acerto do GPS da foto: a câmera anda com ele)
-                if dx and info.get('frente_ordenada'):
-                    (ax, ay), (bx, by) = info['frente_ordenada']; L = math.hypot(bx - ax, by - ay) or 1; tx, ty = (bx - ax) / L * dx, (by - ay) / L * dx
-                    v = [round(v[0] + tx, 2), v[1], round(v[2] + ty, 2), round(v[3] + tx, 2), v[4], round(v[5] + ty, 2), v[6]]
+                # (a câmera no lugar certo: o rumo é o do recorte da foto, a posição é a do carro alinhado)
+                fo = info['fotos'][n]; pid = fo.get('chave') or CHAVES[fo['pano'] - 1]; c = CS_.get(k)
+                v = camera_do_jogo(c, PANOS[pid], fo['rumo'], fo['incl'], fo['hfov'], W0, H0) if c and c.get('contorno') else list(fo['v'])
                 vs.append({'nome': '%s_%s' % (k, n), 'v': v})
     json.dump(vs, open(os.path.join(PJ, 'vistas.json'), 'w'), indent=0)
     ficha = OPT.get('ficha') or (('ferramentas/estadios/fichas/%s.mjs' % ID) if os.path.exists(os.path.join(EST, 'fichas', ID + '.mjs')) else ID)
@@ -524,6 +708,9 @@ if CMD == 'baixar': baixar()
 elif CMD == 'medidas': medidas(); pranchas()
 elif CMD == 'pranchas': pranchas()
 elif CMD == 'chao': chaos()
+elif CMD == 'alinhar': alinhar()
+elif CMD == 'mosaico': mosaico()
+elif CMD == 'horizonte': horizonte()
 elif CMD == 'jogo': jogo()
 elif CMD == 'indice': indice(sorted((d for d in os.listdir(SAIDA) if d.isdigit()), key=int))
 else: sys.exit(__doc__)

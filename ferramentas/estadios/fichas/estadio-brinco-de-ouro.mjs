@@ -279,7 +279,7 @@ export default {
       { pts: [[-134, -45], [-134, 42], [-114, 42], [-114, -45]], cor: '#b9b3a4' },
       /* o campo de terra atrás do tobogã e a passagem dele até a Av. Guarani, pela fileira de árvores */
       { pts: TERRA, cor: '#c99a6c' },
-      { pts: [[72, -112], [74, -140]], larg: 9, cor: '#b9b3a4' }
+      { pts: [[72, -112], [73.4, -129.6]], larg: 9, cor: '#b9b3a4' }
     ],
     /* (o meio do estádio fica sem o piso da esplanada do mapa, que cobria o gramado largo em volta do campo) */
     furo: FRENTE,

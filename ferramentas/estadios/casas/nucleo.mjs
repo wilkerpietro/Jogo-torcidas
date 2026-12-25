@@ -11,7 +11,8 @@
      janelas.mjs    3. as janelas e as portas, no vão da parede
      verde.mjs      4. a vegetação na frente
      acabamento.mjs 5. os muros, as grades, os portões, os detalhes
-     calcada.mjs    6. a calçada, trecho por trecho, e 7. os itens dela (postes, bueiros, meio-fio...)
+     chao.mjs       6. a rua e a calçada, trecho por trecho (o meio-fio, o desenho da pedra, a pintura do asfalto)
+     rua.mjs        7. os itens da calçada (postes, bueiros, tampas, placas...)
      casa.mjs       junta tudo; modelos.mjs, as casas inventadas dos lotes; cardapio.mjs, a lista de tudo
 
    Aqui: o contorno no chão (u, v, em metros do quadro da ficha), o quadro da parede (x da esquerda pra direita de quem
@@ -86,7 +87,7 @@ export class Malha {
   grupo(materiais) { const G = new THREE.Group();
     for (const [m, g] of this.g) { if (!g.pos.length) continue; const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(g.cor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); geo.computeVertexNormals(); if (g.nor) { const N = geo.attributes.normal.array; for (let i = 0; i < N.length; i++) if (g.nor[i] === g.nor[i]) N[i] = g.nor[i]; }
-      const me = new THREE.Mesh(geo, materiais(m)); me.castShadow = !(m === 'vidro' || /^(piso_|sujeira_|escorrido_|sombra_)/.test(m)); me.receiveShadow = true; if (/^(sujeira_|escorrido_|sombra_)/.test(m)) me.renderOrder = 2; me.userData.material = m; G.add(me); }
+      const me = new THREE.Mesh(geo, materiais(m)); me.castShadow = !(m === 'vidro' || /^(asfalto|r_|t_|sujeira_|escorrido_|sombra_)/.test(m)); me.receiveShadow = true; if (/^(r_|t_|sujeira_|escorrido_|sombra_)/.test(m)) me.renderOrder = /^r_/.test(m) ? 1 : 2; me.userData.material = m; G.add(me); }
     return G; } }
 
 /* ---- O QUADRO DA PAREDE: de a (a ponta esquerda, vista de fora) a b (a direita) ----

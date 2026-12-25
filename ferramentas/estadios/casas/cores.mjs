@@ -3,7 +3,7 @@
 
    Na ficha, `cores` diz cada parte por um texto: a superfície e a cor, em qualquer ordem — "tijolo", "reboco palha",
    "#e6dab9", "tijolo pintado branco gelo", "pedra irregular", "azul colonial" —, com o nome da PALETA ou o hex da foto:
-     parede, parede2, lados (as paredes dos lados), fundo, andares { "0": …, "1": … }, faixas [{ z0, z1, x0, x1, cor, relevo }],
+     parede, parede2, lados (as paredes dos lados), fundo, andares { "0": …, "1": … }, faixas [{ z0, z1, x0, x1, cor, relevo, lado, volume, cru, sobe }],
      barrado { h, cor } (o rodapé pintado, tão comum), platibanda, base, telha (TELHAS_COR ou a superfície e a cor), capa (a
      cumeeira), testeira, forro, calha, laje, rufo, coluna, guarda, grade, madeira, marquise, borda, chamine, escada,
      volumes { "torre": …, "1": … } (pelo tipo ou pela ordem), manchas: limpa | leve | media | forte (o respingo no pé da
@@ -66,7 +66,11 @@ export function livres(w, x0, x1, z0, z1) { let r = [[Math.max(0, x0), Math.min(
 export function pintar(B, pl, spec, c) { const lei = leitor(spec, pl), s = spec.cores || {}, N = { limpa: null, leve: 'leve', media: 'media', forte: 'forte' }, m = N[c.manchas];
   for (const w of pl.paredes) { const Q = quadroDe(pl.q, w), topo = Math.min(...w.perfil.map(p => p[1])), frente = w.lado === 'frente';
     if (s.barrado && w.z0 < 0.3) { const h = s.barrado.h || 0.9, k = ler(s.barrado.cor, [c.parede[0], escurecer(c.parede[1], 0.25)]); for (const [a, b, z0, z1] of livres(w, 0, w.L, w.z0, Math.min(topo, w.z0 + h))) caixa(B, Q, k[0], a, b, 0, 0.02, z0, z1, k[1], 'FC'); }
-    for (const f of [].concat(s.faixas || [])) { if (f.lado !== 'todos' && (f.lado ? f.lado !== w.lado : !frente)) continue; const zb = lei.z(f.z0 || 0), z0 = Math.max(zb, w.z0), z1 = Math.min(f.z1 != null ? lei.z(f.z1) : zb + (f.h || 0.3), topo + (w.topo ? 0 : 0.01)), X0 = f.x0 != null ? lei.x(f.x0, w) : 0, X1 = f.x1 != null ? lei.x(f.x1, w) : w.L; if (z1 <= z0) continue; const k = ler(f.cor), rel = f.relevo != null ? f.relevo : 0.012; for (const [a, b, c0, c1] of livres(w, X0, X1, z0, z1)) caixa(B, Q, k[0], a, b, 0, rel, c0, c1, k[1], rel > 0.02 ? 'FCBED' : 'F'); }
+    /* (a faixa: na frente, como se lê na elevação; nos lados — ou com `cru` —, em metros da quina da frente e do chão; `sobe`
+       { n, dz } repete pra cima; `volume`, só num volume; `relevo` grande faz a sacada, o brise) */
+    for (const f0 of [].concat(s.faixas || [])) { if (f0.lado !== 'todos' && (f0.lado ? f0.lado !== w.lado : !frente)) continue; if (f0.volume != null && !(w.volume && (pl.volumes.indexOf(w.volume) === f0.volume || w.volume.t === f0.volume))) continue; const cru = f0.cru || (f0.lado && f0.lado !== 'frente' && f0.lado !== 'todos');
+      for (let v = 0; v < (f0.sobe ? f0.sobe.n : 1); v++) { const dz = f0.sobe ? f0.sobe.dz * v : 0, f = f0, zb = cru ? (f.z0 || 0) + dz : lei.z((f.z0 || 0) + dz), z0 = Math.max(zb, w.z0), z1 = Math.min(f.z1 != null ? (cru ? f.z1 + dz : lei.z(f.z1 + dz)) : zb + (f.h || 0.3), topo + (w.topo ? 0 : 0.01)); let X0 = f.x0 != null ? (cru ? f.x0 : lei.x(f.x0, w)) : 0, X1 = f.x1 != null ? (cru ? f.x1 : lei.x(f.x1, w)) : w.L; if (cru && w.lado === 'esq' && f.x0 != null) [X0, X1] = [w.L - X1, w.L - X0]; X0 = Math.max(0, X0); X1 = Math.min(w.L, X1);
+        if (z1 <= z0 + 0.01 || X1 <= X0) continue; const k = ler(f.cor), rel = f.relevo != null ? f.relevo : 0.012; for (const [a, b, c0, c1] of livres(w, X0, X1, z0, z1)) caixa(B, Q, k[0], a, b, 0, rel, c0, c1, k[1], rel > 0.02 ? 'FCBED' : 'F'); } }
     if (m && w.corpo !== false) { if (w.z0 < 0.3) { const hh = 0.8; for (const [a, b, z0, z1] of livres(w, 0, w.L, w.z0, w.z0 + hh)) if (z0 < w.z0 + 0.05) decalque(B, Q, 'sujeira_' + m, a, b, z0, z1, w.z0, hh, 4, w.a[0] + w.a[1]); }
       const plano = w.perfil.length === 2 && Math.abs(w.perfil[0][1] - w.perfil[1][1]) < 0.02; if (plano && (pl.T.forma === 'laje' || pl.T.forma === 'embutido' || w.nivel < pl.n - 1 || m !== 'leve')) { const hh = Math.min(1.6, topo - w.z0); for (const [a, b, z0, z1] of livres(w, 0, w.L, topo - hh, topo)) decalque(B, Q, 'escorrido_' + m, a, b, z0, z1, topo - hh, hh, 5, w.a[0] * 3); } } } }
 /* o decalque: a textura de alfa (4 m de largura por 1 da altura), na faixa [zb, zb + h] */

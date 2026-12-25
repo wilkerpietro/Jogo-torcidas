@@ -145,9 +145,11 @@ function assentosDe(ficha, paraPx, s) {
    aqui é do lado de fora. */
 /* AS CASAS MEDIDAS UMA POR UMA (dono, 25/12/2026: "refeitos do zero com o passo a passo"): arredores/<id>.casa_a_casa.json, se
    o estádio já tem; a cena com as variantes de clube usa as do estádio */
-const _casas = new Map();
+const _casas = new Map(), _chao = new Map();
 async function comCasas(ficha) { const id = String(ficha.id || '').split('@')[0]; if (!_casas.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.casa_a_casa.json?t=' + Date.now()); if (r.ok) c = (await r.json()).casas; } catch (e) { } _casas.set(id, c); }
-  if (_casas.get(id)) ficha.arredores.casas = _casas.get(id); return ficha; }
+  /* (e o chão da rua, lido no Street View: arredores/<id>.chao.json) */
+  if (!_chao.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.chao.json?t=' + Date.now()); if (r.ok) c = await r.json(); } catch (e) { } _chao.set(id, c); }
+  if (_casas.get(id)) ficha.arredores.casas = _casas.get(id); if (_chao.get(id)) ficha.arredores.chao = _chao.get(id); return ficha; }
 window.assarArredores = async function (id) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
   /* (a cena tem a área da cena do estádio, 3072 × 2048, na proporção do quadro dos arredores) */
@@ -202,7 +204,7 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
      ia pro GLB e ficava em cima da rua — 24/12/2026) */
   const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo); await texturasDasCasas();
   /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
   /* (`parte`: 'estadio' ou 'arredores', pra caber em arquivos menores; sem ela, os dois juntos) */
   const raiz = new THREE.Group(); raiz.name = id + (parte ? '-' + parte : '');

@@ -46,6 +46,23 @@ usadas e alteradas à vontade):
 
 A folha de bananeira (v_banana) é desenhada.
 
+**O chão** (`pisos.py`), também do ambientCG, CC0:
+
+| aqui | material |
+|---|---|
+| p_sextavado, p_ondulado | PavingStones075, PavingStones071 |
+| p_placas, p_placas_mato | PavingStones038, PavingStones112 |
+| p_osso, p_concregrama | PavingStones135, PavingStones053 |
+| p_paralelo, p_paralelo_mato, p_leque | PavingStones119, PavingStones138, PavingStones048 |
+| p_pedra, p_seixo | PavingStones054, PavingStones134 |
+| asfalto, asfalto_liso | Asphalt027C, Asphalt025C |
+| cimento_velho, p_riscado | Asphalt031 |
+| brita, terra_batida | Gravel035, Gravel032 |
+| t_redonda, t_ferro, t_quadrada, t_dupla | ManholeCover003, 006, 011, 007 |
+
+Desenhadas pelo `pisos.py`: a pedrinha da calçada portuguesa, o paver em espinha, o caquinho, o ladrilho hidráulico, o piso
+tátil, o risco do cimento e a tinta gasta da rua.
+
 **Desenhadas pelo `gerar.py`** (nossas): azulejo, cerâmica 10 × 10, pastilha, porcelanato, ACM, bloco, tijolo baiano,
 canjiquinha, telha de amianto, chapa trapezoidal, porta de enrolar, ripado, grafiato, granito, mármore, e as manchas do tempo
 (`respingo.png`, no pé da parede, e `escorrido.png`, de cima).

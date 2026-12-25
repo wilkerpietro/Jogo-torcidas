@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """GRAVA A FICHA CASA POR CASA de um estádio em arredores/<id>.casa_a_casa.json.
 
-  python3 ferramentas/estadios/casas/gravar.py <id> FICHAS.json PASTA_FOTOS [--tirar=12,18]
+  python3 ferramentas/estadios/casas/gravar.py <id> FICHAS.json PASTA_FOTOS [--tirar=12,18] [--desvios=PASTA_SV/desvios.json]
 
 FICHAS.json: {"<n>": {nota, formato, cores, janelas, verde, acabamento, calcada, rua, ...}}: as chaves que vierem trocam as da
 casa (as outras ficam). PASTA_FOTOS (casas_fotos.py): de lá vem a parede da frente (a régua da planta) e a câmera com que
-as medidas da fachada foram lidas (`camera`: [x, y] na planta; `lido`: o plano y de cada elevação). --tirar: apaga casas."""
+as medidas da fachada foram lidas (`camera`: [x, y] na planta; `lido`: o plano y de cada elevação). --tirar: apaga casas.
+--desvios: as leituras feitas ANTES do `casas_fotos.py alinhar` ganham o desvio da foto (`desvio`: [du, dv]; leitura.mjs põe
+cada peça no lugar certo com ele); as que foram feitas depois (info.json diz `alinhada`) não precisam."""
 import json, os, sys
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent; ARR = AQUI.parent / 'arredores'
@@ -25,6 +27,13 @@ for k, f in novo.items():
         i = json.loads(info.read_text())
         if i.get('frente_ordenada') and 'frente' not in f: c['frente'] = i['frente_ordenada']
         if i.get('camera'): c['camera'] = i['camera']; c['lido'] = {'fachada': 0, 'muro': i.get('plano_do_muro') or 0}
+if OPT.get('desvios'):
+    DV = json.loads(Path(OPT['desvios']).read_text()); CH = list(json.loads((Path(OPT['desvios']).parent / 'panos.json').read_text()))
+    for k, c in D['casas'].items():
+        info = Path(FOTOS) / k / 'info.json'
+        if not info.exists() or not c.get('camera'): continue
+        i = json.loads(info.read_text()); fr = (i.get('fotos') or {}).get('frente') or {}; d = DV.get(fr.get('chave') or (CH[fr['pano'] - 1] if fr.get('pano') else None)); c.pop('desvio', None)
+        if d and not i.get('alinhada'): c['desvio'] = [d['du'], d['dv']]; c.pop('dx', None)
 for k in (OPT.get('tirar') or '').split(','): D['casas'].pop(k.strip(), None)
 D['casas'] = {k: D['casas'][k] for k in sorted(D['casas'], key=lambda x: (not x.isdigit(), int(x) if x.isdigit() else 0, x))}
 linhas = ',\n'.join('%s: %s' % (json.dumps(k), json.dumps(v, ensure_ascii=False, separators=(', ', ': '))) for k, v in D['casas'].items())

@@ -1,6 +1,6 @@
 # O cardápio das casas
 
-Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 571 itens.
+Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 706 itens.
 
 ## Parte 1: O formato
 
@@ -657,3 +657,154 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `item_bicicleta` — Bicicleta encostada
 - `item_vasos_parede` — Vasos na parede
 - `item_gaiola` — Gaiola
+
+## Parte 6: A calçada
+
+**Piso da calçada** (41)
+
+- `piso_portuguesa` — Portuguesa lisa
+- `piso_portuguesa_branca` — Portuguesa branca
+- `piso_portuguesa_marrom` — Portuguesa marrom
+- `piso_portuguesa_ondas` — Portuguesa em ondas
+- `piso_portuguesa_mar` — Portuguesa de ondas deitadas
+- `piso_portuguesa_andorinhas` — Portuguesa de andorinhas
+- `piso_portuguesa_triangulos` — Portuguesa em triângulos
+- `piso_portuguesa_moldura` — Portuguesa com moldura branca
+- `piso_portuguesa_listras` — Portuguesa listrada
+- `piso_portuguesa_xadrez` — Portuguesa xadrez
+- `piso_portuguesa_losangos` — Portuguesa em losangos
+- `piso_portuguesa_estrelas` — Portuguesa de estrelas
+- `piso_paver_espinha` — Paver em espinha
+- `piso_paver_vermelho` — Paver vermelho
+- `piso_paver_retangular` — Paver retangular
+- `piso_paver_osso` — Paver osso
+- `piso_sextavado` — Bloquete sextavado
+- `piso_bloquete` — Bloquete ondulado
+- `piso_placas` — Placas de concreto
+- `piso_placas_mato` — Placas com mato na junta
+- `piso_cimento_placas` — Placas grandes de cimento
+- `piso_concregrama` — Concregrama
+- `piso_paralelepipedo` — Paralelepípedo
+- `piso_paralelepipedo_mato` — Paralelepípedo com mato
+- `piso_leque` — Paralelepípedo em leque
+- `piso_pedra` — Pedra irregular
+- `piso_seixo` — Seixo rolado
+- `piso_caquinho` — Caquinho de cerâmica
+- `piso_riscado` — Cimento riscado
+- `piso_ladrilho` — Ladrilho hidráulico
+- `piso_ladrilho_vermelho` — Ladrilho hidráulico vermelho
+- `piso_cimento` — Cimentado
+- `piso_cimento_velho` — Cimento velho
+- `piso_granito` — Granito
+- `piso_porcelanato` — Porcelanato
+- `piso_terra` — Terra batida
+- `piso_grama` — Grama
+- `piso_grama_placas` — Placas na grama
+- `piso_grama_passeio` — Passeio entre gramas
+- `piso_brita` — Brita
+- `piso_asfalto_velho` — Asfalto velho na calçada
+
+**Meio-fio** (12)
+
+- `fio_caiado` — Meio-fio caiado (branco e sem tinta)
+- `fio_branco` — Meio-fio branco
+- `fio_amarelo` — Meio-fio amarelo
+- `fio_amarelo_branco` — Meio-fio amarelo e branco
+- `fio_cimento` — Meio-fio de cimento
+- `fio_granito` — Meio-fio de granito
+- `fio_quebrado` — Meio-fio quebrado
+- `fio_nenhum` — Sem meio-fio
+- `rebaixo` — Rebaixo de garagem
+- `emenda` — Emenda de dois pisos
+- `calcada_mato` — Calçada tomada de mato
+- `canteiro_meio` — Canteiro do meio da avenida
+
+**Pintura da rua** (15)
+
+- `pintura_dupla_amarela` — Linha dupla amarela
+- `pintura_amarela` — Linha amarela
+- `pintura_tracejada_amarela` — Tracejada amarela
+- `pintura_branca` — Linha branca
+- `pintura_tracejada_branca` — Tracejada branca
+- `pintura_faixa_pedestre` — Faixa de pedestre
+- `pintura_retencao` — Linha de retenção
+- `pintura_texto` — Palavra no chão
+- `pintura_seta` — Seta
+- `pintura_vaga` — Marca de vaga
+- `pintura_vagas` — Vagas riscadas
+- `pintura_vaga_deficiente` — Vaga de deficiente
+- `pintura_zebrado` — Zebrado
+- `pintura_lombada` — Lombada
+- `pintura_ciclofaixa` — Ciclofaixa
+
+## Parte 7: Os itens da calçada
+
+**Item da calçada** (67)
+
+- `rua_poste` — Poste de concreto
+- `rua_poste_trafo` — Poste com transformador
+- `rua_poste_luz` — Poste com braço de luz
+- `rua_poste_quadrado` — Poste de seção quadrada
+- `rua_poste_madeira` — Poste de madeira
+- `rua_poste_metal` — Poste metálico de iluminação
+- `rua_poste_praca` — Poste de praça
+- `rua_placa_rua` — Placa com o nome da rua
+- `rua_placa_pare` — Placa de PARE
+- `rua_placa_estacionar` — Proibido estacionar
+- `rua_placa_preferencia` — Dê a preferência
+- `rua_placa_velocidade` — Limite de velocidade
+- `rua_placa_sentido` — Sentido obrigatório
+- `rua_placa_lombada` — Aviso de lombada
+- `rua_placa_pedestre` — Aviso de pedestre
+- `rua_placa_onibus` — Placa do ponto de ônibus
+- `rua_placa_azul` — Placa de estacionamento
+- `rua_semaforo` — Semáforo
+- `rua_semaforo_pedestre` — Semáforo de pedestre
+- `rua_boca_de_lobo` — Boca de lobo com grelha
+- `rua_bueiro_guia` — Boca de lobo na guia
+- `rua_grelha` — Grelha na sarjeta
+- `rua_tampa_redonda` — Tampa redonda
+- `rua_tampa_ferro` — Tampa de ferro
+- `rua_tampa_quadrada` — Tampa quadrada
+- `rua_tampa_dupla` — Tampa dupla
+- `rua_tampa_cimento` — Tampa de cimento
+- `rua_tampa_amarela` — Tampa de moldura amarela
+- `rua_tampa_hidrante` — Tampa de hidrante
+- `rua_registro` — Registro de água
+- `rua_lixeira_grade` — Cesto de lixo de grade
+- `rua_papeleira` — Papeleira
+- `rua_container` — Container de lixo
+- `rua_saco_lixo` — Sacos de lixo
+- `rua_entulho` — Entulho
+- `rua_cacamba` — Caçamba
+- `rua_gola_quadrada` — Gola de árvore quadrada
+- `rua_gola_redonda` — Gola de árvore redonda
+- `rua_canteiro_mureta` — Canteiro de mureta
+- `rua_vaso_concreto` — Vasão de concreto
+- `rua_toco` — Toco de árvore
+- `rua_pedra` — Pedra grande
+- `rua_planta` — Planta na calçada
+- `rua_banco_concreto` — Banco de concreto
+- `rua_banco_madeira` — Banco de madeira
+- `rua_mesa_jogo` — Mesa de jogo de concreto
+- `rua_mesa_bar` — Mesa de bar com cadeiras
+- `rua_orelhao` — Orelhão
+- `rua_hidrante` — Hidrante
+- `rua_caixa_coleta` — Caixa de coleta amarela
+- `rua_armario` — Armário de telefonia
+- `rua_banca` — Banca de jornal
+- `rua_quiosque` — Quiosque
+- `rua_ponto_onibus` — Abrigo de ônibus
+- `rua_frade` — Frade de concreto
+- `rua_frade_metal` — Balizador de metal
+- `rua_esfera` — Esfera de concreto
+- `rua_bloco_concreto` — Bloco de concreto
+- `rua_cone` — Cone
+- `rua_cavalete` — Cavalete
+- `rua_placa_cavalete` — Placa em cavalete
+- `rua_paraciclo` — Paraciclo
+- `rua_tatil_alerta` — Piso tátil de alerta
+- `rua_tatil_rumo` — Piso tátil de direção
+- `rua_rampa_carro` — Rampinha de carro na sarjeta
+- `rua_trilho_grade` — Gradil de pedestre
+- `fiacao` — A fiação entre os postes
