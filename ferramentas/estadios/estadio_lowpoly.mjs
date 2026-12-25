@@ -1820,8 +1820,14 @@ export function construir(THREE, ficha) {
     for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n, fm = (i + 0.5) / n;
       barra(noArco(f0), noArco(f1), esp, cor, g);
       /* (os tirantes só onde o arco já passou da altura do telhado) */
-      if (noArco(fm)[2] > base + 3) { barra(noArco(f0), noTelhado(fm), esp * 0.22, cor, g); barra(noTelhado(fm), noArco(f1), esp * 0.22, cor, g);
+      if (!ar.escoras && noArco(fm)[2] > base + 3) { barra(noArco(f0), noTelhado(fm), esp * 0.22, cor, g); barra(noTelhado(fm), noArco(f1), esp * 0.22, cor, g);
         if (i > 0 && noArco((i - 0.5) / n)[2] > base + 3) barra(noTelhado((i - 0.5) / n), noTelhado(fm), esp * 0.3, cor, g); } }
+    /* `escoras: { n, abre, pes: [[distância, altura], ...], esp }` (o Nilton Santos no satélite, 25/12/2026): em vez dos tirantes no
+       plano do arco, em cada um dos `n` nós saem duas pernas pra cada `pe`, que pousam no telhado a `distância` metros da linha do
+       arco (positiva pra dentro do estádio) e `abre` metros pra cada lado */
+    if (ar.escoras) { const es = ar.escoras, m = es.n || 10, ab = (es.abre || 5) / L; for (let i = 1; i < m; i++) { const f = i / m, a = noArco(f);
+      for (const [d, h] of es.pes) { if (a[2] < h + 2) continue; const pe = g2 => [u0 + (u1 - u0) * g2 + nx * d, v0 + (v1 - v0) * g2 + ny * d, h];
+        for (const q of [-1, 1]) barra(a, pe(f + q * ab), es.esp || 0.6, cor, g); } } }
     if (ar.pilar !== false) for (const [u, v] of [ar.de, ar.ate]) { const pl = ar.pilar || {}, r = pl.r || 2.6, cp = pl.cor || '#d3d3cd';
       const cil = (raio, h, y, c) => { const m = sombra(new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, h, 14), mat(c))); m.position.set(u, y + h / 2, -v); cena.add(m); };
       cil(r, ar.pe, 0, cp); cil(r + 1.1, 1.2, ar.pe * 0.66, '#e6e6e1'); cil(r + 0.25, 3, ar.pe - 1.5, '#eeeeea'); }

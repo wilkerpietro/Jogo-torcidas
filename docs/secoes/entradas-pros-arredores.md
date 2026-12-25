@@ -22,3 +22,5 @@
 | Canindé | (-92; -16), o pátio da esquerda | (40; -74), o pátio da Marginal | (93; 16), o estacionamento da direita | leitura minha |
 | Ulrico Mursa | (60; -48), o prédio da entrada | (66; 38), o estacionamento | (40; -52), a avenida | leitura minha |
 | São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
+| Serrinha | (92; -47), o portão do tobogã | (84; 52), a quina das cadeiras | (-104; -43), a ponta da geral, na avenida | leitura minha |
+| Nilton Santos | (-155; -5), a rampa da esquerda | (17; 127), o prédio do oeste | (143; 67), a quina do estacionamento | marcas do dono, no meio do campo novo |

@@ -45,7 +45,7 @@ const LUZES = v => [{ u: -6, v, w: 64, d: 1.2, h: 4.6, y: 36, cor: '#e9ebe6', co
 const O0 = 25, O1 = 159, L0 = 204, L1 = 331;
 
 export default {
-  id: 'estadio-serra-dourada', nome: 'Serra Dourada', clubes: ['goias', 'vila-nova'], norte: 9.1, vazado: 0.3, folga: 20,
+  id: 'estadio-serra-dourada', nome: 'Serra Dourada', clubes: [] /* (dono, 25/12/2026: "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora") */, norte: 9.1, vazado: 0.3, folga: 20,
   chao: { cor: '#a39c8c' },
   /* (o campo de 105 x 68 dentro da pista, como no projeto) */
   campo: { corMargem: '#4f9150', corFosso: '#8f9aa5', pista: { dentro: { a: 78.5, b: 38.5, r: 38.5 }, fora: { a: 89, b: 49, r: 49 }, cor: '#c8573f', raias: 8 } },
