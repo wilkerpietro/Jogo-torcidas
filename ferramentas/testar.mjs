@@ -323,7 +323,8 @@ async function umaBriga(pg, nome) {
     (0, eval)('(' + fonte + ')')({ riv: r.id, nome: r.nome, ali: ali.id, cid, bairro: b, defesa });
   }, [PORTAS[nome].toString()]);
   /* na tela, com desenho, até 1 s de cena (a primeira em 3D carrega o cenário antes) */
-  await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J; return J && J.t > 1; }, null, { timeout: 20000 }).catch(() => {});
+  /* (no ramo da luta a briga abre perguntando como vai ser o bote: vale o "Começar") */
+  await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J, b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); return J && J.t > 1; }, null, { timeout: 20000 }).catch(() => {});
   const a = await pg.evaluate(() => { const J = TO.diaJogo.ponte.J; return { aberta: document.body.classList.contains('em-cena'), n: J ? J.discos.length : 0, t: J ? J.t : 0,
     nos: J ? J.discos.filter(d => d.doJogador).length : 0, fora: J ? J.discos.filter(d => d.vivo && !d.entrou && !d.sumiu && !TO.diaJogo.arredores.caminhavel(d.x, d.y)).length : 0 }; });
   exigir(a.aberta && a.n > 1, 'a cena não abriu');
