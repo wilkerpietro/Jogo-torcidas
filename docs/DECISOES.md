@@ -19518,6 +19518,120 @@ As casas desenhadas entram depois dos prédios do mapa, com o número seguinte, 
 
 **A cota.** Cada panorama gasta uns 24 pedaços. Uns 40 panoramas cobrem a 1ª fileira de um estádio, cerca de 1.000 pedaços, como no Mineirão (984) e no Beira-Rio (960). Os 31 estádios dão uns 31 mil pedaços, ou três dias da cota (14 mil por dia do Pacífico, num contador só para todas as frentes).
 
+## Couto Pereira pelas fotos do dono (24/12/2026)
+
+**O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que não fazem sentido". Sem perguntar nada:
+decidir, documentar e ir até o fim.
+
+**As fotos.** São doze: seis de dentro (zip_interna_1 e 2, web_interna_3 a 6) e seis de fora (zip_externa_1 a 6), mais os
+dois satélites (o de perto, a 3 px/m, e o de longe, a 1 px/m), já no quadro da ficha (`norte: 309.4`).
+- **Descartadas:** a zip_externa_1 e a zip_externa_2. As duas são do estádio antigo: a Mauá ainda sem telhado e as curvas de
+  cadeira verde e branca. A segunda é o mesmo estado, visto de trás da curva da esquerda, com o cemitério e a cúpula.
+- **Valeram:**
+  - a zip_interna_1 e a web_interna_5: a social de frente. Mostram os blocos verdes e brancos dos dois lances, o C F C, a
+    tribuna vinho no alto do meio e o forro de nove painéis, cinza e verde-escuro, um sim um não. Mostram também as duas
+    torres nas pontas e a escada verde entre a ponta da social e a curva;
+  - a zip_interna_2: a social vista de debaixo do telhado da Mauá, com as treliças e o forro claro dele, e as torres brancas;
+  - a web_interna_3: as três alturas da curva de concreto, com as duas galerias. Dela saíram as alturas dos lances;
+  - a web_interna_4 e a web_interna_6: a Mauá. Mostram os dois lances de cadeira cinza-azulada, a faixa verde na frente do de
+    cima, o muro branco com o CORITIBA FOOT BALL CLUB e o escudo na ponta, o vidro dos camarotes, a caixa de vidro na ponta de
+    u positivo e a fileira de luzes na beira do telhado;
+  - a zip_externa_3 e a zip_externa_5: as aéreas do canto da social com a curva da direita. Mostram a fachada da curva com o
+    nome do estádio, a torre na quina de trás, o prédio do clube em L e o estacionamento;
+  - a zip_externa_4: a fachada da curva de perto, que deu as faixas;
+  - a zip_externa_6: a aérea de noite. Mostra os postes de luz atrás das pontas da Mauá, a caixa de vidro e a torre.
+
+**O satélite inclina.** O que é alto aparece deslocado pra baixo e pra esquerda: uns 0,2 a 0,4 m pra cada metro de altura em
+u e uns 0,4 em v. A curva da esquerda sai esticada e a da direita apertada, o telhado da social esconde o lance de baixo dela,
+e o da Mauá aparece uns 9 m pra baixo e pra esquerda. Por isso o que é alto foi medido pela média dos dois lados, que cancela
+a inclinação, e conferido com o contorno do mapa.
+
+**Os nomes estavam trocados.** A ficha chamava a de cima de Mauá e a de baixo de social coberta. Pelo mapa e pelas fotos:
+- em cima fica a SOCIAL (o Setor Evangelino da Costa Neves), a do CFC, de telhado escuro dobrado;
+- embaixo fica a MAUÁ, colada na Rua Mauá, de telhado reto e claro.
+
+**O que mudou por dentro.**
+- **As curvas** são de concreto, sem cadeira, em três lances com duas galerias.
+  - Os cantos agora são concêntricos, centrados em (±42, ±6); antes eram (±42, ±0,5).
+  - A frente foi ajustada pelo satélite (a = 90, b = 55,5, r = 48; erro médio abaixo de 1 m) e fica a 90,4 m do meio.
+  - Os raios a partir do centro do canto: 48,4 (frente), 52,6 (fim do lance de baixo), 53,9 (fim da 1ª galeria), 58,6 (fim
+    do lance do meio), 59,6 (fim da 2ª galeria) e 69,2 (fim do lance de cima, 111,2 m do meio).
+  - A marquise verde vai até 73 (115 m do meio). O fundo, ajustado com a inclinação corrigida, sai simétrico em ±114,75; o
+    mapa dá 116,2 e 114,9.
+  - As alturas: o lance de baixo de 1,2 a 4, a galeria a 4,2, o do meio de 6 a 9,7, a galeria a 10, o de cima de 12,2 a
+    18,4. O muro passa 2,4 m da última fileira, e a laje da marquise fica a 20,8 m, com 1,3 m de espessura.
+  - As escadas e as divisas são verdes, as bocas ficam atrás da frente dos lances do meio e de cima, e a frente de cada lance
+    é escura embaixo (o vão da galeria) e verde em cima.
+  - Perto da Mauá, as pontas das curvas têm a cadeira dela (até −32° e 212° a partir do centro do canto).
+  - As curvas acabam em u = ±70 do lado da Mauá, onde a frente da curva passa por (±70, −45,5), e em u = ±56,75 do lado da
+    social.
+- **A fachada das curvas**, de baixo pra cima: o térreo de azulejo cinza recuado, com os pilares verdes a cada 6,5 m, a faixa
+  verde, a fileira de janelas, a faixa branca e a estrutura verde do lance de cima. Na curva da direita, virados pro
+  estacionamento, vão o escudo e o ESTÁDIO MAJOR ANTÔNIO COUTO PEREIRA. O telão fica em cima da marquise da curva da
+  esquerda, do lado da Mauá.
+- **A social:**
+  - o lance de baixo vai de v 45,5 a 53 (altura de 1,2 a 4,6) e de u −56,75 a 56,75, em sete blocos: branco, verde, branco,
+    o verde comprido do meio (com o túnel e os bancos na frente), branco, verde, branco;
+  - a galeria fica a 4,9 m;
+  - o lance de cima vai de v 55 a 71 (altura de 6,6 a 15,4), em nove blocos. No meio ficam o C branco no verde, o F verde no
+    branco e o C de novo, e a tribuna vinho nas últimas fileiras, de u −10 a 8,6. Atrás vem o vidro dos camarotes;
+  - o prédio de trás tem 19,6 m e acompanha o fundo curvo do telhado.
+- **O telhado da social** é uma `coberturasAnel`, e não mais um bloco.
+  - A beira da frente fica em v 54,2, de u −59,5 a 59,5. O fundo é curvo: 79 m nas pontas e 88,2 no meio (o contorno do mapa
+    dá 77,4 e 88,4).
+  - A frente sobe em asa de gaivota: 26,2 m no meio e 22 nas pontas. O fundo fica a 21,2 e 19,8.
+  - Em cima, a chapa escura dobrada (`bojo`). Embaixo, o forro de nove painéis e a fileira de refletores na beira da frente.
+- **As torres** ficam nas quinas de trás, em (±61,8, 75,5), fora das duas arquibancadas e coladas na ponta do telhado (antes
+  estavam em (−67, 60) e (58, 60)). São brancas, de 40 m, com o painel verde virado pro campo e os refletores a 46 m.
+- **A Mauá:**
+  - o lance de baixo vai de v −45,5 a −55,5 (altura de 1,2 a 5,3), a galeria fica a 5,6 m e o lance de cima vai de −57,3 a
+    −71 (altura de 7,6 a 15,4), de u −70 a 70;
+  - a cadeira é cinza-azulada, e a frente do lance de cima tem a faixa verde;
+  - no muro branco vão o CORITIBA FOOT BALL CLUB e o escudo, e acima deles o vidro dos camarotes;
+  - a caixa de vidro fica na ponta de u positivo, e um poste de refletor atrás de cada ponta;
+  - o telhado é uma `coberturasAnel` reta, de u −52 a 53 e de v −47 a −75,8, com 24,6 m na frente e 23,6 atrás. A metade da
+    frente é mais escura, como no satélite, e há a testeira branca, as treliças de aço por baixo e a fileira de luzes.
+- **Em volta, na cena de dentro:** as ruas e os prédios do mapa (OpenStreetMap), o terreno do clube com o estádio de furo e
+  o prédio do clube em L. Saíram as ruas inventadas em u ±128 e as casas.
+- **O jogo ficou como estava:** os setores, os túneis e as torcidas continuam nas arquibancadas.
+
+**O chão é um só.** Na primeira assada saíram cinco ilhas, por três motivos:
+- a social ficou solta, com o vão de 0,75 m até a curva;
+- a torre, ainda no lugar velho, entrava no lance de cima da curva da esquerda e isolava a ponta dele;
+- as pontas finas das galerias, junto da Mauá, viravam ilhas de uma célula.
+
+O que resolveu:
+- a curva acaba na mesma reta da social (u ±56,75; no satélite a frente começa em ±57,5, e o vão da escada verde não entra);
+- a torre foi pra quina de trás;
+- a galeria da Mauá vai até ±71,5, debaixo da ponta das galerias.
+
+**Os arredores.** As marcas do dono ficaram como estavam: o quadro, o corte, as chegadas, as entradas e os postos.
+- **O recorte do estádio** é o mesmo de antes: o arco de 77,4 m dos cantos antigos, escrito à parte. Com os cantos novos ele
+  ia até 83,4 m na Mauá e comia a calçada da Rua Mauá junto da entrada 2. A marquise nova cabe nele; passa no máximo 0,2 m,
+  na ponta da Mauá.
+- **O prédio do clube** agora são as duas alas do contorno do mapa, atrás da social e junto da curva. Antes era a caixa
+  inteira de 50 × 38 m, que entrava na social e na torre.
+- **O santuário** tem o telhado redondo branco, como no satélite; antes ia de telha.
+
+**Conferência.** A ficha nova dá:
+- na cena de dentro: "chão: um só · marcadores fora da ilha maior: nenhum";
+- nos arredores: "caminho até o portão: todos".
+
+O gerador não mudou.
+
+**O que ainda fica diferente:**
+- a inclinação do satélite deixa uma dúvida de uns 1 m no que é alto;
+- as galerias das curvas são chão aberto com a frente escura embaixo. De verdade o lance de cima passa por cima da galeria,
+  como um vão coberto, e o gerador não faz esse balanço;
+- a chapa dobrada do telhado da social é o `bojo` de cada gomo; a de verdade é mais funda;
+- do lado da social, a ponta da curva fica 0,75 m mais perto que no satélite, pro chão ser um só. O contorno do mapa ainda
+  sugere que o lance de cima acaba uns metros antes no fundo; ficou a medida do satélite;
+- não foram pintadas as faixas de patrocinador da fachada das curvas, o nome de patrocinador do setor da Mauá e o letreiro do
+  comércio no prédio do clube;
+- o fundo da social ficou liso, porque nenhuma foto mostra ele de perto;
+- o escudo pintado no gramado, que é de dia de jogo, não entrou.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

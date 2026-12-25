@@ -37789,7 +37789,7 @@ window.__ARREDORES = {
  "estadio-couto-pereira": {
   "nome": "Couto Pereira",
   "escala": 6.123,
-  "imagem": "img/cenas/arredores_estadio_couto_pereira.webp?v=9680b6ea",
+  "imagem": "img/cenas/arredores_estadio_couto_pereira.webp?v=9eaafb8d",
   "largura": 2536,
   "altura": 2472,
   "celula": 8,
@@ -37821,8 +37821,8 @@ window.__ARREDORES = {
     "id": "mandante3",
     "rot": "3º ESCALÃO MANDANTE",
     "lado": "mandante",
-    "x": 2050,
-    "y": 2134,
+    "x": 2142,
+    "y": 2448,
     "entrada": "ent_p2"
    },
    {
@@ -37928,8 +37928,8 @@ window.__ARREDORES = {
     "raio": 34
    },
    {
-    "x": 2050,
-    "y": 2134,
+    "x": 2142,
+    "y": 2448,
     "raio": 34
    },
    {
@@ -37950,7 +37950,7 @@ window.__ARREDORES = {
   ],
   "assentos": {
    "mandante1": {
-    "x": 2000,
+    "x": 1981,
     "y": 1609,
     "raio": [
      -1,
@@ -37960,37 +37960,37 @@ window.__ARREDORES = {
      0,
      -1
     ],
-    "prof": 179
+    "prof": 20
    },
    "mandante2": {
-    "x": 717,
-    "y": 1788,
+    "x": 722,
+    "y": 1786,
     "raio": [
      0.96,
-     -0.28
+     -0.27
     ],
     "dir": [
-     0.28,
+     0.27,
      0.96
     ],
-    "prof": 181
+    "prof": 21
    },
    "mandante3": {
-    "x": 1057,
-    "y": 1996,
+    "x": 1068,
+    "y": 1982,
     "raio": [
-     0.59,
-     -0.81
+     0.58,
+     -0.82
     ],
     "dir": [
-     0.81,
-     0.59
+     0.82,
+     0.58
     ],
-    "prof": 215
+    "prof": 35
    },
    "visitante1": {
-    "x": 713,
-    "y": 1382,
+    "x": 723,
+    "y": 1385,
     "raio": [
      0.94,
      0.34
@@ -37999,24 +37999,24 @@ window.__ARREDORES = {
      -0.34,
      0.94
     ],
-    "prof": 184
+    "prof": 38
    },
    "visitante2": {
-    "x": 756,
-    "y": 1323,
+    "x": 761,
+    "y": 1326,
     "raio": [
-     0.9,
-     0.44
+     0.89,
+     0.45
     ],
     "dir": [
-     -0.44,
-     0.9
+     -0.45,
+     0.89
     ],
-    "prof": 189
+    "prof": 39
    },
    "visitante3": {
-    "x": 680,
-    "y": 1447,
+    "x": 695,
+    "y": 1451,
     "raio": [
      0.97,
      0.24
@@ -38025,7 +38025,7 @@ window.__ARREDORES = {
      -0.24,
      0.97
     ],
-    "prof": 182
+    "prof": 39
    }
   }
  },
