@@ -1072,6 +1072,49 @@ OpenStreetMap), `andar_tudo: [du, dv]` no `.aproximar.json` anda o mapa inteiro 
 Se o satélite tem véu (a telha de barro sai malva e todo telhado é lido como laje ou amianto: a Vila Belmiro),
 `casas_streetview.py ... --veu=R,G,B`, com a telha típica medida nele, puxa só essa cor até o barro antes de medir.
 
+**A fachada peça por peça** (dono, 25/12/2026: "Você tá com preguiça de modelar casa por casa, refaça tudo isso olhando pro
+padrão que o street view oferece pra fazer detalhadamente" e "Amplie o cardápio de detalhes das casas se for preciso"). A
+ficha da casa (andares, térreo, cores) dá a caixa; a foto de frente dá a casa:
+1. `python3 ferramentas/blender/casas_fachadas.py <id> <pasta do Street View> <saída> [--casas=19,20]`: pra cada casa com a
+   parede da foto (`frente`), o panorama que a vê de frente e a mesma câmera na cena do jogo (`ferramentas/estadios/
+   vistas.js`, com o servidor na porta 8799 ou `--porta=`); as folhas `<saída>/folha_NN.jpg` põem a foto e o jogo lado a
+   lado, 4 casas por folha. `--escolha=ARQ.json` troca o panorama ou o enquadramento de uma casa (a árvore, o caminhão).
+2. Olhando a foto, a casa vai descrita em `arredores/<id>.fachadas.json` (`{"casas": {"<número>": {...}}}`, o número do
+   prédio no `.osm.mjs`, o mesmo do `casas.json`): a `fachada` e o que a foto de frente corrige na ficha (`n`, `h`,
+   `terreo`, `parede`, `parede2`, `onde2`, `telhado`, `teto`).
+3. `aproximar_arredores.py <id>` põe a fachada no mapa de perto; `casas_fachadas.py` de novo mostra o resultado. Repetir até
+   a casa do jogo ser a da foto.
+O CARDÁPIO (desenhado por `ferramentas/estadios/casa.mjs`). As posições na parede são vistas da rua: `x` de 0 (a ponta
+esquerda) a 1 (a direita), o meio da peça, ou `xm` em metros da ponta esquerda; `z` em metros acima do chão do andar; `w` e
+`h` em metros; as cores em `#rrggbb`. Vários iguais numa fila: `n` e `de`/`ate` (frações; cada um no meio do seu pedaço).
+- `muro` (o da beira da calçada; `null` — sem muro; sem a chave, pelo térreo da ficha): `tipo` liso | chapisco | tijolo |
+  pedra | grade | gradil | mureta_grade | vidro | elemento_vazado | cerca_viva | tela (o alambrado); `h`; `cor`; `rev` (o revestimento do liso:
+  tijolo, pedra, pastilha, granito, concreto...); `capa` (a cor da pingadeira de cima); `mureta` (a altura dela); `grade_cor`;
+  `pilares` `{cada, larg, h, cor, rev}`; `topo` nada | grade | lancas | cerca_eletrica | concertina | telhinha (`topo_cor`);
+  `sebe` `{h, fundo, cor, atras}` (a cerca viva no canteiro da calçada; `atras: true`, a de dentro, atrás da grade); `lados: true` (o muro volta até a casa); `alem`,
+  `alem_esq`, `alem_dir` (m que ele passa da casa pros lados); `itens`: `portao` (`tipo` enrolar | basculante | barras |
+  chapa | lambri | vazado | madeira | lanca; `cor`; `h`), `porta` (`tipo` chapa | grade | madeira | vidro), `caixa_correio`,
+  `interfone`, `numero`, `relogio_luz`, `placa` (`texto`: a cor das letras; `cores`: as manchas do desenho), `arvore`,
+  `arbusto`, `cobertura` (do muro até a casa, por cima do portão: `forma` arco | reta, `w`, `h`, `sobe`, `cor`,
+  `colunas: false`). `recuo` (na `fachada`): a distância da casa à calçada, se a medida não servir.
+- `andares` (de baixo pra cima; faltando, os de cima repetem o último dado — com um só dado, os de cima saem pelo padrão, as
+  janelas de alumínio; `{}` é a parede lisa, sem nada):
+  `h`, `cor`, `rev` (reboco | tijolo | pedra | pastilha | azulejo | madeira | granito | concreto | vidro | cobogo | chapa (a
+  ondulada) | veneziana (a industrial)) e `itens`:
+  `janela` (`forma` reta | arco | redonda | basculante; `esquadria`, `vidro`, `folhas`, `bandeira`, `grade` (a cor),
+  `veneziana` (aberta dos lados, a cor), `fechada` (a veneziana fechada, a cor), `moldura` (a cor do requadro), `peitoril`,
+  `semPeitoril`); `porta` (`tipo` madeira | almofadada | vidro | chapa | grade | dupla; `arco`; `bandeira`; `cor`;
+  `moldura`); `portao` (como no muro; `aberta` de 0 a 1 na de enrolar); `vitrine` (`passo` dos montantes, `porta`); `vao` (a
+  abertura escura: a garagem aberta, a varanda funda; `moldura`); `faixa` (o friso deitado; `relevo` em m, `rev`); `painel`
+  (um pedaço de revestimento); `letreiro` (`texto`, `cores`); `toldo` (`listras`, `fundo`); `marquise` (`fundo`,
+  `colunas`); `sacada` e `varanda` (`fundo`, `guarda` grade | balaustre | vidro | alvenaria, `cor`, `cor_laje`); `coluna`
+  (`fundo`, `redonda`); `ar` (o ar-condicionado); `floreira`; `cobogo`; `numero`; `placa`; `luminaria`; `grafite`.
+- `telhado`: `cumeeira` paralela (à parede da foto: a água cai pra rua) | travessa (o oitão pra rua); `aguas` 1 (`cai`
+  frente | fundo) | 2 | 4; `caimento` (graus); `beiral` (m; a parede entra isso, o contorno é o do telhado visto de cima;
+  `forro`, a cor de baixo); `chamine` `{x, cor, larg, h, lado}` (na água da frente; `lado: "fundo"`, na de trás); `platibanda` (m da parede da foto acima do beiral); `caixa: false` (sem a
+  caixa d'água na laje).
+Faltando peça no cardápio pra uma casa, o cardápio cresce (`casa.mjs` e esta lista), não a casa vira outra.
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):

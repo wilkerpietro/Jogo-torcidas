@@ -35,6 +35,7 @@
    de cada rua, onde couber.
    ========================================================= */
 import { raioDe } from './estadio_lowpoly.mjs';
+import { anel, predioDaCasa } from './casa.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
 const M = 34 / 1.75;
@@ -75,6 +76,20 @@ export function preparar(ficha) {
   for (let q = 0; q < piso.length; q++) if (piso[q]) ocup[q] = 1;
   /* OS LOTES: andando por cada rua, dos dois lados, um lote onde couber (o fundo encolhe se bater em alguma coisa) */
   const rnd = semente(ar.semente || 7), lotes = [];
+  /* (o quintal da frente não é lote: no mapa com as casas do Street View — 20 fichas ou mais —, a casa inventada nascia no
+     jardim, entre a calçada e a casa de verdade — o Brinco de Ouro, na Av. Guarani, de recuo de 8 a 10 m. Fica vazio o lote
+     que pega o jardim de um prédio do mapa: de cada parede que dá pra rua a até 12 m, o chão entre ela e a calçada (o da
+     esquina, de frente pra rua do lado, caía no jardim da casa da avenida). O sorteio anda como se o lote tivesse nascido, pra
+     os outros lotes não mudarem) */
+  const doMapa = osm.predios.filter(p => p.casa).length >= 20 ? new Uint8Array(GW * GH) : null;
+  if (doMapa) { for (const p of osm.predios) pintarPoli(p.pts, 1, doMapa);
+    for (const p of osm.predios) { const pts = p.pts, n = pts.length, c = pts.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]);
+      for (let i = 0; i < n; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % n], L = Math.hypot(bx - ax, by - ay); if (L < 1) continue;
+        let nx = (by - ay) / L, ny = -(bx - ax) / L; if (nx * ((ax + bx) / 2 - c[0]) + ny * ((ay + by) / 2 - c[1]) < 0) { nx = -nx; ny = -ny; }
+        for (let s = 0.25; s < L; s += 0.5) { const raio = [];
+          for (let k = 0.5; k <= 12; k += 0.5) { const q = cel(ax + (bx - ax) * s / L + nx * k, ay + (by - ay) * s / L + ny * k); if (q < 0) break;
+            if (via[q]) { for (const r of raio) doMapa[r] = 3; break; } if (doMapa[q] === 1) break; raio.push(q); } } } } }
+  const noRecuo = (fu, fv, tx, ty, nx, ny, w, d) => { for (let a = 0.25; a < d; a += 0.5) for (let b = -w / 2 + 0.25; b < w / 2; b += 0.5) { const q = cel(fu + tx * b + nx * a, fv + ty * b + ny * a); if (q >= 0 && doMapa[q] === 3) return true; } return false; };
   const cabe = (fu, fv, tx, ty, nx, ny, w, d) => { for (let a = 0.5; a < d; a += 1) for (let b = -w / 2 + 0.5; b < w / 2; b += 1) { const q = cel(fu + tx * b + nx * a, fv + ty * b + ny * a); if (q < 0 || ocup[q]) return false; } return true; };
   const marcar = (fu, fv, tx, ty, nx, ny, w, d) => { for (let a = 0; a <= d; a += 0.5) for (let b = -w / 2; b <= w / 2; b += 0.5) { const q = cel(fu + tx * b + nx * a, fv + ty * b + ny * a); if (q >= 0) ocup[q] = 2; } };
   for (const r of ruas) { if (r.tipo === 'pedestrian' || r.tipo === 'service' || r.ponte || r.tunel) continue;
@@ -87,6 +102,7 @@ export function preparar(ficha) {
              das avenidas é a UFMG, o Mineirinho e a mata, sem casa) */
           if (ar.lotesSo && !ar.lotesSo.some(pg => dentroPoli(pg, fu, fv))) { s += 2; continue; }
           let d = 0; for (const dd of [d0, d0 * 0.75, 10.5, 8]) if (cabe(fu, fv, tx, ty, nx, ny, w, dd)) { d = dd; break; }
+          if (d && doMapa && noRecuo(fu, fv, tx, ty, nx, ny, w, d)) { rnd(); rnd(); s += w; continue; }
           if (d) { marcar(fu, fv, tx, ty, nx, ny, w, d); const h = rnd(), g = rnd();
             const o = eixo ? (h < 0.28 ? { tipo: 'casa', placa: true, alt: 3.7 } : h < 0.5 ? { tipo: 'sobrado', placa: true, alt: 6.8 } : h < 0.72 ? { tipo: 'predio', alt: 9 + 3 * Math.floor(g * 3), placa: g < 0.5 } : h < 0.8 ? { tipo: 'galpao', alt: 6 } : { tipo: 'sobrado', alt: 6.4 })
                            : (h < 0.5 ? { tipo: 'casa', alt: 3.3 } : h < 0.86 ? { tipo: 'sobrado', alt: 6.4 } : h < 0.95 ? { tipo: 'predio', alt: 9 + 3 * Math.floor(g * 2) } : { tipo: 'casa', placa: true, alt: 3.7 });
@@ -198,66 +214,8 @@ export function preparar(ficha) {
   return { ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
 }
 
-/* ---- O PRÉDIO DA FICHA DAS CASAS (casas_streetview.py): a parede até a altura medida e o telhado visto de cima ----
-   telha    o de barro, em duas águas: a cumeeira no meio do retângulo justo do contorno, no sentido comprido, com 27° de
-            caimento (até 4 m), e os oitões da cor da parede;
-   fibro    o de amianto, em duas águas baixas (10°); metal: o galpão, quase plano (7°);
-   laje     plana, com a platibanda de 0,9 m (a beira de cima na cor da parede, que de cima desenha o contorno do prédio) e a
-            caixa d'água: a de concreto (com a casa de máquinas) no prédio de 4 andares ou mais, a de plástico na casa. */
-const anel = pts => { const a = pts.map(q => [q[0], q[1]]); if (a.length > 2 && Math.hypot(a[0][0] - a[a.length - 1][0], a[0][1] - a[a.length - 1][1]) < 1e-6) a.pop(); return a; };
-/* o retângulo de menor área que cobre o contorno (pelas direções das paredes): o meio, o eixo comprido e a meia largura curta */
-function retanguloJusto(pts) { let m = null;
-  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.4) continue;
-    const tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L; let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const q of pts) { const x = q[0] * tx + q[1] * ty, y = -q[0] * ty + q[1] * tx; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
-    const area = (a1 - a0) * (b1 - b0); if (!m || area < m.area) m = { area, tx, ty, a0, a1, b0, b1 }; }
-  const ac = (m.a0 + m.a1) / 2, bc = (m.b0 + m.b1) / 2, cu = ac * m.tx - bc * m.ty, cv = ac * m.ty + bc * m.tx;
-  return (m.a1 - m.a0 >= m.b1 - m.b0) ? { cu, cv, ex: m.tx, ey: m.ty, comp: (m.a1 - m.a0) / 2, meia: (m.b1 - m.b0) / 2 } : { cu, cv, ex: -m.ty, ey: m.tx, comp: (m.b1 - m.b0) / 2, meia: (m.a1 - m.a0) / 2 }; }
-/* o pedaço do contorno onde f >= 0 (Sutherland–Hodgman, um semiplano) */
-const cortar = (pts, f) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], fa = f(a), fb = f(b);
-    if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
-const misturar = (h1, h2, t) => { const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16), c = k => Math.round(((a >> k) & 255) * (1 - t) + ((b >> k) & 255) * t);
-  return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
-function predioDaCasa(THREE, T, P, pts0, ca, grupo, mat, sombra) {
-  const pts = anel(pts0), h = ca.h, parede = ca.parede || '#d6d2c6', teto = ca.teto || '#8f8d88';
-  if (pts.length < 3) return;
-  const tris = q => THREE.ShapeUtils.triangulateShape(q.map(x => new THREE.Vector2(x[0], x[1])), []).map(t => t.map(i => q[i]));
-  /* a parede, do chão à altura */
-  const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
-  grupo.add(sombra(new THREE.Mesh(g, mat(parede, { flatShading: true }))));
-  const r = retanguloJusto(pts), nx = -r.ey, ny = r.ex, s = q => (q[0] - r.cu) * nx + (q[1] - r.cv) * ny;
-  if (ca.telhado !== 'laje') {
-    const inc = ca.telhado === 'telha' ? 0.51 : ca.telhado === 'fibro' ? 0.18 : 0.12, sobe = Math.min(r.meia * inc, 4), meia = Math.max(r.meia, 0.5);
-    const z = q => h + sobe * Math.max(0, 1 - Math.abs(s(q)) / meia);
-    for (const lado of [1, -1]) { const m = cortar(pts, q => lado * s(q)); if (m.length < 3) continue;
-      for (const t of tris(m)) T.tri(P(t[0][0], t[0][1], z(t[0]) + 0.03), P(t[1][0], t[1][1], z(t[1]) + 0.03), P(t[2][0], t[2][1], z(t[2]) + 0.03), teto);
-      /* (os oitões: da altura da parede até a água, onde a parede não é beiral) */
-      for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length], za = z(a), zb = z(b);
-        if ((Math.abs(s(a)) < 1e-3 && Math.abs(s(b)) < 1e-3) || (za - h < 0.03 && zb - h < 0.03)) continue;
-        T.quad(P(a[0], a[1], h), P(b[0], b[1], h), P(b[0], b[1], zb), P(a[0], a[1], za), parede); } }
-    return; }
-  /* a laje, a platibanda e a caixa d'água */
-  for (const t of tris(pts)) T.tri(P(t[0][0], t[0][1], h + 0.02), P(t[1][0], t[1][1], h + 0.02), P(t[2][0], t[2][1], h + 0.02), teto);
-  let ar2 = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; ar2 += a[0] * b[1] - b[0] * a[1]; }
-  const sg = ar2 > 0 ? 1 : -1, PL = 0.9, LB = 0.35, borda = misturar(parede, '#9a968c', 0.25);
-  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
-    const ix = -(b[1] - a[1]) / L * sg * LB, iy = (b[0] - a[0]) / L * sg * LB, a2 = [a[0] + ix, a[1] + iy], b2 = [b[0] + ix, b[1] + iy];
-    T.quad(P(a[0], a[1], h), P(b[0], b[1], h), P(b[0], b[1], h + PL), P(a[0], a[1], h + PL), parede);
-    T.quad(P(a[0], a[1], h + PL), P(b[0], b[1], h + PL), P(b2[0], b2[1], h + PL), P(a2[0], a2[1], h + PL), borda);
-    T.quad(P(a2[0], a2[1], h + 0.02), P(b2[0], b2[1], h + 0.02), P(b2[0], b2[1], h + PL), P(a2[0], a2[1], h + PL), misturar(parede, '#6f6c66', 0.3)); }
-  /* a caixa d'água, no meio do retângulo justo (ou no meio do maior triângulo, se o meio cair fora), alinhada com ele */
-  if (ca.n < 2) return;
-  const grande = ca.n >= 4, cw = grande ? 2.2 : 0.8, cd = grande ? 1.6 : 0.8, ch = grande ? 2.6 : 1.3;
-  let cu = r.cu, cv = r.cv;
-  const dentro = (u, v) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > v) !== (yj > v) && u < (xj - xi) * (v - yi) / (yj - yi) + xi) c = !c; } return c; };
-  const cantos = (u, v, k) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [u + r.ex * cw * k * a + nx * cd * k * b, v + r.ey * cw * k * a + ny * cd * k * b]);
-  if (!dentro(cu, cv)) { let mx = 0; for (const t of tris(pts)) { const A = Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])); if (A > mx) { mx = A; cu = (t[0][0] + t[1][0] + t[2][0]) / 3; cv = (t[0][1] + t[1][1] + t[2][1]) / 3; } } }
-  const k = [1, 0.7, 0.5].find(k => cantos(cu, cv, k).every(q => dentro(q[0], q[1]))); if (!k) return;
-  const c = cantos(cu, cv, k), y0 = h + 0.02, y1 = h + ch * (k > 0.6 ? 1 : 0.8);
-  const corC = grande ? misturar(parede, '#bdbab2', 0.45) : (Math.round(cu * 7 + cv * 3) & 1 ? '#3f6fa8' : '#a9b0b2');
-  T.quad(P(c[0][0], c[0][1], y1), P(c[1][0], c[1][1], y1), P(c[2][0], c[2][1], y1), P(c[3][0], c[3][1], y1), grande ? misturar(teto, '#c9c6be', 0.5) : corC);
-  for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4]; T.quad(P(a[0], a[1], y0), P(b[0], b[1], y0), P(b[0], b[1], y1), P(a[0], a[1], y1), corC); } }
-
+/* ---- O PRÉDIO DA FICHA DAS CASAS (casas_streetview.py): a parede, a fachada (a da foto do Street View peça por peça, ou
+   pelo térreo da ficha), o muro da frente e o telhado — casa.mjs ---- */
 /* ---- A FICHA GENÉRICA (dono, 24/12/2026: "aplique os modelos genéricos às demais casas do maracanã") ----
    A casa que o mapa não tem — a do lote — sai pelo mesmo prédio das casas medidas no Street View (predioDaCasa), com a ficha
    de uma casa de verdade do bairro sorteada (pelo lugar do lote) entre as do mesmo tamanho: a térrea entre as de 1 andar, o
@@ -325,15 +283,25 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   const T = Malha(); let comCasa = 0;
   const fichasDoMapa = osm.predios.filter(p => p.casa).map(p => p.casa);
   const sorteio = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); };
+  /* (a fachada das casas: a frente é a parede que dá na rua ou no piso; a empena, a colada no contorno de outro prédio) */
+  const ptsDoLote = l => { const w = l.w / 2 - 0.15, d = l.d - 0.15;
+    return [[l.u - l.tx * w, l.v - l.ty * w], [l.u + l.tx * w, l.v + l.ty * w], [l.u + l.tx * w + l.nx * d, l.v + l.ty * w + l.ny * d], [l.u - l.tx * w + l.nx * d, l.v - l.ty * w + l.ny * d]]; };
+  const ptsLotes = fichasDoMapa.length >= 20 ? lotes.map(ptsDoLote) : [], pegadas = [];
+  for (const q of ptsLotes.concat(osm.predios.filter(p => p.tipo !== 'stadium').map(p => p.pts))) { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+    for (const x of q) { a0 = Math.min(a0, x[0]); a1 = Math.max(a1, x[0]); b0 = Math.min(b0, x[1]); b1 = Math.max(b1, x[1]); } pegadas.push({ q, a0, a1, b0, b1 }); }
+  const baldes = new Map(), bk = (i, j) => i * 100003 + j;
+  for (const g of pegadas) for (let i = Math.floor(g.a0 / 16); i <= Math.floor(g.a1 / 16); i++) for (let j = Math.floor(g.b0 / 16); j <= Math.floor(g.b1 / 16); j++) {
+    const k = bk(i, j); if (!baldes.has(k)) baldes.set(k, []); baldes.get(k).push(g); }
+  const ctx = { naRua: (u, v) => { const k = prep.cel(u, v); return k >= 0 && (prep.via[k] > 0 || prep.piso[k] > 0); },
+    colado: (u, v, eu) => (baldes.get(bk(Math.floor(u / 16), Math.floor(v / 16))) || []).some(g => g.q !== eu && u >= g.a0 && u <= g.a1 && v >= g.b0 && v <= g.b1 && dentroPoli(g.q, u, v)) };
   if (fichasDoMapa.length >= 20) {
     /* (o lote vem depois do vizinho dele na mesma calçada: se a ficha sorteada for a mesma do vizinho, sorteia de novo — duas
-       casas gêmeas lado a lado) */
+       casas gêmeas lado a lado. A frente do lote é a parede da calçada, a primeira) */
     let antes = null;
-    for (const l of lotes) { const n = l.tipo === 'casa' ? 1 : l.tipo === 'sobrado' ? 2 : Math.max(3, Math.round(l.alt / 3)), w = l.w / 2 - 0.15, d = l.d - 0.15, s = sorteio(l.u, l.v);
-      const pts = [[l.u - l.tx * w, l.v - l.ty * w], [l.u + l.tx * w, l.v + l.ty * w], [l.u + l.tx * w + l.nx * d, l.v + l.ty * w + l.ny * d], [l.u - l.tx * w + l.nx * d, l.v - l.ty * w + l.ny * d]];
+    lotes.forEach((l, il) => { const n = l.tipo === 'casa' ? 1 : l.tipo === 'sobrado' ? 2 : Math.max(3, Math.round(l.alt / 3)), s = sorteio(l.u, l.v), pts = ptsLotes[il];
       let ca = fichaGenerica(fichasDoMapa, n, l.tipo === 'galpao', s);
       if (antes && ca.parede === antes.parede && ca.teto === antes.teto) ca = fichaGenerica(fichasDoMapa, n, l.tipo === 'galpao', (s + 0.5) % 1);
-      predioDaCasa(THREE, T, P, pts, ca, grupo, mat, sombra); antes = ca; casas++; comCasa++; } }
+      predioDaCasa(THREE, T, P, pts, Object.assign({ lado: 0 }, ca), grupo, mat, sombra, ctx); antes = ca; casas++; comCasa++; }); }
   else if (casasMod) { casasMod.OPCOES_CASAS.tudoLowPoly = true; const destino = { casas: [] };
     for (const l of lotes) { let ang = Math.atan2(l.nx, l.ny); if (Math.abs(ang) < 1e-4) ang = 1e-4;
       const lote = { ang, vf: 1, cx: (l.u + l.nx * l.d / 2) * M, cy: -(l.v + l.ny * l.d / 2) * M, w: l.w * M, h: l.d * M, tipo: l.tipo, alt: l.alt * M, nobre: false };
@@ -349,7 +317,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
      redor") — sobe os andares dele, com a parede da cor vista na rua e o telhado do tipo e da cor vistos de cima */
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue;
     const o = (ar.predios && ar.predios[p.nome]) || {};
-    if (p.casa && !o.h) { predioDaCasa(THREE, T, P, p.pts, p.casa, grupo, mat, sombra); comCasa++; continue; }
+    if (p.casa && !o.h) { predioDaCasa(THREE, T, P, p.pts, p.casa, grupo, mat, sombra, ctx); comCasa++; continue; }
     /* (o prédio de casa que o mapa tem e a ficha não — fora da região medida —, onde o mapa traz as fichas: pela ficha genérica,
        com os andares do mapa; o galpão, de mais de 250 m², entre os de metal e de fibrocimento. A arquibancada, a cobertura e a
        igreja ficam como estão. Com `lotesSo`, só lá dentro: no Mineirão, fora do São José é a UFMG e o Mineirinho, não casa) */
@@ -358,7 +326,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
       const n = +p.andares || (+p.altura ? Math.max(1, Math.round(+p.altura / 3)) : p.tipo === 'apartments' ? 12 : 2), pm = pm_;
       let A = 0; for (let i = 0; i < pm.length; i++) { const a = pm[i], b = pm[(i + 1) % pm.length]; A += (a[0] * b[1] - b[0] * a[1]) / 2; }
       const mu = mu_, mv = mv_;
-      predioDaCasa(THREE, T, P, p.pts, fichaGenerica(fichasDoMapa, n, GALPOES.has(p.tipo) && Math.abs(A) > 250, sorteio(mu, mv)), grupo, mat, sombra); comCasa++; continue; }
+      predioDaCasa(THREE, T, P, p.pts, fichaGenerica(fichasDoMapa, n, GALPOES.has(p.tipo) && Math.abs(A) > 250, sorteio(mu, mv)), grupo, mat, sombra, ctx); comCasa++; continue; }
     const h = o.h || (+p.altura) || (+p.andares ? +p.andares * 3 : p.tipo === 'apartments' ? 36 : 7);
     const sh = new THREE.Shape(p.pts.map(q => new THREE.Vector2(q[0], q[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
     grupo.add(sombra(new THREE.Mesh(g, mat(o.cor || (p.tipo === 'apartments' ? '#d6d2c6' : '#b9b4a8'), { flatShading: true }))));

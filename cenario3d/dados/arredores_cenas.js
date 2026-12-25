@@ -12296,7 +12296,7 @@ window.__ARREDORES = {
  "estadio-brinco-de-ouro": {
   "nome": "Brinco de Ouro",
   "escala": 6.426,
-  "imagem": "img/cenas/arredores_estadio_brinco_de_ouro.webp?v=43307851",
+  "imagem": "img/cenas/arredores_estadio_brinco_de_ouro.webp?v=c02ef2a8",
   "largura": 2744,
   "altura": 2296,
   "celula": 8,

@@ -1,0 +1,18 @@
+{"sobre": "A fachada de cada casa peça por peça, pela foto de frente dela no Street View (ferramentas/blender/casas_fachadas.py): o muro da frente, cada andar com o revestimento e cada porta, janela, portão, sacada no lugar, e o telhado; e o que a foto de frente corrige na ficha (casas.json). O número é o do prédio no estadio-brinco-de-ouro.osm.mjs. O cardápio está em ferramentas/estadios/COMO_MODELAR.md (A fachada peça por peça).",
+"casas": {
+"14": {"fachada": {"muro": {"tipo": "chapisco", "h": 2.3, "cor": "#a19d93", "alem": 6},
+  "andares": [{"cor": "#a39d90", "rev": "concreto"}, {"cor": "#a39d90", "rev": "concreto", "itens": [{"t": "vitrine", "x": 0.5, "w": 2.8, "z": 0.6, "h": 1.4, "passo": 0.9}]}]}},
+"19": {"parede": "#a5573a", "fachada": {"muro": {"tipo": "liso", "h": 2.6, "cor": "#efefeb", "capa": "#e6e6e1", "pilares": {"cada": 2.6, "larg": 0.12, "cor": "#e2e2dd"}, "sebe": {"h": 0.8}, "alem": 3},
+  "andares": [{"rev": "tijolo", "itens": [{"t": "janela", "x": 0.3, "w": 1.4}, {"t": "janela", "x": 0.7, "w": 1.4}]}],
+  "telhado": {"cumeeira": "paralela", "beiral": 0.6, "chamine": {"x": 0.45, "cor": "#9c5438"}}}},
+"20": {"fachada": {"muro": {"tipo": "tijolo", "h": 1.7, "cor": "#a8573b", "capa": "#f2f1ec", "pilares": {"cada": 0, "larg": 0.35, "cor": "#f0efea"},
+    "itens": [{"t": "portao", "x": 0.18, "w": 1.3, "h": 2.0, "tipo": "barras", "cor": "#f2f1ec"}, {"t": "caixa_correio", "x": 0.42, "z": 1.1}]},
+  "andares": [{"rev": "tijolo", "itens": [{"t": "porta", "x": 0.18, "w": 1.1, "h": 2.3, "arco": true, "tipo": "vidro", "moldura": "#f2f1ec"}, {"t": "janela", "x": 0.5, "w": 1.4, "h": 1.3, "forma": "arco", "esquadria": "#f2f1ec", "moldura": "#f2f1ec"}]},
+    {"rev": "tijolo", "itens": [{"t": "janela", "n": 3, "de": 0.04, "ate": 0.5, "w": 0.9, "h": 1.5, "z": 0.7, "forma": "arco", "esquadria": "#f2f1ec", "grade": "#f2f1ec", "moldura": "#f2f1ec"},
+      {"t": "sacada", "x": 0.76, "w": 3.2, "fundo": 0.8, "guarda": "balaustre", "cor": "#f2f1ec"}, {"t": "porta", "x": 0.76, "w": 1.6, "h": 2.2, "tipo": "vidro"}]}],
+  "telhado": {"cumeeira": "paralela", "beiral": 0.8, "forro": "#f2f1ec"}}},
+"21": {"fachada": {"muro": {"tipo": "liso", "h": 2.5, "cor": "#dfe2dc", "capa": "#d4d7d1", "pilares": {"cada": 4.2, "larg": 0.6, "cor": "#c27556", "rev": "tijolo", "h": 2.6},
+    "itens": [{"t": "porta", "x": 0.42, "w": 1.0, "h": 2.1, "tipo": "chapa", "cor": "#eeeeea"}, {"t": "placa", "x": 0.6, "z": 2.55, "w": 5.5, "h": 1.1, "cor": "#23324c", "texto": "#f4f4f0", "cores": ["#e0412f", "#f2b632", "#3aa35b", "#2f7fc1"]}],
+    "sebe": {"h": 0.9}},
+  "andares": [{}, {"itens": [{"t": "janela", "n": 3, "de": 0.1, "ate": 0.9, "w": 1.6, "h": 1.2}]}]}}
+}}

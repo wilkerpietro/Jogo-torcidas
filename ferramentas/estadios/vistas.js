@@ -1,0 +1,28 @@
+/* AS VISTAS DE RUA DA CENA DOS ARREDORES (a mesma que o assar.js monta), de onde se pedir — a foto de frente de cada casa no
+   jogo, pra pôr ao lado da do Street View (ferramentas/blender/casas_fachadas.py):
+     node ferramentas/estadios/vistas.js PORTA FICHA VISTAS.json PASTA
+   FICHA: o caminho da ficha avulsa a partir da raiz (ferramentas/estadios/fichas/<id>.mjs) ou o id da do fichas.mjs; VISTAS.json: [{ nome, v: [u, altura, v,
+   alvo u, alvo altura, alvo v, abertura vertical em graus] }, ...]; grava PASTA/<nome>.jpg (1280×720). Não grava nada no jogo. */
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
+const fs = require('fs'), path = require('path');
+const [, , PORTA, FICHA, ARQ, SAIDA] = process.argv;
+if (!SAIDA) { console.log('uso: node ferramentas/estadios/vistas.js PORTA FICHA VISTAS.json PASTA'); process.exit(1); }
+const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
+(async () => {
+  const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
+  pg.on('pageerror', e => console.log('ERRO', e.message));
+  /* (a ficha avulsa pelo caminho dela; a do fichas.mjs pelo id) */
+  const avulsa = /\.mjs$/.test(FICHA);
+  await pg.goto('http://127.0.0.1:' + PORTA + '/ferramentas/estadios/bancada.html' + (avulsa ? '?ficha=/' + FICHA.replace(/^\/+/, '') : ''), { waitUntil: 'load' });
+  await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
+  const id = avulsa ? await pg.evaluate(() => window.SO_FICHA) : FICHA;
+  await pg.evaluate(v => { window.VISTAS = v; }, VISTAS.map(x => x.v));
+  const r = await pg.evaluate(id => window.assarArredores(id), id);
+  fs.mkdirSync(SAIDA, { recursive: true });
+  (r.pertos || []).forEach((d, i) => fs.writeFileSync(path.join(SAIDA, VISTAS[i].nome + '.jpg'), Buffer.from(d.split(',')[1], 'base64')));
+  /* (os lotes das casas inventadas, pra conferir onde nasceram: PASTA/lotes.json) */
+  fs.writeFileSync(path.join(SAIDA, 'lotes.json'), JSON.stringify(await pg.evaluate(() => window.LOTES || [])));
+  console.log(id, (r.pertos || []).length, 'vistas em', SAIDA);
+  await nav.close();
+})();

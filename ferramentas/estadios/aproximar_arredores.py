@@ -51,7 +51,8 @@ Sem pedaços (`pedacos: []`), o mapa sai igual, e o mapa de perto só leva as ca
 "Manter e cortar o quadro").
 Pra experimentar sem mexer nos arquivos do estádio: APROX_CFG=<outro .json> APROX_SAIDA=<outra saída>.
 Se existir arredores/<id>.casas.json (casas_streetview.py juntar), cada prédio leva a ficha dele (`casa`: andares, altura,
-térreo, paredes, telhado e a parede da frente, que anda junto).
+térreo, paredes, telhado e a parede da frente, que anda junto). Se existir arredores/<id>.fachadas.json (a fachada peça por
+peça pela foto de frente de cada casa, casas_fachadas.py), a casa leva a `fachada` e o que ela corrige na ficha.
 
   python3 ferramentas/estadios/aproximar_arredores.py estadio-maracana
 """
@@ -337,7 +338,12 @@ trilhos = list(OSM.get('trilhos', [])) if SEM else novas_linhas(OSM.get('trilhos
 # modelar as casas ao redor"): cada uma vai junto com o prédio dela — andares, altura, térreo, paredes e telhado
 CASAS = json.loads((ARR / (ID + '.casas.json')).read_text())['predios'] if (ARR / (ID + '.casas.json')).exists() else {}
 CAMPOS = ('n', 'h', 'terreo', 'parede', 'parede2', 'onde2', 'telhado', 'teto', 'frente')
-n_casa, n_errada = 0, 0
+# (a fachada peça por peça, pela foto de frente de cada casa — arredores/<id>.fachadas.json, casas_fachadas.py; dono,
+# 25/12/2026: "refaça tudo isso olhando pro padrão que o street view oferece pra fazer detalhadamente". A casa leva a
+# `fachada` e o que a foto de frente corrigiu na ficha: andares, altura, térreo, paredes, telhado)
+FACHADAS = json.loads((ARR / (ID + '.fachadas.json')).read_text()).get('casas', {}) if (ARR / (ID + '.fachadas.json')).exists() else {}
+CAMPOS_F = ('n', 'h', 'terreo', 'parede', 'parede2', 'onde2', 'telhado', 'teto', 'frente', 'fachada')
+n_casa, n_errada, n_fach = 0, 0, 0
 
 # os prédios: o de dentro de um pedaço anda inteiro; o que fica e é coberto sai
 predios, sai_p = [], 0
@@ -347,6 +353,8 @@ for k_, p in enumerate(OSM['predios']):
     ca = CASAS.get(str(k_))
     if ca and math.dist(ca['c'], (c.x, c.y)) > 1.5: n_errada += 1; ca = None   # (o número já é de outro prédio: o mapa mudou)
     if ca: p = dict(p, casa={k: ca[k] for k in CAMPOS if k in ca}); n_casa += 1
+    fz = FACHADAS.get(str(k_)) if ca else None
+    if fz: p['casa'].update({k: fz[k] for k in CAMPOS_F if k in fz}); n_fach += 1
     i = next((k for k, d in enumerate(DONO) if d.contains(c)), None)
     if i is not None:
         dx, dy = PED[i]['d']
@@ -357,6 +365,7 @@ for k_, p in enumerate(OSM['predios']):
     elif COBRE_P.intersects(q): sai_p += 1
     else: predios.append(p)
 if CASAS: log('casas do Street View: %d de %d prédios levam a ficha%s' % (n_casa, len(CASAS), ' (%d com o número trocado ficaram sem)' % n_errada if n_errada else ''))
+if FACHADAS: log('fachadas peça por peça: %d de %d' % (n_fach, len(FACHADAS)))
 
 # as áreas: recortadas (a esplanada do complexo fica com o buraco do pedaço que chegou); as de linha, como as ruas
 areas = list(OSM['areas']) if SEM else []
