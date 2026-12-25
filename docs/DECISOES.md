@@ -20433,6 +20433,188 @@ arredores tem agora 186 lotes (eram 205), porque os lotes de casa inventada não
 
 **Conferido.** A cena dos arredores dá "186 lotes, 186 casas, 0 falhas" e "caminho até o portão: todos".
 
+## Arena Fonte Nova pelas fotos do dono (24/12/2026)
+
+**O pedido.** "cada estádio tem 4 fotos panoramicas internas e 4 fotos panoramicas externas pra voce ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que nao fazem sentido". Sem perguntar nada:
+o que foi decidido fica aqui e no cabeçalho da ficha (`fichas/estadio-arena-fonte-nova.mjs`).
+
+**Como foi medido.** O satélite de 3 px/m lado a lado com a vista de cima assada na mesma escala, e o de 1 px/m pros
+arredores, os dois já no quadro da ficha.
+- O rumo continua o do contorno do gramado do OpenStreetMap, 178,8 graus. No satélite, o meio do campo cai 2 m pro sul e
+  0,8 m pro oeste do meio das marcas do dono, e tudo foi medido a partir do campo do satélite.
+- O satélite é oblíquo: o que é alto sai empurrado pro norte (e um pouco pro leste). A beira de fora da cobertura sai
+  18,5 m deslocada, e a boca 20,8 m: a boca é uns 12% mais alta que a beira de fora. Os semieixos foram medidos de uma
+  beira à outra, porque o deslocamento é igual dos dois lados, e a cobertura ficou centrada no campo.
+- As fotos de dentro (a de 2023, de um jogo do Bahia, e as de 2013) deram os níveis, as cores e as fileiras. As de fora
+  deram a fachada.
+
+**O que mudou por dentro.** São três níveis em ferradura, aberta no sul (pro Dique do Tororó), e a faixa dos camarotes:
+- **A beira do gramado** é o degrau da frente do nível de baixo, medido no buraco da boca.
+  - No fundo norte, fica a 64,5 m do meio, reta até 23 m de cada lado do eixo.
+  - Nas laterais, fica a 41 m, com os bancos de reserva encostados nela.
+  - O canto tem 18 m de raio. Antes era 61 × 42 m, com o canto de 26 m.
+- **O nível de baixo** tem 22 fileiras, de 1,6 a 9,4 m, verde-água.
+  - No lado aberto, ele passa por baixo da laje (a passagem cinza de ±24 graus).
+  - Não tem vomitório à vista.
+- **O mosaico** fica atrás do gol norte: cadeiras brancas e azuis, com as duas listras vermelhas atravessadas. Não consegui
+  ler as letras azuis grandes da foto, então ficou o salpicado das três cores, sem letra.
+- **O nível do meio** tem 8 fileiras, de 10,9 a 14,9 m.
+  - É do azul mais fechado, o único nível de tom diferente.
+  - Tem a testeira de LED azul e a caixa do vomitório na frente, uma por escada.
+- **Os camarotes** são duas fileiras de cadeiras azul-marinho na frente das salas de vidro, de montantes claros.
+- **O nível de cima** tem 18 fileiras, de 19,8 a 31,2 m, verde-água.
+  - A testeira é de LED azul: a faixa cor de vinho saiu.
+  - Os vomitórios ficam na frente.
+  - As colunas são perpendiculares à beira (`normal: true`) e vão até a linha dos pilares da fachada.
+- Os níveis do meio e de cima acabam a 30 graus do eixo, no lado aberto.
+
+Estimado: as alturas e a fundura de cada nível (a cobertura esconde a arquibancada no satélite, e as fileiras saíram das
+fotos) e onde acaba cada nível na boca da ferradura.
+
+**A cobertura.**
+- **A beira de fora** é a elipse de 126 × 107,6 m (eu tinha 132,5 × 105).
+- **A boca** tem 63,75 × 45,85 m nos fundos dos recortes e 61,35 × 43,45 m nos cabos.
+- **São 36 gomos, não 40.** Os cabos foram medidos um a um no satélite e são iguais nos quatro quadrantes:
+  - ficam mais juntos nos fundos (9,2 graus) e mais abertos nas laterais (13,7 graus);
+  - o meio de cada lado cai no meio de um gomo.
+- **São cinco fileiras de almofadas, não três:** a de dentro é recortada 2,4 m, e fora delas fica o anel chato de 8,7 m.
+- **As alturas** são estimadas pela razão dos deslocamentos e pela foto de fora: a beira de fora fica a 35,5 m e a boca a
+  39,9 m.
+- **Os mastros brancos** ficam em pé na boca (12 m), ligados em cima por um cabo de volta. Eu tinha posto no terço de fora.
+- **Por baixo** (pelas fotos de dentro): a passarela preta da luz perto da boca e o forro claro com a grade dos cabos.
+- **Os dois telões:** o do norte tem 14,5 × 10 m, a 22 m de altura; o do sul tem 10,5 × 6,5 m, a 25 m.
+- **Os apoios:** a cobertura se apoia nos pilares da fachada, e os pilares próprios dela, que o gerador punha na beira,
+  saíram.
+
+**A fachada.**
+- **Os 57 pilares brancos inclinados:** um em cada cabo e outro no meio de cada gomo, fora do lado aberto.
+  - No chão, eles saem 4 m pra dentro da linha das lâminas.
+  - Chegam a 35 m de altura 1,2 m pra fora dela: uns 5 m de inclinação.
+- **As lâminas brancas** ficam deitadas entre os pilares, em 14 faixas de 13,6 a 32,8 m de altura. Embaixo fica o andar
+  aberto, com os pisos a 6,5 e 12,4 m.
+- **A esplanada** é elevada a 6,5 m, tem 13 m de largura (até a elipse de 134 × 116 m) e dá a volta na ferradura.
+- **Os painéis vermelhos** ficam nas duas pontas da ferradura: lisos, de 23 m de altura, sem a marca do patrocinador.
+- **No lado aberto:**
+  - a laje envidraçada no alto do nível do meio, com as faixas brancas, em cima de 9 pilares cinza de 11,2 m;
+  - 11 pilares brancos finos até a cobertura;
+  - o letreiro ARENA FONTE NOVA, em vermelho, na frente da laje (o nome do patrocinador, que está na foto, não entra);
+  - as 11 tendas brancas da esplanada do sul.
+
+**Os arredores.** Saem do levantamento do OpenStreetMap e das marcas do dono, conferidos no satélite de 1 px/m
+(`ajusteArredores` da ficha):
+- **O edifício-garagem do norte** tem o estacionamento em cima.
+  - O teto é o concreto claro das vagas, com as 13 faixas de asfalto, uma a cada 12,8 m.
+  - Tem 8 m de altura: dois andares, como diz o mapa.
+- **O metrô** passa a oeste da Ladeira da Fonte das Pedras, no viaduto coberto de teto cor de ferrugem, em cima dos pilares.
+  No mapa ele é linha de trem, que os arredores não desenham.
+- **As matas das encostas** levam as árvores que o satélite mostra, em vez do verde liso: a do sudeste (atrás do
+  estacionamento), a do sudoeste e o bosque do nordeste.
+- **A escadaria cinza** desce da esplanada do sul pra rua.
+- **Na cena do estádio:** as praças, o estacionamento do sudoeste, as faixas de grama, as avenidas do Dique, a Ladeira, as
+  ruas de serviço e o edifício-garagem em três retângulos.
+- **As reservas** (seis contornos) são os lugares onde a casa inventada não nasce. Neles, o Street View mostra grama,
+  árvore, estacionamento ou trilho entre a rua e a 1ª fileira de verdade:
+  - o canteiro de grama e palmeiras entre a Costa e Silva e a Vasco da Gama;
+  - o barranco da beira de lá da Vasco da Gama;
+  - a faixa entre a Ladeira e o trilho do metrô;
+  - o quarteirão do estádio entre a Ladeira e a Anfrísia Santiago;
+  - a ponta de baixo da Ladeira;
+  - o jardim do casarão da esquina.
+  
+  Com elas, os lotes inventados caíram de 133 pra 76.
+
+**O jogo.** Os setores são escolha minha, sem mapa de setores:
+- a Bamor atrás do gol do norte (`mandante1`, de 186 a 226 graus);
+- a Terror Tricolor ao lado dela, na lateral oeste;
+- a visitante no canto do sudeste, embaixo (`visitante: [17, 41]`), onde está a torcida de fora na foto de jogo do dono.
+
+A conferência pegou dois problemas:
+- **Uma ilha de uma célula** no corredor da frente do nível de cima e, depois, no do meio, nos cantos. Os vomitórios da
+  frente (`f` 0,07 e 0,1) e a folga de 37 (8,323 px/m) acabaram com ela.
+- **O posto da PM** caía no anel dos camarotes. `folgaPM: 4` resolveu.
+
+O resultado da conferência: "chão: um só · marcadores fora da ilha maior: nenhum", "túnel ao alcance do 1º escalão: os
+dois", "bonde na beira do lance: nenhum" e, nos arredores, "caminho até o portão: todos".
+
+A câmera da TV usa a conta fixa e cai dentro da arquibancada, então a foto sai escura. A referência de dentro é a vista de
+perto: do campo, olhando a ponta aberta, como a interna 3 do dono.
+
+**As fotos descartadas.** A pasta de descartadas veio vazia. Ficaram de fora:
+- **A externa 4:** a aérea de 2013, com o entorno ainda em obra e terra. Serviu só pra estrutura do estádio e da garagem,
+  não pros arredores.
+- **A faixa da inauguração na externa 3:** é de 2013 e provisória.
+- **A tenda e o palco brancos no lado aberto, na interna 4 da internet:** são de um evento.
+
+O patrocínio nunca é pintado: nem os nomes do estádio, nem as placas, nem o LED de 2023.
+
+**As casas da 1ª fileira pelo Street View.** Feitas como no Maracanã, no Mineirão e no Beira-Rio (`casas_streetview.py`).
+
+*Quais são.* A 1ª fileira são:
+- as casas da beira de lá da Ladeira da Fonte das Pedras, no alto do muro de arrimo de pedra;
+- as da Avenida Vasco da Gama, no alto do barranco de grama, do outro lado do canteiro;
+- os prédios da Anfrísia Santiago e as casas do quarteirão do estádio.
+
+Do outro lado da Costa e Silva fica o canteiro; no norte, o edifício-garagem e o viaduto do metrô.
+
+*Os panoramas.* Um ponto a cada 20 m na Ladeira e na Vasco da Gama, e a cada 15 m na Anfrísia Santiago.
+- Vieram 45 panoramas: 26 de novembro de 2024, 17 de maio de 2024, um de junho de 2022 e um de abril de 2019.
+- Gastaram 1.080 pedaços da cota do dia.
+
+*Os prédios.* São 41 na faixa: 39 do mapa e 2 desenhados à mão (`estadio-arena-fonte-nova.contornos.json`):
+- o galpão branco de portão de enrolar, na esquina do trecho de baixo da Anfrísia. O telhado comprido que o satélite
+  mostra atrás dele fica abaixo da rua, na descida pro vale, e não entrou;
+- a fachada velha de um andar com o portão de garagem, entre a Ladeira e o trilho do metrô.
+
+*A revisão.* A máquina mediu 26 fachadas. A revisão (`estadio-arena-fonte-nova.casas_revisao.json`) tem 35 prédios:
+- 29 pela foto;
+- 3 atrás de árvore ou touceira (estimados);
+- 3 pelo satélite.
+
+Os 6 que nenhum panorama mostra de frente saem do telhado.
+
+*Os andares e os telhados.*
+- 13 prédios têm 1 ou 2 andares, 25 têm 3 ou 4 e 2 têm 5. O mais alto é o prédio público de 8 andares além do trilho.
+- São 37 telhados de laje e 4 de barro.
+
+*Alguns exemplos da revisão:*
+- **No alto do muro de arrimo da Ladeira:** o sobrado azul-forte de janelas em arco brancas, a casa amarela de 3 andares
+  colada nele e as casas creme e rosada de telhado de barro. O muro conta como o térreo, pra a altura vista da rua dar
+  certo.
+- **Na ponta de baixo da Ladeira:** o prédio comprido de janelas em fita e faixa de cobogó, com a ponta norte vermelha.
+- **Na esquina com a Anfrísia:** o casarão salmão de janelas brancas, atrás do muro salmão com grade.
+- **Na Anfrísia:**
+  - o edifício-garagem branco de venezianas cinza, atrás da guarita;
+  - o prédio de escritórios branco de 5 andares, atrás do muro de pedra com concertina;
+  - o estacionamento atrás do muro de pedra rejuntada de branco, que sai como um muro térreo.
+- **No barranco da Vasco da Gama:** a torre estreita de 5 andares de tijolo aparente, a casa de azulejo azul do pé da
+  escadaria, a casa rosa de 3 andares com o último andar branco e a azul-clara de varandas brancas.
+
+*Na cena.*
+- Com 35 fichas (o mínimo é 20), as casas inventadas dos outros quarteirões e os prédios do mapa sem ficha saem pela ficha
+  genérica.
+- O mapa de perto (`estadio-arena-fonte-nova.perto.mjs`, com `perto: true` no ajuste) é o do levantamento com as fichas.
+  Nenhum pedaço anda (`estadio-arena-fonte-nova.aproximar.json`).
+- Marca e nome de loja ficam de fora: a placa do galpão sai só verde.
+
+**O que ainda fica diferente.**
+- **A cobertura:** as almofadas saem em facetas de losango (é o gerador), e as de verdade são arredondadas.
+- **A fachada:**
+  - as lâminas saem em pé, porque as galerias do gerador são verticais; as de verdade seguem a inclinação dos pilares;
+  - o vão do deck da esplanada sai como uma faixa escura inteira.
+- **O terreno:**
+  - a praça do sul e a escadaria não ganham os níveis de verdade, porque o chão é plano;
+  - no jogo, as casas do barranco da Vasco da Gama e as do muro de arrimo da Ladeira ficam no nível da rua.
+- **As medidas:** as alturas são estimadas, e o campo do satélite e o do mapa ficam a 2 m um do outro.
+- **A TV:** a câmera cai dentro da arquibancada.
+- **O que ficou de fora:**
+  - as faixas atravessadas do estacionamento da garagem;
+  - as cadeiras azul-marinho da área VIP do nível do meio, no lado oeste: o anel do meio inteiro ficou no azul mais fechado.
+
+Nenhuma mudança no gerador: só a ficha e os arquivos dos arredores.
+
+**Na integração (25/12/2026).** O teste das cenas passou nos arredores (Bamor 140/140, Terror Tricolor 71/71, Falange Coral 21/22) e no jogo, com as três torcidas nos setores.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
