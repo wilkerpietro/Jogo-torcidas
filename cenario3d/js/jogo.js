@@ -1,5 +1,5 @@
 /* O JOGO DE FEED (Torcida Organizada), os scripts do index.html da raiz
-   na mesma ordem, num arquivo só (GERADO por montar.sh) */
+   na mesma ordem, num arquivo só (GERADO por ferramentas/montar.mjs: edite js/ e dados/) */
 
 /* ===== js/nucleo.js ===== */
 /* =========================================================
@@ -673,6 +673,7 @@ TO.i18n.registrar({
   'Voltar pra sede':    {es:'Volver a la sede',    en:'Back to HQ'},
   'Retrospectiva':      {es:'Resumen del año',     en:'Year in review'}
 });
+
 ;
 
 /* ===== dados/i18n/main1.js ===== */
@@ -3021,6 +3022,7 @@ TO.i18n.registrar({
   'Semana de folga do time.': {es:'Semana libre del equipo.', en:'The team has a week off.'},
   'Fechar o planejamento': {es:'Cerrar la planificación', en:'Close the plan'},
 });
+
 ;
 
 /* ===== dados/i18n/feed3.js ===== */
@@ -4783,6 +4785,7 @@ TO.i18n.registrar({
   "Manter as festas": {es:"Mantener las fiestas", en:"Keep the parties"},
   "o prejuízo continua saindo do caixa": {es:"la pérdida sigue saliendo de la caja", en:"the loss keeps coming out of the till"}
 });
+
 ;
 
 /* ===== dados/i18n/jornal.js ===== */
@@ -6127,6 +6130,7 @@ TO.i18n.registrar({
   'NÓS, NO ÔNIBUS':        {es:'NOSOTROS, EN EL MICRO',    en:'US, ON THE BUS'},
   'NÓS, ATRÁS':            {es:'NOSOTROS, ATRÁS',          en:'US, BEHIND'}
 });
+
 ;
 
 /* ===== dados/i18n/gestao.js ===== */
@@ -7200,6 +7204,7 @@ TO.i18n.registrar({
   'Quem mora aqui: {lista}': {es:'Quién vive aquí: {lista}', en:'Who lives here: {lista}'},
   '{clube}: {p}% do bairro · um ponto nosso rende ×{f}': {es:'{clube}: {p}% del barrio · un punto nuestro rinde ×{f}', en:'{clube}: {p}% of the neighborhood · a spot of ours earns ×{f}'},
 });
+
 ;
 
 /* ===== dados/i18n/assalto.js ===== */
@@ -11034,7 +11039,6 @@ TO.dados.cenaArredores = {
   ]
 };
 
-
 ;
 
 /* ===== dados/cenas_foto.js ===== */
@@ -11054,6 +11058,7 @@ for(const id in TO.dados.estadiosLowPoly) TO.dados.cenasFoto[id] = TO.dados.esta
    briga dentro ("tem estádio que naturalmente não dá pra brigar dentro, como o Independência, então a briga poderia
    ocorrer somente do lado de fora"): a briga da arquibancada abre na rua. */
 TO.dados.arredoresReais = (typeof window !== 'undefined' && window.__ARREDORES) || {};
+
 ;
 
 /* ===== dados/cenas_editadas.js ===== */
@@ -12014,6 +12019,7 @@ TO.dados.cenasEditadas = {
   TO.dados = TO.dados || {};
   TO.dados.assaltos = lojas;
 })();
+
 ;
 
 /* ===== dados/cenas.js ===== */
@@ -13887,6 +13893,7 @@ TO.dados.sedeCenaDoNivel = function(n){
   const k = Math.max(1, Math.min(5, v));
   return TO.dados.cenas['sede-'+k] ? 'sede-'+k : 'sede-1';
 };
+
 ;
 
 /* ===== js/mundo/mundo.js ===== */
@@ -15832,6 +15839,7 @@ TO.dominio = (function(){
           PIX, vagasPix, muros, saldoPix, pixar, ganharPix, bairrosPraRecrutar, bairroDoRecrutamento, pesoDoRecrutamento, recrutouHoje, recrutandoEm, RECRUTA_DIA,
           get log(){ return (TO.estado && TO.estado.E && TO.estado.E.dominio && TO.estado.E.dominio.log) || []; }};
 })();
+
 ;
 
 /* ===== js/mundo/elenco.js ===== */
@@ -16066,6 +16074,7 @@ TO.elenco = (function(){
   return {ATAQUE, ataqueContra, ataqueSorteado, fila:filaIA, maisFortes, noBairro, moradores, bairroDoNosso, garantirNossos,
           morarNoRecrutamento, nomeNaCidade, disponiveis, tamanhos};
 })();
+
 ;
 
 /* ===== js/mundo/competicoes.js ===== */
@@ -17993,6 +18002,7 @@ TO.competicoes = (function(){
           rivaisDiretos, ajustarMandos, piorSequencia, piorSequenciaEmCasa, diaDoJogo,
           SEMANAS_ANO, INICIO_REGIONAL, INICIO_NACIONAL};
 })();
+
 ;
 
 /* ===== js/mundo/relacoes.js ===== */
@@ -21375,6 +21385,7 @@ TO.relacoes = (function(){
           placarDoAno, anotarBriga, saldoDoAno, frotaIA};
   return API;
 })();
+
 ;
 
 /* ===== js/mundo/eixos.js ===== */
@@ -24849,6 +24860,7 @@ TO.praca = (function(){
           encontroDaPraca,
           };
 })();
+
 ;
 
 /* ===== js/mundo/ligas.js ===== */
@@ -27746,6 +27758,7 @@ TO.membros = (function(){
     aptosParaOEstadio, aplicarResultadoDaNoite, nomesDaTorcida
   };
 })();
+
 ;
 
 /* ===== js/gestao/torcedores.js ===== */
@@ -28670,6 +28683,7 @@ TO.financeiro = (function(){
           MANUT_SEDE, RECEITA, MANUT, INSUMO, CARAVANA, SEM,
           DANO_BAR, danificarBar, barMaisVisado, diasDeDano, multDano};
 })();
+
 ;
 
 /* ===== js/gestao/patrimonio.js ===== */
@@ -29866,6 +29880,7 @@ TO.patrimonio = (function(){
           PRECO_BOMBA, precoBomba, bombas, comprarBombas,
           ANEXOS, AREA_TREINO, protegerPerda};
 })();
+
 ;
 
 /* ===== js/gestao/festas.js ===== */
@@ -29969,6 +29984,7 @@ TO.festas = (function(){
   return {CATALOGO, POR_ID, REGUA, MIN_FORA, MAX_ESTOQUE,
           estoque, comprar, usarNoJogo, vamosEstar, pctDe};
 })();
+
 ;
 
 /* ===== js/gestao/acoes.js ===== */
@@ -31509,6 +31525,7 @@ TO.acoes = (function(){
           clube, fecharCena, fecharBrigaDeRua, panfletar,
           COBRANCA, MINIMO_SAIDA, CAP_RECRUTA};
 })();
+
 ;
 
 /* ===== js/gestao/planejamento.js ===== */
@@ -33318,6 +33335,7 @@ TO.planejamento = (function(){
           grafo, caminho, rotas, rotaEscolhida, estimativaCaravana, hostilidade,
           compromissos, pendencias, confirmar, CUSTO_BASE, CUSTO_SALTO, CUSTO_AR};
 })();
+
 ;
 
 /* ===== js/gestao/itinerario.js ===== */
@@ -33794,6 +33812,7 @@ TO.itinerario = (function(){
 
   return {montar, rotaDoDia, comRecado, hhmm, efetivoInicial, jogoDeHoje, trajetoNaCidade};
 })();
+
 ;
 
 /* ===== js/estado.js ===== */
@@ -35018,6 +35037,7 @@ TO.estado = (function(){
     bloquear, estaBloqueado
   };
 })();
+
 ;
 
 /* ===== js/mundo/gazeta.js ===== */
@@ -36529,6 +36549,7 @@ TO.porrada = (function(){
   return {montar, montarObra, MOLDES, encher, ondeDe,
           MOSTRA};
 })();
+
 ;
 
 /* ===== js/mundo/almanaque.js ===== */
@@ -37584,6 +37605,7 @@ TO.almanaque = (function(){
           campeao, sobeDesce, torcidaDoAno, reiDaPista, janela, patrimonio,
           tretaDoAno};
 })();
+
 ;
 
 /* ===== js/mundo/feed.js ===== */
@@ -45331,6 +45353,7 @@ TO.feed = (function(){
           registrarObra, obraInteressa, obraDeHoje, barQuebradoRecente,
           veredictoDeHoje, desfechoDaCompeticao, julgarCampanha};
 })();
+
 ;
 
 /* ===== js/diajogo/cenario.js ===== */
@@ -47665,6 +47688,7 @@ TO.diaJogo.arredores = (function(){
     }
   };
 })();
+
 ;
 
 /* ===== js/som.js ===== */
@@ -47755,6 +47779,7 @@ TO.som = (function(){
           get ligado(){ return ligado; },
           set ligado(v){ ligado = !!v; try{ localStorage.setItem('to.som', ligado ? '1' : '0'); }catch(_){} }};
 })();
+
 ;
 
 /* ===== js/diajogo/combate.js ===== */
@@ -54336,6 +54361,7 @@ TO.diaJogo.combate = (function(){
           /* os três comandos (23/11/2026) */
           COMANDOS, comandosAtivos, darComando, balancaDaBriga, frenteDaBriga, APARTA};
 })();
+
 ;
 
 /* ===== js/diajogo/festas_cena.js ===== */
@@ -55931,6 +55957,7 @@ TO.diaJogo.festas = (function(){
   return {iniciar, gol, desenhar, emCena, atualizar3d,
           /* pra quem testa o traçado */ _linhasDosTrapos: linhasDosTrapos, _setor: setor};
 })();
+
 ;
 
 /* ===== js/diajogo/tres.js ===== */
@@ -60241,6 +60268,7 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
           get rodando(){return rodando;},
           get J(){return J;}};
 })();
+
 ;
 
 /* ===== js/diajogo/simular.js ===== */
@@ -60448,6 +60476,7 @@ TO.diaJogo.simular = (function(){
 
   return {rodar, CHANCE_FAVORITO, BAIXAS};
 })();
+
 ;
 
 /* ===== js/ui/icones.js ===== */
@@ -61699,6 +61728,7 @@ TO.mapaBrasil = (function(){
   return {pontoDaPraca, contornoNoPlano, nivelDaSede, svgDoBrasil, listaDeCidades, legenda, cartaoDoBairro, quadro, abrir, fechar, corDe, claro, PRACAS, nomeCidade,
           get aberto(){ return !!raiz; }};
 })();
+
 ;
 
 /* ===== js/ui/mapa_planta.js ===== */
@@ -62313,6 +62343,7 @@ TO.mapaPlanta = (function(){
 
   return {tem, criar};
 })();
+
 ;
 
 /* ===== js/ui/graficos.js ===== */
@@ -62962,6 +62993,7 @@ TO.mapaCaravana = (function(){
 
   return {criar, criarTrecho};
 })();
+
 ;
 
 /* ===== js/diajogo/assalto_motor.js ===== */
@@ -63905,6 +63937,8 @@ function acabar(J, motivo) {
 TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, alvoDaConversa };
 })();
 
+;
+
 /* ===== js/ui/assalto2d.js ===== */
 /* =========================================================
    O ASSALTO NO 2D, SOBRE A FOTO DA LOJA (pedido do dono, 10/10/2026:
@@ -64350,6 +64384,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
 
   TO.assalto2d = {tabuleiro, iniciar, temFoto, get ativo(){ return ativo; }};
 })();
+
+;
 
 /* ===== js/main.js ===== */
 /* =========================================================
@@ -78628,5 +78664,6 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   document.title = _t('Torcida Organizada');
   montarMenu();
 })();
+
 ;
 

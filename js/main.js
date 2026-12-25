@@ -164,7 +164,18 @@
     cx.appendChild(grade);
     cx.appendChild(el('p',{class:'nota', texto:
       _t('O idioma vale pro jogo inteiro neste navegador. As mensagens que um save já tinha continuam na língua em que foram escritas.')}));
-    modal(_t('Configurações'), '', cx, [], 'estreita');
+    /* OS GRÁFICOS (30/09/2026), no jogo 3D: o painel abre por cima do
+       menu, com a cidade desenhando atrás */
+    let fecharCfg = null;
+    if(TO.graficos && TO.graficos.existe){
+      cx.appendChild(el('div',{class:'fase-rot', texto:_t('Gráficos')}));
+      const bG = el('button',{class:'bt', texto:_t('Abrir as opções de gráfico')});
+      bG.onclick = ()=>{ if(fecharCfg) fecharCfg(); TO.graficos.abrir(); };
+      cx.appendChild(bG);
+      cx.appendChild(el('p',{class:'nota', texto:
+        _t('A resolução, a suavização, a luz, a gente na rua e as texturas da cidade em 3D. No computador sem placa de vídeo, é aqui que o jogo fica leve.')}));
+    }
+    fecharCfg = modal(_t('Configurações'), '', cx, [], 'estreita');
   }
 
   /* o cofre visto do menu: as vagas, o arquivo e o texto, antes de
@@ -533,15 +544,26 @@
   const NAV = [
     /* o feed com ícone próprio (pedido do dono, 07/09/2026): o
        megafone era um alto-falante genérico e não dizia "início" */
-    {id:'feed',        rot:_t('Feed'),        ic:'feed'},
+    /* NO JOGO 3D NÃO TEM FEED (dono, 28/09/2026): o primeiro item fecha o
+       painel e leva a câmera até a sala do presidente, onde os recados
+       chegam em balão (no dia de jogo, até o nosso bonde) */
+    {id:'feed',        rot:_t('Feed'), ic:'feed'},
+    /* O MAPA DA CIDADE (o dono, 28/09/2026, no jogo 3D: "Preciso que o
+       mapa da cidade seja uma opção no menu lateral do jogo"). Só existe
+       com a cidade em 3D (`so3d`): quem abre é o jogo 3D (jogo3d.js), a
+       planta da praça inteira, e o clique leva a câmera até lá */
     /* O MAPA COM OS BAIRROS E O BRASIL (o dono, 30/09/2026, no jogo 3D;
        no 2D, 01/10/2026: "implementar o mapa 2d que acabamos de construir
-       na versão 3d no jogo"): a planta da praça com a dona de cada
-       bairro e a aba Brasil (js/ui/mapa_brasil.js) */
+       na versão 3d no jogo"): no 3D é o mapa da planta (mapa3d.js), com a
+       aba Brasil; no jogo de feed (`so2d`), a planta da praça assada com a
+       dona de cada bairro e a aba Brasil (js/ui/mapa_brasil.js) */
     {id:'mapa',        rot:_t('Mapa'),        ic:'mapa', acao:'mapaBrasil'},
     {id:'torcida',     rot:_t('Torcida'),     ic:'torcida'},
     {id:'financeiro',  rot:_t('Financeiro'),  ic:'dinheiro'},
     {id:'calendario',  rot:_t('Calendário'),  ic:'calendario'},
+    /* O PLANEJAMENTO DA SEMANA (o dono, 29/09/2026): o popup, a qualquer
+       hora da semana (fechado o plano, ele abre só pra ver) */
+    {id:'planejamento', rot:_t('Planejamento'), ic:'prancheta', acao:'planejamento'},
     {id:'competicoes', rot:_t('Competições'), ic:'trofeu'},
     {id:'ranking',     rot:_t('Ranking'),     ic:'medalha'},
     {id:'diplomacia',  rot:_t('Diplomacia'),  ic:'diplomacia'},
@@ -550,6 +572,9 @@
        salvar estava atrás de um Ctrl+S que ninguém adivinha, e uma
        partida de cinco anos precisa de porta com placa. */
     {id:'jogo',        rot:_t('Jogo'),        ic:'disquete'},
+    /* OS GRÁFICOS (o dono, 30/09/2026: "crie mecanismos de melhorar o FPS
+       em computadores fracos, em um menu de configuração de gráfico"). Só
+       com a cidade em 3D: o painel (js/ui/graficos.js) mexe no cenário */
     /* VOLTAR AO MENU PRINCIPAL (pedido do dono, 21/09/2026). Não é
        página: é saída. Fica no fim da coluna, depois do cofre, e
        `acao` é o que separa os dois — item com `acao` executa, item
@@ -558,7 +583,14 @@
   ];
   /* o que um item de `acao` faz */
   const ACAO_NAV = {menu: () => sairParaMenu(),
+                    planejamento: () => abrirPlanejamento(),
                     mapaBrasil: () => { if(TO.mapaBrasil) TO.mapaBrasil.abrir(); }};
+  /* o item que só existe com a cidade em 3D (`so3d`) e o que só existe sem ela (`so2d`) */
+  const com3d = () => !!(TO.jogo3d && TO.jogo3d.abrirMapa);
+  /* o mapa da cidade é o mapa do domínio: sai do menu enquanto o
+     domínio estiver desligado (dono, 18/11/2026) */
+  const temNoMenu = n => (!n.so3d || com3d()) && (!n.so2d || !com3d()) &&
+    (n.id !== 'mapa' || !TO.dominio || !TO.dominio.ligado || TO.dominio.ligado());
   /* A TELA PRINCIPAL É O FEED, e agora é a única tela do jogo: o mapa da
      cidade foi descontinuado e o que ele fazia por simulação virou
      resolução. Todo o resto é painel por cima do feed. */
@@ -580,6 +612,7 @@
   }
 
   function entrarNoJogo(partidaNova){
+    if(ITN && ITN.e !== E()) descartarLinha();
     $('telaMenu').classList.add('oculto');
     $('telaSelecao').classList.add('oculto');
     $('jogo').classList.remove('oculto');
@@ -590,6 +623,9 @@
       atualizarBadges();
       /* com a aba Mensagens aberta a lista já mostra o recado: sem balão */
       if(painel === 'noticias' && subNoticias === 'mensagens'){ redesenhar(); return; }
+      /* no jogo 3D o enviado da torcida vem entregar em pessoa (o balão,
+         recados3d.js): o aviso no ícone seria o mesmo recado duas vezes */
+      if(TO.semFeed) return;
       balaoNoIcone('noticias', _t('Mensagem de {nome}', {nome:m.nome}));
     };
     /* TRETA NÃO NOTIFICA (pedido do dono, 12/09/2026): a briga já foi
@@ -630,17 +666,20 @@
      fora, é uma só. O parâmetro fica porque a classe é o que a folha de
      estilo usa pra posicionar a coluna.
      Clicar abre a página como painel; clicar de novo fecha. */
+  const irPraSalaNo3d = () => { if(TO.semFeed && TO.jogo3d && TO.jogo3d.irPraSala && !document.body.classList.contains('j3d-entre-jogos')) TO.jogo3d.irPraSala(); };
   function montarMenuIcones(classe){
     const cx = el('div',{class: classe || 'feed-menu'});
     for(const n of NAV){
+      if(!temNoMenu(n)) continue;
       const b = el('button',{class:'mapa-ic', 'data-pag':n.id,
-        html: IC.get(n.ic) + '<i class="ic-badge" hidden></i>'});
+        html: IC.get(n.ic) + `<span class="menu-rot">${n.rot}</span>` + '<i class="ic-badge" hidden></i>'});
       b.title = n.rot;
       b.setAttribute('aria-label', n.rot);
       if(painel === n.id) b.classList.add('aceso');
       b.onclick = ()=>{
         if(n.acao){ (ACAO_NAV[n.acao] || (()=>{}))(); return; }
-        if(n.id === 'feed' || painel === n.id){ fecharPainel(); return; }
+        if(n.id === 'feed'){ fecharPainel(); irPraSalaNo3d(); return; }
+        if(painel === n.id){ fecharPainel(); return; }
         abrirPainel(n.id);
       };
       cx.appendChild(b);
@@ -651,12 +690,13 @@
   function montarLateral(){
     const nav = $('lateral'); nav.innerHTML='';
     for(const n of NAV){
+      if(!temNoMenu(n)) continue;
       const b = el('button',{class:'nav-item','data-pag':n.id,
         html:`${IC.get(n.ic)}<span>${n.rot}</span><i class="ic-badge" hidden></i>`});
       b.onclick = ()=>{
         fecharGaveta();
         if(n.acao){ (ACAO_NAV[n.acao] || (()=>{}))(); return; }
-        if(n.id === 'feed'){ fecharPainel(); return; }
+        if(n.id === 'feed'){ fecharPainel(); irPraSalaNo3d(); return; }
         abrirPainel(n.id);
       };
       nav.appendChild(b);
@@ -764,7 +804,7 @@
     painel = id;
     fecharGaveta();
     pintarTopo();
-    pintarPagina(id);
+    TO.competicoes.comVeu(E(), ()=> pintarPagina(id));
     trocarPagina();
     pintarCasca();
     montarAtalhos();
@@ -832,6 +872,7 @@
     competicoes(e){
       const C = TO.competicoes, meu = e.torcida.clubeId;
       const agenda = e.temporada ? C.agendaDoClube(e, meu) : [];
+      /* a liga: a competição com tabela em que o nosso clube mais joga */
       const conta = {};
       for(const j of agenda) conta[j.compId] = (conta[j.compId] || 0) + 1;
       const comps = ((e.temporada || {}).competicoes || []).filter(c => !c.copa && conta[c.id]);
@@ -876,7 +917,8 @@
   };
   /* a seção que está na tela: a aba acesa da fileira de cima, sem a
      contagem entre parênteses (a tela sem abas, o Jogo, é o cofre de saves) */
-  function pintarCasca(){
+  function pintarCasca(){ return TO.competicoes.comVeu(E(), pintarCascaCrua); }
+  function pintarCascaCrua(){
     const e = E();
     if(!e || !painel || !$('painelSobre')) return;
     const pg = U.$(`.pagina[data-pag="${painel}"]`);
@@ -902,7 +944,8 @@
     }
     medirCasca();
   }
-  /* o corpo da caixa começa onde o cabeçalho acaba */
+  /* o corpo da caixa começa onde o cabeçalho acaba: no celular os números
+     descem pra uma segunda linha, e a altura muda com a tela e a língua */
   function medirCasca(){
     const b = $('painelBarra');
     if(!b || !painel) return;
@@ -932,7 +975,9 @@
     addEventListener('keydown', ev=>{
       if(ev.key === 'Escape' && painel) fecharPainel();
     });
-    /* a tela repintada (a aba trocada, a busca) refaz o cabeçalho da casca */
+    /* a tela repintada (a aba trocada, a busca, o botão que repinta só
+       ela) refaz o cabeçalho da casca: quem repinta nem sempre passa por
+       `redesenhar` */
     if(window.MutationObserver){
       const obs = new MutationObserver(()=>{ if(painel) pintarCasca(); });
       U.$$('.pagina').forEach(s=>{ if(s.dataset.pag !== 'feed') obs.observe(s, {childList:true}); });
@@ -983,16 +1028,23 @@
                                      'lnt-fundacao', 'lnt-fim']);
   /* notícias, balanços e avisos do mundo ficam só em Notícias (dono,
      13/11/2026): a tela do jogo é dos ataques e da diretoria */
-  const SO_EM_NOTICIAS = new Set(['rodada', 'almanaque', 'obra', 'dominio', 'dica', 'aniversario',
+  /* (14/11/2026, o dono: "Volte com as dicas antes do primeiro jogo, e as
+     notícias do futebol e porrada e gazeta dos sports no feed": a dica, a
+     Gazeta da rodada e a página do Futebol e Porrada voltam pra caixa de
+     entrada; o resto segue só em Notícias) */
+  /* (o Almanaque também: a véspera de cada competição — o começo da
+     temporada — e a edição do campeão; o dono sentiu falta delas) */
+  const SO_EM_NOTICIAS = new Set(['obra', 'dominio', 'aniversario',
                                   'eixo-saida', 'conmebol-fim', 'mundo-fim', 'lnt-fundacao', 'lnt-fim']);
+  const JORNAL_NO_FEED = new Set(['rodada', 'confronto', 'almanaque']);
   function feedVisivel(e){
     const naRede = new Set();
     for(const m of (e.mensagens || [])){
       const k = m.jornal && String(m.chave || '');
       if(k && k.indexOf('jornal|') === 0) naRede.add(+k.slice(7));
     }
-    return (e.feed || []).filter(m => m.kind !== 'confronto' && !SO_EM_NOTICIAS.has(m.kind) &&
-      (m.peso === 'decisao' || !(MATERIA_DE_JORNAL.has(m.kind) || naRede.has(m.id))));
+    return (e.feed || []).filter(m => !SO_EM_NOTICIAS.has(m.kind) &&
+      (m.peso === 'decisao' || JORNAL_NO_FEED.has(m.kind) || !(MATERIA_DE_JORNAL.has(m.kind) || naRede.has(m.id))));
   }
   let noFeedLista = null, noFeedTopo = null, noFeedQuando = null, noFeedTicker = null, noFeedRede = null;
   let feedVistas = new Map();
@@ -1022,10 +1074,21 @@
     bDia.onclick = ()=>{
       const at = E(); if(!at) return;
       if(TO.feed.travado(at)){
-        aviso(_t('Responda o que está aberto — o tempo está parado.'), 'ruim');
+        /* NO JOGO 3D A DECISÃO VEM PRO BALÃO (conserto de 28/09/2026): sem
+           o feed na tela, "responda o que está aberto" sem nada aberto à
+           vista era o jogo parado sem saída — o ≫ traz o recado de volta */
+        const R3 = TO.jogo3d && TO.jogo3d.recados;
+        const naCena3d = TO.semFeed && !document.body.classList.contains('j3d-entre-jogos');
+        if(naCena3d && R3 && R3.trazerDecisao) R3.trazerDecisao();
+        aviso(naCena3d ? _t('Responda o recado do balão — o tempo está parado.')
+                         : _t('Responda o que está aberto — o tempo está parado.'), 'ruim');
         atualizarFeed();
         return;
       }
+      /* o jogo da cidade no ar (o jogo 3D): o ≫ volta pra sede antes de
+         empurrar o dia — o dia novo não começa com o jogo de ontem na tela */
+      const D3 = TO.jogo3d && TO.jogo3d.dia;
+      if(D3 && D3.jogoDaCidade) D3.fechar();
       /* o ≫ que não anda tem de dizer por quê (dono, 17/09/2026): antes
          ele voltava calado quando uma cena órfã segurava o dia */
       curarRelogio();
@@ -1050,15 +1113,31 @@
     if(TO.diaJogo.ponte.velocidade > 1) bVel.classList.add('aceso');
     barra.append(noFeedTopo, noFeedQuando, bVel);
 
-    const rolo = el('div',{class:'feed-rolo'});
-    noFeedLista = el('div',{class:'feed-lista'});
-    rolo.appendChild(noFeedLista);
-    const hist = feedVisivel(e);
-    if(hist.length > janelaDoFeed(e).teto){
-      const b = el('button',{class:'bt feed-mais',
-        texto:_t('Mostrar mais antigas ({n})', {n:hist.length - janelaDoFeed(e).teto})});
-      b.onclick = ()=>{ tetoFeed += TETO_LISTA; pintarFeed(); };
-      rolo.appendChild(b);
+    /* O JOGO 3D NÃO MOSTRA O FEED (o dono, 28/09/2026: "Exclua a
+       exposição do feed na tela. As mensagens sempre vão ser via balões
+       de alguém falando com o jogador"): a barra, a fita das manchetes
+       e os ícones ficam; o rolo das mensagens não nasce, e quem entrega
+       cada uma é o balão do jogo 3D (recados3d.js). Sem a lista,
+       `atualizarFeed` não tem o que fazer, e a linha do dia de jogo mora
+       no balão. */
+    /* ENTRE OS JOGOS O FEED VOLTA (dono, 13/11/2026: "Entre um jogo e
+       outro não aparece a cena do boneco na sede [...] Aparece um novo
+       visual do jogo, com botões, menus e mensagens maiores na tela. O 3d
+       só roda quando as cenas abrem mesmo"): o rolo nasce sempre; com uma
+       cena em 3D no ar (jogo3d.js, `j3d-entre-jogos` fora do body) ele
+       some e quem fala é o balão. */
+    let rolo = null;
+    {
+      rolo = el('div',{class:'feed-rolo'});
+      noFeedLista = el('div',{class:'feed-lista'});
+      rolo.appendChild(noFeedLista);
+      const hist = feedVisivel(e);
+      if(hist.length > janelaDoFeed(e).teto){
+        const b = el('button',{class:'bt feed-mais',
+          texto:_t('Mostrar mais antigas ({n})', {n:hist.length - janelaDoFeed(e).teto})});
+        b.onclick = ()=>{ tetoFeed += TETO_LISTA; pintarFeed(); };
+        rolo.appendChild(b);
+      }
     }
     /* a coluna de ícones é irmã do corpo, não filha da barra: ela é a
        navegação inteira e vai da borda de cima à de baixo, do mesmo
@@ -1081,18 +1160,19 @@
        secundária, na coluna da direita — os posts mais novos, com a
        imagem, as curtidas e o menu ⋯; a rede inteira continua em
        Notícias → Mensagens. Abaixo de 1000 px de largura a coluna sai
-       (o feed é o jogo; a rede segue a um toque, em Notícias). */
+       (o feed é o jogo; a rede segue a um toque, em Notícias).
+       NO JOGO 3D (sem o rolo do feed) a coluna da rede fica sozinha, por
+       cima da cidade, na borda da esquerda, ao lado dos ícones (a direita
+       é dos recortes de jornal; jogo3d.css). */
     const colunas = el('div',{class:'feed-colunas'});
-    /* SÓ O FEED NA TELA (dono, 13/11/2026: "notícias, jornais e rede
-       social só em Notícias"): a coluna da rede, o ticker e a faixa do
-       celular saem da tela do jogo; tudo segue em Notícias. */
-    colunas.append(rolo);
-    /* A FAIXA DA REDE NO CELULAR (dono, 17/10/2026): o aviso por cima do
-       feed atrapalhava o jogo. Em tela estreita o ticker sai e a rede
-       ganha uma faixa de 20% da altura no pé do feed, sem sobrepor nada
-       (ver `proximaFaixa`) */
-    noFeedRede = el('div',{class:'feed-rede-faixa', html:`<span class="rf-rot">${_t('Rede social')}</span>`});
-    noFeedRede.addEventListener('click', ()=>{ subNoticias = 'mensagens'; abrirPainel('noticias'); });
+    /* O PORTAL (dono, 13/11/2026, cenario3d/js/portal.js): o rolo das
+       mensagens vira a caixa de entrada, a primeira de três colunas — as
+       outras duas são o clube (próximo jogo, agenda, classificação) e a
+       torcida (finanças, patrimônio, elenco, relações) */
+    if(rolo && TO.portal) TO.portal.montar(colunas, rolo, {abrirPainel: id => (id === 'planejamento' && ACAO_NAV.planejamento ? ACAO_NAV.planejamento() : abrirPainel(id))});
+    else if(rolo) colunas.append(rolo);
+    /* SÓ O FEED NA TELA (dono, 13/11/2026: notícias, jornais e rede social
+       só em Notícias): sem a coluna da rede e sem o ticker */
     corpo.append(barra, colunas);
     pg.append(montarMenuIcones('feed-menu'), corpo);
     atualizarFeed();
@@ -1260,8 +1340,14 @@
     }
     return REDE.toastsEl;
   }
+  /* no jogo 3D a escolha é outra (a mesma origem do Pages guarda as duas):
+     a coluna toma a cidade, e na tela estreita ela já nasce recolhida */
+  const CHAVE_REDE = TO.semFeed ? 'to.redeRecolhida3d' : 'to.redeRecolhida';
   let redeRecolhida = false;
-  try{ redeRecolhida = localStorage.getItem('to.redeRecolhida') === '1'; }catch(_){}
+  try{
+    const v = localStorage.getItem(CHAVE_REDE);
+    redeRecolhida = v == null ? !!(TO.semFeed && window.innerWidth < 1280) : v === '1';
+  }catch(_){}
   /* A COLUNA FORA DA TELA CONTA COMO RECOLHIDA: em tela estreita ela
      nem se desenha, e o post novo vai pra faixa do pé do feed
      (`proximaFaixa`) em vez do aviso do canto */
@@ -1271,7 +1357,7 @@
   function alternarRede(recolher){
     const S = socialLado;
     redeRecolhida = !!recolher;
-    try{ localStorage.setItem('to.redeRecolhida', redeRecolhida ? '1' : '0'); }catch(_){}
+    try{ localStorage.setItem(CHAVE_REDE, redeRecolhida ? '1' : '0'); }catch(_){}
     if(!S) return;
     S.asd.classList.toggle('recolhida', redeRecolhida);
     if(redeRecolhida){
@@ -1640,11 +1726,29 @@
      ficam desenhadas na mensagem como registro. Nada disso vai pro
      save: é DOM, e DOM não se serializa. */
   let ITN = null;      // {it, msg, ponto, travado, timer, esperando, raiz}
-  const itnProntos = {};
+  /* A LINHA ENCERRADA FICA NA MENSAGEM QUE A ABRIU, pela MENSAGEM e não
+     pelo número dela (conserto de 28/09/2026, o dono: "quando o jogo
+     pergunta se eu quero ver o itinerário de algum outro jogo na cidade,
+     buga"): guardada pelo id, a linha do nosso jogo aparecia no cartão
+     de outra mensagem com o mesmo número — a do save carregado por cima,
+     a do jogo novo aberto na mesma página — com o placar e a volta do
+     estádio de um jogo que não era dela */
+  const itnProntos = new WeakMap();
+  const daLinha = m => !!(ITN && ITN.msg && m && ITN.msg === m);
+  /* a linha de outra partida (o save carregado por cima dela, o jogo novo
+     aberto na mesma página) sai sem fechar nada da partida de agora */
+  function descartarLinha(){
+    if(!ITN) return;
+    clearTimeout(ITN.timer);
+    if(TO.jogo3d && TO.jogo3d.dia) TO.jogo3d.dia.fechar();
+    ITN = null;
+    document.body.classList.remove('dia-de-jogo');
+    soltarTudo('itinerario');
+  }
 
   const estadoDaMsg = (e, m) =>
-    (ITN && ITN.msg && ITN.msg.id === m.id) ? 'itn'
-    : itnProntos[m.id] ? 'itn-fim'
+    daLinha(m) ? 'itn'
+    : itnProntos.has(m) ? 'itn-fim'
     /* o jornal aberto é estado da mensagem: sem isso o repinte do feed
        montava o cartão de novo e a página voltava a fechar */
     : m.kind === 'rodada' ? (m.gzAberto ? 'gz-aberto' : 'gz')
@@ -1744,7 +1848,10 @@
 
   function atualizarFeed(){
     const e = E();
+    /* NO JOGO 3D não há lista (TO.semFeed): o que anda é a coluna da rede
+       social, por cima da cidade (sync com o 2D, 06/10/2026) */
     if(!e || !noFeedLista || !noFeedLista.isConnected) return;
+    if(TO.portal) try{ TO.portal.atualizar(); }catch(err){ console.error('o portal:', err); }
     const {hist, teto} = janelaDoFeed(e);
     /* ALCANÇAR A DECISÃO ENTERRADA EXIGE REMONTAR (17/09/2026): esticar
        a janela não basta. O laço abaixo pula a mensagem cujo estado não
@@ -1939,6 +2046,40 @@
   const partidaAoVivo = e => (e.feed||[]).find(m=>
     m.kind==='partida' && m.dados && m.dados.iniciada && !m.respondido);
 
+  /* A PARTIDA PRA CIDADE EM 3D (o jogo 3D, dia3d.js): o minuto com a
+     fração (o relógio do dia anda com ele) e a invasão pedida no painel
+     do dia — a mesma porta do clima tenso: a partida pausa, a torcida
+     escolhe (invadir, simular, ficar) e a briga abre no caminho dela.
+     Uma briga de arquibancada por jogo, como no clima tenso */
+  function minutoExato(d){
+    if(!d || d.minAcum === undefined) return null;
+    const rodando = d.pausada ? 0
+      : (Date.now() - (d.t0||Date.now()))/1000 * MIN_POR_SEG * (d.vel||4);
+    return Math.min(90, (d.minAcum||0) + rodando);
+  }
+  function invadirNoEstadio(via){
+    const e = E(), m = e && partidaAoVivo(e), d = m && m.dados;
+    if(!d || document.body.classList.contains('em-cena')) return false;
+    if(!d.clima) d.clima = {nivel:0, min:0};
+    if(d.clima.aberto || d.clima.brigou) return false;
+    d.clima.aberto = true;
+    if(!d.pausada){ pontoDeControle(d); d.pausada = true; }
+    const volta = ()=>{
+      d.clima.nivel = Math.min(d.clima.nivel, 1); d.clima.aberto = false; d.clima.brigou = true;
+      pontoDeControle(d); d.pausada = false;
+    };
+    comEscolhaDeBriga((sim, v)=>{
+      if(sim === null){ d.clima.aberto = false; pontoDeControle(d); d.pausada = false; return; }
+      simularProxima = sim;
+      abrirBrigaNoEstadio(m, volta, v || via);
+    }, via ? [via] : null, false, _t('O clima ficou tenso na arquibancada, vamos ter que reagir.'));
+    return true;
+  }
+  TO.jogoAoVivo = {minuto: minutoExato, invadir: invadirNoEstadio,
+    /* o placar da TV do jogo 3D (dia3d.js) pausa e acelera a partida pelas
+       mesmas portas do botão da barra de minutos */
+    pausar: m => alternarPausaPartida(m), vel: m => alternarVelPartida(m)};
+
   /* ESPAÇO pausa e solta a partida ao vivo — só quando ela existe,
      fora de cena de briga e sem campo de texto em foco */
   addEventListener('keydown', ev=>{
@@ -2039,7 +2180,8 @@
       /* de perto, na nossa torcida (pedido do dono, 10/10/2026): a câmera
          da ponte centra no líder, que está no nosso setor */
       if(zoomAntesDoJogo == null) zoomAntesDoJogo = TO.diaJogo.ponte.zoom;
-      TO.diaJogo.ponte.zoom = 2.2;
+      /* (no estádio low-poly, com o dobro do tamanho, um pouco mais aberto: a torcida e um pedaço do campo) */
+      TO.diaJogo.ponte.zoom = (TO.diaJogo.arredores.W || 1536) > 1536 ? 1.5 : 2.2;
       /* AS FESTAS QUE A TORCIDA MONTOU PRA ESTE JOGO (dono, 11/10/2026):
          o estoque já foi gasto quando o placar saiu (TO.festas); aqui
          só a cena — mosaico, bandeirão, trapos, papel, mosaico 3D */
@@ -2347,7 +2489,20 @@
           d.pausada = true;
           eventos.appendChild(el('div',{class:'partida-gol',
             texto:_t("{min}' · A arquibancada se pegou — o jogo espera.", {min})}));
-          setTimeout(()=>comEscolhaDeBriga(sim=>{
+          /* NA CIDADE EM 3D A INVASÃO É DA NOSSA TORCIDA, E É ESCOLHA
+             (o dono, 28/09/2026: "A invasão deve ser controlável pela
+             torcida do jogador somente"): com caminho até o setor rival
+             (dia3d.js), o clima tenso pergunta se ela vai e por onde — e
+             ela pode ficar no lugar */
+          const D3 = TO.jogo3d && TO.jogo3d.dia;
+          const vias = D3 && D3.ativo ? D3.viasDaInvasao(true) : null;
+          setTimeout(()=>comEscolhaDeBriga((sim, via)=>{
+            if(sim === null){
+              /* ficou no lugar: a PM acalma a arquibancada e a bola volta */
+              d.clima.nivel = 1; d.clima.aberto = false; d.clima.brigou = true;
+              pontoDeControle(d); d.pausada = false; pintarClima();
+              return;
+            }
             simularProxima = sim;
             abrirBrigaNoEstadio(m, ()=>{
             /* de volta da briga: a PM baixa o clima e a bola volta a
@@ -2359,9 +2514,9 @@
               d.pausada = false;
               pintarClima();
               /* a arquibancada volta pro cartão, com a PM no setor */
-              if(estadio && cenaEl.isConnected) montarArquibancada(m, cenaEl);
-            });
-          }), 1100);
+              if(estadio && cenaEl && cenaEl.isConnected) montarArquibancada(m, cenaEl);
+            }, via);
+          }, vias && vias.length ? vias : null, !!(D3 && D3.ativo), _t('O clima ficou tenso na arquibancada, vamos ter que reagir.')), 1100);
           return;
         }
       }
@@ -2488,7 +2643,8 @@
     'estadio-20': {mandante:3, visitante:3},
     'estadio-40': {mandante:2, visitante:3}
   };
-  function abrirBrigaNoEstadio(m, aoVoltar){
+  for(const id in (TO.dados.estadiosLowPoly || {})) SETORES_ESTADIO[id] = TO.dados.estadiosLowPoly[id].setores || {mandante:3, visitante:3};
+  function abrirBrigaNoEstadio(m, aoVoltar, via3d){
     const e = E();
     const d = m && m.dados;
     /* A BRIGA É AGENDADA COM 1,1 s DE ATRASO — o tempo do aviso "a
@@ -2522,8 +2678,17 @@
     /* o maior rival presente é o alvo, antes da maior torcida (dono,
        08/09/2026); entre iguais, a maior */
     const mr = p => TO.relacoes.ehMaiorRival(e, e.torcida.id, p.id) ? 1 : 0;
-    const deles = pres.filter(p => p.casa !== !!d.somosCasa)
+    let deles = pres.filter(p => p.casa !== !!d.somosCasa)
       .sort((a,b) => mr(b) - mr(a) || b.n - a.n);
+    /* A INVASÃO EM 3D (o jogo 3D, dia3d.js: "A invasão deve ser
+       controlável pela torcida do jogador somente"): quem vai é SÓ a
+       nossa torcida, e o alvo é a rival do outro lado do isolamento no
+       caminho escolhido — a briga (e a conta dela) é contra essa */
+    const inv3d = via3d && via3d.rival ? deles.find(p => p.id === via3d.rival) : null;
+    if(inv3d){
+      deles = [inv3d];
+      nossos.splice(0, nossos.length, ...nossos.filter(p => p.id === e.torcida.id));
+    }
     if(!deles.length || !nossos.some(p => p.id === e.torcida.id)){
       /* sem rival na casa (ou nós nem fomos): nada abre, e a bola
          volta a rolar na hora */
@@ -2533,8 +2698,16 @@
       if(!TO.feed.travado(e)) retomarTempo('decisao');
       return;
     }
-    const local = cenaDoEstadio(e, d);
-    const setores = SETORES_ESTADIO[local] || {mandante:3, visitante:3};
+    /* NO ESTÁDIO EM QUE NÃO SE BRIGA DENTRO (`soFora`), a briga da arquibancada abre na rua: nos arredores de verdade dele,
+       se ele tiver, ou nos arredores padrão. A marca vem dos arredores de verdade (o Independência) ou da ficha do próprio
+       estádio (dono, 16/11/2026, a Arena Pantanal: "é impossível brigar na arquibancada, só nos arredores, porque um setor
+       não se conecta ao outro"). */
+    const dentro = cenaDoEstadio(e, d), fora = (TO.dados.arredoresReais || {})[dentro] || (TO.dados.arredoresReais || {})[String(dentro).split('@')[0]];
+    const soFora = !!((fora && fora.soFora) || ((TO.dados.estadiosLowPoly || {})[dentro] || {}).soFora);
+    const local = soFora ? 'arredores' : dentro;
+    /* (três bondes de cada lado também na rua: a terceira torcida visitante não se junta mais à segunda — dono, 17/11/2026, o
+       Ceará no Castelão: "a torcida do ceará spawna com as torcidas misturadas, isso não pode acontecer") */
+    const setores = soFora ? {mandante:3, visitante:3} : (SETORES_ESTADIO[local] || {mandante:3, visitante:3});
     const nossoLado = d.somosCasa ? 'mandante' : 'visitante';
     const outroLado = d.somosCasa ? 'visitante' : 'mandante';
     /* mais torcidas que setores: as menores se juntam no último */
@@ -2567,7 +2740,7 @@
       quietas.push({nome:p.nome, de:alvo.nome, relacao:Math.round(r)});
       return false;
     };
-    const nossosVao = nossos.filter(desce);
+    const nossosVao = inv3d ? nossos : nossos.filter(desce);
     /* se TODA a nossa ala for aliada deles, a nossa desce sozinha */
     const nossosSet = compacta(nossosVao.length ? nossosVao
       : nossos.filter(p => p.id === e.torcida.id), setores[nossoLado]);
@@ -2606,7 +2779,9 @@
     abrirPalco({
       canvas: $('djPrincipal'),
       config:{escalacao:aptos, intencao:'atacar', paz:false, setores:true,
-              bondes, efetivoRival: delesT, local,
+              bondes, efetivoRival: delesT, local, estadioLP: soFora ? dentro : null,
+              /* o caminho da invasão em 3D (vida3d.js monta o palco nele) */
+              invasao3d: inv3d ? {via: via3d.via, rival: inv3d.id} : null,
               /* no estádio todo mundo estende faixa (dono, 09/09/2026) */
               faixaDefensor:'ambos', rivalId: rivalTop.id,
               perfilRival: perfilDe(rivalTop.id)},
@@ -2643,7 +2818,7 @@
     const e = E();
     const it = TO.itinerario.montar(e, msg);
     if(!it) return false;
-    ITN = {it, msg, ponto:-1, travado:false, timer:null, esperando:null,
+    ITN = {it, msg, e, ponto:-1, travado:false, timer:null, esperando:null,
            /* O EFETIVO ANDA COM A LINHA (régua do dono, 20/08/2026): a
               caravana parte com o que tem e cada baixa some do número
               que chega no próximo ponto. Vale pros dois lados. */
@@ -2706,20 +2881,77 @@
     ITN.nome = nome; ITN.estado = estado; ITN.conta = conta;
     ITN.recados = recados; ITN.palco = palco; ITN.mapa = mapa; ITN.cidade = cidade;
 
+    /* O DIA DE JOGO TOMA A TELA (o jogo 2D, 13/11/2026): com a linha no ar o
+       portal abre espaço pro cartão do dia — o mapa, a arquibancada e os
+       cartões da linha em tamanho de palco (portal.css, `dia-de-jogo`) */
+    document.body.classList.add('dia-de-jogo');
     /* o cartão do feed é quem hospeda: repinta pra ele adotar a linha */
     atualizarFeed();
+    /* a linha do dia no alto da coluna (o texto do recado já foi lido) */
+    requestAnimationFrame(()=>{ if(ITN && ITN.raiz && ITN.raiz.isConnected && ITN.raiz.scrollIntoView) ITN.raiz.scrollIntoView({block:'start'}); });
     pararTudo('itinerario');
     itnPintar();
     itnContar();
+    /* O DIA EM 3D (o jogo 3D, 28/09/2026: "Vamos ligar o dia de jogo com
+       arquibancada e invasão no cenário 3d"): com a cidade em 3D, o dia
+       monta nela — a praça do jogo, os bondes, a PM, a arquibancada — e
+       a linha só anda quando ele está pronto (fora de casa, depois de o
+       jogador dizer onde a caravana desce). Sem cidade pro jogo, a linha
+       anda como sempre */
+    const D3 = TO.jogo3d && TO.jogo3d.dia;
+    const pronto = D3 ? D3.abrir({it, msg}) : null;
+    if(pronto && pronto.then){
+      ITN.travado = true;
+      itnDizer(_t('montando o dia na cidade'), true);
+      const este = ITN;
+      const seguir = ()=>{ if(ITN !== este) return; ITN.travado = false; itnAgenda(400); };
+      pronto.then(seguir, seguir);
+      return true;
+    }
     ITN.timer = setTimeout(itnProximo, 700 / (TO.diaJogo.ponte.velocidade || 1));
     return true;
+  }
+
+  /* A HORA DA LINHA É A DA CIDADE (o dono, 28/09/2026: "corrija a hora do
+     itinerário pra bater com o 3D"): com o dia de jogo em 3D (dia3d.js),
+     cada fase do dia do jogo marca a hora em que a cidade faz ela — a
+     concentração, a bola rolando, o apito final. `h`: segundos do dia de
+     cada fase ({ida, jogo, volta}); as da estrada (véspera, volta no dia
+     seguinte) ficam como estão */
+  function itnHorasDaCidade(h){
+    if(!ITN || !h) return;
+    const hhmm = TO.itinerario.hhmm;
+    for(const p of ITN.it.paradas){
+      const seg = p.id === 'ida' ? h.ida : p.jogo ? h.jogo : p.id === 'volta' ? h.volta : null;
+      if(seg == null || (p.dia || 0) !== 0) continue;
+      /* (o minuto cortado, como o relógio da cidade mostra) */
+      p.min = Math.floor(seg / 60 + 1e-6); p.hora = hhmm(p.min);
+    }
+    for(const b of (ITN.pontos ? ITN.pontos.children : [])){
+      const q = ITN.it.paradas[+b.dataset.i];
+      if(q) b.title = `${q.hora} · ${q.nome}`;
+    }
+    itnPintar();
+  }
+  /* a linha em números (o painel do dia do jogo 3D desenha ela enxuta,
+     numa faixa, no lugar do balão) */
+  function itnResumo(){
+    if(!ITN || ITN.e !== E()) return null;
+    const ef = ITN.it.efetivo || {};
+    return {ponto: ITN.ponto, dias: ITN.it.dias, travado: ITN.travado,
+            paradas: ITN.it.paradas.map(p=>({id:p.id, nome:p.nome, hora:p.hora, dia:p.dia||0,
+                                              jogo:!!p.jogo, brigou:!!p.brigou,
+                                              rotDia: ITN.rotDia && ITN.rotDia[p.dia] ? ITN.rotDia[p.dia].split(' · ')[0] : ''})),
+            nos: ITN.nos, eles: ITN.eles, nomeDeles: ef.nomeDeles || '', temDeles: !!ef.eles,
+            escolta: itnEscoltaAtiva(), nomeEscolta: ITN.escolta ? ITN.escolta.nome : '',
+            estado: ITN.estado ? ITN.estado.textContent : ''};
   }
 
   /* o cartão da mensagem chama isto: se a linha é desta mensagem, ela
      vem pra cá inteira, com estado e tudo */
   function itnNaMensagem(m){
-    if(ITN && ITN.msg && ITN.msg.id === m.id) return ITN.raiz;
-    return itnProntos[m.id] || null;
+    if(daLinha(m)) return ITN.raiz;
+    return itnProntos.get(m) || null;
   }
 
   /* o símbolo do lugar: estrada é ônibus, concentração e pista são a
@@ -2776,6 +3008,39 @@
   }
   /* a linha só tem um número, o da barra: o efetivo anda com ela */
   function itnMarcarEfetivo(){ itnContar(); }
+  /* A IDA SE DECIDE NO DIA (o jogo 3D, 07/10/2026): o jogo em casa (o
+     recado da partida pergunta) e o jogo fora numa cidade com mapa em 3D
+     (a pergunta é na chegada da caravana) não têm ataque no planejamento —
+     quem ataca é o jogador, na ida. Campo neutro e cidade sem mapa seguem
+     com o planejamento de antes */
+  /* (13/11/2026, o dono: "num jogo Fortaleza × CRB [...] não dá pra atacar a
+     Comando Alvirrubro mesmo ela sendo rival, corrija pra dar certo
+     atacar"): a ida voltou a andar sozinha (etapa 2), e sem o ataque no
+     planejamento não sobrava jeito de marcar a rival do jogo. O ataque é
+     de novo do planejamento, em casa e fora; no dia, a cidade em 3D leva o
+     bonde até o ponto marcado e a briga abre lá (dia3d.js) */
+  function idaNoDiaDo(e, j){ return false; }
+  /* A BAIXA DE UMA BRIGA FORA DAS PARADAS (a ida jogada do jogo 3D,
+     dia3d.js: o presidente partiu pra cima de um bonde rival no caminho):
+     quem caiu ou foi preso sai do número da linha, como na briga de uma
+     parada — a escolta da aliada primeiro; do outro lado, só se a rival é
+     a torcida que a linha conta */
+  function itnBaixa(nos, rivalId, deles){
+    if(!ITN) return;
+    let sobra = Math.max(0, Math.round(nos || 0));
+    if(itnEscoltaAtiva()){ const k = Math.min(ITN.escolta.n, sobra); ITN.escolta.n -= k; sobra -= k; }
+    ITN.nos = Math.max(0, ITN.nos - sobra);
+    const R = rivalId && TO.mundo.torcida(rivalId), ef = ITN.it.efetivo || {};
+    const d = Math.max(0, Math.round(deles || 0));
+    if(R && ef.eles && R.nome === ef.nomeDeles) ITN.eles = Math.max(0, ITN.eles - d);
+    /* (o livro de quem sobrou, se a linha já abriu uma briga com elas) */
+    if(ITN.resta){
+      const nosId = E().torcida.id;
+      if(ITN.resta[nosId] != null) ITN.resta[nosId] = Math.max(0, ITN.resta[nosId] - Math.max(0, Math.round(nos || 0)));
+      if(rivalId && ITN.resta[rivalId] != null) ITN.resta[rivalId] = Math.max(0, ITN.resta[rivalId] - d);
+    }
+    itnContar();
+  }
 
   /* a linha vira a parada de agora: símbolo, hora, nome e o ponto aceso */
   function itnPintar(){
@@ -2834,6 +3099,17 @@
 
   function itnProximo(){
     if(!ITN || ITN.travado) return;
+    /* A CARAVANA AINDA NA ESTRADA (o jogo 3D, dia3d.js: a viagem da ida ou
+       da volta na rodovia): a linha só segue quando o ônibus chega — e, na
+       ida, quando a cidade do jogo acaba de montar */
+    const D3e = TO.jogo3d && TO.jogo3d.dia;
+    if(D3e && D3e.naEstrada){
+      const este = ITN;
+      ITN.travado = true;
+      itnDizer(_t('na estrada · a caravana segue viagem'), true);
+      D3e.quandoChegar(()=>{ if(ITN !== este) return; ITN.travado = false; itnProximo(); });
+      return;
+    }
     const paradas = ITN.it.paradas;
     if(ITN.ponto >= paradas.length - 1) return itnAcabou();
     itnLimparOcorridos();
@@ -2841,7 +3117,27 @@
     itnPintar();
     itnMarcarEfetivo();
     const p = paradas[ITN.ponto];
-
+    /* A CIDADE ANDA PRIMEIRO (o jogo 3D, dia3d.js): cada fase passa na
+       cidade do jogo — a caminhada até o estádio, a entrada, a partida —
+       e o recado da fase só aparece quando a cidade chega nele (a briga
+       da caminhada, quando os dois bondes se encontram) */
+    const D3 = TO.jogo3d && TO.jogo3d.dia;
+    if(D3 && D3.ativo){
+      ITN.travado = true;
+      /* (o nosso bonde que brigou na ida ainda está na rua quando a linha chega no jogo) */
+      itnDizer(p.jogo ? (D3.nossoNaRua ? _t('a caminho do estádio · na cidade') : _t('as torcidas entrando no estádio')) : _t('a caminho · na cidade'), true);
+      const este = ITN;
+      D3.fase(p, ()=>{
+        if(ITN !== este || ITN.it.paradas[ITN.ponto] !== p) return;
+        ITN.travado = false;
+        itnNaParada(p);
+      });
+      return;
+    }
+    itnNaParada(p);
+  }
+  function itnNaParada(p){
+    const paradas = ITN.it.paradas;
     if(p.jogo){                       /* O JOGO SEGURA A LINHA */
       ITN.travado = true;
       itnDizer(_t('a partida rolando · o dia só segue no apito final'), true);
@@ -2932,6 +3228,28 @@
       if(alvo < 0) alvo = fimDe(etapa, Mp);
       Mp.viajar(Math.max(alvo, Mp.indice), ()=>{
         if(!ITN) return;
+        /* A CIDADE EM 3D JÁ RESOLVEU (dia3d.js, `respostaDaLinha`; o dono,
+           13/11/2026: "esse popup que deve parar de existir e notificar
+           como um balão no mapa, apontando pra torcida atacante"): o ataque
+           que a gente sofre não abre o cartão no mapa da linha — a rival
+           está na rua da cidade, com o balão em cima dela. A que encostou
+           abre a briga ali; a que não achou a gente sai da linha */
+        const D3c = TO.jogo3d && TO.jogo3d.dia;
+        const auto = D3c && D3c.ativo && D3c.respostaDaLinha ? D3c.respostaDaLinha(ev) : null;
+        if(auto === 'pular' || auto === 'brigar'){
+          const segue = ()=>{ if(!ITN) return; Mp.viajar(fimDe(etapa, Mp), proxima); };
+          if(auto === 'pular'){
+            const atq = ev.abrir && ev.abrir.atq;
+            if(atq) atq.resolvido = true;
+            itnDizer(_t('a {nome} não achou a gente', {nome:ev.nome}));
+            setTimeout(segue, 900 / velTempo());
+            return;
+          }
+          /* (o cartão existe só pra guardar o saldo da briga: não vai pra tela) */
+          ITN.continuar = ()=>{ itnDizer(_t('seguindo')); segue(); };
+          itnResponder(p, ev, true, itnCartao(p, ev));
+          return;
+        }
         itnDizer(_t('recado na parada · esperando você responder'), true);
         const c = itnCartao(p, ev);
         if(etapa === 'brasil') Mp.balao(onde, c); else Mp.balaoNo(Mp.indice, c);
@@ -2958,8 +3276,27 @@
     const ev = (ITN.fila || []).shift();
     if(!ev){ ITN.travado = false; itnDizer(_t('seguindo')); itnAgenda(1200); return; }
     ITN.travado = true;
+    /* A CAÇADA NA IDA JOGADA (o jogo 3D, dia3d.js; o dono, 07/10/2026: "eu
+       não gosto da ideia de parar a cena pra surgir outra cena da briga"):
+       a cidade já resolveu este recado na hora — a rival que caçou a gente
+       e encostou abre a briga no lugar, sem o cartão esperando (ele fica só
+       anotado na linha); a que não achou a gente antes da PM sai da linha */
+    const D3c = TO.jogo3d && TO.jogo3d.dia;
+    const auto = D3c && D3c.ativo && D3c.respostaDaLinha ? D3c.respostaDaLinha(ev) : null;
+    if(auto === 'pular'){
+      const atq = ev.abrir && ev.abrir.atq;
+      if(atq) atq.resolvido = true;
+      itnDizer(_t('a {nome} não achou a gente', {nome:ev.nome}));
+      setTimeout(itnRecado, 900 / velTempo());
+      return;
+    }
     itnDizer(_t('recado na parada · esperando você responder'), true);
-    ITN.recados.appendChild(itnCartao(p, ev));
+    const cartao = itnCartao(p, ev);
+    ITN.recados.appendChild(cartao);
+    if(auto === 'brigar'){ itnResponder(p, ev, true, cartao); return; }
+    /* no celular o balão é baixo: o cartão novo (com os botões) rola pra
+       dentro dele, em vez de ficar embaixo da dobra */
+    requestAnimationFrame(()=>{ try{ cartao.scrollIntoView({block:'nearest'}); }catch(_){} });
   }
 
   /* ---------- o cartão de cada recado ---------- */
@@ -2980,7 +3317,12 @@
     const dominio = pv && pv.linha ? pv.linha : '';
     if(ev.tipo === 'investida'){
       voz = _t('Diretor de rua · investida marcada no planejamento');
-      texto = _t('Hoje é o dia. A {nome} vai estar em {onde}, e a gente vai pra cima.', {nome:ev.nome, onde});
+      texto = _t('Hoje é o dia. A {nome} vai estar em {onde}, e a gente vai pra cima.', {nome:ev.nome, onde})
+              + (pv && pv.onde ? ' ' + _t('Bairro: {bairro}.', {bairro:pv.onde}) : '');
+      /* (na cidade em 3D, o que se vê na hora: dia3d.js; o bairro vai junto) */
+      const D3i = TO.jogo3d && TO.jogo3d.dia;
+      const v3i = D3i && D3i.ativo && D3i.avisoDoAtaque ? D3i.avisoDoAtaque(ev) : null;
+      if(v3i){ voz = v3i.voz; texto = v3i.texto + (pv && pv.onde ? ' ' + _t('Bairro: {bairro}.', {bairro:pv.onde}) : ''); }
       bts = [{rot:_t('Ir pra cima'), nota:dominio, briga:true}];
     } else if(ev.tipo === 'emboscada'){
       voz = _t('Emboscada · {nome}', {nome:ev.nome});
@@ -2991,13 +3333,23 @@
     } else {
       const cfg = S[ev.ponto] || S.bar || {};
       voz = _t('Caiu em cima da gente · {nome}', {nome:ev.nome});
-      texto = cfg.texto ? cfg.texto(ev.nome)
-                        : _t('A {nome} caiu em cima da gente.', {nome:ev.nome});
+      texto = (cfg.texto ? cfg.texto(ev.nome)
+                         : _t('A {nome} caiu em cima da gente.', {nome:ev.nome}));
+      /* NA CIDADE EM 3D o aviso é o que se vê (dia3d.js, conserto de
+         28/09/2026): o líder do bonde grita na hora em que a rival aparece
+         — na esquina da caminhada, ou dobrando a esquina pra porta da sede.
+         O bairro da briga vai junto (02/10/2026). */
+      const D3 = TO.jogo3d && TO.jogo3d.dia;
+      const v3 = D3 && D3.ativo && D3.avisoDoAtaque ? D3.avisoDoAtaque(ev) : null;
+      if(v3){ voz = v3.voz; texto = v3.texto + (pv && pv.onde ? ' ' + _t('Bairro: {bairro}.', {bairro:pv.onde}) : ''); }
       bts = [{rot:cfg.brigar || _t('Pra cima deles'), nota:dominio, briga:true},
              {rot:cfg.fugir  || _t('Deixar quieto'), nota:NINGUEM, briga:false}];
     }
-    /* O SIMULAR TAMBÉM NA LINHA DO DIA (correção do dono, 23/08/2026):
-       briga tem as duas saídas, a cena e o duelo simulado */
+    /* O SIMULAR TAMBÉM NA LINHA DO DIA (correção do dono, 23/08/2026).
+       A briga da parada — emboscada na estrada, ataque na pista,
+       investida marcada — não passa pelo feed, então ela não pegava o
+       gêmeo que o `propor` cria. Aqui ele entra na mão, ao lado de
+       quem desce: é briga, e briga tem as duas saídas. */
     const descer = bts.find(b=>b.briga);
     if(descer) bts.splice(bts.indexOf(descer) + 1, 0,
       {rot:_t('Simular'), nota:_t('o duelo sem abrir a cena, com as mesmas consequências'), briga:true, simular:true});
@@ -3043,7 +3395,10 @@
     const e = E();
     cx.querySelector('.bts').remove();
     if(!briga){
-      /* ninguém desceu: a conta é a mesma do feed, pela mesma porta */
+      /* ninguém desceu: a conta é a mesma do feed, pela mesma porta (e o
+         dia em 3D mostra a rival batendo sem a gente reagir) */
+      const D3 = TO.jogo3d && TO.jogo3d.dia;
+      if(D3 && D3.ativo) D3.naoDesceu(ev);
       const atq = (ev.abrir && ev.abrir.atq) || null;
       const r = TO.feed.naoDesceu ? TO.feed.naoDesceu(e, atq) : null;
       cx.appendChild(el('div',{class:'saldo',
@@ -3061,11 +3416,18 @@
   }
 
   function itnAbrirCena(ev, simular){
-    simularProxima = !!simular;
     itnDizer(simular ? _t('duelo simulado · a linha espera')
                      : _t('cena aberta · a linha espera'), true);
-    if(ev.abrir.tela === 'guerra') abrirGuerra(ev.abrir.args);
-    else abrirAtaqueAoBar(ev.abrir.atq);
+    const abrir = ()=>{
+      simularProxima = !!simular;
+      if(ev.abrir.tela === 'guerra') abrirGuerra(ev.abrir.args);
+      else abrirAtaqueAoBar(ev.abrir.atq);
+    };
+    /* A EMBOSCADA NA ESTRADA EM 3D (dia3d.js): a torcida desce do ônibus
+       antes — a cena (ou o duelo simulado) abre com ela já na beira */
+    const D3 = TO.jogo3d && TO.jogo3d.dia;
+    if(D3 && D3.ativo && D3.antesDaBriga && ev.tipo === 'emboscada'){ D3.antesDaBriga(ev, abrir); return; }
+    abrir();
   }
 
   /* chamado quando o relatório da noite fecha */
@@ -3075,6 +3437,9 @@
     ITN.esperando = null;
     parada.brigou = true;
     const res = ultimoResultado || {};
+    /* o dia em 3D segue com o resultado (quem ganhou, quem ficou no chão) */
+    const D3 = TO.jogo3d && TO.jogo3d.dia;
+    if(D3 && D3.ativo) D3.depoisDaCena(ev, res);
     /* AS BAIXAS SOMEM DO BONDE (régua do dono, 20/08/2026): quem caiu
        não segue viagem, e o próximo ponto recebe o que sobrou. Preso
        conta junto — quem foi pro camburão também não vai ao estádio. */
@@ -3162,14 +3527,28 @@
     /* AQUI a bola rola, e só aqui (correção do dono, 20/08/2026): o
        botão do feed abriu o dia, não o jogo. */
     m.dados.iniciada = true;
+    /* A PARTIDA COMEÇA A 4× TAMBÉM NA CIDADE EM 3D (o dono, 29/09/2026: "O
+       tempo padrão que corre a partida é 4x."): ela começava a 1× aqui
+       (28/09/2026), pra dar tempo de ver a arquibancada e de mandar a
+       torcida invadir. Quem quer calma segura no espaço ou no botão do
+       placar de TV (dia3d.js: 4× → 1× → 2× → 4×), e o clima tenso pausa e
+       pergunta sozinho. A partida que um save já guardou em andamento (o
+       minAcum existe) fica na velocidade que ele guardou */
+    const D3 = TO.jogo3d && TO.jogo3d.dia;
     if(m.dados.minAcum === undefined){
       m.dados.minAcum = 0; m.dados.t0 = Date.now();
       m.dados.vel = m.dados.vel || 4; m.dados.pausada = false;
     }
+    /* SEM A CIDADE DO JOGO O PLACAR DE TV ANDA SOZINHO (o dono, 29/09/2026,
+       sobre os pênaltis que não se viam): o jogo de campo neutro, o de fora do
+       país ou a praça que não montou ficavam sem nada na tela (o cartão daqui
+       fica escondido no 3D). O dia3d.js lê a partida direto da mensagem */
+    if(D3 && D3.partida) D3.partida(m);
     /* o mapa sai e a arquibancada entra no lugar dele (10/10/2026) */
     if(ITN.mapa) ITN.mapa.el.hidden = true;
     if(ITN.cidade) ITN.cidade.el.hidden = true;
     const caixa = widgetPartida(m, ()=>{
+      if(D3 && D3.apito) D3.apito();
       /* apito final: a linha volta a andar, e o aviso da trava sai */
       atualizarFeed(); pintarTopo();
       if(ITN && ITN.recados)
@@ -3190,6 +3569,8 @@
 
   function itnAcabou(){
     if(!ITN) return;
+    /* o dia em 3D sai da cidade (a praça volta a ser a do jogador) */
+    if(TO.jogo3d && TO.jogo3d.dia) TO.jogo3d.dia.fechar();
     ITN.travado = true;
     itnLimparOcorridos();
     ITN.raiz.classList.add('fechado');
@@ -3198,8 +3579,9 @@
        21/08/2026): a linha percorrida fica na própria mensagem do dia
        de jogo, e as brigas já saíram cada uma na mensagem delas. O que
        sai aqui é só a trava do relógio */
-    itnProntos[ITN.msg.id] = ITN.raiz;
+    itnProntos.set(ITN.msg, ITN.raiz);
     ITN = null;
+    document.body.classList.remove('dia-de-jogo');
     /* a notícia única do dia: as brigas do lote, somadas */
     TO.feed.fecharLote(E());
     soltarTudo('itinerario');
@@ -3618,17 +4000,28 @@
      ======================================================= */
   const chaveDoPlano = e => {
     const p = (TO.planejamento && e.plano) || {};
+    /* (e o plano de CADA jogo nosso da semana: com dois jogos, o do meio da
+       semana não é o `e.plano`, e o cartão não repintava ao marcar o ataque) */
+    let daSemana = '';
+    try {
+      daSemana = (TO.competicoes.jogosDaSemana(e, e.torcida.clubeId, e.data.semana) || []).map(a => {
+        const q = TO.planejamento.plano(e, TO.estado.fichaDoJogo(e, a));
+        return [q.intencao, q.alvoTorcida, q.alvo].join(':');
+      }).join(';');
+    } catch(_) {}
     return [p.chave, p.intencao, p.alvoTorcida, p.alvo, p.caravana, p.rota,
             p.bombas, p.efetivoAtaque, Object.keys(p.investidas||{}).length,
-            JSON.stringify(p.recepcao||{}), p.ajuda ? p.ajuda.nivel : ''].join('|');
+            JSON.stringify(p.recepcao||{}), p.ajuda ? p.ajuda.nivel : '', daSemana].join('|');
   };
   /* A IDA SE DECIDE NO DIA é do jogo 3D (o ataque escolhido na ida, na
      cidade em 3D); no 2D o planejamento continua mandando no ataque */
-  function idaNoDiaDo(e, j){
-    if(!TO.semFeed || !e || !j || j.neutro) return false;
-    if(j.casa) return true;
-    return !!(TO.jogo3d && TO.jogo3d.temCidade && TO.jogo3d.temCidade(j.mapaAdv));
-  }
+  /* (13/11/2026, o dono: "num jogo Fortaleza × CRB [...] não dá pra atacar a
+     Comando Alvirrubro mesmo ela sendo rival, corrija pra dar certo
+     atacar"): a ida voltou a andar sozinha (etapa 2), e sem o ataque no
+     planejamento não sobrava jeito de marcar a rival do jogo. O ataque é
+     de novo do planejamento, em casa e fora; no dia, a cidade em 3D leva o
+     bonde até o ponto marcado e a briga abre lá (dia3d.js) */
+  function idaNoDiaDo(e, j){ return false; }
   const DIA_ABREV = ['',_t('SEG'),_t('TER'),_t('QUA'),_t('QUI'),_t('SEX'),_t('SÁB'),_t('DOM')];
 
   /* O CARTÃO DE SEGUNDA, CURTO (o dono, 29/09/2026: "transforme o
@@ -3638,41 +4031,84 @@
      (`abrirPlanejamento`). O botão "Fechar o planejamento" (o da
      mensagem) continua no cabeçalho: fechar sem abrir fica com o que o
      plano já tem */
+  /* (13/11/2026, o dono: "preciso que essa mensagem de planejamento seja
+     mais bonita, organizada e condizente com o novo design do jogo"): a
+     semana em três grupos — os nossos jogos (o escudo dos dois, a data, a
+     competição e o que está marcado: em paz ou em cima de quem), os outros
+     jogos da praça (uma linha curta cada, com a rival na rua ou a investida
+     marcada) e os aliados que chegam (sempre na sede: sem escolha) */
   function cartaoSemana(e, m){
     const P = TO.planejamento, F = TO.feed, M = TO.mundo;
-    const raiz = el('div',{class:'sem sem-curto'});
-    const vigente = (m.dados.ano||e.data.ano) === e.data.ano &&
-                    (m.dados.semana||e.data.semana) === e.data.semana;
-    const d0 = TO.estado.dataDaSemana(e.data.ano, m.dados.semana || e.data.semana, 1);
-    const d6 = TO.estado.dataDaSemana(e.data.ano, m.dados.semana || e.data.semana, 7);
+    const raiz = el('div',{class:'sem sem-curto semc'});
+    const semana = m.dados.semana || e.data.semana, ano = m.dados.ano || e.data.ano;
+    const vigente = ano === e.data.ano && semana === e.data.semana;
     const dd = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
-    /* o título numa linha só: a semana e as datas, o selo se houver */
-    raiz.appendChild(el('div',{class:'sem-cab', html:
-      `<span class="sem-sem">${_t('Semana {n}', {n:m.dados.semana || e.data.semana})}`+
-      ` <span class="sem-datas">· ${dd(d0)}–${dd(d6)}</span></span>`+
-      (m.respondido ? `<span class="sem-selo">${_t('plano fechado')}</span>` : !vigente ? `<span class="sem-selo passada">${_t('semana passada')}</span>` : '')}));
-    /* o que a semana tem (a sede): uma linha por jogo, com o que está decidido */
-    const linhas = el('ul',{class:'sem-resumo'});
+    const dataDe = dia => { try { return dd(TO.estado.dataDaSemana(e.data.ano, semana, dia)); } catch(_) { return ''; } };
+    const hesc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+    const escudo = c => ((TO.dados.escudos || {}).clubes || {})[c.id]
+      ? `<img class="semc-escudo" src="${IMG((TO.semFeed ? '../' : '') + 'img/escudos/clube-' + c.id + '.png')}" alt="">`
+      : `<i class="semc-escudo sem" style="background:${hesc(c.cor || '#666')}"></i>`;
+    raiz.appendChild(el('div',{class:'semc-cab', html:
+      `<div class="semc-titulo"><small>${_t('Planejamento')}</small><b>${_t('Semana {n}', {n:semana})}</b></div>`+
+      `<div class="semc-lado"><span class="semc-datas">${dataDe(1)} – ${dataDe(7)}</span>`+
+      (m.respondido ? `<span class="semc-selo">${_t('plano fechado')}</span>` : !vigente ? `<span class="semc-selo passada">${_t('semana passada')}</span>` : '')+`</div>`}));
+    const grupo = (titulo, n) => {
+      const g = el('section',{class:'semc-grupo'});
+      g.appendChild(el('h4',{html:`${titulo}<i>${n}</i>`}));
+      const ul = el('ul'); g.appendChild(ul);
+      return {g, ul};
+    };
     try {
       const pt = F.pautaDaCidade(e, e.torcida.mapa, m.dados.semana, m.dados.ano);
-      for(const r of pt.linhas){
-        const nosso = r.tipo === 'nosso' || r.tipo === 'fora';
-        let txt = '';
-        if(nosso && vigente && !r.passou){
-          const p = P.plano(e, e.proximoJogo), alvo = p.intencao !== 'paz' && p.alvoTorcida ? M.torcida(p.alvoTorcida) : null;
-          txt = alvo ? _t('em cima da {nome}', {nome:alvo.nome}) : _t('em paz');
-        } else if(!nosso && vigente && r.grupo && r.grupo.chaveJogo){
-          const inv = (P.plano(e).investidas||{})[r.grupo.chaveJogo];
-          const a = inv && inv.alvo ? M.torcida(inv.alvo) : null;
-          txt = a ? _t('investida contra {nome}', {nome:a.nome}) : '';
+      const jogosSemana = (TO.competicoes.jogosDaSemana(e, e.torcida.clubeId, semana) || []).map(a => TO.estado.fichaDoJogo(e, a));
+      const jogoDaLinha = l => {
+        const advId = l.tipo === 'fora' ? l.advId : (l.grupo && (l.grupo.casa === e.torcida.clubeId ? l.grupo.vis : l.grupo.casa));
+        return jogosSemana.find(j => j.advId === advId) || e.proximoJogo || null;
+      };
+      const duelo = r => `<span class="semc-duelo">${escudo(r.clubes[0])}<b>${hesc(r.clubes[0].nome)}</b><i>×</i><b>${hesc(r.clubes[1].nome)}</b>${escudo(r.clubes[1])}</span>`;
+      const dia = r => `<span class="semc-dia"><b>${DIA_ABREV[r.diaN]||''}</b><small>${dataDe(r.diaN)}</small></span>`;
+      const nossos = pt.linhas.filter(r => r.tipo === 'nosso' || r.tipo === 'fora'), outros = pt.linhas.filter(r => !(r.tipo === 'nosso' || r.tipo === 'fora'));
+      if(nossos.length){
+        const G = grupo(_t('Nossos jogos'), nossos.length);
+        for(const r of nossos){
+          let tag = '';
+          if(r.passou) tag = `<span class="semc-tag passou">${_t('já foi')}</span>`;
+          else if(vigente){
+            const p = P.plano(e, jogoDaLinha(r)), alvo = p.intencao !== 'paz' && p.alvoTorcida ? M.torcida(p.alvoTorcida) : null;
+            tag = alvo ? `<span class="semc-tag briga">${_t('em cima da {nome}', {nome:hesc(alvo.nome)})}</span>` : `<span class="semc-tag paz">${_t('em paz')}</span>`;
+          }
+          const onde = r.tipo === 'fora' ? _t('fora · {cidade}', {cidade:hesc(r.cidade || '')}) : _t('em casa');
+          G.ul.appendChild(el('li',{class:'semc-jogo'+(r.passou?' passou':''), html:
+            dia(r) + `<div class="semc-meio">${duelo(r)}<div class="semc-pe"><small>${[hesc(r.hora || ''), onde, hesc(r.comp || '')].filter(Boolean).join(' · ')}</small>${tag}</div></div>`}));
         }
-        linhas.appendChild(el('li',{class:(nosso?'nosso':'')+(r.passou?' passou':''), html:
-          `<span class="sem-dia">${DIA_ABREV[r.diaN]||''}</span><b>${r.clubes[0].nome} × ${r.clubes[1].nome}</b>`+
-          (r.tipo==='fora' ? `<small>${_t('em {cidade}', {cidade:r.cidade||''})}</small>` : '')+(txt ? `<em>${txt}</em>` : '')}));
+        raiz.appendChild(G.g);
       }
-      if(pt.aliados.length) linhas.appendChild(el('li',{html:`<span class="sem-dia">${_t('ALI')}</span><b>${_tn(pt.aliados.length, '{n} aliado chegando', '{n} aliados chegando')}</b>`}));
+      if(outros.length){
+        const G = grupo(_t('Na cidade'), outros.length);
+        for(const r of outros){
+          let tag = '';
+          if(!r.passou && vigente){
+            const inv = r.grupo && r.grupo.chaveJogo ? (P.plano(e).investidas||{})[r.grupo.chaveJogo] : null;
+            const a = inv && inv.alvo ? M.torcida(inv.alvo) : null;
+            tag = a ? `<span class="semc-tag briga">${_t('investida contra {nome}', {nome:hesc(a.nome)})}</span>`
+                    : r.temAlvo ? `<span class="semc-tag rival">${_t('rival na rua')}</span>` : '';
+          }
+          G.ul.appendChild(el('li',{class:'semc-linha'+(r.passou?' passou':''), html:
+            `<span class="semc-dia curto"><b>${DIA_ABREV[r.diaN]||''}</b></span><span class="semc-times">${hesc(r.clubes[0].nome)} <i>×</i> ${hesc(r.clubes[1].nome)}</span>` + tag}));
+        }
+        raiz.appendChild(G.g);
+      }
+      if(pt.aliados.length){
+        const G = grupo(_t('Aliados chegando'), pt.aliados.length);
+        for(const a of pt.aliados){
+          const c = (M.coresDaTorcida(M.torcida(a.id) || {}) || {}).cor || '#888';
+          G.ul.appendChild(el('li',{class:'semc-linha aliado', html:
+            `<span class="semc-dia curto"><b>${DIA_ABREV[a.dia]||''}</b></span><span class="semc-times"><i class="semc-chip" style="background:${hesc(c)}"></i>${hesc(a.nome)} <small>~${a.n}</small></span>`+
+            `<span class="semc-tag paz">${_t('fica na nossa sede')}</span>`}));
+        }
+        raiz.appendChild(G.g);
+      }
     } catch(err){ console.error('o cartão da semana:', err); }
-    if(linhas.children.length) raiz.appendChild(linhas);
     const b = el('button',{class:'bt destaque sem-abrir', texto: m.respondido || !vigente ? _t('Ver o planejamento') : _t('Abrir o planejamento')});
     b.onclick = ev => { ev.stopPropagation(); abrirPlanejamento(m); };
     raiz.appendChild(b);
@@ -3826,7 +4262,7 @@
         const est = it.r.tipo === 'fora' ? P.estimativaCaravana(e, it.jogo) : null;
         const car = est ? _t('{n} na caravana', {n:est.vao}) + ' · ' : '';
         /* (no jogo 3D a ida se decide no dia: em casa, no recado da partida; fora, na chegada) */
-        if(idaNoDiaDo(e, it.jogo)) return {txt: it.r.tipo === 'fora' ? car + _t('a ida se decide na chegada') : _t('a ida é no dia'), tom:'ok'};
+        if(idaNoDiaDo(e, it.jogo)) return {txt: it.r.tipo === 'fora' ? car + _t('a ida anda sozinha') : _t('a ida anda sozinha'), tom:'ok'};
         if(p.intencao === 'paz') return {txt: car + _t('em paz'), tom:'ok'};
         const alvo = p.alvoTorcida && M.torcida(p.alvoTorcida);
         if(!alvo) return {txt: car + _t('atacar: falta o alvo'), tom:'falta'};
@@ -3839,8 +4275,8 @@
         if(inv && inv.alvo){ const a = M.torcida(inv.alvo); return {txt:_t('investida contra {nome}', {nome:a ? a.nome : inv.alvo}), tom:'briga'}; }
         return {txt: it.r.temAlvo ? _t('deixar passar') : _t('ninguém hostil'), tom:'neutro'};
       }
-      const n = it.aliados.length, pagos = it.aliados.filter(a => P.nivelDe(e, a.id) !== 'nada').length;
-      return {txt:_tn(n, '{n} aliado chegando · {k} recebido', '{n} aliados chegando · {k} recebidos', {k:pagos}), tom: pagos ? 'ok' : 'neutro'};
+      const n = it.aliados.length;
+      return {txt:_tn(n, '{n} aliado chegando · fica na sede', '{n} aliados chegando · ficam na sede'), tom:'ok'};
     }
 
     /* ---------- o item por inteiro ---------- */
@@ -3908,11 +4344,11 @@
          na cidade visitada vai perguntar se quer fazer o trajeto até o
          estádio em paz [...] ou quer assumir a partir daí": aqui fica a
          caravana, e o ataque sai) */
-      const idaNoDia = jogo ? idaNoDiaDo(e, jogo) : (!fora && !!TO.semFeed);
+      const idaNoDia = jogo ? idaNoDiaDo(e, jogo) : false;
       if(idaNoDia)
         s2.appendChild(el('p',{class:'plj-nota plj-ida', html: fora
-          ? _t('Fora, a ida até o estádio é decidida <b>na chegada à cidade</b>: quando a caravana descer, o recado pergunta se você assume a ida dali — o presidente a pé na frente do bonde, passando pelos pontos da PM e partindo pra cima de quem achar no caminho — ou se a torcida vai em paz. Aqui se decide a viagem.')
-          : _t('Em casa, a ida é decidida <b>no dia do jogo</b>: o recado da partida pergunta se você assume a ida — o presidente a pé na frente do bonde, passando pelos pontos da PM e partindo pra cima de quem achar no caminho — ou se a torcida vai em paz.')}));
+          ? _t('Fora, o bonde anda sozinho de onde a caravana descer até o estádio. Se uma rival chegar perto no caminho, <b>você assume o bonde</b> antes da briga. Aqui se decide a viagem.')
+          : _t('Em casa, o bonde sai sozinho da sede e anda até o estádio. Se uma rival chegar perto no caminho, <b>você assume o bonde</b> antes da briga.')}));
       const briga = !idaNoDia && p.intencao !== 'paz';
       const alvos = fora ? P.alvosDaViagem(e, {advId:(jogo && jogo.advId) || r.advId})
                          : (()=>{ const doJogo = new Set([...M.torcidasDe(r.grupo.casa), ...M.torcidasDe(r.grupo.vis)].map(o=>o.id));
@@ -3963,11 +4399,13 @@
       d.appendChild(s0);
       if(r.passou || !vigente || !r.grupo || !r.grupo.chaveJogo){ d.appendChild(el('p',{class:'plj-vazio', texto: r.passou ? _t('Esse jogo já passou.') : _t('Nada a decidir.')})); return d; }
       const inv = (p.investidas||{})[r.grupo.chaveJogo];
-      /* NA CIDADE, SÓ COM A RELAÇÃO LÁ EMBAIXO (dono, 13/11/2026): nos
-         outros jogos da nossa praça a investida só existe contra quem
-         está de −55 pra baixo com a gente; a diretoria pergunta antes */
-      const hostis = r.torcidas.filter(t=>t.hostil &&
-        (!emCasa || TO.relacoes.nivel(e, t.id) <= P.RELACAO_QUENTE));
+      /* NA CIDADE, CONTRA QUALQUER RIVAL HOSTIL (dono, 23/11/2026, com o
+         print do Ceará × Sport: "deve dar a opção de atacar a jovem sport e
+         a gang da ilha"). Era só contra quem estava de −55 pra baixo
+         (13/11/2026); a pergunta da diretoria na véspera continua só pra
+         esses, mas na mão o jogador pode investir contra qualquer hostil */
+      const hostis = r.torcidas.filter(t=>t.hostil);
+      void emCasa;
       const ondes = emCasa ? P.ONDE_ATAQUE : P.ONDE_ATAQUE.filter(o=>o.id!=='arredores');
       const base = emCasa ? {como:'arredores', olheiro:null} : {como:'ida', olheiro:'avenida', filial:cidade};
       const s = secao(1, _t('A nossa investida'), _t('só aparece na cidade e só para o tempo se for marcada'));
@@ -3993,14 +4431,15 @@
     function detAliados(it){
       const d = el('div',{class:'plj-det'});
       d.appendChild(el('header',{class:'plj-jogo', html:`<span class="plj-dia">${_t('ALIADOS')}</span><div class="plj-duelo"><b>${_t('Quem chega na nossa praça')}</b></div>`+
-        `<small class="plj-onde">${_t('aliado sempre fica na nossa sede; escolta e churrasco sobem mais a relação')}</small>`}));
+        `<small class="plj-onde">${_t('aliado sempre fica na nossa sede: nada a decidir')}</small>`}));
       let k = 1;
+      const rc = P.recepcaoDe('hospedar');
       for(const a of it.aliados){
         const pago = ((P.plano(e).pago)||{})[a.id];
         const s = secao(k++, linkTorcida(a.id, a.nome), `${_t('~{n} aliados', {n:a.n})} · ${DIA[a.dia]||''}${pago?' · '+_t('resolvido'):''}`);
-        s.appendChild(cartoes(P.RECEPCAO_ESCOLHAS.map(rc=>({id:rc.id, rot:rc.rot,
-          nota:`${rc.porCabeca*a.n ? U.dinheiro(rc.porCabeca*a.n) : _t('de graça')}`, sub:`${_t('relação {n}', {n:(rc.relacao>0?'+':'')+rc.relacao})} · ${rc.nota||''}`,
-          tom: rc.id==='nada' ? 'risco' : '', off:!!pago})), P.nivelDe(e, a.id), id=>{ P.definirRecepcao(e, a.id, id); salvar(); pintar(); }));
+        s.classList.add('plj-leitura');
+        s.appendChild(el('p',{class:'plj-nota', html:_t('Ficam na nossa sede ({nota}). <b>{valor}</b> no dia do jogo · relação <b class="positivo">{n}</b>.',
+          {nota:rc.nota, valor:U.dinheiro(rc.porCabeca * a.n), n:(rc.relacao>0?'+':'')+rc.relacao})}));
         d.appendChild(s);
       }
       return d;
@@ -4164,6 +4603,8 @@
       }
     }
 
+    if(m.kind === 'mes-financeiro' && m.dados) art.appendChild(cartaoDoMes(m.dados));
+
     /* O RELATÓRIO DO OLHEIRO É TABELA (decisão do dono, 17/08/2026):
        coluna 1 a competição, o dia e o jogo com a cor de cada clube;
        coluna 2 as torcidas do jogo, cada uma com sua cor e estimativa. */
@@ -4223,7 +4664,7 @@
       const P2 = TO.planejamento;
       const bloco = el('div',{class:'bloco-recepcao'});
       bloco.appendChild(el('div',{class:'rec-titulo',
-        texto:_t('Aliados na cidade — como vamos receber?')}));
+        texto:_t('Aliados na cidade — ficam na nossa sede')}));
       for(const a of alds){
         const pago = ((P2.plano(e).pago)||{})[a.id];
         const linha = el('div',{class:'rec-aliado'+(pago?' pago':'')});
@@ -4233,7 +4674,7 @@
           (pago ? ` <span class="tag">${_t('resolvido')}</span>` : '')}));
         const bts = el('div',{class:'rec-botoes'});
         const atual = P2.nivelDe(e, a.id);
-        for(const r of P2.RECEPCAO_ESCOLHAS){
+        for(const r of []){
           const custo = r.porCabeca * a.n;
           const b = el('button',{class:'rec-bt'+(atual===r.id?' on':''),
             html:`${r.rot}<small>${custo ? U.dinheiro(custo) : _t('de graça')}`+
@@ -4377,6 +4818,27 @@
       art.appendChild(bloco);
     }
 
+    /* A FICHA DA OPERAÇÃO (o roteiro do dono, 30/09/2026): "OPERAÇÃO EM
+       ANDAMENTO — Alvo, Equipe, Recompensa potencial, Exposição, Suspeita,
+       Estado". Antes da ordem, a exposição e a suspeita estão zeradas; no
+       fim, ficam as da operação */
+    if(m.kind === 'assalto-dia' && m.dados){
+      const o = (e.assaltos || []).find(x=>x.id === m.dados.op) || null;
+      const a = TO.acoes.ASSALTOS.find(x=>x.id === m.dados.alvo);
+      const r = o && o.resultado;
+      const estado = o && o.cancelado ? _t('Cancelada')
+        : r ? (r.abortou ? _t('Abortada') : r.presos && r.presos.length ? _t('Deu ruim') : _t('Feita'))
+        : _t('Na esquina, esperando a ordem');
+      const lin = (k, v, cls) => `<span>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b>`;
+      art.appendChild(el('div',{class:'op-ficha', html:
+        lin(_t('Alvo'), a ? _t(a.nome) : '—')+
+        lin(_t('Equipe'), _tn(m.dados.n || 0, '{n} membro', '{n} membros'))+
+        lin(_t('Recompensa potencial'), U.dinheiro(m.dados.potencial || 0))+
+        lin(_t('Exposição'), String(r ? r.exposicao : 0))+
+        lin(_t('Suspeita'), String(r ? (r.suspeita != null ? r.suspeita : (r.alerta ? 100 : 0)) : 0))+
+        lin(_t('Estado'), estado, r ? (r.presos && r.presos.length ? 'ruim' : 'boa') : '')}));
+    }
+
     /* a linha de consequência sai dos efeitos aplicados, nunca do texto */
     /* O PLACAR NÃO SE REPETE (pedido do dono, 10/10/2026): com a linha
        do dia no cartão, o placar de TV já diz o "Final: …" — só sobra
@@ -4390,11 +4852,16 @@
 
     /* links informativos não consomem nada — "Ver Competições" */
     for(const l of (m.links || [])){
-      const la = el('div',{class:'msg-abaixo'});
-      const a = el('button',{class:'msg-link', texto:l.rot});
+      /* (o link que é botão — "Ir pra loja", 18/11/2026 — tem o desenho
+         dos botões de decisão, com a nota embaixo) */
+      const la = el('div',{class: l.botao ? 'msg-bts msg-bts-link' : 'msg-abaixo'});
+      const a = el('button',{class: l.botao ? 'bt' : 'msg-link'});
+      if(l.botao){ a.appendChild(el('b',{texto:l.rot})); if(l.nota) a.appendChild(el('small',{texto:l.nota})); }
+      else a.textContent = l.rot;
       a.onclick = ()=>{
         const args = l.args || {};
         if(args.pagina === 'noticias' && args.aba) subNoticias = args.aba;
+        if(args.pagina === 'financeiro' && args.sub){ subFin = args.sub; if(args.sub === 'loja') filtroLoja = args.secao || null; }
         /* O LINK DA MENSAGEM POSICIONA A TELA (23/08/2026): com
            Competições em três níveis, "ver a chave" tem de dizer qual
            nível, qual país e qual competição — senão cai na Série A. */
@@ -4475,7 +4942,7 @@
     /* O MAPA DA CARAVANA ANTES DE SAIR (pedido do dono, 10/10/2026): a
        rota do dia num pedaço do Brasil, embaixo do texto; o Iniciar põe
        o ônibus pra andar nele (abrirItinerario) */
-    if(m.kind === 'partida' && !m.respondido && !aoVivo && !linha && TO.mapaCaravana && TO.itinerario.rotaDoDia){
+        if(m.kind === 'partida' && !m.respondido && !aoVivo && !linha && TO.mapaCaravana && TO.itinerario.rotaDoDia){
       const r = TO.itinerario.rotaDoDia(E());
       /* em casa não há estrada: a prévia é a cidade, da sede ao estádio */
       const c = r && !r.viaja && r.trajeto ? TO.mapaCaravana.criarTrecho(r.trajeto) : null;
@@ -4563,6 +5030,113 @@
     return art;
   }
 
+  /* O RECORTE DO CANTO DIREITO (o jogo 3D, 29/09/2026; o dono: "As
+     mensagens de jornal que devem aparecer no canto direito são as do
+     Gazeta dos sports e futebol e porrada, com o layout de manchete de
+     jornal, com aquele padrão que existia no feed"). É o recorte do feed —
+     o nó que o próprio `cartaoMensagem` monta, dos mesmos moldes: o nome do
+     jornal, o chapéu, a manchete, o olho e, na Gazeta, o placar grande —,
+     só que numa coluna: sem o quadro do lado (a classificação, o quadro da
+     noite), sem as outras tretas da noite e sem o botão do jornal completo,
+     que ficam no cartão aberto. Devolve null pro que não é jornal e pra
+     mensagem de save antigo, sem a página. Quem escolhe os jornais que vão
+     pro canto é o recados3d.js. */
+  function recorteDeJornal(e, m){
+    const rec = m ? cartaoSeguro(e, m).querySelector('.gz') : null;
+    if(!rec) return null;
+    for(const x of rec.querySelectorAll('.gz-recorte, .alm-quadro, .pp-quadro, .pp-nossas, .gz-resto, .gz-abre')) x.remove();
+    rec.classList.add('gz-canto');
+    return rec;
+  }
+
+  /* O POST DO JORNAL É A PÁGINA DO JORNAL (pedido do dono, 06/10/2026:
+     "ajuste os posts do futebol e porrada e gazeta dos sports pra ter
+     aquele layout de página de jornal que já está no jogo. aparece junto
+     com os posts da rede social"). No lugar do cartaz de Instagram e da
+     legenda, o recorte do jornal — o papel, o nome do jornal, o chapéu, a
+     manchete e o olho —, do mesmo molde do recorte do canto (acima, e
+     css/gazeta.css, `.gz-canto`). Com a matéria ainda no histórico, é a
+     página dela; sem ela (o feed aparado, save antigo, ou o post que nunca
+     teve matéria: a briga do país, o jogo da cidade), a página sai do
+     próprio post — o chapéu antes do " · ", a manchete do cartaz (ou a
+     primeira frase) e o resto no olho. O que o cartaz mostrava vira o que
+     o jornal imprime: a foto da briga, com os números embaixo, no Porrada;
+     o placar grande na Gazeta. O perfil, a hora e o menu em cima e as
+     curtidas embaixo continuam do post: foi o jornal que postou a página. */
+  function partesDoPost(texto){
+    const t = String(texto || '').trim(), k = t.indexOf(' · ');
+    const cab = k > 0 ? t.slice(0, k) : '';
+    const ok = cab.length <= 60 && cab === cab.toLocaleUpperCase() && /[A-ZÀ-Ý]/.test(cab);
+    return ok ? {chapeu:cab, corpo:t.slice(k + 3).trim()} : {chapeu:'', corpo:t};
+  }
+  function recorteDoPost(m, jornal){
+    const c = m.card || null, C = TO.cartaz;
+    const {chapeu, corpo} = partesDoPost(m.texto);
+    let manchete = '', olho = corpo;
+    /* o post da matéria já abre com a manchete dela; os outros abrem com
+       o lide, comprido demais pra manchete — esses usam a do cartaz */
+    if(c && C && !(m.dados && m.dados.materia != null)){
+      try{
+        manchete = c.t === 'briga' ? C.mancheteDaBriga(c) : c.t === 'jogo' ? C.mancheteDoJogo(c, m.id) : '';
+      }catch(_){ manchete = ''; }
+    }
+    if(!manchete){
+      const f = corpo.match(/^([\s\S]+?[.!?])(?=\s|$)\s*([\s\S]*)$/);
+      manchete = f ? f[1] : corpo;
+      olho = f ? f[2] : '';
+    }
+    const rec = el('article',{class:'gz' + (m.jornal === 'porrada' ? ' pp' : '')});
+    rec.appendChild(el('div',{class:'gz-cabeca', html:`<div class="nome-jornal">${escHTML(jornal.nome)}</div>`}));
+    const topo = el('div',{class:'gz-topo sozinha'});
+    topo.appendChild(el('div',{class:'gz-manchete', html:
+      (chapeu ? `<div class="chapeu">${escHTML(chapeu)}</div>` : '')+
+      `<h2>${escHTML(manchete.replace(/\.$/, ''))}</h2>`+
+      (olho ? `<p class="olho corpo">${linkificarNomes(olho)}</p>` : '')}));
+    rec.appendChild(topo);
+    rec.classList.add('gz-canto');
+    return rec;
+  }
+  function paginaDoPost(e, m){
+    const jornal = (TO.feed.JORNAIS || {})[m.jornal];
+    if(!jornal) return null;
+    const c = m.card || null, d = m.dados || {};
+    const mat = d.materia != null ? (e.feed || []).find(x => x.id === d.materia) : null;
+    let rec = null;
+    try{ rec = mat ? recorteDeJornal(e, mat) : null; }catch(_){ rec = null; }
+    if(!rec) rec = recorteDoPost(m, jornal);
+    rec.classList.add('gz-post');
+    const man = rec.querySelector('.gz-manchete');
+    if(!man || !c) return rec;
+    /* a foto da briga, logo abaixo da manchete, com a legenda e o quadro
+       curto da noite (envolvidos, feridos e presos dos dois lados) */
+    const foto = c.t === 'briga' && TO.cartaz && TO.cartaz.fotoDoJornal ? TO.cartaz.fotoDoJornal(m) : '';
+    if(foto && c.a && c.b){
+      const nomeLado = (x, venceu) => {
+        const n = linkTorcida(x.id, escHTML(x.nome || ''));
+        return venceu ? `<b>${n}</b>` : n;
+      };
+      const onde = [_t(c.onde || 'na rua'), c.cidade || ''].filter(Boolean).join(', ');
+      const num = (rot, va, vb) => `<span><small>${rot}</small><b>${va || 0} × ${vb || 0}</b></span>`;
+      const bloco = el('div',{class:'gz-foto-bloco', html: foto +
+        `<p class="gz-legenda">${nomeLado(c.a, c.venceuA === true)} × ${nomeLado(c.b, c.venceuA === false)}`+
+          ` <span class="onde">· ${escHTML(onde)}</span></p>`+
+        `<div class="gz-numeros">${num(_t('envolvidos'), c.a.n, c.b.n)}${num(_t('feridos'), c.a.feridos, c.b.feridos)}`+
+          `${num(_t('presos'), c.a.presos, c.b.presos)}</div>`});
+      const h2 = man.querySelector('h2');
+      if(h2) h2.after(bloco); else man.appendChild(bloco);
+    }
+    /* o placar grande da Gazeta, quando a página não trouxe o dela */
+    if(c.t === 'jogo' && m.jornal === 'gazeta' && !rec.querySelector('.placar-grande')){
+      const nome = id => escHTML((TO.mundo.time(id) || {}).nome || id || '');
+      const nossa = id => id && id === e.torcida.clubeId ? ' nossa' : '';
+      man.appendChild(el('div',{class:'placar-grande', html:
+        `<span class="time${nossa(c.c)}">${nome(c.c)}</span><span class="n">${c.gc}</span>`+
+        `<span class="n">${c.gf}</span><span class="time${nossa(c.f)}">${nome(c.f)}</span>`}));
+      if(c.pen) man.appendChild(el('p',{class:'gz-pen', texto:penTexto(c)}));
+    }
+    return rec;
+  }
+
   /* O BOTÃO APERTADO. O efeito de estado é do `TO.feed`; o que sobra
      aqui é abrir tela, que é a única coisa que a tela sabe fazer. */
   /* A DECISÃO QUE ESPERA A TELA (correção do dono, 21/08/2026): as
@@ -4577,7 +5151,7 @@
     const e = E();
     const r = TO.feed.responder(e, id, idBotao);
     atualizarFeed();
-    if(!r.ok) return;
+    if(!r.ok){ if(r.msg) aviso(r.msg, 'ruim'); return; }
     if(r.abrir){
       const t = r.abrir.tela, a = r.abrir.args || {}, m = r.abrir.msg;
       /* o botão Simular chega marcado daqui: o palco lê a marca uma vez
@@ -4586,26 +5160,69 @@
       decisaoAberta = r.abrir.cancelavel
         ? {id, botao: r.abrir.botao || idBotao} : null;
       if(t === 'tela-ataque') abrirAtaque(a.ctx);
+      else if(t === 'tutorial') abrirTutorial();
       else if(t === 'painel-expediente'){ abaCal = 'expediente';
                                           abrirPainel('calendario'); }
       else if(t === 'tela-caravana') abrirCaravana();
       else if(t === 'tela-reuniao') abrirReuniaoEmCena(m);
-      else if(t === 'tela-assalto') abrirAssalto();
+      else if(t === 'reuniao-clube') abrirReuniaoClube(m);
+      else if(t === 'festa-plano') planejarFestaDaMensagem(m);
+      else if(t === 'festa-aniv') abrirFesta(m, !!a.simular);
+      else if(t === 'invasao-sede') abrirInvasaoDaSede(m, !!a.simular);
+      else if(t === 'invasao-nossa') abrirPlanoDaInvasao(m);
+      else if(t === 'tela-assalto') abrirAssaltoSorteio(res=>{
+        /* o resultado fecha a pauta (o texto do fim) e a mensagem que abriu a tela */
+        const item = m && m.dados && m.dados.item;
+        if(res){ if(item) TO.feed.fecharPautaAssalto(e, item, res);
+          if(m) m.consequencia = res.caiu ? _tn(res.n, '{n} preso por {pena} dias — e o dinheiro ficou lá.', '{n} presos por {pena} dias — e o dinheiro ficou lá.', {pena:res.pena})
+                                          : _t('{valor} na conta.', {valor:U.dinheiro(res.valor)});
+          confirmarDecisao(res.caiu ? _t('Deu ruim') : _t('Assalto feito')); }
+        else { if(item) TO.feed.decidirPauta(e, item, 'nada'); if(m) m.consequencia = _t('Ficou quieto.'); confirmarDecisao(_t('Deixar quieto')); }
+        pintarTopo(); atualizarFeed();
+      });
+      else if(t === 'assalto-3d') abrirAssaltoCena(m, a.op);   // (o cartão de um save de antes)
       else if(t === 'assalto-cena') abrirAssaltoCena(m, a.op);
       else if(t === 'cena-guerra') abrirGuerra(a);
       else if(t === 'cena-defesa') abrirDefesa();
       else if(t === 'cena-escolta') abrirEscolta(m && m.dados);
       else if(t === 'cena-bairro') abrirBrigaBairro(m && m.dados);
       else if(t === 'cena-acao') abrirAcaoEmCena(a.cena);
+      /* o jogo de outro clube na nossa praça, visto na cidade (o jogo 3D) */
+      else if(t === 'jogo-praca'){
+        const D3 = TO.jogo3d && TO.jogo3d.dia;
+        if(D3 && D3.abrirJogoDaCidade) D3.abrirJogoDaCidade(m);
+      }
       else if(t === 'painel') abrirPainel(a.pagina || 'competicoes');
+      /* o recado que é do jogo 3D (o dia livre, a panfletagem atacada, o dia
+         de jogo): quem responde é ele (jogo3d.js) */
+      else if(t === 'jogo3d'){ if(TO.jogo3d && TO.jogo3d.responder) TO.jogo3d.responder(m, r.abrir.botao || idBotao); }
     }
     /* A BOLA ROLANDO ABRE O DIA INTEIRO (régua do dono, 20/08/2026):
        a partida deixou de ser um cartão solto no feed e virou uma
        parada do itinerário, junto da concentração, da pista, dos
        arredores e — em viagem — das praças da estrada. */
-    if(idBotao === 'iniciar'){
+    /* A IDA JOGADA (o jogo 3D, 07/10/2026; o dono: "Agora no dia do jogo
+       vai ter o balão de mensagem que é dia de jogo, perguntando se o
+       jogador quer assumir o controle da ida ou ir em paz"): em casa, na
+       nossa praça em 3D, o recado da partida tem os dois botões (jogo3d.js
+       troca o "Iniciar partida"). "Assumir a ida" põe o presidente a pé na
+       frente do bonde (dia3d.js); "Ir em paz" é o dia de sempre, sem
+       hostilidade nossa. Nos dois, o ataque planejado pro jogo sai: quem
+       ataca agora é o jogador, na rua (as bombas ficam) */
+    if(idBotao === 'iniciar' || idBotao === 'controle'){
       const msg = (e.feed || []).find(x=>x.id === id);
-      if(msg && msg.kind === 'partida') abrirItinerario(msg);
+      if(msg && msg.kind === 'partida'){
+        if(msg.dados && msg.dados.idaJogada) msg.dados.controle = idBotao === 'controle';
+        /* (fora, a pergunta é na chegada à cidade: dia3d.js, `escolherIdaFora`) */
+        try{
+          const P = TO.planejamento, j = TO.itinerario.jogoDeHoje(e) || e.proximoJogo;
+          if(idaNoDiaDo(e, j)){
+            const p = P.plano(e, j), bombas = p.bombas;
+            if(p.intencao !== 'paz'){ P.definirIntencao(e, 'paz', j); p.bombas = bombas; }
+          }
+        }catch(err){ console.error('a ida jogada:', err); }
+        abrirItinerario(msg);
+      }
     }
     TO.estado.salvar();
     pintarTopo();
@@ -4776,6 +5393,16 @@
       av.innerHTML = `<b>${_t('O último save não gravou.')}</b>`+
         `<span>${ultimaFalhaSave.motivo}</span>`;
       pg.appendChild(av);
+    }
+
+    /* ---------- o tutorial (18/11/2026) ---------- */
+    {
+      const qt = quadro(_t('Tutorial'), el('span',{class:'conta', texto:_t('como a torcida funciona e cresce')}));
+      const bt = el('button',{class:'bt destaque', texto:_t('📖 Abrir o tutorial')});
+      bt.onclick = ()=>{ if(e) e.tutorialNovo = 'visto'; abrirTutorial(); };
+      const lin = el('div',{class:'tut-abrir'}); lin.appendChild(bt);
+      qt.corpo.appendChild(lin);
+      pg.appendChild(qt);
     }
 
     const duas = el('div',{class:'comp-duas'});
@@ -5086,9 +5713,13 @@
     const ler = jornal && (m.dados||{}).aba
       ? `<button class="post-ler" data-aba="${m.dados.aba}">${_t('Ler a matéria')}</button>` : '';
     const nosso = !jornal && m.de === e.torcida.id;
-    /* com cartaz do jornal, ou a arte do post de torcida (04/10/2026) */
-    const cartaz = TO.cartaz ? TO.cartaz.html(m) : '';
-    const art = el('article',{class:'post-torcida'+(m.lida?'':' nova')+' tipo-'+m.tipo+(jornal?' do-jornal':'')+(nosso?' do-nosso':'')+(cartaz?' com-cartaz':''), html:
+    /* o post do jornal é a página do jornal (06/10/2026, `paginaDoPost`);
+       o de torcida leva a arte dela (04/10/2026) */
+    let pagina = null;
+    try{ pagina = jornal ? paginaDoPost(e, m) : null; }
+    catch(err){ if(window.console) console.warn('a página do jornal no post: ' + err.message); }
+    const cartaz = !pagina && TO.cartaz ? TO.cartaz.html(m) : '';
+    const art = el('article',{class:'post-torcida'+(m.lida?'':' nova')+' tipo-'+m.tipo+(jornal?' do-jornal':'')+(nosso?' do-nosso':'')+(cartaz?' com-cartaz':'')+(pagina?' com-pagina':''), html:
       `<header class="post-cab">${quem}`+
         `<span class="post-quando">${haQuantoPost(e, m.quando || {})}</span>`+
         (F.podeEsconder && F.podeEsconder(e, m)
@@ -5097,7 +5728,7 @@
       /* A IMAGEM DO POST (pedido do dono, 01/10/2026): com cartaz, a
          ordem é a do Instagram — a imagem, as curtidas e, embaixo, a
          legenda com o @ de quem postou na frente */
-      (cartaz ? cartaz : `<p class="post-texto">${linkificarNomes(m.texto)}</p>`)+
+      (pagina ? '' : cartaz ? cartaz : `<p class="post-texto">${linkificarNomes(m.texto)}</p>`)+
       `<footer class="post-pe"><span class="post-curtidas${F.curtimos && F.curtimos(e, m) ? ' curtido' : ''}">${coracao}`+
         `${_tn(m.curtidas || 0, '{n} curtida', '{n} curtidas', {n:U.numero(m.curtidas || 0)})}</span>`+
         (()=>{ const c = enfeitePost(m, 'comentario', .05), r = enfeitePost(m, 'compartilha', .04);
@@ -5105,6 +5736,11 @@
                  `<span class="post-conta" title="${escHTML(_tn(r, '{n} compartilhamento', '{n} compartilhamentos', {n:U.numero(r)}))}">${repost}${U.numero(r)}</span>`; })()+
         `${ler}<span class="post-tag">${ROT_MSG[m.tipo]||m.tipo}</span></footer>`+
       (cartaz ? `<p class="post-texto post-legenda"><b class="post-legenda-quem">${escHTML(jornal ? jornal.arroba : arrobaPost(o))}</b> ${linkificarNomes(m.texto)}</p>` : '')});
+    if(pagina){
+      art.querySelector('.post-cab').after(pagina);
+      const ft = pagina.querySelector('.gz-foto');
+      if(ft && TO.cartaz) TO.cartaz.ligar(ft, m);
+    }
     if(cartaz) TO.cartaz.ligar(art.querySelector('.cartaz'), m);
     /* OS COMENTÁRIOS (01/10/2026): a resposta de quem apanhou mora aqui,
        embaixo do post, como no Instagram — o @ em negrito, o texto, o
@@ -5449,6 +6085,142 @@
   }
 
   /* ---------- relatório do fechamento (GDD §3.2 e §7) ---------- */
+  /* =======================================================
+     O TUTORIAL (dono, 18/11/2026: "Refaça do zero o tutorial só com
+     textos e símbolos falando o que cada coisa faz e como fazer a
+     torcida evoluir"). Uma janela por cima do jogo, uma página por
+     assunto: o símbolo grande, o título e as linhas curtas, cada uma
+     com o seu símbolo (⬆️ sobe, ⬇️ cai, 💡 a dica). Voltar, Avançar e
+     Fechar; o tempo fica parado enquanto ela está aberta (`modal`).
+     O texto foi aprovado pelo dono antes de entrar.
+     ======================================================= */
+  function paginasDoTutorial(){
+    const L = (sb, t) => ({sb, t});
+    return [
+      {ic:'🎯', titulo:_t('O objetivo'), texto:_t('Você é o presidente. A meta é ter a torcida mais temida e mais rica do país: mais gente, mais força, mais patrimônio e o topo do ranking. E, de quebra, empurrar o time pra cima.')},
+      {ic:'🧭', titulo:_t('Cada tela'), linhas:[
+        L('📰', _t('Feed: as mensagens da diretoria. Uma decisão sem resposta para o tempo.')),
+        L('👥', _t('Torcida: os membros, com força, defesa, cargo e quem está ferido ou preso.')),
+        L('💰', _t('Financeiro: o caixa, a Loja, o Patrimônio e o Elenco (o dinheiro pro time).')),
+        L('🗓️', _t('Calendário: o Expediente da Sede e a agenda do time.')),
+        L('📋', _t('Planejamento: toda segunda você decide como a torcida vai pra cada jogo.')),
+        L('🏆', _t('Competições, Ranking, Diplomacia e Notícias: a tabela, o ranking das torcidas, aliados e rivais, e os jornais.')),
+        L('⏩', _t('O dia corre sozinho: o ≫ pula pro dia seguinte e o 1×/2× muda a velocidade.'))]},
+      {ic:'⭐', titulo:_t('Prestígio — o respeito na rua'), linhas:[
+        L('⬆️', _t('Sobe: vencer brigas, segurar um ataque contra a gente, tomar a faixa de um rival (+10) ou a bandeira (+5).')),
+        L('⬇️', _t('Cai: perder briga, perder a nossa faixa (−20), fugir, ficar 20 dias sem briga, campanha de PIX, deixar quieto um bote que a diretoria sugeriu.')),
+        L('💡', _t('Faz o bar e a loja renderem mais, atrai doação de simpatizante, conta em dobro no ranking e libera subsede em outra cidade a partir de 60.'))]},
+      {ic:'⚡', titulo:_t('Moral — o ânimo da torcida'), linhas:[
+        L('⬆️', _t('Sobe: o time vencer (+3), título (+12,5), acesso, vencer brigas, segurar ataque, tomar faixa, visitar os feridos.')),
+        L('⬇️', _t('Cai: o time perder (−3), rebaixamento, caixa no vermelho (−5 por semana), perder a faixa, ninguém descer quando atacam a gente, 20 dias sem briga.')),
+        L('💡', _t('Com moral alta o comércio rende até 1,3× (com moral baixa, só 0,4×), e mais gente topa viajar na caravana.'))]},
+      {ic:'👥', titulo:_t('Mais membros'), linhas:[
+        L('🗓️', _t('Deixe "Recrutar" num turno do Expediente: cada turno pode trazer 1 ou 2 novatos (R$ 5 cada).')),
+        L('⚽', _t('A chance cresce com o time ganhando. Título ou acesso abre semanas de recrutamento forte; rebaixamento fecha a porta.')),
+        L('🏠', _t('Sem vaga não entra ninguém. A sede manda: o nível 1 comporta 60, o 3 comporta 160 e o 6 comporta 550. Subsede em outra cidade soma vagas.'))]},
+      {ic:'💪', titulo:_t('Torcida mais forte'), linhas:[
+        L('🥊', _t('O treino é automático, todo dia. A sede maior treina mais gente por dia.')),
+        L('🎖️', _t('Promova quem está apto (Torcida): Novato → Componente → Linha de Frente → Diretoria. Cada cargo sobe o limite de força e defesa.')),
+        L('🥋', _t('Professor de MMA (Loja → Pessoal) acelera o treino até 2×. O padrinho de treino da Velha Guarda dá +15% no dia.')),
+        L('🩹', _t('Ferido e preso não treinam nem brigam. Visite os feridos no Expediente e tenha advogado pra quem cair preso.'))]},
+      {ic:'💰', titulo:_t('Como faturar'), linhas:[
+        L('💵', _t('Mensalidades: todo mês, por cargo. Novato R$ 20, Componente R$ 50, Linha de Frente e Diretoria R$ 100.')),
+        L('🍺', _t('Bar, loja e subsede: rendem toda semana, e mais com prestígio, membros e moral altos.')),
+        L('🎉', _t('Festa na sede (Expediente): lucra se vier gente, e a diretoria avisa quando der prejuízo.')),
+        L('📲', _t('Campanha de PIX (Expediente): arrecada, mas custa prestígio.')),
+        L('🎟️', _t('Ingressos: com a relação com o clube boa, ele cede ingressos pra vender nos jogos em casa.')),
+        L('🤲', _t('Doação de simpatizante: de vez em quando, maior com prestígio alto.')),
+        L('🏴', _t('Bote no bar rival: vencendo, a gente leva parte do caixa deles.')),
+        L('🕶️', _t('Assalto: até 3 por ano, quando a diretoria propõe. Rende muito, mas tem polícia e prisão.')),
+        L('⚠️', _t('Caixa no vermelho derruba a moral toda semana, e 30 dias assim fazem uma loja ser vendida na marra.'))]},
+      {ic:'🏠', titulo:_t('Patrimônio'), linhas:[
+        L('🏛️', _t('A sede vai do nível 0 ao 6, de R$ 30 mil a R$ 1 milhão. Ela libera tudo: membros, diretores, treino e quantos bares e lojas cabem.')),
+        L('🍺', _t('Bar e loja se compram e se ampliam até o nível 3. A loja rende mais que o bar.')),
+        L('🗺️', _t('Subsede em outra cidade: um núcleo que recruta e briga por lá.')),
+        L('🚌', _t('Ônibus baratam a caravana. A enfermaria, o galpão e a área de treino são anexos da sede.')),
+        L('💡', _t('Quando o caixa encher, a diretoria sugere a compra e o botão leva direto à Loja.'))]},
+      {ic:'🏅', titulo:_t('Subir no ranking'), linhas:[
+        L('🧮', _t('A conta: (membros de pé + prestígio × 2) × média de força e defesa × situação financeira.')),
+        L('⬆️', _t('Pra subir: mais gente, prestígio alto, membros treinados e caixa saudável. O caixa vai de "endividado" (0,6×) a "rico" (1,6×).')),
+        L('🩹', _t('Ferido e preso saem da conta.'))]},
+      {ic:'⚽', titulo:_t('Ajudar o time a subir'), linhas:[
+        L('💸', _t('Em Financeiro → Elenco a torcida injeta dinheiro no time: cada ponto de força custa de R$ 20 mil (time fraco) a R$ 320 mil (time no topo).')),
+        L('📈', _t('Time mais forte ganha mais jogos, briga por acesso e título, e isso devolve moral e recrutamento pra torcida.'))]},
+      {ic:'🥁', titulo:_t('Festa na arquibancada'), linhas:[
+        L('🎊', _t('Na Loja → Festa: papel picado (+4%, R$ 3 mil), trapos (+5%, R$ 6 mil), bandeirão (+8%, R$ 12 mil), mosaico (+10%, R$ 20 mil) e mosaico 3D (+13%, R$ 35 mil).')),
+        L('⚽', _t('Cada festa empurra o time no placar do próximo jogo em que a torcida estiver no estádio. Juntas, somam até +40% de chance.')),
+        L('🥁', _t('O treino de bateria no Expediente dá +20% nos jogos em casa por uma semana.')),
+        L('💡', _t('O jogo gasta uma unidade de cada festa que estiver no estoque.'))]},
+      {ic:'🌡️', titulo:_t('Provocar ou amenizar'), linhas:[
+        L('📊', _t('No jogo com rival no estádio, a barra de tensão vai de 0 a 100. Ela sobe sozinha com o tempo, mais rápido com rival de relação ruim, e sobe com gol e com provocação deles.')),
+        L('📣', _t('Provocar: tensão +15. Empurra a briga pra hora que convier, com o bonde inteiro e descansado.')),
+        L('🕊️', _t('Amenizar: tensão −15. Segura a briga quando o bonde está fraco, com pouca gente ou muita gente ferida.')),
+        L('⏱️', _t('Cada botão espera 5 minutos de jogo pra ser usado de novo.')),
+        L('💥', _t('Em 100 a arquibancada se pega e a gente reage: desce pra briga ou simula. Aliado nosso no estádio segura o clima, e depois de uma briga a PM ocupa o setor.')),
+        L('🤝', _t('Na Diplomacia, Provocar é outra coisa: piora a relação com uma torcida e pode virar guerra.'))]},
+      {ic:'⚔️', titulo:_t('Enfraquecer o rival'), linhas:[
+        L('🗓️', _t('Marque o ataque no Planejamento: contra quem, onde e com quantos. Ou aceite os botes que a diretoria sugere: no bar deles, na reunião deles na praça, na resenha da casa de piscina.')),
+        L('🥊', _t('Cada vitória tira moral e prestígio deles e deixa feridos e presos do lado deles, o que derruba o ranking deles. No bar, a gente leva o caixa e o bar fica rendendo metade por 45 dias. Tomar a faixa deles dói muito lá.')),
+        L('🛡️', _t('Quando atacarem a gente, desça: segurar o ataque rende moral e prestígio.')),
+        L('🔁', _t('Quem tenta três vezes e não consegue desiste de vir atrás.')),
+        L('🤝', _t('Aliados recebem a nossa caravana e ajudam fora de casa. Rivais abaixo de −55 estão em guerra aberta.'))]},
+      {ic:'🥊', titulo:_t('Na briga'), linhas:[
+        L('🕹️', _t('Joystick ou WASD movem o líder e o bonde vai junto. Q bate, F agarra, C chama o bonde, 2 joga pedra, 3 mira a bomba, V muda a postura (massacrar, tomar a faixa, proteger), R recua, X foge.')),
+        L('🏃', _t('No começo da cena o presidente já parte pra cima do rival e o bonde vem junto. Mexer no direcional devolve o comando.')),
+        L('📉', _t('A briga acaba no número: o lado que perde gente demais corre. A PM aparta e prende.')),
+        L('🎲', _t('Quem não quiser jogar a cena pode tocar em Simular: as consequências são as mesmas.'))]},
+      {ic:'✅', titulo:_t('Pronto, presidente'), texto:_t('Recrute → treine e promova → fature → compre patrimônio → festa no estádio e dinheiro no time → brigue pra subir o prestígio e enfraquecer os rivais. O tutorial fica no menu Jogo, é só chamar de novo.')}
+    ];
+  }
+  function abrirTutorial(){
+    const P = paginasDoTutorial();
+    let i = 0, fechar = null;
+    const corpo = el('div',{class:'tutorial'});
+    const pintar = ()=>{
+      const pg = P[i];
+      corpo.innerHTML = '';
+      corpo.appendChild(el('div',{class:'tut-passo', texto:_t('{n} de {t}', {n:i + 1, t:P.length})}));
+      const cab = el('div',{class:'tut-cab'});
+      cab.appendChild(el('span',{class:'tut-ic', texto:pg.ic}));
+      cab.appendChild(el('h3',{texto:pg.titulo}));
+      corpo.appendChild(cab);
+      if(pg.texto) corpo.appendChild(el('p',{class:'tut-texto', texto:pg.texto}));
+      if(pg.linhas){
+        const ul = el('ul',{class:'tut-linhas'});
+        for(const l of pg.linhas){
+          const li = el('li');
+          li.appendChild(el('span',{class:'tut-sb', texto:l.sb}));
+          li.appendChild(el('span',{class:'tut-t', texto:l.t}));
+          ul.appendChild(li);
+        }
+        corpo.appendChild(ul);
+      }
+      const pontos = el('div',{class:'tut-pontos'});
+      P.forEach((_, k)=>{ const b = el('button',{class:'tut-ponto' + (k === i ? ' on' : ''), title:P[k].titulo});
+        b.setAttribute('aria-label', P[k].titulo); b.onclick = ()=>{ i = k; pintar(); }; pontos.appendChild(b); });
+      corpo.appendChild(pontos);
+      const nav = el('div',{class:'tut-nav'});
+      const voltar = el('button',{class:'bt', texto:_t('← Voltar')});
+      voltar.disabled = i === 0;
+      voltar.onclick = ()=>{ if(i > 0){ i--; pintar(); } };
+      const ultima = i === P.length - 1;
+      const avancar = el('button',{class:'bt destaque', texto: ultima ? _t('Fechar') : _t('Avançar →')});
+      avancar.onclick = ()=>{ if(ultima){ if(fechar) fechar(); } else { i++; pintar(); } };
+      nav.appendChild(voltar); nav.appendChild(avancar);
+      corpo.appendChild(nav);
+      const rolo = corpo.closest('.moldura');
+      if(rolo) rolo.scrollTop = 0;
+    };
+    pintar();
+    fechar = modal(_t('Tutorial'), _t('como a torcida funciona e cresce'), corpo, [], 'estreita');
+    const teclas = ev => {
+      if(!corpo.isConnected){ document.removeEventListener('keydown', teclas); return; }
+      if(ev.key === 'ArrowRight' && i < P.length - 1){ i++; pintar(); }
+      else if(ev.key === 'ArrowLeft' && i > 0){ i--; pintar(); }
+    };
+    document.addEventListener('keydown', teclas);
+  }
+
   function abrirFechamento(rel){
     const corpo = el('div',{class:'fecho'});
 
@@ -6061,27 +6833,785 @@
   }
 
   /* =======================================================
-     O PLANEJAMENTO DO ASSALTO (pedido do dono, 30/09/2026 no jogo 3D;
-     trazido pro 2D em 10/10/2026: "criar os cenários de assalto agora,
-     similares a como funciona no 3d, cada uma num nível de dificuldade")
+     O ASSALTO VOLTA A SER SORTEADO (dono, 23/11/2026: "Volte no jogo a
+     permitir planejar assaltos, mas não iremos executar, quem executa é
+     o sorteio, igual era antigamente definindo somente os alvos e a
+     quantidade de pessoas, com cada uma tendo um potencial de dinheiro
+     e risco de cadeia [...] os assaltos ocorrem 3x no ano somente,
+     aparecendo mensagem no feed e pop-up de escolhas, igual como era
+     antigamente"). É a tela de 17/08/2026: qual o alvo (o ganho, a
+     chance de cadeia e a pena de cada um), quantos vão (os dois
+     tamanhos da tabela do dono, com o ganho de cada um) e um dado só
+     pro bonde inteiro — partilha pra todos ou cadeia pra todos
+     (`TO.acoes.executarAssalto`). `aoFim(r)`: o resultado (ou null,
+     se deixou quieto) fecha a pauta e a mensagem que abriram a tela.
+     ======================================================= */
+  /* =======================================================
+     A JANELA DA REUNIÃO COM O CLUBE (dono, 23/11/2026: "popup que vai
+     passando as pautas uma por uma até finalizar. no fim da reunião,
+     mostra o resumo do que mudou nas relações e nos demais índices").
+     Uma pauta por vez: o texto, as escolhas com o efeito no botão e,
+     escolhida, o que aconteceu e "Próxima pauta". No fim, o resumo: a
+     relação com cada torcida, a moral e os acordos. Fechar o resumo
+     responde a mensagem que chamou a reunião.
+     ======================================================= */
+  function abrirReuniaoClube(m){
+    const e = E(), F = TO.feed, pautas = ((m && m.dados) || {}).pautas || [];
+    const clube = (TO.mundo.time(e.torcida.clubeId) || {}).nome || '';
+    const soma = {moral:0, rel:{}, outros:[]};
+    let i = 0, decidida = null, fechar = null;
+    const corpo = el('div',{class:'reuniao-clube'});
+    const juntar = ef => { soma.moral += ef.moral || 0;
+      for(const [id, r] of Object.entries(ef.rel || {})){ const x = soma.rel[id] || (soma.rel[id] = {nome:r.nome, d:0}); x.d += r.d; }
+      soma.outros.push(...(ef.outros || [])); };
+    const sinal = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n));
+    const resumo = ()=>{
+      const linhas = [];
+      for(const r of Object.values(soma.rel)) if(r.d) linhas.push(_t('Relação com a {nome}: {d}', {nome:r.nome, d:sinal(r.d)}));
+      if(soma.moral) linhas.push(_t('Moral da torcida: {d}', {d:sinal(soma.moral)}));
+      linhas.push(...soma.outros);
+      return linhas.length ? linhas.map(l => l.charAt(0).toUpperCase() + l.slice(1)) : [_t('Nada mudou.')];
+    };
+    const pintar = ()=>{
+      corpo.innerHTML = '';
+      if(i >= pautas.length){
+        corpo.appendChild(el('div',{class:'tut-passo', texto:_t('Fim da reunião')}));
+        corpo.appendChild(el('h3',{texto:_t('O que mudou')}));
+        const ul = el('ul',{class:'rc-resumo'});
+        for(const l of resumo()) ul.appendChild(el('li',{texto:l}));
+        corpo.appendChild(ul);
+        const bt = el('button',{class:'bt destaque', texto:_t('Encerrar')});
+        bt.onclick = ()=>{ if(m) m.consequencia = resumo().join(' · '); if(fechar) fechar(); confirmarDecisao(_t('Reunião feita')); TO.estado.salvar(); pintarTopo(); atualizarFeed(); };
+        const nav = el('div',{class:'tut-nav'}); nav.appendChild(bt); corpo.appendChild(nav);
+        return;
+      }
+      const pt = pautas[i], tela = F.pautaClubeParaTela(e, pt);
+      corpo.appendChild(el('div',{class:'tut-passo', texto:_t('Pauta {n} de {t}', {n:i + 1, t:pautas.length})}));
+      corpo.appendChild(el('h3',{texto:tela.titulo}));
+      corpo.appendChild(el('p',{class:'tut-texto', texto:tela.texto}));
+      if(!decidida){
+        const bts = el('div',{class:'msg-bts'});
+        for(const o of tela.opcoes){
+          const b = el('button',{class:'bt'}); b.innerHTML = `<span>${o.rot}</span>` + (o.nota ? `<small>${o.nota}</small>` : '');
+          b.onclick = ()=>{ const r = F.decidirPautaClube(e, pt, o.id); juntar(r.ef); decidida = r.texto; pintar(); };
+          bts.appendChild(b);
+        }
+        corpo.appendChild(bts);
+      } else {
+        corpo.appendChild(el('p',{class:'rc-feito', texto:decidida}));
+        const nav = el('div',{class:'tut-nav'});
+        const bt = el('button',{class:'bt destaque', texto: i + 1 < pautas.length ? _t('Próxima pauta →') : _t('Ver o resumo')});
+        bt.onclick = ()=>{ i++; decidida = null; pintar(); };
+        nav.appendChild(bt); corpo.appendChild(nav);
+      }
+    };
+    pintar();
+    fechar = modal(_t('Reunião com o clube'), clube, corpo, [], 'estreita', true);
+  }
 
-     Era a tela do sorteio (17/08/2026: qual alvo, quantos vão e um dado
-     só pro bonde inteiro). Agora é o plano: o alvo — seis lojas, da
-     loja de roupas ao banco, cada uma com as suas barras: exposição,
-     segurança, movimentação, atenção, dificuldade e recompensa —, o
-     tamanho da equipe, a abordagem (furtivo ou rápido) e o horário.
-     No DETALHISTA ainda se escolhe o dia e "Marcar a operação" põe no
-     calendário; no dia, o cartão "OPERAÇÃO EM ANDAMENTO" pergunta quem
-     comanda. No RÁPIDO não existe marcar: "Ir agora" abre a loja na
-     hora (assalto2d.js) e "Deixar a equipe fazer" resolve em conta.
-     `aoMarcar(r)`: quem abriu a tela (a pauta) fecha a decisão — com
-     {op} quando marcou, com {texto} quando já aconteceu.
+  /* =======================================================
+     A FESTA DE ANIVERSÁRIO (pedido do dono, 23/11/2026)
+     O planejamento (a atração, o ingresso e a previsão), a festa no
+     dia — a cena na casa de festas, com o discurso no palco e a briga
+     entre aliadas, ou só o resultado — e o resumo no fim.
+     ======================================================= */
+  const estrelas = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  function abrirPlanoDaFesta(it, aoFim){
+    const e = E(), FA = TO.festaAniv, d = (it && it.dados) || {};
+    const pl = {genero:'funk', artista:null, preco:FA.PRECO_PADRAO};
+    /* abre na atração mais cara que o caixa paga, do funk */
+    const cabe = a => e.dinheiro >= FA.ALUGUEL + a.cache;
+    { const op = FA.ARTISTAS.filter(a=>a.genero === pl.genero && cabe(a)); pl.artista = (op[0] || FA.ARTISTAS.filter(a=>a.genero === pl.genero).slice(-1)[0]).id; }
+    const aliadas = FA.lugaresDasAliadas(e, FA.aliadasConvidadas(e));
+    let fechar = null, feito = false;
+    const corpo = el('div',{class:'festa-plano'});
+    const prev = el('div',{class:'fp-prev'});
+    const pintarPrevisao = ()=>{
+      const pv = FA.previsao(e, pl.artista, pl.preco);
+      const saldo = pv.lucro;
+      prev.innerHTML =
+        `<div class="fp-linha"><span>${_t('Público previsto')}</span><b>${_t('{n} de {max} possíveis', {n:U.numero(pv.publico), max:U.numero(pv.potencial)})}</b></div>`+
+        `<div class="fp-linha"><span>${_t('Ingressos')}</span><b>${U.dinheiro(pv.ingressos)}</b></div>`+
+        `<div class="fp-linha"><span>${_t('Bar')}</span><b>${U.dinheiro(pv.bar)}</b></div>`+
+        `<div class="fp-linha"><span>${_t('Aluguel + cachê (pago agora)')}</span><b>${U.dinheiro(-pv.custo)}</b></div>`+
+        `<div class="fp-linha fp-saldo ${saldo >= 0 ? 'bom' : 'ruim'}"><span>${_t('Saldo previsto')}</span><b>${U.dinheiro(saldo)}</b></div>`+
+        `<div class="fp-linha"><span>${_t('Moral do show')}</span><b>+${pv.moral}</b></div>`+
+        (e.dinheiro < pv.custo ? `<p class="fp-aviso">${_t('Falta caixa: o aluguel e o cachê saem {valor}, e a gente tem {caixa}.', {valor:U.dinheiro(pv.custo), caixa:U.dinheiro(e.dinheiro)})}</p>` : '');
+    };
+    const pintar = ()=>{
+      corpo.innerHTML = '';
+      corpo.appendChild(el('p',{class:'tut-texto', texto:_t('A torcida completa {n} anos no dia {d}. A casa de festas sai {aluguel}; a atração é o que puxa o público e a moral.', {n:d.idade || '', d:d.dia || '', aluguel:U.dinheiro(FA.ALUGUEL)})}));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O ritmo')}));
+      corpo.appendChild(opcoes(FA.GENEROS.map(g=>({id:g.id, rot:_t(g.nome)})), pl.genero, id=>{
+        pl.genero = id; const op = FA.ARTISTAS.filter(a=>a.genero === id && cabe(a));
+        pl.artista = (op[0] || FA.ARTISTAS.filter(a=>a.genero === id).slice(-1)[0]).id; pintar(); }));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('A atração')}));
+      corpo.appendChild(opcoes(FA.ARTISTAS.filter(a=>a.genero === pl.genero).map(a=>({
+        id:a.id, rot:`${a.nome} <span class="fp-fama">${estrelas(a.fama)}</span>`,
+        nota:_t('cachê de {valor}', {valor:U.dinheiro(a.cache)}) + (cabe(a) ? '' : ' · ' + _t('falta caixa'))
+      })), pl.artista, id=>{ pl.artista = id; pintar(); }));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O ingresso')}));
+      const linha = el('div',{class:'fp-preco'});
+      const rot = el('b',{texto:U.dinheiro(pl.preco)});
+      const r = el('input',{type:'range', min:String(FA.PRECO_MIN), max:String(FA.PRECO_MAX), step:'5', value:String(pl.preco)});
+      r.oninput = ()=>{ pl.preco = +r.value; rot.textContent = U.dinheiro(pl.preco); pintarPrevisao(); };
+      linha.append(r, rot);
+      corpo.appendChild(linha);
+      corpo.appendChild(el('div',{class:'linha-dado', html:`<span class="fraco">${_t('Caro afasta o público; barato enche a casa, mas cada um paga menos. Atração famosa segura melhor o ingresso caro.')}</span>`}));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('A previsão')}));
+      corpo.appendChild(prev);
+      pintarPrevisao();
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('Os camarotes')}));
+      const rivais = [];
+      for(let i = 0; i < aliadas.length; i++) for(let j = i + 1; j < aliadas.length; j++)
+        if(FA.rivaisEntreSi(e, aliadas[i].id, aliadas[j].id)) rivais.push([aliadas[i].nome, aliadas[j].nome]);
+      corpo.appendChild(el('p',{class:'tut-texto', texto: aliadas.length
+        ? _t('Aliadas convidadas: {lista}.', {lista:aliadas.map(a=>a.nome).join(', ')})
+          + (rivais.length ? ' ' + rivais.map(([a, b])=>_t('A {a} e a {b} são rivais entre si: ficam em lados opostos da casa, mas pode sair briga.', {a, b})).join(' ') : '')
+        : _t('Nenhuma aliada pra convidar: os camarotes ficam com a nossa diretoria.')}));
+    };
+    pintar();
+    const fim = r => { if(feito) return; feito = true; if(fechar) fechar(); if(aoFim) aoFim(r); };
+    fechar = modal(_t('A festa de aniversário'), _t('{n} anos da torcida', {n:d.idade || ''}), corpo, [
+      [_t('Voltar'), ()=>fim(null)],
+      [_t('Marcar a festa'), ()=>{
+        const r = FA.marcar(e, {artista:pl.artista, preco:pl.preco, anoCivil:d.anoCivil, idade:d.idade, data:d.data});
+        if(!r.ok){ aviso(r.msg, 'ruim'); return; }
+        aviso(_t('Festa marcada: {artista} no dia {d}.', {artista:r.pv.artista.nome, d:d.dia || ''}), 'boa');
+        TO.estado.salvar(); pintarTopo();
+        fim(r.pv);
+      }]
+    ], null, true);
+  }
+  /* a pauta solta do modo rápido: a mensagem abre o planejamento */
+  function planejarFestaDaMensagem(m){
+    const e = E(), F = TO.feed;
+    const it = F.caixaReuniao(e).pauta.find(x=>x.id === ((m && m.dados) || {}).item);
+    if(!it || it.decidido){ if(m) m.consequencia = _t('Esse assunto já passou.'); confirmarDecisao(_t('Passou')); atualizarFeed(); return; }
+    abrirPlanoDaFesta(it, pv=>{
+      if(!pv) return;
+      F.fecharPautaFesta(e, it.id, pv);
+      if(m) m.consequencia = it.consequencia;
+      confirmarDecisao(_t('Festa marcada'));
+      TO.estado.salvar(); pintarTopo(); atualizarFeed();
+    });
+  }
+
+  /* o discurso: quatro botões, cada um com o que mexe */
+  function escolherDiscurso(aoEscolher){
+    const FA = TO.festaAniv;
+    let fechar = null;
+    const corpo = el('div',{class:'festa-discurso'});
+    corpo.appendChild(el('p',{class:'tut-texto', texto:_t('O presidente sobe no palco, a música baixa e a casa inteira olha. O que ele fala?')}));
+    const bts = el('div',{class:'msg-bts'});
+    for(const d of FA.DISCURSOS){
+      const b = el('button',{class:'bt'}); b.innerHTML = `<span>${_t(d.rot)}</span><small>${_t(d.nota)}</small>`;
+      b.onclick = ()=>{ if(fechar) fechar(); aoEscolher(d.id); };
+      bts.appendChild(b);
+    }
+    corpo.appendChild(bts);
+    fechar = modal(_t('O discurso'), _t('no palco da festa'), corpo, [], 'estreita', true);
+  }
+  /* a briga entre aliadas: entrar pra separar ou ficar de fora */
+  function perguntarBriga(b, aoEscolher){
+    let fechar = null;
+    const corpo = el('div',{class:'festa-discurso'});
+    corpo.appendChild(el('p',{class:'tut-texto', texto:_t('A {a} partiu pra cima da {v} no camarote! A casa parou. O nosso bonde entra pra separar ou fica de fora?', {a:b.agressora.nome, v:b.vitima.nome})}));
+    const bts = el('div',{class:'msg-bts'});
+    for(const [id, rot, nota] of [
+      ['entrar', _t('Entrar pra separar'), _t('o bonde vai pra cima da {a} — ganhar põe ela pra fora; perder custa caro', {a:b.agressora.nome})],
+      ['fora', _t('Ficar de fora'), _t('as duas se resolvem, a casa quebra e a festa acaba mais cedo')]]){
+      const x = el('button',{class:'bt'}); x.innerHTML = `<span>${rot}</span><small>${nota}</small>`;
+      x.onclick = ()=>{ if(fechar) fechar(); aoEscolher(id); };
+      bts.appendChild(x);
+    }
+    corpo.appendChild(bts);
+    fechar = modal(_t('Briga na festa'), _t('{a} × {v}', {a:b.agressora.nome, v:b.vitima.nome}), corpo, [], 'estreita', true);
+  }
+  /* o fim: o saldo, a moral, as aliadas e a briga, num resumo; a
+     mensagem do "e agora?" da briga sai no feed */
+  function concluirFesta(m, R){
+    const e = E(), FA = TO.festaAniv;
+    const r = FA.fechar(e, {aliadas:R.aliadas, briga:R.briga, cedo:R.cedo});
+    const linhas = [].concat(R.discurso ? R.linhas : [_t('Sem discurso no palco.')], r.linhas);
+    if(R.briga) TO.feed.mensagemBrigaNaFesta(e, R.briga);
+    const corpo = el('div',{class:'reuniao-clube'});
+    corpo.appendChild(el('h3',{texto:_t('O que a festa deixou')}));
+    const ul = el('ul',{class:'rc-resumo'});
+    for(const l of linhas) ul.appendChild(el('li',{texto:l}));
+    corpo.appendChild(ul);
+    if(R.briga) corpo.appendChild(el('p',{class:'rc-feito', texto:_t('A {a} e a {v} vão cobrar uma posição: a mensagem chega no feed.', {a:R.briga.agressora.nome, v:R.briga.vitima.nome})}));
+    let fechar = null;
+    const bt = el('button',{class:'bt destaque', texto:_t('Encerrar')});
+    bt.onclick = ()=>{ if(m) m.consequencia = linhas.join(' · '); if(fechar) fechar(); confirmarDecisao(_t('Festa feita')); TO.estado.salvar(); pintarTopo(); atualizarFeed(); };
+    const nav = el('div',{class:'tut-nav'}); nav.appendChild(bt); corpo.appendChild(nav);
+    fechar = modal(_t('A festa dos {n} anos', {n:(FA.plano(e) || {}).idade || ''}), (FA.artista((FA.plano(e) || {}).artista) || {}).nome || '', corpo, [], 'estreita', true);
+  }
+  /* só o resultado: o discurso, o dado da briga e o resumo */
+  function festaSemCena(m, aliadas){
+    const e = E(), FA = TO.festaAniv;
+    escolherDiscurso(id=>{
+      const R = {aliadas, discurso:id, linhas:FA.discursar(e, id, aliadas), briga:FA.sortearBriga(e, aliadas, id), cedo:false};
+      if(!R.briga) return concluirFesta(m, R);
+      perguntarBriga(R.briga, op=>{
+        if(op === 'fora'){ R.briga.desfecho = 'fora'; R.cedo = true; }
+        else R.briga.desfecho = U.rng() < 0.6 ? 'ganhou' : 'perdeu';
+        concluirFesta(m, R);
+      });
+    });
+  }
+
+  /* =======================================================
+     A FESTA COM VIDA (dono, 23/11/2026: "coloque banda no palco e traga
+     os movimentos de bonecos pulando igual na arquibancada [...] os
+     bonecos andam ao longo do espaço e ficam conversando, vão no bar,
+     etc. dê mais vida ao ambiente")
+     - A BANDA no palco, pelo ritmo da atração: o cantor na frente, e
+       atrás dele cavaquinho, pandeiro, tantã, surdo, o DJ — os gestos de
+       tocar que a bateria da arquibancada já tinha.
+     - A PISTA pula no tempo da música, todo mundo junto (o jeito da
+       arquibancada, com o mesmo ritmo pra todos).
+     - O COTIDIANO de cada convidado: dança um tempo, vai pro bar, pára
+       numa rodinha de conversa, compra espetinho, vai ao banheiro, e
+       volta. Quem anda vai pelo corredor entre as áreas VIP; quem chega
+       vira pro que veio ver (o palco, o balcão, a roda).
+     - Quem trabalha: o do espetinho virando a carne e os seguranças na
+       portaria.
+     O convidado é guarda (fica onde é posto) e anda pela velocidade que
+     a vida dá: o combate move e esbarra (`A.mover`). A briga desliga tudo.
+     ======================================================= */
+  const BANDAS = {
+    /* [gesto, x, y] — o palco vai de x 384 a 768 e de y 70 a 262; os
+       microfones ficam em y 243 e o tablado da bateria em x 528–624, y 101–173 */
+    pagode:    [['canta', 576, 236], ['cavaco', 516, 222], ['pandeiro', 636, 222], ['tanta', 470, 196], ['surdo', 576, 118], ['repique', 682, 196]],
+    funk:      [['canta', 556, 236], ['braco', 600, 236], ['reger', 576, 184], ['festa', 466, 226], ['pula', 686, 226]],
+    sertanejo: [['canta', 548, 236], ['canta', 604, 236], ['cavaco', 476, 214], ['cavaco', 676, 214], ['caixa', 576, 118]],
+    forro:     [['canta', 576, 236], ['cavaco', 506, 216], ['surdo', 646, 216], ['pandeiro', 690, 236], ['caixa', 576, 118]],
+    rap:       [['canta', 556, 238], ['aponta', 600, 238], ['reger', 576, 184], ['braco', 660, 228]]
+  };
+  /* (as coordenadas da vida são as da planta de 1152 × 768: saem
+     multiplicadas pela escala da cena, a mesma das peças) */
+  const KF = () => (TO.dados.cenas.festa && TO.dados.cenas.festa.escala) || 1;
+  const ek = ([x, y]) => [x * KF(), y * KF()];
+  const PALCO = {get x(){ return 576 * KF(); }, get y(){ return 166 * KF(); }};
+  /* as rodinhas das aliadas: as do lado esquerdo em pé na frente dos
+     bares, as do direito no deque do camarote */
+  const AREAS_VIP = {
+    'cam-no': {rodas:[[240, 330], [300, 380], [250, 430]]},
+    'cam-so': {rodas:[[240, 540], [300, 590], [250, 640]]},
+    'cam-ne': {rodas:[[950, 340], [1050, 370], [985, 440]]},
+    'cam-se': {rodas:[[950, 540], [1050, 580], [985, 640]]}
+  };
+  const rumoPara = (d, x, y) => Math.atan2(x - d.x, y - d.y);
+  /* os lugares da arena */
+  const LUGARES = {
+    bar: [[172, 325], [172, 380], [172, 455], [172, 510], [172, 585], [172, 640]],
+    espetinho: [[248, 648], [748, 648]],
+    banheiro: [[950, 694], [990, 694], [1030, 694], [1070, 694], [1110, 694]],
+    roda: [[420, 640], [740, 600], [810, 520], [380, 560], [800, 400], [360, 420], [470, 700], [690, 700]]
+  };
+  /* o lugar na pista: a maioria aperta na frente do palco, o resto espalha */
+  const sorteiaPista = () => {
+    for(let k = 0; k < 20; k++){
+      const perto = Math.random() < 0.75;
+      const x = perto ? 576 + (Math.random() + Math.random() - 1) * 190 : 380 + Math.random() * 400;
+      const y = perto ? 305 + Math.random() * Math.random() * 170 : 305 + Math.random() * 330;
+      if(Math.abs(x - 576) < 45 && Math.abs(y - 520) < 45) continue;      // a torre de som
+      return ek([x, y]);
+    }
+    return ek([576, 330]);
+  };
+  /* o caminho: reto (a arena não tem cercado no meio; o que esbarra, desliza) */
+  const rotaAte = (d, x, y) => [[x, y]];
+  /* o que fazer agora: dança, bar, roda, espetinho ou banheiro */
+  function proximoDestino(v){
+    const r = Math.random();
+    if(r < 0.55){ const [x, y] = sorteiaPista(); return {tipo:'danca', x, y, dur:[35, 90]}; }
+    if(r < 0.72){ const [x, y] = ek(U.escolher(LUGARES.bar)); return {tipo:'bar', x:x + (Math.random() - 0.5) * 10, y:y + (Math.random() - 0.5) * 30, dur:[10, 22]}; }
+    if(r < 0.88){ const [x, y] = ek(U.escolher(LUGARES.roda)), a = Math.random() * 6.28;
+      return {tipo:'roda', cx:x, cy:y, x:x + Math.cos(a) * 24, y:y + Math.sin(a) * 18, dur:[20, 45]}; }
+    if(r < 0.95){ const [x, y] = ek(U.escolher(LUGARES.espetinho)); return {tipo:'espetinho', x:x + (Math.random() - 0.5) * 40, y, dur:[8, 16]}; }
+    const [x, y] = ek(U.escolher(LUGARES.banheiro)); return {tipo:'banheiro', x, y, dur:[6, 12]};
+  }
+  function chegar(R, d, v, J){
+    const t = v.destino;
+    v.estado = 'la'; v.ate = J.t + U.entre(t.dur[0], t.dur[1]);
+    d.vx = d.vy = 0; d.gestoForcado = null; d.gestoParam = null;
+    if(t.tipo === 'danca'){ d.jeito = 'arquibancada'; d.gestoParam = R.ritmo; d.rumo = rumoPara(d, PALCO.x, PALCO.y) + (Math.random() - 0.5) * 0.4; }
+    else if(t.tipo === 'bar'){ d.jeito = 'bar'; d.rumo = -Math.PI / 2; }
+    else if(t.tipo === 'roda'){ d.jeito = 'festa'; d.rumo = rumoPara(d, t.cx, t.cy); }
+    else if(t.tipo === 'espetinho' || t.tipo === 'banheiro'){ d.jeito = 'fila'; d.rumo = 0; }
+  }
+  function partir(d, v, J){
+    v.destino = proximoDestino(v);
+    v.rota = rotaAte(d, v.destino.x, v.destino.y);
+    v.estado = 'indo'; v.velo = 34 + Math.random() * 14;
+    v.melhor = Infinity; v.semGanho = 0;
+    d.jeito = 'rua'; d.rumo = undefined; d.gestoForcado = null; d.gestoParam = null;
+  }
+  function vidaDaFesta(R, dt, J){
+    if(!J || festaCena !== R) return;
+    if(J.brigaFesta){
+      if(!R.vidaParada){ R.vidaParada = true; for(const d of J.discos) if(d._vida){ d.vx = d.vy = 0; d.gestoForcado = null; } }
+      return;
+    }
+    for(const d of J.discos){
+      const v = d._vida;
+      if(!v || !d.vivo) continue;
+      if(v.fixo){
+        /* quem fica no lugar (as aliadas no camarote, a banda, o staff) só troca de jeito */
+        if(v.alterna && J.t > v.ate){ v.ate = J.t + U.entre(15, 35);
+          d.jeito = d.jeito === 'arquibancada' ? 'festa' : 'arquibancada';
+          d.gestoParam = d.jeito === 'arquibancada' ? R.ritmo : null;
+          d.rumo = d.jeito === 'arquibancada' ? rumoPara(d, PALCO.x, PALCO.y) : v.rumoRoda; }
+        continue;
+      }
+      if(v.estado === 'la'){ d.vx *= 0.5; d.vy *= 0.5; if(J.t > v.ate) partir(d, v, J); continue; }
+      if(v.estado === 'espera'){ if(J.t > v.ate) partir(d, v, J); continue; }
+      /* andando: vai pro próximo ponto da rota */
+      const [tx, ty] = v.rota[0], dx = tx - d.x, dy = ty - d.y, dist = Math.hypot(dx, dy);
+      if(dist < 12){ v.rota.shift(); v.melhor = Infinity; v.semGanho = 0; if(!v.rota.length) chegar(R, d, v, J); continue; }
+      /* travou (alguém na frente, uma quina): depois de 3 s fica por ali mesmo */
+      if(dist < v.melhor - 2){ v.melhor = dist; v.semGanho = 0; } else if((v.semGanho += dt) > 3){ v.rota = [[d.x, d.y]]; continue; }
+      d.vx = dx / dist * v.velo; d.vy = dy / dist * v.velo;
+    }
+  }
+  /* quem é quem na festa: a banda no lugar dela, o staff no posto, as
+     aliadas no camarote, e o convidado com o cotidiano dele */
+  function darVidaAFesta(R, J, genero){
+    R.ritmo = {ritmo:5.4, fase:0};
+    /* na festa ninguém leva o anel de lado no chão (é tudo um lado só);
+       ele volta quando a briga começa */
+    J.semAnel = true;
+    const banda = (BANDAS[genero] || BANDAS.pagode).slice();
+    const STAFF = [['churrasco', 248, 716, Math.PI], ['churrasco', 748, 716, Math.PI], ['escuta', 510, 724, Math.PI], ['escuta', 642, 724, Math.PI]];
+    const grupos = {};
+    for(const d of J.discos) (grupos[d.spawn] = grupos[d.spawn] || []).push(d);
+    for(const d of J.discos){
+      if(d.doJogador) continue;
+      if(d.spawn === 'palco'){
+        const b = banda.shift();
+        if(!b){ d.vivo = false; d.sumiu = true; continue; }
+        [d.x, d.y] = ek([b[1], b[2]]); d.rumo = 0; d.jeito = 'festa'; d.gestoForcado = b[0]; d.gestoParam = R.ritmo;
+        d._vida = {fixo:true};
+      } else if(d.spawn === 'staff'){
+        const s = STAFF.shift();
+        if(!s){ d.vivo = false; d.sumiu = true; continue; }
+        [d.x, d.y] = ek([s[1], s[2]]); d.rumo = s[3]; d.jeito = 'festa'; d.gestoForcado = s[0];
+        d._vida = {fixo:true};
+      } else if(/^cam-/.test(d.spawn)){
+        /* a aliada se espalha na área dela em duas ou três rodinhas (nasceu em coluna, como bonde) */
+        const g = grupos[d.spawn], A = AREAS_VIP[d.spawn], i = g.indexOf(d);
+        let rumoRoda = 0;
+        if(A){
+          const rodas = A.rodas, [cx, cy] = ek(rodas[i % rodas.length]), k = Math.floor(i / rodas.length), n = Math.ceil(g.length / rodas.length);
+          const a = k / n * 6.28 + (i % rodas.length);
+          d.x = cx + Math.cos(a) * 22; d.y = cy + Math.sin(a) * 18;
+          rumoRoda = rumoPara(d, cx, cy);
+        }
+        const v = d._vida = {fixo:true, alterna:true, ate:J.t + U.entre(3, 25), rumoRoda};
+        d.jeito = Math.random() < 0.5 ? 'arquibancada' : 'festa';
+        d.gestoParam = d.jeito === 'arquibancada' ? R.ritmo : null;
+        d.rumo = d.jeito === 'arquibancada' ? rumoPara(d, PALCO.x, PALCO.y) : v.rumoRoda;
+      } else {
+        /* o convidado: começa onde nasceu (dançando na pista, bebendo no
+           bar) e sai pro cotidiano numa hora sorteada */
+        const v = d._vida = {estado:'la', destino:{tipo:/^bar/.test(d.spawn) ? 'bar' : 'danca', x:d.x, y:d.y, dur:[6, 80]}};
+        chegar(R, d, v, J);
+      }
+    }
+    J.discos = J.discos.filter(d=>!d.sumiu);
+  }
+
+  /* =======================================================
+     A CENA NA SEDE (a invasão de sede, 23/11/2026): a sede de verdade em
+     3D (TO.dados.cenaDaSede + js/sede3d_cena.js), quem é dono dela
+     dentro (o lado mandante, parado até alguém passar pelo portão) e
+     quem invade na rua (o visitante), com a peça do armário das tomadas
+     de alvo. `o`: {dono (a torcida da sede), nossaSede, nivel, defesa
+     (bonde de quem está dentro), ataque (bonde de quem invade),
+     escalacao (os nossos), material, guardados, noite, aoFim(r)}.
+     ======================================================= */
+  function sedeDaTorcida(t){
+    const c = TO.mundo.coresDaTorcida(t);
+    return {id:t.id, cor:c.cor, cor2:c.cor2, cor3:c.cor3, sigla:TO.mundo.siglaTorcida(t), nome:t.nome};
+  }
+  /* o que a torcida guarda nos armários (pro modelo da sede desenhar): as
+     dela e as tomadas, na cor de quem era dona */
+  function guardadosDaTorcida(e, id){
+    const PAT = TO.patrimonio, cor = de => { const t = TO.mundo.torcida(de); const c = t ? TO.mundo.coresDaTorcida(t) : {}; return {cor:c.cor, cor2:c.cor2}; };
+    if(id === e.torcida.id){
+      const f = PAT.faixasDe(e), b = PAT.bandeirasDe(e);
+      return {proprias:{faixas:f.nossas.length, bandeiras:b.nossas.length},
+              tomadas:[].concat(f.tomadas.map(x=>Object.assign({tipo:'faixa', de:x.de}, cor(x.de))), b.tomadas.map(x=>Object.assign({tipo:'bandeira', de:x.de}, cor(x.de))))};
+    }
+    const t = PAT.faixasIA(e, id) || {};
+    return {proprias:{faixas:t.faixas || 0, bandeiras:t.bandeiras || 0},
+            tomadas:[].concat((t.faixasTomadas || []).map(x=>Object.assign({tipo:'faixa', de:x.de}, cor(x.de))), (t.bandeirasTomadas || []).map(x=>Object.assign({tipo:'bandeira', de:x.de}, cor(x.de))))};
+  }
+  /* o resumo do fim (a invasão): as linhas do que mudou e um botão */
+  function resumoEmModal(titulo, sub, linhas){
+    const corpo = el('div',{class:'reuniao-clube'});
+    const ul = el('ul',{class:'rc-resumo'});
+    for(const l of linhas) ul.appendChild(el('li',{texto:l}));
+    corpo.appendChild(ul);
+    let fechar = null;
+    const bt = el('button',{class:'bt destaque', texto:_t('Fechar')});
+    bt.onclick = ()=>{ if(fechar) fechar(); };
+    const nav = el('div',{class:'tut-nav'}); nav.appendChild(bt); corpo.appendChild(nav);
+    fechar = modal(titulo, sub || '', corpo, [], 'estreita', true);
+  }
+  function abrirCenaDaSede(o){
+    const e = E();
+    const D = TO.dados.cenaDaSede({nivel:o.nivel, torcida:sedeDaTorcida(o.dono), guardados:guardadosDaTorcida(e, o.dono.id),
+                                   noite:o.noite || o.furtiva, furtiva:!!o.furtiva, armario:o.armario});
+    if(!D || !$('djPrincipal')) return false;
+    /* quem está dentro se espalha pelo pátio e pela sala de dentro */
+    D.espalharBonde = 'mandante';
+    $('telaDiaJogo').classList.remove('oculto');
+    document.body.classList.add('em-cena');
+    TO.estado.bloquear(true);
+    pararTudo('cena');
+    simularProxima = false;
+    const zoomAntes = TO.diaJogo.ponte.zoom;
+    abrirPalco({
+      canvas: $('djPrincipal'),
+      /* com pedra e bomba (o dono, 23/11/2026: a porta fechada quebra na pancada ou na bomba);
+         quem invade traz até 3 bombas do paiol dele */
+      config: { escalacao:o.escalacao, intencao:'atacar', bondes:[o.defesa, o.ataque], bombas:0, local:'sede-cena',
+                bombasRival: Math.min(3, (o.rivalId && perfilDe(o.rivalId) && perfilDe(o.rivalId).bombas != null) ? perfilDe(o.rivalId).bombas : 2),
+                materialArmario:o.material, semPM:true, rivalId:o.rivalId, furtiva:!!o.furtiva,
+                rival:o.rival || null, perfilRival:o.rivalId ? perfilDe(o.rivalId) : null },
+      aoTerminar: res=>{
+        const J = TO.diaJogo.J;
+        const F = J && (J.faixas || []).find(f=>f.doArmario);
+        /* levaram: o portador chegou na rua, ou saiu de cena com a peça, ou quem defende caiu todo */
+        const saiu = !!(J && (J.materialSaiu || (F && F.estado === 'na-mao' && F.portador && (F.portador.sumiu || F.portador.entrou))));
+        const defesaCaiu = !!(res && !res.reuniao && res.nossoLado && (o.nossaSede ? !res.ganhamos : res.ganhamos) && !(F && F.estado === 'tomada'));
+        TO.diaJogo.ponte.zoom = zoomAntes;
+        TO.estado.bloquear(false);
+        soltarTudo('cena');
+        TO.diaJogo.ponte.parar();
+        $('telaDiaJogo').classList.add('oculto');
+        document.body.classList.remove('em-cena');
+        /* a furtiva: o dinheiro saiu (ou está na mão do líder que saiu
+           de pé) e a casa viu (acordou) */
+        const h = J && J.dinheiroCom;
+        const dinheiro = !!(J && (J.dinheiroSaiu || (h && h.lider && !h.caido && !h.preso)));
+        if(o.aoFim) o.aoFim({res, levaram: saiu || (!o.furtiva && defesaCaiu), dinheiro, viram: !!(J && J.acordou)});
+      }
+    });
+    return true;
+  }
+  /* A NOSSA INVASÃO (23/11/2026): o planejamento — de que jeito e quem
+     vai — e a cena na sede deles (ou o dado) */
+  function abrirPlanoDaInvasao(m){
+    const e = E(), IV = TO.invasao, d = (m && m.dados) || {};
+    const alvo = IV.alvosDaNossa(e).find(x=>x.id === d.alvo);
+    if(!alvo){ if(m) m.consequencia = _t('Já passou.'); confirmarDecisao(_t('Passou')); atualizarFeed(); return; }
+    const o = TO.mundo.torcida(alvo.id) || {id:alvo.id, nome:alvo.id};
+    const disp = (e.membros || []).filter(TO.membros.disponivel).sort((a, b)=>(b.forca || 0) - (a.forca || 0));
+    const pl = {modo:'agressiva', n:Math.min(6, disp.length)};
+    const faixa = (lo, hi) => [lo, Math.min(hi, disp.length)];
+    let fechar = null, feito = false;
+    const corpo = el('div',{class:'festa-plano'});
+    const pintar = ()=>{
+      const [lo, hi] = pl.modo === 'furtiva' ? faixa(...IV.FURTIVA) : faixa(...IV.AGRESSIVA);
+      pl.n = U.limitar(pl.n, lo, Math.max(lo, hi));
+      corpo.innerHTML = '';
+      const nivel = IV.nivelDeles(e, alvo.id), m0 = alvo.material;
+      const oQue = !m0 ? _t('Não tem material deles no armário: só o cofre.')
+        : m0.nossa ? (m0.tipo === 'bandeira' ? _t('A nossa bandeira está no armário das tomadas deles.') : _t('A nossa faixa está no armário das tomadas deles.'))
+        : (m0.tipo === 'bandeira' ? _t('A bandeira deles está no armário do patrimônio.') : _t('A faixa deles está no armário do patrimônio.'));
+      corpo.appendChild(el('p',{class:'tut-texto', texto:_t('A sede da {nome} é de nível {n}.', {nome:o.nome, n:nivel}) + ' ' + oQue}));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O jeito')}));
+      corpo.appendChild(opcoes([
+        {id:'agressiva', rot:_t('Na marra'), nota:_t('4 a 8 dos nossos contra 6 a 12 deles; as portas das salas caem na pancada ou na bomba')},
+        {id:'furtiva', rot:_t('De madrugada'), nota:_t('2 ou 3, no escuro: o vigia cochila e o barulho acorda; o armário e o cofre')}
+      ], pl.modo, id=>{ pl.modo = id; pl.n = id === 'furtiva' ? 2 : 6; pintar(); }));
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('Quantos vão')}));
+      const nums = []; for(let k = lo; k <= hi; k++) nums.push({id:String(k), rot:String(k)});
+      if(nums.length) corpo.appendChild(opcoes(nums, String(pl.n), id=>{ pl.n = +id; pintar(); }));
+      else corpo.appendChild(el('p',{class:'fp-aviso', texto:_t('Não tem gente disponível pra ir.')}));
+      corpo.appendChild(el('div',{class:'linha-dado', html:`<span class="fraco">${pl.modo === 'furtiva'
+        ? _t('De madrugada: passe longe de quem dorme, arrombar porta faz barulho e bomba acorda a casa na hora. Acordou, é briga ou fuga. Sair: o líder na rua.')
+        : _t('Na marra: quem tira a peça do armário sai correndo pra rua; derrubar todo mundo deles também vale.')}</span>`}));
+      const nav = el('div',{class:'tut-nav'});
+      const ir = el('button',{class:'bt destaque', texto:_t('Ir agora')});
+      const sim = el('button',{class:'bt', texto:_t('Simular')});
+      const pronto = nums.length > 0;
+      ir.disabled = sim.disabled = !pronto;
+      ir.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), false); };
+      sim.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), true); };
+      nav.append(sim, ir); corpo.appendChild(nav);
+    };
+    pintar();
+    fechar = modal(_t('Invadir a sede da {nome}', {nome:o.nome}), alvo.motivo === 'resgate' ? _t('buscar o que é nosso') : alvo.motivo === 'revanche' ? _t('a revanche do roubo') : _t('o armário e o cofre deles'), corpo, [], 'estreita', true);
+    void feito;
+  }
+  function abrirNossaInvasao(m, alvo, modo, quem, simular){
+    const e = E(), IV = TO.invasao, dono = TO.mundo.torcida(alvo.id) || {id:alvo.id, nome:alvo.id};
+    const concluir = r=>{
+      const linhas = IV.fecharNossa(e, alvo, r);
+      if(m){ m.consequencia = linhas.join(' · '); }
+      const ok = r.pegouMaterial || r.dinheiro > 0;
+      confirmarDecisao(ok ? _t('Fomos e voltamos') : _t('Voltamos sem nada'));
+      TO.estado.salvar(); pintarTopo(); atualizarFeed();
+      resumoEmModal(ok ? _t('A invasão deu certo') : _t('A invasão não deu certo'), dono.nome, linhas);
+    };
+    if(simular){ concluir(IV.simularNossa(e, alvo, modo, quem.length)); return; }
+    const cN = TO.mundo.coresDaTorcida(e.torcida), cR = TO.mundo.coresDaTorcida(dono);
+    const furtiva = modo === 'furtiva';
+    const nDeles = furtiva ? 3 : IV.defesaDeles(e, alvo.id);
+    const dinheiroDeles = furtiva ? IV.cofreDeles(e, alvo.id) : 0;
+    const ok = abrirCenaDaSede({
+      dono, nossaSede:false, nivel:Math.max(1, IV.nivelDeles(e, alvo.id)), escalacao:quem, rivalId:dono.id, furtiva,
+      armario: alvo.material && !alvo.material.nossa ? 'patrimonio' : 'tomadas',
+      rival:{nome:dono.nome, cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3},
+      defesa:{id:dono.id, lado:'mandante', n:nDeles, nossa:false, nome:dono.nome, cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3, sigla:TO.mundo.siglaTorcida(dono), perfil:perfilDe(dono.id)},
+      ataque:{id:e.torcida.id, lado:'visitante', n:quem.length, nossa:true, nome:e.torcida.nome, cor:cN.cor, cor2:cN.cor2, cor3:cN.cor3, sigla:TO.mundo.siglaTorcida(e.torcida)},
+      material:alvo.material,
+      aoFim: r=>concluir({modo, pegouMaterial:!!alvo.material && r.levaram, dinheiro:r.dinheiro ? dinheiroDeles : 0,
+                          viram: furtiva ? r.viram : true, res:r.res})
+    });
+    if(!ok) concluir(IV.simularNossa(e, alvo, modo, quem.length));
+  }
+  /* A INVASÃO DA NOSSA SEDE: a mensagem do dia abre a cena (ou o dado) */
+  function abrirInvasaoDaSede(m, simular){
+    const e = E(), IV = TO.invasao, pl = (e.invasoes || {})[(m.dados || {}).ano];
+    if(!pl || pl.feita || !pl.material){ if(m) m.consequencia = _t('Já passou.'); confirmarDecisao(_t('Passou')); atualizarFeed(); return; }
+    const mat = pl.material, dono = TO.mundo.torcida(mat.de) || {id:mat.de, nome:mat.nome};
+    const nossos = IV.defensores(e);
+    const concluir = (levaram, res)=>{
+      const linhas = IV.fechar(e, pl, levaram, res);
+      if(m) m.consequencia = linhas.join(' · ');
+      confirmarDecisao(levaram ? _t('Levaram') : _t('Sede defendida'));
+      TO.estado.salvar(); pintarTopo(); atualizarFeed();
+      resumoEmModal(levaram ? _t('Levaram o material') : _t('Sede defendida'), dono.nome, linhas);
+    };
+    if(simular || !nossos.length){ concluir(IV.simular(e, pl, nossos.length), null); return; }
+    const cN = TO.mundo.coresDaTorcida(e.torcida), cR = TO.mundo.coresDaTorcida(dono);
+    const ok = abrirCenaDaSede({
+      dono:e.torcida, nossaSede:true, nivel:IV.nivelSede(e), escalacao:nossos, rivalId:dono.id,
+      rival:{nome:dono.nome, cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3},
+      defesa:{id:e.torcida.id, lado:'mandante', n:nossos.length, nossa:true, nome:e.torcida.nome, cor:cN.cor, cor2:cN.cor2, cor3:cN.cor3, sigla:TO.mundo.siglaTorcida(e.torcida)},
+      ataque:{id:dono.id, lado:'visitante', n:IV.ATACANTES, nossa:false, nome:dono.nome, cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3, sigla:TO.mundo.siglaTorcida(dono), perfil:perfilDe(dono.id)},
+      material:{tipo:mat.tipo, torcidaId:dono.id, nome:dono.nome, variante:mat.variante, nossa:false},
+      aoFim: r=>concluir(r.levaram, r.res)
+    });
+    if(!ok) concluir(IV.simular(e, pl, nossos.length), null);
+  }
+
+  let festaCena = null;
+  function abrirFesta(m, simular){
+    const e = E(), FA = TO.festaAniv, P = FA.plano(e);
+    if(!P || P.feita){ if(m) m.consequencia = _t('A festa já passou.'); confirmarDecisao(_t('Passou')); atualizarFeed(); return; }
+    const aliadas = FA.lugaresDasAliadas(e, FA.aliadasConvidadas(e));
+    const cena = TO.dados.cenas && TO.dados.cenas.festa;
+    if(simular || !cena || !$('djPrincipal') || festaCena) return festaSemCena(m, aliadas);
+    /* quem vai: o presidente e até quinze de pé */
+    const pres = TO.membros.presidente ? TO.membros.presidente(e) : null;
+    const disp = (e.membros || []).filter(x=>TO.membros.disponivel(x) && !(pres && x.id === pres.id));
+    const escalacao = (pres && !pres.preso ? [pres] : []).concat(disp.slice(0, 15));
+    if(!escalacao.length) return festaSemCena(m, aliadas);
+    const cores = TO.mundo.coresDaTorcida(e.torcida), sigla = TO.mundo.siglaTorcida(e.torcida);
+    const setor = {};
+    const bondes = [{id:e.torcida.id, lado:'mandante', n:escalacao.length, nossa:true, nome:e.torcida.nome,
+                     cor:cores.cor, cor2:cores.cor2, cor3:cores.cor3, sigla}];
+    setor[e.torcida.id] = 'entrada';
+    /* o público (a nossa gente de fora da escalação) na pista e no bar */
+    [['pista1', 11], ['pista2', 11], ['pista3', 9], ['pista4', 9], ['pista5', 7], ['pista6', 7], ['bar1', 5], ['bar2', 5]].forEach(([sp, n], i)=>{
+      const id = 'publico-' + i;
+      bondes.push({id, lado:'mandante', n, nossa:false, nome:_t('Convidados'), cor:cores.cor, cor2:cores.cor2, cor3:cores.cor3, sigla});
+      setor[id] = sp;
+    });
+    /* a banda da atração, no palco, e quem trabalha (espetinho e portaria) */
+    const art = FA.artista(P.artista) || {};
+    const nBanda = (BANDAS[art.genero] || BANDAS.pagode).length;
+    bondes.push({id:'banda', lado:'mandante', n:nBanda, nossa:false, nome:art.nome || _t('A banda'), cor:'#1a1a1c', cor2:'#e8e8e8', cor3:null, sigla:''});
+    setor.banda = 'palco';
+    bondes.push({id:'staff', lado:'mandante', n:4, nossa:false, nome:_t('Quem trabalha'), cor:'#202022', cor2:'#f2f2f2', cor3:null, sigla:''});
+    setor.staff = 'staff';
+    /* as aliadas, cada uma no seu camarote */
+    for(const a of aliadas){
+      const T = TO.mundo.torcida(a.id), c = TO.mundo.coresDaTorcida(T);
+      bondes.push({id:a.id, lado:'mandante', n:U.limitar(Math.round((a.membros || 40) / 8), 6, 10), nossa:false, nome:a.nome,
+                   cor:c.cor, cor2:c.cor2, cor3:c.cor3, sigla:TO.mundo.siglaTorcida(T)});
+      setor[a.id] = 'cam-' + a.camarote;
+    }
+    cena.setorDaTorcida = setor;
+    $('telaDiaJogo').classList.remove('oculto');
+    document.body.classList.add('em-cena');
+    document.body.classList.add('em-festa');
+    $('djPalco').classList.add('reuniao');
+    TO.estado.bloquear(true);
+    pararTudo('cena');
+    simularProxima = false;
+    const R = festaCena = {e, m, aliadas, discurso:null, linhas:[], briga:null, cedo:false, faixa:null, sub:null, bt:null, timer:0,
+                           zoomAntes: TO.diaJogo.ponte.zoom};
+    abrirPalco({
+      canvas: $('djPrincipal'),
+      config: { escalacao, intencao:'paz', paz:true, festaAniv:true, bondes, bombas:0, semArmas:true, local:'festa' },
+      aoTerminar: res=>fecharFestaEmCena(res),
+      aCadaQuadro: (dt, J)=>{ vidaDaFesta(R, dt, J); return null; }
+    });
+    /* a diretoria conversa em volta do presidente; o resto ganha a vida da festa */
+    const J = TO.diaJogo.J;
+    if(J){
+      for(const d of J.discos) if(d.doJogador && !d.lider) d.jeito = 'festa';
+      darVidaAFesta(R, J, art.genero);
+    }
+    /* de perto: em tela larga o salão inteiro deixa o boneco miúdo */
+    if(innerWidth > 900) TO.diaJogo.ponte.zoom = 1.25;
+    montarFaixaDaFesta(R);
+    R.timer = setTimeout(()=>pedirDiscursoNaCena(R), 2500);
+  }
+  function montarFaixaDaFesta(R){
+    const FA = TO.festaAniv, P = FA.plano(R.e) || {}, a = FA.artista(P.artista);
+    const fx = el('div',{class:'fx fx-reuniao'});
+    const tit = el('div',{class:'reu-titulo'});
+    tit.appendChild(el('b',{texto:_t('Festa dos {n} anos', {n:P.idade || ''})}));
+    R.sub = el('span',{texto: a ? _t('{artista} no palco', {artista:a.nome}) : ''}); tit.appendChild(R.sub);
+    R.btDisc = el('button',{class:'bt', texto:_t('Discursar')});
+    R.btDisc.onclick = ()=>pedirDiscursoNaCena(R);
+    R.bt = el('button',{class:'bt destaque', texto:_t('Encerrar a festa')});
+    R.bt.onclick = ()=>encerrarFesta(R);
+    fx.append(tit, R.btDisc, R.bt);
+    const faixa = $('djFaixa');
+    if(faixa) faixa.appendChild(fx);
+    R.faixa = fx;
+  }
+  function pedirDiscursoNaCena(R){
+    if(festaCena !== R || R.discurso || R.pedindo) return;
+    clearTimeout(R.timer);
+    R.pedindo = true;
+    const FA = TO.festaAniv;
+    escolherDiscurso(id=>{
+      R.pedindo = false;
+      if(festaCena !== R) return;
+      R.discurso = id;
+      R.linhas = FA.discursar(R.e, id, R.aliadas);
+      const d = FA.DISCURSOS.find(x=>x.id === id);
+      if(R.btDisc) R.btDisc.remove();
+      if(R.sub) R.sub.textContent = _t('discurso: {d}', {d:_t(d.rot).toLowerCase()});
+      aviso(_t('A casa respondeu: {d}.', {d:_t(d.rot).toLowerCase()}), 'boa');
+      R.briga = FA.sortearBriga(R.e, R.aliadas, id);
+      if(R.briga) R.timer = setTimeout(()=>comecarBrigaNaFesta(R), U.inteiro(4000, 7000));
+    });
+  }
+  function comecarBrigaNaFesta(R){
+    if(festaCena !== R || !R.briga) return;
+    const J = TO.diaJogo.J, b = R.briga;
+    perguntarBriga(b, op=>{
+      if(festaCena !== R) return;
+      if(op === 'fora'){
+        b.desfecho = 'fora'; R.cedo = true;
+        if(J) J.reuniao = true;
+        TO.diaJogo.ponte.encerrar(_t('a festa acabou em briga'));
+        return;
+      }
+      const ok = J && TO.diaJogo.combate.brigaNaFesta(J, 'cam-' + b.agressora.camarote, 'cam-' + b.vitima.camarote);
+      if(!ok){ b.desfecho = U.rng() < 0.6 ? 'ganhou' : 'perdeu'; return; }
+      $('djPalco').classList.remove('reuniao');
+      document.body.classList.add('festa-brigando');
+      if(R.bt) R.bt.disabled = true;
+      if(R.sub) R.sub.textContent = _t('briga: {a} × {v}', {a:b.agressora.nome, v:b.vitima.nome});
+    });
+  }
+  function encerrarFesta(R){
+    const J = TO.diaJogo.J;
+    if(J && J.brigaFesta) return;
+    /* a briga já sorteada que não chegou a estourar estoura na saída */
+    if(R.briga && !R.briga.desfecho){ R.briga.desfecho = 'fora'; R.cedo = true; }
+    if(J) J.reuniao = true;
+    TO.diaJogo.ponte.encerrar(_t('a festa acabou'));
+  }
+  function fecharFestaEmCena(res){
+    const R = festaCena; if(!R) return;
+    festaCena = null;
+    clearTimeout(R.timer);
+    const e = E(), J = TO.diaJogo.J;
+    if(R.faixa) R.faixa.remove();
+    $('djPalco').classList.remove('reuniao');
+    document.body.classList.remove('em-festa');
+    document.body.classList.remove('festa-brigando');
+    TO.diaJogo.ponte.zoom = R.zoomAntes;
+    TO.estado.bloquear(false);
+    TO.diaJogo.ponte.parar();
+    $('telaDiaJogo').classList.add('oculto');
+    document.body.classList.remove('em-cena');
+    soltarTudo('cena');
+    if(R.briga && !R.briga.desfecho){
+      if(J && J.brigaFesta && res && !res.reuniao){
+        R.briga.desfecho = res.ganhamos ? 'ganhou' : 'perdeu';
+        TO.membros.aplicarResultadoDaNoite(e, res);
+      } else { R.briga.desfecho = 'fora'; R.cedo = true; }
+    }
+    concluirFesta(R.m, R);
+  }
+
+  function abrirAssaltoSorteio(aoFim){
+    const e = E(), A = TO.acoes.ASSALTOS;
+    const disp = e.membros.filter(TO.membros.disponivel).length;
+    const pode = A.filter(a=>disp >= a.efetivos[0]);
+    let alvo = (pode[pode.length-1] || A[A.length-1]).id;     // abre no mais leve que dá
+    let efetivo = null, fechar = null, feito = false;
+    const corpo = el('div',{class:'assalto-sorteio'});
+    const pintar = ()=>{
+      corpo.innerHTML = '';
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('Qual o alvo')}));
+      corpo.appendChild(opcoes(A.map(a=>({
+        id:a.id, rot:_t(a.nome),
+        nota:_t('{min} a {max} · {pct}% de cadeia · pena de {pena} dias',
+                {min:U.dinheiro(a.ganho[a.efetivos[0]][0]), max:U.dinheiro(a.ganho[a.efetivos[1]][1]),
+                 pct:Math.round(a.chance*100), pena:a.pena}),
+        desabilitada: disp < a.efetivos[0]
+      })), alvo, id=>{ alvo = id; efetivo = null; pintar(); }));
+      const a = A.find(x=>x.id === alvo);
+      if(efetivo === null && disp >= a.efetivos[0]) efetivo = disp >= a.efetivos[1] ? a.efetivos[1] : a.efetivos[0];
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('Quantos vão')}));
+      corpo.appendChild(opcoes(a.efetivos.map(n=>({
+        id:String(n), rot:_tn(n, '{n} membro', '{n} membros'),
+        nota: disp < n ? _t('só {n} disponíveis', {n:disp})
+            : _t('{min} a {max}', {min:U.dinheiro(a.ganho[n][0]), max:U.dinheiro(a.ganho[n][1])}),
+        desabilitada: disp < n
+      })), efetivo !== null ? String(efetivo) : null, id=>{ efetivo = parseInt(id, 10); pintar(); }));
+      corpo.appendChild(el('div',{class:'linha-dado', html:
+        `<span class="fraco">${_t('Os {n} são sorteados entre os disponíveis. Se cair, cai todo mundo — e o dinheiro fica lá.', {n:efetivo || '—'})}</span>`}));
+    };
+    pintar();
+    const fim = r => { if(feito) return; feito = true; if(fechar) fechar(); if(aoFim) aoFim(r); };
+    fechar = modal(_t('Assalto'), _t('a diretoria mapeou os alvos'), corpo, [
+      [_t('Deixar quieto'), ()=>fim(null)],
+      [_t('Assaltar'), ()=>{
+        if(efetivo === null){ aviso(_t('Escolhe quantos vão.'), 'ruim'); return; }
+        const r = TO.acoes.executarAssalto(e, alvo, efetivo);
+        if(!r.ok){ aviso(r.msg, 'ruim'); return; }
+        aviso(r.caiu ? _t('Deu ruim: {n} presos por {pena} dias.', {n:r.n, pena:r.pena})
+                     : _t('{valor} na conta.', {valor:U.dinheiro(r.valor)}), r.caiu ? 'ruim' : 'boa');
+        TO.estado.salvar();
+        fim(r);
+      }]
+    ], null, true);
+  }
+
+  /* =======================================================
+     O PLANEJAMENTO DO ASSALTO (pedido do dono, 30/09/2026)
+     Era a tela do sorteio (tabela do dono, 17/08/2026: qual alvo,
+     quantos vão, e um dado só pro bonde inteiro). Agora é o plano:
+     o alvo, cada um com as suas barras — exposição, segurança,
+     movimentação, atenção, dificuldade e recompensa potencial —, o
+     tamanho da equipe, a abordagem (furtivo ou rápido), o horário e o
+     dia. Embaixo, o risco que o plano carrega e a atenção da polícia
+     sobre a torcida hoje. "Marcar a operação" põe no calendário
+     (`TO.acoes.planejarAssalto`); no dia, o cartão "OPERAÇÃO EM
+     ANDAMENTO" pergunta quem comanda. `aoMarcar(op)`: quem abriu a
+     tela (a pauta da reunião, o cartão antigo) fecha a decisão.
      ======================================================= */
   function abrirAssalto(aoMarcar){
     const e = E(), A = TO.acoes, L = A.ASSALTOS;
-    const rapido = TO.estado.rapido(e);
     const disp = e.membros.filter(TO.membros.disponivel).length;
-    const dias = rapido ? [] : A.diasParaAssalto(e, 14);
+    const dias = A.diasParaAssalto(e, 14);
     const pode = L.filter(a=>disp >= a.efetivos[0]);
     /* abre no alvo mais leve, furtivo, no fechamento, no primeiro dia livre */
     const pl = {alvo:(pode[pode.length-1] || L[L.length-1]).id, n:null,
@@ -6091,25 +7621,23 @@
       : v >= 70 ? '#d9534f' : v >= 40 ? '#e89a3c' : '#6cbf6a';
     const barra = (c, v) => `<div class="pa-barra" title="${c.nome}: ${c.nota}"><span>${c.curto || c.nome}</span>`+
       `<i><b style="width:${U.limitar(v,0,100)}%;background:${corDaBarra(c.id, v)}"></b></i></div>`;
-    /* o nível de cada loja, do mais fácil (1) ao mais difícil (6) */
-    const nivelDe = id => L.length - L.findIndex(x=>x.id === id);
 
     const pintar = ()=>{
+      /* a rolagem fica onde estava (régua de 21/09: mexer numa opção não joga a tela pro topo) */
       const rolo = corpo.closest('.moldura') && corpo.parentElement;
       const topo = rolo ? rolo.scrollTop : 0;
       corpo.innerHTML = '';
       const a = L.find(x=>x.id === pl.alvo);
       if(pl.n === null || !a.efetivos.includes(pl.n) || disp < pl.n) pl.n = a.efetivos.find(n=>disp >= n) || a.efetivos[0];
 
-      /* 1 · o alvo, do mais fácil ao mais difícil */
+      /* 1 · o alvo */
       corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O alvo')}));
       const lista = el('div',{class:'pa-alvos'});
-      for(const x of [...L].reverse()){
+      for(const x of L){
         const P = A.PERFIL_ASSALTO[x.id], off = disp < x.efetivos[0];
         const b = el('button',{class:'pa-alvo'+(x.id === pl.alvo ? ' on' : '')+(off ? ' off' : '')});
         b.disabled = off;
-        b.innerHTML = `<div class="pa-cab"><b>${_t(x.nome)} <em class="pa-nivel">${_t('nível {n}', {n:nivelDe(x.id)})}</em></b>`+
-          `<span>${_t('{min} a {max}', {min:U.dinheiro(x.ganho[x.efetivos[0]][1]), max:U.dinheiro(x.ganho[x.efetivos[1]][1])})}</span></div>`+
+        b.innerHTML = `<div class="pa-cab"><b>${_t(x.nome)}</b><span>${_t('{min} a {max}', {min:U.dinheiro(x.ganho[x.efetivos[0]][1]), max:U.dinheiro(x.ganho[x.efetivos[1]][1])})}</span></div>`+
           `<div class="pa-barras">${A.CARACTERISTICAS.map(c=>barra(c, P[c.id])).join('')}</div>`+
           (off ? `<small class="pa-falta">${_t('precisa de {n} disponíveis', {n:x.efetivos[0]})}</small>` : '');
         b.onclick = ()=>{ pl.alvo = x.id; pl.n = null; pintar(); };
@@ -6128,6 +7656,8 @@
                          {dentro:f.dentro, fora:n - f.dentro, valor:U.dinheiro(f.potencial)}),
                 desabilitada: disp < n};
       }), String(pl.n), id=>{ pl.n = parseInt(id, 10); pintar(); }));
+      corpo.appendChild(el('div',{class:'linha-dado', html:`<span class="fraco">${
+        _t('Equipe maior leva mais e chama mais atenção. Quem vai é sorteado entre os disponíveis no dia.')}</span>`}));
 
       /* 3 · o jeito */
       corpo.appendChild(el('div',{class:'fase-rot', texto:_t('A abordagem')}));
@@ -6139,20 +7669,18 @@
       corpo.appendChild(opcoes(Object.values(A.HORARIOS_ASSALTO).map(h=>({id:h.id, rot:`${h.nome} · ${h.hora}`, nota:h.nota})),
         pl.horario, id=>{ pl.horario = id; pintar(); }));
 
-      /* 5 · o dia (só no detalhista) */
-      if(!rapido){
-        corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O dia')}));
-        if(!dias.length) corpo.appendChild(el('div',{class:'linha-dado', html:`<span class="fraco">${_t('Nenhum dia livre nas próximas duas semanas: jogo, viagem ou outra operação em todos.')}</span>`}));
-        else {
-          const cx = el('div',{class:'pa-dias'});
-          for(const d of dias){
-            const on = pl.quando && d.semana === pl.quando.semana && d.dia === pl.quando.dia;
-            const b = el('button',{class:'pa-dia'+(on ? ' on' : ''), html:`<b>${_t(d.nomeDia).slice(0,3)}</b><span>${d.dataTxt}</span>`});
-            b.onclick = ()=>{ pl.quando = d; pintar(); };
-            cx.appendChild(b);
-          }
-          corpo.appendChild(cx);
+      /* 5 · o dia */
+      corpo.appendChild(el('div',{class:'fase-rot', texto:_t('O dia')}));
+      if(!dias.length) corpo.appendChild(el('div',{class:'linha-dado', html:`<span class="fraco">${_t('Nenhum dia livre nas próximas duas semanas: jogo, viagem ou outra operação em todos.')}</span>`}));
+      else {
+        const cx = el('div',{class:'pa-dias'});
+        for(const d of dias){
+          const on = pl.quando && d.semana === pl.quando.semana && d.dia === pl.quando.dia;
+          const b = el('button',{class:'pa-dia'+(on ? ' on' : ''), html:`<b>${_t(d.nomeDia).slice(0,3)}</b><span>${d.dataTxt}</span>`});
+          b.onclick = ()=>{ pl.quando = d; pintar(); };
+          cx.appendChild(b);
         }
+        corpo.appendChild(cx);
       }
 
       /* 6 · o risco do plano */
@@ -6166,58 +7694,34 @@
           ? `<div class="pa-linha"><span>${_t('Chance de alguém perceber')}</span><b>~${Math.round(R.notado*100)}%</b></div>` : '')+
         `<div class="pa-linha"><span>${_t('Polícia chegar a tempo, deixando a equipe fazer')}</span><b>~${Math.round(R.policia*100)}%</b></div>`+
         medidor(_t('Atenção da polícia sobre a torcida'), calor, 100, calor >= 60 ? '#d9534f' : calor >= 30 ? '#e89a3c' : '#6cbf6a')+
-        `<p class="fraco pa-nota">${_t('A polícia está {nivel} com a torcida. Cada assalto que faz barulho — alarme, câmera, polícia no local, gente presa — aumenta isso, e ela chega mais rápido no próximo. Esfria sozinha, dia a dia.', {nivel:A.nivelDoCalor(calor)})}</p>`;
+        `<p class="fraco pa-nota">${_t('A polícia está {nivel} com a torcida. Cada assalto que faz barulho — alarme, câmera, polícia no local, gente presa — aumenta isso, e ela chega mais rápido no próximo. Esfria sozinha, dia a dia.', {nivel:A.nivelDoCalor(calor)})}</p>`+
+        `<p class="fraco pa-nota">${TO.semFeed
+          ? _t('No dia, você comanda a equipe dentro da loja — ou deixa ela fazer sozinha.')
+          : _t('No dia, a equipe faz sozinha: o resultado sai do plano, da ficha de quem foi e da atenção da polícia.')}</p>`;
       corpo.appendChild(res);
       if(rolo) rolo.scrollTop = topo;
     };
     pintar();
 
-    /* o fim de uma operação feita na hora (rápido): a pauta fecha com o texto */
-    const feita = f => {
-      if(aoMarcar) aoMarcar({texto:f.texto}); else confirmarDecisao(_t('Assalto feito'));
-      TO.estado.salvar(); pintarTopo(); atualizarFeed();
-    };
-    const acoesDoModal = rapido ? [
-      [_t('Deixar a equipe fazer'), ()=>{
-        const op = A.planejarAssalto(e, Object.assign({}, pl, {quando:hojeParaAssalto(e)}));
-        if(!op.ok){ aviso(op.msg, 'ruim'); return; }
-        const grupo = A.equipeDoAssalto(e, op.op);
-        if(!grupo){ op.op.cancelado = true; aviso(_t('Faltou gente: a operação caiu.'), 'ruim'); return; }
-        const f = A.fecharAssalto(e, op.op, A.simularAssalto(e, op.op, grupo)) || {texto:''};
-        aviso(f.texto, f.presos || !f.butim ? 'ruim' : 'boa');
-        feita(f);
-      }],
-      [_t('Ir agora'), ()=>{
-        const op = A.planejarAssalto(e, Object.assign({}, pl, {quando:hojeParaAssalto(e)}));
-        if(!op.ok){ aviso(op.msg, 'ruim'); return; }
-        abrirAssaltoCena(null, op.op.id, feita);
-      }]
-    ] : [
+    modal(_t('Planejar o assalto'), _t('a diretoria mapeou os alvos da praça'), corpo, [
       [_t('Marcar a operação'), ()=>{
         if(!pl.quando){ aviso(_t('Sem dia livre pra operação.'), 'ruim'); return; }
         const r = A.planejarAssalto(e, pl);
         if(!r.ok){ aviso(r.msg, 'ruim'); return; }
         aviso(TO.feed.textoDaOperacao(r.op), 'boa');
-        if(aoMarcar) aoMarcar({op:r.op}); else confirmarDecisao(_t('Assalto marcado'));
+        if(aoMarcar) aoMarcar(r.op); else confirmarDecisao(_t('Assalto marcado'));
         TO.estado.salvar();
         pintarTopo();
         atualizarFeed();
       }]
-    ];
-    modal(_t('Planejar o assalto'), '', corpo, acoesDoModal, 'larga');
-  }
-  /* o "dia" da operação feita na hora (modo rápido): hoje */
-  function hojeParaAssalto(e){
-    const d = TO.estado.dataDaSemana(e.data.ano, e.data.semana, e.data.dia);
-    return {ano:e.data.ano, semana:e.data.semana, dia:e.data.dia,
-            dataTxt:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,
-            nomeDia: TO.feed.NOME_DIA ? TO.feed.NOME_DIA[e.data.dia] : ''};
+    ], 'larga');
   }
 
-  /* A OPERAÇÃO NA LOJA (10/10/2026): "Comandar a equipe" (o cartão do dia)
-     ou "Ir agora" (o rápido) abrem a loja vista de cima (assalto2d.js) e
-     o tempo do jogo espera a cena inteira. Sem a cena (erro na planta),
-     a equipe faz sozinha — a mesma conta do "Deixar a equipe fazer". */
+  /* A OPERAÇÃO NA LOJA (10/10/2026; de volta no jogo 2D, 13/11/2026):
+     "Comandar a equipe" (o cartão do dia) abre a loja vista de cima, sobre
+     a foto dela (assalto2d.js), e o tempo do jogo espera a cena inteira.
+     Sem a cena (erro na planta), a equipe faz sozinha — a mesma conta do
+     "Deixar a equipe fazer". */
   let assaltoNoAr = false;
   async function abrirAssaltoCena(m, opId, aoFim){
     const e = E(), A = TO.acoes;
@@ -7454,7 +8958,9 @@
   /* o perfil da cidade abre o MAPA com a cidade (01/10/2026); sem o mapa,
      o modal de antes, com a capa no cabeçalho */
   function abrirPerfilCidade(id){
-    if(TO.mapaBrasil && TO.mapaBrasil.abrir && (TO.dados.cidades||[]).some(x=>x.id === id)){
+    /* (com o domínio desligado o nome da cidade abre o perfil, não o mapa) */
+    const comMapa = !TO.dominio || !TO.dominio.ligado || TO.dominio.ligado();
+    if(comMapa && TO.mapaBrasil && TO.mapaBrasil.abrir && (TO.dados.cidades||[]).some(x=>x.id === id)){
       TO.mapaBrasil.abrir(id);
       return;
     }
@@ -7780,7 +9286,11 @@
     const sec0 = el('div',{class:'loja-secao'});
     sec0.appendChild(el('h3',{html:_t('Compra rápida <small>material de cena — o que se repõe toda semana</small>')}));
     sec0.appendChild(rap);
-    pg.appendChild(sec0);
+    /* AS SEÇÕES VÃO PRA UMA LISTA (dono, 18/11/2026: "Cada natureza de
+       despesa na loja deve ter um botão removível pra navegação da tela
+       ter menos scroll"): no topo, um botão por natureza; tocar mostra
+       só aquela, e o × do botão escolhido volta a mostrar tudo */
+    const secoes = [{id:'rapida', rot:_t('Material'), node:sec0}];
 
     /* ---- FESTA NA ARQUIBANCADA (dono, 11/10/2026) ----
        uma compra = uma festa; o estoque sobe no próximo jogo do clube
@@ -7811,20 +9321,20 @@
       secF.appendChild(el('div',{class:'recado', html: total
         ? _t('No próximo jogo a festa empurra o time em <b>+{pct}%</b> (a bateria ensaiada soma mais 20% em casa).', {pct:Math.round(total*100)})
         : _t('Depósito vazio: o próximo jogo vai sem festa.')}));
-      pg.appendChild(secF);
+      secoes.push({id:'festa', rot:_t('Festa'), node:secF});
     }
 
     /* ---- o resto, por natureza ---- */
     const SECOES = [
-      ['sede',    _t('Sede e anexos'),        _t('o que a sede comporta, e o que ela ganha')],
-      ['pontos',  _t('Pontos comerciais'),    _t('bar, loja e subsede: rendem todo mês')],
-      ['filiais', _t('Subsedes em outras cidades'), _t('núcleo local que recruta, defende e ataca lá')],
-      ['aliados', _t('Presente pra aliado'),   _t('a gente paga, o patrimônio é dele — e a relação sobe')],
-      ['pessoal', _t('Pessoal'),              _t('professor de MMA e advogado: mensalidade no fechamento')],
-      ['frota',   _t('Frota'),                _t('ônibus: a caravana de estrada sai mais barata')],
-      ['outros',  _t('Outros'),               ''],
+      ['sede',    _t('Sede e anexos'),        _t('o que a sede comporta, e o que ela ganha'), _t('Sede')],
+      ['pontos',  _t('Pontos comerciais'),    _t('bar, loja e subsede: rendem todo mês'), _t('Pontos')],
+      ['filiais', _t('Subsedes em outras cidades'), _t('núcleo local que recruta, defende e ataca lá'), _t('Subsedes')],
+      ['aliados', _t('Presente pra aliado'),   _t('a gente paga, o patrimônio é dele — e a relação sobe'), _t('Aliados')],
+      ['pessoal', _t('Pessoal'),              _t('professor de MMA e advogado: mensalidade no fechamento'), _t('Pessoal')],
+      ['frota',   _t('Frota'),                _t('ônibus: a caravana de estrada sai mais barata'), _t('Frota')],
+      ['outros',  _t('Outros'),               '', _t('Outros')],
     ];
-    for(const [nat, rot, sub] of SECOES){
+    for(const [nat, rot, sub, curto] of SECOES){
       const itens = de(nat);
       if(!itens.length) continue;
       const sec = el('div',{class:'loja-secao'});
@@ -7881,8 +9391,38 @@
         gr.appendChild(it);
       }
       sec.appendChild(gr);
-      pg.appendChild(sec);
+      secoes.push({id:nat, rot:curto, node:sec});
     }
+    if(filtroLoja && !secoes.some(x => x.id === filtroLoja)) filtroLoja = null;
+    const nav = el('div',{class:'filtros-linha loja-nav'});
+    for(const x of secoes){
+      const on = filtroLoja === x.id;
+      const b = el('button',{class: on ? 'on' : '', texto:x.rot});
+      if(on) b.appendChild(el('span',{class:'tira', texto:'×'}));
+      b.title = on ? _t('Mostrar tudo') : _t('Mostrar só {secao}', {secao:x.rot});
+      b.onclick = ()=>{ filtroLoja = on ? null : x.id; redesenhar(); };
+      nav.appendChild(b);
+    }
+    pg.appendChild(nav);
+    for(const x of secoes) if(!filtroLoja || filtroLoja === x.id) pg.appendChild(x.node);
+  }
+  let filtroLoja = null;
+
+  /* o cartão do fechamento do mês, no feed (18/11/2026) */
+  function cartaoDoMes(d){
+    const c = el('div',{class:'fin-mes'});
+    const tiles = el('div',{class:'fm-tiles'});
+    const tile = (rot, v, cls) => { const t = el('div',{class:'fm-tile'}); t.appendChild(el('span',{texto:rot})); t.appendChild(el('b',{class:cls, texto:U.dinheiro(v)})); return t; };
+    tiles.appendChild(tile(_t('Receitas'), d.receita || 0, 'positivo'));
+    tiles.appendChild(tile(_t('Despesas'), -(d.despesa || 0), 'negativo'));
+    tiles.appendChild(tile(_t('Saldo'), d.saldo || 0, (d.saldo || 0) >= 0 ? 'positivo' : 'negativo'));
+    c.appendChild(tiles);
+    const linha = (rot, valor, cls) => { const l = el('div',{class:'fm-linha'}); l.appendChild(el('span',{texto:rot})); l.appendChild(el('b',{class:cls || '', texto:valor})); c.appendChild(l); };
+    if(d.maiorReceita) linha(_t('Maior entrada · {rot}', {rot:d.maiorReceita.rot}), U.dinheiro(d.maiorReceita.v), 'positivo');
+    if(d.maiorDespesa) linha(_t('Maior saída · {rot}', {rot:d.maiorDespesa.rot}), U.dinheiro(-d.maiorDespesa.v), 'negativo');
+    if(d.caixaAntes != null && d.caixaDepois != null)
+      linha(_t('Caixa'), `${U.dinheiro(d.caixaAntes)} → ${U.dinheiro(d.caixaDepois)}`, d.caixaDepois < 0 ? 'negativo' : '');
+    return c;
   }
 
   /* =======================================================
@@ -8388,9 +9928,10 @@
       const it = menu.find(m=>m.id===compSel);
       const nomeLogo = it && (String(compSel).startsWith('liga:') ? compSel.slice(5) : it.rot);
       const src = it && TO.dados.logoDaCompeticao && TO.dados.logoDaCompeticao(nomeLogo, paisComp);
+      /* (no jogo 3D as logos vêm embutidas, como os escudos: IMG resolve) */
       if(src) pg.appendChild(el('div',{class:'comp-marca', html:
-        `<img src="${src}" alt="">`+
-        `<div><b>${escHTML(nomeLogo)}</b>`+
+        `<img src="${IMG(src)}" alt="">`+
+        `<div><b>${escHTML(nomeLogo === 'LNT' ? _t('Liga Nacional de Torcidas') : nomeLogo)}</b>`+
         `<small>${escHTML(nivelComp === 'internacional' ? 'CONMEBOL'
                  : nivelComp === 'regional' ? _t('Regional') : _t(paisComp))}</small></div>`}));
     }
@@ -9233,6 +10774,9 @@
     /* os botes marcados na reunião (dono, 22/09/2026) */
     const botes = new Map();
     for(const b of (e.botes||[])) if(b.ano === e.data.ano) botes.set(`${b.semana}/${b.dia}`, b);
+    /* as operações de assalto marcadas (o planejamento, 30/09/2026) */
+    const assaltos = new Map();
+    for(const o of (e.assaltos||[])) if(o.ano === e.data.ano && !o.cancelado) assaltos.set(`${o.semana}/${o.dia}`, o);
     for(const j of C.agendaDoClube(e, e.torcida.clubeId)){
       agenda.set(`${j.semana}/${j.dia}`, j);
       /* jogo fora, em outra cidade: a véspera e o dia seguinte são da
@@ -9261,13 +10805,40 @@
     for(let k=0;k<celulas;k++){
       const d = new Date(inicio);
       d.setDate(inicio.getDate() + k);
-      grade.appendChild(celulaDoDia(e, d, mes, hoje, agenda, caravanas, botes));
+      grade.appendChild(celulaDoDia(e, d, mes, hoje, agenda, caravanas, botes, assaltos));
     }
     q.appendChild(grade);
     return q;
   }
 
-  function celulaDoDia(e, d, mesAtual, hoje, agenda, caravanas, botes){
+  /* O DIA DA REUNIÃO NO CALENDÁRIO (30/09/2026): a mesa é num dia sorteado
+     do mês (feed.js, `diaDaReuniao`); caindo em jogo ou viagem, senta no
+     primeiro dia livre depois — o calendário mostra esse */
+  const reuniaoDoMes = new Map();
+  function diaDaReuniaoEm(e, ano, mes){
+    const F = TO.feed;
+    if(!F || !F.diaDaReuniao) return null;
+    /* (só o modo rápido existe desde 13/11/2026, e nele não há reunião: as pautas chegam por mensagem) */
+    if(TO.estado.rapido && TO.estado.rapido(e)) return null;
+    const chave = `${e.torcida.id}|${e.data.absoluto || 0}|${ano}|${mes}`;
+    if(reuniaoDoMes.has(chave)) return reuniaoDoMes.get(chave);
+    if(reuniaoDoMes.size > 40) reuniaoDoMes.clear();
+    const k = diaDaReuniaoCru(e, ano, mes);
+    reuniaoDoMes.set(chave, k);
+    return k;
+  }
+  function diaDaReuniaoCru(e, ano, mes){
+    const F = TO.feed;
+    const ult = new Date(ano, mes + 1, 0).getDate();
+    for(let k = F.diaDaReuniao(e, ano, mes); k <= ult; k++){
+      const sd = TO.estado.semanaDiaDe(new Date(ano, mes, k));
+      if(!sd) return null;
+      if(sd.ano !== e.data.ano || !F.diaLivre || F.diaLivre(e, sd.semana, sd.dia)) return k;
+    }
+    return null;
+  }
+
+  function celulaDoDia(e, d, mesAtual, hoje, agenda, caravanas, botes, assaltos){
     const sd = TO.estado.semanaDiaDe(d);
     const cel = el('div',{class:'dia'});
     const classes = [];
@@ -9296,6 +10867,16 @@
         cel.appendChild(el('span',{class:'rot', html:
           `${IC.get('onibus')}${_t('Caravana')}`}));
         cel.appendChild(el('span',{class:'sub', texto:`${cv.rot} · ${cv.cidade}`}));
+      }else if(assaltos && assaltos.get(`${sd.semana}/${sd.dia}`)){
+        const o = assaltos.get(`${sd.semana}/${sd.dia}`);
+        const a = TO.acoes.ASSALTOS.find(x=>x.id === o.alvo) || {nome:''};
+        const h = TO.acoes.HORARIOS_ASSALTO[o.horario] || {};
+        classes.push('assalto');
+        cel.appendChild(el('span',{class:'rot assalto-rot', html:
+          `${IC.get('dinheiro') || ''}${o.feito ? _t('Assalto feito') : _t('Assalto marcado')}`}));
+        cel.appendChild(el('span',{class:'sub', texto: o.feito && o.resultado
+          ? `${_t(a.nome)} · ${U.dinheiro(o.resultado.butim)}`
+          : `${_t(a.nome)} · ${h.hora || ''}`}));
       }else if(botes && botes.get(`${sd.semana}/${sd.dia}`)){
         const b = botes.get(`${sd.semana}/${sd.dia}`);
         classes.push('bote');
@@ -9318,6 +10899,8 @@
         }
       }
     }
+    if(sd && d.getMonth() === mesAtual && d.getDate() === diaDaReuniaoEm(e, d.getFullYear(), d.getMonth()))
+      cel.appendChild(el('span',{class:'reu-dia', html:`${IC.get('conversa') || ''}${_t('Reunião')}`}));
     cel.className = 'dia ' + classes.join(' ');
     return cel;
   }
@@ -9597,7 +11180,9 @@
         bt.innerHTML = `<span>${b.rot}</span>`+(b.nota?`<small>${b.nota}</small>`:'');
         bt.onclick = ()=>{
           /* os alvos de assalto abrem a tela por cima; o resultado dela fecha a pauta */
-          if(b.acao === 'assalto-ver'){ abrirAssalto(r=>{ F.fecharPautaAssalto(e, it.id, r); depois(); }); return; }
+          if(b.acao === 'assalto-ver' || b.acao === 'assalto-planejar'){ abrirAssaltoSorteio(r=>{ if(r) F.fecharPautaAssalto(e, it.id, r); else F.decidirPauta(e, it.id, 'nada'); depois(); }); return; }
+          /* a festa de aniversário abre o planejamento; marcada, a pauta fecha */
+          if(b.acao === 'festa-planejar'){ abrirPlanoDaFesta(it, pv=>{ if(pv){ F.fecharPautaFesta(e, it.id, pv); depois(); } }); return; }
           F.decidirPauta(e, it.id, b.id); depois();
         };
         bts.appendChild(bt);
@@ -9850,7 +11435,7 @@
     pintar();
     const d = TO.estado.dataDaSemana(e.data.ano, e.data.semana, e.data.dia);
     const fechar = modal(_t('Reunião da diretoria'),
-      _t('{mes} de {ano} · dia 5', {mes:_t(MESES_R[d.getMonth()]), ano:d.getFullYear()}), cx,
+      _t('{mes} de {ano} · dia {dia}', {mes:_t(MESES_R[d.getMonth()]), ano:d.getFullYear(), dia:d.getDate()}), cx,
       [[_t('Encerrar a reunião'), ()=>{
         const r = TO.feed.fecharReuniao(e);
         confirmarDecisao(r.decididos ? _tn(r.decididos, '{n} decidido', '{n} decididos') : _t('nada a decidir'));
@@ -10077,10 +11662,17 @@
     const rc = cv.getBoundingClientRect(); if(!rc.width || !cv.width) return;
     const k = rc.width / cv.width, W = rc.width, H = rc.height;
     const {s, ox, oy} = P.escala;
+    /* NA SALA DA SEDE EM 3D (o jogo 3D) quem sabe onde o boneco está na
+       tela é a câmera da cidade: o renderizador projeta a cabeça dele */
+    const proj = P.tres && P.renderizador && P.renderizador.projetar;
     /* só refaz quando a câmera, a caixa ou o presidente (o único que
-       anda) mudaram: medir o DOM a cada quadro à toa é reflow à toa */
+       anda) mudaram: medir o DOM a cada quadro à toa é reflow à toa.
+       O balão que acabou de ser redesenhado (`forcar`) vai pro lugar
+       sempre — no 3D ele esperava a câmera se mexer (conserto de
+       28/09/2026: respondida a primeira pauta, a próxima só aparecia
+       arrastando o mapa) */
     const lider = J.discos.find(d=>d.lider) || {x:0, y:0};
-    const chave = [s, ox, oy, W, H, Math.round(lider.x), Math.round(lider.y)].join('|');
+    const chave = proj ? proj.chave() : [s, ox, oy, W, H, Math.round(lider.x), Math.round(lider.y)].join('|');
     if(!forcar && chave === R.chavePos) return;
     R.chavePos = chave;
     for(const b of R.camada.children){
@@ -10088,7 +11680,12 @@
       const d = g.disco;
       const alt = d.sentado ? ALTURA_BALAO.sentado : ALTURA_BALAO.emPe;
       const aberto = b.classList.contains('aberto');
-      const px = (d.x*s + ox)*k + (aberto ? 0 : (g.vaga||0)*30), py = ((d.y - alt)*s + oy)*k, pyBaixo = ((d.y + alt)*s + oy)*k;
+      let px = (d.x*s + ox)*k + (aberto ? 0 : (g.vaga||0)*30), py = ((d.y - alt)*s + oy)*k, pyBaixo = ((d.y + alt)*s + oy)*k;
+      if(proj){
+        const q = proj(d);
+        if(!q){ b.style.visibility = 'hidden'; continue; }
+        px = q.x - rc.left + (aberto ? 0 : (g.vaga||0)*30); py = q.cima - rc.top; pyBaixo = q.baixo - rc.top;
+      }
       /* mede solto; se não cabe nem em cima nem embaixo, rola por dentro */
       const fala = b.querySelector('.cena-fala');
       if(fala) fala.style.maxHeight = '';
@@ -10531,10 +12128,41 @@
   const MS_DIA_VAZIO = 120;
   let relogioTempo = null;
   /* o compasso da PRÓXIMA mensagem da fila: decisão espera 1,5 s */
-  const compassoDaFila = e => {
+  /* AS MENSAGENS CHEGAM DEVAGAR (dono, 14/11/2026: "lembre-se de mostrar as
+     mensagens no feed devagar. Acabou o primeiro jogo e o Gazeta e o futebol
+     e porrada criou muito rápido as manchetes"): o que aparece na caixa de
+     entrada espera antes de cair — o jornal 3,5 s, o recado comum 2,2 s. O
+     que não aparece nela (vai só pra Notícias) segue no meio segundo. */
+  const MS_JORNAL = 3500, MS_RECADO = 2200;
+  const compassoDaFila0 = e => {
     const prox = (e.feedFila || [])[0];
-    return prox && prox.peso === 'decisao' ? MS_DROP : MS_INFO;
+    if(!prox) return MS_INFO;
+    if(prox.peso === 'decisao') return MS_DROP;
+    if(SO_EM_NOTICIAS.has(prox.kind)) return MS_INFO;
+    return JORNAL_NO_FEED.has(prox.kind) ? MS_JORNAL : MS_RECADO;
   };
+  /* O DIA EM 3D (o jogo 3D, 27/09/2026): "O dia passa até ocorrer alguma
+     coisa". Quem tem o relógio do dia (`TO.jogo3d.ritmo`) diz quanto a
+     próxima mensagem espera — até a hora dela no relógio — e quanto o dia
+     calado leva até a noite; o compasso de sempre é o mínimo. Sem jogo 3D,
+     nada muda. */
+  const ritmo3d = () => TO.jogo3d && TO.jogo3d.ritmo;
+  /* A DICA FICA NA TELA O TEMPO DE SER LIDA (dono, 18/11/2026: "As
+     mensagens de dica devem durar mais tempo antes de aparecer outra no
+     feed"): a dica que acabou de cair segura a próxima mensagem — e o dia
+     — pelo tempo de leitura dela, 2,5 s mais 0,3 s por palavra, no mínimo
+     6 s (a dica do ataque aos rivais da cidade, com 40 palavras, fica uns
+     14 s). A leitura não encurta no 2×: quem lê é gente. */
+  const leituraDe = m => {
+    if(!m || m.kind !== 'dica') return 0;
+    const palavras = String(m.texto || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(6000, 2500 + palavras * 300);
+  };
+  const compassoDaFila = e => {
+    const r = ritmo3d(), base = compassoDaFila0(e);
+    return r ? Math.max(base, r.antesDaProxima(e) || 0) : base;
+  };
+  const esperaDoDiaVazio = e => { const r = ritmo3d(); return r ? r.diaVazio(e) : MS_DIA_VAZIO; };
 
   function pausarTempo(motivo){
     pausasT.add(motivo);
@@ -10547,6 +12175,25 @@
   }
   const tempoPausado = () => pausasT.size > 0;
 
+  /* A TELA 3D QUE FICOU PRA TRÁS (o jogo 3D, 28/09/2026): o relógio do
+     dia em 3D anda por quadro, e na máquina lenta ele chega depois deste
+     aqui — o dia virava com o jogo da cidade no meio. A mensagem e a
+     virada esperam a tela chegar na hora (`ritmo.falta`). Enquanto ela
+     anda, o jogo espera; parada 5 s (a cidade presa por outro motivo), o
+     jogo segue sem ela */
+  const ESPERA_TELA_MAX = 5000;
+  let esperaTela0 = 0, faltaAntes = Infinity;
+  function telaAtrasada(){
+    const r = ritmo3d();
+    const f = r && r.falta ? r.falta(E()) : 0;
+    if(f <= 1){ esperaTela0 = 0; faltaAntes = Infinity; return 0; }
+    const agora = performance.now();
+    if(!esperaTela0 || f < faltaAntes - 0.5) esperaTela0 = agora;
+    faltaAntes = f;
+    if(agora - esperaTela0 > ESPERA_TELA_MAX){ esperaTela0 = 0; faltaAntes = Infinity; return 0; }
+    return f;
+  }
+
   function rodarTempo(){
     if(relogioTempo) return;
     const e0 = E(); if(!e0) return;
@@ -10556,11 +12203,14 @@
       const e = E();
       if(!e || pausasT.size || TO.feed.travado(e)) return;
       const vel = TO.diaJogo.ponte.velocidade || 1;
+      const atras = telaAtrasada();
+      if(atras){ relogioTempo = setTimeout(tique, Math.max(30, Math.min(250, atras/vel))); return; }
       if(TO.feed.pendentes(e) > 0){
-        TO.feed.dropar(e);
+        const caiu = TO.feed.dropar(e);
+        if(caiu && ritmo3d() && ritmo3d().caiu) ritmo3d().caiu(e, caiu);
         pintarTopo(); atualizarFeed();
         if(TO.feed.travado(e)) return;         // decisão dropada: espera
-        relogioTempo = setTimeout(tique, compassoDaFila(e)/vel);
+        relogioTempo = setTimeout(tique, Math.max(compassoDaFila(e)/vel, leituraDe(caiu)));
         return;
       }
       passarUmDia(e);
@@ -10569,7 +12219,7 @@
       if(abrirRetrospectivaSePendente()) return;
       if(pausasT.size || TO.feed.travado(E())) return;
       relogioTempo = setTimeout(tique,
-        (TO.feed.pendentes(E()) > 0 ? compassoDaFila(E()) : MS_DIA_VAZIO)/vel);
+        (TO.feed.pendentes(E()) > 0 ? compassoDaFila(E()) : esperaDoDiaVazio(E()))/vel);
     };
     /* O PRIMEIRO TIQUE TAMBÉM É DE 1,5s quando há fila (correção do
        dono, 24/08/2026): o relógio abria em 450ms — o passo do dia
@@ -10577,7 +12227,7 @@
        anterior. Fila cheia entra no compasso da mensagem; só o dia sem
        nada passa ligeiro. */
     relogioTempo = setTimeout(tique,
-      (TO.feed.pendentes(e0) > 0 ? compassoDaFila(e0) : MS_DIA_VAZIO)
+      (TO.feed.pendentes(e0) > 0 ? compassoDaFila(e0) : esperaDoDiaVazio(e0))
         / (TO.diaJogo.ponte.velocidade || 1));
   }
 
@@ -10640,6 +12290,23 @@
     if(pausasT.has('itinerario') && !ITN){
       pausasT.delete('itinerario'); curas.push(_t('pausa de itinerário sem linha'));
     }
+    /* a operação de assalto em 3D segura o tempo enquanto está no ar */
+    if(pausasT.has('assalto') && !assaltoNoAr){ pausasT.delete('assalto'); curas.push(_t('pausa de assalto sem assalto')); }
+    /* os hóspedes saindo da sede em 3D (vida3d.js) seguram o tempo uns segundos */
+    if(pausasT.has('hospedes')){
+      const V3 = TO.jogo3d && TO.jogo3d.vida;
+      if(!V3 || !V3.segurandoHospedes){ pausasT.delete('hospedes'); curas.push(_t('pausa dos hóspedes sem hóspedes saindo')); }
+    }
+    /* o jogo da cidade em 3D (dia3d.js) segura o tempo enquanto está no ar */
+    if(pausasT.has('jogo-praca')){
+      const D3 = TO.jogo3d && TO.jogo3d.dia;
+      if(!D3 || !(D3.ativo || D3.montando)){ pausasT.delete('jogo-praca'); curas.push(_t('pausa do jogo da cidade sem o jogo')); }
+    }
+    /* o jogo da cidade montando no fundo (dia3d.js) segura o tempo uns segundos */
+    if(pausasT.has('jogo-da-cidade')){
+      const D3 = TO.jogo3d && TO.jogo3d.dia;
+      if(!D3 || !D3.montandoNoFundo){ pausasT.delete('jogo-da-cidade'); curas.push(_t('pausa do jogo da cidade já montado')); }
+    }
     if(pausasT.has('foco') && !document.hidden && document.hasFocus()){
       pausasT.delete('foco'); curas.push(_t('pausa de foco com a página em foco'));
     }
@@ -10673,6 +12340,8 @@
     if(document.body.classList.contains('em-cena')) return null;
     try{ TO.estado.avancarDia(); }
     catch(err){ if(window.console) console.error('[dia] avancarDia falhou:', err); }
+    /* o dia em 3D recomeça de manhã (o jogo 3D) */
+    try{ const r = TO.ritmoDoDia; if(r && r.virouDia) r.virouDia(E()); }catch(_){}
     return null;
   }
 
@@ -10702,6 +12371,8 @@
       return;
     }
     p.guerraJogada = true;
+    /* a briga é na praça DELES (o jogo fora): o jogo 3D sabe que não é na cidade dele */
+    if(r.fora) r.enc.foraDeCasa = r.cidade || true;
     abrirConfronto(e, r.enc);
   }
 
@@ -10743,8 +12414,11 @@
                           : EL.noBairro(e, e.torcida.id, cid, d.bairroId, defMax);
     const atkMax = EL.ataqueSorteado(defs.length,
       (TO.mapa.hash(`atk|${e.data.absoluto}|${d.bairroId}|${d.rival}`) % 1000) / 1000);
-    const nossos = atacamos ? EL.maisFortes(e, e.torcida.id, e.torcida.mapa, atkMax) : defs;
+    let nossos = atacamos ? EL.maisFortes(e, e.torcida.id, e.torcida.mapa, atkMax) : defs;
     const deles = atacamos ? defs : EL.maisFortes(e, d.rival, cid, atkMax);
+    /* (quando ELES atacam e não têm gente na cidade pra chegar a 55% dos nossos moradores, o bote pega só os que estavam
+       na rua: sem isso a cena abria com "Eles correram" — dono, 18/11/2026) */
+    if(!atacamos && deles.length < nossos.length * 0.55) nossos = nossos.slice(0, Math.max(2, Math.floor(deles.length / 0.55)));
     const n = Math.max(2, nossos.length), nR = Math.max(2, deles.length);
     const cN = TO.mundo.coresDaTorcida(e.torcida);
     const cR = TO.mundo.coresDaTorcida(rival);
@@ -10850,7 +12524,33 @@
      apontava pro outro, e o Fortaleza × Athletic no Castelão abria o
      estádio pequeno do Athletic. Com a mensagem da partida em mãos,
      vale o mandante dela; `proximoJogo` fica só de reserva. */
+  /* (o estádio low-poly do clube mandante, se ele já foi modelado) */
+  /* (O CLUBE NA CASA DELE, 24/12/2026: com os estádios das fotos do dono, um
+     clube pode estar em duas fichas — o Paysandu no Mangueirão e na Curuzu,
+     o Vila Nova no Serra Dourada e no OBA. Vale a ficha em que ele é o
+     PRIMEIRO dos `clubes` (a casa dele); sem ela, a primeira que o tem. E o
+     clássico que tem cena própria num estádio — o Re-Pa no Mangueirão,
+     `estadio-mangueirao@paysandu@remo` — vai pra lá mesmo assim) */
+  const estadioLowPolyDe = (clubeId, adv) => { const LP = TO.dados.estadiosLowPoly || {};
+    if(adv) for(const id in LP){ const p = id.split('@'); if(p.length === 3 && p[1] === clubeId && p[2] === adv && LP[p[0]]) return p[0]; }
+    let outro = null;
+    for(const id in LP) if(!id.includes('@')){ const c = LP[id].clubes || [];
+      if(c[0] === clubeId) return id; if(!outro && c.includes(clubeId)) outro = id; }
+    return outro; };
+  /* OS ESTÁDIOS DE DOIS CLUBES (dono, 17/11/2026: "classico no estadio de dois clubes cada um usa a sua entrada"): a cena
+     do estádio tem variantes pelo mandante (`<id>@<mandante>`) e, no clássico, pelo visitante também
+     (`<id>@<mandante>@<visitante>`); sem variante pra partida, vale a do estádio. */
+  const varianteDoEstadio = (tabela, lp, mand, adv) => {
+    if(!lp || !tabela) return lp;
+    if(mand && adv && tabela[lp + '@' + mand + '@' + adv]) return lp + '@' + mand + '@' + adv;
+    if(mand && tabela[lp + '@' + mand]) return lp + '@' + mand;
+    return lp; };
   function cenaDoEstadio(e, d){
+    const pj0 = e.proximoJogo || null;
+    const mandante = (d && d.casaId) || (pj0 ? (pj0.casa ? e.torcida.clubeId : pj0.advId) : null);
+    const visitante = (d && d.foraId) || (pj0 ? (pj0.casa ? pj0.advId : e.torcida.clubeId) : null);
+    const lp = mandante && estadioLowPolyDe(mandante, visitante);
+    if(lp) return varianteDoEstadio(TO.dados.estadiosLowPoly, lp, mandante, visitante);
     const casa = d && d.casaId && TO.mundo.time ? TO.mundo.time(d.casaId) : null;
     if(casa && casa.capacidade) return faixaDoEstadio(casa.capacidade);
     const pj = e.proximoJogo || {};
@@ -10924,7 +12624,10 @@
      itinerário nada muda — o desconto de lá é dos membros
      feridos e dos lotes de baixas da IA, como sempre foi.
      ======================================================= */
-  const doItinerario = () => !!(ITN && ITN.esperando);
+  /* (`comoNaLinha`: a conta de antes da cena — a caçada da ida jogada,
+     `delesDoAtaque` — com os descontos que a cena da linha vai ter) */
+  let comoNaLinha = false;
+  const doItinerario = () => !!(ITN && (ITN.esperando || comoNaLinha));
   const descontoItn = (tid, n) =>
     doItinerario() && tid && ITN.resta && ITN.resta[tid] !== undefined
       ? Math.max(2, Math.min(n, ITN.resta[tid])) : n;
@@ -11014,7 +12717,11 @@
       config: { escalacao: aptos, intencao:'atacar', bombas: p.bombas,
                 bondes, efetivoRival: deles.n, local: enc.local,
                 /* a faixa: quem é atacado expõe — sofremos, é a nossa */
-                faixaDefensor: enc.sofrido ? 'nos' : 'eles', rivalId: deles.torcida },
+                faixaDefensor: enc.sofrido ? 'nos' : 'eles', rivalId: deles.torcida,
+                /* o bairro do encontro (sem caminhada, o jogo 3D briga na praça dele) */
+                bairro: enc.bairro || '',
+                /* a praça da briga, quando não é a nossa (o jogo 3D tem só a nossa em 3D) */
+                foraDeCasa: enc.foraDeCasa || null },
       aoTerminar: res => fecharDiaDeJogo(res, enc)
     });
     /* GUERRA É BRIGA MARCADA: os dois lados vieram pra isso. As cenas
@@ -11058,12 +12765,38 @@
      painel de Ações e da Diplomacia, onde não há mensagem pra pendurar
      botão. Nesses dois a pergunta vira este cartão — e ela é só sobre
      COMO brigar: a ação já foi executada e o custo já saiu. */
-  function comEscolhaDeBriga(fn){
-    /* O CARTÃO ENXUTO (pedido do dono, 10/10/2026): só o título e as
-       duas opções. A explicação foi pra dica dos botões, e o Fechar
-       saiu — a ação já foi paga, fechar sem escolher largava a briga
-       no meio do caminho. */
+  /* `texto`: a fala do cartão (a arquibancada passa a dela — dono, 18/11/2026) */
+  function comEscolhaDeBriga(fn, vias, podeFicar, texto){
+    /* NO JOGO 3D A PERGUNTA É UM RECADO NA LINHA DO DIA (o dono, 28/09/2026:
+       "As mensagens sempre vão ser via balões de alguém falando com o
+       jogador"): com a linha do dia andando, o cartão entra nela — e a
+       linha está no balão do líder do nosso bonde (recados3d.js) */
+    if(TO.semFeed && ITN && ITN.recados) return escolhaNaLinha(fn, vias, podeFicar, texto);
     const corpo = el('div');
+    /* A INVASÃO NO ESTÁDIO EM 3D (dia3d.js): os caminhos da nossa torcida
+       até o setor rival — cada um abre a briga por ali —, o simular e o
+       ficar no lugar (fn(null)) */
+    if(vias && vias.length){
+      corpo.appendChild(el('div',{class:'em-construcao', texto:
+        _t('A arquibancada ferveu. A {rival} está do outro lado do isolamento da PM: a nossa torcida pode quebrar a grade e invadir, ou ficar no lugar. Simular roda o duelo na hora — as consequências são as mesmas.', {rival:vias[0].nome})}));
+      const bs = el('div',{class:'msg-bts'});
+      let fechar = null;
+      const opcao = (rot, classe, simular, via)=>{
+        const bt = el('button',{class:'bt '+classe, html:`<span>${rot}</span>`});
+        bt.onclick = ()=>{ if(fechar) fechar(); fn(simular, via); };
+        bs.appendChild(bt);
+      };
+      for(const v of vias)
+        opcao(v.via === 'corredor' ? _t('Invadir pelo corredor') : _t('Invadir pela arquibancada'), 'destaque', false, v);
+      opcao(_t('Simular a invasão'), 'simular', true, vias[0]);
+      opcao(_t('Ficar no lugar'), '', null, null);
+      corpo.appendChild(bs);
+      /* sem o Fechar do rodapé: fechar sem escolher deixava a partida parada — ficar é uma das escolhas */
+      fechar = modal(_t('Invadir o setor deles?'), _t('só a nossa torcida decide'), corpo, null, null, true);
+      return fechar;
+    }
+    corpo.appendChild(el('div',{class:'em-construcao', texto:
+      texto || _t('Descer abre a cena e você comanda o bonde. Simular roda o duelo na hora — as consequências são as mesmas.')}));
     const bs = el('div',{class:'msg-bts'});
     let fechar = null;
     const opcao = (rot, classe, simular, dica)=>{
@@ -11072,15 +12805,48 @@
       bt.onclick = ()=>{ if(fechar) fechar(); fn(simular); };
       bs.appendChild(bt);
     };
-    opcao(_t('Descer pra briga'), 'destaque', false,
-          _t('Descer abre a cena e você comanda o bonde.'));
-    opcao(_t('Simular'), 'simular', true,
-          _t('Simular roda o duelo na hora — as consequências são as mesmas.'));
+    opcao(_t('Descer pra briga'), 'destaque', false);
+    opcao(_t('Simular'), 'simular', true);
+    /* com o dia na cidade em 3D, a torcida pode ficar no lugar (fn(null)) */
+    if(podeFicar) opcao(_t('Ficar no lugar'), '', null);
     corpo.appendChild(bs);
-    fechar = modal(_t('Como vai ser'), '', corpo, null, null, true);
+    fechar = modal(_t('Como vai ser'), _t('a briga é a mesma; o comando é que muda'),
+                   corpo, null, null, !!podeFicar);
     return fechar;
   }
 
+
+  function escolhaNaLinha(fn, vias, podeFicar, texto){
+    const cx = el('div',{class:'itn-cartao sofrido escolha'});
+    const bts = el('div',{class:'bts'});
+    const fechar = ()=>cx.remove();
+    const opcao = (rot, classe, simular, via)=>{
+      const bt = el('button',{class:'itn-bt'+(classe ? ' '+classe : ''), texto:rot});
+      if(simular) bt.title = _t('Roda o duelo sem abrir a cena. As consequências são as mesmas.');
+      bt.onclick = ()=>{ fechar(); fn(simular, via); };
+      bts.appendChild(bt);
+    };
+    if(vias && vias.length){
+      cx.appendChild(el('div',{class:'voz', texto:_t('Invadir o setor deles?')+' · '+_t('só a nossa torcida decide')}));
+      cx.appendChild(el('p',{texto:_t('A arquibancada ferveu. A {rival} está do outro lado do isolamento da PM: a nossa torcida pode quebrar a grade e invadir, ou ficar no lugar. Simular roda o duelo na hora — as consequências são as mesmas.', {rival:vias[0].nome})}));
+      for(const v of vias)
+        opcao(v.via === 'corredor' ? _t('Invadir pelo corredor') : _t('Invadir pela arquibancada'), 'acao', false, v);
+      opcao(_t('Simular a invasão'), 'simular', true, vias[0]);
+      opcao(_t('Ficar no lugar'), '', null, null);
+    } else {
+      cx.appendChild(el('div',{class:'voz', texto:_t('Como vai ser')}));
+      cx.appendChild(el('p',{texto:texto || _t('Descer abre a cena e você comanda o bonde. Simular roda o duelo na hora — as consequências são as mesmas.')}));
+      opcao(_t('Descer pra briga'), 'acao', false);
+      opcao(_t('Simular'), 'simular', true);
+      if(podeFicar) opcao(_t('Ficar no lugar'), '', null);
+    }
+    cx.appendChild(bts);
+    /* logo embaixo da linha, antes da partida: a pergunta não pode ficar
+       escondida no pé do balão */
+    ITN.recados.insertBefore(cx, ITN.recados.firstChild);
+    requestAnimationFrame(()=>{ try{ cx.scrollIntoView({block:'nearest'}); }catch(_){} });
+    return fechar;
+  }
 
   function abrirPalco(op){
     if(!simularProxima) { montarCena(op); return; }
@@ -11101,7 +12867,39 @@
        emprestado pro cartão volta antes (10/10/2026) */
     if(!(m.config && m.config.assistir)) pararArquibancada();
     const o = opc(E());
+    /* (a pista é cena do Blender, registrada pelo palco 3D: sem ela, a rua de sempre) */
+    if(m.config && m.config.local === 'pista' && !(TO.dados.cenas || {}).pista) m.config.local = 'rua';
     const local = String((m.config||{}).local || '');
+    /* OS ARREDORES DE VERDADE: a briga nos arredores abre nos quarteirões do estádio do mandante, se ele já tem */
+    if(m.config && (!local || local === 'arredores') && !m.config.estadioLP){
+      const e0 = E(), pj0 = (e0 && e0.proximoJogo) || null;
+      const mand = m.config.casaId || (m.dados && m.dados.casaId) || (pj0 ? (pj0.casa ? e0.torcida.clubeId : pj0.advId) : null);
+      const adv0 = m.config.foraId || (m.dados && m.dados.foraId) || (pj0 ? (pj0.casa ? pj0.advId : e0.torcida.clubeId) : null);
+      const lp0 = mand && estadioLowPolyDe(mand, adv0);
+      if(lp0 && (TO.dados.arredoresReais || {})[lp0]) m.config.estadioLP = varianteDoEstadio(TO.dados.arredoresReais, lp0, mand, adv0);
+    }
+    /* O PALCO NA CIDADE (o jogo 3D, 27/09/2026): a cena que tem lugar na
+       praça em 3D — a reunião na sala da sede, a briga na casa de veraneio,
+       a emboscada no posto e na estrada — roda o mesmo combate, e quem
+       desenha é a cidade (o renderizador que o jogo 3D dá). Sem jogo 3D,
+       ou se o palco não sobe, a cena de sempre. */
+    /* (o lugar da última briga em 3D — a foto do troféu — é só da cena que montar agora) */
+    const P3 = TO.jogo3d && TO.jogo3d.palcoDe ? TO.jogo3d.palcoDe(local, m.config || {}) : null;
+    if(P3){
+      const c2 = $('djPrincipal'), c3 = $('djPrincipal3d'), sobre = $('djSobre');
+      if(c3) c3.hidden = true;
+      if(sobre) sobre.hidden = true;
+      if(c2) c2.hidden = false;
+      if(P3.local) m.config.local = P3.local;
+      m.canvas = c2; m.tres = true; m.renderizador = P3.renderizador;
+      m.sobreGL = null; m.bonecos = false;
+      TO.diaJogo.ponte.montar(m);
+      if(TO.diaJogo.ponte.tres) return;
+      m.config.local = local; m.tres = false; m.renderizador = null;
+      if(P3.falhou) P3.falhou();
+    }
+    /* (a briga da rua livre que não montou na cidade cai na rua da foto) */
+    if(local === 'rua-livre'){ m.config.local = 'rua'; return montarCena(m); }
     const em3d = !!o.briga3d && /^rua(-media|-nobre)?$/.test(local)
               && !!(TO.dados.cenas && TO.dados.cenas[local+'-3d']) && !!TO.diaJogo.tres;
     const c2 = $('djPrincipal'), sobre = $('djSobre');
@@ -11185,6 +12983,9 @@
     /* na arquibancada a conta é SÓ a tabela do dono (19/08/2026):
        nem o prestígio da noite nem a moral genérica entram por cima */
     if(acao && acao.acao === 'estadio'){ res.prestigio = 0; res.moralTorcida = 0; }
+    /* a briga da rua livre é pequena (o presidente e uns quatro): a moral
+       da noite vale a metade (07/10/2026) */
+    if(acao && acao.acao === 'livre') res.moralTorcida = Math.round((res.moralTorcida || 0) * 5) / 10;
     /* O TAMANHO DO BONDE PESA NO PRESTÍGIO (decisão do autor): vitória
        em menor número vale mais, vitória esmagando em maior número
        vale menos. O fator é a razão entre os efetivos de abertura,
@@ -11215,6 +13016,8 @@
         'agradecimento');
     }
     const resumo = TO.membros.aplicarResultadoDaNoite(e, res);
+    /* (a ação da PM na cena vai junto da briga que for registrada agora) */
+    e.pmDaCena = res.pm || null;
     if(enc){
       /* o encontro da rua também é briga: o registro (e a mensagem de
          resultado) sai daqui, pela mesma porta das outras */
@@ -11222,6 +13025,7 @@
       encontroAberto = null;
     }
     const fecho = acao ? TO.acoes.fecharCena(e, acao, res) : null;
+    delete e.pmDaCena;
     /* O RITMO DA NOTÍCIA É SEMPRE 1,5s (correção do dono, 24/08/2026).
        Aqui a fila inteira era esvaziada de uma vez pra o resultado da
        briga não esperar o próximo tique — e o que caía junto com ele
@@ -11326,6 +13130,8 @@
       canvas: $('djPrincipal'),
       config: { escalacao: fila, intencao:'atacar', bondes,
                 bombas: 3, efetivoRival: 5, local:'praca',
+                /* (o jogo 3D monta o 5 × 5 na praça do nosso bairro, não numa caminhada) */
+                tutorial: true, rivalId,
                 rival: o ? {nome:o.nome, cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3}
                          : {nome:_t('A rival'), cor:'#1d4f8a', cor2:'#e8e8e8', cor3:null},
                 perfilRival: perfilDe(rivalId) },
@@ -11338,6 +13144,63 @@
         if(aoFechar) aoFechar(res || {});
       }
     });
+  }
+
+  /* =======================================================
+     A BRIGA DA RUA LIVRE (o jogo 3D, 07/10/2026; o dono: "explorar o
+     mapa do jogo e executar ações de maneira livre como bater em
+     rivais"): o presidente e o bonde dele contra quem a rua livre achou
+     (ferramentas/planta_html/rua3d.js) — a roda da rival, os três que
+     panfletam, quem veio atrapalhar. Os dois lados descem como bonde, com
+     o número exato de cada um (a régua da briga do tutorial). `o`: {
+     rivalId, deles, escalacao (o nosso lado, o presidente primeiro),
+     ruaLivre (os dois pontos e o bairro: briga_lugar.js), alvo (o que o
+     fecho lê: bairro, panfleto, contraNos…) }
+     ======================================================= */
+  function abrirBrigaLivre(o){
+    const e = E();
+    if(!e || !o || !o.rivalId || !(o.escalacao || []).length) return false;
+    const T = TO.mundo.torcida(o.rivalId);
+    const cR = T ? TO.mundo.coresDaTorcida(T) : {cor:'#1d4f8a', cor2:'#e8e8e8', cor3:null};
+    const cores = TO.mundo.coresDaTorcida(e.torcida);
+    const fila = o.escalacao.slice();
+    const deles = Math.max(1, Math.round(o.deles || 3));
+    const bondes = [
+      {lado:'mandante', n:fila.length, nossa:true, nome:e.torcida.nome, cor:cores.cor, cor2:cores.cor2, cor3:cores.cor3,
+       sigla:TO.mundo.siglaTorcida(e.torcida)},
+      {lado:'visitante', n:deles, nossa:false, nome: T ? T.nome : _t('A rival'), cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3,
+       sigla: T ? TO.mundo.siglaTorcida(T) : 'RIV', perfil:perfilDe(o.rivalId)}
+    ];
+    $('telaDiaJogo').classList.remove('oculto');
+    document.body.classList.add('em-cena');
+    TO.estado.bloquear(true);
+    pararTudo('cena');
+    simularProxima = !!o.simular;
+    const acao = {acao:'livre', alvo:Object.assign({torcidaId:o.rivalId, nome: T ? T.nome : '', nossos:fila.length, deles,
+                                                   cidade:e.torcida.mapa}, o.alvo || {})};
+    abrirPalco({
+      canvas: $('djPrincipal'),
+      config: { escalacao: fila, intencao:'atacar', bondes, bombas:0, efetivoRival:deles, local:'rua-livre',
+                rivalId:o.rivalId, faixaDefensor:null, ruaLivre:o.ruaLivre,
+                rival:{nome: T ? T.nome : _t('A rival'), cor:cR.cor, cor2:cR.cor2, cor3:cR.cor3},
+                perfilRival:perfilDe(o.rivalId) },
+      aoTerminar: res => fecharDiaDeJogo(res, null, acao)
+    });
+    /* QUEM VEIO PRA CIMA JÁ VEM (o dono, 07/10/2026: a defesa da nossa roda
+       "abriu rápido sem spawnar os rivais e logo deu vitória pra gente"):
+       sem ordem, o bonde deles ia embora pela saída dele. Na briga em que
+       eles atacam (a nossa roda, a nossa panfletagem, quem veio atrapalhar),
+       o bonde deles sai caçando o nosso, como na treta marcada */
+    const J = TO.diaJogo.ponte.J;
+    if(J && o.ruaLivre && o.ruaLivre.nosAtacamos === false){
+      const alvoDeles = [...new Set(J.discos.filter(x=>x.doJogador).map(x=>x.spawn))][0] || null;
+      for(const s2 of [...new Set(J.discos.filter(x=>!x.doJogador).map(x=>x.spawn))])
+        J.bondes[s2] = Object.assign(J.bondes[s2] || {id:s2}, {humor:'atacar', agirEm:0, alvo:alvoDeles});
+      for(const d2 of J.discos) if(!d2.doJogador){ d2.guarda = false; d2.daCasa = false; }
+      J.acordou = true;
+      J.paz = false;
+    }
+    return true;
   }
 
   /* =======================================================
@@ -11406,6 +13269,12 @@
                 fichasRival: fichasDaZonaDeles(cena.alvo, cena.efetivoRival),
                 /* a faixa: quem é atacado expõe — aqui, eles */
                 faixaDefensor:'eles', rivalId: cena.alvo && cena.alvo.torcidaId,
+                /* o que se ataca (o jogo 3D monta o bar, a sede e a reunião deles no mapa) */
+                alvoTipo: cena.alvo && cena.alvo.tipo,
+                /* o bairro e a zona do alvo (o jogo 3D acha a praça da reunião por eles) */
+                bairro: (cena.alvo && cena.alvo.bairro) || '', zona: (cena.alvo && cena.alvo.zona) || null,
+                /* a praça da ação, quando não é a nossa (a sub-sede de fora) */
+                foraDeCasa: cena.foraDeCasa || null,
                 /* na subsede deles, a faixa da subsede ("BAMOR RECIFE") */
                 faixaSub: cena.cena === 'subsede' && cena.alvo && cena.alvo.subsedeCidade
                   ? {torcidaId:cena.alvo.torcidaId, cidade:cena.alvo.subsedeCidade, cidadeNome:cena.alvo.bairro,
@@ -11442,7 +13311,10 @@
 
      Quem cobra é o fecho da cena, uma vez só: `ataquesContraNos` já não
      lançou dinheiro nem feriu ninguém para o alvo que tem cena. */
-  function abrirAtaqueAoBar(atq){
+  /* QUANTOS DE CADA LADO no ataque que a gente sofre (a conta de
+     `abrirAtaqueAoBar`, separada pra a caçada da ida jogada, dia3d.js,
+     sair na rua com a mesma turma que a cena vai ter) */
+  function efetivoDoAtaque(atq){
     const e = E();
     const o = TO.mundo.torcida(atq.torcida);
     const naEstrada = atq.alvo === 'emboscada';
@@ -11512,6 +13384,21 @@
     if(naCasa) deles = TO.acoes.efetivoDaZona(e, o || {});
     /* e o ferido deles da briga anterior também não desce do carro */
     deles = descontoItn(atq.torcida, deles);
+    /* NINGUÉM ATACA PRA CORRER NA LARGADA (dono, 18/11/2026: "Quando uma torcida com menor efetivo quer atacar a maior, já
+       abre a cena com 'Eles Correram'. Não tem sentido existir cena assim"). O lado da IA com 40% ou menos de pé corre
+       (`MINORIA`), então quem ataca chega com pelo menos 55% do nosso bonde na cena: traz mais gente se tiver (até 80% da
+       torcida dele), e se não tiver, o bote pega só a parte nossa que estava ali — o resto do bonde nem chegou a tempo. */
+    const PISO_ATAQUE = 0.55;
+    if(deles < nossos * PISO_ATAQUE){
+      if(!atq.filial && !naCasa) deles = Math.max(deles, Math.min(Math.ceil(nossos * PISO_ATAQUE), Math.round(membrosDeles * 0.8)));
+      if(deles < nossos * PISO_ATAQUE) nossos = Math.max(2, Math.floor(deles / PISO_ATAQUE));
+    }
+    /* (o `naSubsede` vai junto: `abrirAtaqueAoBar` lê ele pra faixa da subsede — sem ele a cena do ataque quebrava ao abrir, 13/11/2026) */
+    return {o, naEstrada, est, naCasa, naSubsede, bondeZona, fila, nossos, deles};
+  }
+  function abrirAtaqueAoBar(atq){
+    const e = E();
+    const {o, naEstrada, est, naCasa, naSubsede, bondeZona, fila, nossos, deles} = efetivoDoAtaque(atq);
     const c1 = TO.mundo.coresDaTorcida(e.torcida);
     const c2 = TO.mundo.coresDaTorcida(o || {});
     /* NÓS SOMOS SEMPRE O LADO ATACADO — e nas duas cenas o atacado é o
@@ -11552,7 +13439,11 @@
       config: { escalacao: aptos, intencao:'atacar', paz:false, bombas:p.bombas,
                 efetivoRival: deles, local: atq.cena || 'bar', bondes,
                 /* a faixa: quem é atacado expõe — aqui, a gente */
-                faixaDefensor:'nos', rivalId: atq.torcida,
+                faixaDefensor:'nos', rivalId: atq.torcida, alvoTipo: atq.alvo || 'bar',
+                /* o bairro e a zona atacados (o jogo 3D acha a praça da nossa reunião por eles) */
+                bairro: atq.bairro || '', zona: atq.zona || null,
+                /* a praça do ataque, quando não é a nossa (o jogo fora) */
+                foraDeCasa: atq.mapa && atq.mapa !== e.torcida.mapa ? atq.mapa : null,
                 /* na nossa subsede, a faixa dela ("TUF RECIFE", 11/10/2026) */
                 faixaSub: naSubsede ? {torcidaId:e.torcida.id, cidade:atq.cidadeFilial, cidadeNome:atq.cidadeNome,
                   tem: TO.patrimonio.temFaixaDaSubsede(e, TO.patrimonio.filialDe(e, e.torcida.id, atq.cidadeFilial))} : null,
@@ -12027,6 +13918,22 @@
   function mostrarRelatorio(res, resumo, fecho, ctx){
     ctx = ctx || {};
     const e = E();
+    /* (a briga da rua livre do jogo 3D: o fim é da briga, e a volta é pra rua) */
+    /* (a briga de fora — o nosso bar atacado com o presidente na rua — volta pra sede) */
+    const R3 = TO.jogo3d && TO.jogo3d.rua, S3 = R3 && R3.ativo ? R3.sessao : null;
+    /* (desde 07/10/2026 toda briga da rua acaba na sede: só o cabeçalho é da briga) */
+    const naRua = false, daRua = !!S3;
+    /* (e a da ida jogada: a volta é pro caminho do estádio) */
+    const naIda = !naRua && !!(TO.jogo3d && TO.jogo3d.dia && TO.jogo3d.dia.idaJogada);
+    const cab = $('telaRelatorio') && $('telaRelatorio').querySelector('header h2');
+    if(cab) cab.textContent = daRua || naIda ? _t('Fim da briga') : _t('Fim da noite');
+    /* (e a briga de uma parada da linha do dia ANTES do jogo — a dos
+       arredores na chegada, a da pista na ida —: fechando o relatório, o
+       dia segue pro estádio. O botão dizia "Voltar pra sede" e seguia pro
+       jogo; o teste das cenas, 24/12/2026) */
+    const pr = ITN && ITN.esperando && ITN.esperando.parada, pts = (ITN && ITN.it && ITN.it.paradas) || [];
+    const antesDoJogo = !!pr && pts.indexOf(pr) >= 0 && pts.findIndex(x => x.jogo) > pts.indexOf(pr);
+    $('btFecharRelatorio').textContent = naRua ? _t('Voltar pra rua') : (naIda || antesDoJogo) ? _t('Seguir pro estádio') : _t('Voltar pra sede');
     const nossoLado = res.nossoLado === 'visitante' ? 'visitante' : 'mandante';
     const outro = nossoLado === 'mandante' ? 'visitante' : 'mandante';
     const Cap = l => l === 'mandante' ? 'Mandante' : 'Visitante';
@@ -12142,11 +14049,14 @@
        mensagem do feed, que fica na tela até ele rolar pra longe dela.
        O `aviso()` continua vivo pra retorno imediato de clique — "Salvo",
        "Bonde solto" —, que é conversa da interface, não do mundo. */
-    pintarTopo();
-    trocarPagina();
-    pintarPagina(pagina);
-    if(painel) pintarPagina(painel);
-    montarAtalhos();
+    /* (a pintura roda dentro do véu do dia de jogo: competicoes.js, `comVeu`) */
+    TO.competicoes.comVeu(E(), ()=>{
+      pintarTopo();
+      trocarPagina();
+      pintarPagina(pagina);
+      if(painel) pintarPagina(painel);
+      montarAtalhos();
+    });
   }
 
   /* =======================================================
@@ -12285,14 +14195,53 @@
      e o jogo continuaria quebrado. Nada aqui é chamado pelo jogo. */
   TO.tela = {
     abrirReuniao, passarUmDia, responderMensagem, pintarFeed, atualizarFeed, redesenhar,
+    /* o cartão de uma mensagem (o mesmo do feed, com os botões que
+       respondem): o jogo 3D põe no balão de quem vem falar */
+    cartaoMensagem: cartaoSeguro,
+    /* o recorte de jornal compacto de uma mensagem (o aviso do canto direito) */
+    recorteDeJornal,
+    /* o estado visível de uma mensagem (o balão do jogo 3D só refaz o
+       cartão quando ele muda, como a lista do feed) e a linha do dia de
+       jogo que está andando nela (o balão mostra só a linha enquanto o
+       dia anda) */
+    estadoDaMsg: (e, m) => estadoDaMsg(e, m),
+    atualizarBadges,
+    /* quem fala na mensagem, em texto (o aviso rápido do jogo 3D, recados3d.js) */
+    vozDaMsg: m => !m ? '' : m.voz === 'torcida' && m.dados && m.dados.nome ? m.dados.nome
+      : m.voz === 'eixo' && m.dados && m.dados.nome ? m.dados.nome : (ROT_VOZ[m.voz] || _t('Diplomacia')),
+    linhaDoDia: m => daLinha(m) ? ITN.raiz : null,
+    msgDaLinha: () => (ITN && ITN.msg && ITN.e === E()) ? ITN.msg : null,
+    /* a linha enxuta (o painel do dia de jogo em 3D) e a hora de cada fase pela cidade */
+    resumoDaLinha: () => itnResumo(),
+    /* quantos deles vêm no ataque que a gente sofre (a caçada da ida jogada) */
+    delesDoAtaque: atq => {
+      if(!atq || !atq.torcida) return null;
+      comoNaLinha = true;
+      try { return efetivoDoAtaque(atq).deles; } finally { comoNaLinha = false; }
+    },
+    /* a briga fora das paradas da linha (a ida jogada do jogo 3D): o
+       resultado dela e as baixas que saem do número da linha */
+    get ultimoResultado(){ return ultimoResultado; },
+    baixaNaLinha: (nos, rivalId, deles) => itnBaixa(nos, rivalId, deles),
+    /* o planejamento da semana, em popup (pro menu, pro jogo 3D e pro teste) */
+    abrirPlanejamento: m => abrirPlanejamento(m),
+    get planejamentoAberto(){ return !!planejamentoAberto; },
+    horasDaLinha: h => itnHorasDaCidade(h),
+    /* um recado a mais na linha do dia que está andando (a pergunta de onde
+       a caravana desce, dia3d.js): devolve quem tira ele, ou null sem linha */
+    recadoNaLinha: no => { if(!ITN || !ITN.recados || !no) return null; ITN.recados.insertBefore(no, ITN.recados.firstChild); return ()=>no.remove(); },
+    /* a data de hoje por extenso (o relógio do jogo 3D escreve junto da hora) */
+    pintarTopo,
     abrirPerfilTorcida, abrirPerfilCidade, perfilDaCidade,
     rodarTempo, pausarTempo, retomarTempo, tempoPausado, opc,
     get pausasDoTempo(){ return [...pausasT]; },
     abrirPainel, fecharPainel, get painel(){ return painel; },
     resolverIda: e => TO.praca.resolverIda(e || E()),
     abrirCaravana, abrirAtaque,
+    /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
+    abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
     abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena,
-    abrirBrigaDoTutorial,
+    abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,
     /* a retrospectiva da virada (dono, 09/09/2026) */

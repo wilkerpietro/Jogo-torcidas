@@ -25,11 +25,22 @@ TO.diaJogo.arredores = (function(){
      todo o resto do combate não precisam saber qual está no ar. */
   let D = TO.dados.cenaArredores;
 
-  const W = D.largura, H = D.altura, CEL = D.celula;
-  const COLS = Math.ceil(W/CEL), ROWS = Math.ceil(H/CEL);
+  /* A CENA PODE SER MAIOR QUE A TELA (dono, 14/11/2026: "deixe os estádios
+     maiores em proporção aos bonecos"): o estádio low-poly vem com o dobro
+     do tamanho (3072 × 2048), a mesma célula. Largura, altura e a malha
+     deixam de ser fixas — `redimensionar` troca tudo quando a cena muda,
+     e quem está de fora lê sempre o valor do momento (A.W, A.H). */
+  let W = D.largura, H = D.altura; const CEL = D.celula;
+  let COLS = Math.ceil(W/CEL), ROWS = Math.ceil(H/CEL);
 
   /* 1 = dá pra pisar. 0 = prédio, muro, canteiro, terreno. */
-  const malha = new Uint8Array(COLS*ROWS);
+  let malha = new Uint8Array(COLS*ROWS);
+  function redimensionar(){
+    const w = D.largura || 1536, h = D.altura || 1024;
+    if(w === W && h === H) return;
+    W = w; H = h; COLS = Math.ceil(W/CEL); ROWS = Math.ceil(H/CEL);
+    malha = new Uint8Array(COLS*ROWS); malhaCorpo = new Uint8Array(COLS*ROWS); memoriaLivre = null;
+  }
 
   let imagem=null, imagemOk=false, imagemErro=false;
 
@@ -473,7 +484,7 @@ TO.diaJogo.arredores = (function(){
      célula de asfalto onde o disco não cabe, ele fica a vida inteira
      empurrando o meio-fio, apontando pra uma direção impossível.
      Recalculada junto com a malha. */
-  const malhaCorpo=new Uint8Array(COLS*ROWS);
+  let malhaCorpo=new Uint8Array(COLS*ROWS);
   function construirMalhaCorpo(){
     const r=raioMalha(7);
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)
@@ -653,7 +664,9 @@ TO.diaJogo.arredores = (function(){
           x:g.de.x+vx*t, y:g.de.y+vy*t,
           ux:vx/comp, uy:vy/comp,          // direção da grade
           meia, esp:(g.espessura||10)/2,
-          hpMax:1, hp:1, tremor:0          // hp real vem de P.vidaMureta
+          hpMax:1, hp:1, tremor:0,         // hp real vem de P.vidaMureta
+          /* a porta de sala da sede (`cenaDaSede`): a vida é uma fração da grade, e a bomba derruba */
+          porta:!!g.porta, vida:g.vida||1, nome:g.nome||null
         });
       }
     }
@@ -712,12 +725,12 @@ TO.diaJogo.arredores = (function(){
      jogo continua nos arredores. */
   function usarCena(id, estadio){
     /* (os arredores do estádio que tem os quarteirões de verdade modelados entram no lugar da cena genérica) */
-    /* (a variante de um estádio de dois clubes, `<id>@<mandante>`, cai no estádio se não tiver cena própria) */
     const AR = TO.dados.arredoresReais || {}, reais = AR[estadio] || AR[String(estadio || '').split('@')[0]];
     const nova = (id && id !== 'arredores' && TO.dados.cenas)
       ? TO.dados.cenas[id] : (reais || TO.dados.cenaArredores);
     if(!nova || nova === D) { reconstruir(); return D; }
     D = nova;
+    redimensionar();
     imagem = null; imagemOk = false; imagemErro = false;
     if(D.imagem) carregarImagem();
     reconstruir();
@@ -938,7 +951,7 @@ TO.diaJogo.arredores = (function(){
   carregarImagem();
 
   return {
-    get D(){return D;}, W, H, CEL, COLS, ROWS, malha, usarCena,
+    get D(){return D;}, get W(){return W;}, get H(){return H;}, CEL, get COLS(){return COLS;}, get ROWS(){return ROWS;}, get malha(){return malha;}, usarCena,
     reconstruir, construirMalhaDosPoligonos,
     codificarMascara, decodificarMascara,
     caminhavel, cabe, celulaLivre, cabeCorpo, pontoLivreMaisProximo,
@@ -966,4 +979,3 @@ TO.diaJogo.arredores = (function(){
     }
   };
 })();
-

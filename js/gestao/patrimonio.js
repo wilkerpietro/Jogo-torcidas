@@ -381,8 +381,10 @@ TO.patrimonio = (function(){
         nota: n === 0 ? _t('sem sede não há ponto comercial')
                       : _t('{tem} de {max} pela sede nível {n}', {tem, max:teto.qtd, n}),
         custo:cfg.compra,
-        /* ONDE ABRIR (o domínio dos bairros, 30/09/2026) */
-        escolhas: n > 0 ? bairrosParaAbrir(E, tipo) : null,
+        /* ONDE ABRIR (o domínio dos bairros, 30/09/2026). Com o domínio
+           desligado (18/11/2026) não se escolhe: o ponto vai pro bairro de
+           sempre (`bairroDeFora`, sorteado fora da zona da sede) */
+        escolhas: n > 0 && TO.dominio && TO.dominio.ligado && TO.dominio.ligado() ? bairrosParaAbrir(E, tipo) : null,
         trava:trava(cfg.compra, tem>=teto.qtd ? _t('a sede não comporta mais') : null)});
 
       /* ampliar o ponto mais fraco de cada tipo: é o que o jogador

@@ -72,6 +72,17 @@ TO.dominio = (function(){
   const sub = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => p && p[k] != null ? p[k] : m);
   const _t = (s, p) => typeof window._t === 'function' ? window._t(s, p) : sub(s, p);
 
+  /* O DOMÍNIO DESLIGADO, POR ENQUANTO (dono, 18/11/2026: "Remova também
+     por enquanto os trechos que citam domínio, como escolher bairro pra
+     fazer a loja, mapa e etc"). Com `LIGADO` falso: a barra de 7 não anda
+     (briga, "ninguém desce"), o dia não mexe em moral nem prestígio, a
+     receita não leva o corte de bairro de dona de fora, a prévia e o
+     relatório da briga não falam de domínio e nenhum aviso de bairro
+     tomado sai. A geografia continua (bairros, sedes, onde se mora, onde
+     a loja fica). Pra religar, `LIGADO = true` — o resto da interface
+     (o mapa no menu, a escolha do bairro da loja, o recrutamento) lê
+     `TO.dominio.ligado()`. */
+  const LIGADO = false;
   /* ---- as réguas (o dono, 30/09/2026) ---- */
   const MAX = 7;                     // a barra: 7 pontos inteiros (15/10/2026)
   const DOMINA = 4;                  // 4 ou mais: dona do bairro
@@ -594,6 +605,7 @@ TO.dominio = (function(){
      bairro tem dona (4 pontos ou mais) e ela não é a própria torcida nem
      aliada ou irmã dela. Vale pra nós e pras IAs. */
   function fator(E, tid, cid, b){
+    if(!LIGADO) return 1;
     const x = bairro(cid, b);
     if(!E || !x || !tid) return 1;
     const d = donaDoBairro(E, cid, x.id);
@@ -789,6 +801,7 @@ TO.dominio = (function(){
     return {ganho:0, antesV, antesP};
   }
   function transferir(E, cid, b, venc, perd, motivo){
+    if(!LIGADO) return null;
     const x = bairro(cid, b);
     if(!E || !x || !venc || venc === perd) return null;
     const st = paraMexer(E, cid);
@@ -838,6 +851,7 @@ TO.dominio = (function(){
     if(texto) avisar(E, texto, `dominio|${abs}|${r.cid}|${r.bairro.id}|${r.dono1 || '-'}`);
   }
   function avisar(E, texto, chave){
+    if(!LIGADO) return;
     if(TO.feed && TO.feed.propor)
       TO.feed.propor(E, {kind:'dominio', peso:'info', voz:'porrada', chave, texto});
   }
@@ -898,7 +912,7 @@ TO.dominio = (function(){
   }
 
   function dia(E){
-    if(!E || !E.data) return;
+    if(!LIGADO || !E || !E.data) return;
     const D = raiz(E), abs = E.data.absoluto || 0;
     if(D.dia === abs) return;
     D.dia = abs;
@@ -1108,6 +1122,7 @@ TO.dominio = (function(){
   /* A BRIGA DO JOGADOR (TO.feed.registrarConfronto): quem venceu leva
      1 ponto no bairro da briga, de quem perdeu (15/10/2026) */
   function confronto(E, d){
+    if(!LIGADO) return null;
     const o = ondeDaBriga(E, d);
     /* empate não mexe (ninguém saiu por cima) */
     if(!o || d.empatou) return null;
@@ -1151,7 +1166,7 @@ TO.dominio = (function(){
   }
   const de7 = v => _t('{n}/7', {n:v || 0});
   function linhaDaPrevia(E, pv){
-    if(!pv) return '';
+    if(!LIGADO || !pv) return '';
     const vira = (r, meu) => r.dona !== pv.antes.dona
       ? (r.dona === meu ? ' ' + _t('(o bairro vira nosso)')
          : r.dona ? ' ' + _t('(o bairro vira da {nome})', {nome:nomeDe(r.dona)})
@@ -1163,7 +1178,7 @@ TO.dominio = (function(){
   }
   /* o resultado em texto (a mensagem da briga): o ponto que andou */
   function linhaDoResultado(E, r){
-    if(!r || !r.bairro) return '';
+    if(!LIGADO || !r || !r.bairro) return '';
     const cidade = (cidadeDe(r.cid) || {}).nome || r.cid;
     const onde = cidade && cidade !== r.bairro.nome ? _t('{bairro} ({cidade})', {bairro:r.bairro.nome, cidade}) : r.bairro.nome;
     const meu = eu(E);
@@ -1314,7 +1329,7 @@ TO.dominio = (function(){
      modo rápido, que apagavam tudo, saíram */
   const rapido = () => false;
 
-  return {MAX, transferir, passarPonto, fixoDe, brigasDasIAs, defensoraDe, DOMINA, DIA, CORTE, GANHO, SOCIAL, ZONAS, VIZINHAS, TORCIDA, POVO, rapido,
+  return {ligado: () => LIGADO, MAX, transferir, passarPonto, fixoDe, brigasDasIAs, defensoraDe, DOMINA, DIA, CORTE, GANHO, SOCIAL, ZONAS, VIZINHAS, TORCIDA, POVO, rapido,
           duas, presenca, presencaDa, clubeDe, fatorTorcida, fatorGanho, torcedoresNoBairro, parteDaTorcida, notaDaTorcida, cidadesDa,
           semZonas:cid => semZonas(cidadeDe(cid)),
           cidadeDoBairro:(cid, b) => { const x = bairro(cid, b); return x ? cidadeDoBairro(cidadeDe(cid), x) : ''; },

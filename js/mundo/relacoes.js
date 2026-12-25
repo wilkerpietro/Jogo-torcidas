@@ -47,6 +47,8 @@ TO.relacoes = (function(){
     arquibancadaIgual: 12, // arquibancada: efetivo parelho
     arquibancadaMais:  11, // arquibancada: passamos por cima do menor
     treta:          10,   // treta marcada, de efetivo igual
+    panfleto:       10,   // desfazer a panfletagem dela (ou ela a nossa) — a rua livre, 07/10/2026
+    brigaLivre:      8,   // a briga de rua que o presidente compra andando pela cidade
 
     /* --- NEGATIVO SEM BRIGA: 5 a 9 --- */
     pichacao:        9,   // pichar o território do rival
@@ -1420,8 +1422,10 @@ TO.relacoes = (function(){
       /* de −55 pra baixo a chance cresce; em −100, com torcida bem
          ousada, é quase um ataque por mês */
       const cobra = !!dividaIA(E, o.id, E.torcida.id);
+      /* (provocado no palco da nossa festa, ele vem com o dobro de vontade por 30 dias) */
       const chance = ((QUENTE - r)/(100 + QUENTE)) * 0.28 * briga
-                     * (cobra ? COBRANCA_MULT : FREIO_BRIGA * pesoDoRival(E, E.torcida.id, o.id));
+                     * (cobra ? COBRANCA_MULT : FREIO_BRIGA * pesoDoRival(E, E.torcida.id, o.id))
+                     * (TO.festaAniv && TO.festaAniv.provocou(E, o.id) ? 2 : 1);
       if(U.rng() > chance) continue;
 
       /* concentração e pista só existem em semana de jogo em casa */
@@ -1478,6 +1482,8 @@ TO.relacoes = (function(){
         if(U.rng() > chance) continue;
 
         const alvo = podeRua ? U.escolher(ALVOS) : {id:'bar', cena:'bar'};
+        /* o bar só apanha se existe (o dono, 29/09/2026: sem bar, não dá pra atacar assim) */
+        if(alvo.id === 'bar' && TO.acoes && TO.acoes.temBar && !TO.acoes.temBar(E, E.torcida.id)) continue;
         const dia = alvo.id === 'bar'
           ? diaDoAtaque(E, o.id) : (E.proximoJogo.dia || 6);
         if(alvo.id === 'bar' && dia < E.data.dia) continue;  // hash já passou
@@ -2572,6 +2578,9 @@ TO.relacoes = (function(){
     };
     if(ajA) reg.a.ajuda = {nome:ajA.o.nome, n:ajA.n};
     if(ajB) reg.b.ajuda = {nome:ajB.o.nome, n:ajB.n};
+    /* o bairro da briga, quando quem chama sabe (a panfletagem desfeita,
+       07/10/2026: é no bairro dela que a barra mexe) */
+    if(opts.bairroFixo) reg.bairroFixo = opts.bairroFixo;
     return registrarBrigaIA(E, reg);
   }
 
@@ -2771,7 +2780,7 @@ TO.relacoes = (function(){
          a mesma régua do nosso (dono, 10/09/2026) */
       const bd = tDono && FIN().barMaisVisado(tDono.bares);
       if(bd){
-        FIN().danificarBar(bd, (E.data && E.data.absoluto) || 0);
+        FIN().danificarBar(bd, (E.data && E.data.absoluto) || 0, atk.id);
         reg.barQuebrado = true;
         /* bar quebrado é notícia de rua (dono, 19/09/2026) */
         if(TO.feed && TO.feed.registrarObra && TO.feed.obraInteressa(E, o.id))

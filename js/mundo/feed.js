@@ -1577,11 +1577,20 @@ TO.feed = (function(){
     return fora;
   }
 
-  const FORA_DO_FEED = new Set(['veredicto', 'protesto-ct', 'status', 'bairro', 'entrevista', 'convites']);
+  /* (a briga de bairro voltou em 18/11/2026: a reunião e o bar, sem domínio) */
+  const FORA_DO_FEED = new Set(['veredicto', 'protesto-ct', 'status', 'entrevista', 'convites']);
+  /* o que o feed deixa passar antes do primeiro dia de jogo */
+  const ANTES_DA_ESTREIA = new Set(['tutorial', 'dica', 'almanaque', 'semana', 'investida-cidade', 'guerra', 'confronto']);
   function propor(E, msg){
     caixas(E);
-    /* antes do primeiro dia de jogo o feed fica calado (13/11/2026) */
-    if(calado(E)) return null;
+    /* antes do primeiro dia de jogo o feed fica calado (13/11/2026) — menos
+       as dicas da diretoria, que voltaram (dono, 14/11/2026) */
+    /* (e a véspera de cada competição, do Almanaque: é o começo da temporada) */
+    /* (e o planejamento — dono, 14/11/2026: "Gere também as mensagens de
+       planejamento dos outros jogos da praça e do nosso time, antes do
+       primeiro jogo": o cartão da semana, a pergunta da diretoria sobre o
+       jogo dos outros, o "Ir pra Guerra" do dia e a briga que sair dele) */
+    if(calado(E) && !(msg && ANTES_DA_ESTREIA.has(msg.kind))) return null;
     /* MENOS MENSAGENS ENTRE OS JOGOS (dono, 13/11/2026): entre um jogo e
        outro só os ataques que sofremos e as sugestões da diretoria. As
        decisões que não são nem uma coisa nem outra não nascem mais. */
@@ -1832,7 +1841,9 @@ TO.feed = (function(){
     return TO.financeiro.diasDeCaravana(E).includes(E.data.dia);
   }
   const calado = E => E.estreou === false && !diaDoNossoJogo(E);
-  const PASSOS_DA_ESTREIA = new Set(['diplomacia delas', 'recepções', 'apoio fora', 'placar', 'mundo']);
+  const PASSOS_DA_ESTREIA = new Set(['tutorial', 'diplomacia delas', 'recepções', 'apoio fora', 'placar', 'mundo', 'dica', 'almanaque',
+                                       /* o planejamento: o cartão de segunda, a pergunta da diretoria e o dia da investida */
+                                       'semana', 'investida na cidade', 'dia de jogo']);
 
   function eventosDoDia(E, ctx){
     ctx = ctx || {};
@@ -1846,6 +1857,7 @@ TO.feed = (function(){
     finally{ if(jogoHoje) E.estreou = true; }
   }
   function eventosDoDiaCru(E, ctx, passo){
+    passo('tutorial',       ()=>conviteDoTutorial(E));
     passo('resultado guardado', ()=>soltarDepoisDoJogo(E));
     passo('posts do dia',   ()=>publicarAgendadas(E));
     passo('tréguas',        ()=>treguasDoDia(E));
@@ -1865,12 +1877,19 @@ TO.feed = (function(){
     passo('briga de bairro', ()=>bairroDeHoje(E));
     passo('escolta',        ()=>escoltaDeHoje(E));
     passo('assunto do clube',()=>assuntoClubeDeHoje(E));
+    passo('reunião com o clube', ()=>reuniaoClubeDeHoje(E));
+    passo('oferta do clube', ()=>ofertaDoClubeHoje(E));
     passo('bote do dia',    ()=>boteDeHoje(E));
     passo('assalto do dia', ()=>assaltoDeHoje(E));
     passo('patrimônio da cidade', ()=>obraDeHoje(E));
     passo('veredicto da campanha', ()=>veredictoDeHoje(E));
     passo('aniversários',   ()=>aniversariosDeHoje(E));
+    passo('invasão da sede', ()=>invasaoDeHoje(E));
+    passo('investigação do roubo', ()=>investigacaoDeHoje(E));
+    passo('sugestão de invasão', ()=>sugestaoDeInvasaoHoje(E));
     passo('festa no prejuízo', ()=>festaNoPrejuizoHoje(E));
+    passo('fechamento do mês', ()=>fechamentoDoMesHoje(E));
+    passo('sugestão de compra', ()=>sugestaoDeCompraHoje(E));
     /* a recepção do aliado vira dinheiro no dia do jogo dele (dono,
        28/08/2026) */
     passo('recepções',      ()=>{ if(PL().cobrarRecepcoes) PL().cobrarRecepcoes(E); });
@@ -1890,6 +1909,34 @@ TO.feed = (function(){
     passo('dica',           ()=>dicaDeHoje(E));
     passo('brigas do mundo no feed', ()=>brigasDoMundoHoje(E));
     passo('a cidade no feed', ()=>cidadeNoFeed(E, ctx));
+    passo('hora do dia',    ()=>horasEmOrdem(E));
+  }
+
+  /* A HORA DO DIA EM ORDEM (o jogo 3D, 27/09/2026): a `hora` de cada
+     mensagem era um sorteio por tipo (8h a 22h), fora da ordem da fila —
+     e ninguém lia. No jogo 3D o dia passa na tela e a mensagem cai na hora
+     dela: as do dia ganham horas crescentes, das 8h às 21h30, na ordem em
+     que vão cair (a da fila), cada uma num pedaço do dia, com um tanto de
+     acaso dentro dele. O jogo de feed segue igual. */
+  function horasEmOrdem(E){
+    const hoje = E.data.absoluto || 0;
+    const doDia = (E.feedFila || []).filter(m => m.quando && m.quando.abs === hoje);
+    const n = doDia.length;
+    if(!n) return;
+    const ini = 8*60, fim = 21*60 + 30, pedaco = (fim - ini) / n;
+    doDia.forEach((m, i) => {
+      if(m.horaFixa) return;
+      const h = TO.mapa.hash(`${hoje}|${m.kind || 'msg'}|${i}`);
+      const min = Math.round(ini + pedaco*(i + 0.15 + 0.7*((h % 1000)/1000)));
+      m.hora = `${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`;
+    });
+    /* a hora marcada (a operação do assalto, 30/09/2026) fica onde está,
+       e a fila do dia anda na ordem das horas */
+    if(doDia.some(m => m.horaFixa)){
+      const minDe = m => { const r = /^(\d\d?):(\d\d)/.exec(m.hora || ''); return r ? +r[1]*60 + +r[2] : 0; };
+      doDia.sort((a, b) => minDe(a) - minDe(b));
+      E.feedFila = doDia.concat(E.feedFila.filter(m => !(m.quando && m.quando.abs === hoje)));
+    }
   }
 
   /* =======================================================
@@ -2196,8 +2243,60 @@ TO.feed = (function(){
     _t('Na partida ao vivo, o cartão do clima do estádio vai de tranquilo a esquentando e tenso: rival de relação muito ruim na arquibancada esquenta rápido, e aliado presente segura o jogo inteiro em tranquilo. Se ficar TENSO, a arquibancada se pega e a cena abre.'),
     _t('Na briga de arquibancada cada torcida senta no setor do seu escalão — 1º escalão é a maior torcida do clube, 2º a seguinte, e isso vira quando uma passa a outra. Vencer paga de +1 a +3 de prestígio (mais se você estava em menor número); perder tira de −1 a −3.')
   ];
+  /* AS DICAS DO COMEÇO (dono, 14/11/2026: "Volte com as dicas antes do
+     primeiro jogo"): as quatro que o dono escreveu, uma por dia, nos
+     primeiros dias da partida — o expediente, o financeiro, as promoções e
+     o ataque a rival que vem à cidade pro jogo dos outros.
+     Depois delas, as de sempre (semanas 1 e 3). */
+  const DICAS_DO_COMECO = [
+    _t('Você pode definir a rotina da sede da torcida em Calendário > Expediente da Sede, cada ação em um turno produz algo pra torcida.'),
+    _t('Chefe, é importante ficar monitorando o financeiro da torcida pra ver o que tá dando prejuízo, e às vezes nem precisa levar a torcida toda na caravana, já que a gente tem custo com cada um.'),
+    _t('Chefe, é bom sempre ficar monitorando quais membros estão aptos pra ser promovidos, assim nossa torcida fica mais forte.'),
+    _t('Chefe, nós podemos atacar rivais que estejam na cidade mesmo que eles não estejam em um jogo contra o nosso time. Se eles vierem pra um jogo contra o rival a gente pode emboscar. Vai aparecer a oportunidade em Planejamento.')
+  ];
+  /* O CONVITE DO TUTORIAL (dono, 18/11/2026: "Vamos voltar com a
+     mensagem de início do jogo perguntando se quer tutorial"): a primeira
+     mensagem da partida nova, antes do cartão do planejamento (é o
+     primeiro passo do dia). Quem abre o tutorial não recebe as dicas de
+     antes da estreia — o conteúdo é o mesmo. Save antigo (já estreado)
+     não recebe o convite; o tutorial fica no menu Jogo. */
+  function conviteDoTutorial(E){
+    if(E.estreou !== false || E.tutorialConvite) return null;
+    if((E.data.absoluto || 0) < (E.inicioAbs || 0)) return null;   // os dias pulados até o começo
+    const mt = propor(E, {kind:'tutorial', peso:'decisao', voz:'diretor', chave:'tutorial|convite',
+      texto:_t('Bem-vindo ao Torcida Organizada, presidente. Quer ver o tutorial de como o jogo funciona?'),
+      botoes:[{id:'sim', rot:_t('📖 Quero o tutorial'), acao:'tutorial-abrir'},
+              {id:'nao', rot:_t('Já sei jogar'), acao:'tutorial-nao'}]});
+    if(mt) E.tutorialConvite = true;
+    return mt;
+  }
   function dicaDeHoje(E){
-    const sa = TO.relacoes.semanaAbs(E);
+    const n0 = E.dicasDoComeco || 0;
+    /* O RELÓGIO DAS DICAS É O DA PARTIDA, não o do ano (18/11/2026): a
+       partida agora abre perto do primeiro jogo do clube (`inicioAbs`),
+       que pode ser a semana 6 do ano */
+    const desde = (E.data.absoluto || 0) - (E.inicioAbs || 0);
+    /* (os dias pulados até o começo da partida não dão dica: elas sairiam
+       e seriam apagadas junto com o resto do feed calado) */
+    if(desde < 0) return;
+    /* (antes da estreia, dica só pra quem respondeu "Já sei jogar": quem
+       abriu o tutorial já leu tudo, e no dia do convite ainda não há resposta) */
+    if(E.estreou === false && E.tutorialConvite && E.tutorialNovo !== 'nao') return;
+    /* MENOS DICAS ATÉ O PRIMEIRO JOGO (dono, 18/11/2026): antes da estreia
+       saem só duas, no dia em que a partida abre e três dias depois; as
+       outras da lista vêm depois do primeiro jogo, uma a cada três dias.
+       (Só nas seis primeiras semanas: quem já joga há tempo não recebe
+       dica de começo quando a lista ganha uma nova.) */
+    if(n0 < DICAS_DO_COMECO.length && desde <= 42){
+      const antes = E.estreou === false;
+      if(antes ? (n0 >= 2 || desde % 3 !== 0) : (desde - (E.dicaUltimaAbs != null ? E.dicaUltimaAbs - (E.inicioAbs || 0) : -99)) < 3) return;
+      const m0 = propor(E, {kind:'dica', peso:'info', voz:'diretor',
+        chave:`dica-comeco|${n0}`, texto: DICAS_DO_COMECO[n0]});
+      if(m0){ E.dicasDoComeco = n0 + 1; E.dicaUltimaAbs = E.data.absoluto || 0; }
+      return;
+    }
+    if(E.estreou === false) return;
+    const sa = Math.floor(desde / 7) + 1;
     /* SÓ NO PRIMEIRO MÊS (pedido do dono, 08/09/2026): a dica a cada
        duas semanas virava ruído depois que o jogador já sabe jogar.
        Saem as das semanas 1 e 3 e mais nenhuma; o "Como funciona" do
@@ -2267,6 +2366,25 @@ TO.feed = (function(){
     if(time && time.fundacao)
       meus.push({tipo:'clube', id:'clube|'+E.torcida.clubeId,
                  fundacao:time.fundacao, nome:time.nome, fonte:time});
+    /* O DIA DA FESTA DE ANIVERSÁRIO (23/11/2026): a festa marcada no
+       planejamento vira mensagem — ir pra festa (a cena) ou só o resultado */
+    {
+      const P = TO.festaAniv && TO.festaAniv.plano(E);
+      const hojeIso = `${hoje.getFullYear()}-${hoje.getMonth()+1}-${hoje.getDate()}`;
+      if(P && !P.feita && P.data === hojeIso){
+        const a = TO.festaAniv.artista(P.artista);
+        propor(E, {
+          kind:'festa-aniv', peso:'decisao', voz:'diretor',
+          chave:`festa-aniv|${P.ano}`,
+          texto:_t('Hoje é a festa dos {n} anos! A casa tá montada, {artista} no palco e as aliadas confirmadas nos camarotes. Bora?', {n:P.idade, artista:a ? a.nome : ''}),
+          dados:{ano:P.ano},
+          botoes:[
+            {id:'ir', rot:_t('Ir pra festa'), acao:'festa-ir', nota:_t('a cena da festa, com o discurso no palco')},
+            {id:'simular', rot:_t('Só o resultado'), acao:'festa-simular', nota:_t('escolhe o discurso e vê o saldo')}
+          ]
+        });
+      }
+    }
     for(const q of meus){
       const F = FESTA_ANIV[q.tipo];
       /* a pergunta "que festa vamos fazer?" foi pra reunião do dia 5
@@ -2409,6 +2527,147 @@ TO.feed = (function(){
      "de dois em dois meses" viraria "de quatro em quatro".
      ========================================================= */
   const ASSUNTOS_CLUBE_ANO = 12;
+  /* =======================================================
+     A REUNIÃO COM O CLUBE (dono, 23/11/2026: "Reunião com o clube (40%
+     de chance de ocorrer em uma temporada e se ocorrer é 1x no ano)").
+     A mensagem chama pra reunião; o botão abre a janela que passa as
+     pautas uma por uma e, no fim, mostra o que mudou
+     (`abrirReuniaoClube`, na casca). As pautas:
+       · a torcida menor do clube quer o mesmo repasse de ingressos da de
+         primeiro escalão — apoiar (+10 com ela, −3 de moral, e o clube
+         atende em metade das vezes: a nossa cota cai 20% até o fim da
+         temporada) ou rejeitar (−12 com ela, +3 de moral);
+       · mais ingressos (+10% até o fim da temporada) se a torcida
+         prometer menos briga na arquibancada — a primeira briga lá
+         acaba com o bônus (`TO.relacaoClube.pontosPorBriga`);
+       · a doação de uniforme e acessórios pra loja vender (+15% de
+         faturamento por 60 dias), só com a relação boa ou ótima.
+     ======================================================= */
+  const DOACAO_DIAS = 60;
+  function planoReuniaoClube(E){
+    const P = (E.reuniaoClube = E.reuniaoClube || {});
+    if(!P[E.data.ano]){ const h = TO.mapa.hash(`reuniao-clube|${E.data.ano}|${E.torcida.id}`);
+      /* (numa semana entre a 14ª e a 37ª: de abril a setembro) */
+      P[E.data.ano] = {vai: h % 100 < 40, semana: 14 + Math.floor(h / 100) % 24}; }
+    return P[E.data.ano];
+  }
+  /* a torcida menor do nosso clube que vai pedir o repasse: a maior das menores */
+  function torcidaMenorDoClube(E){
+    const meu = (E.membros || []).length;
+    const outras = M().jogaveis().filter(o => o.clubeId === E.torcida.clubeId && o.id !== E.torcida.id && !o.incompleta)
+      .map(o => ({o, n: TO.acoes.efetivoDePe(E, o) || 0})).filter(x => x.n > 0 && x.n < meu).sort((a, b) => b.n - a.n);
+    return outras.length ? outras[0].o : null;
+  }
+  function pautasDaReuniaoClube(E){
+    const p = [], menor = torcidaMenorDoClube(E);
+    if(menor) p.push({tipo:'repasse', id:menor.id, nome:menor.nome});
+    p.push({tipo:'promessa'});
+    if(TO.relacaoClube.nivel(E) >= 51) p.push({tipo:'doacao'});
+    return p;
+  }
+  function reuniaoClubeDeHoje(E){
+    if(E.estreou === false || !TO.relacaoClube || !E.torcida.clubeId) return null;
+    const pl = planoReuniaoClube(E);
+    if(!pl.vai || pl.feita || E.data.semana < pl.semana) return null;
+    if(!diaComumFeed(E, E.data.dia)) return null;
+    pl.feita = true;
+    const clube = (M().time(E.torcida.clubeId) || {}).nome || _t('clube');
+    return propor(E, {kind:'reuniao-clube', peso:'decisao', voz:'diretor', chave:`reuniao-clube|${E.data.ano}`,
+      texto:_t('Chefe, a diretoria do {clube} chamou as torcidas pra uma reunião. Tem pauta que mexe com a gente.', {clube}),
+      dados:{pautas: pautasDaReuniaoClube(E)},
+      botoes:[{id:'ir', rot:_t('Ir à reunião'), acao:'reuniao-clube'}]});
+  }
+  /* a pauta como a janela mostra: o texto e as escolhas, com o efeito no botão */
+  function pautaClubeParaTela(E, pt){
+    const clube = (M().time(E.torcida.clubeId) || {}).nome || _t('clube');
+    if(pt.tipo === 'repasse') return {titulo:_t('Repasse de ingressos'),
+      texto:_t('A {nome} quer receber o mesmo repasse de ingressos que a torcida de primeiro escalão. A diretoria do {clube} quer ouvir a gente antes de decidir.', {nome:pt.nome, clube}),
+      opcoes:[{id:'apoiar', rot:_t('Apoiar o pedido'), nota:_t('+10 com a {nome} · −3 de moral · o clube decide', {nome:pt.nome})},
+              {id:'rejeitar', rot:_t('Rejeitar o pedido'), nota:_t('−12 com a {nome} · +3 de moral', {nome:pt.nome})}]};
+    if(pt.tipo === 'promessa') return {titulo:_t('Mais ingressos, menos briga'),
+      texto:_t('O {clube} libera 10% a mais de ingressos até o fim da temporada se a torcida prometer menos briga na arquibancada.', {clube}),
+      opcoes:[{id:'aceitar', rot:_t('Prometer'), nota:_t('+10% de ingressos · a primeira briga na arquibancada acaba com o bônus')},
+              {id:'recusar', rot:_t('Não prometer'), nota:_t('sem efeito')}]};
+    return {titulo:_t('Material pra loja'),
+      texto:_t('O {clube} quer doar uniformes e acessórios oficiais pra torcida vender na loja.', {clube}),
+      opcoes:[{id:'aceitar', rot:_t('Aceitar a doação'), nota:_t('loja +15% de faturamento por 60 dias')}]};
+  }
+  /* a escolha numa pauta: aplica e devolve o texto e o que mudou (pro resumo do fim) */
+  function decidirPautaClube(E, pt, op){
+    const R = TO.relacoes, ef = {moral:0, rel:{}, outros:[]};
+    const moral = (d, motivo) => { TO.estado.mexerIndicador(E, 'moral', d / 5, motivo); ef.moral += d; };
+    const a = TO.relacaoClube.acordo(E) || (E.acordoClube = {ano:E.data.ano});
+    if(pt.tipo === 'repasse'){
+      if(op === 'apoiar'){
+        R.hostilidade(E, pt.id, -10); ef.rel[pt.id] = {nome:pt.nome, d:10};
+        moral(-3, _t('Apoiou o repasse de ingressos pra {nome}', {nome:pt.nome}));
+        const atende = U.rng() < 0.5;
+        if(atende){ a.repasse = true; ef.outros.push(_t('nossa cota de ingressos −20% até o fim da temporada')); }
+        return {texto: atende
+          ? _t('A gente apoiou e o clube atendeu: a {nome} passa a receber a cota de primeiro escalão, e a nossa cai 20% até o fim da temporada.', {nome:pt.nome})
+          : _t('A gente apoiou, mas o clube não atendeu: as cotas ficam como estão.'), ef};
+      }
+      R.hostilidade(E, pt.id, 12); ef.rel[pt.id] = {nome:pt.nome, d:-12};
+      moral(3, _t('Rejeitou o repasse de ingressos pra {nome}', {nome:pt.nome}));
+      return {texto:_t('A gente bateu o pé: cota de primeiro escalão é de quem enche o estádio. O clube deixou como está.'), ef};
+    }
+    if(pt.tipo === 'promessa'){
+      if(op === 'aceitar'){ a.promessa = true; a.quebrada = false;
+        ef.outros.push(_t('+10% de ingressos até o fim da temporada, enquanto não houver briga na arquibancada'));
+        return {texto:_t('Fechado: menos briga na arquibancada, e o clube libera 10% a mais de ingressos até o fim da temporada.'), ef}; }
+      return {texto:_t('A gente não prometeu nada. Os ingressos seguem como estão.'), ef};
+    }
+    if(pt.tipo === 'doacao'){
+      E.doacaoClubeAte = (E.data.absoluto || 0) + DOACAO_DIAS;
+      ef.outros.push(_t('loja +15% de faturamento por 60 dias'));
+      return {texto:_t('O material chega nesta semana: a loja fatura 15% a mais nos próximos 60 dias.'), ef};
+    }
+    return {texto:'', ef};
+  }
+
+  /* =======================================================
+     O CLUBE BANCA A FESTA OU A CARAVANA (dono, 23/11/2026: "Clube pode
+     querer bancar festas em jogos importantes. Clube pode querer bancar
+     caravana em jogos importantes fora de casa"). Jogo importante:
+     mata-mata, as duas últimas rodadas ou o clássico (o clube de um dos
+     nossos maiores rivais). Com a relação boa ou ótima, 30% de chance,
+     uns dias antes do jogo: em casa o clube dá um mosaico (sobe no
+     próximo jogo com a torcida no estádio); fora, banca a caravana — sem
+     custo de estrada, e o rateio de quem embarca vira receita.
+     ======================================================= */
+  function jogoImportante(E, j){
+    if(j.mata) return true;
+    if(j.rodadas && j.rodada && j.rodada >= j.rodadas - 1) return true;
+    const eu = M().torcida(E.torcida.id) || E.torcida;
+    return (eu.maioresRivais || []).some(id => (M().torcida(id) || {}).clubeId === j.adversario);
+  }
+  function ofertaDoClubeHoje(E){
+    if(E.estreou === false || !TO.relacaoClube || !E.torcida.clubeId) return null;
+    if(TO.relacaoClube.nivel(E) < 51) return null;
+    const meu = M().time(E.torcida.clubeId); if(!meu) return null;
+    const hoje = (E.data.semana - 1) * 7 + E.data.dia;
+    const of = (E.ofertasClube = E.ofertasClube || {});
+    for(const k of Object.keys(of)) if(!k.startsWith(E.data.ano + '|')) delete of[k];
+    const jogos = [E.data.semana, E.data.semana + 1].flatMap(sm => TO.competicoes.jogosDaSemana(E, meu.id, sm)).filter(j => !j.jogado);
+    for(const j of jogos){
+      const falta = (j.semana - 1) * 7 + j.dia - hoje;
+      if(falta < 2 || falta > 5) continue;
+      const k = `${E.data.ano}|${j.semana}|${j.dia}|${j.adversario}`;
+      if(of[k] != null) continue;
+      of[k] = jogoImportante(E, j) && TO.mapa.hash(`oferta-clube|${k}|${E.torcida.id}`) % 100 < 30 ? 1 : 0;
+      if(!of[k]) continue;
+      const adv = (M().time(j.adversario) || {}).nome || '';
+      if(j.casa) return propor(E, {kind:'clube', peso:'decisao', voz:'diretor', chave:`oferta-clube|${k}`,
+        texto:_t('Chefe, o {clube} quer bancar a festa da torcida no jogo contra o {adv}: um mosaico por conta do clube, pra empurrar o time.', {clube:meu.nome, adv}),
+        botoes:[{id:'aceitar', rot:_t('Aceitar'), acao:'clube-festa', nota:_t('+1 mosaico no estoque')}]});
+      return propor(E, {kind:'clube', peso:'decisao', voz:'diretor', chave:`oferta-clube|${k}`,
+        texto:_t('Chefe, o {clube} vai bancar a nossa caravana pro jogo contra o {adv}. Sem custo de estrada: o rateio de quem embarca fica todo com a gente.', {clube:meu.nome, adv}),
+        dados:{chave:`${E.data.ano}-${j.semana}-${j.adversario}`},
+        botoes:[{id:'aceitar', rot:_t('Aceitar'), acao:'clube-caravana', nota:_t('caravana sem custo')}]});
+    }
+    return null;
+  }
+
   function assuntoClubeDeHoje(E){
     if(!TO.relacaoClube || !E.torcida.clubeId) return;
     const sa = TO.relacoes.semanaAbs(E);
@@ -4457,17 +4716,35 @@ TO.feed = (function(){
     return {presidente: ficha(pres), diretores, pautas};
   }
 
-  /* O CARTÃO DA REUNIÃO: DIA 5, TODO MÊS (pedido do dono, 22/09/2026).
+  /* O CARTÃO DA REUNIÃO: TODO MÊS (pedido do dono, 22/09/2026) — no
+     dia 5 até 30/09/2026; desde então num dia sorteado do mês
+     (`diaDaReuniao`, logo abaixo).
      Foi mensal, virou bimestral (12/09) e volta a ser mensal: agora é a
      REUNIÃO DA DIRETORIA, e não só de diplomacia — é nela que os botes
      do mês são propostos, com dia e alvo. O que nasce entre uma e outra
      continua guardado em `E.reuniao.pauta` e espera a próxima; nada
      vira cartão solto. */
+  /* O DIA DA REUNIÃO (pedido do dono, 30/09/2026): "manter a reunião
+     da diretoria mensal, mas em um dia aleatório de cada mês". O dia
+     sai do hash do mês e da torcida — o mesmo save dá sempre o mesmo
+     dia, e o calendário já mostra —, entre o dia 2 e o 27. Caindo num
+     jogo nosso ou numa viagem, a mesa senta no primeiro dia comum
+     depois. As listas que iam "até a véspera da próxima mesa" (as
+     festas das aliadas, os nossos aniversários) vão até a véspera da
+     próxima de verdade. A marca do mês é a do ano do calendário: o ano
+     do jogo (364 dias) vira um dia antes, e em 31 de dezembro a mesa
+     do mês sentaria de novo. */
+  const diaDaReuniao = (E, ano, mes) => 2 + TO.mapa.hash(`reuniao|dia|${ano}|${mes}|${E.torcida.id}`) % 26;
+  function vesperaDaProximaReuniao(E, hoje){
+    const ano = hoje.getFullYear() + (hoje.getMonth() === 11 ? 1 : 0), mes = (hoje.getMonth() + 1) % 12;
+    return new Date(ano, mes, diaDaReuniao(E, ano, mes) - 1, 23, 59);
+  }
   function reuniaoDeHoje(E){
     const Rn = caixaReuniao(E);
     const d = dataDeHoje(E);
-    if(d.getDate() !== 5) return null;
-    const marca = `${E.data.ano}|${mesDe(E)}`;
+    if(d.getDate() < diaDaReuniao(E, d.getFullYear(), d.getMonth())) return null;
+    if(!diaComumFeed(E, E.data.dia)) return null;
+    const marca = `${d.getFullYear()}|${mesDe(E)}`;
     if(Rn.ultima === marca) return null;
     Rn.ultima = marca;
     /* CONVITE SEM RESPOSTA É FESTA FURADA (22/09/2026): a lista de
@@ -4514,7 +4791,7 @@ TO.feed = (function(){
        bairro, `bairroDeHoje`) */
     for(const tipo of ['bar', 'casa']){ const b = pautaBote(E, tipo); if(b) pautar(E, b); }
     /* e o bairro do recrutamento do mês */
-    { const rc = pautaRecrutamento(E); if(rc) pautar(E, rc); }
+    if(TO.dominio && TO.dominio.ligado && TO.dominio.ligado()){ const rc = pautaRecrutamento(E); if(rc) pautar(E, rc); }
     /* os convites de festa das aliadas até a próxima reunião — e a
        mensagem única do mês, com a peça da agenda (14/10/2026) */
     { const fe = pautaFestas(E); const it = fe && pautar(E, fe); if(it) mensagemDosConvites(E, it, false); }
@@ -4587,7 +4864,8 @@ TO.feed = (function(){
       /* "Ver os alvos" do assalto abre a tela de sempre, pela porta do
          cartão antigo */
       botoes:(it.botoes||[]).map(b=>({id:b.id, rot:b.rot, nota:b.nota,
-        acao: b.acao === 'assalto-ver' ? 'tela-assalto' : 'pauta'}))});
+        acao: b.acao === 'assalto-ver' || b.acao === 'assalto-planejar' ? 'tela-assalto'
+            : b.acao === 'festa-planejar' ? 'festa-planejar' : 'pauta'}))});
   }
 
   /* =======================================================
@@ -4606,7 +4884,7 @@ TO.feed = (function(){
        pauta, nem mensagem, nem efeito na relação */
     return null;
     const hoje = dataDeHoje(E);
-    const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 4, 23, 59);
+    const fim = vesperaDaProximaReuniao(E, hoje);
     const lista = [];
     for(const o of M().jogaveis()){
       if(o.id === E.torcida.id || o.incompleta || !o.fundacao) continue;
@@ -5038,7 +5316,7 @@ TO.feed = (function(){
      cai da mesa até a véspera da próxima (dia 4 do mês seguinte). */
   function pautaAniversarios(E){
     const hoje = dataDeHoje(E);
-    const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 4, 23, 59);
+    const fim = vesperaDaProximaReuniao(E, hoje);
     const meus = [];
     if(E.torcida.fundacao)
       meus.push({tipo:'torcida', id:E.torcida.id, fundacao:E.torcida.fundacao, fonte:E.torcida});
@@ -5053,6 +5331,26 @@ TO.feed = (function(){
       const anoCivil = aniv.getFullYear(), idade = anoCivil - q.fundacao;
       if(idade <= 0) continue;
       const F = FESTA_ANIV[q.tipo];
+      /* A FESTA DE ANIVERSÁRIO DA TORCIDA (dono, 23/11/2026): a pauta abre
+         o planejamento — a atração, o ingresso e a previsão — e a festa
+         vira cena no dia (`TO.festaAniv`). O aniversário do clube segue
+         com a festa grande / simples de sempre */
+      if(q.tipo === 'torcida'){
+        const FA = TO.festaAniv;
+        fora.push({
+          chave:`aniv-${q.tipo}|${anoCivil}`, tipo:'aniversario', voz:_t('Diretoria'),
+          rot:_t('Aniversário da torcida'),
+          texto:_t('Dia {d} a torcida completa {n} anos. Bora fazer a festa numa casa de festas: palco, bar, camarote pras aliadas e uma atração. Escolhe a atração e o preço do ingresso.', {d:fmtDia(aniv), n:idade}),
+          dados:{tipo:q.tipo, anoCivil, idade, data:`${aniv.getFullYear()}-${aniv.getMonth()+1}-${aniv.getDate()}`, dia:fmtDia(aniv)},
+          botoes:[
+            {id:'planejar', rot:_t('Planejar a festa'), acao:'festa-planejar',
+             nota:_t('aluguel de {aluguel} + o cachê da atração · ingresso de {min} a {max}',
+                     {aluguel:U.dinheiro(FA.ALUGUEL), min:U.dinheiro(FA.PRECO_MIN), max:U.dinheiro(FA.PRECO_MAX)})},
+            {id:'nada', rot:_t('Não fazer nada'), acao:'aniv-festa', nota:_t('{moral} de moral', {moral:F.nada.moral*5})}
+          ]
+        });
+        continue;
+      }
       fora.push({
         chave:`aniv-${q.tipo}|${anoCivil}`, tipo:'aniversario', voz:_t('Diretoria'),
         rot: q.tipo === 'torcida' ? _t('Aniversário da torcida') : _t('Aniversário do {clube}', {clube:q.nome}),
@@ -5083,13 +5381,20 @@ TO.feed = (function(){
   /* ATÉ TRÊS POR ANO, E SÓ DEPOIS DO PRIMEIRO JOGO (dono, 13/11/2026):
      cada mês tem a sua chance pelo hash (4 em 12), e o ano para na
      terceira sugestão. `E.assaltosNoAno[ano]` conta as que saíram. */
-  const ASSALTOS_MESES = 4, ASSALTOS_POR_ANO = 3;
+  const ASSALTOS_POR_ANO = 3;
   function pautaAssalto(E){
     const H = TO.mapa.hash;
     if(E.estreou === false) return null;
     const conta = (E.assaltosNoAno = E.assaltosNoAno || {});
     if((conta[E.data.ano] || 0) >= ASSALTOS_POR_ANO) return null;
-    if(H(`assalto|${E.data.ano}|${mesDe(E)}|${E.torcida.id}`) % 12 >= ASSALTOS_MESES) return null;
+    /* OS TRÊS MESES DO ANO (23/11/2026): era um dado por mês (`hash % 12 < 4`) e havia ano em que nenhum mês passava — o
+       de 2027 da TUF ficou sem assalto. Agora, na primeira vez que a pauta é olhada no ano, saem três meses entre os que
+       ainda faltam (do de hoje ao fim do ano), pelo hash, e ficam guardados */
+    const MA = (E.assaltoMeses = E.assaltoMeses || {});
+    if(!MA[E.data.ano]){ const hoje = mesDe(E), resto = [];
+      for(let m = hoje; m <= 12; m++) resto.push(m);
+      MA[E.data.ano] = resto.sort((a, b)=>H(`assalto|${E.data.ano}|${a}|${E.torcida.id}`) - H(`assalto|${E.data.ano}|${b}|${E.torcida.id}`)).slice(0, ASSALTOS_POR_ANO); }
+    if(!MA[E.data.ano].includes(mesDe(E))) return null;
     const dir = E.membros.find(m=>m.cargo === 'diretoria' && !m.presidente && TO.membros.disponivel(m));
     if(!dir) return null;
     if(E.membros.filter(TO.membros.disponivel).length < 2) return null;
@@ -5097,18 +5402,172 @@ TO.feed = (function(){
     return {
       chave:`assalto|${E.data.ano}|${mesDe(E)}`, tipo:'assalto', voz:_t('Diretoria'), quem:dir.id,
       rot:_t('Alvos de assalto'),
-      /* O PLANEJAMENTO (pedido do dono, 30/09/2026 no 3D; 10/10/2026 no
-         2D): o botão abre a tela do plano — o alvo, a equipe, o jeito, a
-         hora e, no modo detalhista, o dia. No rápido não há dia: o plano
-         fechado já abre a loja. */
-      texto: TO.estado.rapido(E)
-        ? _t('Chefe, mapeei uns alvos na praça — do mercadinho ao banco, cada um com o seu risco. Escolhe o alvo, a equipe e o jeito, que a gente vai agora.')
-        : _t('Chefe, mapeei uns alvos na praça — do mercadinho ao banco, cada um com o seu risco. Escolhe o alvo, a equipe, o jeito e o dia, que a gente põe no calendário.'),
+      /* O SORTEIO DE NOVO (dono, 23/11/2026): o botão abre a tela do alvo
+         e de quantos vão, e o dado resolve na hora (`abrirAssaltoSorteio`) */
+      texto:_t('Chefe, mapeei uns alvos na praça — do mercadinho ao banco, cada um com o que rende e o risco de cadeia. Escolhe o alvo e quantos vão.'),
       botoes:[
-        {id:'ver',  rot:_t('Planejar o assalto'),  acao:'assalto-ver'},
+        {id:'ver',  rot:_t('Ver os alvos'), acao:'assalto-planejar'},
         {id:'nada', rot:_t('Deixar quieto'), acao:'assalto-nao', nota:_t('sem efeito')}
       ]
     };
+  }
+  /* A INVASÃO DA NOSSA SEDE (23/11/2026): no dia marcado do ano, a
+     agressiva chega como mensagem — defender (a cena na sede) ou deixar
+     com quem está lá (o dado). A furtiva é de madrugada (`furtivaDeHoje`) */
+  function invasaoDeHoje(E){
+    const IV = TO.invasao;
+    if(!IV || E.estreou === false) return null;
+    const pl = IV.planoDoAno(E);
+    if(!pl.vai || pl.feita || pl.avisada || pl.semana !== E.data.semana || pl.dia !== E.data.dia) return null;
+    const m = IV.quemInvade(E);
+    if(!m){ pl.feita = true; return null; }
+    pl.material = m; pl.avisada = true;
+    if(pl.modo === 'furtiva') return furtivaDeHoje(E, pl);
+    const o = TO.mundo.torcida(m.de) || {nome:m.nome};
+    return propor(E, {
+      kind:'invasao-sede', peso:'decisao', voz:'diretor',
+      chave:`invasao|${E.data.ano}|${m.de}`,
+      texto: m.tipo === 'bandeira'
+        ? _t('Chefe, a {nome} tá na porta da nossa sede! Vieram buscar a bandeira deles que tá no armário do patrimônio. Tem uns dos nossos lá dentro.', {nome:o.nome})
+        : _t('Chefe, a {nome} tá na porta da nossa sede! Vieram buscar a faixa deles que tá no armário do patrimônio. Tem uns dos nossos lá dentro.', {nome:o.nome}),
+      dados:{ano:E.data.ano, de:m.de},
+      botoes:[
+        {id:'defender', rot:_t('Defender a sede'), acao:'invasao-defender', nota:_t('a cena na sede: 5 deles contra quem está lá')},
+        {id:'deixar', rot:_t('Deixar com quem está lá'), acao:'invasao-simular', nota:_t('o dado resolve')}
+      ]
+    });
+  }
+  /* A FURTIVA (23/11/2026): de madrugada, com a sede vazia. A mensagem
+     chega de manhã, diz o que sumiu e não diz quem foi; os botões são a
+     investigação (`TO.invasao.investigar`) */
+  const NOMES_INVESTIGAR = () => ({
+    rua:     {rot:_t('Ouvir a rua'),        nota:_t('de graça · 30 dias · 35% de achar')},
+    olheiro: {rot:_t('Mandar um olheiro'),  nota:_t('{valor} · 7 dias · 60% de achar', {valor:U.dinheiro(3000)})},
+    camera:  {rot:_t('Câmera do vizinho'),  nota:_t('{valor} · na hora · 85% de achar', {valor:U.dinheiro(8000)})}
+  });
+  function botoesDeInvestigar(E, r){
+    const IV = TO.invasao, N = NOMES_INVESTIGAR(), fora = [];
+    for(const modo of ['rua', 'olheiro', 'camera']){
+      if(r.tentou.includes(modo)) continue;
+      if(modo === 'camera' && !IV.temComercioPerto(E)) continue;
+      fora.push({id:'inv-' + modo, rot:N[modo].rot, acao:'roubo-investigar', modo, nota:N[modo].nota});
+    }
+    return fora;
+  }
+  function furtivaDeHoje(E, pl){
+    const IV = TO.invasao, r = IV.roubar(E, pl);
+    const partes = [];
+    if(r.dinheiro > 0) partes.push(_t('{valor} do caixa', {valor:U.dinheiro(r.dinheiro)}));
+    const doArmario = r.pecas.filter(p=>!p.nossa).length;
+    if(doArmario === 1) partes.push(_t('uma peça do armário do patrimônio'));
+    else if(doArmario > 1) partes.push(_t('{n} peças do armário do patrimônio', {n:doArmario}));
+    if(r.pecas.some(p=>p.nossa)) partes.push(_t('a nossa bandeira'));
+    const lista = partes.length > 1 ? partes.slice(0, -1).join(', ') + _t(' e ') + partes[partes.length - 1] : (partes[0] || _t('o que acharam'));
+    const botoes = botoesDeInvestigar(E, r).concat([{id:'largar', rot:_t('Deixar pra lá'), acao:'roubo-largar', nota:_t('sem custo; ninguém paga pelo roubo')}]);
+    return propor(E, {
+      kind:'invasao-furtiva', peso:'decisao', voz:'diretor', hora:'06:' + String(10 + (r.abs % 40)).padStart(2, '0'),
+      chave:`roubo|${r.id}`,
+      texto:_t('Chefe, arrombaram a sede de madrugada. A porta dos fundos tá no chão e o armário do patrimônio aberto: levaram {lista}. Ninguém viu nada. Quer que a gente vá atrás de quem foi?', {lista}),
+      dados:{roubo:r.id},
+      botoes
+    });
+  }
+  /* O RESULTADO DA INVESTIGAÇÃO: achou (cobrar ou deixar quieto) ou não
+     (a lista de suspeitos, e o que ainda dá pra tentar) */
+  function resultadoDoRoubo(E, r){
+    const nome = id => (TO.mundo.torcida(id) || {nome:id}).nome;
+    const inv = r.investigacao;
+    inv.entregue = true;
+    const COMO = {rua:_t('A rua falou'), olheiro:_t('O olheiro voltou'), camera:_t('As imagens da câmera chegaram')};
+    if(inv.achou){
+      return propor(E, {
+        kind:'roubo-resultado', peso:'decisao', voz:'diretor', chave:`roubo-achou|${r.id}`,
+        texto:_t('{como}: quem roubou a sede foi a {nome}. Tem gente deles com a nossa coisa na mão.', {como:COMO[inv.modo], nome:nome(r.ladrao)}),
+        dados:{roubo:r.id},
+        botoes:[
+          {id:'cobrar', rot:_t('Cobrar a {nome}', {nome:nome(r.ladrao)}), acao:'roubo-acusar', alvo:r.ladrao, nota:_t('relação −15 · prestígio +5 · moral +5')},
+          {id:'quieto', rot:_t('Deixar quieto'), acao:'roubo-largar', nota:_t('sem efeito')}
+        ]
+      });
+    }
+    r.investigacao = null;
+    const acusar = r.suspeitos.map(id=>({id:'acusar-' + id, rot:_t('Acusar a {nome}', {nome:nome(id)}), acao:'roubo-acusar', alvo:id,
+                                         nota:_t('se errar: relação −15, prestígio −5')}));
+    return propor(E, {
+      kind:'roubo-resultado', peso:'decisao', voz:'diretor', chave:`roubo-nada|${r.id}|${inv.modo}`,
+      texto:_t('{como}, e não deu em nada. Na boca do povo, os suspeitos são: {lista}. Dá pra acusar uma, tentar de outro jeito ou deixar pra lá.',
+               {como:COMO[inv.modo], lista:r.suspeitos.map(nome).join(', ')}),
+      dados:{roubo:r.id},
+      botoes: acusar.concat(botoesDeInvestigar(E, r), [{id:'largar', rot:_t('Deixar pra lá'), acao:'roubo-largar', nota:_t('sem efeito')}])
+    });
+  }
+  /* A NOSSA INVASÃO (23/11/2026): a diretoria sugere, de vez em quando,
+     ir na sede de uma rival — buscar o que é nosso, devolver o roubo ou
+     roubar. A mensagem abre o planejamento (`invasao-nossa-planejar`) */
+  function sugestaoDeInvasaoHoje(E){
+    const IV = TO.invasao;
+    if(!IV || E.estreou === false || E.data.dia !== 3) return null;
+    const N = (E.invasaoNossa = E.invasaoNossa || {});
+    const hoje = E.data.absoluto || 0;
+    if(N.ultima != null && hoje - N.ultima < 42) return null;
+    const alvos = IV.alvosDaNossa(E);
+    if(!alvos.length) return null;
+    const a = alvos[0];
+    if(U.rng() >= (a.motivo === 'resgate' ? 0.35 : a.motivo === 'revanche' ? 0.3 : 0.12)) return null;
+    N.ultima = hoje;
+    const o = TO.mundo.torcida(a.id) || {nome:a.id}, P = {nome:o.nome};
+    const texto = a.motivo === 'resgate'
+      ? (a.material.tipo === 'bandeira'
+          ? _t('Chefe, a {nome} tá com a nossa bandeira pendurada no armário da sede deles. Dá pra ir buscar: na marra, com o bonde, ou de madrugada, sem ninguém ver.', P)
+          : _t('Chefe, a {nome} tá com a nossa faixa pendurada no armário da sede deles. Dá pra ir buscar: na marra, com o bonde, ou de madrugada, sem ninguém ver.', P))
+      : a.motivo === 'revanche'
+        ? _t('Chefe, foi a {nome} que roubou a nossa sede, e eles seguem rindo. Dá pra devolver o favor: invadir a sede deles, na marra ou de madrugada.', P)
+        : _t('Chefe, a sede da {nome} tá dando mole: de madrugada fica um vigia só, cochilando. Tem material deles no armário e dinheiro no cofre.', P);
+    return propor(E, {
+      kind:'invasao-nossa', peso:'decisao', voz:'diretor', chave:`invasao-nossa|${hoje}|${a.id}`,
+      texto, dados:{alvo:a.id, motivo:a.motivo},
+      botoes:[
+        {id:'planejar', rot:_t('Planejar a invasão'), acao:'invasao-nossa-planejar', nota:_t('agressiva ou furtiva, e quem vai')},
+        {id:'nao', rot:_t('Deixar quieto'), acao:'invasao-nossa-nao', nota:_t('sem efeito')}
+      ]
+    });
+  }
+  /* o dia da resposta da investigação que demora (a rua, o olheiro) */
+  function investigacaoDeHoje(E){
+    const hoje = E.data.absoluto || 0;
+    for(const r of (E.roubos || [])){
+      const inv = r.investigacao;
+      if(r.fim || !inv || inv.entregue || inv.ate > hoje) continue;
+      return resultadoDoRoubo(E, r);
+    }
+    return null;
+  }
+
+  /* A BRIGA NA NOSSA FESTA (23/11/2026): no dia seguinte, a mensagem —
+     de que lado a gente fica, cortar com as duas ou pagar a trégua */
+  function mensagemBrigaNaFesta(E, b){
+    const FA = TO.festaAniv, P = {a:b.agressora.nome, v:b.vitima.nome};
+    return propor(E, {
+      kind:'festa-briga', peso:'decisao', voz:'diretor',
+      chave:`festa-briga|${E.data.ano}|${b.agressora.id}|${b.vitima.id}`,
+      texto:_t('A {a} partiu pra cima da {v} na nossa festa. As duas são aliadas nossas e as duas cobram uma posição. O que a gente faz?', P),
+      dados:{agressora:b.agressora, vitima:b.vitima},
+      botoes:[
+        {id:'lado-a', rot:_t('Ficar com a {a}', P), acao:'festa-briga', nota:_t('+10 com a {a} · −20 com a {v}', P)},
+        {id:'lado-v', rot:_t('Ficar com a {v}', P), acao:'festa-briga', nota:_t('+10 com a {v} · −20 com a {a}', P)},
+        {id:'cortar', rot:_t('Cortar com as duas'), acao:'festa-briga', nota:_t('−30 com cada uma')},
+        {id:'tregua', rot:_t('Pagar a trégua'), acao:'festa-briga', nota:_t('{valor} · +25 entre elas e +3 com a gente', {valor:U.dinheiro(FA.TREGUA_CUSTO)})}
+      ]
+    });
+  }
+  /* a festa marcada pela tela do planejamento fecha a pauta do aniversário */
+  function fecharPautaFesta(E, idItem, pv){
+    const it = caixaReuniao(E).pauta.find(x=>x.id === idItem);
+    if(!it || it.decidido) return {ok:false};
+    it.decidido = {botao:'planejar', rot:_t('Festa marcada')};
+    it.consequencia = _t('Festa marcada pro dia {d}: {artista}, ingresso a {preco}. Previsão de {n} pessoas. {custo} pagos agora.',
+      {d:(it.dados || {}).dia || '', artista:pv.artista.nome, preco:U.dinheiro(pv.preco), n:U.numero(pv.publico), custo:U.dinheiro(-pv.custo)});
+    return {ok:true, item:it};
   }
   /* o assalto feito pela tela fecha a pauta com o resultado dele */
   function fecharPautaAssalto(E, idItem, r){
@@ -5388,6 +5847,76 @@ TO.feed = (function(){
      precisam ir pra festa se pagar — e oferece trocar o turno. Avisa de
      novo só depois de 21 dias, e só se o prejuízo continua.
      ------------------------------------------------------- */
+  /* O CAIXA CHEIO VIRA SUGESTÃO DE COMPRA (dono, 18/11/2026: "Quando a
+     torcida acumular dinheiro deve aparecer uma mensagem sugerindo
+     comprar alguma coisa e na mensagem o botão de ir pra loja"). Depois
+     do primeiro jogo, em dia comum, no máximo uma a cada 30 dias: com o
+     caixa de R$ 15 mil pra cima, o diretor aponta a compra de estrutura
+     que cabe no caixa sem mexer na reserva (quatro semanas de despesa,
+     no mínimo R$ 5 mil) — a sede primeiro, depois bar e loja, a frota,
+     a subsede e o pessoal; dentro da mesma natureza, a mais cara que
+     cabe. O botão leva pra loja, já na seção da compra. */
+  const NAT_DA_SUGESTAO = ['sede', 'pontos', 'frota', 'filiais', 'pessoal'];
+  function sugestaoDeCompraHoje(E){
+    if(E.estreou === false || !TO.patrimonio || !TO.patrimonio.opcoes) return null;
+    if(!diaComumFeed(E, E.data.dia)) return null;
+    const hoje = E.data.absoluto || 0;
+    if(hoje - (E.avisoCompra != null ? E.avisoCompra : -999) < 30) return null;
+    const caixa = E.dinheiro || 0;
+    if(caixa < 15000) return null;
+    const semana = (E.ultimaSemana && E.ultimaSemana.despesa) || 0;
+    const reserva = Math.max(5000, Math.round(semana * 4));
+    let ops = [];
+    try{ ops = TO.patrimonio.opcoes(E) || []; }catch(_){ return null; }
+    const cabe = ops.filter(o => NAT_DA_SUGESTAO.includes(o.natureza) && !o.trava && o.custo > 0 && o.custo <= caixa - reserva);
+    if(!cabe.length) return null;
+    cabe.sort((a, b) => NAT_DA_SUGESTAO.indexOf(a.natureza) - NAT_DA_SUGESTAO.indexOf(b.natureza) || b.custo - a.custo);
+    const o = cabe[0];
+    E.avisoCompra = hoje;
+    const item = String(o.rot || '');
+    return propor(E, {
+      kind:'compra', peso:'info', voz:'diretor', tipo:'bom',
+      chave:`compra|${hoje}`,
+      texto:_t('Chefe, o caixa tá em {caixa} e o dinheiro tá parado. Dá pra investir: {item} sai por {custo} e ainda sobra {sobra} pro dia a dia.',
+               {caixa:U.dinheiro(caixa), item: item.charAt(0).toLowerCase() + item.slice(1), custo:U.dinheiro(o.custo), sobra:U.dinheiro(caixa - o.custo)}),
+      dados:{item:o.id, custo:o.custo, natureza:o.natureza},
+      links:[{rot:_t('Ir pra loja'), botao:true, nota:o.nota ? String(o.nota).split(' · ')[0] : undefined,
+              acao:'painel', args:{pagina:'financeiro', sub:'loja', secao:o.natureza}}]
+    });
+  }
+
+  /* O FECHAMENTO DO MÊS NO FEED (dono, 18/11/2026: "Faça uma mensagem
+     breve do resumo financeiro do último mês com um design condizente
+     com o visual atual do jogo"). Quando o mês fecha (`fecharMes`, no
+     fim da última semana dele), sai uma mensagem curta do tesoureiro
+     com o cartão do mês: receitas, despesas e o saldo, a maior entrada
+     e a maior saída, e o caixa de antes e de agora. O botão abre o
+     Financeiro. Só o fechamento novo: um save antigo não recebe o mês
+     que já passou. */
+  function fechamentoDoMesHoje(E){
+    const r = E.ultimoFechamento;
+    if(!r || !r.mensal) return null;
+    const chave = `mes-fin|${r.ano}|${r.semanaAte}`;
+    if(E.fechamentoAvisado === chave) return null;
+    E.fechamentoAvisado = chave;
+    const semAbs = (E.data.ano - r.ano) * 52 + E.data.semana - r.semanaAte;
+    if(semAbs > 1) return null;
+    const mes = MESES[TO.estado.dataDaSemana(r.ano, r.semanaAte, 4).getMonth()];
+    const rec = (r.receitas || [])[0], des = (r.despesas || [])[0];
+    return propor(E, {
+      kind:'mes-financeiro', peso:'info', voz:'diretor', tipo: r.saldo >= 0 ? 'bom' : 'ruim',
+      chave,
+      texto: r.saldo >= 0
+        ? _t('Fechou {mes}: o mês deu {saldo} de lucro.', {mes, saldo:U.dinheiro(r.saldo)})
+        : _t('Fechou {mes}: o mês deu {saldo} de prejuízo.', {mes, saldo:U.dinheiro(-r.saldo)}),
+      dados:{mes, receita:r.receita, despesa:r.despesa, saldo:r.saldo,
+             caixaAntes:r.caixaAntes, caixaDepois:r.caixaDepois,
+             maiorReceita: rec ? {rot:rec.rot, v:rec.v} : null,
+             maiorDespesa: des ? {rot:des.rot, v:des.v} : null},
+      links:[{rot:_t('Ver o financeiro'), acao:'painel', args:{pagina:'financeiro', sub:'resumo'}}]
+    });
+  }
+
   function festaNoPrejuizoHoje(E){
     const exp = E.expediente || {};
     const turnos = ['manha', 'tarde', 'noite'].filter(t => exp[t] === 'festa').length;
@@ -5448,12 +5977,16 @@ TO.feed = (function(){
         .sort((a, b) => TO.relacoes.nivel(E, a.id) - TO.relacoes.nivel(E, b.id));
       if(!alvos.length) continue;
       const alvo = alvos[0], rel = Math.round(TO.relacoes.nivel(E, alvo.id));
+      /* (a torcida que é da nossa cidade não "vem pra cá": ela já está aqui — o dono, 23/11/2026, com a Falange Coral no
+         Ceará × Ferroviário) */
+      const daqui = ((M().torcida(alvo.id) || alvo.torcida || {}).mapa) === E.torcida.mapa;
+      const P0 = {nome:alvo.torcida.nome, dia:NO_DIA[dia] || NO_DIA[6], casa:og.casa.nome, vis:og.vis.nome, comp:pelaComp(og.comp), rel};
       propor(E, {
         kind:'investida-cidade', peso:'decisao', voz:'diretor', tipo:'ruim',
         chave:`investida-cidade|${E.data.ano}|${E.data.semana}|${og.chave}`,
-        texto:_t('Chefe, a {nome} vem pra cá {dia} pro {casa} × {vis}{comp}. A gente tá em guerra com eles (relação {rel}). Podemos ir pra cima?',
-                 {nome:alvo.torcida.nome, dia:NO_DIA[dia] || NO_DIA[6], casa:og.casa.nome, vis:og.vis.nome,
-                  comp:pelaComp(og.comp), rel}),
+        texto: daqui
+          ? _t('Chefe, a {nome} vai estar na rua {dia} pro {casa} × {vis}{comp}. A gente tá em guerra com eles (relação {rel}). Podemos ir pra cima?', P0)
+          : _t('Chefe, a {nome} vem pra cá {dia} pro {casa} × {vis}{comp}. A gente tá em guerra com eles (relação {rel}). Podemos ir pra cima?', P0),
         dados:{chaveJogo:og.chave, alvo:alvo.id, dia},
         botoes:[{id:'atacar', rot:_t('Pode atacar'), acao:'investida-cidade',
                  args:{chaveJogo:og.chave, alvo:alvo.id},
@@ -5587,9 +6120,10 @@ TO.feed = (function(){
     };
     const usados = [];
     const nossa = pega('nossa', usados); usados.push(nossa);
-    const c1 = pega('contra1', usados); usados.push(c1);
-    const c2 = pega('contra2', usados);
-    E.bairrosMes = {mes, vez:[{q:'nossa', dia:nossa}, {q:'contra', dia:c1}, {q:'contra', dia:c2}]};
+    const c1 = pega('contra1', usados);
+    /* (um ataque contra nós por mês desde 18/11/2026: eram dois, quando
+       havia também o "de bobeira" e a barra de domínio pra defender) */
+    E.bairrosMes = {mes, vez:[{q:'nossa', dia:nossa}, {q:'contra', dia:c1}]};
     return E.bairrosMes;
   }
   /* o clube da torcida joga fora HOJE? */
@@ -5598,55 +6132,54 @@ TO.feed = (function(){
     if(!o || !o.clubeId || !TO.competicoes || !TO.competicoes.agendaDoClube) return false;
     return TO.competicoes.agendaDoClube(E, o.clubeId).some(j => j.semana === E.data.semana && j.dia === E.data.dia && j.casa === false);
   }
-  /* A NOSSA CHANCE: o bairro de dona não aliada mais perto de virar */
-  function alvoNosso(E){
-    const D = TO.dominio, cid = E.torcida.mapa, meu = E.torcida.id, H = TO.mapa.hash;
-    const bs = D.bairros(E, cid);
-    const nossos = new Set(bs.filter(b => b.dono === meu).map(b => b.id));
-    /* o lado atacado é a dona; no bairro em disputa, a que tem mais
-       ponto ali (sem ser aliada) */
-    const def = new Map(bs.map(b => [b.id, D.defensoraDe(E, b, meu)]));
-    const cand = bs.filter(b => def.get(b.id) && !(TO.relacoes.emTregua && TO.relacoes.emTregua(E, def.get(b.id))));
-    if(!cand.length) return null;
-    const ch = `${E.data.ano}|${E.data.semana}|${E.data.dia}`;
-    const nota = b => ((b.partes.find(p => p.t === meu) || {}).v || 0) * 3 +
-      (D.vizinhosDe(cid, b.id).some(v => nossos.has(v.id)) ? 2 : 0) + (H(`alvo|${ch}|${b.id}`) % 100) / 30;
-    const b = cand.sort((x, y) => nota(y) - nota(x))[0];
-    return {cid, b, rival:def.get(b.id)};
+  /* A REUNIÃO E O BAR, SEM DOMÍNIO (dono, 18/11/2026: "vamos voltar a
+     adicionar no feed o ataque à reunião e o ataque ao bar", e o domínio
+     sai do jogo por enquanto). As brigas de bairro voltam ao feed só nos
+     dois jeitos que ele pediu, e sem ponto de bairro nenhum:
+       · A NOSSA CHANCE (1 por mês): a reunião deles na praça, ou a turma
+         deles no bar — vendo o jogo do clube quando ele joga fora hoje,
+         de resenha nos outros dias;
+       · CONTRA NÓS (1 por mês): a nossa reunião na praça.
+     O lado atacado é uma torcida da cidade que não é aliada nem irmã
+     (sem trégua e com gente de pé), a pior relação primeiro, com rival
+     declarada na frente; o hash do dia escolhe entre as três piores. O
+     bairro é um dos três em que mais mora gente do lado atacado. Quem
+     defende é quem mora ali (até 15) e quem ataca traz até 60% a mais. */
+  function hostisNaCidade(E, cid){
+    const D = TO.dominio, meu = E.torcida.id;
+    return D.torcidasDaCidade(cid).map(o => o.id).filter(t => {
+      const o = M().torcida(t);
+      return t !== meu && o && !o.incompleta && !D.amigas(E, meu, t) &&
+        !(TO.relacoes.emTregua && TO.relacoes.emTregua(E, t)) &&
+        (TO.elenco ? TO.elenco.maisFortes(E, t, cid, 3).length >= 2 : true);
+    });
   }
-  /* QUEM VEM ATRÁS DE NÓS: num bairro nosso (sem bairro nosso, o da
-     sede), a não aliada com mais ponto ali (ou rival, ou a maior) */
-  function alvoContra(E){
-    const D = TO.dominio, cid = E.torcida.mapa, meu = E.torcida.id, H = TO.mapa.hash;
-    const bs = D.bairros(E, cid);
-    let meus = bs.filter(b => b.dono === meu);
-    if(!meus.length){ const s = D.sedeDe(meu, cid); const x = s && bs.find(b => b.id === s.id); if(x) meus = [x]; }
-    if(!meus.length) return null;
-    const ch = `${E.data.ano}|${E.data.semana}|${E.data.dia}`;
-    const b = meus[H(`contra|${ch}`) % meus.length];
-    /* as torcidas da cidade (e as filiais de fora) que não são amigas */
-    const ids = new Set(D.torcidasDaCidade(cid).map(o => o.id));
-    for(const x of bs) for(const p of x.partes) ids.add(p.t);
-    const quem = [...ids].filter(t => t !== meu && M().torcida(t) && !D.amigas(E, meu, t) &&
-      !(TO.relacoes.emTregua && TO.relacoes.emTregua(E, t)) &&
-      (TO.elenco ? TO.elenco.maisFortes(E, t, cid, 3).length >= 2 : true));
-    if(!quem.length) return null;
-    /* QUEM PERDEU O BAIRRO DA SEDE PRA GENTE VEM ATRÁS DELE (dono,
-       16/10/2026): a maior delas ataca lá, antes de qualquer outro alvo */
-    const semCasa = quem.map(t => ({t, s:D.sedeDe(t, cid)}))
-      .map(x => ({t:x.t, b:x.s && bs.find(y => y.id === x.s.id && y.dono === meu)}))
-      .filter(x => x.b)
-      .sort((x, y) => D.membrosDe(E, y.t) - D.membrosDe(E, x.t));
-    if(semCasa.length) return {cid, b:semCasa[0].b, rival:semCasa[0].t, casaDeles:true};
-    const nota = t => ((b.partes.find(p => p.t === t) || {}).v || 0) * 4 + (D.rivais(E, meu, t) ? 3 : 0) +
-      Math.min(3, D.membrosDe(E, t) / 100) + (H(`contra|${ch}|${t}`) % 100) / 40;
-    const rival = quem.sort((x, y) => nota(y) - nota(x))[0];
-    return {cid, b, rival};
+  function escolherRival(E, cid, ch){
+    const D = TO.dominio, meu = E.torcida.id, H = TO.mapa.hash;
+    const ids = hostisNaCidade(E, cid);
+    if(!ids.length) return null;
+    const nota = t => -TO.relacoes.nivel(E, t) / 20 + (D.rivais(E, meu, t) ? 3 : 0) +
+      Math.min(3, D.membrosDe(E, t) / 100) + (H(`rival|${ch}|${t}`) % 100) / 40;
+    const ord = ids.sort((x, y) => nota(y) - nota(x));
+    return ord[H(`rival|${ch}`) % Math.min(3, ord.length)];
+  }
+  /* o bairro: um dos três em que mais mora gente da torcida (sem
+     ninguém listado, o da sede dela) */
+  function bairroDaTurma(E, tid, cid, ch){
+    const D = TO.dominio, EL = TO.elenco, meu = E.torcida.id;
+    let lista = [];
+    if(EL){
+      if(tid === meu){ EL.garantirNossos(E); lista = (E.membros || []).filter(m => !m.filial); }
+      else lista = EL.fila(E, tid, cid) || [];
+    }
+    const conta = {};
+    for(const m of lista) if(m.bairro) conta[m.bairro] = (conta[m.bairro] || 0) + 1;
+    const top = Object.keys(conta).sort((a, b) => conta[b] - conta[a] || (a < b ? -1 : 1)).slice(0, 3);
+    const bid = top.length ? top[TO.mapa.hash(`turma|${ch}|${tid}`) % top.length] : ((D.sedeDe(tid, cid) || {}).id);
+    const b = bid && D.bairro(cid, bid);
+    return b ? {id:b.id, nome:b.nome} : null;
   }
   function bairroDeHoje(E){
-    /* AS BRIGAS DE BAIRRO SAEM DO JOGO (dono, 13/11/2026): o domínio só
-       muda com as brigas do dia de jogo */
-    return;
     if(!TO.dominio || !TO.elenco || !E.torcida) return;
     const P = planoDosBairros(E);
     const hoje = dataDeHoje(E).getDate();
@@ -5654,58 +6187,47 @@ TO.feed = (function(){
     if(!vez) return;
     if(!diaComumFeed(E, E.data.dia)) return;        // dia de jogo ou caravana: espera
     vez.feito = true;
-    const H = TO.mapa.hash, ch = `${E.data.ano}|${E.data.semana}|${E.data.dia}`;
-    if(vez.q === 'nossa'){
-      const a = alvoNosso(E);
-      if(!a) return;
-      const nome = TO.elenco.nomeNaCidade(a.rival, a.cid);
-      const tipo = jogaForaHoje(E, a.rival) && H(`tipo|${ch}`) % 2 === 0 ? 'jogo'
-                 : H(`tipo2|${ch}`) % 5 < 3 ? 'praca' : 'bobeira';
-      const local = cenaDoBairro(a.cid, a.b.id, tipo);
-      const pv = previaDaBriga(E, {torcidaId:a.rival, atacamos:true, local:{cena:local, bairro:a.b.id, cidade:a.cid}});
-      const mor = TO.elenco.noBairro(E, a.rival, a.cid, a.b.id, tipo === 'bobeira' ? 7 : 15).length;
-      /* O LUGAR DA CENA NA MENSAGEM (dono, 16/10/2026): "na pracinha no
-         Pirambu", "no corredor comercial na Aldeota" — o mesmo cenário que
-         a cena vai abrir (`cenaDoBairro`) */
-      const P2 = {nome, bairro:a.b.nome, noBairro:noBairroNome(a.b.nome), lugar:nomeDaCena(local)};
+    const H = TO.mapa.hash, ch = `${E.data.ano}|${E.data.semana}|${E.data.dia}`, cid = E.torcida.mapa;
+    const nossa = vez.q === 'nossa';
+    const rival = escolherRival(E, cid, ch + '|' + vez.q);
+    if(!rival) return;
+    const b = bairroDaTurma(E, nossa ? rival : E.torcida.id, cid, ch);
+    if(!b) return;
+    const nome = TO.elenco.nomeNaCidade(rival, cid);
+    if(nossa){
+      const tipo = jogaForaHoje(E, rival) ? 'jogo' : H(`tipo|${ch}`) % 5 < 3 ? 'praca' : 'bar';
+      const local = cenaDoBairro(cid, b.id, tipo === 'bar' ? 'jogo' : tipo);
+      const mor = TO.elenco.noBairro(E, rival, cid, b.id, 15).length;
+      const P2 = {nome, noBairro:noBairroNome(b.nome), lugar:nomeDaCena(local)};
       const texto = tipo === 'praca'
-          ? _t('Chefe, os caras da {nome} tão fazendo uma reunião {lugar} {noBairro}. Dá pra gente chegar e acabar com isso: ganhar essa luta aumenta nossos pontos de domínio e ajuda a tomar o bairro pra gente.', P2)
+          ? _t('Chefe, os caras da {nome} tão fazendo uma reunião {lugar} {noBairro}. Dá pra gente chegar e acabar com isso.', P2)
         : tipo === 'jogo'
-          ? _t('Chefe, o pessoal da {nome} se juntou {lugar} {noBairro} pra assistir o jogo deles. Bora dar o bote? Isso ajuda a fazer o bairro ser nosso.', P2)
-          : _t('Chefe, passei {lugar} {noBairro} e vi uns membros da {nome} de bobeira. Bora chegar? Ganhar ali ajuda a tomar o bairro pra gente.', P2);
+          ? _t('Chefe, o pessoal da {nome} se juntou {lugar} {noBairro} pra assistir o jogo deles. Bora dar o bote?', P2)
+          : _t('Chefe, a turma da {nome} tá de resenha {lugar} {noBairro}. Bora dar o bote no bar?', P2);
       const ate = TO.elenco.ataqueContra(mor);
       return propor(E, {
         kind:'bairro', peso:'decisao', voz:'diretor', tipo:'neutro',
         chave:`bairro|nosso|${ch}`, texto,
-        dados:{tipo, rival:a.rival, nome, bairro:a.b.nome, bairroId:a.b.id, cid:a.cid, atacamos:true},
+        dados:{tipo: tipo === 'bar' ? 'jogo' : tipo, rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:true},
         botoes:[
           {id:'ir', rot:_t('Ir pra cima'), acao:'cena-bairro',
-           nota:comDominio(_t('Até {a} nossos contra os {n} que moram ali · vencendo, Prestígio +4 · Relação −2', {a:ate, n:mor}), pv.linha)},
+           nota:_t('Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Relação −2', {a:ate, n:mor})},
           {id:'nada', rot:_t('Deixar quieto'), acao:'nada', nota:_t('nada muda')}]
       });
     }
-    const a = alvoContra(E);
-    if(!a) return;
-    const nome = TO.elenco.nomeNaCidade(a.rival, a.cid);
-    const tipo = H(`tipoC|${ch}`) % 5 < 3 ? 'praca' : 'bobeira';
-    const local = cenaDoBairro(a.cid, a.b.id, tipo);
-    const pv = previaDaBriga(E, {torcidaId:a.rival, atacamos:false, local:{cena:local, bairro:a.b.id, cidade:a.cid}});
-    const mor = TO.elenco.noBairro(E, E.torcida.id, a.cid, a.b.id, tipo === 'bobeira' ? 7 : 15).length;
-    const P2 = {nome, bairro:a.b.nome, noBairro:noBairroNome(a.b.nome), lugar:nomeDaCena(local)};
-    const texto = tipo === 'praca'
-      ? _t('Chefe, a gente tava fazendo uma reunião {lugar} {noBairro} e uns membros da {nome} desceram pra cima! Se a gente não segurar, o bairro escorrega pra eles.', P2)
-      : _t('Chefe, alguns membros nossos estavam de bobeira {lugar} {noBairro} e foram abordados por uns membros da {nome}. Se a gente não descer, o bairro escorrega pra eles.', P2);
-    /* é o bairro da sede deles: vieram buscar de volta (16/10/2026) */
-    const textoFim = a.casaDeles ? texto + ' ' + _t('É o bairro da sede da {nome}: eles querem de volta.', P2) : texto;
+    const local = cenaDoBairro(cid, b.id, 'praca');
+    const mor = TO.elenco.noBairro(E, E.torcida.id, cid, b.id, 15).length;
+    const P2 = {nome, noBairro:noBairroNome(b.nome), lugar:nomeDaCena(local)};
     return propor(E, {
       kind:'bairro', peso:'decisao', voz:'diretor', tipo:'ruim',
-      chave:`bairro|contra|${ch}`, texto:textoFim,
-      dados:{tipo, rival:a.rival, nome, bairro:a.b.nome, bairroId:a.b.id, cid:a.cid, atacamos:false},
+      chave:`bairro|contra|${ch}`,
+      texto:_t('Chefe, a gente tava fazendo uma reunião {lugar} {noBairro} e uns membros da {nome} desceram pra cima! Bora segurar?', P2),
+      dados:{tipo:'praca', rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:false},
       botoes:[
         {id:'descer', rot:_t('Abrir a cena'), acao:'cena-bairro',
-         nota:comDominio(_t('Os {n} nossos que moram ali contra até {a} deles · segurando, Prestígio +4 · Relação −2', {n:mor, a:TO.elenco.ataqueContra(mor)}), pv.linha)},
+         nota:_t('Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Relação −2', {n:mor, a:TO.elenco.ataqueContra(mor)})},
         {id:'ninguem', rot:_t('Ninguém desce'), acao:'bairro-ninguem',
-         nota:_t('o bairro dá 1 ponto pra eles · Moral −3 · Prestígio −3,5 · Relação −6')}]
+         nota:_t('Moral −3 · Prestígio −3,5 · Relação −6')}]
     });
   }
 
@@ -5741,6 +6263,10 @@ TO.feed = (function(){
         const PAT = TO.patrimonio;
         if(!PAT.faixasDe(E).nossas.length && !PAT.bandeirasDe(E).nossas.length) return;
       }
+      /* SEM BAR NÃO HÁ ATAQUE AO BAR (o dono, 29/09/2026: "Torcidas que
+         ainda não tem bar não dá pra atacar assim"): a torcida que ainda
+         não comprou o dela passa o trimestre sem essa visita */
+      else if(TO.acoes.temBar && !TO.acoes.temBar(E, E.torcida.id)) return;
       const zonas = M().ZONAS || ['Norte','Sul','Leste','Oeste'];
       const zona = casa ? zonas[TO.mapa.hash(ev.chave + '|z') % zonas.length] : null;
       if(E.ataqueMarcado && !E.ataqueMarcado.resolvido &&
@@ -6338,6 +6864,8 @@ TO.feed = (function(){
              dominio: d.dominio ? {cid:d.dominio.cid, bairro:d.dominio.bairro.id, tid:d.dominio.tid,
                                    ganho:d.dominio.ganho} : null,
              semResistencia,
+             /* o que a PM fez na cena (só brigas jogadas: a simulada não tem) */
+             pm: E.pmDaCena || null,
              /* quando descemos pelo aliado escoltado, o jornal precisa
                 do nome dele: a manchete é de apoio, não de treta nossa */
              aliado: d.aliado || null,
@@ -6401,6 +6929,7 @@ TO.feed = (function(){
      bairro nenhum, então a briga que acontece nelas fecha a frase no
      nome do lugar. Nas outras o bairro entra como complemento */
   const CENA_SEM_BAIRRO = ['estadio-10','estadio-20','estadio-40','emb-onibus'];
+  for(const id in ((TO.dados && TO.dados.estadiosLowPoly) || {})){ NOMES_CENA[id] = NOMES_CENA['estadio-40']; CENA_SEM_BAIRRO.push(id); }
   const cabeBairro = (cena, bairro) =>
     !!bairro && CENA_SEM_BAIRRO.indexOf(cena) < 0 &&
     NOMES_CENA[cena] !== `na ${bairro}` && NOMES_CENA[cena] !== `no ${bairro}`;
@@ -6425,6 +6954,81 @@ TO.feed = (function(){
          Fechar a tela sem encerrar deixa a mesa de pé. */
       case 'abrir-reuniao':
         return {ok:true, abrir:{tela:'tela-reuniao', msg:m, cancelavel:true, botao:idBotao}};
+      /* a reunião com o clube abre a janela das pautas; quem responde é o fim dela (`confirmarDecisao`) */
+      case 'reuniao-clube':
+        return {ok:true, abrir:{tela:'reuniao-clube', msg:m, cancelavel:true, botao:idBotao}};
+      /* A FESTA DE ANIVERSÁRIO (23/11/2026): o planejamento (pauta solta), a
+         festa no dia e a mensagem da briga entre aliadas */
+      /* a invasão da nossa sede: a cena abre na casca, e quem fecha é o fim dela */
+      case 'invasao-defender':
+      case 'invasao-simular': {
+        const pl = TO.invasao && (E.invasoes || {})[(m.dados || {}).ano];
+        if(!pl || pl.feita){ marcar(); m.consequencia = _t('Já passou.'); return {ok:true}; }
+        return {ok:true, abrir:{tela:'invasao-sede', msg:m, cancelavel:true, botao:idBotao, args:{simular: b.acao === 'invasao-simular'}}};
+      }
+      case 'festa-planejar':
+        return {ok:true, abrir:{tela:'festa-plano', msg:m, cancelavel:true, botao:idBotao}};
+      /* A FURTIVA (23/11/2026): a investigação, a acusação e o deixar pra lá */
+      case 'roubo-investigar': {
+        const IV = TO.invasao, id = (m.dados || {}).roubo;
+        const r0 = IV.investigar(E, id, b.modo);
+        if(!r0.ok) return {ok:false, msg:r0.msg};
+        marcar();
+        const I = IV.INVESTIGAR[b.modo];
+        if(!I.dias){ resultadoDoRoubo(E, r0.r); m.consequencia = _t('Pagamos as imagens da câmera: a resposta tá no feed.'); }
+        else m.consequencia = b.modo === 'rua'
+          ? _t('A gente vai ouvir a rua. Em 30 dias a resposta chega, se chegar.')
+          : _t('O olheiro saiu atrás ({valor}). Em 7 dias ele volta.', {valor:U.dinheiro(I.custo)});
+        return {ok:true};
+      }
+      case 'roubo-acusar': {
+        const txt = TO.invasao.acusar(E, (m.dados || {}).roubo, b.alvo);
+        marcar();
+        m.consequencia = txt || _t('Esse assunto já passou.');
+        return {ok:true};
+      }
+      /* A NOSSA INVASÃO: o planejamento abre na casca; quem fecha é o fim dela */
+      case 'invasao-nossa-planejar': {
+        const a = TO.invasao.alvosDaNossa(E).find(x=>x.id === (m.dados || {}).alvo);
+        if(!a){ marcar(); m.consequencia = _t('Já passou.'); return {ok:true}; }
+        return {ok:true, abrir:{tela:'invasao-nossa', msg:m, cancelavel:true, botao:idBotao}};
+      }
+      case 'invasao-nossa-nao':
+        marcar();
+        m.consequencia = _t('Ficou quieto.');
+        return {ok:true};
+      case 'roubo-largar':
+        TO.invasao.largar(E, (m.dados || {}).roubo);
+        marcar();
+        m.consequencia = _t('Deixamos pra lá.');
+        return {ok:true};
+      case 'festa-ir':
+      case 'festa-simular': {
+        const P = TO.festaAniv.plano(E);
+        if(!P || P.feita){ marcar(); m.consequencia = _t('A festa já passou.'); return {ok:true}; }
+        return {ok:true, abrir:{tela:'festa-aniv', msg:m, cancelavel:true, botao:idBotao,
+                                args:{simular: b.acao === 'festa-simular'}}};
+      }
+      case 'festa-briga': {
+        const txt = TO.festaAniv.decidirBriga(E, m.dados || {}, idBotao);
+        if(txt === null) return {ok:false, msg:_t('Falta caixa pra trégua: {valor}.', {valor:U.dinheiro(TO.festaAniv.TREGUA_CUSTO)})};
+        marcar();
+        m.consequencia = txt;
+        return {ok:true};
+      }
+      case 'clube-festa': {
+        marcar();
+        const est = TO.festas.estoque(E); est.mosaico = (est.mosaico || 0) + 1;
+        m.consequencia = _t('Mosaico no estoque, por conta do clube: sobe no próximo jogo com a torcida no estádio.');
+        return {ok:true};
+      }
+      case 'clube-caravana': {
+        marcar();
+        const d = m.dados || {};
+        if(d.chave) (E.caravanaBancada = E.caravanaBancada || {})[d.chave] = true;
+        m.consequencia = _t('Caravana bancada pelo clube: sem custo de estrada, e o rateio de quem embarca vira receita.');
+        return {ok:true};
+      }
       /* a pauta solta do modo rápido (10/10/2026): o efeito é o da mesa */
       case 'pauta': {
         const r = decidirPauta(E, (m.dados||{}).item, idBotao);
@@ -6447,6 +7051,17 @@ TO.feed = (function(){
       case 'nada':
         marcar();
         return {ok:true};
+      /* O JOGO DA CIDADE NO 3D (o jogo 3D, 28/09/2026): "Ver na cidade"
+         abre o dia de jogo da praça — as torcidas do jogo, da sede ao
+         estádio, e a briga que o mundo sorteou entre elas, se teve */
+      case 'jogo-praca':
+        marcar();
+        return {ok:true, abrir:{tela:'jogo-praca', msg:m}};
+      /* O RECADO DO JOGO 3D (o dia livre, a panfletagem atacada; 07/10/2026):
+         a resposta é do jogo 3D (jogo3d.js `responder`) */
+      case 'jogo3d':
+        marcar();
+        return {ok:true, abrir:{tela:'jogo3d', msg:m, botao:idBotao}};
       /* SÓ PRA SAVE ANTIGO (19/09/2026): obra virou notícia sem botão
          no mesmo dia em que nasceu como decisão, mas um save feito
          no meio do caminho pode ter um cartão de obra ainda aberto —
@@ -6498,6 +7113,27 @@ TO.feed = (function(){
         /* a lista de alvos também dá pra fechar sem assaltar */
         return {ok:true, abrir:{tela:'tela-assalto', msg:m,
                                 cancelavel:true, botao:idBotao}};
+      /* O DIA DA OPERAÇÃO (30/09/2026): comandar abre a loja em 3D e só
+         responde no fim dela (`confirmarDecisao`); deixar a equipe fazer
+         e cancelar resolvem aqui */
+      case 'assalto-3d': {
+        const o = operacaoDe(E, m);
+        if(!o || o.feito || o.cancelado){ marcar(); return {ok:true}; }
+        return {ok:true, abrir:{tela:'assalto-3d', msg:m, args:{op:o.id}, cancelavel:true, botao:idBotao}};
+      }
+      case 'assalto-simular': {
+        marcar();
+        const o = operacaoDe(E, m);
+        if(!o || o.feito || o.cancelado) return {ok:true};
+        m.consequencia = assaltoSimulado(E, o).texto;
+        return {ok:true};
+      }
+      case 'assalto-cancelar': {
+        marcar();
+        const o = operacaoDe(E, m);
+        if(o && !o.feito){ o.cancelado = true; m.consequencia = _t('Operação cancelada. A equipe voltou pra sede.'); }
+        return {ok:true};
+      }
       case 'iniciar-partida':
         /* O DIA COMEÇA, A BOLA NÃO (correção do dono, 20/08/2026): este
            botão abre o ITINERÁRIO — concentração, pista, arredores. A
@@ -6516,6 +7152,15 @@ TO.feed = (function(){
         return {ok:true};
       case 'ciente':
         marcar();
+        return {ok:true};
+      /* o convite do tutorial (18/11/2026; `E.tutorial` é o do tutorial
+         antigo, de save velho — o novo mora em `E.tutorialNovo`) */
+      case 'tutorial-abrir':
+        marcar(); E.tutorialNovo = 'visto';
+        return {ok:true, abrir:{tela:'tutorial'}};
+      case 'tutorial-nao':
+        marcar(); E.tutorialNovo = 'nao';
+        m.consequencia = _t('Fechado, chefe. O tutorial fica no menu Jogo.');
         return {ok:true};
       case 'investida-cidade':
         PL().definirInvestida(E, b.args.chaveJogo, {alvo:b.args.alvo, como:'arredores', olheiro:null});
@@ -6737,6 +7382,8 @@ TO.feed = (function(){
         return {ok:true, abrir:{tela:'cena-acao', args:{cena:{
           cena: d.cena === 'praca' ? 'praca' : 'rua', acao:'atacar',
           escalacao: nucleo, efetivoRival: viajaram,
+          /* a praça da sub-sede (o jogo 3D só tem a nossa em 3D) */
+          foraDeCasa: d.cidade && d.cidade !== E.torcida.mapa ? d.cidade : null,
           alvo:{torcidaId:rival.id, nome:rival.nome, deQuem:rival.nome,
                 tipo:'caravana', cena: d.cena === 'praca' ? 'praca' : 'rua',
                 bairro:TO.financeiro.nomeCidade(d.cidade),
@@ -7071,10 +7718,10 @@ TO.feed = (function(){
   }
 
   return {_filialSugestaoDeHoje: filialSugestaoDeHoje, _filialDeHoje: filialDeHoje, _quemAtacaASubsede: quemAtacaASubsede, INTERVALO_DROP, tbtDaSemana, lembrancasDe, anotarLazer, lazerDeOntem,
-          propor, dropar, pendentes, travado, decisaoAberta,
+          propor, dropar, pendentes, travado, decisaoAberta, pautaClubeParaTela, decidirPautaClube, reuniaoClubeDeHoje, ofertaDoClubeHoje, aniversariosDeHoje,
           abertura, eventosDoDia, emboscadaDaViagem,
           mundoDeHoje,
-          registrarConfronto, responder, marcarResposta, responderAniversario, responderFestaDaPauta, convitesDe, responderConvite, pautaFestas, pautaAniversarios, pautaAssalto, fecharPautaAssalto,
+          registrarConfronto, responder, marcarResposta, responderAniversario, responderFestaDaPauta, convitesDe, responderConvite, pautaFestas, pautaAniversarios, pautaAssalto, fecharPautaAssalto, fecharPautaFesta, mensagemBrigaNaFesta, invasaoDeHoje, investigacaoDeHoje, sugestaoDeInvasaoHoje, diaDaReuniao,
           mensagemDe, mensagensNaoLidas, lerMensagens, ganchos, responderMensagemDe,
           curtidasDe, curtimos, nossaCasaNoFeed, partidaPendente, publicarAgendadas, postDoJornal, brigasDoMundoHoje, JORNAIS,
           oculto, podeEsconder, naturezaDe, perfilDe, pararDeSeguir, voltarASeguir, mostrarMenos, mostrarNormal,
@@ -7084,9 +7731,9 @@ TO.feed = (function(){
           abrirLote, fecharLote,
           avisoDoOlheiro, nivelDaCampana,
           alvoDaDefesa, encerrarPartida, pautaDosJogos, pautaDaCidade, semanaDeHoje,
-          statusDeHoje, eixosDoDia, reuniaoDeHoje, bairroDeHoje, planoDosBairros, cenaDoBairro, alvoContra,
+          statusDeHoje, eixosDoDia, reuniaoDeHoje, bairroDeHoje, planoDosBairros, cenaDoBairro, escolherRival, bairroDaTurma,
           caixaReuniao, pautar, pautaAberta, decidirPauta, fecharReuniao,
-          mesaDaReuniao, pautaBote, boteDeHoje, assaltoDeHoje, assaltoSimulado, textoDaOperacao, diaLivre, alvoDoBar, alvoDaCasa,
+          mesaDaReuniao, pautaBote, boteDeHoje, assaltoDeHoje, assaltoSimulado, textoDaOperacao, diaLivre, proximoDiaLivre, alvoDoBar, alvoDaCasa,
           pautaAproximacao, pautaPaz, pautaAfastar,
           linhaDeConsequencia, nomeDaCena, NOME_DIA,
           SOFRIDO, previaDaBriga,

@@ -46,7 +46,11 @@ TO.porrada = (function(){
       semLuta:   [_t('Ninguém desceu')],
       arquibancada:[_t('O setor se pegou')],
       apoio:     [_t('Desceu junto')],
-      padrao:    [_t('O pau do dia')]
+      padrao:    [_t('O pau do dia')],
+      /* a polícia no meio da briga (dono, 14/11/2026) */
+      apartou:   [_t('A polícia apartou')],
+      choque:    [_t('O choque entrou')],
+      gas:       [_t('Efeito moral')]
     },
 
     /* 2 · manchete
@@ -109,6 +113,23 @@ TO.porrada = (function(){
       semLuta:[
         _t('A {A} quebrou tudo e foi embora sem achar ninguém'),
         _t('A {A} chegou, quebrou e ninguém desceu pra segurar')
+      ],
+      /* A POLÍCIA APARTOU (dono, 14/11/2026): a cena acabou com a linha
+         da PM no meio. {A} é quem tinha menos caídos na hora. */
+      apartada:[
+        _t('A PM entrou no meio e separou {A} e {B} quando a melhor era da {A}'),
+        _t('A polícia apartou a briga, e quem saía na frente era a {A}'),
+        _t('A {A} levava a melhor sobre a {B} quando a PM fez linha no meio')
+      ],
+      /* apartada com a mesma conta de caídos dos dois lados */
+      apartadaEmpate:[
+        _t('A PM apartou {A} e {B} com a conta empatada'),
+        _t('A polícia entrou no meio e a briga de {A} e {B} ficou sem dono')
+      ],
+      /* apartada sem ninguém no chão */
+      apartadaSemQueda:[
+        _t('A PM chegou antes da primeira queda e separou {A} e {B}'),
+        _t('A polícia se pôs no meio de {A} e {B} e ninguém foi pro chão')
       ],
       /* a polícia levou gente demais */
       cadeia:[
@@ -265,7 +286,38 @@ TO.porrada = (function(){
          Com um olho só, a derrota em menor número saía dizendo que
          quem venceu é que estava em desvantagem. */
       menosGanhou:[_t('Foi {onde}. A {A} era {nA} contra {nB} e mandou embora do mesmo jeito.')],
-      menosPerdeu:[_t('Foi {onde}. A {B} era {nB} contra {nA} e não teve como segurar a {A}.')]
+      menosPerdeu:[_t('Foi {onde}. A {B} era {nB} contra {nA} e não teve como segurar a {A}.')],
+      /* apartada: a conta de cada lado, sem dizer que alguém venceu */
+      apartada:[_t('Foi {onde}, {nA} de um lado e {nB} do outro. Na hora em que parou, {fAtxt} da {A} e {fB} da {B}.')],
+      apartadaSemQueda:[_t('Foi {onde}, {nA} de um lado e {nB} do outro, e ninguém ficou no chão.')]
+    },
+
+    /* 3b · A FRASE DA POLÍCIA (dono, 14/11/2026: "explicar a ação da
+       polícia também no meio da briga, sempre condizente com o que
+       realmente aconteceu"). Vai depois do olho, e só diz o que a cena
+       anotou (`dados.pm`): uma frase pro fato mais forte — apartou, o
+       choque, o reforço, a bomba, o pedido de reforço, a linha, a ordem de
+       dispersar — e, se ela jogou bomba e a frase não é a da bomba, mais
+       uma. Briga simulada não tem `pm`, e não ganha frase nenhuma. */
+    pm:{
+      apartouViatura: n => _tn(n, 'A viatura chegou no meio da confusão, {n} PM fez linha entre os dois lados e a briga parou ali.',
+                                  'A viatura chegou no meio da confusão, {n} PMs fizeram linha entre os dois lados e a briga parou ali.'),
+      apartouAPe: n => _tn(n, 'O reforço da PM entrou no setor, {n} PM fez linha entre as duas torcidas e a briga parou ali.',
+                              'O reforço da PM entrou no setor, {n} PMs fizeram linha entre as duas torcidas e a briga parou ali.'),
+      choque: () => _t('O cordão rompeu e a tropa de choque entrou dispersando os dois lados.'),
+      carga: () => _t('O cordão rompeu e a PM partiu pra cima dos dois lados.'),
+      reforcoNoMeio: n => _tn(n, 'O reforço chegou com {n} PM pra apartar, mas não foi ele que acabou a briga.',
+                                 'O reforço chegou com {n} PMs pra apartar, mas não foi ele que acabou a briga.'),
+      reforcoCarga: n => _tn(n, 'O reforço chegou e {n} PM desceu dispersando os dois lados.',
+                                'O reforço chegou e {n} PMs desceram dispersando os dois lados.'),
+      gas: n => _tn(n, 'A PM jogou {n} bomba de efeito moral no meio da confusão.',
+                       'A PM jogou {n} bombas de efeito moral no meio da confusão.'),
+      /* (sem dizer se foi antes ou depois: a bomba sai em qualquer hora da briga) */
+      gasTambem: n => _tn(n, 'Teve também {n} bomba de efeito moral da PM no meio da confusão.',
+                             'Teve também {n} bombas de efeito moral da PM no meio da confusão.'),
+      acuada: () => _t('Em minoria, a PM fechou em bloco e pediu reforço.'),
+      linha: () => _t('A PM mandou dispersar e avançou em linha.'),
+      dispersar: () => _t('A PM mandou dispersar.')
     },
 
     /* 4 · as notas das outras brigas do dia (o card aberto) */
@@ -450,6 +502,10 @@ TO.porrada = (function(){
   /* A TABELA FICA EM PORTUGUÊS e a conta do bairro repetido também
      (ela compara com o texto de lá); o que sai pra tela é traduzido.
      `nua` devolve o lugar sem a preposição, pra tarja. */
+  /* (o estádio low-poly é arquibancada como os outros, no jornal) */
+  for(const id in ((typeof TO !== 'undefined' && TO.dados && TO.dados.estadiosLowPoly) || {})){
+    NOMES_CENA[id] = NOMES_CENA['estadio-40']; SEM_BAIRRO.push(id); GRUPO_CENA[id] = GRUPO_CENA['estadio-40']; LUGAR_CENA[id] = LUGAR_CENA['estadio-40'];
+  }
   const ondeDe = (d, nua) =>{
     const c = d.cena || '';
     const nome = nua ? _t(LUGAR_CENA[c] || 'rua') : _t(NOMES_CENA[c] || 'na rua');
@@ -478,7 +534,12 @@ TO.porrada = (function(){
     /* empate é ninguém levar a melhor: a briga aconteceu e as duas
        fichas saíram parecidas */
     const houveBriga = !d.semResistencia && (fA || fB || nA);
-    const empate = houveBriga && fA === fB && !ganhamos;
+    /* a ação da PM que a cena anotou (briga simulada não tem) */
+    const pm = d.pm && d.pm.tinha ? d.pm : null;
+    const apartou = !!(pm && pm.apartou) && !d.semResistencia;
+    /* (apartada com a mesma conta dos dois lados não tem vencedor, mesmo
+       que a régua da cena tenha dado o desempate pra um deles) */
+    const empate = houveBriga && fA === fB && (!ganhamos || apartou);
     const venc = d.semResistencia ? b : empate ? null : (ganhamos ? a : b);
     const perd = d.semResistencia ? a : empate ? null : (ganhamos ? b : a);
 
@@ -509,6 +570,8 @@ TO.porrada = (function(){
     };
     /* "1 feridos" não existe: a palavra acompanha o número */
     v.plA = v.fA === 1 ? _t('ferido') : _t('feridos');
+    /* ("0 feridos da X" não se escreve: nenhum ferido) */
+    v.fAtxt = v.fA ? v.fA + ' ' + v.plA : _t('nenhum ferido');
     /* o aliado escoltado entra na manchete de apoio */
     if(d.aliado) v.AL = d.aliado.nome;
 
@@ -518,6 +581,10 @@ TO.porrada = (function(){
                  /* o camburão passa na frente do lugar: quem foi preso
                     é a notícia, a arquibancada é só o endereço */
                  : presos >= 4 ? CH.cadeia[0]
+                 /* a polícia que acabou a briga, ou o choque que entrou */
+                 : apartou ? CH.apartou[0]
+                 : pm && pm.choque ? CH.choque[0]
+                 : pm && pm.gas >= 2 ? CH.gas[0]
                  : d.aliado ? CH.apoio[0]
                  : /^estadio-/.test(d.cena||'') ? CH.arquibancada[0]
                  : (cond === 'vitoriaMenos' || cond === 'apanhouMenos') ? CH.menos[0]
@@ -534,18 +601,39 @@ TO.porrada = (function(){
     const daCena = (venc && !d.semResistencia && MOLDES.mancheteCena[grupo] &&
                     MOLDES.mancheteCena[grupo][ganhamos ? 'vitoria' : 'derrota'])
                    || [];
+    /* A BRIGA APARTADA TEM A MANCHETE DELA: quem acabou foi a PM, e dizer
+       "passou o trator" de uma briga que a polícia parou seria mentir */
+    const semQueda = apartou && fA + fB === 0;
     const manchete = encher(
-      proxima(MOLDES.manchete[cond].concat(daCena), 'manchete'), v);
+      apartou ? proxima(MOLDES.manchete[semQueda ? 'apartadaSemQueda' : empate ? 'apartadaEmpate' : 'apartada'], 'manchete')
+              : proxima(MOLDES.manchete[cond].concat(daCena), 'manchete'), v);
 
     /* ---- olho ---- */
     const O = MOLDES.olho;
-    const olho = encher(
+    let olho = encher(
       d.semResistencia ? O.semLuta[0]
+      : semQueda ? O.apartadaSemQueda[0]
+      : apartou && !presos ? O.apartada[0]
       : empate ? O.empate[0]
       : cond === 'vitoriaMenos' ? O.menosGanhou[0]
       : cond === 'apanhouMenos' ? O.menosPerdeu[0]
       : presos ? O.comPresos[0]
       : O.completo[0], v);
+    /* a frase da polícia, pelo fato mais forte que a cena anotou */
+    if(pm && !d.semResistencia){
+      const PMF = MOLDES.pm, n = pm.pms || 0;
+      let frase = null, daBomba = false;
+      if(apartou) frase = (pm.aPe ? PMF.apartouAPe : PMF.apartouViatura)(n);
+      else if(pm.choque) frase = PMF.choque();
+      else if(pm.reforco && n) frase = (pm.noMeio ? PMF.reforcoNoMeio : PMF.reforcoCarga)(n);
+      else if(pm.rompido) frase = PMF.carga();
+      else if(pm.gas){ frase = PMF.gas(pm.gas); daBomba = true; }
+      else if(pm.acuada) frase = PMF.acuada();
+      else if(pm.degrau >= 2) frase = PMF.linha();
+      else if(pm.degrau >= 1) frase = PMF.dispersar();
+      if(frase) olho += ' ' + frase;
+      if(frase && pm.gas && !daBomba) olho += ' ' + PMF.gasTambem(pm.gas);
+    }
 
     return {
       cabeca:{

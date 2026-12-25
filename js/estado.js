@@ -8,7 +8,8 @@ window.TO = window.TO || {};
 
 TO.estado = (function(){
   const U = TO.util;
-  const CHAVE = 'torcida-organizada:save';
+  /* (a página de teste da cidade 3D, cidade3d.html, guarda o save dela à parte: `TO.chaveDoSave`) */
+  const CHAVE = TO.chaveDoSave || 'torcida-organizada:save';
   /* versão 2: o jogo novo — sem tensão, feed só com o esqueleto.
      Save da versão 1 não abre aqui de propósito. */
   const VERSAO = 2;
@@ -123,8 +124,53 @@ TO.estado = (function(){
     if(TO.almanaque) TO.almanaque.tirarFoto(E);
     sortearProximoJogo(E);
     lancar(E, _t('Caixa inicial'), 0);
+    adiantarAteOPrimeiroJogo();
     mudou();
     return E;
+  }
+
+  /* O JOGO COMEÇA PERTO DO PRIMEIRO JOGO (dono, 18/11/2026: "A data de
+     início do jogo deve ter menos mensagens e deve iniciar mais próximo
+     do primeiro jogo do time da temporada"). A partida abria em 05/01, e
+     o primeiro jogo do clube costuma cair em fevereiro: eram semanas de
+     espera com dicas e avisos. Agora ela abre na segunda-feira da semana
+     do primeiro compromisso (o jogo, ou a saída da caravana quando é
+     fora) — na semana anterior se ele cair antes da quinta, pra sobrar
+     tempo de planejar. As semanas puladas correm de verdade, caladas
+     (o feed ainda não estreou): os jogos dos outros, as tabelas, o mundo.
+     O que é da torcida volta ao que era no começo — o caixa, o extrato,
+     os fechamentos, a moral e o prestígio, o expediente (que fica parado
+     durante o pulo) — e do feed só fica o que nasceu no dia em que a
+     partida abre. */
+  function adiantarAteOPrimeiroJogo(){
+    const meu = E.torcida && E.torcida.clubeId && TO.mundo.time(E.torcida.clubeId);
+    if(!meu || !E.temporada || !TO.competicoes.agendaDoClube) return;
+    const emDias = j => (j.semana-1)*7 + (j.dia-1);
+    const ag = TO.competicoes.agendaDoClube(E, meu.id).filter(j => j.semana && j.dia).sort((a, b) => emDias(a) - emDias(b));
+    if(!ag.length) return;
+    const j = ag[0];
+    const viagem = TO.financeiro.diasDaViagem ? TO.financeiro.diasDaViagem(E, j) : [];
+    const ev = Math.min(emDias(j), ...viagem);
+    let alvo = ev - (ev % 7);
+    if(ev - alvo < 3) alvo -= 7;
+    if(alvo <= 0) return;
+    const guarda = {dinheiro:E.dinheiro, indicadores:Object.assign({}, E.indicadores), expediente:E.expediente,
+                    membros:E.membros.length};
+    E.expediente = {};
+    E.inicioAbs = alvo;
+    let voltas = 0;
+    while((E.data.absoluto || 0) < alvo && voltas++ < 400) avancarDia();
+    E.expediente = guarda.expediente;
+    E.dinheiro = guarda.dinheiro;
+    E.indicadores = guarda.indicadores;
+    E.historicoIndicadores = [];
+    E.transacoes = [];
+    E.resumoMes = {}; E.mesCorrente = null; E.ultimoFechamento = null; E.ultimaSemana = null;
+    E.historicoSemanas = []; E.caixaAberturaSemana = E.dinheiro; E.semanasNoVermelho = 0;
+    if(E.acoes) E.acoes.feitas = [];
+    E.feed = (E.feed || []).filter(m => m.quando && m.quando.abs === alvo);
+    E.feedFila = (E.feedFila || []).filter(m => m.quando && m.quando.abs === alvo);
+    lancar(E, _t('Caixa inicial'), 0);
   }
 
   /* -------------------------------------------------------
@@ -514,6 +560,17 @@ TO.estado = (function(){
 
     /* o dia que começa agora */
     E.acoes.usadas = 0;
+    /* as panfletagens do dia: quem vai desfazer a de quem (antes do
+       expediente: a nossa desfeita não recruta) — js/mundo/dominio.js */
+    if(TO.dominio && TO.dominio.panfletagensDoDia){
+      try{ TO.dominio.panfletagensDoDia(E); }
+      catch(err){ if(window.console) console.error('[dia] as panfletagens:', err); }
+    }
+    /* e as rodas nossas que a rival vai atacar hoje (o jogo 3D avisa na hora) */
+    if(TO.dominio && TO.dominio.rodasDaIA){
+      try{ TO.dominio.rodasDaIA(E); }
+      catch(err){ if(window.console) console.error('[dia] as rodas:', err); }
+    }
     rodarExpediente(E);
     TO.membros.passarDia(E);
 
@@ -1070,6 +1127,8 @@ TO.estado = (function(){
     E.feedFila = (E.feedFila || []).filter(m => m.kind !== 'entrevista');
     /* save de antes de 13/11/2026 já passou da estreia */
     if(E.estreou === undefined) E.estreou = true;
+    /* (e quem já estreou não recebe as dicas do começo no meio da temporada) */
+    if(E.dicasDoComeco === undefined) E.dicasDoComeco = E.estreou === false ? 0 : 3;
     /* o detalhista deixou de existir (13/11/2026): todo save vira rápido */
     E.modo = 'rapido';
     /* a ideologia saiu (13/11/2026): as regras fixas valem pra todo save */

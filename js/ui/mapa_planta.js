@@ -177,7 +177,7 @@ TO.mapaPlanta = (function(){
     if(!im){
       im = new Image();
       im.decoding = 'async';
-      im.src = IMG('img/mapas/' + cid + '.webp');
+      im.src = IMG((TO.semFeed ? '../' : '') + 'img/mapas/' + cid + '.webp');
       imagens.set(cid, im);
     }
     if(!im.complete){

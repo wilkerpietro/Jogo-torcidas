@@ -64,6 +64,8 @@ TO.mapaCaravana = (function(){
       const sobra = abaixo ? h - (H - py) : h - py;
       caixa.style.marginBottom = abaixo && sobra > 0 ? (sobra + 8) + 'px' : '';
       caixa.style.marginTop = !abaixo && sobra > 0 ? (sobra + 8) + 'px' : '';
+      /* o cartão inteiro à vista: a coluna do dia rola até ele (os botões ficavam abaixo da dobra) */
+      requestAnimationFrame(()=>{ if(b.isConnected && b.scrollIntoView) b.scrollIntoView({block:'nearest', behavior:'smooth'}); });
     });
     return b;
   }
