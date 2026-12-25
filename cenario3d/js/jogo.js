@@ -48622,13 +48622,26 @@ TO.diaJogo.combate = (function(){
       const o = Fr.proj(cx, cy); if(o) cantos.push({id, c:o.s, c0:o.s, ms});
     }
     const perto = (it, dv) => Math.abs(dif(it.c, dv.c)) < L/4;
-    /* o ponto novo tem de cair em degrau: anda no mesmo sentido até achar */
+    /* o ponto novo tem de cair em degrau: anda no mesmo sentido até achar — sem passar de divisória da visitante
+       (Vila Belmiro, 25/12/2026, o teste das cenas: o curral da visitante, colado no vão sem arquibancada do prédio da
+       esquina, não cabia o bonde; empurrada pra dentro do vão, a visitante andava pra frente até achar degrau, passava
+       por cima da divisória dela e nascia no lance do outro lado do canto, fora do curral). Batendo numa divisória
+       antes de achar degrau, procura pro outro lado; sem degrau nenhum, fica onde estava */
+    const temDegrau = it => { const p = Fr.em(it.c, it.d); return Fr.temArquibancada(it.c) && (Aq.ok(p.x, p.y) || Aq.perto(p.x, p.y, 40)); };
     const assentar = (it, sentido) => {
-      for(let k = 0; k < 30; k++){
-        const p = Fr.em(it.c, it.d);
-        if(Fr.temArquibancada(it.c) && (Aq.ok(p.x, p.y) || Aq.perto(p.x, p.y, 40))) return;
-        it.c = mod(it.c + sentido*PASSO);
+      const ini = it.c, bs = divs.map(dv => dv.c);
+      /* (alguma divisória entre `ini` e `ate`, andando no sentido `sen`?) */
+      const cruza = (ate, sen) => { const y = mod((ate - ini) * sen); return bs.some(b => { const x = mod((b - ini) * sen); return x > 0 && x <= y; }); };
+      for(const sen of [sentido, -sentido]){
+        it.c = ini;
+        for(let k = 0; k < 30; k++){
+          if(temDegrau(it)) return;
+          const prox = mod(it.c + sen*PASSO);
+          if(cruza(prox, sen)) break;
+          it.c = prox;
+        }
       }
+      it.c = it.c0;
     };
     const empurrar = (it, alvo, sentido) => { it.c = mod(alvo); it.mexeu = true; assentar(it, sentido); };
     /* a visitante maior que o curral: as divisórias abrem pros dois lados */

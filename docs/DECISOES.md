@@ -19171,6 +19171,114 @@ Aquela linha é dividida com o Allianz Parque e o Nilton Santos (`soFora`); as c
 - Na comparação de cima, a boca e as beiras da cobertura aparecem mais ao norte no satélite que no modelo: é o desvio da
   câmera, não erro de medida.
 
+## Vila Belmiro pelas fotos do dono (24/12/2026)
+
+**O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que não fazem sentido". Sem perguntar nada:
+decidir, documentar e ir até o fim.
+
+**As fotos.** São dez: cinco de dentro (zip_interna_1 a 5) e cinco de fora (zip_externa_1 e web_externa_2, 4, 5 e 6), mais os
+dois satélites (o de perto, a 3 px/m, e o de longe, a 1 px/m).
+- **Descartada:** a zip_interna_3. Não é a Vila de hoje: é a imagem do projeto da "Nova Vila", com a curva de dois andares de
+  camarote e o telão no telhado, e nada disso existe no satélite.
+- **Descartadas só pro fundo da Tiradentes:** as três aéreas antigas (zip_externa_1, web_externa_2 e web_externa_6). Nelas o
+  fundo da Tiradentes ainda é o degrau de cimento com o placar no chão, e o patrocinador é o de outra época. Delas valem a
+  fachada, a Dom Pedro, a laje e a José de Alencar, que o satélite confirma.
+- **Usadas pouco:** a zip_interna_1 (2016) e a zip_interna_4 (2021). São de antes da Tiradentes de cadeira, com o "SANGUE"
+  pintado, e valem só pra Dom Pedro e pra José de Alencar.
+- **Valeram inteiras:**
+  - a zip_interna_5 e a zip_interna_2: a Tiradentes de hoje, de cadeira preta, com as duas escadas amarelas e o telão no alto
+    do muro de trás, numa armação de ferro. Mostram também a Dom Pedro, com a fileira de camarotes de vidro entre a térrea e a
+    social;
+  - a web_externa_4: a fachada redonda do canto da Tiradentes com a Dom Pedro, de perto;
+  - a web_externa_5: a aérea do canto da Dom Pedro com a José de Alencar, com o prédio de cinco andares do canto e a torre
+    antiga de ferro atrás da José de Alencar.
+
+**O quadro.** O satélite foi girado pro campo e conferido lado a lado, com grade de 2, 5 e 10 m.
+- **O norte.** No quadro do levantamento (rumo 27,8) o campo sai torto 4,6° no sentido do relógio. O norte de verdade é 32,4°
+  (o mapa do OSM dá 32,6°).
+- **O meio do campo.** Não cai no centro das marcas do dono: fica 5,5 m pra direita e 2,5 m pra cima, no rumo do
+  levantamento. O satélite de longe dá 5,75 m e 3 m.
+- **A ficha agora está no quadro do campo de verdade.** As ruas do OSM caem em cima do satélite sem andar nada. A Tiradentes
+  passa a 4 m do muro da curva; a José de Alencar corre enviesada junto com o muro de trás da arquibancada.
+- **A chave nova.** Os arredores andam esse tanto com `ajusteArredores: { meioDoCampo: [5,5, 2,5] }` na ficha. A chave é
+  nova em `arredores_marcas.mjs` e opcional: as marcas, as ruas, os prédios e o corte andam isso de volta antes de girar.
+  - Sem ela, nada muda. O Nilton Santos e o Beira-Rio, assados antes e depois, saem com 0 pixel diferente nas quatro imagens
+    dos arredores, e o webp sai igual byte a byte.
+  - As duas pontes do canal da linha de AJUSTES da Vila foram levadas pro quadro novo: (12, 214)–(0, 252) virou
+    (−10,5, 211,3)–(−25,5, 248,3), e (200, 116)–(204, 148) virou (184,8, 128,7)–(186,2, 161).
+
+**O que mudou, com as medidas (no quadro novo, em metros do meio do campo).**
+- **O gramado** é torto pro estádio: vai até u 54 à direita, −59,6 à esquerda, 38,3 em cima e −40 embaixo.
+- **A Tiradentes.**
+  - Era degrau de cimento com o placar no chão na frente. Agora é cadeira preta, de u 54 ao muro de fora (u 73,5). O degrau é
+    escuro, como no satélite e nas aéreas.
+  - Tem as duas escadas amarelas (v +21 e −22,5, de 2,4 m) e a faixa clara do corredor.
+  - O telão fica no alto do muro de trás, na armação de ferro, de v −8,6 a +4,2. A sombra dele no gramado (u 41,5 a 52,5, v
+    −7,5 a +4,5) confere.
+  - Os cantos de fora têm raio 22. O de baixo tem o centro em (51,5, −34) e chega a v −56; o primeiro desenho punha −58, e o
+    satélite ampliado mostra −56.
+  - O canto de dentro de baixo é apertado (b 43,5, r 5), pra primeira coluna da curva sair em pé encostada na ponta da social
+    da Dom Pedro (u 48,3). Assim o chão é um só sem piso inventado. Os muros soltos em diagonal do primeiro desenho sumiram.
+  - Na fachada redonda: SANTOS FUTEBOL CLUBE no alto, o nome do estádio no meio e os três mastros finos em cima.
+- **A Princesa Isabel**, da curva pro fundo:
+  - os blocos descobertos de cadeira preta, de u 46 a 18,4, com as escadas amarelas em u 50,8, 43,75, 37,5, 26,25 e 18,9 e a
+    fileira de camarotes de v 53,5 a 56,5;
+  - o lance debaixo da laje (u 18,4 a −25,5; a laje de v 46,5 a 62,5, a 17,5 m);
+  - a social azul-marinho (u −25,5 a −45,5), com as duas bocas (u −42 e −34) e a escada amarela (u −37);
+  - a visitante de cimento (u −45,5 a −57), com as duas escadas amarelas juntas (u −47,6 e −50,1);
+  - o prédio branco do canto (u −66 a −54, v 38 a 60).
+- **A Dom Pedro.**
+  - A térrea é branca (v −40 a −45). Entre ela e a social, a fileira de camarotes de vidro com a grade branca em cima.
+  - A social é escura (v −46 a −60), com as quatro bocas de moldura clara em u −43, −11, 6,7 e 41,7 (antes estavam 5 m pro
+    lado) e a escada amarela de cada uma.
+  - No alto, o camarote superior de vidro, a faixa branca das bandeiras, o telhado e a grade de ferro com os cinco
+    refletores.
+  - Acaba em u 48,3, no muro branco da ponta, e faz a volta no canto da José de Alencar.
+  - Lá fica o **prédio do canto**, novo. No satélite é o telhado cinza em diagonal, de (−82, −42) a (−66, −59), encostado no
+    fundo da social; na aérea são cinco andares brancos, com as faixas escuras das janelas e as antenas. É um telhado em
+    polígono de 16 m que fica na cena (não na cobertura).
+- **A José de Alencar.**
+  - Na frente, a fileira coberta debaixo da marquise branca (v +23 a −31).
+  - Atrás, a cadeira cinza com a escada amarela larga em v −3. O muro de trás é enviesado como a rua: u = −74,3 + 0,15 v, ou
+    seja, 5 m de fundo na ponta da Princesa Isabel e 14 m na da Dom Pedro.
+  - O FORÇA pintado saiu: não aparece no satélite nem nas fotos.
+  - A torre antiga do placar agora é a caixa de ferro enferrujado de tampo claro da aérea, e não mais uma placa.
+- **O jogo.** As torcidas ficam onde estavam:
+  - a Torcida Jovem no meio da Tiradentes (−14° a 6°);
+  - a Sangue Jovem no canto da Tiradentes com a Princesa Isabel (45° a 54°);
+  - o 3º escalão nos blocos (57° a 82°);
+  - a visitante, agora certinha no degrau de cimento da Princesa Isabel (137,5° a 143°).
+
+**A conferência.** Dentro: "chão: um só · marcadores fora da ilha maior: nenhum" (13,474 px/m). Arredores: "2816×2240 · 4,636
+px/m · 512 lotes, 512 casas, 0 falhas · caminho até o portão: todos". Os três portões ficam onde o dono marcou: a visitante
+na José de Alencar perto da ponta da Princesa Isabel, e o Santos no meio da Tiradentes e na Princesa Isabel atrás dos blocos.
+
+**O que ainda é diferente, e por quê.**
+- **A fachada redonda.** Na foto, a faixa preta das janelas só aparece dos lados; no meio fica o escudo, e embaixo os portões
+  de listras pretas e brancas. No modelo a faixa dá a volta inteira, porque o `faixasFundo` vale pro trecho todo, e não tem o
+  escudo nem as listras.
+- **O fundo da José de Alencar.** Nas fotos tem as placas brancas dobradas em ziguezague; no modelo é parede lisa.
+- **O prédio do canto** é um prisma com duas faixas, e não os cinco andares redondos de janelas. No satélite, as fileiras de
+  verdade acabam a uns 19 m de (−55, −36); a social do modelo vai até 24, e o prédio fica por fora dela.
+- **As frases da faixa branca** da Dom Pedro não estão escritas.
+- **A ponta oeste da Princesa Isabel.** Na aérea do canto (web_externa_5) ela parece de cadeira escura; o satélite mostra o
+  cimento claro. Ficou o satélite.
+- **As casas dos arredores** são as do gerador, nos lotes do mapa.
+- **A planta do Blender.** O `arredores/estadio-vila-belmiro.pontos.mjs` e o satélite dela continuam no quadro do levantamento
+  (rumo 27,8, no centro das marcas). Antes de montar a planta da Vila, é preciso gerá-los de novo no quadro novo, ou dar neles
+  o mesmo giro e a mesma andada.
+
+## A visitante não pula a divisória (25/12/2026)
+
+**O achado.** Na Vila Belmiro, o teste das cenas deu "estádio FALHOU". A Garra do Tigre, com 10 discos, nasceu a 155–158°, e nenhum disco ficou dentro da faixa da ficha [137.5, 143] (±6°). O ponto do setor estava certo (140°). Quem tirou a visitante do curral foi a abertura de espaço do jogo (`abrirEspacoNaArquibancada`, "A torcida grande abre espaço").
+
+Um registro temporário no jogo mostrou como. O curral visitante tem uns 5° de alambrado e fica colado no vão sem arquibancada do prédio da esquina (144° a 152°, `frenteSem`). Ele não cabia o bloco, nem com o vão dos dois lados. As divisórias abriram (div_v1 141° → 140°, div_v2 146° → 148°, no alambrado), e a cascata empurrou a visitante pra 143,6°, já dentro do vão. Ali, `assentar` andou pra frente até achar degrau: passou por cima da divisória da própria visitante e parou a 155°, no lance do outro lado do canto.
+
+**O que mudou** (jogo.js, `assentar`, dentro de `abrirEspacoNaArquibancada`). O ponto novo continua andando no mesmo sentido até achar degrau, mas não atravessa divisória da visitante. Se bate numa antes de achar, procura pro outro lado; sem degrau nenhum, fica onde estava. As grades de escanteio não entram nessa conta (não separam lado nenhum, como já dizia o código).
+
+**Conferido.** Na Vila Belmiro, a visitante ficou a 139°, 11/11 dentro da faixa, e os arredores passaram sem alerta. A cena do estádio dos outros 9 já no jogo (Castelão, Presidente Vargas, Maracanã, Mineirão, Beira-Rio, Arena do Grêmio, Moisés Lucarelli, Allianz Parque e Neo Química Arena) foi rodada de novo: 9 de 9 OK.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

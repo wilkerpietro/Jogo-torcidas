@@ -31,7 +31,7 @@
    por tipo e lado: { 'chegada:visitante': { de, nota } } pega as marcas
    desse dono cujo recado tem o texto), `soFora`, `calcadao` (a largura do
    calçadão em volta do estádio, 12 m), `pisos`, `tiras`, `entorno`,
-   `predios`.
+   `predios`, `meioDoCampo` (abaixo).
    ========================================================= */
 import { solidoDe } from './arredores_padrao.mjs';
 import { preparar } from './arredores.mjs';
@@ -99,7 +99,9 @@ export const AJUSTES = {
   'estadio-neo-quimica-arena': { soFora: true }, 'estadio-allianz-parque': { soFora: true }, 'estadio-nilton-santos': { soFora: true },
   /* Vila Belmiro: a Avenida Senador Pinheiro Machado tem o canal no meio, e o mapa não traz as pontes; as duas que ficam
      perto do estádio (na Rua Delfino Stockler de Lima e na altura da Rua Marechal José Olintho de Carvalho) entram à mão */
-  'estadio-vila-belmiro': { pisos: [{ pts: [[12, 214], [0, 252]], larg: 9, cor: '#8a8a8c' }, { pts: [[200, 116], [204, 148]], larg: 9, cor: '#8a8a8c' }] },
+  /* (no quadro da ficha refeita pelas fotos do dono, 24/12/2026: o campo de verdade, girado 4,6 graus e com o meio do campo
+     no (0, 0) — `meioDoCampo` na ficha) */
+  'estadio-vila-belmiro': { pisos: [{ pts: [[-10.5, 211.3], [-25.5, 248.3]], larg: 9, cor: '#8a8a8c' }, { pts: [[184.8, 128.7], [186.2, 161]], larg: 9, cor: '#8a8a8c' }] },
   /* OS ESTÁDIOS DE DOIS CLUBES (dono, 17/11/2026: "classico no estadio de dois clubes cada um usa a sua entrada, a aliança
      entra junto com a mofi"; "padrão que voce entendeu"; no Maracanã, "mesmas do flamengo. no Fla Flu crie mais entradas e
      chegadas pra distinguir"). A cena de base é a do primeiro clube em casa; cada variante (`<mandante>` ou
@@ -169,9 +171,15 @@ function maisPerto(poli, u, v, cu, cv) {
 
 export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   /* O QUADRO: gira as marcas e as ruas do rumo do levantamento pro norte da ficha */
+  /* (`meioDoCampo: [u, v]` no ajuste — a Vila Belmiro, 24/12/2026: no satélite o meio do campo não cai no centro das marcas do
+     dono, fica 5,5 m pra direita e 2,5 m pra cima no rumo do levantamento —: onde o meio do campo está no quadro do
+     levantamento. As marcas, as ruas, os prédios e o corte andam isso de volta antes de girar, e o meio do campo vira o (0, 0)
+     da ficha. Sem a chave, nada muda) */
+  const [mu, mv] = o.meioDoCampo || [0, 0];
   const giro = ((ficha.norte - M.rumo) % 360 + 360) % 360, c = Math.cos(giro * RAD), s = Math.sin(giro * RAD);
-  const gira = p => [r1(p[0] * c - p[1] * s), r1(p[0] * s + p[1] * c)];
-  const osm = giro ? Object.assign({}, osmLev, { norte: ficha.norte,
+  const gira = (mu || mv) ? p => { const x = p[0] - mu, y = p[1] - mv; return [r1(x * c - y * s), r1(x * s + y * c)]; }
+                          : p => [r1(p[0] * c - p[1] * s), r1(p[0] * s + p[1] * c)];
+  const osm = giro || mu || mv ? Object.assign({}, osmLev, { norte: ficha.norte,
     ruas: osmLev.ruas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), trilhos: (osmLev.trilhos || []).map(r => Object.assign({}, r, { pts: r.pts.map(gira) })),
     predios: osmLev.predios.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), areas: osmLev.areas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })) }) : osmLev;
   /* O QUARTEIRÃO REDUZIDO (aproximar_arredores.py, dono, 23/12/2026): os pedaços do bairro que andaram até o estádio levam
