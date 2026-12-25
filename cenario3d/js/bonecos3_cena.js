@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=ff3968804e';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=7aa1f8f309';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -4001,7 +4001,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=ff3968804e').then(async P => {
+      import('./pecas3d.js?v=7aa1f8f309').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));
