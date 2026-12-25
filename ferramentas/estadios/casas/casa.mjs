@@ -8,11 +8,15 @@
    ========================================================= */
 import { usar, Malha } from './nucleo.mjs';
 import { planejar, desenharFormato, GESSO } from './formato.mjs';
-import { usarMateriais, material } from './materiais.mjs';
+import { coresDaCasa, pintar, ler } from './cores.mjs';
+import { usarMateriais, material, prontas } from './materiais.mjs';
+import { sorteador } from './nucleo.mjs';
 
-export const PARTES = [1];
+export const PARTES = [1, 2];
 export function iniciar(THREE, pasta) { usar(THREE); usarMateriais(THREE, pasta); }
-export function casa(B, spec, ctx, partes = PARTES) { const tem = new Set(partes), pl = planejar(spec);
-  desenharFormato(B, pl, GESSO); void tem; void ctx; return pl; }
+export function casa(B, spec, ctx, partes = PARTES) { const tem = new Set(partes), pl = planejar(spec), m = spec.frente ? spec.frente[0] : (spec.contorno || [[0, 0]])[0], R = sorteador(m[0], m[1], 2);
+  const c = tem.has(2) ? coresDaCasa(spec, pl, R) : Object.assign({}, GESSO); c.lerCor = s => ler(s, c.parede);
+  desenharFormato(B, pl, c); if (tem.has(2)) pintar(B, pl, spec, c); void ctx; return pl; }
+export { prontas };
 export function malhaDasCasas(B) { const G = B.grupo(material); G.name = 'casas'; return G; }
 export { Malha };

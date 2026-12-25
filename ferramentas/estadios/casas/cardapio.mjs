@@ -7,6 +7,7 @@
    (arredores/<id>.casa_a_casa.json) usa os mesmos nomes. A lista em markdown: CARDAPIO.md (gerado por mostruario.js).
    ========================================================= */
 import { MODELOS } from './modelos.mjs';
+import { PALETA, REVESTIMENTOS, TELHAS_COR } from './cores.mjs';
 const W = 8, D = 10, R = (w = W, d = D) => [[0, 0], [w, 0], [w, d], [0, d]];
 /* a casa de exemplo: 8 × 10 m, a parede no contorno */
 export const exemplo = (formato, o = {}) => Object.assign({ contorno: R(o.w, o.d), contorno_da: 'parede', formato: Object.assign({ telhado: { forma: 'quatro', telha: 'ceramica' } }, formato) }, o.extra || {});
@@ -119,4 +120,16 @@ const GUARDAS = I(1, 'Guarda-corpo', [['alvenaria', 'De alvenaria'], ['mureta', 
   .map(([t, n]) => ['guarda_' + t, n, V({ t: 'sacada', andar: 1, x: 0.5, w: 5, fora: 1.2, guarda: t }, { andares: 2 })]));
 const LOTE = { casa: { w: 9, d: 18 }, sobrado: { w: 8, d: 18 }, predio: { w: 14, d: 20 }, galpao: { w: 14, d: 22 } };
 const MODELO = Object.entries(MODELOS).map(([id, m], i) => { const t = m.galpao ? 'galpao' : m.n >= 3 ? 'predio' : m.n === 2 ? 'sobrado' : 'casa', { w, d } = LOTE[t]; return { parte: 1, grupo: 'Modelo de casa inventada', id: 'modelo_' + id, nome: 'Modelo: ' + m.titulo, modelo: id, lote: { u: w / 2 + i * 0.37, v: i * 1.7, tx: 1, ty: 0, nx: 0, ny: 1, w, d, tipo: t, alt: 12, placa: !!m.comercio }, vista: m.galpao || m.n >= 3 ? 'alto' : 'rua' }; });
-export const CARDAPIO = [...TELHADOS, ...EM_CIMA, ...PLATIBANDAS, ...ANDARES, ...VOLUMES, ...COLUNAS, ...GUARDAS, ...MODELO];
+/* PARTE 2: as cores e os materiais, numa térrea simples */
+const cor = (cores, o = {}) => ({ contorno: R(6.4, 6), contorno_da: 'parede', cores, formato: Object.assign({ andares: 1, h: 3, telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 30, beiral: 0.4 } }, o) }), cap = k => k[0].toUpperCase() + k.slice(1);
+const CORES = I(2, 'Cor de parede', Object.keys(PALETA).map(k => ['cor_' + k.replace(/ /g, '_'), cap(k), cor({ parede: 'reboco ' + k })]));
+const REVEST = I(2, 'Revestimento', Object.keys(REVESTIMENTOS).map(k => ['rev_' + k.replace(/ /g, '_'), cap(k), cor({ parede: k + (REVESTIMENTOS[k][1] ? '' : ' branco gelo') }), 'perto']));
+const TELHA = I(2, 'Telha', Object.keys(TELHAS_COR).map(k => ['telha_' + k.replace(/ /g, '_'), cap(k), cor({ telha: k, parede: 'branco gelo' }), 'alto']));
+const DETALHE = I(2, 'Pintura e tempo', [
+  ['barrado', 'Barrado de rodapé pintado', cor({ parede: 'creme', barrado: { h: 1, cor: 'marrom' } })], ['barrado_ceramica', 'Barrado de cerâmica', cor({ parede: 'azul claro', barrado: { h: 1.1, cor: 'ceramica branco' } })],
+  ['faixa_alta', 'Faixa pintada no alto', cor({ parede: 'branco gelo', faixas: [{ z0: 2.5, z1: 2.75, cor: 'azul royal' }] })], ['faixa_relevo', 'Friso em relevo', cor({ parede: 'pessego', faixas: [{ z0: 2.6, z1: 2.8, cor: 'branco', relevo: 0.08 }] })],
+  ['faixa_vertical', 'Painel vertical de pedra', cor({ parede: 'branco gelo', faixas: [{ x0: 0.4, x1: 2, z0: 0, z1: 3, cor: 'canjiquinha', relevo: 0.05 }] })], ['faixa_ripado', 'Painel de ripado', cor({ parede: 'cinza claro', faixas: [{ x0: 3.6, x1: 5.8, z0: 0, z1: 3, cor: 'ripado', relevo: 0.06 }] })],
+  ['duas_cores', 'Lados de outra cor', cor({ parede: 'amarelo ouro', lados: 'reboco branco sujo' })], ['andar_cor', 'Andar de cima de outra cor', cor({ parede: 'tijolo', andares: { 1: 'reboco branco gelo' } }, { andares: 2, h: null, pe: 2.8 })],
+  ['platibanda_cor', 'Platibanda e cornija de outra cor', cor({ parede: 'rosa antigo', platibanda: 'branco' }, { platibanda: { forma: 'cornija', h: 1.1 } })], ['testeira_cor', 'Testeira pintada', cor({ parede: 'marfim', testeira: 'reboco verde escuro' })],
+  ['limpa', 'Parede nova, sem mancha', cor({ parede: 'branco', manchas: 'limpa' })], ['mancha_leve', 'Mancha leve do tempo', cor({ parede: 'branco', manchas: 'leve' })], ['mancha_media', 'Parede encardida', cor({ parede: 'branco', manchas: 'media' })], ['mancha_forte', 'Parede muito manchada', cor({ parede: 'branco', manchas: 'forte' })]]);
+export const CARDAPIO = [...TELHADOS, ...EM_CIMA, ...PLATIBANDAS, ...ANDARES, ...VOLUMES, ...COLUNAS, ...GUARDAS, ...MODELO, ...CORES, ...REVEST, ...TELHA, ...DETALHE];

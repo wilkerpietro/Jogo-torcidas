@@ -12,6 +12,7 @@ import { construir, marcadores, mascara, mascaraDaArquibancada, limites, raioDe 
 import { FICHAS } from './fichas.mjs';
 import { preparar, construirArredores, marcadoresArredores, mascaraArredores } from './arredores.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
+import { prontas as texturasDasCasas } from './casas/casa.mjs';
 /* UMA FICHA AVULSA, pra conferir sem mexer nas outras: bancada.html?ficha=/ferramentas/estadios/fichas/<id>.mjs
    (o arquivo exporta a ficha como `default`). É como quem modela um estádio novo testa o dele (assar.js, FICHA=...). */
 { const extra = new URLSearchParams(location.search).get('ficha');
@@ -157,7 +158,7 @@ window.assarArredores = async function (id) {
      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
   const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: prep.entorno || [],
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo); await texturasDasCasas();
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
   tela(WA, HA);
   const cam = new THREE.OrthographicCamera(-WA / 2 / s, WA / 2 / s, HA / 2 / s, -HA / 2 / s, 1, 1000);

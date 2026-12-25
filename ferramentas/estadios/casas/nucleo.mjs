@@ -84,7 +84,7 @@ export class Malha {
   grupo(materiais) { const G = new THREE.Group();
     for (const [m, g] of this.g) { if (!g.pos.length) continue; const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(g.cor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); geo.computeVertexNormals();
-      const me = new THREE.Mesh(geo, materiais(m)); me.castShadow = !(m === 'vidro' || /^piso_/.test(m)); me.receiveShadow = true; me.userData.material = m; G.add(me); }
+      const me = new THREE.Mesh(geo, materiais(m)); me.castShadow = !(m === 'vidro' || /^(piso_|sujeira_|escorrido_|sombra_)/.test(m)); me.receiveShadow = true; if (/^(sujeira_|escorrido_|sombra_)/.test(m)) me.renderOrder = 2; me.userData.material = m; G.add(me); }
     return G; } }
 
 /* ---- O QUADRO DA PAREDE: de a (a ponta esquerda, vista de fora) a b (a direita) ----

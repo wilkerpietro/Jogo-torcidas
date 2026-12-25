@@ -21104,6 +21104,23 @@ terraço e a marquise preta, a escola com o letreiro avançado e a quadra de arc
 os cinco telhados em fila…). As folhas foto × jogo da maquete conferem casa por casa. A cena do jogo fica com a imagem de
 antes até as cores (a parte 2) entrarem.
 
+## As casas do zero, parte 2: as cores (25/12/2026)
+
+As cores e os materiais (`ferramentas/estadios/casas/cores.mjs`, `materiais.mjs`), 158 itens: 75 cores de tinta de fachada
+brasileira pelo nome (branco gelo, palha, terracota, azul colonial…), 39 revestimentos (reboco, grafiato, chapisco, descascado,
+tijolo, tijolo baiano sem reboco, bloco, pedra, canjiquinha, lambri, ripado, azulejo, cerâmica 10 × 10, pastilha, ACM,
+concreto aparente, brise…), 30 telhas (o barro novo, o velho com limo, a esmaltada, o amianto encardido, a galvanizada, a
+sanduíche, as metálicas coloridas, a manta, a laje…) e a pintura: o barrado de rodapé, as faixas, o andar de outra cor, e as
+manchas do tempo (o respingo no pé da parede e o escorrido de cima, em três forças).
+
+**As texturas** são de foto, CC0 do ambientCG (`casas/texturas/LEIAME.md` diz qual é qual), e umas desenhadas pelo `gerar.py`
+(o azulejo, o tijolo baiano, o amianto, o ripado). A cor de cada uma saiu neutra, com a média tirada: a tinta da casa dá a cor
+e a textura só a variação e o relevo, então o mesmo tijolo serve pra qualquer cor de tijolo.
+
+No Brinco, as 42 casas com foto ganharam as cores lidas nela (à luz do sol), telhado, lados, volumes, faixas e sujeira; as
+inventadas e as do mapa sem ficha, cores do mesmo jeito das ruas daqui — muito branco e creme, uma forte de vez em quando,
+tijolo sem reboco nas de laje. De cima, na cena do jogo, os telhados viraram telha.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

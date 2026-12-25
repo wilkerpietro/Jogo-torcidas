@@ -40,7 +40,7 @@ const bbox = p => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infi
 
 /* ---- A CONTA: os pedaços planos do telhado, na planta ----
    `soltas`: os lados do retângulo que não encostam em outro telhado ('x0', 'x1', 'y0', 'y1'); os outros não ganham beiral. */
-export function planejarTelhado(pol, h, T = {}, { eixo, soltas = ['x0', 'x1', 'y0', 'y1'] } = {}) {
+export function planejarTelhado(pol, h, T = {}, { eixo, soltas = ['x0', 'x1', 'y0', 'y1'], semBeiral = [] } = {}) {
   const forma = T.forma || 'duas', tl = TELHAS[T.telha] || TELHAS.ceramica, k = (T.caimento != null ? +T.caimento : tl.caimento) / 100, b = bbox(pol);
   const base = { pol, h, T, forma, tl, telha: T.telha || 'ceramica', pecas: [], faces: [], linhas: [], soltas };
   if (PLANAS.has(forma)) return Object.assign(base, { plano: true });
@@ -53,7 +53,7 @@ export function planejarTelhado(pol, h, T = {}, { eixo, soltas = ['x0', 'x1', 'y
   const comOitao = new Set({ duas: [lt0, lt1], tres: [T.oitao === 'frente' ? lt0 : lt1], uma: [], borboleta: [lt0, lt1], serra: [lt0, lt1], meio_quadril: [lt0, lt1], desencontrado: [lt0, lt1], arco: [lt0, lt1], curvo: [lt0, lt1] }[forma] || []);
   const passa = pol.map((p, i) => { const r = pol[(i + 1) % pol.length], hor = Math.abs(r[0] - p[0]) > Math.abs(r[1] - p[1]);
     const l = hor ? (Math.abs((p[1] + r[1]) / 2 - b.y0) < 0.3 ? 'y0' : Math.abs((p[1] + r[1]) / 2 - b.y1) < 0.3 ? 'y1' : null) : (Math.abs((p[0] + r[0]) / 2 - b.x0) < 0.3 ? 'x0' : Math.abs((p[0] + r[0]) / 2 - b.x1) < 0.3 ? 'x1' : null);
-    if (l && !livre(l)) return 0; return l && comOitao.has(l) ? bOit : beiral; });
+    if (l && (!livre(l) || semBeiral.includes(l))) return 0; return l && comOitao.has(l) ? bOit : beiral; });
   const polB = beiral || bOit ? (deslocar(pol, passa) || pol) : pol; base.polB = polB; base.eixo = ex;
   const peca = (f, gr, kk, p) => { if (p.length >= 3 && Math.abs(area(p)) > 0.02) base.pecas.push({ p, f, g: gr, k: kk }); };
   const pelos = (planos, modo) => planos.forEach((a, i) => { let p = polB; for (let j = 0; j < planos.length && p.length; j++) if (j !== i) p = cortar(p, q => modo === 'max' ? a.f(q) - planos[j].f(q) : planos[j].f(q) - a.f(q)); if (p.length) peca(a.f, a.g, a.k, p); });
@@ -115,12 +115,13 @@ export function retangulosDaPlanta(pol) { const xs = [...new Set(pol.map(p => +p
     for (let i = m.i0; i <= m.i1; i++) for (let j = m.j0; j <= m.j1; j++) coberto[i * ny + j] = 1;
     out.push({ x0: xs[m.i0], x1: xs[m.i1 + 1], y0: ys[m.j0], y1: ys[m.j1 + 1] }); if ([...coberto].every((c, q) => c || !C[q])) break; }
   return out.length ? out : null; }
-export function telhadosDoAndar(pol, h, T = {}) {
-  if (PLANAS.has(T.forma) || T.forma === 'cone' || T.forma === 'cupula' || T.inteiro) return [planejarTelhado(pol, h, T)];
+/* `semBeiral`: os lados com a platibanda na frente (o beiral passaria por ela) */
+export function telhadosDoAndar(pol, h, T = {}, semBeiral = []) {
+  if (PLANAS.has(T.forma) || T.forma === 'cone' || T.forma === 'cupula' || T.inteiro) return [planejarTelhado(pol, h, T, { semBeiral })];
   const R = pol.length > 4 ? retangulosDaPlanta(pol) : null;
-  if (!R || R.length < 2) return [planejarTelhado(pol, h, T)];
+  if (!R || R.length < 2) return [planejarTelhado(pol, h, T, { semBeiral })];
   const ret = r => [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]], P = R[0], larg = P.x1 - P.x0, prof = P.y1 - P.y0;
-  const eP = T.cumeeira === 'paralela' ? 'x' : T.cumeeira === 'travessa' ? 'y' : larg >= prof ? 'x' : 'y', out = [planejarTelhado(ret(P), h, T, { eixo: eP })];
+  const eP = T.cumeeira === 'paralela' ? 'x' : T.cumeeira === 'travessa' ? 'y' : larg >= prof ? 'x' : 'y', minY = Math.min(...R.map(r => r.y0)), sb = r => semBeiral.filter(l => l !== 'y0' || r.y0 < minY + 0.05), out = [planejarTelhado(ret(P), h, T, { eixo: eP, semBeiral: sb(P) })];
   for (const r0 of R.slice(1)) { const r = Object.assign({}, r0), soltas = new Set(['x0', 'x1', 'y0', 'y1']);
     /* (a ala entra no telhado do corpo até a cumeeira dele, e corre pra fora) */
     const dy = r.y0 < P.y0 ? 'y1' : r.y1 > P.y1 ? 'y0' : null, dx = r.x0 < P.x0 ? 'x1' : r.x1 > P.x1 ? 'x0' : null;
@@ -128,7 +129,7 @@ export function telhadosDoAndar(pol, h, T = {}) {
     else if (dx) { e = 'x'; const mm = (P.x0 + P.x1) / 2; if (dx === 'x1') r.x1 = Math.min(r.x1, mm); else r.x0 = Math.max(r.x0, mm); soltas.delete(dx); }
     else e = r.x1 - r.x0 >= r.y1 - r.y0 ? 'x' : 'y';
     if (r.x1 - r.x0 < 0.5 || r.y1 - r.y0 < 0.5) continue;
-    out.push(planejarTelhado(ret(r), h, Object.assign({}, T, T.forma === 'uma' ? {} : {}), { eixo: e, soltas: [...soltas] })); }
+    out.push(planejarTelhado(ret(r), h, Object.assign({}, T, T.forma === 'uma' ? {} : {}), { eixo: e, soltas: [...soltas], semBeiral: sb(r) })); }
   return out; }
 
 /* ---- O ALTO DA PAREDE: o perfil [x, z] de cima da parede de a a b (na planta), pelos telhados em cima dela ---- */

@@ -1112,6 +1112,19 @@ PARTE 1, O FORMATO (`formato`; `casas/formato.mjs` e `casas/telhado.mjs`):
 A altura sai da fachada retificada: o que se lê no plano da parede (y = 0) vale na parede; a peça mais pra trás ou mais pra
 frente se corrige pela distância da câmera: z = 2,5 + (z lido − 2,5) × (distância da peça ÷ distância do plano).
 
+PARTE 2, AS CORES (`cores`; `casas/cores.mjs`, `casas/materiais.mjs`, `casas/texturas/`): cada parte por um texto, a superfície e a
+cor — "tijolo", "reboco palha", "#e6dab9", "tijolo pintado branco gelo", "pedra irregular #b39a78", "ripado" —, com um dos 75
+nomes da PALETA (as tintas de fachada mais comuns) ou o hex tirado da foto, à luz do sol e não na sombra:
+- `parede`, `parede2`, `lados`, `fundo`, `andares: {"0": …}` (o andar de outra cor), `volumes: {"0": …, "torre": …}` (os volumes,
+  pela ordem ou pelo tipo), `telha` (um dos 30 da TELHAS_COR: barro, barro limo, romana, amianto encardido, galvanizada,
+  sanduiche branca, laje, manta aluminizada…), `capa` (a cumeeira), `testeira`, `forro`, `platibanda`, `marquise`, `coluna`,
+  `guarda`, `grade`, `rufo`, `laje`, `base`, `chamine`, `escada`, `madeira`.
+- `barrado: {h, cor}`; `faixas: [{x0, x1, z0, z1, cor, relevo, lado}]` (o friso, o painel de pedra ou de ripado, a testa).
+- `manchas`: limpa | leve | media | forte — o respingo no pé e o escorrido de cima: a foto diz.
+`solo`: a altura do pé da casa na elevação retificada, quando o terreno é mais alto que a rua (a cena é plana: as alturas lidas
+descontam isso). As medidas de `faixas` e das janelas vão como se leem na `elevacao.jpg`; `casas/leitura.mjs` as leva pro
+plano da parede de verdade (a parede lida mais pra trás da régua sai maior, a mais na frente, menor).
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):

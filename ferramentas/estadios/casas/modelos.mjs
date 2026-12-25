@@ -6,6 +6,14 @@
    com os pesos do bairro (o estádio pode trocar com `ar.modelos`: { nome: peso }).
    ========================================================= */
 import { sorteador, sorteia, escolhe, antiHorario, area, meio, quadro, dentro } from './nucleo.mjs';
+import { PALETA } from './cores.mjs';
+/* as cores da casa inventada: mais branco e creme (o que se vê na rua brasileira), com uma cor forte de vez em quando, a telha
+   pelo telhado, e a sujeira do tempo */
+const CLARAS = ['branco gelo', 'branco', 'creme', 'palha', 'marfim', 'bege', 'areia', 'gelo', 'cinza claro', 'perola', 'verde agua', 'azul claro', 'amarelo claro', 'pessego', 'rosa claro', 'verde menta'], FORTES = ['amarelo ouro', 'terracota', 'azul colonial', 'verde musgo', 'salmao', 'ocre', 'verde claro', 'azul ceu', 'goiaba', 'laranja queimado', 'lilas', 'cinza', 'cinza chumbo', 'caramelo'];
+function coresInventadas(R, nome, T) { const base = sorteia(R, [[10, escolhe(R, CLARAS)], [2.5, escolhe(R, FORTES)], [1.2, 'tijolo'], [0.6, 'tijolo pintado ' + escolhe(R, ['branco gelo', 'creme', 'branco sujo'])], [nome === 'galpao' ? 4 : 0.3, 'bloco pintado ' + escolhe(R, ['branco sujo', 'cinza claro', 'verde agua'])], [/laje|comercio|loja/.test(nome) ? 1 : 0.2, 'tijolo baiano']]);
+  const c = { parede: base, manchas: sorteia(R, [[4, 'leve'], [3, 'media'], [1, 'forte'], [1.5, 'limpa']]) }; const tl = T.telha || 'ceramica';
+  c.telha = T.forma === 'laje' || T.forma === 'terraco' || T.forma === 'embutido' || T.forma === 'laje_aba' || T.forma === 'laje_coberta' ? escolhe(R, ['laje', 'laje', 'laje limpa', 'manta aluminizada', 'manta preta']) : tl === 'fibro' ? escolhe(R, ['amianto', 'amianto encardido']) : tl === 'metal' ? escolhe(R, ['galvanizada', 'galvanizada', 'sanduiche branca', 'metalica cinza', 'metalica azul']) : tl === 'romana' || tl === 'portuguesa' ? escolhe(R, ['romana', 'romana clara', 'barro novo']) : tl === 'concreto' ? escolhe(R, ['concreto cinza', 'concreto grafite', 'esmaltada marrom']) : sorteia(R, [[4, 'barro'], [2, 'barro novo'], [2, 'barro envelhecido'], [1, 'barro escuro'], [1, 'barro claro'], [0.7, 'barro limo']]);
+  if (R() < 0.18) c.barrado = { h: +(0.7 + 0.4 * R()).toFixed(2), cor: escolhe(R, ['terracota', 'cinza', 'azul colonial', 'verde escuro', 'marrom', 'ceramica branco', 'vinho']) }; if (R() < 0.25) c.lados = escolhe(R, ['reboco branco sujo', 'reboco cimento', 'bloco', 'chapisco']); void PALETA; return c; }
 
 const ent = (R, a, b) => a + (b - a) * R(), cor2 = (R, p) => R() < p;
 /* o telhado de barro mais comum na rua: a cumeeira paralela na casa larga, o oitão pra rua na estreita, e as quatro águas */
@@ -35,7 +43,7 @@ export function casaDoLote(l, pesos) { const R = sorteador(l.u, l.v, 5), W = l.w
   const o = MODELOS[nome].faz(W, D, R, n), P = (x, y) => [l.u + l.tx * (x - l.w / 2 + 0.05) + l.nx * y, l.v + l.ty * (x - l.w / 2 + 0.05) + l.ny * y];
   if (o.x1 - o.x0 < 3) { o.x0 = 0; o.x1 = W; } if (o.y1 - o.y0 < 4) { o.y0 = 0; o.y1 = Math.min(D - 0.3, 6); }
   const c = [P(o.x0, o.y0), P(o.x1, o.y0), P(o.x1, o.y1), P(o.x0, o.y1)]; const vol = (o.formato.volumes || []).map(v => v.x0 != null || v.y0 != null ? Object.assign({}, v, v.x0 != null ? { x0: v.x0 - o.x0 } : {}, v.x1 != null ? { x1: v.x1 - o.x0 } : {}, v.y0 != null ? { y0: v.y0 - o.y0 } : {}) : v);
-  return { modelo: nome, contorno: antiHorario(c), contorno_da: 'parede', frente: [P(o.x0, o.y0), P(o.x1, o.y0)], lote: { W, D, y0: o.y0, x0: o.x0, x1: o.x1 }, formato: Object.assign({}, o.formato, { volumes: vol }) }; }
+  return { modelo: nome, contorno: antiHorario(c), contorno_da: 'parede', frente: [P(o.x0, o.y0), P(o.x1, o.y0)], cores: coresInventadas(R, nome, o.formato.telhado || {}), lote: { W, D, y0: o.y0, x0: o.x0, x1: o.x1 }, formato: Object.assign({}, o.formato, { volumes: vol }) }; }
 /* o prédio do mapa sem ficha: o contorno dele, com o jeito do tamanho e do tipo que o mapa diz; a frente é a parede (de 2,5 m
    ou mais) que chega primeiro numa rua */
 export function casaDoMapa(p, ctx) { const pts = antiHorario(p.pts), A = Math.abs(area(pts)), c = meio(pts), R = sorteador(c[0], c[1], 9), tipo = p.tipo || 'yes', n0 = +p.andares || (+p.altura ? Math.max(1, Math.round(+p.altura / 3)) : 0);
@@ -48,4 +56,4 @@ export function casaDoMapa(p, ctx) { const pts = antiHorario(p.pts), A = Math.ab
   else { const q = quadro(pts[0], pts[1]); void q; formato = { andares: n, telhado: n === 1 && R() < 0.2 ? { forma: 'laje', peitoril: 0.4 } : barro(R, Math.sqrt(A), Math.sqrt(A)) }; }
   let fr = null, best = 1e9; if (ctx) for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.5) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ox = (b[1] - a[1]) / L, oy = -(b[0] - a[0]) / L;
     for (let k = 0.5; k < 14; k += 0.5) { if (ctx.naRua(m[0] + ox * k, m[1] + oy * k)) { const s = k - Math.min(L, 12) * 0.3; if (s < best) { best = s; fr = [a, b]; } break; } if (k > 1 && dentro(pts, m[0] + ox * k, m[1] + oy * k)) break; } }
-  return { modelo: 'mapa', contorno: pts, frente: fr || [pts[0], pts[1]], formato }; }
+  return { modelo: 'mapa', contorno: pts, frente: fr || [pts[0], pts[1]], formato, cores: coresInventadas(R, galp ? 'galpao' : 'mapa', formato.telhado || {}) }; }

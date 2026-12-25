@@ -1,6 +1,6 @@
 # O cardápio das casas
 
-Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 129 itens.
+Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 289 itens.
 
 ## Parte 1: O formato
 
@@ -156,3 +156,177 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `modelo_colonial` — Modelo: casa de porta e janela
 - `modelo_galpao` — Modelo: galpão
 - `modelo_predio_baixo` — Modelo: prédio de 3 a 5 andares
+
+## Parte 2: As cores e os materiais
+
+**Cor de parede** (75)
+
+- `cor_branco` — Branco
+- `cor_branco_neve` — Branco neve
+- `cor_branco_gelo` — Branco gelo
+- `cor_branco_sujo` — Branco sujo
+- `cor_marfim` — Marfim
+- `cor_creme` — Creme
+- `cor_palha` — Palha
+- `cor_perola` — Perola
+- `cor_areia` — Areia
+- `cor_bege` — Bege
+- `cor_bege_rosado` — Bege rosado
+- `cor_camurca` — Camurca
+- `cor_amendoa` — Amendoa
+- `cor_amarelo_claro` — Amarelo claro
+- `cor_amarelo_canario` — Amarelo canario
+- `cor_amarelo_ouro` — Amarelo ouro
+- `cor_amarelo_queimado` — Amarelo queimado
+- `cor_ocre` — Ocre
+- `cor_mostarda` — Mostarda
+- `cor_pessego` — Pessego
+- `cor_salmao` — Salmao
+- `cor_laranja` — Laranja
+- `cor_laranja_queimado` — Laranja queimado
+- `cor_terracota` — Terracota
+- `cor_telha` — Telha
+- `cor_rosa_claro` — Rosa claro
+- `cor_rosa_antigo` — Rosa antigo
+- `cor_goiaba` — Goiaba
+- `cor_rosa_choque` — Rosa choque
+- `cor_vermelho` — Vermelho
+- `cor_vermelho_queimado` — Vermelho queimado
+- `cor_vinho` — Vinho
+- `cor_bordo` — Bordo
+- `cor_caramelo` — Caramelo
+- `cor_marrom` — Marrom
+- `cor_chocolate` — Chocolate
+- `cor_tabaco` — Tabaco
+- `cor_cafe` — Cafe
+- `cor_verde_agua` — Verde agua
+- `cor_verde_menta` — Verde menta
+- `cor_verde_claro` — Verde claro
+- `cor_verde_limao` — Verde limao
+- `cor_verde_musgo` — Verde musgo
+- `cor_verde_oliva` — Verde oliva
+- `cor_verde_folha` — Verde folha
+- `cor_verde_bandeira` — Verde bandeira
+- `cor_verde_escuro` — Verde escuro
+- `cor_verde_petroleo` — Verde petroleo
+- `cor_azul_claro` — Azul claro
+- `cor_azul_ceu` — Azul ceu
+- `cor_azul_bebe` — Azul bebe
+- `cor_azul_piscina` — Azul piscina
+- `cor_turquesa` — Turquesa
+- `cor_azul` — Azul
+- `cor_azul_royal` — Azul royal
+- `cor_azul_colonial` — Azul colonial
+- `cor_azul_petroleo` — Azul petroleo
+- `cor_azul_marinho` — Azul marinho
+- `cor_lilas` — Lilas
+- `cor_lavanda` — Lavanda
+- `cor_roxo` — Roxo
+- `cor_ameixa` — Ameixa
+- `cor_gelo` — Gelo
+- `cor_cinza_claro` — Cinza claro
+- `cor_cinza` — Cinza
+- `cor_cinza_medio` — Cinza medio
+- `cor_cinza_chumbo` — Cinza chumbo
+- `cor_grafite` — Grafite
+- `cor_preto` — Preto
+- `cor_concreto` — Concreto
+- `cor_cimento` — Cimento
+- `cor_prata` — Prata
+- `cor_dourado` — Dourado
+- `cor_cobre` — Cobre
+- `cor_bronze` — Bronze
+
+**Revestimento** (41)
+
+- `rev_reboco` — Reboco
+- `rev_textura` — Textura
+- `rev_grafiato` — Grafiato
+- `rev_chapisco` — Chapisco
+- `rev_descascado` — Descascado
+- `rev_cimento_queimado` — Cimento queimado
+- `rev_tijolo` — Tijolo
+- `rev_tijolo_pintado` — Tijolo pintado
+- `rev_tijolinho` — Tijolinho
+- `rev_tijolo_baiano` — Tijolo baiano
+- `rev_bloco` — Bloco
+- `rev_bloco_pintado` — Bloco pintado
+- `rev_pedra` — Pedra
+- `rev_pedra_sao_tome` — Pedra sao tome
+- `rev_pedra_arrimo` — Pedra arrimo
+- `rev_pedra_irregular` — Pedra irregular
+- `rev_canjiquinha` — Canjiquinha
+- `rev_filete` — Filete
+- `rev_pedra_ferro` — Pedra ferro
+- `rev_madeira` — Madeira
+- `rev_lambri` — Lambri
+- `rev_ripado` — Ripado
+- `rev_amadeirado` — Amadeirado
+- `rev_azulejo` — Azulejo
+- `rev_ceramica` — Ceramica
+- `rev_pastilha` — Pastilha
+- `rev_porcelanato` — Porcelanato
+- `rev_pedra_clara` — Pedra clara
+- `rev_granito` — Granito
+- `rev_marmore` — Marmore
+- `rev_concreto` — Concreto
+- `rev_concreto_aparente` — Concreto aparente
+- `rev_acm` — Acm
+- `rev_metal` — Metal
+- `rev_chapa` — Chapa
+- `rev_vidro` — Vidro
+- `rev_laje` — Laje
+- `rev_brise` — Brise
+- `rev_veneziana` — Veneziana
+- `rev_terra` — Terra
+- `rev_lona` — Lona
+
+**Telha** (30)
+
+- `telha_barro` — Barro
+- `telha_barro_novo` — Barro novo
+- `telha_barro_claro` — Barro claro
+- `telha_barro_escuro` — Barro escuro
+- `telha_barro_envelhecido` — Barro envelhecido
+- `telha_barro_limo` — Barro limo
+- `telha_romana` — Romana
+- `telha_romana_clara` — Romana clara
+- `telha_esmaltada_marrom` — Esmaltada marrom
+- `telha_esmaltada_preta` — Esmaltada preta
+- `telha_esmaltada_branca` — Esmaltada branca
+- `telha_concreto_cinza` — Concreto cinza
+- `telha_concreto_grafite` — Concreto grafite
+- `telha_amianto` — Amianto
+- `telha_amianto_encardido` — Amianto encardido
+- `telha_galvanizada` — Galvanizada
+- `telha_sanduiche_branca` — Sanduiche branca
+- `telha_metalica_azul` — Metalica azul
+- `telha_metalica_verde` — Metalica verde
+- `telha_metalica_vermelha` — Metalica vermelha
+- `telha_metalica_cinza` — Metalica cinza
+- `telha_policarbonato` — Policarbonato
+- `telha_shingle` — Shingle
+- `telha_shingle_marrom` — Shingle marrom
+- `telha_laje` — Laje
+- `telha_laje_limpa` — Laje limpa
+- `telha_manta_preta` — Manta preta
+- `telha_manta_aluminizada` — Manta aluminizada
+- `telha_grama` — Grama
+- `telha_palha` — Palha
+
+**Pintura e tempo** (14)
+
+- `barrado` — Barrado de rodapé pintado
+- `barrado_ceramica` — Barrado de cerâmica
+- `faixa_alta` — Faixa pintada no alto
+- `faixa_relevo` — Friso em relevo
+- `faixa_vertical` — Painel vertical de pedra
+- `faixa_ripado` — Painel de ripado
+- `duas_cores` — Lados de outra cor
+- `andar_cor` — Andar de cima de outra cor
+- `platibanda_cor` — Platibanda e cornija de outra cor
+- `testeira_cor` — Testeira pintada
+- `limpa` — Parede nova, sem mancha
+- `mancha_leve` — Mancha leve do tempo
+- `mancha_media` — Parede encardida
+- `mancha_forte` — Parede muito manchada
