@@ -167,7 +167,7 @@ def f4():
         for i in range(n): a, c = [2 * math.pi * (i + k) / n for k in (0, 1)]; p = lambda t, r, z: (59 + r * math.cos(t), Y(25) + r * math.sin(t), z); K.tubo(p(a, 3.7, Z + .5), p(a, 3.7, Z + 3.3), .07, M['verde'], 6); K.tubo(p(a, 3.7, Z + 1.4), p(c, 3.7, Z + 1.4), .03, M['verde'], 4); K.face([p(a, 4.4, Z + 3.2), p(c, 4.4, Z + 3.2), (59, Y(25), Z + 4.8)], M['telha'])
         [arvorao(x, y) for x, y in ((33, 22), (40, 23), (77, 23), (84, 22), (59, 54))]; [em(Z, P.banco_concreto, K, M, x, Y(y), 3.0, r) for x, y, r in ((47, 32, 0), (71, 32, 0), (59, 47, 0), (39, 32, 0), (79, 32, 0))]; [em(Z, P.poste_praca, K, M, x, Y(y)) for x, y in ((47, 20), (71, 20), (50, 44), (68, 44))]; [em(Z, P.arbusto_florido, K, M, x, Y(y)) for x, y in ((31, 28.6), (87, 28.6))]; peca('pipoca', 49, 27.5, -math.pi / 2)
     else:
-        manchas(16, (36, 80, 18, 46), 'grama', (.8, 2.6), .006); [em(Z, P.trave, K, M, x, Y(24), 0.0, 3.0, 2.0) for x in (40, 78)]; [arvorao(x, y) for x, y in ((59, 56), (33, 18.6), (88, 18.0))]; P.trailer_lanche(K, M, 59, Y(47), 0.0); P.entulho(K, M, 50, Y(43.5), rnd); postes([(49.5, 33), (69, 33)], 0.0, False); [K.caixa(x, Y(y), Z, 1.6, .35, .4, M['tronco'], rot=r) for x, y, r in ((47, 38, .8), (70, 38, -.8), (59, 18, 0))]
+        K.vetados.append((39, 79, 20, 30)); manchas(16, (36, 80, 18, 46), 'grama', (.8, 2.6), .006); [em(Z, P.trave, K, M, x, Y(24), 0.0, 3.0, 2.0) for x in (40, 78)]; [arvorao(x, y) for x, y in ((59, 56), (33, 18.6), (88, 18.0))]; P.trailer_lanche(K, M, 59, Y(47), 0.0); P.entulho(K, M, 50, Y(43.5), rnd); postes([(49.5, 33), (69, 33)], 0.0, False); [K.caixa(x, Y(y), Z, 1.6, .35, .4, M['tronco'], rot=r) for x, y, r in ((47, 38, .8), (70, 38, -.8), (59, 18, 0))]
     for (xa, ya), (xb, yb), n in (((9, 9), (48, 67), 3), ((106, 13), (76, 56), 3)): postes([(xa + (xb - xa) * i / n - (1 if xa < 50 else -1), ya + (yb - ya) * i / n) for i in range(n + 1)], .5)
     a = math.atan2(-60, 41); carro(21.5, 22.5, a); carro(40, 50, a + math.pi, True); carro(94, 26, math.atan2(-43, -30) + math.pi); moto(66, 59, .2); carro(92, 57, 0); P.sacos_de_lixo(K, M, 45, Y(68.5), 4); [ret(x, x + .5, 57, 64, .008 , 'faixa') for x in (86, 87, 88)] if VAR != 'c' else None
     return [(768, 897), (768, 469)], [(123, 109), (768, 927)], [(108, 90), (1244, 90), (1516, 794), (768, 935)], [(461, 597), (1075, 340)]
@@ -225,6 +225,7 @@ def m1():
     cx, cy = 59.0, 30.5; [trilha(t, 2.6, Z + .001 + i * .0006) for i, t in enumerate(([(-F, 39.6), (30, 39.6)], [(88, 39.4), (W + F, 39.4)], [(13, 39.6)] + arco(cx, cy, 46, 26, math.pi * 1.0, math.pi * 2.0, 26) + [(105, 39.4)], [(59, 50), (59, 62)]))]
     oval = arco(cx, cy, 33.5, 21.5, 0, 2 * math.pi, 40)[:-1]; poli(oval, Z + .006, 'concreto2')
     manchas(14, (4, 114, 8, 60), 'terra', (.8, 2.2), .0095)
+    K.vetados.append((36, 82, 17, 43))
     if VAR == 'a':
         a, b, c, d = 41.0, 77.0, 21.5, 39.5; ret(a - 1.5, b + 1.5, c - 1.5, d + 1.5, Z + .008, 'quadra_az'); ret(a, b, c, d, Z + .009, 'quadra'); faixas_de_quadra(a, b, c, d, Z + .011); peca('tabela', a - 1.0, 30.5, 0.0); peca('tabela', b + 1.0, 30.5, math.pi); [em(Z, P.trave, K, M, x, Y(30.5), 0.0, 3.0, 2.0) for x in (a - .2, b + .2)]
         P.academia(K, M, 98, Y(26), .3); P.parquinho(K, M, 98, Y(50), 0.0); P.quiosque(K, M, 17.5, Y(28), math.pi, M['reboco1'], 'LANCHES')
@@ -382,7 +383,10 @@ def n2():
     [ret(a + .4 + i, a + .95 + i, y, y + 3, .008, 'faixa') for a in (ox[0], lx[0]) for i in range(8) for y in (28, 48)]; carro(ox[0] + 1.2, 66, 1.57); carro(lx[1] - 1.2, 14, -1.57); carro(ox[1] - 1.2, 16, -1.57)
     return [(230, 512), (922, 512)], [(1484, 512), (60, 512)], [(46, 90), (46, 935), (1490, 90), (1490, 935)], [(538, 512), (1229, 512)]
 def n3():
-    ret(*TUDO, 0.0, 'asfalto'); y1 = 62.4; q = [(x, Y(y)) for x, y in quad(-F, W + F, -F, y1)]; K.prisma(q[::-1], 0, HC, M['meiofio_br'], mat_topo=M['calcada']); K.piso(q, HC); Z = HC + .006; BA = bairro(MEDIO, branco=.55); a, b, c, d = 11.0, 104.0, 5.0, 45.0; ret(a, b, d, 60.0, Z + .001, 'concreto2')
+    ret(*TUDO, 0.0, 'asfalto'); y1 = 62.4
+    # (o chão em dois pedaços, sem passar por baixo dos quarteirões do lado: na mesma altura, saía preto)
+    for z in (quad(9, 106, 3, 60), quad(-F, W + F, 60, y1)): q = [(x, Y(y)) for x, y in z]; K.prisma(q[::-1], 0, HC, M['meiofio_br'], mat_topo=M['calcada']); K.piso(q, HC)
+    Z = HC + .006; BA = bairro(MEDIO, branco=.55); a, b, c, d = 11.0, 104.0, 5.0, 45.0; K.vetados.append((a, b, 0, d + .5)); ret(a, b, d, 60.0, Z + .001, 'concreto2')
     if VAR != 'b': [ret(a + i * (b - a) / 12, a + (i + 1) * (b - a) / 12, c, d, Z + .002, 'gramado%d' % (i % 2)) for i in range(12)] if VAR == 'a' else [ret(u, v, c, d, Z + .002, 'gramado0') for u, v in ((a, 55.5), (59.5, b))]
     else: ret(a, b, c, d, Z + .002, 'areia'); manchas(20, (a + 3, b - 3, c + 3, d - 3), 'areia2', (1.5, 5), .012)
     campos = ((a, b),) if VAR == 'a' else ((a, 55.5), (59.5, b)) if VAR == 'c' else ()

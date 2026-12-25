@@ -685,7 +685,7 @@ def quiosque(K, M, x, y, rot, cor, nome='LANCHES'):
 
 def academia(K, M, x, y, rot): por_peca(K, M, 'academia', x, y, rot - math.pi / 2, oz=piso_em(K, x, y))
 
-def parquinho(K, M, x, y, rot): por_peca(K, M, 'parquinho', x, y, rot - math.pi / 2, oz=piso_em(K, x, y))
+def parquinho(K, M, x, y, rot): K.vetados.append((x - 4.6, x + 4.6, -y - 4.6, -y + 4.6)); por_peca(K, M, 'parquinho', x, y, rot - math.pi / 2, oz=piso_em(K, x, y))
 
 def trailer_lanche(K, M, x, y, rot): por_peca(K, M, 'trailer', x, y, rot - math.pi / 2, M['amarelo'], M['branco'], piso_em(K, x, y))
 

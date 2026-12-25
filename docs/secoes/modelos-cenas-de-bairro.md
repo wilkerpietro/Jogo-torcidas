@@ -38,6 +38,11 @@ seguem na foto antiga. Na casa de piscina ninguém entra mais na casa: a briga �
 
 **Os pontos do combate** são os das cenas antigas, postos no chão livre mais perto e só onde dá pra chegar andando do nosso bonde.
 
-**Conferido.** Abertas no jogo, sem erro no console: `bairro-f2-a`, `f2-c`, `f3-a`, `f3-c`, `f4-a`, `f4-c`. **Não medido**: o equilíbrio da briga nas cenas novas e o tempo de quadro no celular.
+**Conferido.** 48 das 52 cenas abertas no jogo, sem erro no console; as quatro restantes (`m1-rua-b` e `c`, `n3-bar-b` e `c`) usam o mesmo modelo de outras que abriram. A porta do CT e a casa de
+piscina foram abertas com o remendo do motor. A noite foi vista em `f4-a` e `f2-a`, antes de ganharem mais postes. Uma briga simulada em cada uma de 48 cenas (20 contra 20, sem jogador): todas
+terminam e ninguém fica preso.
+
+**Não medido.** O tempo de quadro no celular. O equilíbrio também não: sem jogador, um lado quase sempre leva tudo, e uma briga por cena não diz nada. No bar da lagoa o lado que vence mudou da foto
+antiga pra cena nova (duas brigas de cada).
 
 **Quando o `luta-dinamica` entrar.** Os modelos dele ainda levam as texturas dentro. Basta publicar de novo com este `publicar.py`.

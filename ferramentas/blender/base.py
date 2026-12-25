@@ -429,6 +429,7 @@ class Construtor:
     def __init__(self, MAT):
         self.bm = bmesh.new(); self.MAT = MAT
         self.uvpronta = {}               # face → [(u,v)...] (a pichação, o letreiro)
+        self.vetados = []                # (x0, x1, y0, y1) no tabuleiro, em m: onde o recheio não põe nada (a quadra, o campo, o parquinho)
         self.normais = {}                # face → a normal de cada canto (as peças de ferramentas/modelos)
         self.extras = []                 # objetos que entram no fim (o texto 3D)
         self.pegadas = []                # (polígono xy, altura, bloqueia) — a máscara e a câmera

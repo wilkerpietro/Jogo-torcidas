@@ -120,7 +120,7 @@ def no_piso(fn, *a, **kw):
 if VAR == 'a':
     # o campinho no lado leste, cercado, com os portões pro largo
     cx0, cx1, cy0, cy1 = 74.0, IX1, IY0 + 1.0, IY1 - 1.0
-    ret(cx0, cx1, cy0, cy1, Z, M['terra'])
+    ret(cx0, cx1, cy0, cy1, Z, M['terra']); K.vetados.append((cx0, cx1, cy0, cy1))
     pts = [(cx0, Y(cy0)), (cx1, Y(cy0)), (cx1, Y(cy1)), (cx0, Y(cy1))]
     Lw = cy1 - cy0
     no_piso(P.alambrado, K, M, pts, 3.2, vaos=[(3, Lw * 0.22, Lw * 0.22 + 2.4), (3, Lw * 0.7, Lw * 0.7 + 2.4)])
@@ -137,7 +137,7 @@ if VAR == 'a':
 elif VAR == 'b':
     # a quadra no lado oeste
     qx0, qx1, qy0, qy1 = IX0 + 0.5, 44.5, IY0 + 1.0, IY1 - 1.0
-    ret(qx0, qx1, qy0, qy1, Z, M['quadra'])
+    ret(qx0, qx1, qy0, qy1, Z, M['quadra']); K.vetados.append((qx0, qx1, qy0, qy1))
     ret(qx0 + 1.5, qx1 - 1.5, qy0 + 1.5, qy1 - 1.5, Z + 0.001, M['quadra_az'])
     mx, my = (qx0 + qx1) / 2, (qy0 + qy1) / 2
     for (a, b, c, d) in ((qx0 + 1.5, qx1 - 1.5, qy0 + 1.5, qy0 + 1.6), (qx0 + 1.5, qx1 - 1.5, qy1 - 1.6, qy1 - 1.5),
@@ -164,6 +164,7 @@ else:
     ret(IX0, IX1, 39.0, 42.0, Z + 0.001, M['calcada'])
     ret(57.5, 60.5, IY0, IY1, Z + 0.001, M['calcada'])
     # o campo improvisado no lado oeste: as duas traves na terra
+    K.vetados.append((IX0, 45.5, 28.0, 34.0))
     no_piso(P.trave, K, M, IX0 + 1.0, Y(31.0), 0.0, 3.0, 2.0)
     no_piso(P.trave, K, M, 44.0, Y(31.0), 0.0, 3.0, 2.0)
     for x, y in ((35.0, 49.0), (78.0, 27.0), (83.0, 51.0), (66.0, 26.0)):

@@ -56,6 +56,7 @@ def mobiliar(K, M, rnd, tema, encosto=12, aberto=4, livres=(), so_calcada=True):
     anda, alt, piso = B.grades(K); R, Q = anda.shape; ocupa = anda.astype(bool).copy(); livre = ocupa.copy()
     for x, y, r in livres:
         yy, xx = np.mgrid[0:R, 0:Q]; livre &= ((xx * 8 + 4 - x) ** 2 + (yy * 8 + 4 - y) ** 2) > r * r
+    for x0, x1, y0, y1 in K.vetados: livre[max(0, int(y0 / C)):max(0, int(math.ceil(y1 / C))), max(0, int(x0 / C)):max(0, int(math.ceil(x1 / C)))] = False
     postos = []; feitos = []
     def bloco(x0, x1, y0, y1): return max(0, int(y0 / C)), min(R, int(math.ceil(y1 / C))), max(0, int(x0 / C)), min(Q, int(math.ceil(x1 / C)))
     def todo(g, x0, x1, y0, y1):
