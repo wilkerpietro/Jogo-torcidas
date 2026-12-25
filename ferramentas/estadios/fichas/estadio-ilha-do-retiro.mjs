@@ -69,7 +69,7 @@ const TELHA_D = CURVA(SS([[100, 0], [60, 60], [0, 66], [-55, 69], [-66, 69], [-7
 const [t0, t1] = [PE(TELHA_D, S(-65.6, 69, 20)), PE(TELHA_D, S(-93.4, 50, 20))];
 const TRELICAS = [[[-66, 66], [-66, 99]], [[-71.6, 66], [-77.4, 95.6]], [[-77.4, 64.4], [-87.4, 91]], [[-82.4, 62], [-98, 85.4]], [[-86.6, 58.6], [-107, 77.4]], [[-89.6, 55], [-113.4, 69.6]], [[-92.6, 50], [-117.4, 60]]].map(([a, b]) => { const de = S(...a, 21), ate = S(...b, 21), L = Math.hypot(ate[0] - de[0], ate[1] - de[1]);
   return { de, ate, esp: 0.45, cor: '#eeeeeb', perfil: [[0, 20.4], [0, 21], [L * 0.62, 23.4], [L, 20.6], [L, 18.2], [L * 0.62, 20.9]] }; });
-const POSTE = (u, v) => { const [a, b] = S(u, v, 0); return [[-3, 0], [3, 0]].map(([d]) => ({ u: a + d, v: b, w: 0.7, h: 36, redondo: true, cor: '#4a4b4e' })).concat([{ u: a, v: b + 0.4, w: 8, d: 0.5, h: 6, y: 30, cor: '#3a3c40' }], Array.from({ length: 24 }, (_, i) => ({ u: a - 3.5 + (i % 6) * 1.4, v: b + 0.8, w: 1, d: 0.4, h: 1, y: 30.3 + Math.floor(i / 6) * 1.45, cor: '#e3e6e6' }))); };
+const POSTE = (u, v) => { const [a, b] = S(u, v, 0); return [[-3, 0], [3, 0]].map(([d]) => ({ u: a + d, v: b, w: 0.7, d: 0.7, h: 36, redondo: true, cor: '#4a4b4e' })).concat([{ u: a, v: b + 0.4, w: 8, d: 0.5, h: 6, y: 30, cor: '#3a3c40' }], Array.from({ length: 24 }, (_, i) => ({ u: a - 3.5 + (i % 6) * 1.4, v: b + 0.8, w: 1, d: 0.4, h: 1, y: 30.3 + Math.floor(i / 6) * 1.45, cor: '#e3e6e6' }))); };
 const pilaresCurva = (a0, a1, n) => seq(a0, a1, n).map(a => { const [u, v] = noAng(MEIO, a, -1); return { u, v, w: 0.9, d: 0.9, h: 5, cor: '#9d998f', giro: a }; });
 const [ubd, vbd] = S(0, 61.6, 5), [, vrf] = S(0, 58.7, TOPO), [ucm, vcm] = S(-1.5, 75.6, 17);
 
@@ -116,7 +116,7 @@ export default {
     { u: -17.4, v: S(0, 88, TOPO)[1], w: 8, d: 14.6, h: 2.6, y: TOPO + 0.5, cor: '#a5444a', cobertura: true }, { u: -8, v: S(0, 85, TOPO)[1], w: 9, d: 9, h: 2, y: TOPO + 0.5, cor: '#cfcdc6', cobertura: true }, { u: -17.4, v: S(0, 88, TOPO)[1], w: 1.2, d: 1.2, h: 14, y: TOPO + 3, xis: { n: 9, colunas: 1, esp: 0.18 }, cor: '#a23a3a', cobertura: true },
     /* os bancos pretos encostados no muro da coberta */
     ...[[-31, 12.6], [-0.6, 8], [36, 14.6]].map(([u, w]) => ({ u: u + 0.4, v: S(0, 47.6)[1], w, d: 2.2, h: 2, cor: '#26272a' })),
-    { u: 152, v: 104, w: 31, h: 0.4, redondo: true, cor: '#d8d5c8' }, { u: 152, v: 104, w: 29, h: 0.5, redondo: true, cor: '#5fb0dc' },
+    { u: 152, v: 104, w: 31, d: 31, h: 0.4, redondo: true, cor: '#d8d5c8' }, { u: 152, v: 104, w: 29, d: 29, h: 0.5, redondo: true, cor: '#5fb0dc' },
     /* os pilares cinza no muro da descoberta */
     ...seq(-42.6, 44.6, 17).map(u => ({ u, v: S(0, -70.3, 6)[1], w: 0.7, d: 0.8, h: 8.6, cor: '#8f8b83' })),
     /* a cabine vermelha na ponta da descoberta */

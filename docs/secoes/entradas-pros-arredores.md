@@ -1,0 +1,14 @@
+## As três entradas de cada estádio, pra sessão dos arredores (25/12/2026)
+
+**O pedido.** "Você já faz as marcações das 3 entradas e avisa a sessão dos arredores que esse estádio tá pronto pros arredores serem modelados".
+
+**Como fica.** Duas entradas da casa e uma da visitante, em metros do meio do campo, no quadro da ficha nova.
+- Onde o dono marcou na prancheta (`marcas_do_dono.mjs`), valem as marcas dele. Aqui só estão passadas pro quadro da ficha.
+- Onde ele não marcou, a ficha traz a chave `entradas`, no formato das `marcas`. Ela não liga nada sozinha: a sessão dos arredores a passa pra
+  `marcas` quando tiver o mapa (`arredores/<id>.osm.mjs`), as chegadas e o corte.
+
+| estádio | casa 1 | casa 2 | visitante | de onde veio |
+|---|---|---|---|---|
+| Arruda | (106; -5), sul, o túnel do canal | (0; 101), leste | (-103; -32), norte | marcas do dono |
+| Ilha do Retiro | (114; -14), a Sede | (63; -108), a descoberta | (-126; 18), a visitante | marcas do dono, giradas 180° e no meio do campo novo |
+| Frasqueirão | (-44; 66), a lateral do escudo | (-72; -56), o portão A | (78; -56), o outro canto da avenida | leitura minha |
