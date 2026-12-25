@@ -256,7 +256,7 @@ TO.patrimonio = (function(){
       rot:_t('Loja (nível {n})', {n:l.nivel}) +
           (l.semInsumo ? ' · ' + _t('sem insumo') : fab ? ' · ' + _t('fábrica') : ''),
       bairro:l.bairro, nota: notaCorte(minha, l.bairro) || undefined,
-      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*corte(minha, l.bairro),
+      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*(TO.relacaoClube ? TO.relacaoClube.multLoja(E) : 1)*corte(minha, l.bairro),
       despesa: (MAN.loja[l.nivel] + REC.loja[l.nivel]*INSUMO)
                * (fab ? 1-fab.corteCusto : 1)});
     for(const f of (p.filiais||[])) fora.push({tipo:'filial',
@@ -371,7 +371,7 @@ TO.patrimonio = (function(){
 
     if(SEDE[n+1]) lista.push({
       id:'sede', rot: n === 0 ? _t('Construir a sede') : _t('Ampliar a sede para o nível {n}', {n:n+1}),
-      nota: n === 0 ? _t('o ponto de encontro vira sede: 50 membros, treino, festa e os três turnos')
+      nota: n === 0 ? _t('o ponto de encontro vira sede: {n} membros, treino, festa e os três turnos', {n:TO.membros.SEDE[1].membros})
                     : _t('mais membros, mais diretoria, mais pontos comerciais'),
       custo:SEDE[n+1].custo, trava:trava(SEDE[n+1].custo)});
 
@@ -381,8 +381,10 @@ TO.patrimonio = (function(){
         nota: n === 0 ? _t('sem sede não há ponto comercial')
                       : _t('{tem} de {max} pela sede nível {n}', {tem, max:teto.qtd, n}),
         custo:cfg.compra,
-        /* ONDE ABRIR (o domínio dos bairros, 30/09/2026) */
-        escolhas: n > 0 ? bairrosParaAbrir(E, tipo) : null,
+        /* ONDE ABRIR (o domínio dos bairros, 30/09/2026). Com o domínio
+           desligado (18/11/2026) não se escolhe: o ponto vai pro bairro de
+           sempre (`bairroDeFora`, sorteado fora da zona da sede) */
+        escolhas: n > 0 && TO.dominio && TO.dominio.ligado && TO.dominio.ligado() ? bairrosParaAbrir(E, tipo) : null,
         trava:trava(cfg.compra, tem>=teto.qtd ? _t('a sede não comporta mais') : null)});
 
       /* ampliar o ponto mais fraco de cada tipo: é o que o jogador
@@ -507,8 +509,8 @@ TO.patrimonio = (function(){
        18/08/2026): caixa com 5, direto pro estoque que as cenas usam */
     lista.push({
       id:'bombas', rot:_t('Comprar bombas (caixa com 5)'),
-      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(PRECO_BOMBA)}),
-      custo:5*PRECO_BOMBA, trava:trava(5*PRECO_BOMBA)});
+      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(precoBomba(E))}),
+      custo:5*precoBomba(E), trava:trava(5*precoBomba(E))});
 
     /* AS FILIAIS: um botão só com o dropdown do destino (pedido do
        dono, 26/08/2026), candidatas da maior base pra menor, e a
@@ -675,7 +677,7 @@ TO.patrimonio = (function(){
     const m = (TO.dados && TO.dados.escudos || {})[tipo === 'c' ? 'clubes' : 'torcidas'];
     if(!m || !id || !m[id]) return null;
     const caminho = `img/escudos/${tipo === 'c' ? 'clube' : 'torcida'}-${id}.png`;
-    return (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho;
+    return TO.imagem(caminho);
   };
   /* O PANO NO VARAL (referência do dono, 09/09/2026): a faixa não é
      reta — está presa em TRÊS pontos (esquerda, meio, direita), como
@@ -796,7 +798,7 @@ TO.patrimonio = (function(){
     if(!Array.isArray(L) || !L.length) return null;
     const n = L.length, k = (((variante || 0) % n) + n) % n;
     const caminho = `img/faixas/${o.id}.webp`;
-    return {src: (typeof window !== 'undefined' && window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) || caminho,
+    return {src: TO.imagem(caminho),
             k, n, w: L[k], h: ALT_REAL, y: ALT_REAL*k, proporcao: L[k]/ALT_REAL};
   }
   /* quanto a faixa k é mais comprida que alta (a arte, sem a margem do
@@ -1024,7 +1026,8 @@ TO.patrimonio = (function(){
          nasce com 8. São os aptos de ficha mais fraca de cada cargo,
          pra não desfalcar o bonde principal. */
       const aptosDe = cargo => E.membros
-        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial)
+        /* (o presidente fica: é o boneco do jogador, e destacado ele some das cenas) */
+        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial && !m.presidente)
         .sort((a,b)=>(a.forca+a.defesa)-(b.forca+b.defesa));
       const destacados = aptosDe('diretoria').slice(0,1)
         .concat(aptosDe('frente').slice(0,2))

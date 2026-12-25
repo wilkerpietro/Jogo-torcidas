@@ -520,7 +520,8 @@ function registrarArredores(id, f, T) {
       blender: id, largura: f.largura, altura: f.altura, celula: C, escala: M, imagem: f.imagem, mascara: f.mascara,
       spawns: (R.spawns || []).map(p => livre(ponto(p))), entradas: (R.entradas || []).map(p => livre(ponto(p))),
       fugas: (R.fugas || []).map(p => livre(ponto(p))), pmPostos: (R.pmPostos || []).map(p => livre(ponto(p))),
-      assentos: R.assentos ? R.assentos.map(ponto) : R.assentos,
+      /* (um lugar da arquibancada por bonde, pelo nome do spawn; `raio` e `dir` ali são rumos, não medidas) */
+      assentos: R.assentos && Object.fromEntries(Object.entries(R.assentos).map(([s, q]) => [s, Object.assign({}, q, { x: xy(q.x), y: xy(q.y), prof: xy(q.prof || 0) })])),
       filas: (R.filas || []).map(q => Object.assign({}, q, { pontos: (q.pontos || []).map(([x, y]) => [xy(x), xy(y)]), espessura: xy(q.espessura || 8) })),
       grades: (R.grades || []).map(g => Object.assign({}, g, { de: ponto(g.de), ate: ponto(g.ate), espessura: xy(g.espessura || 8) })),
       poligonos: { caminhavel: [], bloqueio: [] }, blocos: [], foto: true

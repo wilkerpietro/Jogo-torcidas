@@ -227,8 +227,11 @@ TO.gazeta = (function(){
                                     !(j.c===nosso.c && j.f===nosso.f));
 
     /* ---- chapéu ---- */
+    /* a rodada de grupo ("Fecha 3") e o jogo de ida têm fase, mas não
+       eliminam ninguém */
+    const decide = !!topo.fase && !/^Fecha | · ida$/.test(topo.fase);
     const CH = MOLDES.chapeu;
-    const chapeu = topo.fase ? CH.decisao[0]
+    const chapeu = decide ? CH.decisao[0]
                  : saldo(topo) >= 3 ? CH.goleada[0]
                  : ehClassico ? CH.classico[0]
                  : (dia >= 1 && dia <= 5) ? CH.semana[0]
@@ -255,7 +258,7 @@ TO.gazeta = (function(){
     const H = MOLDES.manchete;
     const forceD = temPen(topo) ? 'penaltis'
       : !A ? (gols(topo) ? 'empate' : 'zero')
-      : topo.fase ? 'mata'
+      : decide ? 'mata'
       : saldo(topo) >= 5 ? 's5' : saldo(topo) === 4 ? 's4'
       : saldo(topo) === 3 ? 's3' : saldo(topo) === 2 ? 's2'
       : (A === topo.f ? 's1fora' : 's1casa');
@@ -267,8 +270,9 @@ TO.gazeta = (function(){
       temPen(topo) ? O.penaltis[0]
       : topo.fase ? O.mata[0]
       : !A ? O.empate[0]
+      /* ("o placar mais largo" só quando é) */
+      : jogos.some(j=>saldo(j) > saldo(topo)) || (jogos.length >= 8 && saldo(topo) < 3) ? O.diaCheio[0]
       : !estadio(topo.c) ? O.semEstadio[0]
-      : jogos.length >= 8 && saldo(topo) < 3 ? O.diaCheio[0]
       : O.comEstadio[0], vTopo);
 
     /* ---- e o cabeçalho ---- */

@@ -62,10 +62,10 @@ TO.itinerario = (function(){
      a chance é metade: a estrada de madrugada é mais calma, mas
      não é segura.
      --------------------------------------------------------- */
-  function emboscadaEm(E, cidadeId, ida){
+  function emboscadaEm(E, cidadeId, ida, jogo){
     const P = PL();
     if(!P.emboscadaNaPraca) return null;
-    return P.emboscadaNaPraca(E, cidadeId, ida);
+    return P.emboscadaNaPraca(E, cidadeId, ida, jogo);
   }
 
   /* ---------------------------------------------------------
@@ -211,7 +211,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Chegada na praça deles')
                         : _t('Praça de passagem')};
         if(k>0){
-          const emb = emboscadaEm(E, c, true);
+          const emb = emboscadaEm(E, c, true, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',
@@ -273,7 +273,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Sede · fim da caravana')
                         : _t('Praça de passagem')};
         if(k < cid.length-1){
-          const emb = emboscadaEm(E, c, false);
+          const emb = emboscadaEm(E, c, false, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',
@@ -348,7 +348,8 @@ TO.itinerario = (function(){
          Object.assign(jogo, {simbolo:'estadio'}),
          fase('volta', _t('Volta do estádio'), _t('saída dos portões e pista'), depois, 'cidade')];
     if(escolta) jogo.comEscolta = true;
-    /* cópia, não o mesmo array: as fases entram no lugar das paradas */
+    /* (a cópia: `paradas` vira as três fases logo abaixo, e as
+       detalhadas — a estrada praça por praça — servem à viagem em 3D) */
     const detalhadas = paradas.slice();
     paradas.length = 0; paradas.push(...fases);
 
@@ -371,6 +372,8 @@ TO.itinerario = (function(){
 
     return {
       casa, viaja,
+      /* o jogo desta linha (o jogo 3D monta o dia na cidade dele: dia3d.js) */
+      jogo: j,
       escolta,
       efetivo: efetivoInicial(E, msg, escolta),
       hora: j.hora || '21:00',
@@ -466,5 +469,5 @@ TO.itinerario = (function(){
             rota: viaja ? rota.cidades.slice() : [destino], trajeto: trajetoNaCidade(E, j)};
   }
 
-  return {montar, rotaDoDia, comRecado, hhmm, efetivoInicial};
+  return {montar, rotaDoDia, comRecado, hhmm, efetivoInicial, jogoDeHoje, trajetoNaCidade};
 })();

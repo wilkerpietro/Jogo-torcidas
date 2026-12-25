@@ -1376,7 +1376,8 @@ TO.diaJogo.tres = (function(){
   }
 
   function boneco(d, i, J, dt){
-    if(d.entrou || d.sumiu) return;
+    /* (quem fugiu corre até o ponto dele e fica: combate.js `correrLonge`) */
+    if((d.entrou && !d.naArquibancada) || (d.sumiu && !d.longe)) return;
     if(!vistaDeCima && cam.modo===0 && d.vivo && !d.lider && Math.hypot(d.x-cam.olho[0], d.y-cam.olho[2]) < 30) return;
     const f = fichaDe(d, i);
     if(d.lider && !f.bandana && !f.bone) f.bandana = f.faixa;
@@ -1386,7 +1387,7 @@ TO.diaJogo.tres = (function(){
     const tz = d.tremor ? (Math.random()-0.5)*d.tremor*0.6 : 0;
     const o = {x:d.x+tx, z:d.y+tz, yaw:f.yaw};
 
-    if(!d.vivo){
+    if(!d.vivo && !d.longe && !d.naArquibancada){
       if(d.preso){ sentar(p); f.queda = null; }
       else cair(p, f, dt);
       corpo(din, o, p, f);
@@ -1740,6 +1741,12 @@ TO.diaJogo.tres = (function(){
     const m=Math.hypot(x,y)||1;
     return {x:x/m, y:y/m};
   }
+  /* a tela no chão da cena (a bola de controle, ponte.js): a direita da
+     tela é a direita da câmera; pra cima, pra onde ela olha */
+  function deltaDaTela(sx, sy){
+    const fx=Math.sin(cam.yaw), fz=Math.cos(cam.yaw), rx=-fz, rz=fx;
+    return {x:rx*sx - fx*sy, y:rz*sx - fz*sy};
+  }
 
   /* =======================================================
      A CAMADA DE CIMA — nome, vida, preso, radar
@@ -1970,7 +1977,7 @@ TO.diaJogo.tres = (function(){
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   }
 
-  return {montar, desenhar, desenharDeCima, limparDeCima, vetorDoTeclado, trocarCamera, MODOS,
+  return {montar, desenhar, desenharDeCima, limparDeCima, vetorDoTeclado, deltaDaTela, trocarCamera, MODOS,
           get escalaDeCima(){ return escalaDeCima; }, set escalaDeCima(v){ escalaDeCima=v; },
           get ativo(){ return !!gl; }, get cam(){ return cam; }};
 })();

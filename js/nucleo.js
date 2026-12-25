@@ -5,6 +5,12 @@
 window.TO = window.TO || {};
 TO.dados = TO.dados || {};
 
+/* O ENDEREÇO DE UMA IMAGEM DO JOGO (25/12/2026): a embutida, se a página trouxe (`__EMBUTIDOS`), senão o arquivo. O jogo
+   (cenario3d/jogo.html) mora uma pasta abaixo, e os escudos, as fotos das praças, as bandeiras e as logos ficam em img/, na
+   raiz. Antes as 358 iam num arquivo só, baixado inteiro antes do menu (5,6 MB) */
+TO.imagem = caminho => (window.__EMBUTIDOS && window.__EMBUTIDOS[caminho]) ||
+  (TO.semFeed && /^img\/(escudos|cidades|bandeiras|competicoes)\//.test(caminho) ? '../' + caminho : caminho);
+
 TO.util = (function(){
 
   /* ---------- número ---------- */

@@ -721,6 +721,8 @@ TO.almanaque = (function(){
     const v = {A:t.a.nome, B:t.b.nome, ano, onde,
                N:t.derrubados, F:t.b.feridos, P:t.b.presos,
                sem:t.semana};
+    /* os moldes do `contra` falam de nós em {A}, e o registro guarda quem venceu em `a` */
+    if(cond === 'contra'){ v.A = t.b.nome; v.B = t.a.nome; }
     return {
       ano, tipo:'tretaDoAno',
       tom: t.nossa ? 'boa' : t.contra ? 'ruim' : '',
@@ -921,7 +923,7 @@ TO.almanaque = (function(){
                                  nosso: !!c.campeao && c.campeao === meu});
     /* o Brasil, quando é o nosso país, mora na temporada */
     const T = E.temporada;
-    if(T && T.ano === ano && (T.competicoes || []).length){
+    if(pais === 'Brasil' && T && T.ano === ano && (T.competicoes || []).length){
       /* a Libertadores e a Sul-Americana do nosso clube também moram na
          temporada, mas quem responde por elas é o bloco do continente */
       const daConmebol = c => /Libertadores|Sul-Americana|Sudamericana/i.test(c.nome || '');

@@ -68,11 +68,15 @@ TO.financeiro = (function(){
      nosso e pro das IAs — os dois lados guardam bar como objeto de
      lista. Despesa NÃO cai: conserto de vidro e mesa é o que dói. */
   const DANO_BAR = {dias:45, corte:0.5};
-  function danificarBar(b, abs){
+  function danificarBar(b, abs, por){
     if(!b) return null;
     /* ataque em cima de ataque não empilha, RENOVA: o prazo passa a
        contar do estrago de agora */
     b.danoAte = (abs || 0) + DANO_BAR.dias;
+    /* quem quebrou (o jogo 3D, 29/09/2026): o mapa 3D põe o tapume no
+       bar do dono que fica do lado de quem atacou — o mesmo que a briga
+       do bote usa */
+    b.danoPor = por || null;
     return b;
   }
   /* o bar mais caro é o que o rival quebra: é o que tem o que quebrar */
@@ -113,7 +117,7 @@ TO.financeiro = (function(){
       for(let k=1; k<p.lojas.length; k++)
         if((p.lojas[k].nivel||1) < (p.lojas[i].nivel||1)) i = k;
       loja = p.lojas.splice(i, 1)[0];
-      E.dinheiro += VENDA_LOJA;
+      /* (o `lancar` já põe no caixa: somar aqui também contava a venda duas vezes) */
       TO.estado.lancar(E, loja.bairro
         ? _t('Loja — {bairro} vendida — 30 dias no vermelho', {bairro:loja.bairro})
         : _t('Loja vendida — 30 dias no vermelho'), VENDA_LOJA);
@@ -490,14 +494,22 @@ TO.financeiro = (function(){
      automática na véspera, uma vez só por jogo. A chave
      impede que reabrir o save cobre de novo.
      ======================================================= */
-  function precisaCaravana(E){
-    const j = E.proximoJogo;
+  function precisaCaravana(E, jogo){
+    const j = jogo || E.proximoJogo;
     return !!(j && !j.casa && j.mapaAdv && j.mapaAdv !== E.torcida.mapa);
   }
   /* Torcida organizada não falta jogo: se tem jogo, ela vai. O que se
      decide é o tamanho da caravana e por onde ela passa, não se sai de
      casa. */
-  const temCaravana = E => precisaCaravana(E);
+  const temCaravana = (E, jogo) => precisaCaravana(E, jogo);
+  /* TODO JOGO FORA DA SEMANA TEM A SUA CARAVANA (25/12/2026): `proximoJogo` é um por semana, e na semana de dois jogos o
+     outro viajava de graça — a tela mostrava o custo e o caixa não mexia. As fichas de todos, na ordem da agenda */
+  function viagensDaSemana(E){
+    const meu = TO.mundo.time(E.torcida.clubeId);
+    const js = meu && E.temporada ? TO.competicoes.jogosDaSemana(E, meu.id, E.data.semana).map(a => TO.estado.fichaDoJogo(E, a))
+                                  : [E.proximoJogo];
+    return js.filter(j => j && precisaCaravana(E, j));
+  }
 
   /* GDD §7.3: véspera e dia seguinte da viagem ficam travados. Vale
      sempre que o jogo é fora, em outra cidade — a torcida está
@@ -546,21 +558,31 @@ TO.financeiro = (function(){
     return precisaCaravana(E) ? 'viajar' : 'estadio';
   }
 
-  function cobrarCaravana(E){
-    if(!temCaravana(E)) return null;
+  function cobrarCaravana(E, jogo){
+    const j = jogo || E.proximoJogo;
+    if(!temCaravana(E, j)) return null;
     E.caravanasPagas = E.caravanasPagas || {};
-    const chave = E.proximoJogo.chave;
+    const chave = j.chave;
     if(E.caravanasPagas[chave]) return null;
-    E.caravanasPagas[chave] = true;
-    const destino = E.proximoJogo.cidadeAdv || _t('fora');
+    /* `v` é o que saiu do caixa: é ele que o relatório da semana lança (`compromissos`) */
+    const pago = E.caravanasPagas[chave] = {v:0};
+    const destino = j.cidadeAdv || _t('fora');
     /* a conta é da estrada e do tamanho da caravana; sem plano, o valor
        cheio do GDD §7.3 */
-    const est = TO.planejamento && TO.planejamento.estimativaCaravana(E);
+    const est = TO.planejamento && TO.planejamento.estimativaCaravana(E, j);
     let valor = est ? est.custo : CARAVANA;
     /* O CLUBE AJUDA NA ESTRADA (pedido do dono, 18/09/2026): relação
        76 a 100 cobre 20% do que a caravana custaria. Só entra quando
        há despesa de verdade — frota cheia já zerou o custo antes
        disto rodar. */
+    /* A CARAVANA BANCADA PELO CLUBE (dono, 23/11/2026, no jogo importante fora): não tem custo de estrada, e o rateio de
+       quem embarca fica todo com a torcida */
+    if((E.caravanaBancada || {})[chave]){
+      const clube = (TO.mundo.time(E.torcida.clubeId) || {}).nome || '';
+      if(est && est.rateio > 0) TO.estado.lancar(E, _t('Caravana para {destino} bancada pelo {clube} — rateio dos {n} no ônibus', {destino, clube, n:est.vao}), est.rateio);
+      delete E.caravanaBancada[chave];
+      return {valor:0, destino, bancada:true};
+    }
     const abate = TO.relacaoClube ? TO.relacaoClube.abateCaravana(E) : 0;
     const ajudaDoClube = abate && valor > 0 ? Math.round(valor * abate) : 0;
     if(ajudaDoClube) valor -= ajudaDoClube;
@@ -573,13 +595,15 @@ TO.financeiro = (function(){
       TO.estado.lancar(E,
         _t('Caravana para {destino} — rateio dos {n} no ônibus', {destino, n:est.vao}),
         est.rateio);
-    else if(valor > 0)
+    else if(valor > 0){
+      pago.v = valor;
       TO.estado.lancar(E, (est
           ? _t('Caravana para {destino} ({n} pessoas, rateio de {valor})',
                {destino, n:est.vao, valor:U.dinheiro(est.rateio)})
           : _t('Caravana para {destino}', {destino}))+
         (ajudaDoClube ? ' · ' + _t('clube cobriu {valor}', {valor:U.dinheiro(ajudaDoClube)}) : ''),
         -valor);
+    }
     /* a lista não pode crescer pra sempre num save de dez temporadas */
     const chaves = Object.keys(E.caravanasPagas);
     if(chaves.length > 80) delete E.caravanasPagas[chaves[0]];
@@ -684,10 +708,6 @@ TO.financeiro = (function(){
     E.acoes.rotinaFalha = {};
 
     rel.promoveis = E.membros.filter(m=>TO.membros.podePromover(E,m).ok).length;
-    rel.caixaDepois = E.dinheiro;
-    /* o que o caixa andou além da conta: ação da semana, fiança, multa */
-    rel.foraDaConta = Math.round((rel.caixaDepois - rel.caixaAntes) - rel.saldo);
-    E.caixaAberturaSemana = E.dinheiro;
 
     /* O MÊS É O QUE O JOGADOR LÊ; a semana continua sendo o motor.
        `acumularNoMes` soma esta semana no bloco corrente, e na última
@@ -722,39 +742,46 @@ TO.financeiro = (function(){
         -Math.round(rm.padrinho.des));
       E.resumoMes = {};
     }
+    /* a folha do mês sai do caixa e entra na lista de despesas: fora dela, o relatório somava mais do que mostrava */
+    const folha = (rot, v) => {
+      TO.estado.lancar(E, rot, -v);
+      rel.despesas.push({rot, v});
+      rel.despesa += v; rel.saldo -= v;
+    };
     /* a comissão cobra R$ 2.000 por professor no fim de cada mês
        (pedido do dono, 18/08/2026; escada em 20/08/2026) */
     const profs = professoresDe(E);
     if(profs && fimDoMes(E)){
       const mes = MMA_MES * profs;
-      TO.estado.lancar(E, profs === 1 ? _t('Professor de MMA — mês')
-                                      : _t('Professores de MMA ({n}) — mês', {n:profs}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+      folha(profs === 1 ? _t('Professor de MMA — mês')
+                        : _t('Professores de MMA ({n}) — mês', {n:profs}), mes);
     }
     /* os advogados cobram R$ 5.000 cada no fim do mês (pedido do
        dono, 31/08/2026) */
     const advs = advogadosDe(E);
     if(advs && fimDoMes(E)){
       const mes = ADVOGADO_MES * advs;
-      TO.estado.lancar(E, advs === 1 ? _t('Advogado — mês')
-                                     : _t('Advogados ({n}) — mês', {n:advs}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+      folha(advs === 1 ? _t('Advogado — mês')
+                       : _t('Advogados ({n}) — mês', {n:advs}), mes);
     }
     const frota = onibusDe(E);
     if(frota && fimDoMes(E)){
       const mes = ONIBUS_MES * frota;
-      TO.estado.lancar(E, frota === 1
+      folha(frota === 1
         ? _t('Ônibus — combustível e manutenção')
-        : _t('Ônibus ({n}) — combustível e manutenção', {n:frota}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+        : _t('Ônibus ({n}) — combustível e manutenção', {n:frota}), mes);
       /* a manutenção séria é sorteada POR ÔNIBUS: frota maior quebra
          mais, que é o preço de ter frota */
       for(let k = 0; k < frota; k++) if(U.rng() < 0.01){
-        TO.estado.lancar(E, _t('Ônibus — manutenção séria'), -15000);
-        rel.despesa += 15000; rel.saldo -= 15000;
+        folha(_t('Ônibus — manutenção séria'), 15000);
         rel.avisos.push(_t('Um ônibus quebrou de verdade: {valor} de oficina.', {valor:U.dinheiro(15000)}));
       }
     }
+    /* (depois da folha: antes dela, o "caixa" do relatório não era o do jogo e a folha virava "imprevisto") */
+    rel.caixaDepois = E.dinheiro;
+    /* o que o caixa andou além da conta: ação da semana, fiança, multa */
+    rel.foraDaConta = Math.round((rel.caixaDepois - rel.caixaAntes) - rel.saldo);
+    E.caixaAberturaSemana = E.dinheiro;
     acumularNoMes(E, rel);
     E.ultimaSemana = rel;
     if(fimDoMes(E)) rel.mes = fecharMes(E);
@@ -845,7 +872,7 @@ TO.financeiro = (function(){
 
   return {contas, resumoDaSemana, compromissos, patrimonio, fatorComercial,
           faixaDaMoral, multMoral, multFilial, nomeCidade, bairroDeFora,
-          precisaCaravana, temCaravana, cobrarCaravana, diasDeCaravana, diasDaViagem,
+          precisaCaravana, temCaravana, viagensDaSemana, cobrarCaravana, diasDeCaravana, diasDaViagem,
           postura, fecharSemana,
           semanaDaMensalidade, fimDoMes, mesCorrente, fecharMes,
           venderLojaSeEndividado, VENDA_LOJA,
