@@ -12,3 +12,4 @@
 | Arruda | (106; -5), sul, o túnel do canal | (0; 101), leste | (-103; -32), norte | marcas do dono |
 | Ilha do Retiro | (114; -14), a Sede | (63; -108), a descoberta | (-126; 18), a visitante | marcas do dono, giradas 180° e no meio do campo novo |
 | Frasqueirão | (-44; 66), a lateral do escudo | (-72; -56), o portão A | (78; -56), o outro canto da avenida | leitura minha |
+| Arena das Dunas | (-147; 40), o gol do norte | (0; 130), o meio do leste | (153; 0), o gol do sul | leitura minha |

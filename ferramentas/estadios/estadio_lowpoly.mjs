@@ -1248,6 +1248,10 @@ export function construir(THREE, ficha) {
        do Mangueirão: a beira de dentro sobe em arco no meio das laterais e desce nas pontas). Sem ela, valem `h` e `cai`. */
     const alt = (ang, f) => { if (!cb.alturas) return hd + (hf - hd) * f; const [x1, x0] = cb.alturas(ang); return x0 + (x1 - x0) * f; };
     const pu = cb.normal ? (ang, f, dh) => { const [a, b] = porNormal(ang); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, alt(ang, f) + (dh || 0)]; }
+      /* `angulosFora: [..]` (a Arena das Dunas, 25/12/2026): a divisa não sai no raio do meio do campo — começa num ângulo na beira
+         de dentro (`angulos`) e acaba noutro na de fora; entre duas divisas, o desvio é repartido por igual */
+      : cb.angulosFora ? (ang, f, dh) => { const B = cb.angulosFora; let k = 0; while (k < angs.length - 2 && ang > angs[k + 1]) k++; const t = (ang - angs[k]) / ((angs[k + 1] - angs[k]) || 1), af = B[k] + (B[k + 1] - B[k]) * t;
+        const a = ponto(ang, raioDe(ang, cb.dentro)), b = ponto(af, raioDe(af, cb.fora)); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, alt(ang, f) + (dh || 0)]; }
       : (ang, f, dh) => { const r0 = raioDe(ang, cb.dentro), r1 = raioDe(ang, cb.fora), q = ponto(ang, r0 + (r1 - r0) * f); return [q[0], q[1], alt(ang, f) + (dh || 0)]; };
     const pt = (ang, f, dh) => { const q = pu(ang, f, dh); return P(q[0], q[1], q[2]); };
     const faixa = (f0, f1, c1, c2, dh) => { for (let i = 0; i < n; i++) { const a0 = angs[i], a1 = angs[i + 1]; R.quad(pt(a0, f0, dh), pt(a0, f1, dh), pt(a1, f1, dh), pt(a1, f0, dh), i % 2 ? (c2 || c1) : c1); } };
