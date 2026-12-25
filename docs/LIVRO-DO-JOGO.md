@@ -3554,7 +3554,7 @@ Uma segunda versão, com a cidade inteira em 3D (Three r160 como módulo, carreg
 - `cenario3d/index.html` e `planta.html`: a **planta** da cidade em 2D, que monta cada coisa em 3D. `jogo.html` é a mesma página com `window.__JOGO = true`.
 - `js/cenario.js`: monta a praça inteira de uma vez. O chão é o desenho da planta em ladrilhos; casas, sedes, estádios, postes, árvores e carros saem de uma lista de peças e vão para um "forno" que junta malhas por material e bloco de terreno. Tem boneco a pé com colisão.
 - `js/proposta.js`: a grade da cidade (quadras de 35,6 × 17,8 m, ruas de 6,1 m), favelas, condomínios, estádios.
-- `js/jogo3d.js`: carrega **o mesmo jogo de feed** por cima da cidade. A casca HTML vem de `js/jogo_casca.js`; os scripts do jogo vêm num arquivo só, `js/jogo.js` (68 mil linhas), gerado por um `montar.sh` **que não está neste repositório**.
+- `js/jogo3d.js`: carrega **o mesmo jogo de feed** por cima da cidade. A casca HTML vem de `js/jogo_casca.js`; os scripts do jogo vêm num arquivo só, `js/jogo.js`. Os dois, e o `css/jogo.css`, são gerados por `node ferramentas/montar.mjs` a partir do `index.html`, de `js/`, `dados/` e `css/`: a fonte é a raiz, e o pacote não se edita (`--conferir` diz se está em dia; `--desmontar` leva pra fonte o que um ramo antigo editou no pacote).
 - No 3D o feed não aparece na tela: cada decisão chega num **balão** na boca de quem a traz (`recados3d.js`); o resto vira aviso ou manchete de jornal no canto.
 
 ### 4.2 O que o 3D tem a mais
