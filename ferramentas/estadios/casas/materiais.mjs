@@ -21,9 +21,9 @@ export const SUPERFICIES = {
   granito: { tex: 'granito', m: 1.2, asp: 0.35 }, marmore: { tex: 'marmore', m: 2, asp: 0.25 }, acm: { tex: 'acm', m: 2.4, asp: 0.35, met: 0.2 },
   telha_colonial: { tex: 'telha_colonial', m: 4, asp: 0.9, f: 1.3 }, telha_envelhecida: { tex: 'telha_envelhecida', m: 4, asp: 0.95, f: 1.3 }, telha_romana: { tex: 'telha_romana', m: 4, asp: 0.85, f: 1.3 }, telha_esmaltada: { tex: 'telha_esmaltada', m: 4, asp: 0.35, f: 1.2 }, shingle: { tex: 'shingle', m: 2.4, asp: 0.95 },
   fibro: { tex: 'fibro', m: 1.77, asp: 0.97, f: 1.4 }, metal: { tex: 'metal', m: 3, asp: 0.5, met: 0.45, f: 1.2 }, trapezoidal: { tex: 'trapezoidal', m: 2, asp: 0.5, met: 0.3 }, enrolar: { tex: 'enrolar', m: 1.4, asp: 0.45, met: 0.3 },
-  telha_lisa: { asp: 0.9 }, metal_liso: { asp: 0.5, met: 0.3 }, ceramica_lisa: { asp: 0.9 }, terra: { cor: 'concreto', rel: 'reboco', m: 1.4, asp: 1, f: 1.5 }, lona: { asp: 0.75 },
+  pintura: { asp: 0.55 }, telha_lisa: { asp: 0.9 }, metal_liso: { asp: 0.5, met: 0.3 }, ceramica_lisa: { asp: 0.9 }, terra: { cor: 'concreto', rel: 'reboco', m: 1.4, asp: 1, f: 1.5 }, lona: { asp: 0.75 },
   sujeira_leve: { alfa: 'respingo', op: 0.5 }, sujeira_media: { alfa: 'respingo', op: 0.85 }, sujeira_forte: { alfa: 'respingo', op: 1 }, escorrido_leve: { alfa: 'escorrido', op: 0.4 }, escorrido_media: { alfa: 'escorrido', op: 0.7 }, escorrido_forte: { alfa: 'escorrido', op: 1 },
-  vidro: { asp: 0.08, met: 0 } };
+  vidro: { asp: 0.06, met: 0.55 }, vidro_claro: { asp: 0.05, met: 0.2, transp: 0.35 }, vidro_espelho: { asp: 0.03, met: 0.95 }, vidro_fosco: { asp: 0.55, met: 0 }, vidro_canelado: { rel: 'enrolar', m: 0.4, asp: 0.35, f: 1.5 } };
 const feitos = new Map(), imagens = new Map();
 function imagem(arq, srgb) { const k = arq + (srgb ? 's' : ''); if (imagens.has(k)) return imagens.get(k); let ok, no; cargas.push(new Promise((a, b) => { ok = a; no = b; }));
   const t = new THREE.TextureLoader().load(base + arq, ok, undefined, () => { console.error('textura: ' + base + arq); ok(); }); void no; t.wrapS = THREE.RepeatWrapping; t.wrapT = /\.png$/.test(arq) ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; imagens.set(k, t); return t; }
@@ -33,5 +33,6 @@ export function material(nome) { if (feitos.has(nome)) return feitos.get(nome); 
   if (s.tex || s.cor) { m.map = usa((s.cor || s.tex) + '_cor.jpg', true); m.color.setRGB(2, 2, 2); }
   if (s.tex || s.rel) { m.normalMap = usa((s.rel || s.tex) + '_rel.jpg', false); const f = s.f != null ? s.f : 1; m.normalScale.set(f, f); }
   if (s.alfa) { m.map = imagem(s.alfa + '.png', true); m.transparent = true; m.opacity = s.op; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.userData.semSombra = true; }
-  if (nome === 'vidro') m.envMapIntensity = 0.9;
+  if (/^vidro/.test(nome)) m.envMapIntensity = nome === 'vidro_fosco' ? 0.3 : 1.1; else m.envMapIntensity = 0.25;
+  if (s.transp) { m.transparent = true; m.opacity = s.transp; m.depthWrite = false; }
   feitos.set(nome, m); return m; }

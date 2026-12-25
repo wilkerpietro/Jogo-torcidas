@@ -1125,6 +1125,22 @@ nomes da PALETA (as tintas de fachada mais comuns) ou o hex tirado da foto, à l
 descontam isso). As medidas de `faixas` e das janelas vão como se leem na `elevacao.jpg`; `casas/leitura.mjs` as leva pro
 plano da parede de verdade (a parede lida mais pra trás da régua sai maior, a mais na frente, menor).
 
+PARTE 3, AS JANELAS E AS PORTAS (`janelas`; `casas/janelas.mjs`): uma lista, cada peça com `t` (um dos 32 tipos de janela ou dos 24
+de porta do cardápio) e os cantos dela como se leem na `elevacao.jpg`: `x0, x1, z0, z1` (ou `x, w, z, h`). O vão é aberto na
+parede de verdade, com 12 cm de fundo.
+- Onde: na parede da frente que a leitura acerta; `em` (o y da planta) escolhe outra mais no fundo ou mais na frente, `volume`
+  a de um volume (o número ou o tipo), `lado: "esq" | "dir" | "fundo"` (x em m da quina da frente). `cru: true`: medidas da
+  própria parede, em m da ponta esquerda e do chão do andar (sem a correção da foto).
+- Várias: `n` e `ate` (o x0 da última) em fila; `sobe: {n, dz}` repete pra cima — no prédio, um andar (dz como se lê na elevação).
+- Como: `folhas`, `linhas`, `forma` (reta, arco, abatido, redonda, ogiva, meia_lua), `bandeira`, `aberta`, `vidro` (9),
+  `esquadria` (12), `grade` (7) e `cor_grade`, `moldura` (8, ou `{t, cor}`), `peitoril`, `cortina`, `ar`, `floreira`, `cor` (da
+  porta e da veneziana; com "madeira" no texto, de madeira; só a cor, pintada).
+O DESVIO DA FOTO (`dx`): a posição do panorama do Google erra até uns 4 m. Comparar os cantos da parede lidos na elevação com os
+medidos no satélite: `dx` = o do satélite − o lido (já no plano da parede). Ele anda as leituras todas da casa e a câmera das
+folhas foto × jogo.
+As casas inventadas e as do mapa ganham as janelas sozinhas (`janelasInventadas`): a porta, as janelas de um estilo só, a porta de
+enrolar ou a vitrine na loja, as janelas de cada andar no prédio.
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):

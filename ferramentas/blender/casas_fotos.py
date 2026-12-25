@@ -448,7 +448,12 @@ def jogo():
     for k in ks:
         info = json.load(open(os.path.join(SAIDA, k, 'info.json')))
         for n in vistas_:
-            if n in info['fotos']: vs.append({'nome': '%s_%s' % (k, n), 'v': info['fotos'][n]['v']})
+            if n in info['fotos']:
+                v = list(info['fotos'][n]['v']); dx = float((NOVAS.get(k) or {}).get('dx') or 0)      # (o acerto do GPS da foto: a câmera anda com ele)
+                if dx and info.get('frente_ordenada'):
+                    (ax, ay), (bx, by) = info['frente_ordenada']; L = math.hypot(bx - ax, by - ay) or 1; tx, ty = (bx - ax) / L * dx, (by - ay) / L * dx
+                    v = [round(v[0] + tx, 2), v[1], round(v[2] + ty, 2), round(v[3] + tx, 2), v[4], round(v[5] + ty, 2), v[6]]
+                vs.append({'nome': '%s_%s' % (k, n), 'v': v})
     json.dump(vs, open(os.path.join(PJ, 'vistas.json'), 'w'), indent=0)
     ficha = OPT.get('ficha') or (('ferramentas/estadios/fichas/%s.mjs' % ID) if os.path.exists(os.path.join(EST, 'fichas', ID + '.mjs')) else ID)
     env = dict(os.environ, PARTES=OPT.get('partes', '1,2,3,4,5,6,7'), VW=str(W0), VH=str(H0))

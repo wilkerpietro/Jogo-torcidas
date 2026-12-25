@@ -1,6 +1,6 @@
 # O cardápio das casas
 
-Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 289 itens.
+Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 389 itens.
 
 ## Parte 1: O formato
 
@@ -330,3 +330,123 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `mancha_leve` — Mancha leve do tempo
 - `mancha_media` — Parede encardida
 - `mancha_forte` — Parede muito manchada
+
+## Parte 3: As janelas e as portas
+
+**Janela** (32)
+
+- `janela_correr2` — De correr, 2 folhas
+- `janela_correr3` — De correr, 3 folhas
+- `janela_correr4` — De correr, 4 folhas
+- `janela_abrir1` — De abrir, 1 folha
+- `janela_abrir2` — De abrir, 2 folhas
+- `janela_maximar` — Maxim-ar
+- `janela_basculante` — Basculante
+- `janela_vitro` — Vitrô de ferro (quadradinhos)
+- `janela_guilhotina` — Guilhotina
+- `janela_quadriculada` — Quadriculada de madeira
+- `janela_veneziana` — Veneziana fechada
+- `janela_veneziana_aberta` — Veneziana aberta dos lados
+- `janela_veneziana_correr` — Veneziana de correr (1 de vidro)
+- `janela_persiana` — Persiana de enrolar
+- `janela_fixa` — Vidro fixo
+- `janela_fita` — Janela em fita
+- `janela_piso_teto` — Do piso ao teto
+- `janela_pele` — Pele de vidro
+- `janela_oculo` — Óculo (redonda)
+- `janela_arco` — De arco pleno
+- `janela_ogiva` — Ogiva
+- `janela_meia_lua` — Meia-lua
+- `janela_seteira` — Seteira
+- `janela_tijolo_vidro` — Tijolo de vidro
+- `janela_colonial` — Colonial de guilhotina com folhas de dentro
+- `janela_vitral` — Vitral
+- `janela_trio_arco` — Trio de arcos
+- `janela_dupla_arco` — Dupla de arcos
+- `janela_vitrine` — Vitrine
+- `janela_camarao` — Camarão
+- `janela_cobogo` — Vão de cobogó
+- `janela_vao` — Vão aberto (garagem, varanda)
+
+**Porta** (24)
+
+- `porta_lisa` — De madeira lisa
+- `porta_almofadada` — Almofadada
+- `porta_mexicana` — Mexicana (tábuas)
+- `porta_frisada` — Frisada
+- `porta_ripada` — Ripada
+- `porta_pivotante` — Pivotante larga
+- `porta_dupla` — Dupla de almofadas
+- `porta_colonial_porta` — Colonial dupla
+- `porta_com_vidro` — De madeira com vidro
+- `porta_vidro_temperado` — De vidro temperado
+- `porta_vidro_aluminio` — De alumínio e vidro
+- `porta_correr_vidro` — De correr de vidro
+- `porta_balcao` — Porta-balcão
+- `porta_veneziana_porta` — De veneziana
+- `porta_ferro_vidro` — De ferro com vidro
+- `porta_chapa` — De chapa
+- `porta_grade_porta` — De grade
+- `porta_enrolar` — De enrolar
+- `porta_enrolar_vazada` — De enrolar vazada
+- `porta_enrolar_aberta` — De enrolar aberta
+- `porta_seccionada` — Garagem seccionada
+- `porta_basculante_garagem` — Garagem basculante
+- `porta_garagem_ripada` — Garagem ripada
+- `porta_acm_porta` — De ACM
+
+**Vidro** (9)
+
+- `vidro_incolor` — Vidro incolor
+- `vidro_fume` — Vidro fume
+- `vidro_verde` — Vidro verde
+- `vidro_bronze` — Vidro bronze
+- `vidro_azul` — Vidro azul
+- `vidro_espelhado` — Vidro espelhado
+- `vidro_jateado` — Vidro jateado
+- `vidro_canelado` — Vidro canelado
+- `vidro_escuro` — Vidro escuro
+
+**Esquadria** (12)
+
+- `esquadria_aluminio` — Esquadria aluminio
+- `esquadria_branca` — Esquadria branca
+- `esquadria_preta` — Esquadria preta
+- `esquadria_bronze` — Esquadria bronze
+- `esquadria_champanhe` — Esquadria champanhe
+- `esquadria_madeira` — Esquadria madeira
+- `esquadria_madeira_escura` — Esquadria madeira escura
+- `esquadria_verde` — Esquadria verde
+- `esquadria_azul` — Esquadria azul
+- `esquadria_vermelha` — Esquadria vermelha
+- `esquadria_marrom` — Esquadria marrom
+- `esquadria_cinza` — Esquadria cinza
+
+**Grade da janela** (7)
+
+- `grade_reta` — Grade reta
+- `grade_quadriculada` — Grade quadriculada
+- `grade_losango` — Grade em losango
+- `grade_volutas` — Grade com volutas
+- `grade_horizontal` — Grade deitada
+- `grade_barriga` — Grade de barriga
+- `grade_arabesco` — Grade de arabesco
+
+**Moldura e complemento** (16)
+
+- `moldura_reta` — Moldura reta
+- `moldura_grossa` — Moldura grossa
+- `moldura_sobrancelha` — Sobrancelha
+- `moldura_frontao` — Frontãozinho
+- `moldura_bojuda` — Moldura bojuda
+- `moldura_arco` — Moldura de arco
+- `moldura_painel` — Requadro de outra cor
+- `moldura_verga` — Verga aparente
+- `peitoril` — Peitoril de mármore
+- `cortina` — Com cortina
+- `ar_janela` — Ar-condicionado de janela
+- `bandeira` — Com bandeira de vidro em cima
+- `floreira` — Com floreira
+- `janela_meio_aberta` — Maxim-ar aberta
+- `persiana_meia` — Persiana pela metade
+- `predio_janelas` — Fachada de prédio (as janelas repetem)

@@ -21121,6 +21121,20 @@ No Brinco, as 42 casas com foto ganharam as cores lidas nela (à luz do sol), te
 inventadas e as do mapa sem ficha, cores do mesmo jeito das ruas daqui — muito branco e creme, uma forte de vez em quando,
 tijolo sem reboco nas de laje. De cima, na cena do jogo, os telhados viraram telha.
 
+## As casas do zero, parte 3: as janelas e as portas (25/12/2026)
+
+`ferramentas/estadios/casas/janelas.mjs`, 100 itens: 32 janelas (de correr, veneziana, vitrô de ferro, basculante, maxim-ar,
+guilhotina, colonial, vitral, trio de arcos, óculo, pele de vidro, vitrine, cobogó…), 24 portas (almofadada, mexicana, ripada,
+pivotante, de vidro, de ferro com vidro, de enrolar aberta ou vazada, a garagem seccionada, a basculante…), 9 vidros, 12
+esquadrias, 7 grades, 8 molduras e os complementos (peitoril, cortina, ar-condicionado, bandeira, floreira, persiana pela
+metade). O vão é furado na parede, a esquadria fica 9 cm pra dentro e o vidro reflete o céu.
+
+No Brinco, 38 casas com as janelas e portas da foto, lidas no metro na fachada retificada: o trio e a dupla de arcos e a sacada
+de balaústres do sobrado de tijolo, as grades em losango da casa de tijolo da Guarani, os vitrais do sobrado branco, a pele de
+vidro do prédio moderno, a porta em arco da loja preta, as janelas de sobrancelha da casa bege, os prédios andar por andar. A
+foto do carro do Google vinha deslocada até 4 m do satélite: a ficha guarda esse desvio (`dx`), que acerta a leitura e a câmera
+da comparação.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
