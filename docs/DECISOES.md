@@ -20738,6 +20738,88 @@ falhas" e "caminho até o portão: todos". O gerador não foi mexido.
 
 **O que não mudou.** Em 16/11 o dono decidiu: "Vamos agrupar os dois no serra dourada mesmo, e os dois do Pará no mangueirão". Depois, em 24/12, ele mandou as fotos do OBA e da Curuzu entre os 31 estádios. A cena de perto segue a casa do clube; os dados da planilha continuam como em 16/11. São `times.js`, `estadios.js` e `cidades.js`, gerados por `ferramentas/importar_planilha.py` e pelos outros importadores. Neles o Vila Nova tem o Serra Dourada como estádio, e o dia de jogo na cidade 3D (`dia_de_jogo.js`, os estádios com modelo no mapa da praça) continua no Serra Dourada. Pôr o OBA na praça é mudança na planilha, do dono.
 
+## As casas em volta do Vila Belmiro pelo Street View (25/12/2026)
+
+**O pedido.** É o passo de casa por casa (ver "Casa por casa pelo Street View nos 31 estádios"): cada prédio da 1ª fileira
+em volta do estádio ganha a ficha dele, como no Beira-Rio. A Vila Belmiro ocupa o quarteirão inteiro entre quatro ruas
+estreitas, e as casas ficam logo do outro lado delas: a Rua Princesa Isabel ao norte, a Rua José de Alencar a oeste, a Rua
+Dom Pedro I ao sul e a Rua Tiradentes a leste. Do lado do estádio na Princesa Isabel ficam a loja do clube e a sede de
+colunata, que já são da fachada, e nada foi desenhado dentro do quarteirão do estádio. O estádio, a fachada e os portões
+não mudam.
+
+**O mapa de perto sem pedaço nenhum.** O `ajusteArredores` da ficha pede agora `perto` (`{ meioDoCampo: [5.5, 2.5], perto:
+true }`; a linha de AJUSTES, com os pisos, fica como estava). `arredores/estadio-vila-belmiro.aproximar.json` não tem
+pedaços: as quatro ruas já passam coladas no estádio, e nada anda. O norte da ficha (32,4°) e o rumo das marcas (27,8°)
+diferem em 4,6°. Sem pedaços, `aproximar_arredores.py` só anota a diferença e deixa o mapa de perto no rumo do levantamento,
+o mesmo do `.osm.mjs`; quem gira os 4,6° e aplica o `meioDoCampo` é a cena, como antes. O mapa de perto tem 114 prédios,
+os 59 do mapa e as 55 casas desenhadas, e os 70 prédios da 1ª fileira levam a ficha.
+
+**As casas que o mapa não tem.** O OpenStreetMap tem 59 prédios no quadro todo. Na faixa da 1ª fileira são só 15: os da
+Tiradentes (15 a 22), três na José de Alencar (5, 6 e 7) e quatro atrás das casas da Princesa Isabel (41, 42, 43 e 46). As
+outras 55 casas foram desenhadas pelo satélite (2 px/m) e pelas fachadas do Street View, em
+`arredores/estadio-vila-belmiro.contornos.json` (os números 59 a 113):
+- 8 fileiras na beira do lote, que é o meio da rua afastado de larg/2 + 2,6 m (6,6 m nas quatro ruas, de 8 m). A largura
+  de cada casa saiu da fachada endireitada na beira do lote, medida de metro em metro ao longo da calçada; o fundo e o
+  recuo saíram do satélite. Na Princesa Isabel são quatro: a da dobra da esquina da José de Alencar, a da calçada, a dos
+  recuados uns 3,5 m atrás do muro ou da grade e a do prédio de escritórios atrás do estacionamento (uns 7 m);
+- 1 contorno solto: a casa da esquina da Tiradentes com a Dom Pedro I, de quina chanfrada, onde o muro faz a curva;
+- na Princesa Isabel, as pontas do bar térreo de fachada escura saíram de dois panoramas de 2025, um de cada lado (de 33
+  a 48 m na régua da beira do lote), e a casa térrea de telhado de barro foi pro lado do poste, a 60 m;
+- nenhuma casa desenhada pisa num prédio do mapa nem em outra (nenhum encontro acima de 0,2 m²).
+
+**As casas da 1ª fileira pelo Street View.** Como no Beira-Rio (`casas_streetview.py`):
+- um ponto a cada 15 m nas quatro ruas, num quadro só em volta do estádio. Vieram 42 panoramas do carro: 21 de julho de
+  2025, 6 de julho de 2024, 2 de março de 2023, 4 de junho de 2022, 8 de outubro de 2017 e 1 de agosto de 2015. Gastaram
+  1.065 pedaços da cota: 969 na primeira descida (dia 24) e, no dia 25, 36 pra baixar de novo as duas esferas que tinham
+  vindo cortadas e 60 pra cobrir o trecho da Princesa Isabel em frente da loja do clube, que só tinha esfera;
+- as 4 esferas de março de 2020, postas por gente (2736 px, sem rumo em que se possa confiar), ficaram fora da medição.
+  Uma é de dentro da loja do clube; as outras três, do lado do estádio da Princesa Isabel, serviram só pro olho, pra
+  conferir a ordem das casas do lado de cima. O trecho delas foi medido pelo panorama do carro de julho de 2025;
+- 70 prédios na faixa, 66 com a fachada medida na rua. A revisão (`estadio-vila-belmiro.casas_revisao.json`) tem os 70: 67
+  pela foto, 1 de fachada embaçada (o sobrado bege da José de Alencar, com a cor estimada) e 2 pelo satélite (o fundo do
+  bar da esquina, escondido atrás dele, e uma casa da Tiradentes sem panorama de frente). Nenhum sai só do telhado;
+- são 14 casas térreas, 34 sobrados, 16 de 3 andares, 5 prédios de 4 andares e 1 de 5; 44 telhados de telha, 22 de laje e
+  4 de fibrocimento;
+- dos quatro sem a fachada medida, dois saíram das vistas: a casa amarela de dois andares, vista por cima do bar de fachada
+  escura, e a casa branca de venezianas, atrás do muro do portão de ferro trabalhado;
+- a esquina da Princesa Isabel com a José de Alencar mudou entre as fotos: em julho de 2024 era um restaurante de faixa
+  vermelha, e em julho de 2025 é o bar preto e branco. Vale a foto mais nova;
+- na revisão, por exemplo:
+  - na Princesa Isabel, o bar preto e branco da esquina, com dois andares de vidro escuro em cima e o mural dos dois
+    craques do time na parede branca do térreo; o terraço de grade preta com o toldo escuro até a calçada; o sobrado creme
+    atrás do muro de azulejo das duas garagens listradas; a pousada branca de 3 andares sobre as portas de garagem
+    marrons; o prédio de escritórios de 5 andares, de azulejo cinza e janelas azuis, com a loja de vidro preto; o prédio
+    bege de 4 andares do muro de balaústres, com o telhado de barro em volta do pátio;
+  - na José de Alencar, o sobrado ocre da esquina, de janelas de arco e venezianas marrons; os sobrados de 3 andares
+    marrom, verde e rosado lado a lado; o sobrado vermelho eclético da sacada branca; os toldos rosa da esquina da Dom
+    Pedro I;
+  - na Dom Pedro I, o prédio de apartamentos de 4 andares, creme, de cobogó e varandas verde-claras; a academia de fachada
+    preta; a casa térrea salmão da cerca branca de ripas; o sobrado eclético creme da esquina da Paissandu; o sobrado de
+    3 andares de pastilha marrom e janelas de arco; a casa cinza-clara de quina arredondada da esquina da Tiradentes;
+  - na Tiradentes, o prédio de 4 andares de tijolo vermelho e o sobrado creme da esquina, com a loja de portas de enrolar
+    e a bandeira do time no alto.
+- Marca e nome de loja ficam de fora: as placas dos bares e da academia saem só na cor, sem o nome nem a marca de cerveja.
+
+**O telhado de barro no satélite.** O satélite da Vila Belmiro tem um véu que puxa a telha de barro pro malva (vermelho >
+azul > verde, como #7d6e72), e a medição leu os 70 telhados como laje ou fibrocimento. O asfalto sai neutro (125, 125,
+127), então não é o branco: é só a cor da telha. Antes de medir, a cópia de trabalho do satélite teve corrigida só essa
+direção de cor: cada pixel anda v·max(0, (c − média)·d)/|d|², até 1,2 vez, com d = a telha típica medida (125, 110, 116)
+menos o cinza dela e v o que falta pra ela virar o barro dos telhados medidos nos outros estádios (150, 110, 91), no mesmo
+brilho. Cinza, verde e azul ficam como estão. Com isso a medição achou sozinha 40 telhados de telha, e a cor deles saiu
+barro (#93634b, #8c6250); as fachadas medidas são as mesmas. A revisão só corrige o telhado onde o satélite ainda erra: 5
+de telha que a foto mostra (o sobrado creme, a casa térrea do muro de pedra e o alpendre dela, a casa do muro de azulejo e
+um sobrado bege da Dom Pedro I) e 3 de laje (o bar da esquina, o terraço de grade e o prédio novo de varandas de vidro da
+José de Alencar). A casa térrea do muro de pedra e o alpendre ficam com a cor de cima escura, porque no satélite estão na
+sombra do prédio de escritórios.
+
+**A ficha genérica.** Com 70 fichas, as casas inventadas e os prédios sem ficha das outras quadras saem pelo modelo delas,
+e o bairro todo ganha o telhado de barro do satélite corrigido. A cena dos arredores tem agora 497 lotes (eram 512),
+porque os lotes de casa inventada não pisam nas casas desenhadas.
+
+**Conferido.** A cena dos arredores dá "497 lotes, 497 casas, 0 falhas" e "caminho até o portão: todos".
+
+**Na integração (25/12/2026): o véu pela própria ferramenta.** A correção da cor da telha tinha sido feita numa cópia do satélite, por um script de fora do repositório. Agora `casas_streetview.py` faz a mesma conta com `--veu=125,110,116` (a telha típica medida), sobre o satélite original. Com os mesmos 46 panoramas, ela refaz a medição do agente: 69 dos 70 telhados saem do mesmo tipo (sem o véu, só 30), e a cor do teto fica a 1 ponto por canal na mediana. Só o 111, uma casa desenhada de telhado misto, sai telha em vez de laje, porque a cópia em JPEG mudava o grupo de cor dele. O `casas.json` gravado é o da medição do agente. O teste dos arredores passou (Torcida Jovem 121/121, Sangue Jovem 30/30, Garra do Tigre 7/8). Ficou um alerta: 3 discos da Torcida Jovem só entraram pela regra do emperro, travados perto do portão. O alerta já vinha de antes das casas: sem o mapa de perto, são 4.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

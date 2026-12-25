@@ -1069,6 +1069,8 @@ Beira-Rio:
 Os panoramas, as vistas e as folhas ficam fora do repositório; o número do panorama do Google não entra em arquivo nenhum.
 Se o meio do campo de verdade não cai no centro do levantamento (o Barradão: o mapa centrado no contorno do gramado do
 OpenStreetMap), `andar_tudo: [du, dv]` no `.aproximar.json` anda o mapa inteiro e as marcas junto, sem pedaço nenhum.
+Se o satélite tem véu (a telha de barro sai malva e todo telhado é lido como laje ou amianto: a Vila Belmiro),
+`casas_streetview.py ... --veu=R,G,B`, com a telha típica medida nele, puxa só essa cor até o barro antes de medir.
 
 ## O que conferir antes de entregar
 

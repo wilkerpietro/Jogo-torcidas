@@ -1,0 +1,12 @@
+{"sobre": "As casas da 1ª fileira em volta da Vila Belmiro que o mapa não tem (a Princesa Isabel, a José de Alencar e a Dom Pedro I; a Tiradentes já vem no mapa), desenhadas pelas fachadas do Street View endireitadas na beira do lote (a largura de cada uma) e pelo satélite (o fundo). Quadro do estadio-vila-belmiro.osm.mjs (o do levantamento, rumo 27,8). contornos.py.",
+"predios": [
+{"fileira": {"de": [-68.24, 112.94], "ate": [-52.73, 106.59], "lado": "esq", "fundo": [9.5, 5], "larguras": [7.5, 9.26]}, "tipo": "house"},
+{"fileira": {"de": [-52.24, 106.37], "ate": [18.05, 83.24], "lado": "esq", "fundo": [6, 0, 5, 6, 6, 0, 14], "larguras": [4.5, -3.7, 5.5, 7.6, 7.8, -38.9, 6]}, "tipo": "house"},
+{"fileira": {"de": [-52.24, 106.37], "ate": [46.55, 73.86], "lado": "esq", "recuo": 3.5, "fundo": [0, 12, 10, 0, 12, 0, 16], "larguras": [-40.2, 5.5, 3.3, -9, 10, -6, 30]}, "tipo": "house"},
+{"fileira": {"de": [-52.24, 106.37], "ate": [2.85, 88.24], "lado": "esq", "recuo": 7, "fundo": [0, 18], "larguras": [-49, 9]}, "tipo": "house"},
+{"fileira": {"de": [-62.12, 95.81], "ate": [-95.52, -42.72], "lado": "dir", "fundo": 14, "larguras": [6.5, 5.5, 5, 5, 5.4, -12.7, -2.9, -13, 6.4, 4.6, 5, 3, 6.5, 5.5, 5, 6.1, -17.1, 6.3, 5.5, 5.5, 5.5, 4.5]}, "tipo": "house"},
+{"fileira": {"de": [-111.82, -53.78], "ate": [-62.15, -62.77], "lado": "dir", "fundo": [16, 14, 12, 14, 12, 14, 12], "larguras": [13.99, 5.5, 5.0, 8.99, 3.5, 7.5, 6.0]}, "tipo": "house"},
+{"fileira": {"de": [-62.12, -63.08], "ate": [-32.91, -66.27], "lado": "dir", "fundo": [12, 12, 14, 16], "larguras": [7.99, 4.0, 7.0, 10.39]}, "tipo": "house"},
+{"fileira": {"de": [-20.11, -67.1], "ate": [52.98, -68.32], "lado": "dir", "fundo": 15, "larguras": [3.6, 5, 5.5, 9, 6, 4, 5.5, 4, 4, 4.5, 8, 5, 9]}, "tipo": "house"},
+{"pts": [[52.98, -68.32], [57.98, -68.41], [63.09, -73.69], [62.93, -83.49], [52.73, -83.32]], "tipo": "house"}
+]}

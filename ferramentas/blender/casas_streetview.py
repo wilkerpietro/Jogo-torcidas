@@ -6,6 +6,7 @@ cima), o que tem no térreo (loja, garagem, casa, muro, portaria, galpão) e o t
 ficam fora do repositório; entram só as medidas.
 
   python3 ferramentas/blender/casas_streetview.py <id> PASTA_SV SATELITE.jpg SAIDA/ [--regiao=regiao.json] [--solido=solido.json]
+                                                 [--veu=R,G,B]
 
   PASTA_SV      panos.json e panos/<pano>.jpg: o panorama inteiro (zoom 3, do alto até 45° pra baixo), no quadro ORIGINAL do
                 mapa (o <id>.osm.mjs, antes de o bairro andar);
@@ -15,6 +16,10 @@ ficam fora do repositório; entram só as medidas.
   SAIDA/        medidas.json (o que a máquina mediu) e as folhas de conferência, uma figura por prédio: a fachada
                 endireitada (a parede do mapa entre os dois traços, as réguas de 3 em 3 m, a altura medida em vermelho), as
                 cores achadas e o telhado do satélite.
+  --veu=R,G,B   o satélite com véu (a Vila Belmiro, 25/12/2026: a neblina puxa a telha de barro pro malva, R > B > G, e
+                todo telhado sai laje ou amianto): R,G,B é a telha típica medida nele (a mediana do teto das casas de telha
+                da revisão). Só a direção dessa cor anda até o barro dos outros estádios (150, 110, 91), com o mesmo brilho;
+                o cinza, o verde e o azul ficam como estão.
 
 A REVISÃO (arredores/<id>.casas_revisao.json, feita olhando as folhas e, onde a árvore tapa, um segundo panorama de longe e
 de lado): por prédio, `n` (andares contando o térreo), `terreo` (loja, garagem, portaria, casa, muro, grade, pilotis, vidro,
@@ -187,6 +192,13 @@ def main():
     if mao: log('casas desenhadas: %d (do número %d em diante)' % (len(mao), len(osm['predios']))); osm['predios'] = osm['predios'] + mao
     rumo = Rumo(osm['norte']); meia = osm['meia']
     SAT = np.asarray(Image.open(PSAT).convert('RGB'))
+    if opt.get('--veu'):
+        # (o véu: c' = c + v·clip((c - cinza de c)·d / |d|², 0, 1,2), d = a telha menos o cinza dela, v = o barro menos a telha)
+        telha = np.array([float(x) for x in opt['--veu'].split(',')]); barro = np.array([150.0, 110.0, 91.0])
+        d_ = telha - telha.mean(); v_ = barro - telha
+        im_ = SAT.astype(np.float32); k_ = np.clip(((im_ - im_.mean(axis=2, keepdims=True)) @ d_) / float(d_ @ d_), 0, 1.2)[..., None]
+        SAT = np.clip(im_ + k_ * v_, 0, 255).astype(np.uint8)
+        log('o véu do satélite: a telha %s anda até o barro %s' % (telha.round(0).tolist(), barro.round(0).tolist()))
     # (o satélite maior que a meia: o canto de cima à esquerda dele, no lugar da meia)
     sj = os.path.splitext(PSAT)[0] + '.json'
     meia_s = meia

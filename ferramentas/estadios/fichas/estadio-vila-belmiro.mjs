@@ -185,7 +185,7 @@ export default {
   /* a câmera de perto: a fachada redonda, do lado de fora do canto da Tiradentes com a Dom Pedro */
   vista: [118, 30, -104, 60, 6, -44, 40],
   /* os arredores: o meio do campo fica 5,5 m pra direita e 2,5 m pra cima do centro das marcas do dono, no rumo do levantamento */
-  ajusteArredores: { meioDoCampo: [5.5, 2.5] },
+  ajusteArredores: { meioDoCampo: [5.5, 2.5], perto: true },
   /* a TORCIDA JOVEM e a SANGUE JOVEM onde o dono pôs as entradas do Santos: o fundo da Tiradentes (a entrada atrás do meio dela) e
      os blocos da Princesa Isabel (a entrada da Rua Princesa Isabel); os outros bondes da casa nos blocos e debaixo da laje. A
      VISITANTE na Arquibancada Princesa Isabel, a ponta do canto oeste (mapa do clube), que entra pela José de Alencar. */
