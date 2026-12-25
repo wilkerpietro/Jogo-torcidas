@@ -1,0 +1,22 @@
+{"sobre": "As casas da 1ª fileira em volta do Moisés Lucarelli que o mapa não tem, desenhadas pelo satélite (2 px/m) e pelas fachadas do Street View (fev. 2025 e jun. 2022): do outro lado da Rua Capitão Pedro de Alcântara (as quadras do noroeste e do oeste) e da Rua Cásper Líbero (as do sul e do sudeste). A beira do lote é o meio da rua afastado de larg/2 + 2,6 m; os prédios 4, 6, 7, 9, 10 e 12 do mapa ficam como estão, e as casas desenhadas não pisam neles.",
+ "predios": [
+  {"pts": [[-100.44, 60.39], [-95.95, 63.42], [-102.67, 73.36], [-103.46, 75.09], [-105.78, 61.28]], "tipo": "house"},
+  {"fileira": {"de": [98.17, 67.34], "ate": [69.08, 78.04], "lado": "dir", "recuo": 0, "fundo": [11, 14], "larguras": [20.0, 11.0]}, "tipo": "house"},
+  {"fileira": {"de": [69.08, 78.04], "ate": [59.36, 80.33], "lado": "dir", "recuo": 8, "fundo": [10], "larguras": [9.98]}, "tipo": "house"},
+  {"fileira": {"de": [59.36, 80.33], "ate": [42.68, 83.55], "lado": "dir", "recuo": 0, "fundo": [12, 12], "larguras": [11.0, 5.99]}, "tipo": "house"},
+  {"fileira": {"de": [42.68, 83.55], "ate": [9.75, 85.28], "lado": "dir", "recuo": 0, "fundo": [10, 16, 18], "larguras": [13.0, 11.0, 8.98]}, "tipo": "house"},
+  {"fileira": {"de": [9.75, 85.28], "ate": [-0.25, 85.15], "lado": "dir", "recuo": 0, "fundo": [16], "larguras": [10.0]}, "tipo": "house"},
+  {"fileira": {"de": [-0.25, 85.15], "ate": [-15.22, 84.6], "lado": "dir", "recuo": 6, "fundo": [13], "larguras": [14.99]}, "tipo": "house"},
+  {"fileira": {"de": [-15.22, 84.6], "ate": [-28.12, 82.99], "lado": "dir", "recuo": 3, "fundo": [12], "larguras": [13.0]}, "tipo": "house"},
+  {"fileira": {"de": [-28.12, 82.99], "ate": [-43.01, 81.12], "lado": "dir", "recuo": 4, "fundo": [11], "larguras": [15.0]}, "tipo": "house"},
+  {"fileira": {"de": [-43.01, 81.12], "ate": [-54.86, 79.23], "lado": "dir", "recuo": 0, "fundo": [15], "larguras": [12.0]}, "tipo": "house"},
+  {"fileira": {"de": [-105.78, 61.28], "ate": [-160.11, 70.41], "lado": "dir", "recuo": 0, "fundo": [18, 20, 20, 20, 20, 19, 17, 12], "larguras": [5.0, 5.5, 7.0, 10.5, 9.5, 8.0, 5.0, 4.59]}, "tipo": "house"},
+  {"fileira": {"de": [-95.54, 63.7], "ate": [-81.15, 74.47], "lado": "esq", "recuo": 0, "fundo": [12, 12], "larguras": [9.49, 8.48]}, "tipo": "house"},
+  {"fileira": {"de": [-53.13, -79.5], "ate": [-75.79, -83.41], "lado": "esq", "recuo": 0, "fundo": [16, 16, 16], "larguras": [6.0, 10.0, 7.0]}, "tipo": "house"},
+  {"fileira": {"de": [-117.35, -92.14], "ate": [-129.26, -95.19], "lado": "esq", "recuo": 0, "fundo": [16], "larguras": [12.29]}, "tipo": "house"},
+  {"fileira": {"de": [-48.6, -79.25], "ate": [-38.65, -80.23], "lado": "dir", "recuo": 0, "fundo": [16], "larguras": [10.0]}, "tipo": "house"},
+  {"fileira": {"de": [1.27, -82.42], "ate": [47.21, -80.78], "lado": "dir", "recuo": 0, "fundo": [20, 18, 18, 20, 20], "larguras": [11.98, 8.0, 9.0, 6.0, 11.0]}, "tipo": "house"},
+  {"fileira": {"de": [47.21, -80.78], "ate": [55.11, -79.52], "lado": "dir", "recuo": 0, "fundo": [18], "larguras": [8.0]}, "tipo": "house"},
+  {"fileira": {"de": [55.11, -79.52], "ate": [66.96, -77.6], "lado": "dir", "recuo": 3, "fundo": [18], "larguras": [12.0]}, "tipo": "house"},
+  {"fileira": {"de": [66.96, -77.6], "ate": [86.86, -70.94], "lado": "dir", "recuo": 0, "fundo": [16, 16, 15], "larguras": [3.99, 9.0, 8.0]}, "tipo": "house"}
+]}

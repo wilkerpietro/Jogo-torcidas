@@ -200,8 +200,11 @@ export default {
      · as CHEGADAS: a Jovem pela Rua Boaventura do Amaral, do norte; o resto da casa pela Avenida Ayrton Senna, do leste; a
        visitante pela Rua Afonso Pena, do sul;
      · o CORTE: a ilha do estádio e a primeira volta de quarteirões (até a Rua Thomas Ortale a leste e a linha do trem a oeste). */
-  /* (o parque comprido da linha do trem, a oeste, atrás da Rua Afonso Pena: no satélite é gramado e árvore, sem casa) */
-  ajusteArredores: { pisos: [...LISTRAS_PISO, ...PARQUE_DO_TREM.map(pts => ({ pts, cor: '#76925a' }))], reservas: PARQUE_DO_TREM },
+  /* (o parque comprido da linha do trem, a oeste, atrás da Rua Afonso Pena: no satélite é gramado e árvore, sem casa)
+     (`perto`, 25/12/2026, casa por casa pelo Street View: a cena lê o mapa de perto, arredores/estadio-moises-lucarelli.perto.mjs,
+     sem pedaço nenhum — o mesmo do levantamento —, com a ficha de cada prédio da 1ª fileira; as casas que o mapa não tem estão
+     em estadio-moises-lucarelli.contornos.json) */
+  ajusteArredores: { perto: true, pisos: [...LISTRAS_PISO, ...PARQUE_DO_TREM.map(pts => ({ pts, cor: '#76925a' }))], reservas: PARQUE_DO_TREM },
   marcas: { rumo: 43.8, centro: [-22.91357, -47.051216],
     pontos: [{ k: 'entrada', de: 'ponte-preta', u: 72.4, v: 65.2 }, { k: 'entrada', de: 'ponte-preta', u: 19.6, v: -73.2 },
              { k: 'entrada', de: 'visitante', u: -106.1, v: -36.5 },

@@ -20379,6 +20379,60 @@ na ficha.
 
 **Na integração (25/12/2026): o mapa inteiro andando pela própria ferramenta.** O mapa de perto do Barradão anda inteiro d = [-1,0; 6,3] até o meio do campo de verdade. Ele tinha saído em dois passos: `aproximar_arredores.py` e depois um script de fora do repositório que andava cada coordenada. Rodar a ferramenta de novo apagaria o deslocamento. Agora o `.aproximar.json` diz `andar_tudo: [-1.0, 6.3]`, e a ferramenta anda o mapa todo e grava o pedaço único (o quadro inteiro, com o mesmo d) pra as marcas do dono andarem junto. O mapa que ela grava é igual ao do agente: as 149 ruas, os 91 prédios com as fichas, as 22 áreas e o pedaço. Sem a chave nada muda: os mapas de perto do Maracanã, do Mineirão, do Beira-Rio e do Jorjão saem iguais, byte a byte. O teste das cenas passou nos arredores (Os Imbatíveis 101/101, Camisa 12 27/27, Tubarões da Fiel 33/34) e no jogo.
 
+## As casas em volta do Moisés Lucarelli pelo Street View (25/12/2026)
+
+**O pedido.** É o passo de casa por casa (ver "Casa por casa pelo Street View nos 31 estádios"): cada prédio da 1ª fileira
+em volta do estádio ganha a ficha dele, como no Beira-Rio. O Majestoso fica numa ilha, cercado pela rua de volta: a Rua
+Capitão Pedro de Alcântara a noroeste e a oeste, a Rua Cásper Líbero do sul ao nordeste. As casas ficam logo do outro lado
+dela. A nordeste a rua dá pra praça da entrada, e a sudoeste, depois da Rua Afonso Pena, fica o parque da linha do trem:
+desses dois lados não há casa.
+
+**O mapa de perto sem pedaço nenhum.** O `ajusteArredores` da ficha pede `perto`. O Moisés Lucarelli tem as marcas e o
+ajuste na própria ficha, e `aproximar_arredores.py` agora lê os dois de lá quando o dono não marcou.
+`arredores/estadio-moises-lucarelli.aproximar.json` não tem pedaços: nada anda, e o mapa de perto é o do levantamento (53
+prédios antes e depois), com a ficha de cada um dos 45 prédios da 1ª fileira.
+
+**As casas que o mapa não tem.** O OpenStreetMap tem 14 prédios no quadro todo, e só 6 na faixa da 1ª fileira (4, 6, 7, 9, 10 e 12).
+As outras 39 casas foram desenhadas pelo satélite (2 px/m) e pelas fachadas do Street View, em
+`arredores/estadio-moises-lucarelli.contornos.json` (os números 14 a 52):
+- 18 fileiras na beira do lote, que é o meio da rua afastado de larg/2 + 2,6 m. A largura de cada casa saiu da fachada,
+  contada nas vistas marcadas de metro em metro ao longo da calçada; o fundo e o recuo saíram do satélite;
+- 1 contorno solto: a casa amarela da esquina das duas Capitão Pedro de Alcântara, que dobra a esquina;
+- nenhuma casa desenhada pisa num prédio do mapa nem em outra (o maior encontro ficou abaixo de 0,3 m²).
+
+**As casas da 1ª fileira pelo Street View.** Como no Beira-Rio (`casas_streetview.py`):
+- um ponto a cada 15 m na Rua Capitão Pedro de Alcântara (o quarteirão do noroeste, atrás da coberta, e os dois braços do
+  oeste) e no braço curto da Cásper Líbero ao sul. Na volta da Cásper Líbero o ponto foi a cada 20 m, porque boa parte dela
+  dá pro triângulo da esquina da Afonso Pena e pra praça da entrada. Vieram 42 panoramas, 38 de fevereiro de 2025 e 4 de
+  junho de 2022, que gastaram 1.008 pedaços da cota do dia. Nenhum veio quebrado (todos com 4096 px);
+- 45 prédios na faixa, 43 com a fachada medida na rua. A revisão (`estadio-moises-lucarelli.casas_revisao.json`) tem os 45:
+  40 pela foto, 5 atrás de árvore e nenhum pelo satélite. Nenhum sai só do telhado;
+- são 23 casas térreas, 21 sobrados e 1 prédio de 4 andares; 43 telhados de telha e 2 de laje;
+- os dois sem a fachada medida saíram das vistas: o prédio bege de 4 andares, visto por cima da casa térrea da esquina da
+  escadaria, e o sobrado de tijolo da esquina da Afonso Pena;
+- na revisão, por exemplo:
+  - a casa térrea comprida da esquina da escadaria, creme e de canto redondo, atrás do muro branco, com o prédio bege de 4
+    andares atrás;
+  - o muro de arrimo velho e pichado com a porta estreita, com a casa lá em cima, e o sobrado bege de janelas de moldura
+    azul;
+  - o sobrado branco do sindicato, com o terraço de grade e a garagem aberta embaixo;
+  - a casa amarela térrea da esquina das duas Capitão Pedro de Alcântara, com a grade branca na mureta de pedra;
+  - o muro velho de cobogó de barro, e a casa branca térrea atrás do muro de pedra preta com a concertina;
+  - o sobrado de tijolo à vista da esquina da Afonso Pena, com as três janelas em arco;
+  - no quarteirão do sul, a oficina de funilaria, com o muro preto pintado com o xadrez amarelo, e a casa salmão atrás da
+    grade branca e da cerca viva;
+  - no quarteirão do sudeste, o sobrado de tijolo à vista de varanda branca, a casa laranja atrás da grade branca
+    trabalhada e o prédio térreo comprido amarelo-claro atrás do muro de cerca viva.
+- Atrás de árvore ficaram a casa branca da esquina da Salvador Caruso, a casa creme recuada atrás do gramado, a casa do muro
+  de hera, a de porta vermelha e a esquina da Prof. Luiz Cerqueira Monteiro, onde a cerca viva e as árvores tapam a casa.
+- Marca e nome de loja ficam de fora: o letreiro do sindicato sai só na cor, e a oficina sai com o muro preto, sem o
+  letreiro.
+
+**A ficha genérica.** Com 45 fichas, as casas inventadas e os prédios sem ficha saem pelo modelo delas. A cena dos
+arredores tem agora 186 lotes (eram 205), porque os lotes de casa inventada não pisam nas casas desenhadas.
+
+**Conferido.** A cena dos arredores dá "186 lotes, 186 casas, 0 falhas" e "caminho até o portão: todos".
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
