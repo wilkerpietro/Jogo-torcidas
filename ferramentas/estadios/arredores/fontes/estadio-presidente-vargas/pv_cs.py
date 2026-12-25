@@ -21,7 +21,7 @@ lote(1111, 'cs', "a casa de fibrocimento recuada atrás do muro", "168.8,9.3 175
 lote(1112, 'cs', "a casa de telhado claro ao lado", "176.8,9.4 180.3,9.4 180.2,21 177,21", dict(forma='uma', cai='frente', telha='fibro', caimento=9, beiral=.1), dict(telha='amianto'), s=(176.6, 180.4))
 lote(1113, 'cs', "a casa de telha clara e placas solares", "180.7,8.3 192.2,8.8 190.4,22 180.7,22", dict(forma='uma', cai='frente', telha='ceramica', caimento=16, beiral=.15), dict(telha=BC), s=(180.4, 193.8))
 lote(1114, 'cs', "a casa grande de telha velha com o jardim na frente", "194.8,8.3 202,9.6 202.4,13.4 200,25 190.8,25", T(26, 13), dict(telha=BE), s=(194.2, 205.4))
-lote(1115, 'cs', "a casa de telha nova na beira da calçada", "206.2,6.1 211.7,6.1 209.7,16.4 213.4,17 213.4,24 201.4,25 204,16", T(20, 12), dict(telha=BA), s=(205.4, 211.8))
+lote(1115, 'cs', "a casa de telha nova na beira da calçada", "206.2,6.1 211.7,6.1 209.4,17 209.6,20.6 213.4,21 213.4,25 201.4,25 204,16", T(20, 12), dict(telha=BA), s=(205.4, 211.8))
 lote(1116, 'cs', "a casa de telha escura com a coberta do carro", "212,9.8 215.4,10.6 213.4,20 209.8,20", T(26, 10), dict(telha='barro escuro'), s=(211.8, 217.6), formato=dict(volumes=[dict(t='garagem', x0=214.4, x1=217.4, y0=.3, y1=4.6, h=2.5, aberta=True, telhado=dict(forma='uma', cai='frente', telha='fibro', caimento=8, beiral=.05))]))
 lote(1117, 'cs', "a casa de telha atrás do muro verde, com o arbusto grande", "219.8,9 226.4,11 224,17.4 221.4,25 216.4,25 217.6,15.4", quatro(28, .3, giro=13), dict(telha=BE), s=(217.6, 227.8))
 lote(1118, 'cs', "a casa de telha com a laje branca até a calçada", "229,8 236.8,10.2 235.2,13.2 232,18 225.4,17 227.6,11.4", duas(26, .2, cum='paralela', giro=14), dict(telha=BE), s=(227.8, 237.6))

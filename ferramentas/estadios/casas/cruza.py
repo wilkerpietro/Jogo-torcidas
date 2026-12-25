@@ -26,6 +26,7 @@ for i,a in enumerate(ks):
 for o in sorted(out,reverse=True): print(o)
 # casas em cima de calçada ou de rua
 for c in H['calcadas']:
+    if not c.get('muro'): continue      # (a calçada de largura só, sem a linha do muro)
     f=c['fio']; m=c['muro']; p=Polygon(f+m[::-1]).buffer(0)
     for n,L in B.items():
         s=sum(x.intersection(p).area for x in L)
