@@ -163,4 +163,4 @@ fundo(201, 10.6, l=1.4); fundo(236, 11.6); CASAS['236']['formato']['corpo'][0][1
 for _j in CASAS['203']['janelas']:
     if _j.get('x0') == 11.4: _j['x0'], _j['x1'] = 11.0, 11.9
 # a curva da Dom Pedro I: os lotes abrem em leque, e os fundos se estreitam
-CASAS['112']['formato']['contorno_xy'][-1] = [1.9, 9]; CASAS['110']['formato']['contorno_xy'][-1] = [1.3, 10]
+for _n, _l in ((112, 1.9), (110, 1.3)): fundo(_n, CASAS[str(_n)]['formato']['corpo'][0][3], l=_l)

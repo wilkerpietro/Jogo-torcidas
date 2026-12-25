@@ -17,4 +17,4 @@ não tinha, em `CORRECOES.md` (apagado, porque foi todo feito).
 - As fichas montam todas. Fora as duas fachadas do próprio estádio, que se encontram no canto, sobram só encostos de menos de 5 m² entre telhados vizinhos.
 - As vistas da rua foram olhadas casa por casa contra a lista. As fotos não estão nesta máquina: a comparação lado a lado com elas não foi refeita.
 - A cena de dentro foi assada de novo depois que a ficha andou, e o estádio está no lugar.
-- No jogo, 0 com falha: 122 de 122 da Torcida Jovem, 30 de 30 da Sangue Jovem e 9 de 10 da visitante.
+- No jogo, 0 com falha: 124 de 124 da Torcida Jovem, 30 de 30 da Sangue Jovem e 10 de 11 da visitante.
