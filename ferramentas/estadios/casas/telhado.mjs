@@ -27,7 +27,7 @@
    `caimento` em % (a cerâmica faz 30 a 35, o fibrocimento 10 a 15, o metal 5 a 10); `beiral` (m) além da parede e
    `beiral_oitao` nas pontas; `testeira` (m) da tábua da beira; `cumeeira_em` (0 a 1, da frente pro fundo) a cumeeira fora
    do meio; `telha` o material (muda a espessura, o caimento e a capa da cumeeira). Em cima dele: `chamine`, `claraboia`,
-   `trapeira`, `lanternim`. A casa em L (ou T) ganha um telhado por retângulo, que se encaixam onde se cruzam.
+   `trapeira`, `lanternim`; `giro` (graus) quando o lote é torto em relação à rua. A casa em L (ou T) ganha um telhado por retângulo, que se encaixam onde se cruzam.
    ========================================================= */
 import { area, cortar, deslocar, dentro, barra } from './nucleo.mjs';
 
@@ -40,7 +40,14 @@ const bbox = p => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infi
 
 /* ---- A CONTA: os pedaços planos do telhado, na planta ----
    `soltas`: os lados do retângulo que não encostam em outro telhado ('x0', 'x1', 'y0', 'y1'); os outros não ganham beiral. */
-export function planejarTelhado(pol, h, T = {}, { eixo, soltas = ['x0', 'x1', 'y0', 'y1'], semBeiral = [] } = {}) {
+/* (`giro`, em graus: o lote torto em relação à rua — a frente da casa acompanha a calçada e o telhado acompanha o lote, como nas quadras
+   enviesadas do Presidente Vargas. O telhado é planejado no quadro do lote e volta girado; as paredes sobem até ele. `paralela` e
+   `travessa` contam do quadro do lote) */
+export function planejarTelhado(pol, h, T = {}, o = {}) { if (!T.giro || PLANAS.has(T.forma)) return planejarReto(pol, h, T, o);
+  const r = T.giro * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), pro = p => [p[0] * c + p[1] * s, -p[0] * s + p[1] * c], volta = p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c, ...p.slice(2)];
+  const t = planejarReto(pol.map(pro), h, T, o); for (const pc of t.pecas) { const f = pc.f; pc.p = pc.p.map(volta); pc.g = volta(pc.g); pc.f = q => f(pro(q)); } for (const f of t.faces) f.pts = f.pts.map(volta);
+  t.pol = pol; if (t.polB) t.polB = t.polB.map(volta); if (t.centro) t.centro = volta(t.centro); if (t.ts) { const X = t.X, S = t.S, ts = t.ts; t.X = q => X(pro(q)); t.S = q => S(pro(q)); t.ts = (a, b) => volta(ts(a, b)); } return t; }
+function planejarReto(pol, h, T = {}, { eixo, soltas = ['x0', 'x1', 'y0', 'y1'], semBeiral = [] } = {}) {
   const forma = T.forma || 'duas', tl = TELHAS[T.telha] || TELHAS.ceramica, k = (T.caimento != null ? +T.caimento : tl.caimento) / 100, b = bbox(pol);
   const base = { pol, h, T, forma, tl, telha: T.telha || 'ceramica', pecas: [], faces: [], linhas: [], soltas };
   if (PLANAS.has(forma)) return Object.assign(base, { plano: true });
@@ -117,7 +124,7 @@ export function retangulosDaPlanta(pol) { const xs = [...new Set(pol.map(p => +p
   return out.length ? out : null; }
 /* `semBeiral`: os lados com a platibanda na frente (o beiral passaria por ela) */
 export function telhadosDoAndar(pol, h, T = {}, semBeiral = []) {
-  if (PLANAS.has(T.forma) || T.forma === 'cone' || T.forma === 'cupula' || T.inteiro) return [planejarTelhado(pol, h, T, { semBeiral })];
+  if (PLANAS.has(T.forma) || T.forma === 'cone' || T.forma === 'cupula' || T.inteiro || T.giro) return [planejarTelhado(pol, h, T, { semBeiral })];
   const R = pol.length > 4 ? retangulosDaPlanta(pol) : null;
   if (!R || R.length < 2) return [planejarTelhado(pol, h, T, { semBeiral })];
   const ret = r => [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]], P = R[0], larg = P.x1 - P.x0, prof = P.y1 - P.y0;

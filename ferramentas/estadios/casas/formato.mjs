@@ -71,13 +71,13 @@ export function planejar(casa) { const F = Object.assign({}, casa.formato || {})
   /* o zero da planta: a ponta esquerda da parede da frente */
   let fI = -1, fy = 1e9; for (let k = 0; k < pol.length; k++) { const a = pol[k], b = pol[(k + 1) % pol.length]; if (b[0] - a[0] > 0.6 * Math.hypot(b[0] - a[0], b[1] - a[1]) && b[0] - a[0] > 1) { const y = (a[1] + b[1]) / 2; if (y < fy - 0.3 || (Math.abs(y - fy) <= 0.3 && b[0] - a[0] > pol[(fI + 1) % pol.length][0] - pol[fI][0])) { fy = y; fI = k; } } }
   if (fI < 0) { fI = 0; fy = pol[0][1]; }
-  const a = pol[fI], b = pol[(fI + 1) % pol.length], o = [a[0], a[1]], uA = q.uv(a[0], -a[1]), uB = q.uv(b[0], -b[1]), q0 = q, q2 = quadro(uA, uB);
+  const a = pol[fI], b = pol[(fI + 1) % pol.length], o = [a[0], a[1]], uA = q.uv(a[0], -a[1]), uB = T0.giro ? q.uv(a[0] + 1, -a[1]) : q.uv(b[0], -b[1]), q0 = q, q2 = quadro(uA, uB);      /* (com o telhado girado — o lote torto —, a planta fica no rumo da rua, e a parede da frente pode ser oblíqua nela) */
   pol = pol.map(p => { const w = q.uv(p[0], -p[1]); return plan(w, q2); }).map(p => [Math.abs(p[0]) < 0.01 ? 0 : p[0], Math.abs(p[1]) < 0.01 ? 0 : p[1]]); q = q2;
   /* (as medidas em metros vêm da régua da planta: descontar o zero da parede da frente) */
   const tiraO = v => { if (!v || typeof v !== 'object') return v; const w = Object.assign({}, v); for (const k of ['x0', 'x1', 'xm']) if (w[k] != null) w[k] -= o[0]; for (const k of ['y0', 'y1']) if (w[k] != null) w[k] -= o[1]; if (w.y != null && !w.t) w.y -= o[1]; if (w.entra) w.entra = [].concat(w.entra).map(tiraO); return w; };
   if (F.volumes) F.volumes = F.volumes.filter(Boolean).flatMap(v => v.andares ? Array.from({ length: v.andares[1] - v.andares[0] + 1 }, (_, k) => Object.assign({}, v, { andares: undefined, andar: v.andares[0] + k })) : [v]).map(tiraO).map(v => v.y != null ? Object.assign(v, { y: v.y - (casa.frente && F.corpo ? o[1] : 0) }) : v);
   if (F.niveis) F.niveis = F.niveis.map(tiraO);
-  const L = q.L; if (F.chanfro) { const m = F.chanfro.m || 1.5, dir = F.chanfro.canto === 'dir'; pol = cortar(pol, p => (dir ? L - p[0] : p[0]) + p[1] - m) || pol; }
+  const L = T0.giro ? Math.max(...pol.map(p => p[0])) : q.L; if (F.chanfro) { const m = F.chanfro.m || 1.5, dir = F.chanfro.canto === 'dir'; pol = cortar(pol, p => (dir ? L - p[0] : p[0]) + p[1] - m) || pol; }
   if (area(pol) < 0) pol.reverse();
   const n = Math.max(1, Math.round(F.andares || 1)), base = +F.base || 0, NV = F.niveis || [], pe = F.h ? (F.h - base) / n : null, niveis = []; let z = base;
   for (let i = 0; i < n; i++) { const m = NV[i] || {}, hh = m.h || pe || F.pe || (i ? PE.andar : PE.terreo), nv = { i, m, z0: z, z1: z + hh }; z += hh;

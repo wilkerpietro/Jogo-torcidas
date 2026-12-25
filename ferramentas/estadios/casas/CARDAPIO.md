@@ -1,10 +1,10 @@
 # O cardápio das casas
 
-Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 706 itens.
+Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 716 itens.
 
 ## Parte 1: O formato
 
-**Telhado** (25)
+**Telhado** (26)
 
 - `duas_paralela` — Duas águas, cumeeira paralela à rua
 - `duas_travessa` — Duas águas, oitão pra rua
@@ -30,6 +30,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `em_l` — Casa em L (os telhados se encaixam)
 - `em_fila` — Duas águas em fila (ginásio)
 - `redonda` — Casa redonda de telhado em cone
+- `lote_torto` — Telhado do lote torto (a frente segue a rua)
 - `em_t` — Casa em T de quatro águas
 
 **Em cima do telhado** (10)
@@ -237,7 +238,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `cor_cobre` — Cobre
 - `cor_bronze` — Bronze
 
-**Revestimento** (41)
+**Revestimento** (42)
 
 - `rev_reboco` — Reboco
 - `rev_textura` — Textura
@@ -255,6 +256,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `rev_pedra_sao_tome` — Pedra sao tome
 - `rev_pedra_arrimo` — Pedra arrimo
 - `rev_pedra_irregular` — Pedra irregular
+- `rev_pedra_junta` — Pedra junta
 - `rev_canjiquinha` — Canjiquinha
 - `rev_filete` — Filete
 - `rev_pedra_ferro` — Pedra ferro
@@ -422,11 +424,12 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `esquadria_marrom` — Esquadria marrom
 - `esquadria_cinza` — Esquadria cinza
 
-**Grade da janela** (7)
+**Grade da janela** (8)
 
 - `grade_reta` — Grade reta
 - `grade_quadriculada` — Grade quadriculada
 - `grade_losango` — Grade em losango
+- `grade_diagonal` — Grade de ripa na diagonal
 - `grade_volutas` — Grade com volutas
 - `grade_horizontal` — Grade deitada
 - `grade_barriga` — Grade de barriga
@@ -539,8 +542,9 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 
 ## Parte 5: O acabamento
 
-**Muro** (20)
+**Muro** (21)
 
+- `muro_vazado` — Muro liso com vazados de cobogó
 - `muro_liso` — Muro liso
 - `muro_reboco_gasto` — Muro de reboco gasto
 - `muro_chapisco` — Muro chapiscado
@@ -562,13 +566,14 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `muro_faixas` — Muro de faixas em relevo
 - `muro_paineis` — Muro de painéis
 
-**Grade da frente** (13)
+**Grade da frente** (14)
 
 - `gradil_grade_barras` — Grade de barras
 - `gradil_grade_lanca` — Grade de lança
 - `gradil_grade_tubular` — Grade tubular deitada
 - `gradil_grade_malha` — Gradil de malha (tela soldada)
 - `gradil_alambrado` — Alambrado
+- `gradil_grade_diagonal` — Grade de ripa na diagonal
 - `gradil_grade_losango` — Grade em losango
 - `gradil_grade_volutas` — Grade com volutas
 - `gradil_grade_ripas` — Grade de ripas de madeira
@@ -591,7 +596,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `muro_barrado` — Muro com barrado de pedra
 - `pilar_bola` — Pilares com bola
 
-**Portão** (20)
+**Portão** (21)
 
 - `portao_chapa` — Portão de chapa
 - `portao_chapa_ondulada` — Portão de chapa ondulada
@@ -600,6 +605,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `portao_barras` — Portão de barras
 - `portao_lanca` — Portão de lança
 - `portao_losango` — Portão em losango
+- `portao_diagonal` — Portão de ripa na diagonal
 - `portao_volutas` — Portão de ferro trabalhado
 - `portao_vazado` — Portão com chapa embaixo
 - `portao_madeira` — Portão de madeira
@@ -660,7 +666,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 
 ## Parte 6: A calçada
 
-**Piso da calçada** (41)
+**Piso da calçada** (43)
 
 - `piso_portuguesa` — Portuguesa lisa
 - `piso_portuguesa_branca` — Portuguesa branca
@@ -693,6 +699,8 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `piso_riscado` — Cimento riscado
 - `piso_ladrilho` — Ladrilho hidráulico
 - `piso_ladrilho_vermelho` — Ladrilho hidráulico vermelho
+- `piso_ladrilho_onda` — Ladrilho de onda (Santos)
+- `piso_ladrilho_xadrez` — Ladrilho xadrez
 - `piso_cimento` — Cimentado
 - `piso_cimento_velho` — Cimento velho
 - `piso_granito` — Granito
@@ -719,7 +727,7 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `calcada_mato` — Calçada tomada de mato
 - `canteiro_meio` — Canteiro do meio da avenida
 
-**Pintura da rua** (15)
+**Pintura da rua** (17)
 
 - `pintura_dupla_amarela` — Linha dupla amarela
 - `pintura_amarela` — Linha amarela
@@ -734,6 +742,8 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `pintura_vagas` — Vagas riscadas
 - `pintura_vaga_deficiente` — Vaga de deficiente
 - `pintura_zebrado` — Zebrado
+- `pintura_mancha` — Mancha de uma cor (ou de pedra)
+- `pintura_estrela` — Estrela (de tinta ou de pedra)
 - `pintura_lombada` — Lombada
 - `pintura_ciclofaixa` — Ciclofaixa
 
