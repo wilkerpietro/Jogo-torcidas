@@ -13,3 +13,4 @@
 | Ilha do Retiro | (114; -14), a Sede | (63; -108), a descoberta | (-126; 18), a visitante | marcas do dono, giradas 180° e no meio do campo novo |
 | Frasqueirão | (-44; 66), a lateral do escudo | (-72; -56), o portão A | (78; -56), o outro canto da avenida | leitura minha |
 | Arena das Dunas | (-147; 40), o gol do norte | (0; 130), o meio do leste | (153; 0), o gol do sul | leitura minha |
+| Almeidão | (-14; 118), a fachada da cobertura | (98; 78), a ponta direita | (-86; -82), o estacionamento | leitura minha |
