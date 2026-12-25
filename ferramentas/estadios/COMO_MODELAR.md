@@ -1086,7 +1086,9 @@ tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferr
 3. `aproximar_arredores.py <id>` (com `pedacos: []` quando nada anda) grava o mapa de perto, com o `id` de cada prédio, e
    `perto: true` no `ajusteArredores` faz a cena ler ele. O prédio sem ficha sai por um modelo pelo tamanho e pelo tipo do
    mapa; o lote onde o mapa não tem casa, por um modelo de casa de rua (`casas/modelos.mjs`).
-4. CONFERIR: `casas_fotos.py jogo <id> <pasta do Street View> <arquivo de fotos> <saída> --partes=1,2 [--antes=<pasta>]` põe a
+4. CONFERIR: primeiro `node ferramentas/estadios/casas/conferir.mjs <id> [casas]`, sem desenhar nada: diz a casa que não monta, a janela que
+   não achou parede, o muro ou a planta de nome errado, a parede que passa pra cima da calçada, a peça de meio-fio longe do
+   meio-fio e o item que caiu no asfalto. Zerar os avisos antes de desenhar. Depois `casas_fotos.py jogo <id> <pasta do Street View> <arquivo de fotos> <saída> --partes=1,2 [--antes=<pasta>]` põe a
    cena do jogo na mesma câmera de cada foto e monta as folhas foto × jogo, 3 casas por folha. Corrigir a ficha até a casa
    do jogo ser a da foto. `PARTES` (no ambiente do `vistas.js`) desenha só as partes pedidas.
 5. O PRÉDIO ALTO: o satélite não olha a prumo, e o telhado de um prédio de 10 andares sai uns 8 m fora do pé dele. O quanto é por metro
@@ -1095,6 +1097,13 @@ tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferr
    `casas_fotos.py horizonte ... --panos=37,38 --de=0 --ate=110`, a faixa do horizonte com a direção em graus — dois panoramas que
    veem a mesma quina dão o lugar dela, e o ângulo do alto dá a altura. Medido assim, `prumo: true` na ficha da casa.
 Faltando no cardápio o que uma casa tem, o cardápio cresce (o módulo da parte e `cardapio.mjs`), não a casa vira outra.
+
+A RÉGUA DIRETA: as peças de `verde` e `acabamento` se leem na elevação (x e z lidos na foto retificada, e o programa acha o lugar). Quando a
+medida vem do mosaico, do satélite ou da faixa do horizonte, a peça diz `regua: true`: `x`, `y` na régua da planta e a altura de
+verdade (`h`, ou `topo` com `b: 0`), sem passar pela foto; o muro que dobra a esquina vai em pedaços com `ate: [x, y]`. Da faixa do
+horizonte: o ponto está no cruzamento da direção com a linha que se conhece (a do muro, a da parede), e a altura é
+2,5 + distância × tangente do ângulo. Pra passar de (u, v) pra planta: x é o quanto andou da ponta esquerda da `frente` pra direita
+de quem olha da rua, y o quanto entrou no terreno.
 
 PARTE 1, O FORMATO (`formato`; `casas/formato.mjs` e `casas/telhado.mjs`):
 - `corpo`: a planta em retângulos `[x0, x1, y0, y1]`, medidos na beira do telhado no satélite (a parede entra o beiral); a

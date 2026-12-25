@@ -43,7 +43,7 @@ import { iniciar, casa as montarCasa, malhaDasCasas, Malha as MalhaDasCasas, PAR
 import { casaDoLote, casaDoMapa } from './casas/modelos.mjs';
 import { anel, sorteador as sorteadorVerde } from './casas/nucleo.mjs';
 import { planta, arvoresDasCasas, zerarArvores } from './casas/verde.mjs';
-import { ruasDoChao, prepararChao, desenharChao, asfalto, calcadasDoMapa, mancha, deitado, linha, ALT as ALTO_CALCADA } from './casas/chao.mjs';
+import { ruasDoChao, prepararChao, desenharChao, asfalto, calcadasDoMapa, casaNoChao, mancha, deitado, linha, ALT as ALTO_CALCADA } from './casas/chao.mjs';
 import { itemDaRua, fiacao } from './casas/rua.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
@@ -286,10 +286,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     colado: (u, v, eu) => (baldes.get(bk(Math.floor(u / 16), Math.floor(v / 16))) || []).some(g => g.q !== eu && u >= g.a0 && u <= g.a1 && v >= g.b0 && v <= g.b1 && dentroPoli(g.q, u, v)) };
   const poe = (spec, nome) => { try { const c = spec.contorno || spec.frente || [[0, 0]], m = c.reduce((q, p) => [q[0] + p[0] / c.length, q[1] + p[1] / c.length], [0, 0]), pl = montarCasa(noAlto(m[0], m[1]) || spec.noAlto ? B2 : B, spec, ctx, partes); casas++; for (const g of pl.portoes || []) gates.push(g); } catch (e) { falhas++; if (falhas < 6) console.error('casa ' + nome + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); } };
   for (const l of lotes) poe(casaDoLote(l, ar.modelos), 'do lote ' + l.u.toFixed(0) + ',' + l.v.toFixed(0));
-  /* A CASA MEDIDA NO LUGAR DO CHÃO: o telhado foi medido no satélite, que não olha a prumo — o alto sai deslocado
-     `chao.inclinacao` metros por metro de altura (menos a casa que a ficha diz `prumo`: medida no chão); e a ficha leva as linhas do pé dos muros que passam na frente dela */
-  const beiral = F => { if (!F) return 3; if (F.h) return F.h; const n = Math.max(1, Math.round(F.andares || 1)), N = F.niveis || []; let z = +F.base || 0; for (let i = 0; i < n; i++) z += (N[i] && N[i].h) || F.pe || 3; return z; };
-  const noChao = f => { if (!ch || !f.frente) return f; const k = f.prumo ? [0, 0] : ch.ch.inclinacao || [0, 0], h = beiral(f.formato), a = [-k[0] * h, -k[1] * h], an = q => q && q.map(p => [p[0] + a[0], p[1] + a[1]]), fr = an(f.frente), m = [(fr[0][0] + fr[1][0]) / 2, (fr[0][1] + fr[1][1]) / 2], g = Object.assign({}, f, { frente: fr, contorno: an(f.contorno), linha_uv: ch.cal.filter(C => C.W.perto(m).d < 24).map(C => C.W.pts) }); if (f.desvio) g.desvio = [f.desvio[0] - a[0], f.desvio[1] - a[1]]; return g; };
+  const noChao = f => ch ? casaNoChao(f, ch) : f;
   /* os prédios que o mapa tem (o contorno é do mapa; a altura e a cor, da ficha do estádio em `ar.predios`, pelo nome) */
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue; const o = (ar.predios && ar.predios[p.nome]) || {}, d = p.d || [0, 0], f = p.id != null ? fichas[p.id] : null, an = q => q && q.map(x => [x[0] + d[0], x[1] + d[1]]);
     if (f && f.fora) continue;
