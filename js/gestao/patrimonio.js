@@ -509,8 +509,8 @@ TO.patrimonio = (function(){
        18/08/2026): caixa com 5, direto pro estoque que as cenas usam */
     lista.push({
       id:'bombas', rot:_t('Comprar bombas (caixa com 5)'),
-      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(PRECO_BOMBA)}),
-      custo:5*PRECO_BOMBA, trava:trava(5*PRECO_BOMBA)});
+      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(precoBomba(E))}),
+      custo:5*precoBomba(E), trava:trava(5*precoBomba(E))});
 
     /* AS FILIAIS: um botão só com o dropdown do destino (pedido do
        dono, 26/08/2026), candidatas da maior base pra menor, e a

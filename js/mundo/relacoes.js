@@ -3358,7 +3358,7 @@ TO.relacoes = (function(){
           nivel, hostilidade, marcarAjuda,
           ranking, rankingDoPais, posicaoNoRanking, posicaoNoMundo,
           paisDaTorcida, situacaoFinanceira,
-          brigasDeHoje, mundoDia, brigaIA, disponiveisIA, foraDeCombate, baixasIA,
+          brigasDeHoje, mundoDia, disponiveisIA, foraDeCombate, baixasIA,
           convitesDeAniversario,
           mundo, balanco, economiaDelas, ORDEM, proximaCompra, EXPEDIENTE,
           PRESENTES, ROTULO_PRESENTE, presenteDe, presentear, ganhoRepetido, aliadaPraPresente,

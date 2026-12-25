@@ -5785,34 +5785,13 @@ TO.feed = (function(){
     const bombas = p.bombas || 0;
     const nota = _tn(bombas, '{vao} dos nossos · {n} bomba', '{vao} dos nossos · {n} bombas', {vao:f.vao});
 
-    /* a) nosso jogo (em casa ou fora) com ataque marcado */
-    const j = E.proximoJogo;
     /* O DIA DO NOSSO JOGO É DO ITINERÁRIO (régua do dono, 20/08/2026).
        A investida que o planejamento marcou não vira mais um cartão
        solto no feed: ela aparece como PARADA da linha do dia, no ponto
        combinado (concentração, pista ou arredores), e abre a mesma
        cena de lá. As investidas nos OUTROS jogos da praça continuam
        aqui embaixo, que essas não são do nosso dia. */
-    if(false && j && p.intencao === 'atacar' && p.alvoTorcida &&
-       (j.dia||6) === hoje && !p.guerraJogada){
-      const o = M().torcida(p.alvoTorcida);
-      const onde = PL().ONDE_ATAQUE.find(x=>x.id === PL().ondeDoPlano(p)) || {};
-      const chave = `guerra|${E.data.ano}|${E.data.semana}|${p.alvoTorcida}`;
-      propor(E, {
-        kind:'guerra', peso:'decisao', chave, voz:'diretor', tipo:'ruim',
-        texto: j.casa
-          ? _t('Hoje é o dia. A {nome} vai estar {onde} e a gente vai pra cima.',
-               {nome:o?o.nome:'', onde:_t(onde.rot||'nos arredores').toLowerCase()})
-          : _t('Hoje é o dia. A {nome} vai estar na cidade deles, em {cidade}, e a gente vai pra cima.',
-               {nome:o?o.nome:'', cidade:j.cidadeAdv}),
-        dados:{tipo: j.casa ? 'casa' : 'fora', nota},
-        botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
-                 args:{tipo: j.casa ? 'casa' : 'fora'},
-                 nota: nota + ' · ' + _t('a briga vale até ±10 de prestígio')}]
-      });
-    }
-
-    /* b) ataque marcado num jogo alheio da praça */
+    /* ataque marcado num jogo alheio da praça */
     for(const og of PL().outrosJogosNaCidade(E, E.data.semana)){
       if((og.dia||6) !== hoje) continue;
       const inv = PL().investidaDe(E, og.chave);
@@ -6052,8 +6031,10 @@ TO.feed = (function(){
         {id:'brigar', rot:cfg.brigar, acao:'cena-defesa',
          nota:comDominio(_t('Segurando, Moral +7,5 · Prestígio +3,5; perdendo, Moral −15 · Prestígio −3,5'), pv.linha)},
         {id:'fugir',  rot:cfg.fugir,  acao:'fugir-defesa',
-         nota:_t('ninguém desce: Moral −3 · Prestígio −3,5 · Relação −6')+
-              (a.alvo === 'bar' ? ' · ' + _t('levam R$ 60 por invasor + 10% do caixa') : '')}
+         /* (o texto acompanha `fecharDefesa`: moral −3 e prestígio −0,7 no indicador de 0 a 20, que a tela mostra ×5, e
+            `REL.defesaPerdida`; no bar, 60 por cabeça até 40 + 22% do caixa, menos o que o galpão e o cofre seguram) */
+         nota:_t('ninguém desce: Moral −15 · Prestígio −3,5 · Relação −13')+
+              (a.alvo === 'bar' ? ' · ' + _t('levam até R$ 2.400 da gaveta + 22% do caixa') : '')}
       ]
     });
   }
@@ -6919,8 +6900,7 @@ TO.feed = (function(){
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
-    'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça',
-    subsede:'na subsede'
+    'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };
   /* os valores ficam em português (cabeBairro compara com eles);
      a frase sai traduzida daqui */
@@ -7416,19 +7396,6 @@ TO.feed = (function(){
         if(!o || o.feito || o.cancelado){ marcar(); return {ok:true}; }
         return {ok:true, abrir:{tela:'assalto-cena', msg:m, args:{op:o.id}, cancelavel:true, botao:idBotao}};
       }
-      case 'assalto-simular': {
-        marcar();
-        const o = operacaoDe(E, m);
-        if(!o || o.feito || o.cancelado) return {ok:true};
-        m.consequencia = assaltoSimulado(E, o).texto;
-        return {ok:true};
-      }
-      case 'assalto-cancelar': {
-        marcar();
-        const o = operacaoDe(E, m);
-        if(o && !o.feito){ o.cancelado = true; m.consequencia = _t('Operação cancelada. A equipe voltou pra sede.'); }
-        return {ok:true};
-      }
       case 'ignorar-bar-rival': {
         marcar();
         TO.estado.mexerIndicador(E, 'prestigio', -0.2,
@@ -7737,7 +7704,7 @@ TO.feed = (function(){
           pautaAproximacao, pautaPaz, pautaAfastar,
           linhaDeConsequencia, nomeDaCena, NOME_DIA,
           SOFRIDO, previaDaBriga,
-          opcoesDeRecrutamento, escolherRecrutamento, naoDesceu, responderEntrevista, assuntoClubeDeHoje,
+          opcoesDeRecrutamento, escolherRecrutamento, naoDesceu, ataqueSofridoHoje, responderEntrevista, assuntoClubeDeHoje,
           entrevistaDeHoje, protestoNoCT,
           registrarObra, obraInteressa, obraDeHoje, barQuebradoRecente,
           veredictoDeHoje, desfechoDaCompeticao, julgarCampanha};

@@ -117,7 +117,7 @@ TO.financeiro = (function(){
       for(let k=1; k<p.lojas.length; k++)
         if((p.lojas[k].nivel||1) < (p.lojas[i].nivel||1)) i = k;
       loja = p.lojas.splice(i, 1)[0];
-      E.dinheiro += VENDA_LOJA;
+      /* (o `lancar` já põe no caixa: somar aqui também contava a venda duas vezes) */
       TO.estado.lancar(E, loja.bairro
         ? _t('Loja — {bairro} vendida — 30 dias no vermelho', {bairro:loja.bairro})
         : _t('Loja vendida — 30 dias no vermelho'), VENDA_LOJA);

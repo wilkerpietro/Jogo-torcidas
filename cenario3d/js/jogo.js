@@ -819,9 +819,9 @@ TO.i18n.registrar({
   'Roda o duelo sem abrir a cena. As consequências são as mesmas.':
     {es:'Resuelve el duelo sin abrir la escena. Las consecuencias son las mismas.',
      en:'Runs the fight without opening the scene. Same consequences.'},
-  'Ninguém desceu. <span class="ruim">Moral −3 · Prestígio −3,5 · Relação −6</span>':
-    {es:'Nadie bajó. <span class="ruim">Moral −3 · Prestigio −3,5 · Relación −6</span>',
-     en:'Nobody went down. <span class="ruim">Morale −3 · Prestige −3.5 · Relationship −6</span>'},
+  'Ninguém desceu. <span class="ruim">Moral −15 · Prestígio −3,5 · Relação −13</span>':
+    {es:'Nadie bajó. <span class="ruim">Moral −15 · Prestigio −3,5 · Relación −13</span>',
+     en:'Nobody went down. <span class="ruim">Morale −15 · Prestige −3.5 · Relationship −13</span>'},
   'duelo simulado · a linha espera': {es:'duelo simulado · la línea espera', en:'simulated fight · the line waits'},
   'cena aberta · a linha espera':    {es:'escena abierta · la línea espera', en:'scene open · the line waits'},
   'Saímos por cima.':  {es:'Salimos ganando.',   en:'We came out on top.'},
@@ -3104,11 +3104,11 @@ TO.i18n.registrar({
   'Segurando, Moral +1,5 · Prestígio +3,5; perdendo, Moral −3 · Prestígio −3,5':
     {es:'Aguantando, Moral +1,5 · Prestigio +3,5; perdiendo, Moral −3 · Prestigio −3,5',
      en:'Holding, Morale +1.5 · Prestige +3.5; losing, Morale −3 · Prestige −3.5'},
-  'ninguém desce: Moral −3 · Prestígio −3,5 · Relação −6':
-    {es:'nadie baja: Moral −3 · Prestigio −3,5 · Relación −6',
-     en:'nobody goes down: Morale −3 · Prestige −3.5 · Relationship −6'},
-  'levam R$ 60 por invasor + 10% do caixa':
-    {es:'se llevan R$ 60 por invasor + 10% de la caja', en:'they take R$ 60 per raider + 10% of the cash'},
+  'ninguém desce: Moral −15 · Prestígio −3,5 · Relação −13':
+    {es:'nadie baja: Moral −15 · Prestigio −3,5 · Relación −13',
+     en:'nobody goes down: Morale −15 · Prestige −3.5 · Relationship −13'},
+  'levam até R$ 2.400 da gaveta + 22% do caixa':
+    {es:'se llevan hasta R$ 2.400 del cajón + 22% de la caja', en:'they take up to R$ 2,400 from the till + 22% of the cash'},
 
   /* ---------- 3b. o calendário do trimestre ---------- */
   'Zona {zona} marcou uma treta em {bairro} contra a {rival}, {valor} de cada lado, bora pro problema?':
@@ -4076,6 +4076,7 @@ TO.i18n.registrar({
   "Feridos · presos": {es:"Heridos · presos", en:"Injured · jailed"},
   "Hoje": {es:"Hoy", en:"Today"},
   "Moral −3 · Prestígio −3,5 · Relação −6": {es:"Moral −3 · Prestigio −3,5 · Relación −6", en:"Morale −3 · Prestige −3.5 · Relationship −6"},
+  "Moral −15 · Prestígio −3,5 · Relação −13": {es:"Moral −15 · Prestigio −3,5 · Relación −13", en:"Morale −15 · Prestige −3.5 · Relationship −13"},
   "Navegador": {es:"Navegador", en:"Browser"},
   "Não lidas": {es:"No leídas", en:"Unread"},
   "Próximo jogo": {es:"Próximo partido", en:"Next game"},
@@ -4221,7 +4222,6 @@ TO.i18n.registrar({
   "Foi {onde}, {nA} de um lado e {nB} do outro, e ninguém ficou no chão.": {es:"Fue {onde}, {nA} de un lado y {nB} del otro, y nadie quedó en el piso.", en:"It was {onde}, {nA} on one side and {nB} on the other, and nobody was left on the ground."},
   "O cordão rompeu e a tropa de choque entrou dispersando os dois lados.": {es:"El cordón se rompió y la antidisturbios entró dispersando a los dos lados.", en:"The cordon broke and the riot squad came in scattering both sides."},
   "O cordão rompeu e a PM partiu pra cima dos dois lados.": {es:"El cordón se rompió y la policía se fue encima de los dos lados.", en:"The cordon broke and police charged both sides."},
-  "Em minoria, a PM fechou em bloco e pediu reforço.": {es:"En minoría, la policía cerró filas y pidió refuerzos.", en:"Outnumbered, police closed ranks and called for backup."},
   "A PM mandou dispersar e avançou em linha.": {es:"La policía ordenó dispersarse y avanzó en línea.", en:"Police ordered the crowd to disperse and advanced in a line."},
   "A PM mandou dispersar.": {es:"La policía ordenó dispersarse.", en:"Police ordered the crowd to disperse."},
   "A viatura chegou no meio da confusão, {n} PM fez linha entre os dois lados e a briga parou ali.": {es:"El patrullero llegó en medio del lío, {n} policía hizo una línea entre los dos lados y la pelea paró ahí.", en:"The patrol car arrived mid-brawl, {n} officer lined up between the two sides and the fight stopped there."},
@@ -4740,8 +4740,6 @@ TO.i18n.registrar({
   "Postura do bonde: {postura}.": {es:"Postura de la banda: {postura}.", en:"Crew stance: {postura}."},
   "{postura}: não tem faixa deles aqui": {es:"{postura}: no hay trapo de ellos aquí", en:"{postura}: no banner of theirs here"},
   "{postura}: {n} vão atrás da faixa deles": {es:"{postura}: {n} van tras su trapo", en:"{postura}: {n} go after their banner"},
-  "Massacrar": {es:"Masacrar", en:"Smash them"},
-  "Tomar a faixa": {es:"Tomar el trapo", en:"Take the banner"},
   "Proteger o material": {es:"Proteger el material", en:"Protect our gear"},
   "O que o bonde faz sozinho: massacrar, tomar a faixa deles ou proteger o nosso material": {es:"Lo que la banda hace sola: masacrar, tomar su trapo o proteger nuestro material", en:"What the crew does on its own: smash them, take their banner or protect our gear"},
   "É o bairro da sede da {nome}: eles querem de volta.": {es:"Es el barrio de la sede de {nome}: lo quieren de vuelta.", en:"It's {nome}'s HQ neighbourhood: they want it back."},
@@ -17996,7 +17994,7 @@ TO.competicoes = (function(){
           emJogo, porForca, estreiaDe, disputaDePenaltis,
           custoDoPonto, investir, invDe, TABELA_INVESTIMENTO,
           FORCA_MIN, FORCA_MAX,
-          faseDaSemana, roundRobin, simular, etapas, etapaAtual, horaDoJogo,
+          faseDaSemana, roundRobin, etapas, etapaAtual, horaDoJogo,
           jogosDaSemana, posicaoNaTabela, comVeu, veuDe, COPA_FASES, COPA_NOME, DIA_FDS, DIA_MEIO,
           aplicarSobeDesce, subiu, divisaoDe, regionalDe, melhores, piores,
           rivaisDiretos, ajustarMandos, piorSequencia, piorSequenciaEmCasa, diaDoJogo,
@@ -21366,7 +21364,7 @@ TO.relacoes = (function(){
           nivel, hostilidade, marcarAjuda,
           ranking, rankingDoPais, posicaoNoRanking, posicaoNoMundo,
           paisDaTorcida, situacaoFinanceira,
-          brigasDeHoje, mundoDia, brigaIA, disponiveisIA, foraDeCombate, baixasIA,
+          brigasDeHoje, mundoDia, disponiveisIA, foraDeCombate, baixasIA,
           convitesDeAniversario,
           mundo, balanco, economiaDelas, ORDEM, proximaCompra, EXPEDIENTE,
           PRESENTES, ROTULO_PRESENTE, presenteDe, presentear, ganhoRepetido, aliadaPraPresente,
@@ -27929,7 +27927,7 @@ TO.financeiro = (function(){
       for(let k=1; k<p.lojas.length; k++)
         if((p.lojas[k].nivel||1) < (p.lojas[i].nivel||1)) i = k;
       loja = p.lojas.splice(i, 1)[0];
-      E.dinheiro += VENDA_LOJA;
+      /* (o `lancar` já põe no caixa: somar aqui também contava a venda duas vezes) */
       TO.estado.lancar(E, loja.bairro
         ? _t('Loja — {bairro} vendida — 30 dias no vermelho', {bairro:loja.bairro})
         : _t('Loja vendida — 30 dias no vermelho'), VENDA_LOJA);
@@ -29198,8 +29196,8 @@ TO.patrimonio = (function(){
        18/08/2026): caixa com 5, direto pro estoque que as cenas usam */
     lista.push({
       id:'bombas', rot:_t('Comprar bombas (caixa com 5)'),
-      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(PRECO_BOMBA)}),
-      custo:5*PRECO_BOMBA, trava:trava(5*PRECO_BOMBA)});
+      nota:_t('estoque atual: {n} · {valor} cada', {n:bombas(E), valor:U.dinheiro(precoBomba(E))}),
+      custo:5*precoBomba(E), trava:trava(5*precoBomba(E))});
 
     /* AS FILIAIS: um botão só com o dropdown do destino (pedido do
        dono, 26/08/2026), candidatas da maior base pra menor, e a
@@ -43396,34 +43394,13 @@ TO.feed = (function(){
     const bombas = p.bombas || 0;
     const nota = _tn(bombas, '{vao} dos nossos · {n} bomba', '{vao} dos nossos · {n} bombas', {vao:f.vao});
 
-    /* a) nosso jogo (em casa ou fora) com ataque marcado */
-    const j = E.proximoJogo;
     /* O DIA DO NOSSO JOGO É DO ITINERÁRIO (régua do dono, 20/08/2026).
        A investida que o planejamento marcou não vira mais um cartão
        solto no feed: ela aparece como PARADA da linha do dia, no ponto
        combinado (concentração, pista ou arredores), e abre a mesma
        cena de lá. As investidas nos OUTROS jogos da praça continuam
        aqui embaixo, que essas não são do nosso dia. */
-    if(false && j && p.intencao === 'atacar' && p.alvoTorcida &&
-       (j.dia||6) === hoje && !p.guerraJogada){
-      const o = M().torcida(p.alvoTorcida);
-      const onde = PL().ONDE_ATAQUE.find(x=>x.id === PL().ondeDoPlano(p)) || {};
-      const chave = `guerra|${E.data.ano}|${E.data.semana}|${p.alvoTorcida}`;
-      propor(E, {
-        kind:'guerra', peso:'decisao', chave, voz:'diretor', tipo:'ruim',
-        texto: j.casa
-          ? _t('Hoje é o dia. A {nome} vai estar {onde} e a gente vai pra cima.',
-               {nome:o?o.nome:'', onde:_t(onde.rot||'nos arredores').toLowerCase()})
-          : _t('Hoje é o dia. A {nome} vai estar na cidade deles, em {cidade}, e a gente vai pra cima.',
-               {nome:o?o.nome:'', cidade:j.cidadeAdv}),
-        dados:{tipo: j.casa ? 'casa' : 'fora', nota},
-        botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
-                 args:{tipo: j.casa ? 'casa' : 'fora'},
-                 nota: nota + ' · ' + _t('a briga vale até ±10 de prestígio')}]
-      });
-    }
-
-    /* b) ataque marcado num jogo alheio da praça */
+    /* ataque marcado num jogo alheio da praça */
     for(const og of PL().outrosJogosNaCidade(E, E.data.semana)){
       if((og.dia||6) !== hoje) continue;
       const inv = PL().investidaDe(E, og.chave);
@@ -43663,8 +43640,10 @@ TO.feed = (function(){
         {id:'brigar', rot:cfg.brigar, acao:'cena-defesa',
          nota:comDominio(_t('Segurando, Moral +7,5 · Prestígio +3,5; perdendo, Moral −15 · Prestígio −3,5'), pv.linha)},
         {id:'fugir',  rot:cfg.fugir,  acao:'fugir-defesa',
-         nota:_t('ninguém desce: Moral −3 · Prestígio −3,5 · Relação −6')+
-              (a.alvo === 'bar' ? ' · ' + _t('levam R$ 60 por invasor + 10% do caixa') : '')}
+         /* (o texto acompanha `fecharDefesa`: moral −3 e prestígio −0,7 no indicador de 0 a 20, que a tela mostra ×5, e
+            `REL.defesaPerdida`; no bar, 60 por cabeça até 40 + 22% do caixa, menos o que o galpão e o cofre seguram) */
+         nota:_t('ninguém desce: Moral −15 · Prestígio −3,5 · Relação −13')+
+              (a.alvo === 'bar' ? ' · ' + _t('levam até R$ 2.400 da gaveta + 22% do caixa') : '')}
       ]
     });
   }
@@ -44530,8 +44509,7 @@ TO.feed = (function(){
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
-    'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça',
-    subsede:'na subsede'
+    'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };
   /* os valores ficam em português (cabeBairro compara com eles);
      a frase sai traduzida daqui */
@@ -45027,19 +45005,6 @@ TO.feed = (function(){
         if(!o || o.feito || o.cancelado){ marcar(); return {ok:true}; }
         return {ok:true, abrir:{tela:'assalto-cena', msg:m, args:{op:o.id}, cancelavel:true, botao:idBotao}};
       }
-      case 'assalto-simular': {
-        marcar();
-        const o = operacaoDe(E, m);
-        if(!o || o.feito || o.cancelado) return {ok:true};
-        m.consequencia = assaltoSimulado(E, o).texto;
-        return {ok:true};
-      }
-      case 'assalto-cancelar': {
-        marcar();
-        const o = operacaoDe(E, m);
-        if(o && !o.feito){ o.cancelado = true; m.consequencia = _t('Operação cancelada. A equipe voltou pra sede.'); }
-        return {ok:true};
-      }
       case 'ignorar-bar-rival': {
         marcar();
         TO.estado.mexerIndicador(E, 'prestigio', -0.2,
@@ -45348,7 +45313,7 @@ TO.feed = (function(){
           pautaAproximacao, pautaPaz, pautaAfastar,
           linhaDeConsequencia, nomeDaCena, NOME_DIA,
           SOFRIDO, previaDaBriga,
-          opcoesDeRecrutamento, escolherRecrutamento, naoDesceu, responderEntrevista, assuntoClubeDeHoje,
+          opcoesDeRecrutamento, escolherRecrutamento, naoDesceu, ataqueSofridoHoje, responderEntrevista, assuntoClubeDeHoje,
           entrevistaDeHoje, protestoNoCT,
           registrarObra, obraInteressa, obraDeHoje, barQuebradoRecente,
           veredictoDeHoje, desfechoDaCompeticao, julgarCampanha};
@@ -67409,7 +67374,6 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
      planejamento não sobrava jeito de marcar a rival do jogo. O ataque é
      de novo do planejamento, em casa e fora; no dia, a cidade em 3D leva o
      bonde até o ponto marcado e a briga abre lá (dia3d.js) */
-  function idaNoDiaDo(e, j){ return false; }
   /* A BAIXA DE UMA BRIGA FORA DAS PARADAS (a ida jogada do jogo 3D,
      dia3d.js: o presidente partiu pra cima de um bonde rival no caminho):
      quem caiu ou foi preso sai do número da linha, como na briga de uma
@@ -67703,7 +67667,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const onde = ev.lugarTxt || p.nome;
     const pv = itnPrevia(ev);
     const lugar = pv && pv.onde ? `${onde} · ${pv.onde}` : onde;
-    const NINGUEM = _t('Moral −3 · Prestígio −3,5 · Relação −6');
+    const NINGUEM = _t('Moral −15 · Prestígio −3,5 · Relação −13');
     const dominio = pv && pv.linha ? pv.linha : '';
     if(ev.tipo === 'investida'){
       voz = _t('Diretor de rua · investida marcada no planejamento');
@@ -67792,7 +67756,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       const atq = (ev.abrir && ev.abrir.atq) || null;
       const r = TO.feed.naoDesceu ? TO.feed.naoDesceu(e, atq) : null;
       cx.appendChild(el('div',{class:'saldo',
-        html:_t('Ninguém desceu. <span class="ruim">Moral −3 · Prestígio −3,5 · Relação −6</span>')}));
+        html:_t('Ninguém desceu. <span class="ruim">Moral −15 · Prestígio −3,5 · Relação −13</span>')}));
       TO.estado.salvar();
       pintarTopo();
       setTimeout(itnRecado, 900 / velTempo());   // o próximo recado da mesma parada
@@ -78630,7 +78594,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     abrirCaravana, abrirAtaque,
     /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
     abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
-    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena,
+    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
     abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,
@@ -78653,7 +78617,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       selLiga  = t.divisao;
       selClube = t;
       escolhida = TO.mundo.ficha(alvo);
-      passoSel = 2;
+      passoSel = 4;   /* (a tela da torcida, onde fica o "Selecionar torcida"; era o passo 2 até 13/11/2026) */
       pintarSelecao();
       return escolhida.nome;
     }

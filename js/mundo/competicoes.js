@@ -1916,7 +1916,7 @@ TO.competicoes = (function(){
           emJogo, porForca, estreiaDe, disputaDePenaltis,
           custoDoPonto, investir, invDe, TABELA_INVESTIMENTO,
           FORCA_MIN, FORCA_MAX,
-          faseDaSemana, roundRobin, simular, etapas, etapaAtual, horaDoJogo,
+          faseDaSemana, roundRobin, etapas, etapaAtual, horaDoJogo,
           jogosDaSemana, posicaoNaTabela, comVeu, veuDe, COPA_FASES, COPA_NOME, DIA_FDS, DIA_MEIO,
           aplicarSobeDesce, subiu, divisaoDe, regionalDe, melhores, piores,
           rivaisDiretos, ajustarMandos, piorSequencia, piorSequenciaEmCasa, diaDoJogo,

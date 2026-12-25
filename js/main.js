@@ -3019,7 +3019,6 @@
      planejamento não sobrava jeito de marcar a rival do jogo. O ataque é
      de novo do planejamento, em casa e fora; no dia, a cidade em 3D leva o
      bonde até o ponto marcado e a briga abre lá (dia3d.js) */
-  function idaNoDiaDo(e, j){ return false; }
   /* A BAIXA DE UMA BRIGA FORA DAS PARADAS (a ida jogada do jogo 3D,
      dia3d.js: o presidente partiu pra cima de um bonde rival no caminho):
      quem caiu ou foi preso sai do número da linha, como na briga de uma
@@ -3313,7 +3312,7 @@
     const onde = ev.lugarTxt || p.nome;
     const pv = itnPrevia(ev);
     const lugar = pv && pv.onde ? `${onde} · ${pv.onde}` : onde;
-    const NINGUEM = _t('Moral −3 · Prestígio −3,5 · Relação −6');
+    const NINGUEM = _t('Moral −15 · Prestígio −3,5 · Relação −13');
     const dominio = pv && pv.linha ? pv.linha : '';
     if(ev.tipo === 'investida'){
       voz = _t('Diretor de rua · investida marcada no planejamento');
@@ -3402,7 +3401,7 @@
       const atq = (ev.abrir && ev.abrir.atq) || null;
       const r = TO.feed.naoDesceu ? TO.feed.naoDesceu(e, atq) : null;
       cx.appendChild(el('div',{class:'saldo',
-        html:_t('Ninguém desceu. <span class="ruim">Moral −3 · Prestígio −3,5 · Relação −6</span>')}));
+        html:_t('Ninguém desceu. <span class="ruim">Moral −15 · Prestígio −3,5 · Relação −13</span>')}));
       TO.estado.salvar();
       pintarTopo();
       setTimeout(itnRecado, 900 / velTempo());   // o próximo recado da mesma parada
@@ -14240,7 +14239,7 @@
     abrirCaravana, abrirAtaque,
     /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
     abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
-    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena,
+    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
     abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,
@@ -14263,7 +14262,7 @@
       selLiga  = t.divisao;
       selClube = t;
       escolhida = TO.mundo.ficha(alvo);
-      passoSel = 2;
+      passoSel = 4;   /* (a tela da torcida, onde fica o "Selecionar torcida"; era o passo 2 até 13/11/2026) */
       pintarSelecao();
       return escolhida.nome;
     }

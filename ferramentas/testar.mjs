@@ -1,0 +1,357 @@
+#!/usr/bin/env node
+/* TESTAR O JOGO: um comando só, tudo em paralelo (25/12/2026)
+
+     node ferramentas/testar.mjs                 tudo
+     node ferramentas/testar.mjs ano brigas      só esses grupos
+     node ferramentas/testar.mjs --lista         os testes que existem
+     opções: --paralelo=4  --semente=7  --url=<servidor que já está no ar>  --estadios=estadio-castelao,estadio-mineirao
+              --todas (a cena de todos os estádios, não só a amostra)
+
+   Os grupos:
+     pacote    cenario3d/js/jogo.js, a casca e o jogo.css são o que a fonte dá (ferramentas/montar.mjs --conferir) e não têm
+               chave de tradução repetida
+     regras    as contas que já quebraram uma vez (dinheiro contado duas vezes, botão que anuncia uma coisa e faz outra)
+     paginas   o jogo e as páginas de teste abrem sem erro no console
+     ano       um ano simulado sem erro e com o caixa dentro da faixa: quieto (ninguém responde nada) e respondendo (um
+               botão sorteado em cada decisão)
+     cenas     as cenas de briga, sem desenho: a briga começa, anda e termina, com todo mundo no chão da cena
+     brigas    cada tipo de briga pela porta do jogo: abre (desenhando), termina, fecha o relatório e devolve o relógio
+     estadios  a cena dos arredores e a do estádio (ferramentas/estadios/testar_cena.mjs) numa amostra
+
+   Não precisa de servidor no ar: ele sobe um. Nada no repositório é alterado. Sai 0 se tudo passou. */
+import { createRequire } from 'module';
+import { spawn } from 'child_process';
+import fs from 'fs';
+import http from 'http';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OPC = { paralelo: Math.max(2, Math.min(4, os.cpus().length)), semente: 7, url: '', estadios: 'estadio-vila-belmiro,estadio-mineirao', todas: false };
+const PEDIDOS = [];
+let soLista = false;
+for (const a of process.argv.slice(2)) {
+  const m = /^--([a-z]+)(?:=(.*))?$/.exec(a);
+  if (!m) PEDIDOS.push(a);
+  else if (m[1] === 'lista') soLista = true;
+  else if (m[1] in OPC) OPC[m[1]] = m[2] === undefined ? true : typeof OPC[m[1]] === 'number' ? +m[2] : m[2];
+  else { console.error('opção desconhecida: ' + a); process.exit(2); }
+}
+
+/* ---------- o servidor ---------- */
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
+function subirServidor() {
+  return new Promise(ok => {
+    const s = http.createServer((q, r) => {
+      const f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]));
+      if (!f.startsWith(RAIZ)) { r.writeHead(403); r.end(); return; }
+      fs.readFile(f, (e, b) => {
+        if (e) { r.writeHead(404); r.end(); return; }
+        r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); r.end(b);
+      });
+    });
+    s.listen(0, '127.0.0.1', () => ok(s));
+  });
+}
+
+/* ---------- a página ---------- */
+const RUIDO = /GPU stall due to ReadPixels|GL Driver Message|Automatic fallback to software WebGL|fonts\.g(oogleapis|static)\.com/i;
+let nav = null, URLB = '';
+async function abrir(caminho, o = {}) {
+  const ctx = await nav.newContext({ viewport: o.tela || { width: 1280, height: 800 } });
+  /* a fonte da web não faz parte do teste, e sem rede ela vira erro no console */
+  await ctx.route(/fonts\.g(oogleapis|static)\.com/, r => r.abort());
+  const pg = await ctx.newPage(), erros = [];
+  pg.on('pageerror', e => erros.push('exceção: ' + String(e.stack || e.message).split('\n').slice(0, 3).join(' ')));
+  pg.on('console', m => { if (m.type() === 'error' && !RUIDO.test(m.text() + ' ' + ((m.location() || {}).url || ''))) erros.push('console: ' + m.text().slice(0, 400)); });
+  pg.on('response', r => { if (r.status() >= 400 && r.url().startsWith(URLB)) erros.push('HTTP ' + r.status() + ' ' + r.url().slice(URLB.length)); });
+  await pg.goto(URLB + caminho, { waitUntil: 'load', timeout: 60000 });
+  return { pg, erros, fechar: () => ctx.close() };
+}
+/* o jogo no ar com uma torcida: `nome` é um começo de nome; a semente deixa a rodada repetível */
+async function jogoNovo(nome, o = {}) {
+  const P = await abrir('/cenario3d/jogo.html', o), { pg } = P;
+  await pg.waitForFunction(() => window.TO && TO.tela && TO.diaJogo && TO.diaJogo.ponte && TO.portal, null, { timeout: 60000 });
+  await pg.evaluate(s => TO.util.usarSemente(s), OPC.semente);
+  /* (o clique vai direto no botão, que tem de estar à vista: com a máquina cheia, o clique com mouse estoura o tempo) */
+  await pg.evaluate(n => { const c = id => { const b = document.getElementById(id); if (!b.offsetParent || b.disabled) throw new Error('o botão ' + id + ' não está à mão'); b.click(); };
+    c('btNovoJogo'); TO.tela.escolherTorcida(n); c('btSelecionarTorcida'); c('btComecarPartida'); }, nome);
+  await pg.waitForFunction(() => TO.estado.E && TO.estado.E.torcida, null, { timeout: 15000 });
+  await pg.evaluate(() => { TO.tela.pausarTempo('teste');
+    const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /já sei jogar/i.test(x.textContent)); if (b) b.click(); });
+  return P;
+}
+const exigir = (ok, msg) => { if (!ok) throw new Error(msg); };
+const semErro = erros => exigir(!erros.length, `${erros.length} erro(s): ` + [...new Set(erros)].slice(0, 20).join('\n          '));
+
+/* ---------- os testes ---------- */
+const TESTES = [];
+const teste = (grupo, nome, peso, fn) => TESTES.push({ grupo, nome, peso, fn });
+const rodar = (arq, args) => new Promise(ok => {
+  const p = spawn(process.execPath, [path.join(RAIZ, arq), ...args], { cwd: RAIZ }); let s = '';
+  p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('close', c => ok({ c, s }));
+});
+
+teste('pacote', 'em dia com a fonte', 1, async () => {
+  const r = await rodar('ferramentas/montar.mjs', ['--conferir']);
+  exigir(r.c === 0, r.s.trim());
+});
+
+/* o erro que se vê lendo o código: chave repetida num objeto, `case` repetido, nome que não existe. Usa o eslint da máquina;
+   sem ele o teste avisa e não reprova */
+teste('pacote', 'chaves repetidas e nomes que não existem', 5, async () => {
+  let ESLint;
+  try { ({ ESLint } = require('eslint')); } catch (e) { try { ({ ESLint } = require('/opt/node22/lib/node_modules/eslint')); } catch (e2) { return 'PULADO: sem eslint nesta máquina'; } }
+  const nomes = ['window', 'document', 'navigator', 'location', 'localStorage', 'console', 'fetch', 'URL', 'URLSearchParams', 'Blob', 'Image', 'FileReader', 'performance', 'setTimeout', 'clearTimeout',
+    'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'Event', 'CustomEvent', 'KeyboardEvent', 'innerWidth',
+    'innerHeight', 'devicePixelRatio', 'matchMedia', 'getComputedStyle', 'MutationObserver', 'ResizeObserver', 'IntersectionObserver', 'CSS', 'Response', 'CompressionStream', 'DecompressionStream',
+    'AudioContext', 'atob', 'btoa', 'alert', 'confirm', 'prompt', 'open', 'scrollTo', 'queueMicrotask', 'structuredClone', 'TextEncoder', 'TextDecoder', 'crypto', 'ImageData', 'OffscreenCanvas', 'createImageBitmap',
+    'Path2D', 'HTMLElement', 'HTMLCanvasElement', 'Node', 'NodeFilter', 'Element', 'DOMParser', 'XMLSerializer', 'history', 'screen', 'self', 'globalThis', 'visualViewport', 'AbortController', 'HTMLImageElement', 'WebGLRenderingContext', 'WebGL2RenderingContext',
+    'TO', 'THREE', '_t', '_tn'];
+  const base = tipo => ({ languageOptions: { ecmaVersion: 2024, sourceType: tipo, globals: Object.fromEntries(nomes.map(n => [n, 'writable'])) }, linterOptions: { reportUnusedDisableDirectives: false },
+    rules: { 'no-dupe-keys': 2, 'no-duplicate-case': 2, 'no-undef': 2, 'no-const-assign': 2, 'no-func-assign': 2, 'no-dupe-else-if': 2, 'use-isnan': 2, 'valid-typeof': 2, 'no-unsafe-negation': 2 } });
+  const lint = new ESLint({ cwd: RAIZ, overrideConfigFile: true, overrideConfig: [{ files: ['js/**/*.js', 'dados/**/*.js'], ...base('script') }, { files: ['cenario3d/js/*.js'], ...base('module') }] });
+  const alvos = ['js/*.js', 'js/{mundo,gestao,ui,diajogo}/*.js', 'dados/i18n/*.js', ...['jogo2d', 'briga3d', 'palco_briga', 'briga_lugar', 'portal', 'passo', 'bonecos3', 'bonecos3_cena', 'bonecos3_global', 'movimentos3d'].map(f => `cenario3d/js/${f}.js`)];
+  const r = await lint.lintFiles(alvos);
+  semErro(r.flatMap(a => a.messages.map(m => `${path.relative(RAIZ, a.filePath)}:${m.line} ${m.message}`)));
+  return `${r.length} arquivos`;
+});
+
+for (const [u, espera] of [['/cenario3d/jogo.html', 4000], ['/index.html?2d', 1500], ['/arredores.html', 1500], ['/briga3d.html', 1500], ['/bonecos.html', 1500], ['/vitrine-torcidas.html', 1500]])
+  teste('paginas', u, 3, async () => {
+    const P = await abrir(u);
+    await P.pg.waitForTimeout(espera);
+    const txt = await P.pg.evaluate(() => document.body.innerText.trim().length);
+    await P.fechar();
+    semErro(P.erros); exigir(txt > 20, 'a página abriu vazia');
+  });
+
+/* AS REGRAS QUE JÁ QUEBRARAM: cada uma num jogo novo, pela porta que o jogo usa. `fn` roda na página e devolve o defeito (ou nada) */
+const REGRAS = {
+  'a loja vendida na dívida entra no caixa uma vez só': () => { const E = TO.estado.E, F = TO.financeiro; E.dinheiro = -1000; E.patrimonio.lojas = [{ nivel: 1, bairro: 'Centro' }]; E.diasNoVermelho = 0;
+    let n = 0; while (E.patrimonio.lojas.length && n++ < 60) F.venderLojaSeEndividado(E);
+    return E.dinheiro === -1000 + F.VENDA_LOJA ? '' : `de -1000 foi pra ${E.dinheiro} (a loja vale ${F.VENDA_LOJA})`; },
+  'a caixa de 5 bombas tem o desconto do galpão': () => { const E = TO.estado.E, P = TO.patrimonio; E.dinheiro = 100000; E.patrimonio.galpao = true;
+    const o = P.opcoes(E).find(x => x.id === 'bombas'); const antes = E.dinheiro; P.comprar(E, 'bombas');
+    return o.custo === 5 * P.precoBomba(E) && antes - E.dinheiro === o.custo && o.nota.includes(TO.util.dinheiro(P.precoBomba(E))) ? '' : `cobrou ${antes - E.dinheiro}, e a unidade sai a ${P.precoBomba(E)} (${o.nota})`; },
+  'fugir da defesa cobra o que o botão anuncia': () => { const E = TO.estado.E, riv = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa);
+    /* (antes do primeiro jogo o feed fica calado e o cartão não sai) */
+    for (let i = 0; i < 40; i++) { for (const m of E.feed) if (m.peso === 'decisao' && !m.respondido) { if (m.kind === 'partida') TO.feed.encerrarPartida(E, m.id); else m.respondido = { botao: 'teste', rot: '—' }; } TO.tela.passarUmDia(E); for (let k = 0; k < 40 && TO.feed.pendentes(E) > 0 && !TO.feed.travado(E); k++) TO.feed.dropar(E); }
+    E.dinheiro = 100000; E.patrimonio.galpao = false; E.patrimonio.cofre = false; E.indicadores.moral = 12; E.indicadores.prestigio = 12; E.relacoes[riv.id] = 0;
+    E.ataqueMarcado = { torcida: riv.id, nome: riv.nome, alvo: 'bar', cena: 'bar', ano: E.data.ano, semana: E.data.semana, dia: E.data.dia };
+    TO.feed.ataqueSofridoHoje(E);
+    const m = E.feedFila.concat(E.feed).find(x => x.kind === 'sofrido' && !x.respondido); if (!m) return 'o cartão da defesa não saiu';
+    const nota = m.botoes.find(b => b.id === 'fugir').nota, num = rx => { const k = rx.exec(nota); return k ? +k[1].replace('−', '-').replace(',', '.') : null; };
+    TO.feed.naoDesceu(E, E.ataqueMarcado);
+    const foi = { moral: (E.indicadores.moral - 12) * 5, prestigio: (E.indicadores.prestigio - 12) * 5, relacao: E.relacoes[riv.id] };
+    const diz = { moral: num(/Moral ([−+\d,]+)/), prestigio: num(/Prestígio ([−+\d,]+)/), relacao: num(/Relação ([−+\d,]+)/) };
+    return Object.keys(diz).every(k => Math.abs(diz[k] - foi[k]) < 0.06) && /22%/.test(nota) ? '' : `diz "${nota}", e fez moral ${foi.moral.toFixed(1)}, prestígio ${foi.prestigio.toFixed(1)}, relação ${foi.relacao}, caixa ${E.dinheiro - 100000}`; },
+};
+teste('regras', 'as contas que já quebraram', 12, async () => {
+  const ruins = [];
+  for (const [nome, fn] of Object.entries(REGRAS)) {
+    const P = await jogoNovo('Mancha Verde');
+    try { const r = await P.pg.evaluate(fn); if (r) ruins.push(`${nome}: ${r}`); } catch (e) { ruins.push(`${nome}: ${e.message.split('\n')[0]}`); }
+    ruins.push(...P.erros.map(e => nome + ': ' + e));
+    await P.fechar();
+  }
+  semErro(ruins);
+  return `${Object.keys(REGRAS).length} regras`;
+});
+
+/* UM ANO: o dia passa pela porta de serviço do jogo (`passarUmDia`). O caixa quebrado não é defeito; o caixa que explode ou vira NaN é. */
+const CAIXA = [-400000, 6000000];
+for (const [nome, modo] of [['Mancha Verde', 'quieto'], ['Mancha Verde', 'respondendo'], ['Camisa 12', 'respondendo'], ['Torcida Jovem', 'respondendo']])
+  teste('ano', `${nome}, ${modo}`, 20, async () => {
+    const P = await jogoNovo(nome), { pg } = P;
+    let r = null, min = Infinity, max = -Infinity;
+    for (let k = 0; k < 13; k++) {
+      r = await pg.evaluate(modo => {
+        const E = TO.estado.E, U = TO.util, falhas = [];
+        let min = Infinity, max = -Infinity, respostas = 0;
+        const quieto = m => { if (m.kind === 'partida') TO.feed.encerrarPartida(E, m.id); else m.respondido = { botao: 'teste', rot: '—' }; };
+        for (let i = 0; i < 29; i++) {
+          for (const m of E.feed.slice()) if (m.peso === 'decisao' && !m.respondido) {
+            /* respondendo: a regra de cada botão roda (feed.js `responder`); a tela que ele abriria fica de fora (é o grupo `brigas`) */
+            const bts = (m.botoes || []).filter(b => !b.off && !b.travado);
+            if (modo === 'respondendo' && m.kind !== 'partida' && bts.length) {
+              const b = U.escolher(bts);
+              try { TO.feed.responder(E, m.id, b.id); respostas++; } catch (e) { falhas.push(`${m.kind}/${b.id}: ${e.message}`); }
+            }
+            if (!m.respondido) quieto(m);
+          }
+          if (E.reuniao) for (const it of E.reuniao.pauta) if (!it.decidido) it.decidido = { botao: 'teste', rot: '—' };
+          TO.tela.passarUmDia(E);
+          for (let k = 0; k < 40 && TO.feed.pendentes(E) > 0 && !TO.feed.travado(E); k++) TO.feed.dropar(E);
+          const c = E.dinheiro; min = Math.min(min, c); max = Math.max(max, c);
+        }
+        return { min, max, respostas, falhas, abs: E.data.absoluto, ano: E.data.ano, caixa: E.dinheiro, membros: (E.membros || []).length,
+                 ruins: ['moral', 'prestigio'].filter(k => !Number.isFinite(E.indicadores[k])) };
+      }, modo);
+      min = Math.min(min, r.min); max = Math.max(max, r.max);
+      P.erros.push(...r.falhas);
+    }
+    await P.fechar();
+    semErro(P.erros);
+    exigir(r.abs >= 365, `passaram só ${r.abs} dias`);
+    exigir(Number.isFinite(r.caixa) && min >= CAIXA[0] && max <= CAIXA[1], `o caixa saiu da faixa: de ${Math.round(min)} a ${Math.round(max)}`);
+    exigir(!r.ruins.length, 'indicador que não é número: ' + r.ruins.join(', '));
+    return `caixa de ${Math.round(min / 1000)} a ${Math.round(max / 1000)} mil, ${r.membros} membros`;
+  });
+
+/* AS CENAS DE BRIGA, SEM DESENHO: o combate roda no passo de 1/20 s até acabar */
+const CENAS_POR_VEZ = 4;
+for (let parte = 0; parte < CENAS_POR_VEZ; parte++)
+  teste('cenas', `parte ${parte + 1} de ${CENAS_POR_VEZ}`, 15, async () => {
+    const P = await jogoNovo('Mancha Verde'), { pg } = P;
+    await pg.evaluate(async () => { try { await TO.jogo3d.briga3d.pronto; } catch (e) {} });
+    /* as de briga (com lugar pros dois lados); dos estádios, uma amostra que roda com o dia do mês — `--todas` faz todos (uns 2 minutos) */
+    const todas = await pg.evaluate(() => Object.keys(TO.dados.cenas).filter(id => id !== 'festa' && !/-3d$/.test(id) && ['mandante', 'visitante'].every(l => (TO.dados.cenas[id].spawns || []).some(s => s.lado === l))));
+    const rua = todas.filter(id => !/^estadio-[a-z]/.test(id)), est = todas.filter(id => /^estadio-[a-z]/.test(id));
+    const ids = [...rua, ...(OPC.todas ? est : est.filter((_, i) => i % 9 === new Date().getDate() % 9))].filter((_, i) => i % CENAS_POR_VEZ === parte);
+    const ruins = [];
+    for (const id of ids) {
+      const r = await pg.evaluate(rodarCena, id);
+      if (r) ruins.push(`${id}: ${r}`);
+    }
+    await P.fechar();
+    semErro([...ruins, ...P.erros]);
+    return `${ids.length} cenas`;
+  });
+function rodarCena(id) {
+  const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores, M = TO.mundo;
+  const nossos = E.membros.filter(TO.membros.disponivel).slice(0, 30), riv = M.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa);
+  const c1 = M.coresDaTorcida(E.torcida), c2 = M.coresDaTorcida(riv);
+  try {
+    A.usarCena(id);
+    const J = C.criarEstado({ escalacao: nossos, intencao: 'atacar', bombas: 2, efetivoRival: 30, local: id, bondes: [
+      { lado: 'mandante', n: 30, nossa: true, nome: E.torcida.nome, cor: c1.cor, cor2: c1.cor2, sigla: 'NOS' },
+      { lado: 'visitante', n: 30, nossa: false, id: riv.id, nome: riv.nome, cor: c2.cor, cor2: c2.cor2, sigla: 'ELE' }] });
+    /* os dois lados se procuram, como em toda briga marcada */
+    const deles = [...new Set(J.discos.filter(d => !d.doJogador).map(d => d.spawn))], meu = (J.discos.find(d => d.doJogador) || {}).spawn;
+    for (const s of deles) J.bondes[s] = Object.assign(J.bondes[s] || { id: s }, { humor: 'atacar', agirEm: 0, alvo: meu });
+    for (const d of J.discos) { d.guarda = false; d.daCasa = false; }
+    J.acordou = true; J.paz = false;
+    const fora0 = J.discos.filter(d => !A.caminhavel(d.x, d.y)).length;
+    if (fora0) return `${fora0} de ${J.discos.length} nasceram fora do chão`;
+    const teclas = {}; let q = 0;
+    for (; q < 20 * 420 && !J.acabou; q++) {
+      if (q === 20) C.darComando(J, 'pracima');
+      C.passo(J, 0.05, teclas, true);
+      if (q % 100 === 0 && J.discos.some(d => !Number.isFinite(d.x + d.y))) return 'disco sem posição (NaN) aos ' + (q / 20) + ' s';
+    }
+    if (!J.acabou) { const v = l => J.discos.filter(d => d.lado === l && d.vivo && !d.entrou && !d.sumiu).length; return `não terminou em 7 minutos (${v('mandante')} × ${v('visitante')} de pé)`; }
+    const fora = J.discos.filter(d => d.vivo && !d.entrou && !d.sumiu && !A.caminhavel(d.x, d.y)).length;
+    return fora > 2 ? `${fora} acabaram fora do chão` : null;
+  } catch (e) { return 'quebrou: ' + String(e.stack || e).split('\n').slice(0, 3).join(' '); }
+}
+
+/* CADA TIPO DE BRIGA PELA PORTA DO JOGO: o que abre, na página, com `x` = o contexto montado por `preparo` */
+const PORTAS = {
+  'bairro: atacamos a praça': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'praca', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: true }),
+  'bairro: atacamos no jogo': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'jogo', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: true }),
+  'bairro: vieram na bobeira': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'bobeira', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: false }),
+  'ataque ao bar deles': x => TO.tela.abrirAcaoEmCena({ cena: 'bar', acao: 'atacar', alvo: { tipo: 'bar', torcidaId: x.riv, nome: x.nome }, efetivoRival: 18 }, 20),
+  'ataque à subsede deles': x => TO.tela.abrirAcaoEmCena({ cena: 'subsede', acao: 'atacar', alvo: { tipo: 'subsede', torcidaId: x.riv, nome: x.nome }, efetivoRival: 14 }, 16),
+  'a sede invadida': x => { const E = TO.estado.E; TO.patrimonio.faixasDe(E).tomadas.push({ de: x.riv, nome: x.nome, variante: 0 });
+    E.invasoes = { [E.data.ano]: { vai: true, feita: false, modo: 'agressiva', material: { tipo: 'faixa', de: x.riv, nome: x.nome, variante: 0 } } }; TO.tela.abrirInvasaoDaSede({ dados: { ano: E.data.ano } }, false); },
+  'ataque à casa de piscina': x => TO.tela.abrirAcaoEmCena({ cena: 'casa-piscina', acao: 'atacar', alvo: { tipo: 'casa', cena: 'casa-piscina', torcidaId: x.riv, nome: x.nome, zona: 'Norte' }, efetivoRival: 12 }, 14),
+  'ataque à reunião deles': x => TO.tela.abrirAcaoEmCena({ cena: 'praca-reuniao', acao: 'atacar', alvo: { tipo: 'reuniao', cena: 'praca-reuniao', torcidaId: x.riv, nome: x.nome, zona: 'Norte' }, efetivoRival: 12 }, 14),
+  'pressão no CT': () => TO.tela.abrirAcaoEmCena({ cena: 'ct', acao: 'pressionar', alvo: { nome: TO.estado.E.torcida.clube, tipo: 'ct' }, efetivoRival: 10 }, 20),
+  'defesa do bar': x => x.defesa({ alvo: 'bar', cena: 'bar' }),
+  'defesa da casa de piscina': x => x.defesa({ alvo: 'casa', cena: 'casa-piscina', zona: 'Norte' }),
+  'defesa da reunião': x => x.defesa({ alvo: 'reuniao', cena: 'praca-reuniao', zona: 'Norte' }),
+  'defesa da concentração': x => x.defesa({ alvo: 'concentracao', cena: 'praca' }),
+  'defesa na pista': x => x.defesa({ alvo: 'pista', cena: 'pista' }),
+  'emboscada no posto': x => x.defesa({ alvo: 'emboscada', cena: 'emb-posto' }),
+  'emboscada no ônibus': x => x.defesa({ alvo: 'emboscada', cena: 'emb-onibus' }),
+  'escolta do aliado': x => TO.tela.abrirEscolta({ rival: x.riv, aliado: x.ali, escolta: 6, aliados: 10 }),
+  'rua livre': x => TO.tela.abrirBrigaLivre({ rivalId: x.riv, deles: 5, escalacao: TO.estado.E.membros.filter(TO.membros.disponivel).slice(0, 6) }),
+  'arredores do estádio': x => TO.tela.abrirAcaoEmCena({ cena: 'arredores', acao: 'atacar', alvo: { tipo: 'caravana', torcidaId: x.riv, nome: x.nome }, efetivoRival: 40 }, 40),
+  'briga do tutorial': () => TO.tela.abrirBrigaDoTutorial(() => { window.__tutorial = true; }),
+};
+const nomes = Object.keys(PORTAS), POR_PAGINA = 5;
+for (let i = 0; i < nomes.length; i += POR_PAGINA) {
+  const lote = nomes.slice(i, i + POR_PAGINA);
+  teste('brigas', lote.join(', '), 25, async () => {
+    const P = await jogoNovo('Mancha Verde'), { pg } = P, ruins = [];
+    await pg.evaluate(async () => { try { if (TO.jogo3d && TO.jogo3d.briga3d) await TO.jogo3d.briga3d.pronto; } catch (e) {} });
+    await pg.waitForFunction(() => !!TO.diaJogo.bonecos3, null, { timeout: 30000 }).catch(() => {});
+    for (const n of lote) {
+      const antes = P.erros.length;
+      try { await umaBriga(pg, n); } catch (e) { ruins.push(`${n}: ${e.message.split('\n')[0]}`); }
+      if (P.erros.length > antes) ruins.push(`${n}: ${P.erros[antes]}`);
+      /* a que ficou aberta não estraga as outras */
+      if (ruins.some(r => r.startsWith(n + ':'))) await pg.evaluate(() => { TO.diaJogo.ponte.parar(); document.getElementById('telaDiaJogo').classList.add('oculto'); document.getElementById('telaRelatorio').classList.add('oculto'); document.body.classList.remove('em-cena'); TO.estado.bloquear(false); });
+    }
+    await P.fechar();
+    semErro([...new Set(ruins)]);
+    return `${lote.length} brigas`;
+  });
+}
+async function umaBriga(pg, nome) {
+  await pg.evaluate(([fonte]) => {
+    const E = TO.estado.E, M = TO.mundo, cid = E.torcida.mapa;
+    /* um lote de brigas seguidas não pode ficar sem gente: feridos e presos da anterior voltam */
+    for (const m of E.membros) { if (m.ferido) m.ferido = 0; if (m.preso) m.preso = 0; }
+    const r = M.selecionaveis().filter(o => o.id !== E.torcida.id && o.mapa === cid).sort((a, b) => (b.membros || 0) - (a.membros || 0))[0];
+    const ali = M.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa !== cid);
+    const bs = TO.dominio.bairros(E, cid), b = bs.find(z => TO.elenco.noBairro(E, r.id, cid, z.id, 15).length > 2 && TO.elenco.noBairro(E, E.torcida.id, cid, z.id, 15).length > 2) || bs[0];
+    const defesa = o => { E.ataqueMarcado = Object.assign({ torcida: r.id, nome: r.nome, ano: E.data.ano, semana: E.data.semana, dia: E.data.dia }, o); TO.tela.abrirDefesa(); };
+    window.__tutorial = false;
+    (0, eval)('(' + fonte + ')')({ riv: r.id, nome: r.nome, ali: ali.id, cid, bairro: b, defesa });
+  }, [PORTAS[nome].toString()]);
+  /* na tela, com desenho, até 1 s de cena (a primeira em 3D carrega o cenário antes) */
+  await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J; return J && J.t > 1; }, null, { timeout: 20000 }).catch(() => {});
+  const a = await pg.evaluate(() => { const J = TO.diaJogo.ponte.J; return { aberta: document.body.classList.contains('em-cena'), n: J ? J.discos.length : 0, t: J ? J.t : 0,
+    nos: J ? J.discos.filter(d => d.doJogador).length : 0, fora: J ? J.discos.filter(d => d.vivo && !d.entrou && !d.sumiu && !TO.diaJogo.arredores.caminhavel(d.x, d.y)).length : 0 }; });
+  exigir(a.aberta && a.n > 1, 'a cena não abriu');
+  exigir(a.nos > 0 && a.nos < a.n, `só um lado na cena (${a.nos} nossos de ${a.n})`);
+  exigir(a.t > 0, 'a cena não andou em 20 s');
+  exigir(a.fora <= 1, `${a.fora} de ${a.n} fora do chão`);
+  /* o resto da briga sem desenho, pelo mesmo passo; quem fecha é o laço da ponte, quando vê que acabou */
+  const f = await pg.evaluate(() => { const P = TO.diaJogo.ponte, J = P.J, C = TO.diaJogo.combate; C.darComando(J, 'pracima');
+    let q = 0; for (; q < 20 * 420 && !(J.acabou && J.fase === 'acabando'); q++) C.passo(J, 0.05, {}, true);
+    return { acabou: !!J.acabou, t: Math.round(J.t) }; });
+  exigir(f.acabou, 'não terminou em 7 minutos de cena');
+  await pg.waitForFunction(() => window.__tutorial || !document.getElementById('telaRelatorio').classList.contains('oculto') || document.getElementById('telaDiaJogo').classList.contains('oculto'), null, { timeout: 12000 }).catch(() => { throw new Error('a briga acabou e o relatório não abriu'); });
+  await pg.evaluate(() => { if (!document.getElementById('telaRelatorio').classList.contains('oculto')) document.getElementById('btFecharRelatorio').click(); });
+  await pg.waitForTimeout(150);
+  const s = await pg.evaluate(() => ({ cena: document.body.classList.contains('em-cena') || !document.getElementById('telaDiaJogo').classList.contains('oculto'), pausas: TO.tela.pausasDoTempo.filter(p => p === 'cena') }));
+  exigir(!s.cena, 'o relatório fechou e a cena ficou na tela');
+  exigir(!s.pausas.length, 'o relógio ficou preso na pausa da cena');
+}
+
+for (const est of OPC.estadios.split(',').filter(Boolean)) for (const so of ['arredores', 'estadio'])
+  teste('estadios', `${est}, ${so}`, 40, async () => {
+    const r = await rodar('ferramentas/estadios/testar_cena.mjs', [est, '--so=' + so, '--url=' + URLB, '--saida=' + path.join(os.tmpdir(), 'testar', est + '-' + so)]);
+    const linha = r.s.trim().split('\n').filter(l => l.includes(est)).pop() || r.s.trim().slice(-300);
+    exigir(r.c === 0, linha);
+    return linha.replace(/^\[.*?\]\s*/, '').slice(0, 150);
+  });
+
+/* ---------- a rodada ---------- */
+const grupos = [...new Set(TESTES.map(t => t.grupo))];
+for (const p of PEDIDOS) if (!grupos.includes(p)) { console.error(`não existe o grupo "${p}" (há: ${grupos.join(', ')})`); process.exit(2); }
+const fila = TESTES.filter(t => !PEDIDOS.length || PEDIDOS.includes(t.grupo)).sort((a, b) => b.peso - a.peso);
+if (soLista) { for (const t of TESTES) console.log(`${t.grupo.padEnd(9)} ${t.nome}`); process.exit(0); }
+const T0 = Date.now(), srv = OPC.url ? null : await subirServidor();
+URLB = OPC.url ? OPC.url.replace(/\/$/, '') : 'http://127.0.0.1:' + srv.address().port;
+nav = await chromium.launch();
+let ruins = 0; const total = fila.length;
+await Promise.all(Array.from({ length: OPC.paralelo }, async () => {
+  for (let t; (t = fila.shift());) {
+    const t0 = Date.now(); let msg = '', ok = true;
+    try { msg = await t.fn() || ''; } catch (e) { ok = false; ruins++; msg = e.message; }
+    console.log(`${ok ? 'passou' : 'FALHOU'}  ${t.grupo.padEnd(9)} ${t.nome}  (${((Date.now() - t0) / 1000).toFixed(0)} s)${msg ? '\n          ' + msg.slice(0, 4000) : ''}`);
+  }
+}));
+await nav.close(); if (srv) { srv.closeAllConnections(); srv.close(); }
+console.log(`\n${total - ruins} de ${total} passaram, em ${Math.round((Date.now() - T0) / 1000)} s`);
+process.exit(ruins ? 1 : 0);
