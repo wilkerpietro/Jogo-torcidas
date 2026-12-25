@@ -1062,6 +1062,9 @@ você ter uma ideia de como é o padrão que eu quero pros demais"). A Vila Belm
   visitante: [[u, v] × 3] }` (a visitante na ponta da cauda) e `portaoEm: { 'VISITANTE': [u, v], … }` (a placa, fora de cima da arquibancada).
 - `miolo: true` enche o meio das quadras com casas de fundo e árvores: a casa medida só tem de ser a que dá pra rua.
 - Dentro do contorno não fica casa inventada na beira da rua: toda casa, todo muro e toda calçada saem da foto.
+- A BORDA FECHADA (dono, 25/12/2026: "todas as cenas terão cavaletes e grades que limitarão as cenas nas respectivas bordas pro jogador entender que dali não passa"): em cada rua que o
+  contorno corta, uma fila de gradil e cavalete de calçada a calçada, a uns 85 cm pra dentro da linha, com a passagem das torcidas livre nos pontos de chegada. As peças estão prontas em
+  `cenario3d/js/pecas3d.js` (`gradil_leve`, `gradil`, `cavalete`, `cavalete_placa`, `barreira`, `cone`); os veículos, a polícia e os ambulantes também. Vale refazer nas cenas já entregues.
 
 **MEDIR PELA FAIXA** (o jeito da Vila Belmiro, 25/12/2026; troca o passo 1 e a leitura casa a casa daqui de baixo). A casa não é mais lida
 foto por foto: a rua inteira é desenrolada numa régua só, e as fichas se escrevem direto em metros. São uns 60 a 80 panoramas por estádio (88
