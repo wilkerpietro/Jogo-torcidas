@@ -553,7 +553,13 @@ TO.conmebol = (function(){
     const meu = meuClubeId(E);
     if(!meu || (a !== meu && b !== meu)) return;
     const ss = semanasDaFase(quando);
-    if(ss.length < 2) return agendarCM(E, torneio, fase, ss[0], a, b);
+    if(ss.length < 2){
+      agendarCM(E, torneio, fase, ss[0], a, b);
+      /* o jogo único é a final, em campo neutro: sem a marca, ela saía na casa de um dos dois */
+      const m = ((agendaCM(E, torneio) || {}).mata || []).find(x=>x.fase === fase && x.semana === ss[0]);
+      if(m && m.jogos[0] && fase === 'Final') m.jogos[0].neutro = C().campoNeutro(a, b, false);
+      return;
+    }
     const c = agendaCM(E, torneio);
     if(!c || c.mata.some(m=>m.fase === fase)) return;
     for(const id of [a, b]) if(!c.clubes.includes(id)) c.clubes.push(id);
@@ -1033,6 +1039,8 @@ TO.conmebol = (function(){
       E.conmebolCampeoes = E.conmebolCampeoes || {};
       E.conmebolCampeoes[c.nome === 'Copa Libertadores'
         ? 'libertadores' : 'sulamericana'] = c.campeao;
+      const nossa = ((E.temporada || {}).competicoes || []).find(x=>x.id === CM_IDS[c.nome]);
+      if(nossa){ nossa.campeao = c.campeao; nossa.vice = c.vice; }
       return {fase:rot, campeao:c.campeao};
     }
     return {fase:rot, seguem:passa.length};

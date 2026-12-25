@@ -46,7 +46,7 @@ TO.i18n.registrar({
   'Na pista':       {es:'En la calle', en:'On the road'},
   'Nos arredores':  {es:'En los alrededores', en:'Around the stadium'},
   'Ir pra Guerra':  {es:'Ir a la guerra', en:'Go to war'},
-  'a briga vale até ±10 de prestígio': {es:'la pelea vale hasta ±10 de prestigio', en:'the fight is worth up to ±10 prestige'},
+  'a briga vale até ±20 de prestígio': {es:'la pelea vale hasta ±20 de prestigio', en:'the fight is worth up to ±20 prestige'},
 
   /* ---------- 3. o ataque sofrido ---------- */
   'Invadiram nosso bar! A {nome} tá na porta quebrando tudo.':

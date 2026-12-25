@@ -2370,8 +2370,10 @@ TO.feed = (function(){
        planejamento vira mensagem — ir pra festa (a cena) ou só o resultado */
     {
       const P = TO.festaAniv && TO.festaAniv.plano(E);
-      const hojeIso = `${hoje.getFullYear()}-${hoje.getMonth()+1}-${hoje.getDate()}`;
-      if(P && !P.feita && P.data === hojeIso){
+      /* (de hoje ou de ontem: quem marca a festa no próprio dia do aniversário já passou por aqui, e com a comparação de dia
+         igual a festa paga nunca acontecia) */
+      const dP = P && P.data ? new Date(...String(P.data).split('-').map((x, i)=>i === 1 ? x - 1 : +x)) : null;
+      if(P && !P.feita && dP && dP <= hoje){
         const a = TO.festaAniv.artista(P.artista);
         propor(E, {
           kind:'festa-aniv', peso:'decisao', voz:'diretor',
@@ -2392,7 +2394,7 @@ TO.feed = (function(){
          o dia da festa */
       /* o dia da festa: a receita sai do potencial */
       const anivHoje = dataDoAniversario(q.id, hoje.getFullYear(), q.fonte);
-      if(mesmoDia(anivHoje, hoje)){
+      if(anivHoje <= hoje){   // (a marcada sai da lista quando acontece: não repete)
         const chave = `festa-${q.tipo}|${hoje.getFullYear()}`;
         const marcada = (E.festasAniversario||{})[chave];
         if(marcada && F[marcada] && F[marcada].custo){
@@ -2652,6 +2654,8 @@ TO.feed = (function(){
     for(const j of jogos){
       const falta = (j.semana - 1) * 7 + j.dia - hoje;
       if(falta < 2 || falta > 5) continue;
+      /* sem estrada não há caravana pra bancar: o clássico na nossa cidade e o campo neutro */
+      if(!j.casa && (j.neutro || (M().time(j.adversario) || {}).mapa === E.torcida.mapa)) continue;
       const k = `${E.data.ano}|${j.semana}|${j.dia}|${j.adversario}`;
       if(of[k] != null) continue;
       of[k] = jogoImportante(E, j) && TO.mapa.hash(`oferta-clube|${k}|${E.torcida.id}`) % 100 < 30 ? 1 : 0;
@@ -5036,10 +5040,10 @@ TO.feed = (function(){
       botoes:[
         {id:'marcar', rot: tipo === 'bar' ? _t('Marcar o bote no bar') : _t('Marcar o bote'), acao:'bote-marcar',
          nota: tipo === 'bar'
-           ? _t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)')
+           ? _t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)')
            : porPeca(alvo.peca,
-               _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-               _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)'))},
+               _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)'),
+               _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)'))},
         {id:'nada', rot:_t('Deixar quieto'), acao:'bote-nao', nota:_t('Prestígio −1 · Moral −5')}
       ]
     };
@@ -5141,7 +5145,7 @@ TO.feed = (function(){
           /* o bar do ALVO (o bairro da pauta), não o primeiro bar deles */
           dados:{alvo:b.alvo, nome:b.nome, bairro:b.bairro || ''},
           botoes:[{id:'atacar', rot:_t('Descer no bar'), acao:'atacar-bar-rival',
-                   nota:comDominio(_t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)'), pvb.linha)},
+                   nota:comDominio(_t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)'), pvb.linha)},
                   ...quieto('ignorar-bar-rival')]
         });
       } else {
@@ -5159,8 +5163,8 @@ TO.feed = (function(){
           dados:{rival:b.rival, nome:b.nome, zona:b.zona, bairro:b.bairro, peca:b.peca},
           botoes:[{id:'atacar', rot:_t('Dar o bote'), acao:'atacar-casa-rival',
                    nota: comDominio(porPeca(b.peca,
-                     _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-                     _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)')), pvb.linha)},
+                     _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)'),
+                     _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)')), pvb.linha)},
                   ...quieto('ignorar-casa-rival')]
         });
       }
@@ -5810,7 +5814,7 @@ TO.feed = (function(){
         dados:{tipo:'praca', chaveJogo:og.chave, dia:og.dia, nota},
         botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
                  args:{tipo:'praca', chaveJogo:og.chave, dia:og.dia},
-                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±10 de prestígio'), pv.linha)}]
+                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±20 de prestígio'), pv.linha)}]
       });
     }
   }
@@ -6192,7 +6196,7 @@ TO.feed = (function(){
         dados:{tipo: tipo === 'bar' ? 'jogo' : tipo, rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:true},
         botoes:[
           {id:'ir', rot:_t('Ir pra cima'), acao:'cena-bairro',
-           nota:_t('Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Relação −2', {a:ate, n:mor})},
+           nota:_t('Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Moral +4 · Relação −10', {a:ate, n:mor})},
           {id:'nada', rot:_t('Deixar quieto'), acao:'nada', nota:_t('nada muda')}]
       });
     }
@@ -6206,7 +6210,7 @@ TO.feed = (function(){
       dados:{tipo:'praca', rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:false},
       botoes:[
         {id:'descer', rot:_t('Abrir a cena'), acao:'cena-bairro',
-         nota:_t('Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Relação −2', {n:mor, a:TO.elenco.ataqueContra(mor)})},
+         nota:_t('Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Moral +4 · Relação −10', {n:mor, a:TO.elenco.ataqueContra(mor)})},
         {id:'ninguem', rot:_t('Ninguém desce'), acao:'bairro-ninguem',
          nota:_t('Moral −3 · Prestígio −3,5 · Relação −6')}]
     });

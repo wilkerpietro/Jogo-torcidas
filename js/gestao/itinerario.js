@@ -62,10 +62,10 @@ TO.itinerario = (function(){
      a chance é metade: a estrada de madrugada é mais calma, mas
      não é segura.
      --------------------------------------------------------- */
-  function emboscadaEm(E, cidadeId, ida){
+  function emboscadaEm(E, cidadeId, ida, jogo){
     const P = PL();
     if(!P.emboscadaNaPraca) return null;
-    return P.emboscadaNaPraca(E, cidadeId, ida);
+    return P.emboscadaNaPraca(E, cidadeId, ida, jogo);
   }
 
   /* ---------------------------------------------------------
@@ -211,7 +211,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Chegada na praça deles')
                         : _t('Praça de passagem')};
         if(k>0){
-          const emb = emboscadaEm(E, c, true);
+          const emb = emboscadaEm(E, c, true, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',
@@ -273,7 +273,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Sede · fim da caravana')
                         : _t('Praça de passagem')};
         if(k < cid.length-1){
-          const emb = emboscadaEm(E, c, false);
+          const emb = emboscadaEm(E, c, false, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',

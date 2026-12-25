@@ -599,8 +599,9 @@ TO.estado = (function(){
 
     /* GDD §7.3: a caravana é cobrada na véspera do jogo da semana —
        que é também o dia em que a estrada pode ser fechada */
+    for(const j of TO.financeiro.viagensDaSemana(E))
+      if(E.data.dia === (j.dia||6) - 1) TO.financeiro.cobrarCaravana(E, j);
     if(E.proximoJogo && E.data.dia === (E.proximoJogo.dia||6) - 1){
-      TO.financeiro.cobrarCaravana(E);
       if(TO.financeiro.temCaravana(E) && TO.feed)
         TO.feed.emboscadaDaViagem(E);
     }
@@ -1187,7 +1188,7 @@ TO.estado = (function(){
     const fr = new FileReader();
     fr.onload = ()=>{
       try{
-        const dados = JSON.parse(fr.result);
+        const dados = JSON.parse(trocarClubes(fr.result));
         if(!dados.membros || !dados.data) throw new Error(_t('não parece um save'));
         E = dados;
         U.usarSemente(E.semente || 1);

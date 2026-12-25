@@ -2751,6 +2751,9 @@ TO.relacoes = (function(){
      muda de mão aqui — como no nosso bar (saque de 60 por cabeça do
      bonde da casa + 22% do caixa do dono, se o dono perde) */
   function barIA(E, o, chave){
+    /* sem bar não há ataque ao bar, a mesma régua da nossa (dono, 29/09/2026) */
+    const dono = (E.mundoTorcidas || {})[o.id];
+    if(dono && !(dono.bares || []).length) return null;
     const atk = rivalDaPracaIA(E, o);
     if(!atk) return null;
     /* ataque de nanica não existe — a mesma régua do nosso bar */
@@ -3015,7 +3018,8 @@ TO.relacoes = (function(){
 
       /* --- o calendário do trimestre dela --- */
       for(const ev of eventosDoTrimestre(E, o.id)){
-        if(ev.semanaAbs !== sa || ev.dia !== E.data.dia) continue;
+        /* (só o de bar: o da casa de piscina virava ataque ao bar, e a dose saía dobrada) */
+        if(ev.tipo !== 'bar' || ev.semanaAbs !== sa || ev.dia !== E.data.dia) continue;
         const r = barIA(E, o, ev.chave);
         if(r) fora.push(r);
       }

@@ -199,7 +199,9 @@ TO.ligas = (function(){
 
   /* turno da rodada `r` num grupo, pelo método do círculo. Não se
      guarda a tabela de jogos: ela é recalculada quando a fecha chega. */
-  function jogosDaFecha(grupo, r, voltas){
+  /* (`alterna`: o fixo do círculo troca de mando a cada rodada. Sem isso ele joga o turno único inteiro em casa. Vale pros torneios
+     montados daqui pra frente — no save em andamento os jogos já estão marcados com o mando velho) */
+  function jogosDaFecha(grupo, r, voltas, alterna){
     const t = grupo.slice();
     if(t.length % 2) t.push(null);
     const n = t.length, porTurno = n - 1;
@@ -213,7 +215,7 @@ TO.ligas = (function(){
       const a = ordem[k], b = ordem[n-1-k];
       if(!a || !b) continue;
       /* o returno inverte o mando */
-      fora.push(turno % 2 ? [b, a] : [a, b]);
+      fora.push((turno + (alterna && k === 0 ? passo : 0)) % 2 ? [b, a] : [a, b]);
     }
     return fora;
   }
@@ -291,10 +293,12 @@ TO.ligas = (function(){
     const S = E.temporada;
     const c = S && S.competicoes && S.competicoes.find(x=>x.id === T.compId);
     if(!c) return null;
+    /* o MAIS NOVO dos A × B: na fase final o confronto se repete, e o placar da fase regular entrava no lugar do jogo de agora */
+    let ultimo = null, quando = -1;
     for(const r of c.rodadas)
       for(const j of r.jogos)
-        if(j.c === a && j.f === b && j.gc != null) return [j.gc, j.gf];
-    return null;
+        if(j.c === a && j.f === b && j.gc != null && r.semana > quando){ ultimo = [j.gc, j.gf]; quando = r.semana; }
+    return ultimo;
   }
 
   /* o placar do país do jogador vem do jogo que já aconteceu; o do
@@ -444,7 +448,7 @@ TO.ligas = (function(){
             fases: (esp && esp.fases) || f.fases,
             passam: (esp && esp.passam) || f.passam || 0,
             inicio: f.inicio[k] || (6 + k*26),
-            faseAtual: 0, fecha: 0,
+            faseAtual: 0, fecha: 0, alterna: true,
             /* torneio que abre em fase de grupos (o Intermedio uruguaio)
                precisa da semana marcada já na montagem: sem ela `andar`
                comparava com `undefined` e o torneio nunca começava */
@@ -499,6 +503,7 @@ TO.ligas = (function(){
           if(T.fim) continue;
           const passo = andar(E, D, T);
           if(passo) feitos.push({pais, div, torneio:T.nome, passo});
+          if(T.fim && T.comJogos){ const s = agendaDe(E, T); if(s){ s.campeao = T.campeao; s.vice = T.vice; } }
         }
       }
       fecharPais(E, pais, P);
@@ -563,7 +568,7 @@ TO.ligas = (function(){
     if(fecha < intra){
       for(const z of zonas){
         const voltas = Math.max(1, Math.ceil(intra / Math.max(1, z.length-1)));
-        for(const par of jogosDaFecha(z, fecha, voltas)) fora.push(par);
+        for(const par of jogosDaFecha(z, fecha, voltas, T.alterna)) fora.push(par);
       }
     } else {
       /* fecha interzonal: cada clube de uma zona pega o par da outra */
@@ -580,7 +585,7 @@ TO.ligas = (function(){
     const fora = [];
     (T.grupos || []).forEach((g, ig)=>{
       const voltas = fase.fechas > (g.length-1) ? 2 : 1;
-      for(const [a,b] of jogosDaFecha(g, fecha, voltas)) fora.push([ig, a, b]);
+      for(const [a,b] of jogosDaFecha(g, fecha, voltas, T.alterna)) fora.push([ig, a, b]);
     });
     return fora;
   }

@@ -188,14 +188,18 @@ TO.competicoes = (function(){
     E.forcas = E.forcas || {};
 
     /* 1. cada competição dá um delta bruto por posição */
-    const bruto = {}, porComp = {};
+    const bruto = {}, porComp = {}, deQual = {};
     for(const comp of S.competicoes){
+      /* a copa não tem tabela: a zerada saía em ordem alfabética, e o
+         começo do alfabeto levava o bônus de quem liderou */
+      if(comp.copa) continue;
       const div = ESCADA.indexOf(comp.nome) + 1;   // 0 = não é Brasileirão
+      /* a posição é DENTRO DO GRUPO: numerando os grupos em fila, o líder
+         do B virava 13º e só o Grupo A ganhava o bônus dos quatro primeiros */
       const linhas = comp.grupos && comp.grupos.length > 1
-        ? comp.grupos.flatMap((g,i)=>tabela(comp, i))
-        : tabela(comp);
-      linhas.forEach((l, i)=>{
-        const pos = i + 1;
+        ? comp.grupos.flatMap((g,i)=>tabela(comp, i).map((l, p)=>({l, pos:p + 1})))
+        : tabela(comp).map((l, p)=>({l, pos:p + 1}));
+      linhas.forEach(({l, pos})=>{
         let d;
         if(div === 1)      d = pos<=4 ? 5+U.inteiro(-5,5) : pos<=16 ? 2+U.inteiro(-5,5) : U.inteiro(-6,3);
         else if(div === 2) d = pos<=4 ? 3+U.inteiro(-2,5) : U.inteiro(-4,2);
@@ -207,11 +211,10 @@ TO.competicoes = (function(){
         bruto[l.id] = (bruto[l.id] || 0) + d;
         /* o clube pertence à competição de maior peso em que jogou:
            o nacional manda, o regional é tempero */
-        if(div || !porComp[l.id]){
-          (porComp[comp.nome] = porComp[comp.nome] || []).push(l.id);
-        }
+        if(div || !deQual[l.id]) deQual[l.id] = comp.nome;
       });
     }
+    for(const id in deQual) (porComp[deQual[id]] = porComp[deQual[id]] || []).push(id);
 
     const ids = Object.keys(bruto);
     if(!ids.length) return [];
@@ -1090,10 +1093,11 @@ TO.competicoes = (function(){
   /* Estádio da final: o maior do país que não seja casa de nenhum dos
      dois. Filtra por nome de estádio, não por clube — dois clubes podem
      dividir o mesmo campo, e aí ele não é neutro pra nenhum deles. */
-  function campoNeutro(a, b){
+  /* (`doPais` falso: a final da Conmebol, que é em qualquer país) */
+  function campoNeutro(a, b, doPais = true){
     const deles = new Set([a,b].map(id=>(M().time(id)||{}).estadio).filter(Boolean));
     const fora = M().todosTimes
-      .filter(t=>t.estadio && !deles.has(t.estadio))
+      .filter(t=>t.estadio && !deles.has(t.estadio) && (!doPais || paisDe(t) === paisDe(M().time(a))))
       .sort((x,y)=>(y.capacidade||0)-(x.capacidade||0))[0];
     return fora ? fora.estadio : _t('campo neutro');
   }
@@ -1497,6 +1501,9 @@ TO.competicoes = (function(){
   /* fecha grupos e gera a chave; depois vai encurtando até a final */
   function avancarFase(E, comp, semana){
     if(comp.campeao) return;
+    /* A LIGA DE FORA E A CONMEBOL DO NOSSO CLUBE só têm aqui os jogos dele: quem sabe o campeão é ligas.js e conmebol.js, que o
+       escrevem nesta ficha. Tratada como torneio inteiro, vencer a fase prévia da Sul-Americana valia "Título" */
+    if(comp.tipo === 'liga-de-fora' || /^(libertadores|sulamericana)-de-fora$/.test(comp.id || '')) return;
 
     const gruposAcabaram = comp.rodadas.every(r=>
       r.jogos.every(j=>j.gc!==undefined && j.gc!==null));
@@ -1916,7 +1923,7 @@ TO.competicoes = (function(){
           emJogo, porForca, estreiaDe, disputaDePenaltis,
           custoDoPonto, investir, invDe, TABELA_INVESTIMENTO,
           FORCA_MIN, FORCA_MAX,
-          faseDaSemana, roundRobin, etapas, etapaAtual, horaDoJogo,
+          faseDaSemana, roundRobin, campoNeutro, etapas, etapaAtual, horaDoJogo,
           jogosDaSemana, posicaoNaTabela, comVeu, veuDe, COPA_FASES, COPA_NOME, DIA_FDS, DIA_MEIO,
           aplicarSobeDesce, subiu, divisaoDe, regionalDe, melhores, piores,
           rivaisDiretos, ajustarMandos, piorSequencia, piorSequenciaEmCasa, diaDoJogo,

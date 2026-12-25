@@ -361,8 +361,11 @@ TO.praca = (function(){
      assistente de ataque) e a rua do dia dão a mesma resposta. */
   const HOSPEDA = {2:[10, 30, 60], 1:[35, 45, 20]};
   function decisaoDoAnfitriao(E, anfitriao, visitante, jogo){
-    const g = (visitante.irmandade||[]).includes(anfitriao.id) ? 2
-            : (visitante.aliados||[]).includes(anfitriao.id) ? 1 : 0;
+    /* pela relação VIVA, a mesma conta que escolhe a anfitriã (`anfitriaoDe`): com a lista da fonte, a aliada feita durante o
+       jogo era escolhida e nunca recebia */
+    const v = TO.relacoes.relacaoDelas(E, visitante.id, anfitriao.id);
+    const g = (M().saoIrmas && M().saoIrmas(visitante.id, anfitriao.id)) || v >= 60 ? 2
+            : v >= PL().RELACAO_ALIADO ? 1 : 0;
     if(!g) return 'nada';
     const pct = HOSPEDA[g];
     const x = MP().hash(`hospeda|${anfitriao.id}|${visitante.id}|${E.data.ano}|${E.data.semana}|${jogo && jogo.dia}`) % 100;
@@ -802,13 +805,14 @@ TO.praca = (function(){
      efetivo deles é o que `naRuaEm` diz — não é conta nova, é a mesma
      rua —, o nosso é o do seletor, e o mando é NOSSO: a praça é nossa.
      ======================================================= */
-  function encontroDaPraca(E, dia){
+  /* (`chaveJogo`: o jogo do cartão — com dois jogos marcados no mesmo dia, o segundo cartão abria a briga do primeiro) */
+  function encontroDaPraca(E, dia, chaveJogo){
     dia = dia != null ? dia : E.data.dia;
     /* o alvo E O LUGAR são da INVESTIDA marcada num jogo daquele dia —
        o plano do nosso jogo não manda aqui */
     let alvoId = null, invDoDia = null;
     for(const o of PL().outrosJogosNaCidade(E, E.data.semana)){
-      if((o.dia || 6) !== dia) continue;
+      if((o.dia || 6) !== dia || (chaveJogo && o.chave !== chaveJogo)) continue;
       const inv = PL().investidaDe(E, o.chave);
       if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; break; }
     }

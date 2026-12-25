@@ -1177,11 +1177,12 @@ TO.planejamento = (function(){
                  tipo:tipo||'dinheiro'});
 
     /* 1. a estrada */
-    if(TO.financeiro.temCaravana(E) && E.proximoJogo){
-      const j = E.proximoJogo, est = estimativaCaravana(E);
-      const pago = !!((E.caravanasPagas||{})[j.chave]);
+    for(const j of TO.financeiro.viagensDaSemana(E)){
+      const est = estimativaCaravana(E, j);
+      /* paga, vale o que saiu do caixa (com a ajuda do clube, ou de graça); save antigo guarda só `true` */
+      const pago = (E.caravanasPagas||{})[j.chave];
       põe('caravana', _t('Caravana para {destino}', {destino:j.cidadeAdv || _t('fora')}),
-          est ? est.custo : TO.financeiro.CARAVANA, pago,
+          pago && pago.v != null ? pago.v : est ? est.custo : TO.financeiro.CARAVANA, pago,
           est ? (est.custo <= 0 && est.onibus
                   ? _t('{n} pessoas na frota da torcida — o rateio de {valor} entra como receita',
                        {n:est.vao, valor:U.dinheiro(est.rateio)})
@@ -1703,9 +1704,9 @@ TO.planejamento = (function(){
      Determinístico por semana, cidade e perna: reabrir o dia dá a
      mesma estrada. Na VOLTA a chance é METADE da ida (régua do dono):
      a estrada de madrugada é mais calma, mas não é segura. */
-  function emboscadaNaPraca(E, cidadeId, ida){
+  function emboscadaNaPraca(E, cidadeId, ida, jogo){
     const H = TO.mapa.hash;
-    const est = estimativaCaravana(E);
+    const est = estimativaCaravana(E, jogo);
     /* sem a estimativa, a turma de pé inteira: o 20 fixo deixava uma
        subsede de 20 "passar na régua" contra uma caravana de 300 (11/10/2026) */
     const crew = (est && est.vao) || TO.membros.aptosParaOEstadio(E).length || 20;

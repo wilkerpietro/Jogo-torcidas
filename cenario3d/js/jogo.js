@@ -2946,15 +2946,15 @@ TO.i18n.registrar({
   'Bote na casa de piscina': {es:'Golpe a la casa quinta', en:'Pool house raid'},
   'Marcar o bote no bar': {es:'Agendar el golpe al bar', en:'Schedule the bar raid'},
   'Marcar o bote': {es:'Agendar el golpe', en:'Schedule the raid'},
-  'Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · ganando, R$ 60 por defensor + 22% de la caja · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · win: R$ 60 per defender + 22% of the takings · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos el trapo, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the banner gives extra prestige · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos la bandera, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the flag gives extra prestige · Relationship −26 (lose: −18)'},
+  'Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · ganando, R$ 60 por defensor + 22% de la caja · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · win: R$ 60 per defender + 22% of the takings · Relationship −20 (lose: −17)'},
+  'Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · si les quitamos el trapo, prestigio extra · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · taking the banner gives extra prestige · Relationship −20 (lose: −17)'},
+  'Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · si les quitamos la bandera, prestigio extra · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · taking the flag gives extra prestige · Relationship −20 (lose: −17)'},
   'Prestígio −1 · Moral −1': {es:'Prestigio −1 · Moral −1', en:'Prestige −1 · Morale −1'},
   'Hoje é o dia, chefe: o bar da {nome} tá cheio deles. O bonde desce e leva o caixa.':
     {es:'Hoy es el día, jefe: el bar de la {nome} está lleno de ellos. La banda baja y se lleva la caja.',
@@ -3074,7 +3074,7 @@ TO.i18n.registrar({
   'Na pista':       {es:'En la calle', en:'On the road'},
   'Nos arredores':  {es:'En los alrededores', en:'Around the stadium'},
   'Ir pra Guerra':  {es:'Ir a la guerra', en:'Go to war'},
-  'a briga vale até ±10 de prestígio': {es:'la pelea vale hasta ±10 de prestigio', en:'the fight is worth up to ±10 prestige'},
+  'a briga vale até ±20 de prestígio': {es:'la pelea vale hasta ±20 de prestigio', en:'the fight is worth up to ±20 prestige'},
 
   /* ---------- 3. o ataque sofrido ---------- */
   'Invadiram nosso bar! A {nome} tá na porta quebrando tudo.':
@@ -4635,8 +4635,8 @@ TO.i18n.registrar({
   "Chefe, o pessoal da {nome} se juntou {lugar} {noBairro} pra assistir o jogo deles. Bora dar o bote?": {es:"Jefe, la gente de {nome} se juntó {lugar} {noBairro} para ver su partido. ¿Les caemos?", en:"Boss, the {nome} crew got together {lugar} {noBairro} to watch their game. Shall we jump them?"},
   "Chefe, a turma da {nome} tá de resenha {lugar} {noBairro}. Bora dar o bote no bar?": {es:"Jefe, la barra de {nome} está de juntada {lugar} {noBairro}. ¿Les caemos en el bar?", en:"Boss, the {nome} crowd is hanging out {lugar} {noBairro}. Shall we hit the bar?"},
   "Chefe, a gente tava fazendo uma reunião {lugar} {noBairro} e uns membros da {nome} desceram pra cima! Bora segurar?": {es:"¡Jefe, estábamos haciendo una reunión {lugar} {noBairro} y unos miembros de {nome} vinieron encima! ¿Aguantamos?", en:"Boss, we were holding a meeting {lugar} {noBairro} and some {nome} members came at us! Do we hold them off?"},
-  "Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Relação −2": {es:"Hasta {a} de los nuestros contra los {n} que están ahí · ganando, Prestigio +4 · Relación −2", en:"Up to {a} of ours against the {n} who are there · winning, Prestige +4 · Relationship −2"},
-  "Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Relação −2": {es:"Los {n} nuestros que están en la reunión contra hasta {a} de ellos · aguantando, Prestigio +4 · Relación −2", en:"The {n} of ours at the meeting against up to {a} of theirs · holding, Prestige +4 · Relationship −2"},
+  "Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Moral +4 · Relação −10": {es:"Hasta {a} de los nuestros contra los {n} que están ahí · ganando, Prestigio +4 · Moral +4 · Relación −10", en:"Up to {a} of ours against the {n} who are there · winning, Prestige +4 · Morale +4 · Relationship −10"},
+  "Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Moral +4 · Relação −10": {es:"Los {n} nuestros que están en la reunión contra hasta {a} de ellos · aguantando, Prestigio +4 · Moral +4 · Relación −10", en:"The {n} of ours at the meeting against up to {a} of theirs · holding, Prestige +4 · Morale +4 · Relationship −10"},
   "Chefe, o caixa tá em {caixa} e o dinheiro tá parado. Dá pra investir: {item} sai por {custo} e ainda sobra {sobra} pro dia a dia.": {es:"Jefe, la caja está en {caixa} y la plata está quieta. Se puede invertir: {item} sale {custo} y todavía quedan {sobra} para el día a día.", en:"Boss, the till is at {caixa} and the money is just sitting there. We can invest: {item} costs {custo} and we'd still have {sobra} for day-to-day."},
   "Ir pra loja": {es:"Ir a la tienda", en:"Go to the shop"},
   "Bem-vindo ao Torcida Organizada, presidente. Quer ver o tutorial de como o jogo funciona?": {es:"Bienvenido a Torcida Organizada, presidente. ¿Quiere ver el tutorial de cómo funciona el juego?", en:"Welcome to Torcida Organizada, president. Want to see the tutorial on how the game works?"},
@@ -6283,7 +6283,7 @@ TO.i18n.registrar({
      en:'{n} at HQ · square, with the crest; replaces the banner at the bar and the pre-match gathering, and goes alongside it at the stadium'},
   'Construir a sede': {es:'Construir la sede', en:'Build the HQ'},
   'Ampliar a sede para o nível {n}': {es:'Ampliar la sede al nivel {n}', en:'Upgrade the HQ to level {n}'},
-  'o ponto de encontro vira sede: 50 membros, treino, festa e os três turnos': {es:'el punto de encuentro pasa a ser sede: 50 miembros, entrenamiento, fiestas y los tres turnos', en:'the meeting spot becomes an HQ: 50 members, training, parties and all three shifts'},
+  'o ponto de encontro vira sede: {n} membros, treino, festa e os três turnos': {es:'el punto de encuentro pasa a ser sede: {n} miembros, entrenamiento, fiestas y los tres turnos', en:'the meeting spot becomes an HQ: {n} members, training, parties and all three shifts'},
   'mais membros, mais diretoria, mais pontos comerciais': {es:'más miembros, más directiva, más comercios', en:'more members, more board seats, more businesses'},
   'sem sede não há ponto comercial': {es:'sin sede no hay comercios', en:'no HQ, no businesses'},
   '{tem} de {max} pela sede nível {n}': {es:'{tem} de {max} por la sede nivel {n}', en:'{tem} of {max} for an HQ level {n}'},
@@ -6509,7 +6509,7 @@ TO.i18n.registrar({
   'Reunião com {nome}. Relação em {n}.': {es:'Reunión con {nome}. Relación en {n}.', en:'Meeting with {nome}. Relationship at {n}.'},
   'Reunião com a diretoria aliada. Relação em {n}.': {es:'Reunión con la directiva aliada. Relación en {n}.', en:"Meeting with the ally's board. Relationship at {n}."},
   'Atacar bar ou sede rival': {es:'Atacar bar o sede rival', en:'Attack a rival bar or HQ'},
-  'a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana': {es:'la pelea vale hasta ±10 de prestigio; en el bar, saqueo de R$ 60 por defensor + 22% de su caja — 1 ataque por semana', en:'the fight is worth up to ±10 prestige; at a bar, R$ 60 loot per defender + 22% of their cash — 1 attack a week'},
+  'a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana': {es:'la pelea vale hasta ±20 de prestigio; en el bar, saqueo de R$ 60 por defensor + 22% de su caja — 1 ataque por semana', en:'the fight is worth up to ±20 prestige; at a bar, R$ 60 loot per defender + 22% of their cash — 1 attack a week'},
   'gente apta de menos ({n} de {min})': {es:'poca gente apta ({n} de {min})', en:'not enough fit members ({n} of {min})'},
   'já saiu bonde pra cima de casa rival esta semana': {es:'ya salió la banda contra una casa rival esta semana', en:'the crew already hit a rival place this week'},
   'nenhum bar ou sede rival mapeado na praça': {es:'ningún bar o sede rival ubicado en la plaza', en:'no rival bar or HQ mapped in town'},
@@ -16266,14 +16266,18 @@ TO.competicoes = (function(){
     E.forcas = E.forcas || {};
 
     /* 1. cada competição dá um delta bruto por posição */
-    const bruto = {}, porComp = {};
+    const bruto = {}, porComp = {}, deQual = {};
     for(const comp of S.competicoes){
+      /* a copa não tem tabela: a zerada saía em ordem alfabética, e o
+         começo do alfabeto levava o bônus de quem liderou */
+      if(comp.copa) continue;
       const div = ESCADA.indexOf(comp.nome) + 1;   // 0 = não é Brasileirão
+      /* a posição é DENTRO DO GRUPO: numerando os grupos em fila, o líder
+         do B virava 13º e só o Grupo A ganhava o bônus dos quatro primeiros */
       const linhas = comp.grupos && comp.grupos.length > 1
-        ? comp.grupos.flatMap((g,i)=>tabela(comp, i))
-        : tabela(comp);
-      linhas.forEach((l, i)=>{
-        const pos = i + 1;
+        ? comp.grupos.flatMap((g,i)=>tabela(comp, i).map((l, p)=>({l, pos:p + 1})))
+        : tabela(comp).map((l, p)=>({l, pos:p + 1}));
+      linhas.forEach(({l, pos})=>{
         let d;
         if(div === 1)      d = pos<=4 ? 5+U.inteiro(-5,5) : pos<=16 ? 2+U.inteiro(-5,5) : U.inteiro(-6,3);
         else if(div === 2) d = pos<=4 ? 3+U.inteiro(-2,5) : U.inteiro(-4,2);
@@ -16285,11 +16289,10 @@ TO.competicoes = (function(){
         bruto[l.id] = (bruto[l.id] || 0) + d;
         /* o clube pertence à competição de maior peso em que jogou:
            o nacional manda, o regional é tempero */
-        if(div || !porComp[l.id]){
-          (porComp[comp.nome] = porComp[comp.nome] || []).push(l.id);
-        }
+        if(div || !deQual[l.id]) deQual[l.id] = comp.nome;
       });
     }
+    for(const id in deQual) (porComp[deQual[id]] = porComp[deQual[id]] || []).push(id);
 
     const ids = Object.keys(bruto);
     if(!ids.length) return [];
@@ -17168,10 +17171,11 @@ TO.competicoes = (function(){
   /* Estádio da final: o maior do país que não seja casa de nenhum dos
      dois. Filtra por nome de estádio, não por clube — dois clubes podem
      dividir o mesmo campo, e aí ele não é neutro pra nenhum deles. */
-  function campoNeutro(a, b){
+  /* (`doPais` falso: a final da Conmebol, que é em qualquer país) */
+  function campoNeutro(a, b, doPais = true){
     const deles = new Set([a,b].map(id=>(M().time(id)||{}).estadio).filter(Boolean));
     const fora = M().todosTimes
-      .filter(t=>t.estadio && !deles.has(t.estadio))
+      .filter(t=>t.estadio && !deles.has(t.estadio) && (!doPais || paisDe(t) === paisDe(M().time(a))))
       .sort((x,y)=>(y.capacidade||0)-(x.capacidade||0))[0];
     return fora ? fora.estadio : _t('campo neutro');
   }
@@ -17575,6 +17579,9 @@ TO.competicoes = (function(){
   /* fecha grupos e gera a chave; depois vai encurtando até a final */
   function avancarFase(E, comp, semana){
     if(comp.campeao) return;
+    /* A LIGA DE FORA E A CONMEBOL DO NOSSO CLUBE só têm aqui os jogos dele: quem sabe o campeão é ligas.js e conmebol.js, que o
+       escrevem nesta ficha. Tratada como torneio inteiro, vencer a fase prévia da Sul-Americana valia "Título" */
+    if(comp.tipo === 'liga-de-fora' || /^(libertadores|sulamericana)-de-fora$/.test(comp.id || '')) return;
 
     const gruposAcabaram = comp.rodadas.every(r=>
       r.jogos.every(j=>j.gc!==undefined && j.gc!==null));
@@ -17994,7 +18001,7 @@ TO.competicoes = (function(){
           emJogo, porForca, estreiaDe, disputaDePenaltis,
           custoDoPonto, investir, invDe, TABELA_INVESTIMENTO,
           FORCA_MIN, FORCA_MAX,
-          faseDaSemana, roundRobin, etapas, etapaAtual, horaDoJogo,
+          faseDaSemana, roundRobin, campoNeutro, etapas, etapaAtual, horaDoJogo,
           jogosDaSemana, posicaoNaTabela, comVeu, veuDe, COPA_FASES, COPA_NOME, DIA_FDS, DIA_MEIO,
           aplicarSobeDesce, subiu, divisaoDe, regionalDe, melhores, piores,
           rivaisDiretos, ajustarMandos, piorSequencia, piorSequenciaEmCasa, diaDoJogo,
@@ -20757,6 +20764,9 @@ TO.relacoes = (function(){
      muda de mão aqui — como no nosso bar (saque de 60 por cabeça do
      bonde da casa + 22% do caixa do dono, se o dono perde) */
   function barIA(E, o, chave){
+    /* sem bar não há ataque ao bar, a mesma régua da nossa (dono, 29/09/2026) */
+    const dono = (E.mundoTorcidas || {})[o.id];
+    if(dono && !(dono.bares || []).length) return null;
     const atk = rivalDaPracaIA(E, o);
     if(!atk) return null;
     /* ataque de nanica não existe — a mesma régua do nosso bar */
@@ -21021,7 +21031,8 @@ TO.relacoes = (function(){
 
       /* --- o calendário do trimestre dela --- */
       for(const ev of eventosDoTrimestre(E, o.id)){
-        if(ev.semanaAbs !== sa || ev.dia !== E.data.dia) continue;
+        /* (só o de bar: o da casa de piscina virava ataque ao bar, e a dose saía dobrada) */
+        if(ev.tipo !== 'bar' || ev.semanaAbs !== sa || ev.dia !== E.data.dia) continue;
         const r = barIA(E, o, ev.chave);
         if(r) fora.push(r);
       }
@@ -22323,6 +22334,11 @@ TO.eixos = (function(){
       return {ok:false, motivo:_t('um eixo nasce com {n}: chame pelo menos {m}', {n:MIN_FUNDADORES, m:MIN_FUNDADORES-1})};
     const briga = brigaNoGrupo(E, ids);
     if(briga) return {ok:false, motivo:briga};
+    /* o teto de membros em comum vale pro nosso também (dono, 11/09/2026) */
+    for(const y of lista(E)){
+      const comum = [nos, ...ids].filter(id=>y.membros.includes(id)).length;
+      if(comum > MAX_EM_COMUM) return {ok:false, motivo:_t('o {eixo} ficaria com {n} em comum com o {outro}', {eixo:nm.nome, n:comum, outro:y.nome})};
+    }
     /* gasta a mesa do trimestre, tenha dado certo ou não */
     X.nossos.mesa = sa;
     const H = TO.mapa.hash;
@@ -24345,8 +24361,11 @@ TO.praca = (function(){
      assistente de ataque) e a rua do dia dão a mesma resposta. */
   const HOSPEDA = {2:[10, 30, 60], 1:[35, 45, 20]};
   function decisaoDoAnfitriao(E, anfitriao, visitante, jogo){
-    const g = (visitante.irmandade||[]).includes(anfitriao.id) ? 2
-            : (visitante.aliados||[]).includes(anfitriao.id) ? 1 : 0;
+    /* pela relação VIVA, a mesma conta que escolhe a anfitriã (`anfitriaoDe`): com a lista da fonte, a aliada feita durante o
+       jogo era escolhida e nunca recebia */
+    const v = TO.relacoes.relacaoDelas(E, visitante.id, anfitriao.id);
+    const g = (M().saoIrmas && M().saoIrmas(visitante.id, anfitriao.id)) || v >= 60 ? 2
+            : v >= PL().RELACAO_ALIADO ? 1 : 0;
     if(!g) return 'nada';
     const pct = HOSPEDA[g];
     const x = MP().hash(`hospeda|${anfitriao.id}|${visitante.id}|${E.data.ano}|${E.data.semana}|${jogo && jogo.dia}`) % 100;
@@ -24786,13 +24805,14 @@ TO.praca = (function(){
      efetivo deles é o que `naRuaEm` diz — não é conta nova, é a mesma
      rua —, o nosso é o do seletor, e o mando é NOSSO: a praça é nossa.
      ======================================================= */
-  function encontroDaPraca(E, dia){
+  /* (`chaveJogo`: o jogo do cartão — com dois jogos marcados no mesmo dia, o segundo cartão abria a briga do primeiro) */
+  function encontroDaPraca(E, dia, chaveJogo){
     dia = dia != null ? dia : E.data.dia;
     /* o alvo E O LUGAR são da INVESTIDA marcada num jogo daquele dia —
        o plano do nosso jogo não manda aqui */
     let alvoId = null, invDoDia = null;
     for(const o of PL().outrosJogosNaCidade(E, E.data.semana)){
-      if((o.dia || 6) !== dia) continue;
+      if((o.dia || 6) !== dia || (chaveJogo && o.chave !== chaveJogo)) continue;
       const inv = PL().investidaDe(E, o.chave);
       if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; break; }
     }
@@ -25063,7 +25083,9 @@ TO.ligas = (function(){
 
   /* turno da rodada `r` num grupo, pelo método do círculo. Não se
      guarda a tabela de jogos: ela é recalculada quando a fecha chega. */
-  function jogosDaFecha(grupo, r, voltas){
+  /* (`alterna`: o fixo do círculo troca de mando a cada rodada. Sem isso ele joga o turno único inteiro em casa. Vale pros torneios
+     montados daqui pra frente — no save em andamento os jogos já estão marcados com o mando velho) */
+  function jogosDaFecha(grupo, r, voltas, alterna){
     const t = grupo.slice();
     if(t.length % 2) t.push(null);
     const n = t.length, porTurno = n - 1;
@@ -25077,7 +25099,7 @@ TO.ligas = (function(){
       const a = ordem[k], b = ordem[n-1-k];
       if(!a || !b) continue;
       /* o returno inverte o mando */
-      fora.push(turno % 2 ? [b, a] : [a, b]);
+      fora.push((turno + (alterna && k === 0 ? passo : 0)) % 2 ? [b, a] : [a, b]);
     }
     return fora;
   }
@@ -25155,10 +25177,12 @@ TO.ligas = (function(){
     const S = E.temporada;
     const c = S && S.competicoes && S.competicoes.find(x=>x.id === T.compId);
     if(!c) return null;
+    /* o MAIS NOVO dos A × B: na fase final o confronto se repete, e o placar da fase regular entrava no lugar do jogo de agora */
+    let ultimo = null, quando = -1;
     for(const r of c.rodadas)
       for(const j of r.jogos)
-        if(j.c === a && j.f === b && j.gc != null) return [j.gc, j.gf];
-    return null;
+        if(j.c === a && j.f === b && j.gc != null && r.semana > quando){ ultimo = [j.gc, j.gf]; quando = r.semana; }
+    return ultimo;
   }
 
   /* o placar do país do jogador vem do jogo que já aconteceu; o do
@@ -25308,7 +25332,7 @@ TO.ligas = (function(){
             fases: (esp && esp.fases) || f.fases,
             passam: (esp && esp.passam) || f.passam || 0,
             inicio: f.inicio[k] || (6 + k*26),
-            faseAtual: 0, fecha: 0,
+            faseAtual: 0, fecha: 0, alterna: true,
             /* torneio que abre em fase de grupos (o Intermedio uruguaio)
                precisa da semana marcada já na montagem: sem ela `andar`
                comparava com `undefined` e o torneio nunca começava */
@@ -25363,6 +25387,7 @@ TO.ligas = (function(){
           if(T.fim) continue;
           const passo = andar(E, D, T);
           if(passo) feitos.push({pais, div, torneio:T.nome, passo});
+          if(T.fim && T.comJogos){ const s = agendaDe(E, T); if(s){ s.campeao = T.campeao; s.vice = T.vice; } }
         }
       }
       fecharPais(E, pais, P);
@@ -25427,7 +25452,7 @@ TO.ligas = (function(){
     if(fecha < intra){
       for(const z of zonas){
         const voltas = Math.max(1, Math.ceil(intra / Math.max(1, z.length-1)));
-        for(const par of jogosDaFecha(z, fecha, voltas)) fora.push(par);
+        for(const par of jogosDaFecha(z, fecha, voltas, T.alterna)) fora.push(par);
       }
     } else {
       /* fecha interzonal: cada clube de uma zona pega o par da outra */
@@ -25444,7 +25469,7 @@ TO.ligas = (function(){
     const fora = [];
     (T.grupos || []).forEach((g, ig)=>{
       const voltas = fase.fechas > (g.length-1) ? 2 : 1;
-      for(const [a,b] of jogosDaFecha(g, fecha, voltas)) fora.push([ig, a, b]);
+      for(const [a,b] of jogosDaFecha(g, fecha, voltas, T.alterna)) fora.push([ig, a, b]);
     });
     return fora;
   }
@@ -26328,7 +26353,13 @@ TO.conmebol = (function(){
     const meu = meuClubeId(E);
     if(!meu || (a !== meu && b !== meu)) return;
     const ss = semanasDaFase(quando);
-    if(ss.length < 2) return agendarCM(E, torneio, fase, ss[0], a, b);
+    if(ss.length < 2){
+      agendarCM(E, torneio, fase, ss[0], a, b);
+      /* o jogo único é a final, em campo neutro: sem a marca, ela saía na casa de um dos dois */
+      const m = ((agendaCM(E, torneio) || {}).mata || []).find(x=>x.fase === fase && x.semana === ss[0]);
+      if(m && m.jogos[0] && fase === 'Final') m.jogos[0].neutro = C().campoNeutro(a, b, false);
+      return;
+    }
     const c = agendaCM(E, torneio);
     if(!c || c.mata.some(m=>m.fase === fase)) return;
     for(const id of [a, b]) if(!c.clubes.includes(id)) c.clubes.push(id);
@@ -26808,6 +26839,8 @@ TO.conmebol = (function(){
       E.conmebolCampeoes = E.conmebolCampeoes || {};
       E.conmebolCampeoes[c.nome === 'Copa Libertadores'
         ? 'libertadores' : 'sulamericana'] = c.campeao;
+      const nossa = ((E.temporada || {}).competicoes || []).find(x=>x.id === CM_IDS[c.nome]);
+      if(nossa){ nossa.campeao = c.campeao; nossa.vice = c.vice; }
       return {fase:rot, campeao:c.campeao};
     }
     return {fase:rot, seguem:passa.length};
@@ -27098,7 +27131,7 @@ TO.membros = (function(){
   function garantirPresidente(E){
     if(!E || !E.membros) return null;
     const atual = E.presidenteId != null ? E.membros.find(m=>m.id === E.presidenteId) : null;
-    if(atual){ atual.presidente = true; return atual; }
+    if(atual){ atual.presidente = true; atual.filial = null; return atual; }
     return nomearPresidente(E, '');
   }
   const presidente = E => (E && E.membros || []).find(m=>m.id === E.presidenteId) || null;
@@ -27422,7 +27455,8 @@ TO.membros = (function(){
     const teto = tetoDe(m);
     const faltaF = Math.max(0, teto - m.forca  - m.fracForca);
     const faltaD = Math.max(0, teto - m.defesa - m.fracDefesa);
-    const falta  = Math.max(faltaF, faltaD);
+    /* (o resto de conta com vírgula — 0,0000000000000004 — não é treino que falta) */
+    const falta  = Math.max(faltaF, faltaD) < 0.005 ? 0 : Math.max(faltaF, faltaD);
     return {teto, faltaF, faltaD,
             /* 0,15 é o ganho médio por sessão */
             sessoes: falta ? Math.ceil(falta/0.15) : 0,
@@ -28304,14 +28338,22 @@ TO.financeiro = (function(){
      automática na véspera, uma vez só por jogo. A chave
      impede que reabrir o save cobre de novo.
      ======================================================= */
-  function precisaCaravana(E){
-    const j = E.proximoJogo;
+  function precisaCaravana(E, jogo){
+    const j = jogo || E.proximoJogo;
     return !!(j && !j.casa && j.mapaAdv && j.mapaAdv !== E.torcida.mapa);
   }
   /* Torcida organizada não falta jogo: se tem jogo, ela vai. O que se
      decide é o tamanho da caravana e por onde ela passa, não se sai de
      casa. */
-  const temCaravana = E => precisaCaravana(E);
+  const temCaravana = (E, jogo) => precisaCaravana(E, jogo);
+  /* TODO JOGO FORA DA SEMANA TEM A SUA CARAVANA (25/12/2026): `proximoJogo` é um por semana, e na semana de dois jogos o
+     outro viajava de graça — a tela mostrava o custo e o caixa não mexia. As fichas de todos, na ordem da agenda */
+  function viagensDaSemana(E){
+    const meu = TO.mundo.time(E.torcida.clubeId);
+    const js = meu && E.temporada ? TO.competicoes.jogosDaSemana(E, meu.id, E.data.semana).map(a => TO.estado.fichaDoJogo(E, a))
+                                  : [E.proximoJogo];
+    return js.filter(j => j && precisaCaravana(E, j));
+  }
 
   /* GDD §7.3: véspera e dia seguinte da viagem ficam travados. Vale
      sempre que o jogo é fora, em outra cidade — a torcida está
@@ -28360,16 +28402,18 @@ TO.financeiro = (function(){
     return precisaCaravana(E) ? 'viajar' : 'estadio';
   }
 
-  function cobrarCaravana(E){
-    if(!temCaravana(E)) return null;
+  function cobrarCaravana(E, jogo){
+    const j = jogo || E.proximoJogo;
+    if(!temCaravana(E, j)) return null;
     E.caravanasPagas = E.caravanasPagas || {};
-    const chave = E.proximoJogo.chave;
+    const chave = j.chave;
     if(E.caravanasPagas[chave]) return null;
-    E.caravanasPagas[chave] = true;
-    const destino = E.proximoJogo.cidadeAdv || _t('fora');
+    /* `v` é o que saiu do caixa: é ele que o relatório da semana lança (`compromissos`) */
+    const pago = E.caravanasPagas[chave] = {v:0};
+    const destino = j.cidadeAdv || _t('fora');
     /* a conta é da estrada e do tamanho da caravana; sem plano, o valor
        cheio do GDD §7.3 */
-    const est = TO.planejamento && TO.planejamento.estimativaCaravana(E);
+    const est = TO.planejamento && TO.planejamento.estimativaCaravana(E, j);
     let valor = est ? est.custo : CARAVANA;
     /* O CLUBE AJUDA NA ESTRADA (pedido do dono, 18/09/2026): relação
        76 a 100 cobre 20% do que a caravana custaria. Só entra quando
@@ -28395,13 +28439,15 @@ TO.financeiro = (function(){
       TO.estado.lancar(E,
         _t('Caravana para {destino} — rateio dos {n} no ônibus', {destino, n:est.vao}),
         est.rateio);
-    else if(valor > 0)
+    else if(valor > 0){
+      pago.v = valor;
       TO.estado.lancar(E, (est
           ? _t('Caravana para {destino} ({n} pessoas, rateio de {valor})',
                {destino, n:est.vao, valor:U.dinheiro(est.rateio)})
           : _t('Caravana para {destino}', {destino}))+
         (ajudaDoClube ? ' · ' + _t('clube cobriu {valor}', {valor:U.dinheiro(ajudaDoClube)}) : ''),
         -valor);
+    }
     /* a lista não pode crescer pra sempre num save de dez temporadas */
     const chaves = Object.keys(E.caravanasPagas);
     if(chaves.length > 80) delete E.caravanasPagas[chaves[0]];
@@ -28506,10 +28552,6 @@ TO.financeiro = (function(){
     E.acoes.rotinaFalha = {};
 
     rel.promoveis = E.membros.filter(m=>TO.membros.podePromover(E,m).ok).length;
-    rel.caixaDepois = E.dinheiro;
-    /* o que o caixa andou além da conta: ação da semana, fiança, multa */
-    rel.foraDaConta = Math.round((rel.caixaDepois - rel.caixaAntes) - rel.saldo);
-    E.caixaAberturaSemana = E.dinheiro;
 
     /* O MÊS É O QUE O JOGADOR LÊ; a semana continua sendo o motor.
        `acumularNoMes` soma esta semana no bloco corrente, e na última
@@ -28544,39 +28586,46 @@ TO.financeiro = (function(){
         -Math.round(rm.padrinho.des));
       E.resumoMes = {};
     }
+    /* a folha do mês sai do caixa e entra na lista de despesas: fora dela, o relatório somava mais do que mostrava */
+    const folha = (rot, v) => {
+      TO.estado.lancar(E, rot, -v);
+      rel.despesas.push({rot, v});
+      rel.despesa += v; rel.saldo -= v;
+    };
     /* a comissão cobra R$ 2.000 por professor no fim de cada mês
        (pedido do dono, 18/08/2026; escada em 20/08/2026) */
     const profs = professoresDe(E);
     if(profs && fimDoMes(E)){
       const mes = MMA_MES * profs;
-      TO.estado.lancar(E, profs === 1 ? _t('Professor de MMA — mês')
-                                      : _t('Professores de MMA ({n}) — mês', {n:profs}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+      folha(profs === 1 ? _t('Professor de MMA — mês')
+                        : _t('Professores de MMA ({n}) — mês', {n:profs}), mes);
     }
     /* os advogados cobram R$ 5.000 cada no fim do mês (pedido do
        dono, 31/08/2026) */
     const advs = advogadosDe(E);
     if(advs && fimDoMes(E)){
       const mes = ADVOGADO_MES * advs;
-      TO.estado.lancar(E, advs === 1 ? _t('Advogado — mês')
-                                     : _t('Advogados ({n}) — mês', {n:advs}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+      folha(advs === 1 ? _t('Advogado — mês')
+                       : _t('Advogados ({n}) — mês', {n:advs}), mes);
     }
     const frota = onibusDe(E);
     if(frota && fimDoMes(E)){
       const mes = ONIBUS_MES * frota;
-      TO.estado.lancar(E, frota === 1
+      folha(frota === 1
         ? _t('Ônibus — combustível e manutenção')
-        : _t('Ônibus ({n}) — combustível e manutenção', {n:frota}), -mes);
-      rel.despesa += mes; rel.saldo -= mes;
+        : _t('Ônibus ({n}) — combustível e manutenção', {n:frota}), mes);
       /* a manutenção séria é sorteada POR ÔNIBUS: frota maior quebra
          mais, que é o preço de ter frota */
       for(let k = 0; k < frota; k++) if(U.rng() < 0.01){
-        TO.estado.lancar(E, _t('Ônibus — manutenção séria'), -15000);
-        rel.despesa += 15000; rel.saldo -= 15000;
+        folha(_t('Ônibus — manutenção séria'), 15000);
         rel.avisos.push(_t('Um ônibus quebrou de verdade: {valor} de oficina.', {valor:U.dinheiro(15000)}));
       }
     }
+    /* (depois da folha: antes dela, o "caixa" do relatório não era o do jogo e a folha virava "imprevisto") */
+    rel.caixaDepois = E.dinheiro;
+    /* o que o caixa andou além da conta: ação da semana, fiança, multa */
+    rel.foraDaConta = Math.round((rel.caixaDepois - rel.caixaAntes) - rel.saldo);
+    E.caixaAberturaSemana = E.dinheiro;
     acumularNoMes(E, rel);
     E.ultimaSemana = rel;
     if(fimDoMes(E)) rel.mes = fecharMes(E);
@@ -28667,7 +28716,7 @@ TO.financeiro = (function(){
 
   return {contas, resumoDaSemana, compromissos, patrimonio, fatorComercial,
           faixaDaMoral, multMoral, multFilial, nomeCidade, bairroDeFora,
-          precisaCaravana, temCaravana, cobrarCaravana, diasDeCaravana, diasDaViagem,
+          precisaCaravana, temCaravana, viagensDaSemana, cobrarCaravana, diasDeCaravana, diasDaViagem,
           postura, fecharSemana,
           semanaDaMensalidade, fimDoMes, mesCorrente, fecharMes,
           venderLojaSeEndividado, VENDA_LOJA,
@@ -28943,7 +28992,7 @@ TO.patrimonio = (function(){
       rot:_t('Loja (nível {n})', {n:l.nivel}) +
           (l.semInsumo ? ' · ' + _t('sem insumo') : fab ? ' · ' + _t('fábrica') : ''),
       bairro:l.bairro, nota: notaCorte(minha, l.bairro) || undefined,
-      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*corte(minha, l.bairro),
+      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*(TO.relacaoClube ? TO.relacaoClube.multLoja(E) : 1)*corte(minha, l.bairro),
       despesa: (MAN.loja[l.nivel] + REC.loja[l.nivel]*INSUMO)
                * (fab ? 1-fab.corteCusto : 1)});
     for(const f of (p.filiais||[])) fora.push({tipo:'filial',
@@ -29058,7 +29107,7 @@ TO.patrimonio = (function(){
 
     if(SEDE[n+1]) lista.push({
       id:'sede', rot: n === 0 ? _t('Construir a sede') : _t('Ampliar a sede para o nível {n}', {n:n+1}),
-      nota: n === 0 ? _t('o ponto de encontro vira sede: 50 membros, treino, festa e os três turnos')
+      nota: n === 0 ? _t('o ponto de encontro vira sede: {n} membros, treino, festa e os três turnos', {n:TO.membros.SEDE[1].membros})
                     : _t('mais membros, mais diretoria, mais pontos comerciais'),
       custo:SEDE[n+1].custo, trava:trava(SEDE[n+1].custo)});
 
@@ -29713,7 +29762,8 @@ TO.patrimonio = (function(){
          nasce com 8. São os aptos de ficha mais fraca de cada cargo,
          pra não desfalcar o bonde principal. */
       const aptosDe = cargo => E.membros
-        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial)
+        /* (o presidente fica: é o boneco do jogador, e destacado ele some das cenas) */
+        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial && !m.presidente)
         .sort((a,b)=>(a.forca+a.defesa)-(b.forca+b.defesa));
       const destacados = aptosDe('diretoria').slice(0,1)
         .concat(aptosDe('frente').slice(0,2))
@@ -30242,7 +30292,7 @@ TO.acoes = (function(){
                    ? !!res.ganhamos : !!(res && res.venceu);
     /* briga derruba a relação dos dois lados — é a deterioração que o
        esqueleto do jogo exige depois de todo confronto */
-    if(deles.torcida) TO.relacoes.hostilidade(E, deles.torcida, REL().briga);
+    const dRel = deles.torcida ? TO.relacoes.hostilidade(E, deles.torcida, REL().briga) : 0;
     /* o prestígio DELES também se move com a briga (decisão do dono) */
     const dpDeles = deles.torcida
       ? TO.relacoes.mover(E, deles.torcida, 'prestigio', ganhamos ? -0.4 : 0.4)
@@ -30259,7 +30309,7 @@ TO.acoes = (function(){
     const dmNossa = res && res.moralAplicada != null
       ? r1(res.moralAplicada) : r1(res && res.moralTorcida || 0);
     const efeitos = [
-      {ind:'relacao', delta:-22, dono:_t('com a {nome}', {nome:deles.nome})},
+      {ind:'relacao', delta: r1(dRel), dono:_t('com a {nome}', {nome:deles.nome})},
       {ind:'prestigio', delta: dpNosso, dono:_t('nosso')},
       {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:deles.nome})},
       {ind:'moral', delta: dmNossa, dono:_t('nossa')}
@@ -30454,19 +30504,21 @@ TO.acoes = (function(){
     if(E.panfletagens.feitas.includes(b.id)) return {ok:false, msg:_t('A gente já panfletou em {bairro} hoje.', {bairro:b.nome})};
     E.panfletagens.feitas.push(b.id);
     const p = previsaoRecrutamento(E);
+    /* quem entra na rua entra na sede: a vaga da subsede de fora não conta */
+    const vaga = Math.min(p.vaga, TO.membros.capacidadeMatriz(E) - E.membros.filter(m=>!m.filial).length);
     const pres = D.presencaDa ? D.presencaDa(E.torcida.id, cid, b.id) : 1;
     const peso = (0.7 + 0.3 * Math.min(pres, 2)) / (p.peso || 1) * 1.5;
     const um = Math.min(0.9, p.um * peso), dois = Math.min(0.5, p.dois * peso);
     const dom = D.mexer ? D.mexer(E, cid, b.id, E.torcida.id, D.GANHO.panfletar, {motivo:'panfletar', semTorcida:true}) : null;
     let n = 0;
-    if(p.vaga > 0 && p.base > 0){
+    if(vaga > 0 && p.base > 0){
       const r = U.rng();
-      n = Math.min(p.vaga, r < dois ? 2 : r < dois + um ? 1 : 0);
+      n = Math.min(vaga, r < dois ? 2 : r < dois + um ? 1 : 0);
       for(let i = 0; i < n; i++) E.membros.push(TO.membros.criar(E, {cargo:'novato'}));
       if(n) TO.estado.lancar(E, _tn(n, 'Recrutamento de {n} novato', 'Recrutamento de {n} novatos'), -5*n);
     }
     const msg = n ? _tn(n, 'Panfletagem em {bairro}: {n} novato entrou.', 'Panfletagem em {bairro}: {n} novatos entraram.', {bairro:b.nome})
-                  : p.vaga <= 0 ? _t('Panfletagem em {bairro}: a sede está cheia, ninguém pode entrar.', {bairro:b.nome})
+                  : vaga <= 0 ? _t('Panfletagem em {bairro}: a sede está cheia, ninguém pode entrar.', {bairro:b.nome})
                   : _t('Panfletagem em {bairro}: ninguém quis entrar hoje.', {bairro:b.nome});
     return {ok:true, n, msg, bairro:b.nome, dominio:dom};
   }
@@ -31098,7 +31150,7 @@ TO.acoes = (function(){
     },
     /* --- as duas manuais que abrem cena: não entram no expediente --- */
     {id:'atacar', nome:_t('Atacar bar ou sede rival'), icone:'tijolo', cena:_t('Bar'),
-     efeito:_t('a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
+     efeito:_t('a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
      disponivel(E){
        const aptos = TO.membros.aptosParaOEstadio(E).length;
        if(aptos < MINIMO_SAIDA)
@@ -32706,11 +32758,12 @@ TO.planejamento = (function(){
                  tipo:tipo||'dinheiro'});
 
     /* 1. a estrada */
-    if(TO.financeiro.temCaravana(E) && E.proximoJogo){
-      const j = E.proximoJogo, est = estimativaCaravana(E);
-      const pago = !!((E.caravanasPagas||{})[j.chave]);
+    for(const j of TO.financeiro.viagensDaSemana(E)){
+      const est = estimativaCaravana(E, j);
+      /* paga, vale o que saiu do caixa (com a ajuda do clube, ou de graça); save antigo guarda só `true` */
+      const pago = (E.caravanasPagas||{})[j.chave];
       põe('caravana', _t('Caravana para {destino}', {destino:j.cidadeAdv || _t('fora')}),
-          est ? est.custo : TO.financeiro.CARAVANA, pago,
+          pago && pago.v != null ? pago.v : est ? est.custo : TO.financeiro.CARAVANA, pago,
           est ? (est.custo <= 0 && est.onibus
                   ? _t('{n} pessoas na frota da torcida — o rateio de {valor} entra como receita',
                        {n:est.vao, valor:U.dinheiro(est.rateio)})
@@ -33232,9 +33285,9 @@ TO.planejamento = (function(){
      Determinístico por semana, cidade e perna: reabrir o dia dá a
      mesma estrada. Na VOLTA a chance é METADE da ida (régua do dono):
      a estrada de madrugada é mais calma, mas não é segura. */
-  function emboscadaNaPraca(E, cidadeId, ida){
+  function emboscadaNaPraca(E, cidadeId, ida, jogo){
     const H = TO.mapa.hash;
-    const est = estimativaCaravana(E);
+    const est = estimativaCaravana(E, jogo);
     /* sem a estimativa, a turma de pé inteira: o 20 fixo deixava uma
        subsede de 20 "passar na régua" contra uma caravana de 300 (11/10/2026) */
     const crew = (est && est.vao) || TO.membros.aptosParaOEstadio(E).length || 20;
@@ -33401,10 +33454,10 @@ TO.itinerario = (function(){
      a chance é metade: a estrada de madrugada é mais calma, mas
      não é segura.
      --------------------------------------------------------- */
-  function emboscadaEm(E, cidadeId, ida){
+  function emboscadaEm(E, cidadeId, ida, jogo){
     const P = PL();
     if(!P.emboscadaNaPraca) return null;
-    return P.emboscadaNaPraca(E, cidadeId, ida);
+    return P.emboscadaNaPraca(E, cidadeId, ida, jogo);
   }
 
   /* ---------------------------------------------------------
@@ -33550,7 +33603,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Chegada na praça deles')
                         : _t('Praça de passagem')};
         if(k>0){
-          const emb = emboscadaEm(E, c, true);
+          const emb = emboscadaEm(E, c, true, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',
@@ -33612,7 +33665,7 @@ TO.itinerario = (function(){
                         : k===cid.length-1 ? _t('Sede · fim da caravana')
                         : _t('Praça de passagem')};
         if(k < cid.length-1){
-          const emb = emboscadaEm(E, c, false);
+          const emb = emboscadaEm(E, c, false, j);
           if(emb){
             o.eventos = [{tipo:'emboscada', torcida:emb.torcida, nome:emb.nome,
                           ponto:'emboscada',
@@ -34415,8 +34468,9 @@ TO.estado = (function(){
 
     /* GDD §7.3: a caravana é cobrada na véspera do jogo da semana —
        que é também o dia em que a estrada pode ser fechada */
+    for(const j of TO.financeiro.viagensDaSemana(E))
+      if(E.data.dia === (j.dia||6) - 1) TO.financeiro.cobrarCaravana(E, j);
     if(E.proximoJogo && E.data.dia === (E.proximoJogo.dia||6) - 1){
-      TO.financeiro.cobrarCaravana(E);
       if(TO.financeiro.temCaravana(E) && TO.feed)
         TO.feed.emboscadaDaViagem(E);
     }
@@ -35003,7 +35057,7 @@ TO.estado = (function(){
     const fr = new FileReader();
     fr.onload = ()=>{
       try{
-        const dados = JSON.parse(fr.result);
+        const dados = JSON.parse(trocarClubes(fr.result));
         if(!dados.membros || !dados.data) throw new Error(_t('não parece um save'));
         E = dados;
         U.usarSemente(E.semente || 1);
@@ -35268,8 +35322,11 @@ TO.gazeta = (function(){
                                     !(j.c===nosso.c && j.f===nosso.f));
 
     /* ---- chapéu ---- */
+    /* a rodada de grupo ("Fecha 3") e o jogo de ida têm fase, mas não
+       eliminam ninguém */
+    const decide = !!topo.fase && !/^Fecha | · ida$/.test(topo.fase);
     const CH = MOLDES.chapeu;
-    const chapeu = topo.fase ? CH.decisao[0]
+    const chapeu = decide ? CH.decisao[0]
                  : saldo(topo) >= 3 ? CH.goleada[0]
                  : ehClassico ? CH.classico[0]
                  : (dia >= 1 && dia <= 5) ? CH.semana[0]
@@ -35296,7 +35353,7 @@ TO.gazeta = (function(){
     const H = MOLDES.manchete;
     const forceD = temPen(topo) ? 'penaltis'
       : !A ? (gols(topo) ? 'empate' : 'zero')
-      : topo.fase ? 'mata'
+      : decide ? 'mata'
       : saldo(topo) >= 5 ? 's5' : saldo(topo) === 4 ? 's4'
       : saldo(topo) === 3 ? 's3' : saldo(topo) === 2 ? 's2'
       : (A === topo.f ? 's1fora' : 's1casa');
@@ -35308,8 +35365,9 @@ TO.gazeta = (function(){
       temPen(topo) ? O.penaltis[0]
       : topo.fase ? O.mata[0]
       : !A ? O.empate[0]
+      /* ("o placar mais largo" só quando é) */
+      : jogos.some(j=>saldo(j) > saldo(topo)) || (jogos.length >= 8 && saldo(topo) < 3) ? O.diaCheio[0]
       : !estadio(topo.c) ? O.semEstadio[0]
-      : jogos.length >= 8 && saldo(topo) < 3 ? O.diaCheio[0]
       : O.comEstadio[0], vTopo);
 
     /* ---- e o cabeçalho ---- */
@@ -37274,6 +37332,8 @@ TO.almanaque = (function(){
     const v = {A:t.a.nome, B:t.b.nome, ano, onde,
                N:t.derrubados, F:t.b.feridos, P:t.b.presos,
                sem:t.semana};
+    /* os moldes do `contra` falam de nós em {A}, e o registro guarda quem venceu em `a` */
+    if(cond === 'contra'){ v.A = t.b.nome; v.B = t.a.nome; }
     return {
       ano, tipo:'tretaDoAno',
       tom: t.nossa ? 'boa' : t.contra ? 'ruim' : '',
@@ -37474,7 +37534,7 @@ TO.almanaque = (function(){
                                  nosso: !!c.campeao && c.campeao === meu});
     /* o Brasil, quando é o nosso país, mora na temporada */
     const T = E.temporada;
-    if(T && T.ano === ano && (T.competicoes || []).length){
+    if(pais === 'Brasil' && T && T.ano === ano && (T.competicoes || []).length){
       /* a Libertadores e a Sul-Americana do nosso clube também moram na
          temporada, mas quem responde por elas é o bloco do continente */
       const daConmebol = c => /Libertadores|Sul-Americana|Sudamericana/i.test(c.nome || '');
@@ -39979,8 +40039,10 @@ TO.feed = (function(){
        planejamento vira mensagem — ir pra festa (a cena) ou só o resultado */
     {
       const P = TO.festaAniv && TO.festaAniv.plano(E);
-      const hojeIso = `${hoje.getFullYear()}-${hoje.getMonth()+1}-${hoje.getDate()}`;
-      if(P && !P.feita && P.data === hojeIso){
+      /* (de hoje ou de ontem: quem marca a festa no próprio dia do aniversário já passou por aqui, e com a comparação de dia
+         igual a festa paga nunca acontecia) */
+      const dP = P && P.data ? new Date(...String(P.data).split('-').map((x, i)=>i === 1 ? x - 1 : +x)) : null;
+      if(P && !P.feita && dP && dP <= hoje){
         const a = TO.festaAniv.artista(P.artista);
         propor(E, {
           kind:'festa-aniv', peso:'decisao', voz:'diretor',
@@ -40001,7 +40063,7 @@ TO.feed = (function(){
          o dia da festa */
       /* o dia da festa: a receita sai do potencial */
       const anivHoje = dataDoAniversario(q.id, hoje.getFullYear(), q.fonte);
-      if(mesmoDia(anivHoje, hoje)){
+      if(anivHoje <= hoje){   // (a marcada sai da lista quando acontece: não repete)
         const chave = `festa-${q.tipo}|${hoje.getFullYear()}`;
         const marcada = (E.festasAniversario||{})[chave];
         if(marcada && F[marcada] && F[marcada].custo){
@@ -40261,6 +40323,8 @@ TO.feed = (function(){
     for(const j of jogos){
       const falta = (j.semana - 1) * 7 + j.dia - hoje;
       if(falta < 2 || falta > 5) continue;
+      /* sem estrada não há caravana pra bancar: o clássico na nossa cidade e o campo neutro */
+      if(!j.casa && (j.neutro || (M().time(j.adversario) || {}).mapa === E.torcida.mapa)) continue;
       const k = `${E.data.ano}|${j.semana}|${j.dia}|${j.adversario}`;
       if(of[k] != null) continue;
       of[k] = jogoImportante(E, j) && TO.mapa.hash(`oferta-clube|${k}|${E.torcida.id}`) % 100 < 30 ? 1 : 0;
@@ -42645,10 +42709,10 @@ TO.feed = (function(){
       botoes:[
         {id:'marcar', rot: tipo === 'bar' ? _t('Marcar o bote no bar') : _t('Marcar o bote'), acao:'bote-marcar',
          nota: tipo === 'bar'
-           ? _t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)')
+           ? _t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)')
            : porPeca(alvo.peca,
-               _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-               _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)'))},
+               _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)'),
+               _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)'))},
         {id:'nada', rot:_t('Deixar quieto'), acao:'bote-nao', nota:_t('Prestígio −1 · Moral −5')}
       ]
     };
@@ -42750,7 +42814,7 @@ TO.feed = (function(){
           /* o bar do ALVO (o bairro da pauta), não o primeiro bar deles */
           dados:{alvo:b.alvo, nome:b.nome, bairro:b.bairro || ''},
           botoes:[{id:'atacar', rot:_t('Descer no bar'), acao:'atacar-bar-rival',
-                   nota:comDominio(_t('Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)'), pvb.linha)},
+                   nota:comDominio(_t('Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)'), pvb.linha)},
                   ...quieto('ignorar-bar-rival')]
         });
       } else {
@@ -42768,8 +42832,8 @@ TO.feed = (function(){
           dados:{rival:b.rival, nome:b.nome, zona:b.zona, bairro:b.bairro, peca:b.peca},
           botoes:[{id:'atacar', rot:_t('Dar o bote'), acao:'atacar-casa-rival',
                    nota: comDominio(porPeca(b.peca,
-                     _t('Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)'),
-                     _t('Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)')), pvb.linha)},
+                     _t('Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)'),
+                     _t('Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)')), pvb.linha)},
                   ...quieto('ignorar-casa-rival')]
         });
       }
@@ -43419,7 +43483,7 @@ TO.feed = (function(){
         dados:{tipo:'praca', chaveJogo:og.chave, dia:og.dia, nota},
         botoes:[{id:'guerra', rot:_t('Ir pra Guerra'), acao:'cena-guerra',
                  args:{tipo:'praca', chaveJogo:og.chave, dia:og.dia},
-                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±10 de prestígio'), pv.linha)}]
+                 nota: comDominio(nota + ' · ' + _t('a briga vale até ±20 de prestígio'), pv.linha)}]
       });
     }
   }
@@ -43801,7 +43865,7 @@ TO.feed = (function(){
         dados:{tipo: tipo === 'bar' ? 'jogo' : tipo, rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:true},
         botoes:[
           {id:'ir', rot:_t('Ir pra cima'), acao:'cena-bairro',
-           nota:_t('Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Relação −2', {a:ate, n:mor})},
+           nota:_t('Até {a} nossos contra os {n} que estão ali · vencendo, Prestígio +4 · Moral +4 · Relação −10', {a:ate, n:mor})},
           {id:'nada', rot:_t('Deixar quieto'), acao:'nada', nota:_t('nada muda')}]
       });
     }
@@ -43815,7 +43879,7 @@ TO.feed = (function(){
       dados:{tipo:'praca', rival, nome, bairro:b.nome, bairroId:b.id, cid, atacamos:false},
       botoes:[
         {id:'descer', rot:_t('Abrir a cena'), acao:'cena-bairro',
-         nota:_t('Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Relação −2', {n:mor, a:TO.elenco.ataqueContra(mor)})},
+         nota:_t('Os {n} nossos que estão na reunião contra até {a} deles · segurando, Prestígio +4 · Moral +4 · Relação −10', {n:mor, a:TO.elenco.ataqueContra(mor)})},
         {id:'ninguem', rot:_t('Ninguém desce'), acao:'bairro-ninguem',
          nota:_t('Moral −3 · Prestígio −3,5 · Relação −6')}]
     });
@@ -71701,11 +71765,13 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       const nav = el('div',{class:'tut-nav'});
       const ir = el('button',{class:'bt destaque', texto:_t('Ir agora')});
       const sim = el('button',{class:'bt', texto:_t('Simular')});
+      const volta = el('button',{class:'bt', texto:_t('Voltar')});
+      volta.onclick = ()=>{ if(fechar) fechar(); };
       const pronto = nums.length > 0;
       ir.disabled = sim.disabled = !pronto;
       ir.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), false); };
       sim.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), true); };
-      nav.append(sim, ir); corpo.appendChild(nav);
+      nav.append(volta, sim, ir); corpo.appendChild(nav);
     };
     pintar();
     fechar = modal(_t('Invadir a sede da {nome}', {nome:o.nome}), alvo.motivo === 'resgate' ? _t('buscar o que é nosso') : alvo.motivo === 'revanche' ? _t('a revanche do roubo') : _t('o armário e o cofre deles'), corpo, [], 'estreita', true);
@@ -76723,7 +76789,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const p = TO.planejamento.plano(e, jogo);
     let r = null;
     if(args && args.tipo === 'fora')       r = TO.praca.encontroDaViagem(e, jogo);
-    else if(args && args.tipo === 'praca') r = TO.praca.encontroDaPraca(e, args.dia);
+    else if(args && args.tipo === 'praca') r = TO.praca.encontroDaPraca(e, args.dia, args.chaveJogo);
     else                                   r = TO.praca.resolverIda(e, jogo);
     if(!r || !r.enc){
       /* o alvo não pisou na rua (banimento não existe mais, mas o
@@ -76735,6 +76801,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     p.guerraJogada = true;
     /* a briga é na praça DELES (o jogo fora): o jogo 3D sabe que não é na cidade dele */
     if(r.fora) r.enc.foraDeCasa = r.cidade || true;
+    /* (a investida no jogo dos outros não é briga do jogo do nosso clube) */
+    if(args && args.tipo === 'praca') r.enc.outroJogo = true;
     abrirConfronto(e, r.enc);
   }
 
@@ -77426,13 +77494,16 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
        dono, 18/09/2026): só nos arredores do estádio (`enc.local`, a
        rua de antes e depois do jogo) e na arquibancada (`acao.acao
        === 'estadio'`) — bar, sede e treta não são a arena do clube e
-       ficam de fora. Casa ou fora sai de `E.proximoJogo`, que segue
-       valendo durante toda a partida do dia. */
+       ficam de fora. Casa ou fora sai do jogo de HOJE; sem jogo nosso
+       hoje, ou na investida em jogo dos outros, o clube não tem nada
+       com isso. */
     if(TO.relacaoClube){
       const tipoLuta = cenaDaLuta === 'arredores' ? 'arredores'
                       : (acao && acao.acao === 'estadio') ? 'arquibancada' : null;
-      if(tipoLuta)
-        TO.relacaoClube.pontosPorBriga(e, tipoLuta, !!(e.proximoJogo && e.proximoJogo.casa));
+      const jHoje = (TO.itinerario && TO.itinerario.jogoDeHoje(e)) ||
+        (e.proximoJogo && e.proximoJogo.dia === e.data.dia ? e.proximoJogo : null);
+      if(tipoLuta && jHoje && !(enc && enc.outroJogo))
+        TO.relacaoClube.pontosPorBriga(e, tipoLuta, !!jHoje.casa);
     }
     const ctxRelatorio = {
       rival: rivalCtx,

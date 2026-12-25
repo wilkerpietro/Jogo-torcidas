@@ -4,7 +4,7 @@
      node ferramentas/testar.mjs                 tudo
      node ferramentas/testar.mjs ano brigas      só esses grupos
      node ferramentas/testar.mjs --lista         os testes que existem
-     opções: --paralelo=4  --semente=7  --url=<servidor que já está no ar>  --estadios=estadio-castelao,estadio-mineirao
+     opções: --paralelo=4  --semente=7  --url=<servidor que já está no ar>  --nome=<parte do nome do teste>  --estadios=estadio-castelao,estadio-mineirao
               --todas (a cena de todos os estádios, não só a amostra)
 
    Os grupos:
@@ -32,7 +32,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OPC = { paralelo: Math.max(2, Math.min(4, os.cpus().length)), semente: 7, url: '', estadios: 'estadio-vila-belmiro,estadio-mineirao', todas: false };
+const OPC = { paralelo: Math.max(2, Math.min(4, os.cpus().length)), semente: 7, url: '', estadios: 'estadio-vila-belmiro,estadio-mineirao', todas: false, nome: '' };
 const PEDIDOS = [];
 let soLista = false;
 for (const a of process.argv.slice(2)) {
@@ -152,6 +152,21 @@ const REGRAS = {
     const foi = { moral: (E.indicadores.moral - 12) * 5, prestigio: (E.indicadores.prestigio - 12) * 5, relacao: E.relacoes[riv.id] };
     const diz = { moral: num(/Moral ([−+\d,]+)/), prestigio: num(/Prestígio ([−+\d,]+)/), relacao: num(/Relação ([−+\d,]+)/) };
     return Object.keys(diz).every(k => Math.abs(diz[k] - foi[k]) < 0.06) && /22%/.test(nota) ? '' : `diz "${nota}", e fez moral ${foi.moral.toFixed(1)}, prestígio ${foi.prestigio.toFixed(1)}, relação ${foi.relacao}, caixa ${E.dinheiro - 100000}`; },
+  'toda viagem é cobrada, e o relatório da semana fecha com o caixa': () => { const E = TO.estado.E, F = TO.financeiro, ruins = []; let viagens = 0, vistos = new Set();
+    E.professorMMA = { desde: 0, n: 2 }; E.advogados = { desde: 0, n: 1 }; E.dinheiro = 2000000;
+    for (let i = 0; i < 180; i++) {
+      for (const m of E.feed) if (m.peso === 'decisao' && !m.respondido) { if (m.kind === 'partida') TO.feed.encerrarPartida(E, m.id); else m.respondido = { botao: 'teste', rot: '—' }; }
+      const hoje = F.viagensDaSemana(E).find(j => j.dia === E.data.dia);
+      if (hoje && hoje.dia > 1) { viagens++; const pg = (E.caravanasPagas || {})[hoje.chave]; if (!pg) ruins.push(`semana ${E.data.semana}, ${hoje.cidadeAdv}: de graça`); }
+      TO.tela.passarUmDia(E); for (let k = 0; k < 40 && TO.feed.pendentes(E) > 0 && !TO.feed.travado(E); k++) TO.feed.dropar(E);
+      const s = E.ultimaSemana; if (s && !vistos.has(s.semana)) { vistos.add(s.semana);
+        const soma = s.despesas.reduce((t, d) => t + d.v, 0); if (Math.abs(soma - s.despesa) > 2) ruins.push(`semana ${s.semana}: as linhas somam ${Math.round(soma)} e a despesa é ${Math.round(s.despesa)}`); }
+    }
+    return ruins.length ? ruins.slice(0, 4).join('; ') : viagens > 5 ? '' : `só ${viagens} viagens`; },
+  'abrir subsede fora não leva o presidente': () => { const E = TO.estado.E, P = TO.patrimonio, pres = TO.membros.presidente(E); E.dinheiro = 9e6;
+    for (const m of E.membros) if (m.cargo === 'diretoria' && m !== pres) m.forca = m.defesa = 20; pres.forca = pres.defesa = 15;
+    const o = P.cidadesCandidatas(E)[0]; const r = P.comprar(E, 'filial:' + (o.id || o.cidade || o));
+    return !(E.patrimonio.filiais || []).length ? 'a subsede não abriu: ' + JSON.stringify(r) : pres.filial ? 'o presidente foi pra ' + pres.filial : ''; },
 };
 teste('regras', 'as contas que já quebraram', 12, async () => {
   const ruins = [];
@@ -339,7 +354,7 @@ for (const est of OPC.estadios.split(',').filter(Boolean)) for (const so of ['ar
 /* ---------- a rodada ---------- */
 const grupos = [...new Set(TESTES.map(t => t.grupo))];
 for (const p of PEDIDOS) if (!grupos.includes(p)) { console.error(`não existe o grupo "${p}" (há: ${grupos.join(', ')})`); process.exit(2); }
-const fila = TESTES.filter(t => !PEDIDOS.length || PEDIDOS.includes(t.grupo)).sort((a, b) => b.peso - a.peso);
+const fila = TESTES.filter(t => (!PEDIDOS.length || PEDIDOS.includes(t.grupo)) && (!OPC.nome || t.nome.includes(OPC.nome))).sort((a, b) => b.peso - a.peso);
 if (soLista) { for (const t of TESTES) console.log(`${t.grupo.padEnd(9)} ${t.nome}`); process.exit(0); }
 const T0 = Date.now(), srv = OPC.url ? null : await subirServidor();
 URLB = OPC.url ? OPC.url.replace(/\/$/, '') : 'http://127.0.0.1:' + srv.address().port;

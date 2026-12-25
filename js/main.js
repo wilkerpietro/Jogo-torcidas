@@ -7338,11 +7338,13 @@
       const nav = el('div',{class:'tut-nav'});
       const ir = el('button',{class:'bt destaque', texto:_t('Ir agora')});
       const sim = el('button',{class:'bt', texto:_t('Simular')});
+      const volta = el('button',{class:'bt', texto:_t('Voltar')});
+      volta.onclick = ()=>{ if(fechar) fechar(); };
       const pronto = nums.length > 0;
       ir.disabled = sim.disabled = !pronto;
       ir.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), false); };
       sim.onclick = ()=>{ feito = true; if(fechar) fechar(); abrirNossaInvasao(m, alvo, pl.modo, disp.slice(0, pl.n), true); };
-      nav.append(sim, ir); corpo.appendChild(nav);
+      nav.append(volta, sim, ir); corpo.appendChild(nav);
     };
     pintar();
     fechar = modal(_t('Invadir a sede da {nome}', {nome:o.nome}), alvo.motivo === 'resgate' ? _t('buscar o que é nosso') : alvo.motivo === 'revanche' ? _t('a revanche do roubo') : _t('o armário e o cofre deles'), corpo, [], 'estreita', true);
@@ -12360,7 +12362,7 @@
     const p = TO.planejamento.plano(e, jogo);
     let r = null;
     if(args && args.tipo === 'fora')       r = TO.praca.encontroDaViagem(e, jogo);
-    else if(args && args.tipo === 'praca') r = TO.praca.encontroDaPraca(e, args.dia);
+    else if(args && args.tipo === 'praca') r = TO.praca.encontroDaPraca(e, args.dia, args.chaveJogo);
     else                                   r = TO.praca.resolverIda(e, jogo);
     if(!r || !r.enc){
       /* o alvo não pisou na rua (banimento não existe mais, mas o
@@ -12372,6 +12374,8 @@
     p.guerraJogada = true;
     /* a briga é na praça DELES (o jogo fora): o jogo 3D sabe que não é na cidade dele */
     if(r.fora) r.enc.foraDeCasa = r.cidade || true;
+    /* (a investida no jogo dos outros não é briga do jogo do nosso clube) */
+    if(args && args.tipo === 'praca') r.enc.outroJogo = true;
     abrirConfronto(e, r.enc);
   }
 
@@ -13063,13 +13067,16 @@
        dono, 18/09/2026): só nos arredores do estádio (`enc.local`, a
        rua de antes e depois do jogo) e na arquibancada (`acao.acao
        === 'estadio'`) — bar, sede e treta não são a arena do clube e
-       ficam de fora. Casa ou fora sai de `E.proximoJogo`, que segue
-       valendo durante toda a partida do dia. */
+       ficam de fora. Casa ou fora sai do jogo de HOJE; sem jogo nosso
+       hoje, ou na investida em jogo dos outros, o clube não tem nada
+       com isso. */
     if(TO.relacaoClube){
       const tipoLuta = cenaDaLuta === 'arredores' ? 'arredores'
                       : (acao && acao.acao === 'estadio') ? 'arquibancada' : null;
-      if(tipoLuta)
-        TO.relacaoClube.pontosPorBriga(e, tipoLuta, !!(e.proximoJogo && e.proximoJogo.casa));
+      const jHoje = (TO.itinerario && TO.itinerario.jogoDeHoje(e)) ||
+        (e.proximoJogo && e.proximoJogo.dia === e.data.dia ? e.proximoJogo : null);
+      if(tipoLuta && jHoje && !(enc && enc.outroJogo))
+        TO.relacaoClube.pontosPorBriga(e, tipoLuta, !!jHoje.casa);
     }
     const ctxRelatorio = {
       rival: rivalCtx,

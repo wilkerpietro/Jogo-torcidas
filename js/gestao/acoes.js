@@ -254,7 +254,7 @@ TO.acoes = (function(){
                    ? !!res.ganhamos : !!(res && res.venceu);
     /* briga derruba a relação dos dois lados — é a deterioração que o
        esqueleto do jogo exige depois de todo confronto */
-    if(deles.torcida) TO.relacoes.hostilidade(E, deles.torcida, REL().briga);
+    const dRel = deles.torcida ? TO.relacoes.hostilidade(E, deles.torcida, REL().briga) : 0;
     /* o prestígio DELES também se move com a briga (decisão do dono) */
     const dpDeles = deles.torcida
       ? TO.relacoes.mover(E, deles.torcida, 'prestigio', ganhamos ? -0.4 : 0.4)
@@ -271,7 +271,7 @@ TO.acoes = (function(){
     const dmNossa = res && res.moralAplicada != null
       ? r1(res.moralAplicada) : r1(res && res.moralTorcida || 0);
     const efeitos = [
-      {ind:'relacao', delta:-22, dono:_t('com a {nome}', {nome:deles.nome})},
+      {ind:'relacao', delta: r1(dRel), dono:_t('com a {nome}', {nome:deles.nome})},
       {ind:'prestigio', delta: dpNosso, dono:_t('nosso')},
       {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:deles.nome})},
       {ind:'moral', delta: dmNossa, dono:_t('nossa')}
@@ -466,19 +466,21 @@ TO.acoes = (function(){
     if(E.panfletagens.feitas.includes(b.id)) return {ok:false, msg:_t('A gente já panfletou em {bairro} hoje.', {bairro:b.nome})};
     E.panfletagens.feitas.push(b.id);
     const p = previsaoRecrutamento(E);
+    /* quem entra na rua entra na sede: a vaga da subsede de fora não conta */
+    const vaga = Math.min(p.vaga, TO.membros.capacidadeMatriz(E) - E.membros.filter(m=>!m.filial).length);
     const pres = D.presencaDa ? D.presencaDa(E.torcida.id, cid, b.id) : 1;
     const peso = (0.7 + 0.3 * Math.min(pres, 2)) / (p.peso || 1) * 1.5;
     const um = Math.min(0.9, p.um * peso), dois = Math.min(0.5, p.dois * peso);
     const dom = D.mexer ? D.mexer(E, cid, b.id, E.torcida.id, D.GANHO.panfletar, {motivo:'panfletar', semTorcida:true}) : null;
     let n = 0;
-    if(p.vaga > 0 && p.base > 0){
+    if(vaga > 0 && p.base > 0){
       const r = U.rng();
-      n = Math.min(p.vaga, r < dois ? 2 : r < dois + um ? 1 : 0);
+      n = Math.min(vaga, r < dois ? 2 : r < dois + um ? 1 : 0);
       for(let i = 0; i < n; i++) E.membros.push(TO.membros.criar(E, {cargo:'novato'}));
       if(n) TO.estado.lancar(E, _tn(n, 'Recrutamento de {n} novato', 'Recrutamento de {n} novatos'), -5*n);
     }
     const msg = n ? _tn(n, 'Panfletagem em {bairro}: {n} novato entrou.', 'Panfletagem em {bairro}: {n} novatos entraram.', {bairro:b.nome})
-                  : p.vaga <= 0 ? _t('Panfletagem em {bairro}: a sede está cheia, ninguém pode entrar.', {bairro:b.nome})
+                  : vaga <= 0 ? _t('Panfletagem em {bairro}: a sede está cheia, ninguém pode entrar.', {bairro:b.nome})
                   : _t('Panfletagem em {bairro}: ninguém quis entrar hoje.', {bairro:b.nome});
     return {ok:true, n, msg, bairro:b.nome, dominio:dom};
   }
@@ -1110,7 +1112,7 @@ TO.acoes = (function(){
     },
     /* --- as duas manuais que abrem cena: não entram no expediente --- */
     {id:'atacar', nome:_t('Atacar bar ou sede rival'), icone:'tijolo', cena:_t('Bar'),
-     efeito:_t('a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
+     efeito:_t('a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
      disponivel(E){
        const aptos = TO.membros.aptosParaOEstadio(E).length;
        if(aptos < MINIMO_SAIDA)

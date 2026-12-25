@@ -256,7 +256,7 @@ TO.patrimonio = (function(){
       rot:_t('Loja (nível {n})', {n:l.nivel}) +
           (l.semInsumo ? ' · ' + _t('sem insumo') : fab ? ' · ' + _t('fábrica') : ''),
       bairro:l.bairro, nota: notaCorte(minha, l.bairro) || undefined,
-      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*corte(minha, l.bairro),
+      receita: l.semInsumo ? 0 : REC.loja[l.nivel]*mult(l.bairro)*fator*(TO.relacaoClube ? TO.relacaoClube.multLoja(E) : 1)*corte(minha, l.bairro),
       despesa: (MAN.loja[l.nivel] + REC.loja[l.nivel]*INSUMO)
                * (fab ? 1-fab.corteCusto : 1)});
     for(const f of (p.filiais||[])) fora.push({tipo:'filial',
@@ -371,7 +371,7 @@ TO.patrimonio = (function(){
 
     if(SEDE[n+1]) lista.push({
       id:'sede', rot: n === 0 ? _t('Construir a sede') : _t('Ampliar a sede para o nível {n}', {n:n+1}),
-      nota: n === 0 ? _t('o ponto de encontro vira sede: 50 membros, treino, festa e os três turnos')
+      nota: n === 0 ? _t('o ponto de encontro vira sede: {n} membros, treino, festa e os três turnos', {n:TO.membros.SEDE[1].membros})
                     : _t('mais membros, mais diretoria, mais pontos comerciais'),
       custo:SEDE[n+1].custo, trava:trava(SEDE[n+1].custo)});
 
@@ -1026,7 +1026,8 @@ TO.patrimonio = (function(){
          nasce com 8. São os aptos de ficha mais fraca de cada cargo,
          pra não desfalcar o bonde principal. */
       const aptosDe = cargo => E.membros
-        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial)
+        /* (o presidente fica: é o boneco do jogador, e destacado ele some das cenas) */
+        .filter(m=>m.cargo === cargo && !m.ferido && !m.preso && !m.filial && !m.presidente)
         .sort((a,b)=>(a.forca+a.defesa)-(b.forca+b.defesa));
       const destacados = aptosDe('diretoria').slice(0,1)
         .concat(aptosDe('frente').slice(0,2))
