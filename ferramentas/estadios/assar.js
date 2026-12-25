@@ -29,6 +29,20 @@ const compacto = d => JSON.stringify(d, null, 1).replace(/"frente(Sem)?": \[[^\]
    quatro vizinhas livres), as grades (as divisórias da visitante e as dos escanteios) fecham 9 px pra cada lado da linha e
    2 px além das pontas, o passo em diagonal não corta quina, o túnel semeia na célula boa mais perto (até 6 células) e o
    bonde acha a rota se ela passa a até 3 células dele. O 1º escalão de cada lado, até o túnel do lado dele */
+/* O BONDE NA BEIRA DO LANCE (25/12/2026, o teste das cenas no jogo: no Moisés Lucarelli o 3º escalão da visitante entrava nos
+   arredores numa fila só). A faixa de cada escalão pendura na beira de frente do lance em que o bonde está (o anel de
+   passagem fica de fora), e a cena dos arredores tira dela o lugar na arquibancada de quem cruza o portão (bancada.html,
+   `assentosDe`): o rumo das fileiras é o do bonde até a faixa, e a fundura do lance é essa distância sobre a `jogo.fracao`.
+   Com o bonde colado na beira — a fração da ficha conta do contorno de dentro ao de fora, passagem e fosso incluídos, e no
+   lance raso ela cai na primeira fileira —, a faixa fica em cima dele ou atrás: o rumo vira pro lado de fora e cabe uma
+   fileira só. Aqui: os escalões com a faixa a menos de 1,5 m na frente do bonde (na direção do campo). O remédio é na ficha:
+   subir a `jogo.fracao` daquele escalão até o bonde ficar no meio do lance. */
+function beiraDoLance(cena, escala) {
+  const ruins = [];
+  for (const sp of cena.spawns || []) { const f = (cena.faixas || {})[sp.id]; if (!f || !f.dir) continue;
+    const d = ((f.x - sp.x) * f.dir[0] + (f.y - sp.y) * f.dir[1]) / escala; if (d < 1.5) ruins.push(sp.id + ' (' + d.toFixed(1) + ' m)'); }
+  return ruins.length ? ruins.join(', ') + ' — suba a jogo.fracao' : 'nenhum';
+}
 function tuneis(mascara, largura, cena) {
   const linhas = mascara.split(';'), C = largura / 8, R = linhas.length, m = new Uint8Array(C * R);
   linhas.forEach((l, y) => { let c = 0, v = 0; for (const n of l.split(',')) { for (let k = 0; k < +n && c < C; k++, c++) m[y * C + c] = v; v ^= 1; } });
@@ -107,7 +121,8 @@ function tuneis(mascara, largura, cena) {
     const SO_TUNEIS = ['estadio-castelao'];
     for (const id of ids.filter(i => dados[i])) { const novo = await pg.evaluate(id => window.marcasDe(id), id);
       dados[id].cena = SO_TUNEIS.includes(id.split('@')[0]) ? Object.assign({}, dados[id].cena, { entradas: novo.entradas }) : novo;
-      console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena)); }
+      console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena));
+      console.log(id, '· bonde na beira do lance:', beiraDoLance(dados[id].cena, dados[id].escala)); }
     fs.writeFileSync(saida, cab + 'window.__ESTADIOS = ' + compacto(dados) + ';\n');
     console.log('marcadores refeitos:', ids.filter(i => dados[i]).length); await nav.close(); return;
   }
@@ -132,6 +147,7 @@ function tuneis(mascara, largura, cena) {
       r.cena.spawns.forEach(p => confere(p.id, p)); r.cena.entradas.forEach(p => confere(p.id, p)); r.cena.pmPostos.forEach((p, k) => confere('pm' + k, p));
       console.log(id, 'chão:', tam.length === 1 ? 'um só' : tam.length + ' ilhas ' + JSON.stringify(tam.sort((a, b) => b - a).slice(0, 6)), '· marcadores fora da ilha maior:', fora.length ? fora.join(', ') : 'nenhum'); }
     console.log(id, 'túnel ao alcance do 1º escalão:', tuneis(r.mascara, r.largura, r.cena));
+    console.log(id, 'bonde na beira do lance:', beiraDoLance(r.cena, r.escala));
     console.log(id, 'escala', r.escala, 'px/m ·', Math.round(bin(r.imagem).length / 1024), 'KB ·', Date.now() - t0, 'ms');
   }
   if (!FICHA) fs.writeFileSync(saida, '/* GERADO por ferramentas/estadios/assar.js — não editar à mão.\n   Os estádios low-poly das cenas: a foto de cima, a máscara de onde se anda\n   e os marcadores de cada um; `clubes` diz quem manda o jogo ali. */\nwindow.__ESTADIOS = ' + compacto(dados) + ';\n');

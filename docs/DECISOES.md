@@ -18922,6 +18922,86 @@ As quatro de dentro foram usadas:
 - O sol é o de sempre, e as sombras não batem com as do satélite.
 - Nenhuma mudança no gerador: só a ficha.
 
+## Moisés Lucarelli pelas fotos do dono (24/12/2026)
+
+O dono mandou 4 fotos de dentro e 4 de fora de cada estádio ("pra você ver e modelar a parte interna, fachada e arredores com a
+máxima precisão") e pediu pra descartar as que não fazem sentido. O Majestoso foi refeito inteiro: a planta medida no satélite de
+3 px/m, de 5 em 5 m, as cores e as peças pelas fotos, e os arredores de verdade no lugar do quarteirão padrão.
+
+**O meio do campo e o norte.** As linhas pintadas dão um campo de 106,7 x 68,2 m, cujo meio fica 3,3 m ao sul do ponto da lista
+(-22.913541, -47.051209 → -22.913570, -47.051216; 0,7 m pra oeste e 3,2 m pro sul). A ficha, o mapa de ruas e as marcas usam o
+meio de verdade. O norte (43,8) ficou: as laterais e as linhas de gol discordam entre si em 0,6 grau e a média dá -0,35, dentro do
+erro; com 43,8 as ruas do mapa caem em cima das do satélite.
+
+**A planta (antes era tudo oval de canto cheio).**
+- A GRAMA é um retângulo de canto redondo de 158 x 74,2 m (canto de 20 m), não um oval: antes, `{a 78, b 37, r 37}`.
+- A GRADE do campo (o muro branco com o alambrado): 44,3 m do meio nas laterais e 84,7 m nos fundos, canto de 36 m (era 49 nas
+  laterais). Os bancos ficam encaixados nela, do lado da coberta, com a faixa de grama sintética na frente (u -14 a 16).
+- O ASFALTO entre a grade e a arquibancada: 6 a 8 m nas laterais, 13 m no fundo da entrada, 20 m no pátio do sudoeste (com o muro
+  branco em arco a 90 m e o banco branco comprido).
+- A FRENTE DA ARQUIBANCADA, medida ponto a ponto e passada pra raios (`POLI`): 50,5 m em cima, 52,8 m embaixo, 97,7 m no fundo
+  da entrada, 104,5 m no sudoeste, com os cantos largos e o canto sul cortado em diagonal.
+- O MURO DE FORA, pela sombra dele: 75,5 m em cima (o fundo da coberta, com os camarotes), 69,8 m embaixo, 121 m na entrada (o
+  prédio em curva, de raio 71,5 em volta de u = 49,5) e 116,7 m no sudoeste. O contorno do estádio no mapa de ruas está 3 m pra
+  dentro no sudoeste; vale o satélite.
+
+**Os lances.**
+- A COBERTA (Vitalícia): cadeira BRANCA. A faixa escura que o satélite mostra na frente do telhado é a sombra dele (cinza neutro,
+  2,3 m, a conta da sombra dá 1,7 m), e o azul de u 22 a 42 é a sombra do canto norte, de beira diagonal; a foto de baixo do
+  telhado (web_interna_4) mostra cadeira branca de número amarelo. As escadas de 8 em 8 m, nos lugares do satélite. O telhado
+  marrom vai de u -33,5 a 41,5 (antes começava em -35 e era um bloco reto), de 62,5 a 59,7 m na frente (um pouco torto) até 74,5
+  atrás, com os pilares brancos na frente e as duas pontas fechadas (a parede branca do oeste e a torre de escada do leste).
+- O CANTO NORTE (Setor Jovem): cadeira azul-marinho debaixo do telhado claro de telha ondulada, medido de novo (a frente de 55,5 a
+  42,5 m, o fundo de 71,5 a 58,5 m).
+- O FUNDO DA ENTRADA: degrau claro embaixo, cadeira azul-marinho em cima (o satélite; as sombras das duas torres caem no degrau),
+  e atrás o corredor do placar e do telão.
+- O CANTO OESTE: degrau branco descoberto de espelho escuro (a foto do pátio), com as escadas onde o satélite mostra.
+- O FUNDO SUDOESTE: a rasa, cinco degraus largos junto ao muro de fora, com o gradil branco na frente (dono, 15/11/2026).
+- O CANTO SUL: a VISITANTE, degrau cinza com os números amarelos, fechada do lado da casa pelo MURO PRETO alto, a 205 graus (o
+  satélite mostra o muro e a sombra dele).
+- A ARQUIBANCADA DO SUDESTE: degrau branco, o PONTE PRETA preto de ponta a ponta (as fotos de 2022 em diante; o satélite é mais
+  velho e não tem as letras) e as escadas amarelas medidas, a cada 25,6 m (u -64, -38,3, -12,6, 12,4, 38,1 e 64,4).
+- AS TORRES DE LUZ, pelas sombras: em u = -29,5 e 47,3, atrás do fundo da coberta e no alto do sudeste. As de antes estavam no
+  meio da rua (v ±73 a 80).
+- A FACHADA DA ENTRADA ficou a de antes (o prédio em curva com as três fileiras de janela, as duas torres, o letreiro e o placar),
+  posta no muro novo; o calçadão de listras pretas e brancas ficou só na frente da entrada (de -34 a 34 graus), até antes da rua.
+
+**A visitante mudou de canto.** A ficha dizia, por um mapa de setores, que a visitante ficava no canto oeste. As fotos mostram o
+canto sul: na aérea do sudoeste (zip_externa_2) o lance da casa cheio termina no muro preto com a faixa de patrocínio na ponta, e do
+outro lado dele fica o lance vazio, cheio de gradis, com o ônibus da visita parado do lado de fora; na foto do pátio
+(web_interna_5) o muro preto está à direita, com os degraus de número amarelo na frente; na web_interna_6 a torcida de azul-claro
+está num lance curvo de degrau cinza com número amarelo. O setor do jogo foi de [142, 168] pra [194, 204], com o túnel em 199. Na
+venda de 2022 a visitante entrava pelo portão 3; onde fica esse portão é leitura minha (o muro de fora atrás do lance).
+
+**As fotos descartadas.** web_interna_3 é a maquete de um projeto de reforma (telhado e arquibancada que não existem); zip_interna_1
+(2009) e zip_interna_2 (Paulistão 2010) mostram a pintura antiga (o ASSOC. ATLET. PONTE PRETA e o PONTE em letra branca no degrau
+escuro), e zip_externa_3 é a entrada antes do calçadão de listras (com o estacionamento e as placas de banco): as três valeram só
+pra estrutura (o telhado claro é uma treliça espacial), não pras cores.
+
+**Os arredores.** O mapa de ruas foi baixado no meio do campo de verdade (71 ruas, a linha do trem, 14 prédios, 10 áreas) e bate
+com o satélite. Na rua de volta do sudoeste o eixo do mapa passa rente ao muro, uns 8 m mais perto que a rua de verdade; o calçadão
+cobre. As marcas são minhas (o dono não marcou este): a Jovem Ponte chega pela Rua Boaventura do Amaral e entra no canto norte (a
+sede dela fica perto do portão principal); o resto da casa chega pela Avenida Ayrton Senna e entra no meio do muro do sudeste; a
+visitante chega pela Rua Afonso Pena e entra no canto sul. O corte pega a ilha do estádio e a primeira volta de quarteirões. No
+ajuste, as listras da entrada vão como piso (o calçadão cobria a grama do entorno) e o parque comprido da linha do trem, a oeste,
+fica sem casa. Caminho até o portão: todos; dentro, chão um só e nenhum marcador fora da ilha.
+
+**O que ainda fica diferente.** O escudo pintado no meio do fundo da entrada, as faixas pretas e brancas do alto do muro e o rodapé
+preto da fachada ficaram de fora; os camarotes do fundo da coberta são só o corredor debaixo do telhado; a altura dos lances é
+estimada pelas sombras, não medida. O satélite mostra no sudeste, de u -73 a -40, uma grade de divisórias e um muro escuro em
+u = -18 que as fotos novas não têm — ficou o arranjo das fotos. Na cena dos arredores a margem em volta do campo sai da cor do chão
+(acontece igual nos outros estádios; é da montagem da cena, não da ficha).
+
+## O bonde no meio do lance (25/12/2026)
+
+**O achado.** O teste das cenas no jogo, rodado em cada estádio que entra, deu um alerta nos arredores do Moisés Lucarelli: "o assento nos arredores não bate com o setor no estádio: visitante3 27° × 202°". Quem cruza o portão nos arredores surge sentado no lugar do escalão dele (bancada.html, `assentosDe`). O rumo das fileiras é o do bonde até a faixa dele, e a fundura do lance é essa distância dividida pela `jogo.fracao`. A faixa pendura na beira de frente do lance em que o bonde está; o anel de passagem fica de fora. No lance raso do canto sul (de uns 98–103 m a 108–110 m do meio, depois do corredor de passagem), as frações 0.7/0.78/0.62 punham os três escalões da visitante na primeira fileira, e o 3º ficava 0,2 m na frente da faixa. O rumo virava pra fora, e cabia uma fileira só: o bonde entrava numa fila.
+
+**O tamanho.** Nas 99 cenas de dentro, 10 dos 594 bondes têm a faixa atrás deles e uns 40 a menos de 1,5 m. Quase todos são de estádios genéricos que não estão na lista dos 31. O efeito é só esse: nos arredores, o bonde sentado numa fila em vez de num bloco. Na briga da arquibancada nada muda.
+
+**O que mudou.** O gerador ficou como está: mudar o rumo e a fundura em `assentosDe` mexeria nos assentos de todas as cenas de arredores. Em vez disso, o assado de dentro ganhou a linha "bonde na beira do lance", que lista os escalões com a faixa a menos de 1,5 m na frente do bonde, na direção do campo. O remédio é na ficha: subir a fração do escalão até o bonde ficar no meio do lance. O COMO_MODELAR.md e o roteiro dos agentes pedem "nenhum". No Moisés Lucarelli, a visitante foi de 0.7/0.78/0.62 para 0.78/0.83/0.74. O assado deu "nenhum", e o teste no jogo deu os arredores sem alerta (assentos a 1–3° do setor), a visitante 10/10 dentro do setor e nenhum portão selado.
+
+**Em aberto.** Os estádios genéricos com o mesmo caso ficam como estão até serem refeitos.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

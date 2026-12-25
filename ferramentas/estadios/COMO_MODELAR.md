@@ -981,6 +981,16 @@ dois níveis, a do lance de cima, se o bonde está lá), entre as que caem dentr
 do setor; sem boca ali, o fundo daquele anel. O assado confere com a conta do
 jogo: "túnel ao alcance do 1º escalão: os dois".
 
+O BONDE NO MEIO DO LANCE (25/12/2026). `jogo.fracao` conta do contorno de dentro
+ao de fora do anel, com a passagem e o fosso incluídos; a faixa do escalão
+pendura na beira de frente do lance em que o bonde caiu. No lance raso, uma
+fração do meio cai na primeira fileira, e a faixa fica em cima do bonde ou
+atrás dele. Nos arredores, quem cruza o portão senta numa fila só, de costas
+pro campo (bancada.html, `assentosDe`). O assado avisa: "bonde na beira do
+lance: nenhum" é o certo; se listar escalões, suba a fração deles até o bonde
+ficar no meio do lance (o Moisés Lucarelli: a visitante de 0.62–0.78 pra
+0.74–0.83).
+
 As GRADES DOS ESCANTEIOS nascem sozinhas (uma por canto, pela linha mais
 curta de chão perto do canto, fora dos setores das torcidas). Confira na
 briga de teste se nenhuma ficou num lugar estranho; `gradesCanto: false`
