@@ -2,7 +2,8 @@
    jogo, pra pôr ao lado da do Street View (ferramentas/blender/casas_fachadas.py):
      node ferramentas/estadios/vistas.js PORTA FICHA VISTAS.json PASTA
    FICHA: o caminho da ficha avulsa a partir da raiz (ferramentas/estadios/fichas/<id>.mjs) ou o id da do fichas.mjs; VISTAS.json: [{ nome, v: [u, altura, v,
-   alvo u, alvo altura, alvo v, abertura vertical em graus] }, ...]; grava PASTA/<nome>.jpg (1280×720). Não grava nada no jogo. */
+   alvo u, alvo altura, alvo v, abertura vertical em graus] }, ...]; grava PASTA/<nome>.jpg (1280×720). Não grava nada no jogo. Com DO_MAPA=1 no ambiente, as vistas estão no quadro do
+   mapa do levantamento (o das fotos), e a cena as gira pro dela. */
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 const fs = require('fs'), path = require('path');
 const [, , PORTA, FICHA, ARQ, SAIDA] = process.argv;
@@ -18,8 +19,11 @@ const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
   const id = avulsa ? await pg.evaluate(() => window.SO_FICHA) : FICHA;
   const PARTES = process.env.PARTES ? process.env.PARTES.split(',').map(Number) : null, VW = +process.env.VW || 0, VH = +process.env.VH || 0;
-  await pg.evaluate(([v, p, w, h]) => { window.VISTAS = v; window.SEM_NOMES = true; if (p) window.PARTES = p; if (w) { window.VW = w; window.VH = h; } }, [VISTAS.map(x => x.v), PARTES, VW, VH]);
+  await pg.evaluate(([v, p, w, h, m]) => { window.VISTAS = v; window.SEM_NOMES = true; window.VISTAS_DO_MAPA = m; if (p) window.PARTES = p; if (w) { window.VW = w; window.VH = h; } }, [VISTAS.map(x => x.v), PARTES, VW, VH, !!process.env.DO_MAPA]);
+  /* (SONDA="u,v;u,v" no ambiente: diz o que está por cima em cada ponto do chão) */
+  const SD = process.env.SONDA ? process.env.SONDA.split(';').map(p => p.split(',').map(Number)) : null; if (SD) await pg.evaluate(p => { window.SONDA = p; }, SD);
   const r = await pg.evaluate(id => window.assarArredores(id), id);
+  if (SD) (await pg.evaluate(() => window.SONDAGEM)).forEach((l, i) => console.log('sonda ' + SD[i].join(','), l.map(h => h.join(' ')).join(' | ')));
   fs.mkdirSync(SAIDA, { recursive: true });
   (r.pertos || []).forEach((d, i) => fs.writeFileSync(path.join(SAIDA, VISTAS[i].nome + '.jpg'), Buffer.from(d.split(',')[1], 'base64')));
   /* (os lotes das casas inventadas, pra conferir onde nasceram: PASTA/lotes.json) */

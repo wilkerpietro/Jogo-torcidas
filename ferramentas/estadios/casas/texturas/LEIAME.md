@@ -68,3 +68,6 @@ canjiquinha, telha de amianto, chapa trapezoidal, porta de enrolar, ripado, graf
 (`respingo.png`, no pé da parede, e `escorrido.png`, de cima).
 
 `medias.json`: a cor média de cada material como saiu da foto.
+
+**Desenhadas aqui** (`ladrilhos.py`, sem foto): `p_onda` (a onda de Santos), `p_xadrez` (o xadrez de 30 cm) e `pedra_junta` (o pé de pedra em fiada com a
+junta caiada).

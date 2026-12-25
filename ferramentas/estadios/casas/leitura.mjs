@@ -30,9 +30,11 @@ export function leitor(spec, pl) { const o = pl.o || [0, 0], c0 = spec.camera, t
      dela: o muro recuado).
      Devolve x, x0, x1 na régua da parede da casa, d (quanto pra rua, + pra fora), h e w em metros; na linha, também `cam`: os
      pontos [x, y] por onde a peça passa */
-  /* `regua: true`: a peça medida direto na régua da planta (x e y da prancha, do mosaico ou da faixa do horizonte; a altura de
+  /* A CASA NA RÉGUA DIRETA (`regua: true` na ficha, sem `camera`): tudo o que se lê na `faixa` (casas_fotos.py) já está em metros de
+     verdade — x da ponta esquerda da `frente`, y pro fundo (0 = o pé do muro), z do chão —, e nada passa por foto.
+     `regua: true`: a peça medida direto na régua da planta (x e y da prancha, do mosaico ou da faixa do horizonte; a altura de
      verdade), sem passar pela foto; `cru: true`: o mesmo, contando do canto da frente da casa */
-  const lugar = (p, yp, lim, naLinha) => { if (p.regua) { const X = x => x == null ? undefined : x - o[0]; return { x: X(p.x), x0: X(p.x0), x1: X(p.x1), d: -((p.y != null ? p.y : -0.4) - o[1]), h: p.topo != null ? p.topo - (p.b || 0) : p.h, w: p.w, k: 1, z: z => z, alt: z => z - (p.b || 0) }; }
+  const lugar = (p, yp, lim, naLinha) => { if (p.regua || (spec.regua && !p.cru)) { const X = x => x == null ? undefined : x - o[0]; return { x: X(p.x), x0: X(p.x0), x1: X(p.x1), d: -((p.y != null ? p.y : -0.4) - o[1]), h: p.topo != null ? p.topo - (p.b || 0) : p.h, w: p.w, k: 1, z: z => z, alt: z => z - (p.b || 0) }; }
     if (p.cru || !tem) { const h0 = p.topo != null ? p.topo - (p.b || 0) : p.h; return { x: p.x, x0: p.x0, x1: p.x1, d: -(p.y != null ? p.y : yp != null ? yp : -0.4), h: h0, w: p.w, k: 1, z: z => z, alt: z => z - (p.cru ? 0 : p.b || 0) }; }
     const pl0 = p.plano === 'fachada' ? yf : ym;
     if (naLinha && linhas.length) { const xs = p.x0 != null && p.x1 != null ? [Math.min(p.x0, p.x1), Math.max(p.x0, p.x1)] : [p.x != null ? p.x : p.x0], r = xs.map(x => raio(x, pl0)); if (r.every(Boolean) && (p.y == null || Math.abs(p.y + dv[1] - (r[0].y + r[r.length - 1].y) / 2) < 1.2)) { const kk = (r[0].k + r[r.length - 1].k) / 2, Z = z => ALT + (z - ALT) * kk, chaoZ = Math.max(0, p.b != null ? Z(p.b) : p.solo ? Z(p.solo) : 0), cm = [[r[0].x, r[0].y]]; if (r.length > 1) { if (r[0].li === r[1].li && r[0].i !== r[1].i) { const l = linhas[r[0].li], s = r[1].i > r[0].i ? 1 : -1; for (let i = s > 0 ? r[0].i + 1 : r[0].i; s > 0 ? i <= r[1].i : i > r[1].i; i += s) cm.push(l[i].slice()); } cm.push([r[1].x, r[1].y]); }

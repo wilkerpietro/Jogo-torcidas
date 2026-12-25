@@ -242,7 +242,13 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const papeis = sel => { const r = { chM: escolhe(sel, 'chM', 'mandante'), enM: escolhe(sel, 'enM', 'mandante'), chV: escolhe(sel, 'chV', 'visitante'), enV: escolhe(sel, 'enV', 'visitante') };
     if (!r.chM.length || !r.enM.length || !r.chV.length || !r.enV.length || [...r.chM, ...r.enM, ...r.chV, ...r.enV].some(p => !p)) throw new Error(ficha.id + ': faltam marcas (chegada/entrada da casa ou da visitante)');
     return r; };
-  const base = papeis(o.sel), variantes = Object.fromEntries(Object.entries(o.variantes || {}).map(([k, v]) => [k, Object.assign({}, v, { papeis: papeis(v.sel) })]));
+  /* SÓ AS RUAS COLADAS NO ESTÁDIO (dono, 25/12/2026: "Lembre-se que agora os arredores são somente próximos ao estádio nas ruas
+     imediatamente próximas"): o `quadro` do ajuste pega o estádio, as ruas em volta e a primeira fileira de casas, e as chegadas que
+     o dono marcou longe vêm pra boca dessas ruas — `chegadaEm: { mandante: [[u, v], ...], visitante: [[u, v], ...] }`, no quadro da
+     ficha, na ordem dos bondes (até três de cada lado) */
+  const perto3 = (l, q) => q ? q.map(([u, v], i) => Object.assign({}, l[Math.min(i, l.length - 1)], { u, v })) : l, chEm = o.chegadaEm || {};
+  const papeisPerto = sel => { const r = papeis(sel); return Object.assign(r, { chM: perto3(r.chM, chEm.mandante), chV: perto3(r.chV, chEm.visitante) }); };
+  const base = papeisPerto(o.sel), variantes = Object.fromEntries(Object.entries(o.variantes || {}).map(([k, v]) => [k, Object.assign({}, v, { papeis: papeis(v.sel) })]));
 
   /* O CHÃO fora das ruas: o terreno do estádio do mapa (a esplanada), os estacionamentos e o calçadão em volta do sólido; o
      estádio e os prédios do mapa não são chão */
@@ -262,7 +268,7 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     ...(o.tiras || []).map(t => ({ pts: t, tira: true }))
   ];
   let h = 0; for (const ch of ficha.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const ar = Object.assign({ osm, servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.lotesSo ? { lotesSo: o.lotesSo } : {}), ...(o.furo ? { furo: o.furo } : {}),
+  const ar = Object.assign({ osm, ...(giro || mu || mv ? { lev: { c, s, mu, mv } } : {}), servico: true, quadro, ...(limite ? { limite } : {}), vazado: 0.62, semente: h % 97 + 1, marcas: true, ...(o.miolo ? { miolo: o.miolo, semMiolo: o.semMiolo } : {}), pisos, predios: o.predios || {}, entorno, ...(o.reservas ? { reservas: o.reservas } : {}), ...(o.lotesSo ? { lotesSo: o.lotesSo } : {}), ...(o.furo ? { furo: o.furo } : {}),
     /* (as árvores do satélite em ordem, na calçada e em fileiras, fora do asfalto, em toda cena do mapa — arredores.mjs;
        `arvoresEmOrdem: false` no ajuste desliga) */
     ...(o.arvoresEmOrdem === false ? { arvoresEmOrdem: false } : {}),
@@ -296,10 +302,15 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
       let w = k; while (w < L && !dentroPoli(solido, ini[0] + du * w, ini[1] + dv * w)) w += 0.5;
       /* (se o chão junto da parede, nessa direção, já se liga ao lugar da marca — dando a volta num prédio, por exemplo —,
          o portão vai pra parede sem abrir acesso nenhum) */
-      if (w - k > 4 && ligados(ini, [ini[0] + du * (w - 1.5), ini[1] + dv * (w - 1.5)])) k = w;
+      /* (`portaoNaParede` no ajuste: o estádio com o chão medido tem a parede no lugar certo, e a sobra entre a rua do mapa e ela é
+         calçada: o portão encosta na parede mesmo com menos de 4 m) */
+      if (o.portaoNaParede && w > k) { acessos.push({ pts: [[r1(ini[0] + du * Math.max(0, k - 2)), r1(ini[1] + dv * Math.max(0, k - 2))], [r1(ini[0] + du * (w - 1)), r1(ini[1] + dv * (w - 1))]], larg: 9, cor: '#c2bcad' }); k = w; }
+      else if (w - k > 4 && ligados(ini, [ini[0] + du * (w - 1.5), ini[1] + dv * (w - 1.5)])) k = w;
       else if (w - k > 4) { acessos.push({ pts: [[r1(ini[0] + du * Math.max(0, k - 2)), r1(ini[1] + dv * Math.max(0, k - 2))], [r1(ini[0] + du * (w - 1)), r1(ini[1] + dv * (w - 1))]], larg: 9, cor: '#c2bcad' }); k = w; }
       g = { u: r1(ini[0] + du * Math.max(0, k - 1.5)), v: r1(ini[1] + dv * Math.max(0, k - 1.5)), dir: [+du.toFixed(2), +dv.toFixed(2)] }; }
     else { const q = maisPerto(solido, p.u, p.v, su, sv); g = { u: r1(q.u + q.nx * 1.5), v: r1(q.v + q.ny * 1.5), dir: [+(-q.nx).toFixed(2), +(-q.ny).toFixed(2)] }; }
+    /* (`portaoEm: { NOME: [u, v] }`: o portão no lugar medido — a calçada estreita, a parede enviesada que o casco não vê) */
+    const fixo = o.portaoEm && o.portaoEm[nome]; if (fixo) g = Object.assign({}, g, { u: fixo[0], v: fixo[1] });
     portoes.push(Object.assign({ n, nome }, g, { larg: 9 }, cor ? { cor } : {}));
     porMarca.set(p, n); return n; };
   /* (nos estádios de dois clubes os portões servem a papéis diferentes conforme o mandante: levam número, não papel) */

@@ -20740,6 +20740,8 @@ falhas" e "caminho até o portão: todos". O gerador não foi mexido.
 
 ## As casas em volta da Vila Belmiro pelo Street View (25/12/2026)
 
+*(Refeita do zero no mesmo dia: ver "A Vila Belmiro casa por casa, do zero". Os arquivos `.casas.json`, `.casas_revisao.json` e `.contornos.json` citados aqui saíram.)*
+
 **O pedido.** É o passo de casa por casa (ver "Casa por casa pelo Street View nos 31 estádios"): cada prédio da 1ª fileira
 em volta do estádio ganha a ficha dele, como no Beira-Rio. A Vila Belmiro ocupa o quarteirão inteiro entre quatro ruas
 estreitas, e as casas ficam logo do outro lado delas: a Rua Princesa Isabel ao norte, a Rua José de Alencar a oeste, a Rua
@@ -21177,6 +21179,78 @@ voltam pro lugar do chão; seis prédios da Avelino foram refeitos pela posiçã
 No Brinco: 10 calçadas medidas (1,6 km de meio-fio), 57 trechos de piso, 5 canteiros, 60 pinturas de rua, 135 itens e a fiação
 entre os postes. O cardápio ficou com 706 itens nas sete partes (68 da calçada, 67 dos itens dela). As ruas que ninguém mediu
 ganharam asfalto, meio-fio e calçada com textura, um piso por lote.
+
+## O padrão do mapa dos arredores: as ruas coladas no estádio e a cauda da visitante (25/12/2026)
+
+**O pedido.** O dono escreveu: "Lembre-se que agora os arredores são somente próximos ao estádio nas ruas imediatamente próximas". Depois mandou a
+cena da Vila Belmiro com um contorno riscado em cima: "Deixe o mapa da vila Belmiro assim com essa calda oeste sendo o ponto de spawn do
+visitante, pra você ter uma ideia de como é o padrão que eu quero pros demais".
+
+**A regra, pra todos os estádios.**
+- Entram as ruas que encostam no estádio, a primeira fileira de casas do outro lado e uns 40 m das ruas que chegam nelas.
+- Uma rua só fica comprida, de 80 a 100 m: a CAUDA. É na ponta dela que a visitante nasce.
+- Fora do contorno, a cena escurece e ninguém anda.
+- Dentro dele, na beira da rua, nenhuma casa é inventada: casa, muro, calçada e poste saem da foto.
+
+**Na Vila Belmiro.** O risco do dono virou um contorno de 33 pontos (`VILA_LIMITE` na ficha), com a cauda na Princesa Isabel, pro oeste. A imagem
+encolheu pra 333 × 275 m, a 8,3 px/m (antes era mais larga e com menos detalhe por metro). As chaves novas da ficha são `chegadaEm` (onde cada
+torcida nasce) e `portaoEm` (onde fica a placa de cada portão). O passo a passo está em `ferramentas/estadios/COMO_MODELAR.md`, "O PADRÃO DO MAPA".
+
+**Falta.** Recortar o Brinco de Ouro, que ainda tem 427 × 357 m, e aplicar o mesmo desenho nos outros, na ordem que o dono deu: PV, Castelão,
+Maracanã, Mineirão e Beira-Rio primeiro.
+
+## As casas medidas na faixa da rua (25/12/2026)
+
+**Por quê.** Ler casa por casa, cada uma numa foto, deixava vão entre uma e outra e portão no lugar do vizinho: a posição que o Google dá do carro
+erra até 6 m, e cada foto errava pra um lado.
+
+**Como ficou** (`ferramentas/blender/casas_fotos.py`):
+- **Os panoramas amarrados** (`alinhar`, com `panoramas_amarrados.py`). Cada panorama é nivelado, e os pontos que dois ou mais enxergam prendem
+  todos numa rede só, que por sua vez é presa no satélite. Na Vila Belmiro foram 83 panoramas e 16.507 pontos; o erro do meio é de 0,05 grau.
+- **A faixa** (`faixa`). Um lado de rua inteiro desenrolado numa régua: o telhado no satélite, a calçada vista de cima, a fachada e o muro, todos
+  com o mesmo `s` em metros. O programa procura sozinho a que distância está a parede em cada pedaço.
+- **As fichas em régua direta** (`casas/regua.py`). O que se lê na folha se escreve igual, em metros. A fonte da Vila está em
+  `ferramentas/estadios/arredores/fontes/estadio-vila-belmiro/` e gera os .json byte por byte.
+- **A conferência**: `casas/sobre.py` desenha o meio-fio e as casas da ficha em cima do chão da foto; `casas/cruza.py` diz que casa entrou na outra;
+  `folha_casas.py` põe a foto ao lado da mesma vista no jogo; `testar_cena.mjs` joga a partida e vê as duas torcidas entrarem.
+
+**No cardápio**: o ladrilho de onda e o xadrez de Santos, a pedra de junta branca, o portão e a grade de ripa na diagonal, a treliça do terraço, o poste
+zebrado, o nome de pedra portuguesa na calçada, mais de um arremate no mesmo muro (a telhinha com a concertina). As três texturas são desenho
+nosso (`casas/texturas/ladrilhos.py`).
+
+**A cota do Google.** Quando os 14 mil pedaços do dia acabam, o programa usa o pedaço de zoom menor que já veio, ampliado, e não baixa nada.
+
+## A Vila Belmiro casa por casa, do zero (25/12/2026)
+
+- **As casas**: 135 casas e prédios medidos na faixa (e 8 terrenos só com o muro), dos dois lados das ruas do contorno, mais os 10 trechos da fachada do
+  estádio. São a Dom Pedro I, a José de Alencar, a Princesa Isabel (com a cauda), a
+  Tiradentes, a Antônio Carlos, a Malheiros, a Delfino Stockler, a Paissandu e a boca da Antônio Bento. As primeiras, em volta das quatro ruas, já passaram por duas rodadas de
+  foto × jogo; as 77 da cauda e das pontas, por uma. O miolo das quadras é casa de fundo inventada (`miolo`).
+- **O chão**: calçada trecho por trecho dos dois lados de cada rua, com o piso de cada casa, 226 itens (postes, bocas de lobo, árvores, placas) e 63
+  pinturas, com a rotatória, as faixas e os zebrados no lugar.
+- **O estádio andou**: a ficha dele foi refeita pelas calçadas. No satélite, a arquibancada alta aparece fora do pé, e o estádio invadia a rua.
+- **Conferido**: a cena assa com 0 falha e "caminho até o portão: todos". No teste do jogo, 121 de 121 da Torcida Jovem, 30 de 30 da Sangue Jovem e 9 de 10
+  da visitante entraram.
+- **Os arquivos antigos saíram** (`estadio-vila-belmiro.casas.json`, `.casas_revisao.json` e `.contornos.json`): a formação velha das casas foi descartada,
+  como o dono pediu.
+- **Falta**: a segunda rodada das 77 novas e conferir a cena de dentro depois do ajuste da ficha.
+
+## Quatro sessões filhas (25/12/2026)
+
+**O pedido.** "Crie quatro sessões filhas dessa pra cuidar uma da modelagem dos arredores, outra da modelagem dos estádios, uma pra modelar as demais
+coisas e outra pra ir trabalhando no motor do jogo", e "Reaproveite as fotos de arredores que voce já tem do PV, Castelao, Maracanã, mineirão e beira rio pra
+listar como os próximos".
+
+| sessão | ramo | mexe em |
+|---|---|---|
+| arredores | `claude/torcidas-arredores` | `ferramentas/estadios/arredores/`, `casas/`, `arredores*.mjs`, `casas_fotos.py`, as cenas `arredores_*` |
+| estádios | `claude/torcidas-estadios` | as fichas (dentro e fachada), `estadio_lowpoly.mjs`, as cenas `estadio_*` |
+| demais modelos | `claude/torcidas-modelos` | os outros `*3d.js`, `ferramentas/blender/`, `cenario3d/modelos/` |
+| motor | `claude/torcidas-motor` | o código do jogo (`js/`, `cenario3d/js/`), o desempenho e os testes |
+
+**A regra de convivência.** Cada sessão trabalha no ramo dela e não troca o carimbo `?v=`, não roda o `gerar_desenvolvimento.py` e não edita este diário: deixa a
+seção em `docs/secoes/`. A sessão principal junta os ramos no do jogo, põe as seções aqui (`ferramentas/secao.py`), gera a página e carimba
+(`ferramentas/carimbo.sh`). Assim ninguém atropela ninguém nos arquivos que todos tocam.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

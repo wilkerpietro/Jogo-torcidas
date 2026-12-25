@@ -82,6 +82,7 @@ export function preparar(ficha) {
   for (let q = 0; q < via.length; q++) if (via[q]) ocup[q] = 1;
   for (const a of osm.areas) if (/stadium|pitch|park|parking|wood|railway/.test(a.tipo) && a.pts.length > 3) pintarPoli(a.pts, 1, ocup);
   for (const p of osm.predios) pintarPoli(p.pts, 1, ocup);
+  for (const f of Object.values(ar.casas || {})) if (f.contorno && !f.fora) pintarPoli(f.contorno, 1, ocup);
   for (const p of ar.reservas || []) pintarPoli(p, 1, ocup);
   for (const e of ar.entorno || []) if (e.w && e.d) pintarPoli([[e.u - e.w / 2 - 1, e.v - e.d / 2 - 1], [e.u + e.w / 2 + 1, e.v - e.d / 2 - 1], [e.u + e.w / 2 + 1, e.v + e.d / 2 + 1], [e.u - e.w / 2 - 1, e.v + e.d / 2 + 1]], 1, ocup);
   /* o chão andável fora das vias, na ordem da ficha */
@@ -223,7 +224,20 @@ export function preparar(ficha) {
         if (!ach) continue; [x, y] = ach; }
       const d = Math.hypot(u - x, v - y); if (!m || d < m.d) m = { d, u: x, v: y }; }
     return m ? [m.u, m.v] : [u, v]; };
-  return { chao, ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno };
+  /* O MIOLO DO QUARTEIRÃO (25/12/2026; `miolo` no ajuste): atrás das casas que dão pra rua, o quarteirão de verdade é cheio — a
+     casa dos fundos, o puxadinho, o telheiro, o quintal com árvore. Os retângulos livres da malha, do maior pro menor, no rumo da
+     rua mais perto, viram telhados simples (sem janela: ninguém vê da rua); no que sobra, umas árvores de quintal. `semMiolo`: os
+     contornos que são vazios de verdade; `miolo` pode ser a densidade (0 a 1) */
+  const miolo = { casas: [], arvores: [] };
+  if (ar.miolo) { const rm = semente((ar.semente || 7) * 31 + 5), dens = typeof ar.miolo === 'number' ? ar.miolo : 0.92, segs = []; for (const r of ruas) for (let k = 0; k < r.pts.length - 1; k++) segs.push([r.pts[k][0], r.pts[k][1], r.pts[k + 1][0], r.pts[k + 1][1]]);
+    for (const p of ar.semMiolo || []) pintarPoli(p, 1, ocup); for (const p of ar.pisos || []) if (!p.larg) pintarPoli(p.pts, 1, ocup); for (const e of entorno || []) if (e.pts && e.tipo !== 'arvores') pintarPoli(e.pts, 1, ocup);
+    const folga = (u, v, m) => { for (const [a, b] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) { const q = cel(u + a, v + b); if (q < 0 || ocup[q]) return false; } return true; };
+    const dentroDoQuadro = (u, v) => Math.abs(u - cu) < MU + 3 && Math.abs(v - cv) < MV + 3 && (!ar.limite || dentroPoli(ar.limite, u, v)), P = 4.5, pts = []; for (let u = cu - MU; u < cu + MU; u += P) for (let v = cv - MV; v < cv + MV; v += P) pts.push([u + (rm() - 0.5) * 3, v + (rm() - 0.5) * 3, rm()]);
+    for (const [w0, d0] of [[9.5, 12.5], [8.5, 10], [7, 9], [6, 7.5], [5, 6], [4, 4.6]]) for (const p of pts) { if (p[2] > dens || !dentroDoQuadro(p[0], p[1]) || !folga(p[0], p[1], 1.5)) continue; const w = w0 * (0.88 + 0.24 * rm()), d = d0 * (0.88 + 0.24 * rm()); if (p.t == null) { let m = null; for (const g of segs) { const e = dSeg(p[0], p[1], ...g); if (!m || e < m[0]) m = [e, g]; } const l = Math.hypot(m[1][2] - m[1][0], m[1][3] - m[1][1]) || 1; p.t = [(m[1][2] - m[1][0]) / l, (m[1][3] - m[1][1]) / l]; }
+      const [tx, ty] = p.t, nx = -ty, ny = tx; let ok = true; for (let a = -d / 2 - 0.5; ok && a <= d / 2 + 0.5; a += 0.9) for (let b = -w / 2 - 0.5; b <= w / 2 + 0.5; b += 0.9) { const q = cel(p[0] + tx * b + nx * a, p[1] + ty * b + ny * a); if (q < 0 || ocup[q]) { ok = false; break; } } if (!ok) continue;
+      for (let a = -d / 2; a <= d / 2; a += 0.5) for (let b = -w / 2; b <= w / 2; b += 0.5) ocup[cel(p[0] + tx * b + nx * a, p[1] + ty * b + ny * a)] = 3; miolo.casas.push({ u: p[0], v: p[1], tx, ty, nx, ny, w, d, k: rm(), g: rm(), h: rm() }); }
+    for (const p of pts) if (p[2] < 0.42 && dentroDoQuadro(p[0], p[1]) && folga(p[0], p[1], 1.4) && !miolo.arvores.some(a => Math.hypot(a[0] - p[0], a[1] - p[1]) < 6)) miolo.arvores.push([p[0], p[1], rm()]); }
+  return { chao, ar, osm, MU, MV, cu, cv, calc, ruas, lotes, via, piso, cel, andavel, naRua, entorno, miolo };
 }
 
 /* ---- O DESENHO: as ruas, as calçadas, as casas, os prédios do mapa, os portões ---- */
@@ -264,7 +278,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
       for (; s + 3 < L; s += 7) { const u0 = ax + tx * s, v0 = ay + ty * s, u1 = ax + tx * (s + 3), v1 = ay + ty * (s + 3); C.quad(P(u0 + nx, v0 + ny, 0.11), P(u1 + nx, v1 + ny, 0.11), P(u1 - nx, v1 - ny, 0.11), P(u0 - nx, v0 - ny, 0.11), '#d9c36a'); }
       s = Math.max(0, s - L); } }
   /* o chão andável fora das ruas: o calçadão, o estacionamento, a rua de serviço */
-  for (const p of ar.pisos || []) { if (p.tira) continue; if (p.larg) faixa(p.pts, p.larg / 2, p.y || 0.07, p.cor || '#a9a59a'); else poli(p.pts, p.y || 0.06, p.cor || '#a9a59a'); }
+  for (const p of ar.pisos || []) { if (p.tira) continue; if (p.larg) faixa(p.pts, p.larg / 2, p.y || (prep.chao ? 0.056 : 0.07), p.cor || '#a9a59a'); else poli(p.pts, p.y || (prep.chao ? 0.054 : 0.06), p.cor || '#a9a59a'); }
   grupo.add(C.malha());
   /* AS CASAS (casas/casa.mjs, refeitas do zero em 25/12/2026; o dono: "o formato antigo das casas dos modelos antigos do estádio
      e do mapa 3d que existia devem ser descartados pra serem refeitos do zero com o passo a passo"):
@@ -286,6 +300,11 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     colado: (u, v, eu) => (baldes.get(bk(Math.floor(u / 16), Math.floor(v / 16))) || []).some(g => g.q !== eu && u >= g.a0 && u <= g.a1 && v >= g.b0 && v <= g.b1 && dentroPoli(g.q, u, v)) };
   const poe = (spec, nome) => { try { const c = spec.contorno || spec.frente || [[0, 0]], m = c.reduce((q, p) => [q[0] + p[0] / c.length, q[1] + p[1] / c.length], [0, 0]), pl = montarCasa(noAlto(m[0], m[1]) || spec.noAlto ? B2 : B, spec, ctx, partes); casas++; for (const g of pl.portoes || []) gates.push(g); } catch (e) { falhas++; if (falhas < 6) console.error('casa ' + nome + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); } };
   for (const l of lotes) poe(casaDoLote(l, ar.modelos), 'do lote ' + l.u.toFixed(0) + ',' + l.v.toFixed(0));
+  /* (o miolo dos quarteirões: a casa dos fundos, só o corpo e o telhado) */
+  for (const l of prep.miolo.casas) { const a = l.w / 2, b = l.d / 2, q = (x, y) => [l.u + l.tx * x + l.nx * y, l.v + l.ty * x + l.ny * y], pe = l.g < 0.62 ? 3 + 0.8 * l.h : 5.4 + 1.2 * l.h, forma = l.k < 0.3 ? 'quatro' : l.k < 0.6 ? 'duas' : l.k < 0.78 ? 'uma' : 'laje', paredes = ['#cfc6b4', '#c2b8a4', '#d8d2c4', '#b8a88e', '#c9b79a', '#b9bcb8', '#c79f7e', '#a9b7ae'];
+    poe({ contorno: [q(-a, -b), q(a, -b), q(a, b), q(-a, b)], frente: [q(-a, -b), q(a, -b)], contorno_da: 'parede', auto: false, prumo: true, janelas: [], formato: { corpo: [[0, l.w, 0, l.d]], andares: 1, h: pe, telhado: forma === 'laje' ? { forma: 'laje', peitoril: 0.15 + 0.5 * l.h } : { forma, telha: forma === 'uma' ? 'fibro' : l.k < 0.5 ? 'ceramica' : 'fibro', caimento: forma === 'uma' ? 9 : 20 + 9 * l.h, beiral: 0.3, cumeeira: l.w > l.d ? 'paralela' : 'travessa' } },
+      cores: { parede: paredes[Math.floor(l.h * 7.99)], telha: forma === 'laje' ? 'laje' : forma === 'uma' || l.k >= 0.5 ? (l.g < 0.5 ? 'amianto encardido' : 'galvanizada') : ['barro escuro', 'barro envelhecido', 'barro escuro', 'barro'][Math.floor(l.g * 3.99)], manchas: 'media' } }, 'do miolo ' + l.u.toFixed(0) + ',' + l.v.toFixed(0)); }
+  if (partes.includes(4)) for (const [u, v, k] of prep.miolo.arvores) planta(B, ['mangueira', 'goiabeira', 'bananeira', 'oiti', 'coqueiro', 'arvorezinha', 'pata_de_vaca'][Math.floor(k * 6.99)], u, v, 0, { h: 3.4 + 3 * ((k * 7) % 1), w: 3 + 2 * ((k * 7) % 1), leve: true }, sorteadorVerde(u, v));
   const noChao = f => ch ? casaNoChao(f, ch) : f;
   /* os prédios que o mapa tem (o contorno é do mapa; a altura e a cor, da ficha do estádio em `ar.predios`, pelo nome) */
   for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue; const o = (ar.predios && ar.predios[p.nome]) || {}, d = p.d || [0, 0], f = p.id != null ? fichas[p.id] : null, an = q => q && q.map(x => [x[0] + d[0], x[1] + d[1]]);
@@ -299,7 +318,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   if (partes.includes(4)) { const h = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); }, daCasa = arvoresDasCasas();
     for (const e of prep.entorno || []) if (e.tipo === 'arvores' && e.pts) for (const [u, v, r] of e.pts) { if (daCasa.some(t => Math.hypot(t[0] - u, t[1] - v) < 4.5) || (medido && (ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v))))) continue; const k = h(u, v); planta(B, ['oiti', 'sibipiruna', 'ficus', 'oiti', 'pata_de_vaca', 'sibipiruna', 'ipe_rosa', 'mangueira'][Math.floor(k * 8)], u, v, noAlto(u, v) ? ALTO_CALCADA : 0, { h: 3.2 + r * 1.5, w: r * 2.15, leve: true, florida: 0.5 }, sorteadorVerde(u, v)); } }
   if (novo) { /* O CHÃO QUE NINGUÉM MEDIU: a terra dos quarteirões, o asfalto e a calçada das ruas do mapa, com a textura das casas */
-    if (!furo) { const W = MU + 60, H = MV + 60; deitado(B, 'terra_batida', [cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H], 0.012, (ch && ch.ch.cor_quintal) || ar.corQuintal || '#8a8375'); } if (!medido) asfalto(B, ruas.filter(r => r.tipo !== 'pedestrian')); calcadasDoMapa(B, ruas, calc, medido ? (u, v) => ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v)) || ch.cal.some(C => C.K.perto([u, v]).d < 1.2) : undefined); }
+    if (!furo) { const W = MU + 60, H = MV + 60; deitado(B, 'terra_batida', [cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H], 0.012, (ch && ch.ch.cor_quintal) || ar.corQuintal || '#8a8375'); } if (!medido) asfalto(B, ruas.filter(r => r.tipo !== 'pedestrian')); calcadasDoMapa(B, ruas, calc, medido ? (u, v) => ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v)) || ch.cal.some(C => { const r = C.K.perto([u, v]); return r.d < 1.2 || (r.d < 10 && r.s > 0.05 && r.s < C.K.L - 0.05); }) : undefined); }
   if (medido) { /* O CHÃO E OS ITENS DA RUA: o rebaixo do meio-fio nasce sozinho na frente de cada portão de carro */
     for (const [a, b, t] of gates) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.1 || /^porta_/.test(t)) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let q = null; for (const C of ch.cal) { const d = C.W.perto(m).d; if (d < 1.6 && (!q || d < q.d)) q = { d, C }; } if (!q) continue; const s0 = q.C.K.perto(a).s, s1 = q.C.K.perto(b).s, r = [Math.min(s0, s1) + 0.1, Math.max(s0, s1) - 0.1]; if (r[1] - r[0] > 1.2 && !q.C.reb.some(x => x[0] < r[1] + 0.6 && x[1] > r[0] - 0.6)) q.C.reb.push(r); }
     const av = [], aviso = x => av.push(x), verde = partes.includes(4); desenharChao(B, ch, ruas, { verde, aviso });

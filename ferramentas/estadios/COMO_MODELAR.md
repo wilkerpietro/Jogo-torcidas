@@ -1052,6 +1052,47 @@ ajusteArredores: { ... }   // o que seria a linha de AJUSTES (arredores_marcas.m
 com `rumo` igual ao `norte` da ficha e o `.osm.mjs` baixado com o mesmo centro e o mesmo norte. As do dono, onde houver,
 mandam. Pra vários estádios ao mesmo tempo, cada cópia do repositório serve noutra porta: `PORTA=8801 node .../assar.js`.
 
+**O PADRÃO DO MAPA** (dono, 25/12/2026: "agora os arredores são somente próximos ao estádio nas ruas imediatamente próximas"; e, com o
+contorno riscado na cena da Vila Belmiro: "Deixe o mapa da vila Belmiro assim com essa calda oeste sendo o ponto de spawn do visitante, pra
+você ter uma ideia de como é o padrão que eu quero pros demais"). A Vila Belmiro é o modelo:
+- O mapa são as ruas que encostam no estádio, com a primeira fileira de casas do outro lado, mais um pedaço curto das ruas que chegam
+  nelas (uns 40 m) e UMA CAUDA: 80 a 100 m de uma rua só, por onde a visitante chega. As outras torcidas chegam pelas pontas curtas.
+- Na ficha do estádio, em `ajusteArredores`: `limite: [[u, v], …]` (o contorno, no quadro da cena: fora dele a cena escurece, ninguém anda e
+  nada nasce), `quadro: { u0, u1, v0, v1 }` (o retângulo da imagem, uns 10 m além do contorno), `chegadaEm: { mandante: [[u, v] × até 3],
+  visitante: [[u, v] × 3] }` (a visitante na ponta da cauda) e `portaoEm: { 'VISITANTE': [u, v], … }` (a placa, fora de cima da arquibancada).
+- `miolo: true` enche o meio das quadras com casas de fundo e árvores: a casa medida só tem de ser a que dá pra rua.
+- Dentro do contorno não fica casa inventada na beira da rua: toda casa, todo muro e toda calçada saem da foto.
+
+**MEDIR PELA FAIXA** (o jeito da Vila Belmiro, 25/12/2026; troca o passo 1 e a leitura casa a casa daqui de baixo). A casa não é mais lida
+foto por foto: a rua inteira é desenrolada numa régua só, e as fichas se escrevem direto em metros. São uns 60 a 80 panoramas por estádio (88
+pedaços cada: 24 no zoom 3 e 64 no zoom 4).
+1. OS PANORAMAS: `casas_fotos.py procurar <id> PASTA_SV SAIDA --pontos="u,v;u,v;…" --raio=9`, um ponto a cada 10 m no meio de cada rua de
+   dentro do contorno (e uns 15 m pra fora dele).
+2. AMARRAR: `casas_fotos.py alinhar … --sem-desvio --todos [--fixo="n:du,dv;…"]`. Os panoramas são nivelados e amarrados uns nos outros pelos
+   pontos que dois ou mais enxergam (`panoramas_amarrados.py`), e a rede inteira é presa no satélite. O erro bom é uma mediana de 0,05°. O
+   grupo que o log disser solto, ou com o meio-fio fora do lugar, leva uma amarra em `--fixo` (o panorama e o desvio certo): achar com
+   `provas` (o mesmo chão visto por dois panoramas) e `horizonte`.
+3. CONFERIR O CHÃO: `casas_fotos.py mosaico … --px=15 --quadro=u0,v0,u1,v1 --saida=…`: a rua de cima. A linha pintada passa de um panorama pro
+   outro sem degrau, e o meio-fio bate com o satélite. Daí se leem as linhas dos muros.
+4. A FAIXA: `casas_fotos.py faixa … --linha="u,v u,v …" --saida=… [--fundo=13 --rua=6.5 --teto=9.5 --px=40 --de= --ate= --passo=24]`. A linha é o pé
+   dos muros de um lado da rua, SEMPRE da esquerda pra direita de quem olha as casas (ao contrário sai espelhado). A folha tem, na mesma
+   régua `s`: o telhado no satélite (y pra dentro), a calçada vista de cima (y negativo), a fachada no plano em que ela está (o programa
+   varre a distância da parede e escreve: `térreo · 28.9–32.9: +4.8`) e o muro no plano do muro. Se o muro não está em y = 0, refazer com
+   `--recuo="muro:0:62:-1"`: lido no plano errado, o s sai até meio metro fora. `--so-chao` faz só a calçada, `--troca="a:b:n"` põe outro panorama.
+5. AS FICHAS em Python, com `casas/regua.py` (`casa(n, linha, s0, s1, nota, formato, cores, janelas, verde, muro, portoes, itens)`), tudo em s, y e
+   z lidos na folha. O exemplo inteiro, com o chão, está em `arredores/fontes/estadio-vila-belmiro/` (`monta.sh` grava os .json e confere).
+   A fonte de cada estádio fica em `arredores/fontes/<id>/`. A esquina enviesada: `quina(n, p1, p2, …)` nos pontos do mapa.
+6. O CHÃO no mesmo Python (`vila_chao.py`): `fio` e `muro` em `s:y`, os trechos, os rebaixos, as ruas (`meio`: o eixo entre os dois fios), a
+   pintura, os itens e a fiação. Conferir com `casas/sobre.py <id> mosaico.jpg quadro px saida.jpg`: o fio desenhado cai em cima do da foto.
+7. `node casas/conferir.mjs <id>` sem aviso, `python3 casas/cruza.py <id>` sem casa dentro da outra, e a foto contra o jogo:
+   `casas_fotos.py baixar` (guarda a foto de frente de cada casa), `casas_fotos.py jogo … PASTA --casas=…` (em pastas SEPARADAS quando forem
+   dois ao mesmo tempo: um apaga a do outro) e `python3 -I ferramentas/blender/folha_casas.py FOTOS PASTA folha.jpg casas…`. Olhar casa por casa e corrigir a ficha, pelo menos
+   duas rodadas.
+8. Assar (`ARREDORES=1 SO=<id> CONF=<pasta> node ferramentas/estadios/assar.js`; o log termina em "caminho até o portão: todos") e testar no jogo:
+   `node ferramentas/estadios/testar_cena.mjs <id>` (as duas torcidas entram; 0 com falha).
+O estádio também se confere na faixa: as linhas das calçadas dele dão a posição da fachada, e a ficha dele se acerta por elas (o satélite
+não olha a prumo; a arquibancada alta aparece uns metros fora do pé).
+
 **As casas, uma por uma, no passo a passo** (dono, 25/12/2026: "o formato antigo das casas dos modelos antigos do estádio e do
 mapa 3d que existia devem ser descartados pra serem refeitos do zero com o passo a passo que citei acima": "primeiro o
 formato das casas, depois as cores, depois as janelas, depois a vegetação na frente [...], depois o acabamento como grades,
@@ -1178,7 +1219,8 @@ PARTE 4, A VEGETAÇÃO (`verde`; `casas/verde.mjs`): a lista, cada planta com `t
 
 PARTE 5, O ACABAMENTO (`acabamento`; `casas/acabamento.mjs`): `muro` (a frente do terreno em trechos, cada um com `t`, `x0`, `x1`, `b`
 ou `y`, `topo`; `topo2` pra testa inclinada; `ate_y` ou `ate` pra lateral; `pilares`, `base`, `capa`, `topo_t` — concertina, cerca
-elétrica, cacos, lanças, telhinha —, `faixa`, `vao` pra porta), `portoes` (20 tipos) e `itens` (o número da casa, o relógio de luz,
+elétrica, cacos, lanças, telhinha, um só ou uma lista —, `faixa`, `vao` pra porta), `portoes` (20 tipos; a ripa na diagonal de Santos:
+`diagonal`, com `folhas`, `ripa`, `passo`, `chapa` de 0 a 1 e `baixo`; `fixo: true` no que não rebaixa o meio-fio) e `itens` (o número da casa, o relógio de luz,
 o interfone, a caixa de correio, o toldo, o letreiro, o split, a antena, o padrão, as placas solares, a pichação…), presos no muro,
 na casa (`no: "casa"`) ou no telhado (`no: "telhado"`). Marca e nome de verdade não entram: o letreiro sai com letras genéricas.
 
@@ -1187,7 +1229,7 @@ no `mosaico` de perto, sem o mapa (`--px=32`, uns 45 × 30 m por recorte: um met
 - `ruas: { "Nome": [{ eixo, larg }] }`: o asfalto de verdade (a linha do meio e de fio a fio) no lugar do que o mapa diz; as duas pistas
   de uma avenida com canteiro são duas entradas.
 - `calcadas`: uma por quadra e lado. `fio`: a beira do asfalto, ponto a ponto (na esquina, de metro em metro); `muro`: a linha de
-  dentro, o pé dos muros (ou `larg`); `trechos`, na ordem do fio: `{ piso, ate: [u, v], cor, cor2, mato, jardim, cor_fio, mancha, giro }` —
+  dentro, o pé dos muros (ou `larg`); `trechos`, na ordem do fio: `{ piso, ate: [u, v], cor, cor2, mato, jardim, cor_fio, mancha, giro, k }` (`k`: a escala do desenho) —
   um por casa, que é quem faz a calçada: 41 pisos no cardápio (a portuguesa lisa, em ondas, de andorinhas, em triângulos, com
   moldura…, o paver em espinha, o bloquete, o ladrilho hidráulico, o cimento velho, a brita, as placas na grama…). `mato`: de 0 a
   1,5. `jardim`: a faixa de terra no pé do muro, em metros, onde vão as plantas da ficha da casa. `rebaixos`: `[[a, b], …]`; na frente

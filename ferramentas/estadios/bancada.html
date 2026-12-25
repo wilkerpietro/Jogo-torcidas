@@ -13,6 +13,7 @@ import { FICHAS } from './fichas.mjs';
 import { preparar, construirArredores, marcadoresArredores, mascaraArredores } from './arredores.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 import { prontas as texturasDasCasas } from './casas/casa.mjs';
+import { daCena, casasNaCena, chaoNaCena, vistaNaCena } from './casas/quadro.mjs';
 /* UMA FICHA AVULSA, pra conferir sem mexer nas outras: bancada.html?ficha=/ferramentas/estadios/fichas/<id>.mjs
    (o arquivo exporta a ficha como `default`). É como quem modela um estádio novo testa o dele (assar.js, FICHA=...). */
 { const extra = new URLSearchParams(location.search).get('ficha');
@@ -149,7 +150,8 @@ const _casas = new Map(), _chao = new Map();
 async function comCasas(ficha) { const id = String(ficha.id || '').split('@')[0]; if (!_casas.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.casa_a_casa.json?t=' + Date.now()); if (r.ok) c = (await r.json()).casas; } catch (e) { } _casas.set(id, c); }
   /* (e o chão da rua, lido no Street View: arredores/<id>.chao.json) */
   if (!_chao.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.chao.json?t=' + Date.now()); if (r.ok) c = await r.json(); } catch (e) { } _chao.set(id, c); }
-  if (_casas.get(id)) ficha.arredores.casas = _casas.get(id); if (_chao.get(id)) ficha.arredores.chao = _chao.get(id); return ficha; }
+  /* (lidas no quadro do mapa: a cena pode estar girada em relação a ele, casas/quadro.mjs) */
+  const T = daCena(ficha.arredores.lev); if (_casas.get(id)) ficha.arredores.casas = casasNaCena(_casas.get(id), T); if (_chao.get(id)) ficha.arredores.chao = chaoNaCena(_chao.get(id), T); return ficha; }
 window.assarArredores = async function (id) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
   /* (a cena tem a área da cena do estádio, 3072 × 2048, na proporção do quadro dos arredores) */
@@ -161,6 +163,8 @@ window.assarArredores = async function (id) {
   const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
   const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo); await texturasDasCasas();
+  /* A SONDA (`window.SONDA`: [[u, v], ...]): o que está por cima em cada ponto, de cima pra baixo: o material, a cor e a altura */
+  if (window.SONDA) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(), Ts = window.VISTAS_DO_MAPA ? daCena(ar.lev) : null; window.SONDAGEM = window.SONDA.map(q0 => { const q = Ts ? Ts.p(q0) : q0; rc.set(new THREE.Vector3(q[0], 300, -q[1]), new THREE.Vector3(0, -1, 0)); return rc.intersectObjects(scene.children, true).slice(0, 6).map(h => { const m = Array.isArray(h.object.material) ? h.object.material[(h.face && h.face.materialIndex) || 0] : h.object.material, c = h.object.geometry.attributes.color, k = c && h.face ? new THREE.Color(c.getX(h.face.a), c.getY(h.face.a), c.getZ(h.face.a)) : m && m.color; return [+h.point.y.toFixed(3), (m && m.name) || h.object.name || h.object.type, k ? '#' + k.getHexString() : '']; }); }); }
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
   tela(WA, HA);
   const cam = new THREE.OrthographicCamera(-WA / 2 / s, WA / 2 / s, HA / 2 / s, -HA / 2 / s, 1, 1000);
@@ -189,7 +193,7 @@ window.assarArredores = async function (id) {
   if ((window.VISTAS || []).length) { const vw = window.VW || 1280, vh = window.VH || 720; tela(vw, vh); persp.aspect = vw / vh;
     try { const t = await new Promise((ok, no) => new THREE.TextureLoader().load('/cenario3d/img/ceu_dia.jpg', ok, undefined, no)); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; scene.background = t; scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(t).texture; } catch (e) { }
     const sol = scene.children.find(o => o.isDirectionalLight), rumo = sol.position.clone().normalize(), q = sol.shadow.camera; q.left = -35; q.right = 35; q.top = 35; q.bottom = -35; q.near = 1; q.far = 400; q.updateProjectionMatrix(); sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.03; scene.add(sol.target); window._foco = (x, y, z) => { sol.target.position.set(x, y, z); sol.position.set(x + rumo.x * 160, y + rumo.y * 160, z + rumo.z * 160); sol.target.updateMatrixWorld(); sol.updateMatrixWorld(); }; }
-  const pertos = (window.VISTAS || []).map(V => { persp.fov = V[6] || 40; persp.updateProjectionMatrix(); const f = 1.6; if (window._foco) window._foco(V[0] + (V[3] - V[0]) * f, 1, -(V[2] + (V[5] - V[2]) * f)); return olhar(V[0], V[1], -V[2], V[3], V[4], -V[5]); });
+  const pertos = (window.VISTAS || []).map(V0 => { const V = window.VISTAS_DO_MAPA ? vistaNaCena(V0, daCena(ar.lev)) : V0; persp.fov = V[6] || 40; persp.updateProjectionMatrix(); const f = 1.6; if (window._foco) window._foco(V[0] + (V[3] - V[0]) * f, 1, -(V[2] + (V[5] - V[2]) * f)); return olhar(V[0], V[1], -V[2], V[3], V[4], -V[5]); });
   persp.fov = 40; persp.updateProjectionMatrix();
   return { id, largura: WA, altura: HA, escala: +s.toFixed(3), nome: ficha.nome, imagem, aerea, aerea2, perto, pertos, casas: fora.casas, falhas: fora.falhas, lotes: prep.lotes.length, soFora: !!ar.soFora,
     mascara: mascaraArredores(prep, paraMetros, WA, HA, CEL), cena: Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) };

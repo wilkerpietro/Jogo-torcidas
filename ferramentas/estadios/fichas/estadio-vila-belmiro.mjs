@@ -45,43 +45,47 @@ const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 /* OS CONTORNOS (as colunas saem em esquadro com a beira de dentro — `normal` —, e o fundo pode ter outro desenho) */
 const GR = { a: 59.6, b: 40, r: 5 };                                               /* a beira do gramado (esquerda e embaixo) */
 const TI = { a: 54, b: 42.5, r: 8 }, TS = { a: 54, b: 43.5, r: 5 };                /* a beira da Tiradentes (metade de cima, com a Princesa Isabel, e de baixo) */
-const TF_N = { a: 73.5, b: 52.5, r: 22 }, TF_S = { a: 73.5, b: 56, r: 22 };        /* o muro de fora da curva, de raio 22 nos dois cantos */
+const TF_N = { a: 73.2, b: 57.6, r: 22 }, TF_S = { a: 73.2, b: 50.2, r: 22 };        /* o muro de fora da curva, de raio 22 nos dois cantos */
 const PW = { a: 60, b: 42.5, r: 3 };                                               /* a beira da Princesa Isabel na ponta oeste */
-const PI_BL = { a: 73.5, b: 53.5, r: 22 }, PI_LAJE = { a: 73.5, b: 58, r: 22 }, PI_SOC = { a: 73.5, b: 53, r: 22 }, PI_VIS = { a: 73.5, b: 52.5, r: 22 };
+const PI_BL = { a: 73.2, b: 56.4, r: 22 }, PI_LAJE = { a: 73.2, b: 62.4, r: 22 }, PI_SOC = { a: 73.2, b: 56.2, r: 22 }, PI_VIS = { a: 73.2, b: 55.6, r: 22 };
 const JC = { a: 60.6, b: 40, r: 5 };                                               /* a beira da fileira coberta da José de Alencar */
-const SI = { a: 64.5, b: 46, r: 10 }, SF = { a: 79, b: 60, r: 24 };                /* a social da Dom Pedro (e o pé da J. de Alencar); o fundo é a fachada da rua */
-/* o fundo da José de Alencar: o muro de trás corre enviesado, junto com a rua (u = -74,3 + 0,15 v, medido no satélite) */
-const JA_F = { forma: 'raios', a: 74.3, b: 60, raios: Array.from({ length: 120 }, (_, i) => { const t = i * 3 * RAD, d = Math.cos(t) - 0.15 * Math.sin(t); return d < -0.5 ? -74.3 / d : 90; }) };
+const SI = { a: 64.5, b: 43.8, r: 10 }, SF = { a: 76, b: 48.6, r: 20 };                /* a social da Dom Pedro (e o pé da J. de Alencar); o fundo é a fachada da rua */
+/* o fundo da José de Alencar: o muro de trás corre enviesado, junto com a rua (medido no chão, nas fotos de rua, 25/12/2026:
+   u = -72,3 + 0,19 v de meio pra Princesa Isabel e + 0,135 v de meio pra Dom Pedro) */
+const JA_F = { forma: 'raios', a: 72.3, b: 60, raios: Array.from({ length: 120 }, (_, i) => { const t = i * 3 * RAD, d = Math.cos(t) - (Math.sin(t) > 0 ? 0.19 : 0.135) * Math.sin(t); return d < -0.5 ? -72.3 / d : 90; }) };
 /* onde acaba a Dom Pedro (o muro branco da ponta, u 48,3) e onde começa a curva: na mesma reta, com a primeira coluna da curva
    em pé, encostada na ponta da social (a beira de baixo da curva é reta até u 49, então a coluna em u 48,3 sai em esquadro) */
 const FIM_DP = A(48.3, -40) - 360, INI_CURVA = A(48.3, -43.5) - 360;
 /* as quatro bocas da social da Dom Pedro, com a escada amarela que sobe de cada uma (pelo u de cada uma, no satélite) */
-const BOCAS_DP = [-43, -11, 6.7, 41.7].map(u => A(u, -46));
+const BOCAS_DP = [-43, -11, 6.7, 41.7].map(u => A(u, -43.8));
 const CAD = (de, ate, cor, cor2, mais) => ({ de, ate, cor, cor2, padrao: 'mosaico', mistura: 0.3, corredor: 0, vomitorios: false, ...mais });
 /* as escadas amarelas, nos lugares medidos */
 const ESCADAS = (lista, larg) => ({ escadasEm: lista, larguraEscada: larg || 1.6, corEscada: AM });
 /* a fachada da curva: o pé escuro, a faixa branca, a faixa preta das janelas e o branco até em cima */
-const FACHADA_CURVA = { paredeAtras: true, parapeito: 1.4, corFachada: BRANCO, faixasFundo: [[3.2, '#2a2c30'], [4.6, BRANCO], [6.4, '#26282c'], [99, BRANCO]] };
+const FACHADA_CURVA = { paredeAtras: true, parapeito: 1.4, corFachada: BRANCO, faixasFundo: [[1.2, '#202226'], [4.8, BRANCO], [6.6, '#26282c'], [8.3, BRANCO], [8.6, '#26282c'], [99, BRANCO]] };
 /* (`corDegrau`: entre as fileiras de cadeira preta, no satélite e nas aéreas, o que aparece é o degrau escuro, não o concreto claro) */
 const DEGRAU_ESC = '#46474c';
 const TIRADENTES = { h: [3.2, 10.6], corredorFrente: 0.8, corDegrau: DEGRAU_ESC, rodape: [2.4, '#2c2f33'], padrao: 'fracoes', fracoes: [[0.3, PRETO], [0.38, '#a3a39e'], [1, PRETO]], ...FACHADA_CURVA };
 /* a fachada da Dom Pedro: branca, com as duas faixas escuras das janelas */
 const FACHADA_DP = [[2.8, '#e9e9e4'], [4, '#2b2d31'], [6.6, '#e9e9e4'], [7.8, '#2b2d31'], [99, '#e9e9e4']];
-/* o letreiro da fachada redonda, palavra por palavra em volta do canto (centro da curva em (51,5, -34), raio 22), lá no alto;
+/* o letreiro da fachada redonda, palavra por palavra em volta do canto (centro da curva em (51,2, -28,2), raio 22), lá no alto;
    embaixo, no meio, o nome do estádio numa placa branca por cima da faixa das janelas */
-const LETREIRO = (palavra, ang, y, h, d) => ({ u: 51.5 + 22.15 * Math.cos(ang * RAD), v: -34 + 22.15 * Math.sin(ang * RAD), w: 0.2, d: d || 6, h: h || 1.8, y: y || 9.4, giro: ang,
+const LETREIRO = (palavra, ang, y, h, d) => ({ u: 51.2 + 22.15 * Math.cos(ang * RAD), v: -28.2 + 22.15 * Math.sin(ang * RAD), w: 0.2, d: d || 6, h: h || 1.8, y: y || 9.4, giro: ang,
   cor: BRANCO, texto: palavra, textoFace: true, corTexto: '#1d1e22', textoAltura: 0.62, textoLargura: 0.92 });
-/* O PRÉDIO DO CANTO da Dom Pedro com a José de Alencar: no satélite, o telhado cinza em diagonal, de (-82, -42) a (-66, -59),
-   encostado no fundo redondo da social; na aérea do canto, cinco andares brancos com as faixas escuras das janelas, que dão a
+/* O PRÉDIO DO CANTO da Dom Pedro com a José de Alencar, no lugar das fotos de rua (25/12/2026: o telhado aparecia 9 m pro sul no
+   satélite, que é tombado), encostado no fundo redondo da social; na aérea do canto, cinco andares brancos com as faixas escuras das janelas, que dão a
    volta junto com a arquibancada, e as antenas em cima. Por dentro, o fundo da social (raio 24 em volta de (-55, -36)); por fora,
    as duas calçadas. (`folga` abre o contorno um tanto pros lados, pras faixas das janelas saírem da parede) */
-const PREDIO_CANTO = folga => { const C = [-55, -36];
-  const dentro = [245, 235, 225, 215, 205, 195].map(g => [C[0] + (24 - folga) * Math.cos(g * RAD), C[1] + (24 - folga) * Math.sin(g * RAD)]);
-  const fora = [[-82, -42.4], [-80.6, -50], [-77.6, -56.4], [-72, -58.8], [-65.6, -59.3]].map(([u, v]) => { const du = u - C[0], dv = v - C[1], L = Math.hypot(du, dv); return [u + du / L * folga, v + dv / L * folga]; });
+const PREDIO_CANTO = folga => { const C = [-56, -28.6];
+  const dentro = [254, 244, 234, 224, 214, 204, 194].map(g => [C[0] + 16.6 * Math.cos(g * RAD), C[1] + 16.6 * Math.sin(g * RAD)]);
+  const fora = [[-76.6, -33.2], [-76.8, -39], [-75.6, -44.4], [-72.4, -47.8], [-67.6, -49.2], [-62.6, -49.4]].map(([u, v]) => { const du = u - C[0], dv = v - C[1], L = Math.hypot(du, dv); return [u + du / L * folga, v + dv / L * folga]; });
   return [...dentro, ...fora]; };
 /* os três mastros finos em cima da fachada redonda */
-const MASTRO = ang => [{ u: 51.5 + 20.6 * Math.cos(ang * RAD), v: -34 + 20.6 * Math.sin(ang * RAD), w: 0.6, d: 0.6, h: 10, y: 12, redondo: true, cor: '#a9abad' },
-  { u: 51.5 + 20.6 * Math.cos(ang * RAD), v: -34 + 20.6 * Math.sin(ang * RAD), w: 0.16, d: 0.16, h: 2.6, y: 22, redondo: true, cor: '#8e9093' }];
+const MASTRO = ang => [{ u: 51.2 + 20.6 * Math.cos(ang * RAD), v: -28.2 + 20.6 * Math.sin(ang * RAD), w: 0.6, d: 0.6, h: 10, y: 12, redondo: true, cor: '#a9abad' },
+  { u: 51.2 + 20.6 * Math.cos(ang * RAD), v: -28.2 + 20.6 * Math.sin(ang * RAD), w: 0.16, d: 0.16, h: 2.6, y: 22, redondo: true, cor: '#8e9093' }];
+
+/* O CONTORNO DA CENA DE FORA, riscado pelo dono em cima da imagem dela (25/12/2026), no quadro da ficha */
+const VILA_LIMITE = [[-165.7, 165.4], [-172.6, 154.6], [-169.5, 144.7], [-170.0, 127.8], [-177.7, 83.0], [-187.7, 51.9], [-182.5, 48.0], [-137.2, 48.0], [-125.1, 46.7], [-120.8, 43.7], [-132.0, 19.6], [-140.6, -11.5], [-143.7, -72.3], [-140.2, -75.8], [-123.0, -76.2], [-66.9, -93.9], [35.4, -93.9], [100.5, -104.7], [107.8, -104.7], [111.7, -100.8], [125.5, -66.7], [135.9, -25.3], [139.3, 3.6], [140.6, 77.4], [140.6, 84.3], [137.2, 87.7], [125.5, 88.2], [85.4, 105.0], [35.4, 118.8], [-5.2, 125.7], [-64.7, 127.8], [-139.8, 144.7], [-152.7, 150.3]];
 
 export default {
   id: 'estadio-vila-belmiro', nome: 'Vila Belmiro', clubes: ['santos'], norte: 32.4, vazado: 0.4, folga: 18,
@@ -126,22 +130,21 @@ export default {
           corFachada: '#e9e9e4' }),
         /* a CADEIRA SOCIAL DOM PEDRO, com as quatro bocas de moldura amarela; atrás da última fileira, o piso do camarote superior até a fachada */
         /* (`rodape`: a fileira de camarotes de vidro entre a térrea e a social, com a grade branca em cima) */
-        CAD(A(-64.5, -36), A(48.3, -46), ESC, ESC2, { fora: SF, corredorFrente: 1, corredorFundo: 5, corDegrau: DEGRAU_ESC, rodape: [4.5, '#2d3238'], faixasFundo: FACHADA_DP, parapeito: 0.6,
-          ...ESCADAS(BOCAS_DP, 1.4), vomitorios: { f: 0.15, larg: 4, fundo: 4, cor: '#232427', corParapeito: '#e3dba6', angulos: BOCAS_DP } }),
-        { de: A(48.3, -46), ate: A(-64.5, 33), tipo: 'vazio' }
+        CAD(A(-64.5, -36), A(48.3, -43.8), ESC, ESC2, { fora: SF, corredorFrente: 0.5, corredorFundo: 0.6, corDegrau: DEGRAU_ESC, rodape: [4.5, '#2d3238'], faixasFundo: FACHADA_DP, parapeito: 0.6,
+          ...ESCADAS(BOCAS_DP, 1.4), vomitorios: { f: 0.15, larg: 4, fundo: 2, cor: '#232427', corParapeito: '#e3dba6', angulos: BOCAS_DP } }),
+        { de: A(48.3, -43.8), ate: A(-64.5, 33), tipo: 'vazio' }
       ] }
   ],
   /* a LAJE clara por cima da cadeira da Princesa Isabel, e a MARQUISE da fileira coberta da José de Alencar */
-  telhados: [{ y: 17.5, h: 0.5, cor: '#c9cac6', pontos: [[-25.5, 46.5], [18.4, 46.5], [18.4, 62.5], [-25.5, 62.5]] },
+  telhados: [{ y: 17.5, h: 0.5, cor: '#c9cac6', pontos: [[-25.5, 51.6], [18.4, 51.6], [18.4, 67.6], [-25.5, 67.6]] },
     { y: 4.4, h: 0.35, cor: '#e8e8e3', pontos: [[-60.2, 23], [-60.2, -31], [-64.8, -31], [-64.8, 23]] },
     /* o prédio do canto, inteiro (fica na cena, não na cobertura: é parede do chão até a laje) */
-    { y: 0, h: 16, cor: BRANCO, pontos: PREDIO_CANTO(0), cobertura: false },
-    { y: 5.6, h: 1.3, cor: '#2b2d31', pontos: PREDIO_CANTO(0.2), cobertura: false },
-    { y: 10.4, h: 1.3, cor: '#2b2d31', pontos: PREDIO_CANTO(0.2), cobertura: false }],
+    { y: 0, h: 16.2, cor: BRANCO, pontos: PREDIO_CANTO(0), cobertura: false }, { y: 16.2, h: 2.6, cor: BRANCO, pontos: PREDIO_CANTO(-1), cobertura: false }, { y: 0, h: 1.9, cor: '#202226', pontos: PREDIO_CANTO(0.1), cobertura: false },
+    ...[[5.3, 0.8, '#6d7073'], [7.1, 0.25, '#2b2d31'], [8.1, 1.2, '#4a4844'], [9.9, 0.25, '#2b2d31'], [11, 1.4, '#4a4844'], [13.1, 0.25, '#2b2d31'], [14.2, 0.9, '#2f343a'], [15.7, 0.25, '#2b2d31']].map(([y, h, cor]) => ({ y, h, cor, pontos: PREDIO_CANTO(0.15), cobertura: false }))],
   fachada: { cor: BRANCO },
   /* os refletores: na grade de ferro do telhado do camarote superior e na beira da laje */
-  refletores: [[-44, -58.4, 20.2, 15.9], [-24, -58.4, 20.2, 15.9], [-4, -58.4, 20.2, 15.9], [16, -58.4, 20.2, 15.9], [36, -58.4, 20.2, 15.9],
-    [-14, 47.5, 21, 18], [10, 47.5, 21, 18]],
+  refletores: [[-44, -48.7, 20.2, 15.9], [-24, -48.7, 20.2, 15.9], [-4, -48.7, 20.2, 15.9], [16, -48.7, 20.2, 15.9], [36, -48.7, 20.2, 15.9],
+    [-14, 52.6, 21, 18], [10, 52.6, 21, 18]],
   blocos: [
     /* o PLACAR GRANDE no alto do muro de trás da Tiradentes, na armação de ferro */
     { u: 74.4, v: -2.2, w: 0.6, d: 12.4, h: 2.3, y: 11.9, xis: { n: 1, colunas: 4, cor: '#3b3c3f', esp: 0.3 } },
@@ -151,32 +154,30 @@ export default {
     ...MASTRO(-73), ...MASTRO(-51), ...MASTRO(-29),
     /* a Princesa Isabel: a fileira de camarotes atrás dos blocos e o prédio de trás; o prédio debaixo do fundo da laje; os
        camarotes e o prédio de trás da social e da visitante; o prédio branco do canto oeste */
-    { u: 34.7, v: 55, w: 32.6, d: 3, h: 3, y: 7.7, cor: VIDRO }, { u: 34.7, v: 55, w: 32.6, d: 3.2, h: 0.4, y: 10.7, cor: '#d9d9d3' },
-    { u: 34.7, v: 58.6, w: 32.6, d: 4.2, h: 11, cor: '#dcdcd6' },
-    { u: -3.55, v: 60.3, w: 43.9, d: 4.4, h: 17.5, cor: '#e3e3de' },
-    { u: -41.25, v: 54.5, w: 31.5, d: 3, h: 3, y: 8.2, cor: VIDRO }, { u: -41.25, v: 54.5, w: 31.5, d: 3.2, h: 0.4, y: 11.2, cor: '#c9c9c4' },
-    { u: -41.25, v: 58.3, w: 31.5, d: 4.4, h: 11.6, cor: '#c9c9c4' },
-    { u: -61.6, v: 49, w: 8.8, d: 22, h: 13.5, cor: BRANCO }, { u: -55.7, v: 56.3, w: 3, d: 7.4, h: 13.5, cor: BRANCO },
+    /* (o prédio inteiro da Princesa Isabel, com os pilotis e as janelas, é medido na rua: arredores/<id>.casa_a_casa.json, N1 e N2) */
+    { u: 34.7, v: 57.6, w: 32.6, d: 2.2, h: 3, y: 7.7, cor: VIDRO }, { u: 34.7, v: 57.6, w: 32.6, d: 2.4, h: 0.4, y: 10.7, cor: '#d9d9d3' },
+    { u: -3.55, v: 65, w: 43.9, d: 4.6, h: 17.5, cor: '#e3e3de' },
+    { u: -41.25, v: 57.8, w: 31.5, d: 3, h: 3, y: 8.2, cor: VIDRO }, { u: -41.25, v: 57.8, w: 31.5, d: 3.2, h: 0.4, y: 11.2, cor: '#c9c9c4' },
+    { u: -41.25, v: 60.4, w: 31.5, d: 2.2, h: 11.6, cor: '#c9c9c4' }, { u: -58, v: 50.6, w: 7.4, d: 20, h: 17, cor: BRANCO },
     /* a Dom Pedro: o camarote superior de vidro, com a faixa branca das bandeiras na frente, o telhado e a grade de ferro dos refletores */
-    { u: -4.35, v: -56.6, w: 105.3, d: 3.2, h: 4.6, y: 10.8, cor: VIDRO }, { u: -4.35, v: -54.95, w: 105.3, d: 0.12, h: 1.1, y: 13.7, cor: '#ecece8' },
-    { u: -4.35, v: -57.6, w: 107, d: 5.6, h: 0.5, y: 15.4, cor: '#cfcfcb', cobertura: true },
-    { u: -4.35, v: -58.6, w: 0.4, d: 100, h: 3.6, y: 15.9, giro: 90, xis: { n: 1, colunas: 26, cor: '#5b4b3f', esp: 0.25 } },
+    { u: -4.35, v: -47.6, w: 105.3, d: 1.8, h: 4.6, y: 10.8, cor: VIDRO }, { u: -4.35, v: -46.6, w: 105.3, d: 0.12, h: 1.1, y: 13.7, cor: '#ecece8' },
+    { u: -4.35, v: -47.9, w: 107, d: 4.4, h: 0.5, y: 15.4, cor: '#cfcfcb', cobertura: true },
+    { u: -4.35, v: -48.9, w: 0.4, d: 100, h: 3.6, y: 15.9, giro: 90, xis: { n: 1, colunas: 26, cor: '#5b4b3f', esp: 0.25 } },
     /* a torre antiga do placar, atrás da José de Alencar: a caixa de ferro enferrujado (dois planos de grade) com o tampo claro */
-    { u: -75.2, v: -0.5, w: 0.4, d: 10, h: 19.5, xis: { n: 5, colunas: 4, cor: '#7a5a44', esp: 0.3 } },
-    { u: -77.6, v: -0.5, w: 0.4, d: 10, h: 19.5, xis: { n: 5, colunas: 4, cor: '#6f5240', esp: 0.3 } },
-    { u: -76.4, v: -0.5, w: 2.8, d: 10.3, h: 0.5, y: 19.5, cor: '#e3ddcd' },
+    { u: -69.6, v: 0.4, w: 0.4, d: 10, h: 25, xis: { n: 6, colunas: 4, cor: '#7a5a44', esp: 0.3 } },
+    { u: -72, v: 0.4, w: 0.4, d: 10, h: 25, xis: { n: 6, colunas: 4, cor: '#6f5240', esp: 0.3 } },
+    { u: -70.8, v: 0.4, w: 2.8, d: 10.3, h: 0.5, y: 25, cor: '#e3ddcd' },
     /* em cima do prédio do canto: a casa de máquinas e as antenas */
-    { u: -75.6, v: -51.4, w: 3.4, d: 3.4, h: 2.4, y: 16, cor: '#d6d6d0' },
-    { u: -74, v: -53.4, w: 0.2, d: 0.2, h: 6, y: 16, redondo: true, cor: '#9a9c9f' }, { u: -77.4, v: -49.2, w: 0.2, d: 0.2, h: 4.5, y: 16, redondo: true, cor: '#9a9c9f' },
+    { u: -71.6, v: -42.4, w: 3.4, d: 3.4, h: 2.4, y: 18.8, cor: '#d6d6d0' },
+    { u: -69.6, v: -44.2, w: 0.2, d: 0.2, h: 6, y: 18.8, redondo: true, cor: '#9a9c9f' }, { u: -73.4, v: -40.4, w: 0.2, d: 0.2, h: 4.5, y: 18.8, redondo: true, cor: '#9a9c9f' },
     /* os bancos de reserva, do lado da Princesa Isabel */
     { u: -9, v: 36.6, w: 10, d: 1.5, h: 1.8, cor: '#e9e9e4' }, { u: 9, v: 36.6, w: 10, d: 1.5, h: 1.8, cor: '#e9e9e4' }
   ],
   entorno: [
     /* as quatro ruas, pelo mapa: a Tiradentes colada no muro da curva, a Dom Pedro, a José de Alencar e a Princesa Isabel (as duas enviesadas) */
-    { tipo: 'rua', de: [80.5, 70], ate: [76, -39], larg: 9 }, { tipo: 'rua', de: [76, -39], ate: [69, -60], larg: 9 },
-    { tipo: 'rua', de: [69, -60], ate: [-26, -65.5], larg: 9 }, { tipo: 'rua', de: [-26, -65.5], ate: [-92, -61], larg: 9 },
-    { tipo: 'rua', de: [-92, -61], ate: [-67.4, 92.5], larg: 9 }, { tipo: 'rua', de: [-67.4, 92.5], ate: [37.3, 67.1], larg: 9 },
-    { tipo: 'rua', de: [37.3, 67.1], ate: [80.5, 56.5], larg: 9 },
+    { tipo: 'rua', de: [84.5, 62], ate: [81.5, -40], larg: 9 }, { tipo: 'rua', de: [81.5, -40], ate: [68, -58.5], larg: 9 },
+    { tipo: 'rua', de: [68, -58.5], ate: [-30, -57.6], larg: 9.6 }, { tipo: 'rua', de: [-30, -57.6], ate: [-92, -55], larg: 9.6 },
+    { tipo: 'rua', de: [-84.5, -50], ate: [-68.4, 38], larg: 8.4 }, { tipo: 'rua', de: [-68.4, 38], ate: [-62, 92], larg: 8.4 }, { tipo: 'rua', de: [-62, 92], ate: [84.5, 54], larg: 9 },
     /* o bairro de casas em volta */
     { tipo: 'casas', u: 4, v: -82, nu: 11, nv: 1, passo: 15 }, { tipo: 'casas', u: 96, v: -2, nu: 1, nv: 9, passo: 15 },
     { tipo: 'casas', u: -104, v: -2, nu: 1, nv: 9, passo: 15 }, { tipo: 'casas', u: -22, v: 90, nu: 5, nv: 1, passo: 15 },
@@ -185,7 +186,13 @@ export default {
   /* a câmera de perto: a fachada redonda, do lado de fora do canto da Tiradentes com a Dom Pedro */
   vista: [118, 30, -104, 60, 6, -44, 40],
   /* os arredores: o meio do campo fica 5,5 m pra direita e 2,5 m pra cima do centro das marcas do dono, no rumo do levantamento */
-  ajusteArredores: { meioDoCampo: [5.5, 2.5], perto: true },
+  ajusteArredores: { meioDoCampo: [5.5, 2.5], perto: true, calcadao: 1.5, miolo: true,
+    /* (dono, 25/12/2026: "os arredores são somente próximos ao estádio nas ruas imediatamente próximas"; e o contorno que ele riscou em
+       cima da cena, "com essa cauda oeste sendo o ponto de spawn do visitante [...] o padrão que eu quero pros demais": as quatro ruas
+       em volta com a primeira fileira de casas, e a Princesa Isabel pro oeste, de onde sai a visitante) */
+    limite: VILA_LIMITE, quadro: { u0: -190, u1: 143, v0: -107, v1: 168 },
+    chegadaEm: { mandante: [[131, 49], [42.5, 107.8], [105.5, 91.3]], visitante: [[-153.4, 118], [-167.8, 121.5], [-139.1, 114.5]] },
+    portaoEm: { VISITANTE: [-72.6, 23.1], 'ENTRADA 1': [75.4, -0.2], 'ENTRADA 2': [39.6, 64.2] } },
   /* a TORCIDA JOVEM e a SANGUE JOVEM onde o dono pôs as entradas do Santos: o fundo da Tiradentes (a entrada atrás do meio dela) e
      os blocos da Princesa Isabel (a entrada da Rua Princesa Isabel); os outros bondes da casa nos blocos e debaixo da laje. A
      VISITANTE na Arquibancada Princesa Isabel, a ponta do canto oeste (mapa do clube), que entra pela José de Alencar. */
