@@ -142,18 +142,22 @@ function assentosDe(ficha, paraPx, s) {
 /* OS ARREDORES DE VERDADE (dono, 16/11/2026): o estádio com os quarteirões em volta — as ruas do mapa, as casas do jogo 3D
    antigo, os portões —, fotografado de cima na cena de arredores do jogo. A cobertura do estádio sai quase fechada: a briga
    aqui é do lado de fora. */
+/* AS CASAS MEDIDAS UMA POR UMA (dono, 25/12/2026: "refeitos do zero com o passo a passo"): arredores/<id>.casa_a_casa.json, se
+   o estádio já tem; a cena com as variantes de clube usa as do estádio */
+const _casas = new Map();
+async function comCasas(ficha) { const id = String(ficha.id || '').split('@')[0]; if (!_casas.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.casa_a_casa.json?t=' + Date.now()); if (r.ok) c = (await r.json()).casas; } catch (e) { } _casas.set(id, c); }
+  if (_casas.get(id)) ficha.arredores.casas = _casas.get(id); return ficha; }
 window.assarArredores = async function (id) {
-  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
   /* (a cena tem a área da cena do estádio, 3072 × 2048, na proporção do quadro dos arredores) */
   const ar = ficha.arredores, cu = ar.quadro.cu || 0, cq = ar.quadro.cv || 0;
   const WA = ar.quadro.px || Math.round(Math.sqrt(W * H * ar.quadro.u / ar.quadro.v) / CEL) * CEL, s = WA / (2 * ar.quadro.u), HA = Math.round(2 * ar.quadro.v * s / CEL) * CEL;
   const prep = preparar(ficha); window.LOTES = prep.lotes.map(l => ({ u: +l.u.toFixed(2), v: +l.v.toFixed(2), w: +l.w.toFixed(2), d: +l.d.toFixed(2), nx: +l.nx.toFixed(3), ny: +l.ny.toFixed(3), tipo: l.tipo }));
-  const casas = await import('/cenario3d/js/casas3d.js');
   /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
   const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: prep.entorno || [],
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
   tela(WA, HA);
   const cam = new THREE.OrthographicCamera(-WA / 2 / s, WA / 2 / s, HA / 2 / s, -HA / 2 / s, 1, 1000);
@@ -172,13 +176,17 @@ window.assarArredores = async function (id) {
     bx.fillStyle = 'rgba(244,243,236,0.95)'; bx.textAlign = 'right'; bx.textBaseline = 'middle'; bx.fillText(txt, WA - px * 0.8, HA - px * 1.02); }
   const imagem = base.toDataURL('image/webp', 0.86);
   tela(1280, 720);
-  const persp = new THREE.PerspectiveCamera(40, 1280 / 720, 1, 4000);
+  const persp = new THREE.PerspectiveCamera(40, 1280 / 720, 0.3, 4000);
   const olhar = (px, py, pz, ax, ay, az) => { persp.position.set(px, py, pz); persp.up.set(0, 1, 0); persp.lookAt(ax, ay, az); renderer.setClearColor(0xbcd7f0, 1); renderer.render(scene, persp); return pegar('image/jpeg', 0.86); };
   const aerea = olhar(cu - ar.quadro.u * 1.25, ar.quadro.u * 0.95, -cq + ar.quadro.v * 1.7, cu, 0, -cq), aerea2 = olhar(cu + ar.quadro.u * 1.25, ar.quadro.u * 0.95, -cq - ar.quadro.v * 1.7, cu, 0, -cq);
   const perto = ar.vista ? olhar(ar.vista[0], ar.vista[1], -ar.vista[2], ar.vista[3], ar.vista[4], -ar.vista[5]) : null;
   /* (as vistas de rua pedidas de fora, `window.VISTAS`: [u, altura, v, alvo u, alvo altura, alvo v, abertura vertical em graus]
      cada — a foto de frente de cada casa, casas_fachadas.py; o jogo não pede nenhuma) */
-  const pertos = (window.VISTAS || []).map(V => { persp.fov = V[6] || 40; persp.updateProjectionMatrix(); return olhar(V[0], V[1], -V[2], V[3], V[4], -V[5]); });
+  /* (a sombra fina: o mapa de sombra anda com cada vista, 70 m de lado; o céu CC0 atrás) */
+  if ((window.VISTAS || []).length) { const vw = window.VW || 1280, vh = window.VH || 720; tela(vw, vh); persp.aspect = vw / vh;
+    try { const t = await new Promise((ok, no) => new THREE.TextureLoader().load('/cenario3d/img/ceu_dia.jpg', ok, undefined, no)); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; scene.background = t; } catch (e) { }
+    const sol = scene.children.find(o => o.isDirectionalLight), rumo = sol.position.clone().normalize(), q = sol.shadow.camera; q.left = -35; q.right = 35; q.top = 35; q.bottom = -35; q.near = 1; q.far = 400; q.updateProjectionMatrix(); sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.03; scene.add(sol.target); window._foco = (x, y, z) => { sol.target.position.set(x, y, z); sol.position.set(x + rumo.x * 160, y + rumo.y * 160, z + rumo.z * 160); sol.target.updateMatrixWorld(); sol.updateMatrixWorld(); }; }
+  const pertos = (window.VISTAS || []).map(V => { persp.fov = V[6] || 40; persp.updateProjectionMatrix(); const f = 1.6; if (window._foco) window._foco(V[0] + (V[3] - V[0]) * f, 1, -(V[2] + (V[5] - V[2]) * f)); return olhar(V[0], V[1], -V[2], V[3], V[4], -V[5]); });
   persp.fov = 40; persp.updateProjectionMatrix();
   return { id, largura: WA, altura: HA, escala: +s.toFixed(3), nome: ficha.nome, imagem, aerea, aerea2, perto, pertos, casas: fora.casas, falhas: fora.falhas, lotes: prep.lotes.length, soFora: !!ar.soFora,
     mascara: mascaraArredores(prep, paraMetros, WA, HA, CEL), cena: Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) };
@@ -188,12 +196,12 @@ window.assarArredores = async function (id) {
    pra ser vista girando (ferramentas/estadios/exportar3d.js) */
 window.exportar3d = async function (id, parte, fatia, fatias) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
-  const ar = ficha.arredores, prep = preparar(ficha), casas = await import('/cenario3d/js/casas3d.js');
+  await comCasas(ficha); const ar = ficha.arredores, prep = preparar(ficha);
   /* (o que a ficha marca `arredores: false` fica de fora, como na foto de cima: antes o salão do prédio de vidro do Maracanã
      ia pro GLB e ficava em cima da rua — 24/12/2026) */
   const { scene } = montar(Object.assign({}, ficha, { entorno: prep.entorno || [],
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep, casas); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo);
   /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
   /* (`parte`: 'estadio' ou 'arredores', pra caber em arquivos menores; sem ela, os dois juntos) */
   const raiz = new THREE.Group(); raiz.name = id + (parte ? '-' + parte : '');

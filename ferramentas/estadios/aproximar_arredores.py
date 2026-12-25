@@ -348,6 +348,7 @@ n_casa, n_errada, n_fach = 0, 0, 0
 # os prédios: o de dentro de um pedaço anda inteiro; o que fica e é coberto sai
 predios, sai_p = [], 0
 for k_, p in enumerate(OSM['predios']):
+    p = dict(p, id=k_)                                                        # (o número da casa: arredores/<id>.casa_a_casa.json)
     if len(p['pts']) < 3: predios.append(p); continue
     q = Polygon(p['pts']).buffer(0); c = q.centroid
     ca = CASAS.get(str(k_))
@@ -359,7 +360,7 @@ for k_, p in enumerate(OSM['predios']):
     if i is not None:
         dx, dy = PED[i]['d']
         if PED[i]['acima_p'] and PED[i]['acima_p'].intersects(affinity.translate(q, dx, dy)): sai_p += 1; continue
-        p = dict(p, pts=[r2(x) for x in affinity.translate(Polygon(p['pts']), dx, dy).exterior.coords])
+        p = dict(p, pts=[r2(x) for x in affinity.translate(Polygon(p['pts']), dx, dy).exterior.coords], d=[round(dx, 2), round(dy, 2)])
         if ca and 'frente' in p['casa']: p['casa'] = dict(p['casa'], frente=[r2((x + dx, y + dy)) for x, y in p['casa']['frente']])
         predios.append(p)
     elif COBRE_P.intersects(q): sai_p += 1
@@ -515,7 +516,7 @@ if AT:
     anda = lambda pts: [[round(q[0] + du, 1), round(q[1] + dv, 1)] for q in pts]
     ruas, trilhos, areas = [[dict(x, pts=anda(x['pts'])) for x in L] for L in (ruas, trilhos, areas)]
     def anda_predio(x):
-        y = dict(x, pts=anda(x['pts']))
+        y = dict(x, pts=anda(x['pts']), d=[du, dv])
         if x.get('casa'):
             ca = dict(x['casa'])
             if ca.get('frente'): ca['frente'] = anda(ca['frente'])

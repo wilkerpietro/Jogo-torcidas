@@ -1,0 +1,122 @@
+/* =========================================================
+   O CARDÁPIO DAS CASAS — tudo o que uma casa pode ter, item por item, por parte do passo a passo
+   (dono, 25/12/2026: "Adicione pelo menos mais 300 itens pro cardápio de casas ficar mais variado")
+
+   Cada item: { parte, grupo, id, nome, ex: a ficha de exemplo, vista: 'rua' | 'alto' | 'cima' }. O mostruário
+   (mostruario.html, node mostruario.js) desenha cada um numa casinha; a ficha de uma casa de verdade
+   (arredores/<id>.casa_a_casa.json) usa os mesmos nomes. A lista em markdown: CARDAPIO.md (gerado por mostruario.js).
+   ========================================================= */
+import { MODELOS } from './modelos.mjs';
+const W = 8, D = 10, R = (w = W, d = D) => [[0, 0], [w, 0], [w, d], [0, d]];
+/* a casa de exemplo: 8 × 10 m, a parede no contorno */
+export const exemplo = (formato, o = {}) => Object.assign({ contorno: R(o.w, o.d), contorno_da: 'parede', formato: Object.assign({ telhado: { forma: 'quatro', telha: 'ceramica' } }, formato) }, o.extra || {});
+const I = (parte, grupo, itens, vista) => itens.map(([id, nome, ex, v]) => ({ parte, grupo, id, nome, ex, vista: v || vista || 'rua' }));
+
+const TELHADOS = I(1, 'Telhado', [
+  ['duas_paralela', 'Duas águas, cumeeira paralela à rua', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela' } })],
+  ['duas_travessa', 'Duas águas, oitão pra rua', exemplo({ telhado: { forma: 'duas', cumeeira: 'travessa' } })],
+  ['quatro', 'Quatro águas', exemplo({ telhado: { forma: 'quatro' } })],
+  ['tres', 'Três águas', exemplo({ telhado: { forma: 'tres', cumeeira: 'travessa' } })],
+  ['uma_frente', 'Uma água, cai pra rua', exemplo({ telhado: { forma: 'uma', cai: 'frente', telha: 'fibro', caimento: 15 } })],
+  ['uma_lado', 'Uma água, cai pro lado', exemplo({ telhado: { forma: 'uma', cai: 'dir', telha: 'fibro', caimento: 15 } })],
+  ['piramide', 'Pirâmide (planta quadrada)', exemplo({ telhado: { forma: 'piramide' } }, { w: 9, d: 9 })],
+  ['cumeeira_deslocada', 'Cumeeira fora do meio', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', cumeeira_em: 0.28 } })],
+  ['meio_quadril', 'Oitão cortado (meio quadril)', exemplo({ telhado: { forma: 'meio_quadril', cumeeira: 'travessa', caimento: 45 } })],
+  ['holandes', 'Holandês (quatro águas com oitãozinho)', exemplo({ telhado: { forma: 'holandes', cumeeira: 'travessa', caimento: 45 } }, { d: 13 })],
+  ['mansarda', 'Mansarda', exemplo({ telhado: { forma: 'mansarda' } })],
+  ['desencontrado', 'Águas desencontradas, com janela no degrau', exemplo({ telhado: { forma: 'desencontrado', cumeeira: 'paralela' } })],
+  ['borboleta', 'Borboleta (as águas caem pro meio)', exemplo({ telhado: { forma: 'borboleta', cumeeira: 'travessa', telha: 'metal', caimento: 14 } })],
+  ['curvo', 'Chapa curva', exemplo({ telhado: { forma: 'curvo', cai: 'frente', telha: 'metal' } })],
+  ['arco', 'Abóbada (arco)', exemplo({ h: 4.5, telhado: { forma: 'arco', cumeeira: 'travessa', telha: 'metal' } })],
+  ['serra', 'Serra (dentes de galpão)', exemplo({ h: 4.5, telhado: { forma: 'serra', cumeeira: 'paralela', telha: 'metal', dentes: 3 } }, { d: 14 }), 'alto'],
+  ['laje', 'Laje', exemplo({ telhado: { forma: 'laje' } }), 'alto'],
+  ['laje_aba', 'Laje com aba de concreto', exemplo({ telhado: { forma: 'laje_aba', beiral: 0.9 } })],
+  ['embutido', 'Telhado embutido na platibanda', exemplo({ telhado: { forma: 'embutido' } }), 'alto'],
+  ['terraco', 'Terraço na laje', exemplo({ telhado: { forma: 'terraco' } }), 'alto'],
+  ['laje_coberta', 'Laje com cobertura leve', exemplo({ telhado: { forma: 'laje_coberta', cobertura: { de: 0, ate: 0.6 } } }), 'alto'],
+  ['em_l', 'Casa em L (os telhados se encaixam)', exemplo({ corpo: [[0, 10, 3, 10], [0, 4.5, 0, 10]], telhado: { forma: 'duas', cumeeira: 'paralela' } }, { w: 10 }), 'alto'],
+  ['em_fila', 'Duas águas em fila (ginásio)', exemplo({ h: 5, telhado: { forma: 'duas', vezes: 4, cumeeira: 'travessa', telha: 'metal', caimento: 20 }, platibanda: { forma: 'reta', h: 1 } }, { w: 16, d: 14 }), 'alto'],
+  ['redonda', 'Casa redonda de telhado em cone', exemplo({ circulo: [5, 5, 5], h: 3.2, telhado: { forma: 'cone', caimento: 35 } }), 'alto'],
+  ['em_t', 'Casa em T de quatro águas', exemplo({ corpo: [[0, 11, 3, 9], [3.2, 7.8, 0, 9]], telhado: { forma: 'quatro', cumeeira: 'paralela' } }, { w: 11 }), 'alto']], 'alto');
+
+const EM_CIMA = I(1, 'Em cima do telhado', [
+  ['chamine', 'Chaminé', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', chamine: { x: 0.25, y: 0.3 } } })],
+  ['chamine_chapeu', 'Chaminé de chapéu', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', chamine: { x: 0.3, y: 0.3, forma: 'chapeu', h: 1.2 } } })],
+  ['chamine_dupla', 'Chaminé dupla', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', chamine: { x: 0.7, y: 0.35, forma: 'dupla' } } })],
+  ['claraboia', 'Claraboias', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', claraboia: { n: 2 } } })],
+  ['trapeira', 'Trapeira de duas águas', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 60, trapeira: { n: 2 } } })],
+  ['trapeira_uma', 'Trapeira de uma água', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 60, trapeira: { n: 1, w: 3, forma: 'uma' } } })],
+  ['trapeira_arco', 'Trapeira de arco', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 60, trapeira: { n: 3, w: 1.1, forma: 'arco' } } })],
+  ['trapeira_plana', 'Trapeira de laje', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 60, trapeira: { n: 1, w: 2.4, forma: 'plana' } } })],
+  ['lanternim', 'Lanternim de galpão', exemplo({ h: 4.5, telhado: { forma: 'duas', cumeeira: 'travessa', telha: 'metal', lanternim: true } }, { d: 14 })],
+  ['calha', 'Calha na beira', exemplo({ telhado: { forma: 'duas', cumeeira: 'paralela', calha: true } })]], 'alto');
+
+const PLATIBANDAS = I(1, 'Platibanda', [['reta', 'Reta'], ['escalonada', 'Escalonada'], ['frontao', 'Frontão'], ['curva', 'Em arco'], ['ondulada', 'Ondulada'], ['recortada', 'Recortada (art déco)'], ['balaustrada', 'Balaustrada'], ['cobogo', 'De cobogó'], ['cornija', 'Com cornija'], ['ameias', 'De ameias']]
+  .map(([f, n]) => ['platibanda_' + f, 'Platibanda ' + n.toLowerCase(), exemplo({ h: 3.6, telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 25, beiral: 0.1 }, platibanda: { forma: f, h: f === 'cobogo' || f === 'balaustrada' ? 1 : 1.5 } })]));
+
+const dois = (niveis, o = {}) => exemplo(Object.assign({ andares: 2, niveis, telhado: { forma: 'quatro' } }, o));
+const ANDARES = I(1, 'Andares', [
+  ['recuo', 'Andar de cima recuado com terraço', dois([{}, { recuo: 2.5, terraco: 'alvenaria' }])],
+  ['balanco', 'Andar de cima em balanço', dois([{}, { balanco: 1.1 }])],
+  ['balanco_parte', 'Balanço numa parte da frente', dois([{}, { balanco: 1.2, de: 0.4, ate: 1 }], { telhado: { forma: 'embutido' } })],
+  ['parcial', 'Andar de cima só de um lado', dois([{}, { de: 0.45, sobra: { forma: 'uma' } }])],
+  ['so_na_frente', 'Andar de cima só na frente', dois([{}, { fundo: 5, terraco: 'grade' }]), 'alto'],
+  ['sobra_telhado', 'A sobra do térreo coberta de telha', dois([{}, { recuo: 3, sobra: { forma: 'uma', telha: 'ceramica' } }])],
+  ['pilotis', 'Térreo em pilotis', dois([{ h: 3, pilotis: { colunas: { tipo: 'redonda', w: 0.4 } } }, {}], { telhado: { forma: 'laje', peitoril: 0.6 } })],
+  ['pilotis_v', 'Pilotis de colunas em V', dois([{ h: 3.2, pilotis: { n: 3, colunas: { tipo: 'v', w: 0.25 } } }, {}], { telhado: { forma: 'laje_aba' } })],
+  ['arcada', 'Galeria de arcos no térreo', dois([{ h: 3.4, arcada: { n: 3 } }, {}])],
+  ['arcada_reta', 'Galeria de vãos retos', dois([{ h: 3.4, arcada: { n: 3, forma: 'reta' } }, {}])],
+  ['porao', 'Porão alto', exemplo({ base: 0.9, h: 4.2, telhado: { forma: 'duas', cumeeira: 'paralela' }, platibanda: { forma: 'cornija', h: 0.9 }, volumes: [{ t: 'degraus', x: 0.5, w: 1.4 }] })],
+  ['lateral_chanfro', 'Esquina chanfrada', exemplo({ andares: 2, chanfro: { canto: 'dir', m: 2 }, telhado: { forma: 'laje', peitoril: 0.6 } })],
+  ['tres_andares', 'Três andares, o último recuado', exemplo({ andares: 3, niveis: [{}, {}, { recuo: 2, terraco: 'vidro' }], telhado: { forma: 'laje' } }), 'alto'],
+  ['predio', 'Prédio com caixa de escada no alto', exemplo({ andares: 5, telhado: { forma: 'laje', peitoril: 0.9 }, volumes: [{ t: 'caixa_escada', x: 0.5, y0: 4, w: 3 }] }, { w: 10, d: 14 }), 'alto']]);
+
+const V = (v, f = {}, o = {}) => exemplo(Object.assign({ volumes: [].concat(v) }, f), o);
+const VOLUMES = I(1, 'Volumes', [
+  ['garagem_aberta', 'Garagem aberta ao lado', V({ t: 'garagem', x0: -3.4, x1: 0, y0: 0, fundo: 5.5, aberta: true, telhado: { forma: 'uma', telha: 'fibro', beiral: 0.2 } })],
+  ['garagem_frente', 'Garagem fechada na frente', V({ t: 'garagem', x0: 0, x1: 3.2, y0: -4, fundo: 4.05, h: 2.7, telhado: { forma: 'laje_aba', beiral: 0.15 } })],
+  ['varanda_corrida', 'Alpendre em toda a frente', V({ t: 'varanda', fora: 2.2, colunas: { tipo: 'quadrada' } })],
+  ['varanda_continua', 'Alpendre no telhado contínuo', V({ t: 'varanda', fora: 2.4, telhado: 'continua', colunas: { tipo: 'madeira' } }, { telhado: { forma: 'duas', cumeeira: 'paralela', caimento: 28 } })],
+  ['varanda_mureta', 'Alpendre de mureta', V({ t: 'varanda', de: 0.35, ate: 1, fora: 2, colunas: { tipo: 'toscana' }, mureta: { tipo: 'balaustre', h: 0.8 } })],
+  ['torre_redonda', 'Torre redonda', V({ t: 'torre', x: 1, y: 0, r: 1.6, h: 7.5 }, { andares: 2 })],
+  ['torre_quadrada', 'Torre quadrada', V({ t: 'torre', x: 0, y: 1, w: 3, h: 8, forma: 'quadrada' }, { andares: 2 })],
+  ['torre_octogonal', 'Torre de oito lados', V({ t: 'torre', x: 1, y: 0.5, r: 1.7, h: 7.2, forma: 'octogonal' }, { andares: 2 })],
+  ['bay_reta', 'Janela saliente reta', V({ t: 'bay', andar: 1, x: 0.3, w: 2.4, fora: 0.6 }, { andares: 2 })],
+  ['bay_angular', 'Janela saliente angular', V({ t: 'bay', x: 0.3, w: 2.8, fora: 0.8, forma: 'angular', telhado: { forma: 'uma', telha: 'ceramica', beiral: 0.15, caimento: 40 } })],
+  ['bay_curva', 'Janela saliente curva', V({ t: 'bay', x: 0.3, w: 2.8, fora: 0.8, forma: 'curva' }, { andares: 2 })],
+  ['cobertura_reta', 'Cobertura reta na entrada', V({ t: 'cobertura', x: 0.3, w: 3, fora: 3, h: 2.6 })],
+  ['cobertura_curva', 'Cobertura curva de policarbonato', V({ t: 'cobertura', forma: 'curva', x0: 0.5, x1: 7.5, fora: 3.5, h: 2.6, alta: 3.9, cor: '#7f9fae' })],
+  ['cobertura_arco', 'Cobertura em arco', V({ t: 'cobertura', forma: 'arco', x: 0.3, w: 3.4, fora: 4, h: 2.4, alta: 3.4, cor: '#7f9fae' })],
+  ['cobertura_duas', 'Cobertura de duas águas', V({ t: 'cobertura', forma: 'duas', x: 0.3, w: 3.4, fora: 4, h: 2.4, telha: 'telha_lisa' })],
+  ['tenda', 'Tenda no quintal', V({ t: 'tenda', x0: 9.5, x1: 14.5, y0: 1, fundo: 5, cores: ['#d9d4c7', '#b9b3a5'] })],
+  ['parte_alta', 'Uma parte mais alta que a outra', exemplo({ corpo: [{ x0: 0, x1: 8, y0: 0, y1: 10 }, { x0: 0, x1: 4.5, y0: 1.5, y1: 9, h: 5.6, telhado: { forma: 'quatro' } }], telhado: { forma: 'quatro' } }), 'alto'],
+  ['garagem_dentro', 'Garagem aberta embaixo do telhado', exemplo({ niveis: [{ entra: { x0: 0, x1: 4, m: 5 } }], telhado: { forma: 'quatro' } })],
+  ['puxadinho', 'Puxadinho na laje', V({ t: 'puxadinho', de: 0.1, ate: 0.6, y0: 1.5, fundo: 4 }, { telhado: { forma: 'laje' } }), 'alto'],
+  ['caixa_escada', 'Caixa da escada na laje', V({ t: 'caixa_escada', x: 0.7, w: 2.6, y0: 3 }, { andares: 2, telhado: { forma: 'laje' } }), 'alto'],
+  ['caixa_torre', 'Caixa d\'água em pilares', V({ t: 'caixa_torre', x: 0.5, y: 6 }, { andares: 4, telhado: { forma: 'laje', peitoril: 0.9 } }, { w: 10, d: 12 }), 'alto'],
+  ['guarita', 'Guarita na frente', V({ t: 'guarita', x: 0.1, fora: 5 }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['edicula', 'Edícula no fundo', V({ t: 'edicula', x0: 0, x1: 8, y0: 13, fundo: 3.5, h: 2.6, telhado: { forma: 'uma', telha: 'fibro' } }), 'alto'],
+  ['marquise', 'Marquise reta', V({ t: 'marquise', fora: 1.4 }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['marquise_inclinada', 'Marquise de telhas', V({ t: 'marquise', forma: 'inclinada', fora: 1.4 }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['marquise_curva', 'Marquise curva', V({ t: 'marquise', forma: 'curva', fora: 1.4, de: 0.2, ate: 0.8 }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['marquise_tirantes', 'Marquise com tirantes', V({ t: 'marquise', fora: 1.6, tirantes: true }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['marquise_colunas', 'Marquise em colunas', V({ t: 'marquise', fora: 2.4, colunas: { tipo: 'redonda', w: 0.2 } }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['sacada', 'Sacada', V({ t: 'sacada', andar: 1, x: 0.3, w: 3, fora: 1, guarda: 'grade' }, { andares: 2 })],
+  ['sacada_curva', 'Sacada curva', V({ t: 'sacada', andar: 1, x: 0.5, w: 4, fora: 1.4, guarda: 'balaustre', forma: 'curva' }, { andares: 2 })],
+  ['sacada_corrida', 'Sacada em toda a frente', V({ t: 'sacada', andar: 1, x: 0.5, w: 8, fora: 1, guarda: 'tubular' }, { andares: 2 })],
+  ['escada_lado', 'Escada de fora pro andar de cima', V({ t: 'escada', xm: 0.2, sobe: 'dir', larg: 1, patamar: 1, guarda: 'alvenaria' }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['escada_fundo', 'Escada de fora reta pra porta', V({ t: 'escada', xm: 5, sobe: 'fundo', larg: 1.2, z1: 1.2 }, { base: 1.2, h: 4.2 })],
+  ['caracol', 'Escada caracol', V({ t: 'caracol', x: 0.9, y: -1.2 }, { andares: 2, telhado: { forma: 'laje' } })],
+  ['degraus', 'Degraus na porta', V({ t: 'degraus', x: 0.5, w: 1.6, n: 3, corrimao: true }, { base: 0.5, h: 3.6 })],
+  ['degraus_leque', 'Degraus em leque', V({ t: 'degraus', x: 0.5, w: 1.6, n: 4, leque: true }, { base: 0.6, h: 3.7 })],
+  ['rampa', 'Rampa da garagem', V({ t: 'rampa', x: 0.25, w: 3, y0: -4, z1: 0.6 }, { base: 0.6, h: 3.7 })],
+  ['pergolado', 'Pergolado', V({ t: 'pergolado', x0: 4.5, x1: 8, fora: 3 })],
+  ['arrimo', 'Muro de arrimo na frente', V({ t: 'arrimo', x0: -1, x1: 9, y: -3, h: 1.2, pedra: true }, { base: 1.2, h: 4.2 })]]);
+
+const COLUNAS = I(1, 'Colunas', [['quadrada', 'Coluna quadrada'], ['redonda', 'Coluna redonda'], ['metalica', 'Coluna metálica'], ['toscana', 'Coluna toscana'], ['v', 'Coluna em V'], ['cogumelo', 'Coluna cogumelo'], ['tijolo', 'Coluna de tijolo'], ['pedra', 'Coluna de pedra'], ['madeira', 'Coluna de madeira']]
+  .map(([t, n]) => ['coluna_' + t, n, V({ t: 'varanda', fora: 2.4, colunas: { tipo: t, n: t === 'v' ? 3 : 4, w: t === 'tijolo' || t === 'pedra' ? 0.4 : undefined } }, { telhado: { forma: 'laje_aba' } })]));
+const GUARDAS = I(1, 'Guarda-corpo', [['alvenaria', 'De alvenaria'], ['mureta', 'Mureta com grade'], ['balaustre', 'De balaústres'], ['vidro', 'De vidro'], ['tubular', 'Tubular'], ['madeira', 'De madeira'], ['cobogo', 'De cobogó'], ['grade', 'De grade']]
+  .map(([t, n]) => ['guarda_' + t, n, V({ t: 'sacada', andar: 1, x: 0.5, w: 5, fora: 1.2, guarda: t }, { andares: 2 })]));
+const LOTE = { casa: { w: 9, d: 18 }, sobrado: { w: 8, d: 18 }, predio: { w: 14, d: 20 }, galpao: { w: 14, d: 22 } };
+const MODELO = Object.entries(MODELOS).map(([id, m], i) => { const t = m.galpao ? 'galpao' : m.n >= 3 ? 'predio' : m.n === 2 ? 'sobrado' : 'casa', { w, d } = LOTE[t]; return { parte: 1, grupo: 'Modelo de casa inventada', id: 'modelo_' + id, nome: 'Modelo: ' + m.titulo, modelo: id, lote: { u: w / 2 + i * 0.37, v: i * 1.7, tx: 1, ty: 0, nx: 0, ny: 1, w, d, tipo: t, alt: 12, placa: !!m.comercio }, vista: m.galpao || m.n >= 3 ? 'alto' : 'rua' }; });
+export const CARDAPIO = [...TELHADOS, ...EM_CIMA, ...PLATIBANDAS, ...ANDARES, ...VOLUMES, ...COLUNAS, ...GUARDAS, ...MODELO];

@@ -1052,68 +1052,65 @@ ajusteArredores: { ... }   // o que seria a linha de AJUSTES (arredores_marcas.m
 com `rumo` igual ao `norte` da ficha e o `.osm.mjs` baixado com o mesmo centro e o mesmo norte. As do dono, onde houver,
 mandam. Pra vários estádios ao mesmo tempo, cada cópia do repositório serve noutra porta: `PORTA=8801 node .../assar.js`.
 
-**Casa por casa pelo Street View** (dono, 25/12/2026: "Lembre de modelar casa por casa nas proximidades do estádio de acordo
-com o street view"). Cada prédio da 1ª fileira em volta do estádio ganha a ficha dele, como no Maracanã, no Mineirão e no
-Beira-Rio:
-1. `SV_CONTADOR=<o contador da sessão> python3 ferramentas/blender/streetview.py <ruas.json> <lat> <lon> <norte> <pasta> 15`:
-   só as ruas da 1ª fileira (um ponto a cada 15 m, 20 nas avenidas), no centro e no norte do `.osm.mjs`. Cada panorama gasta
-   uns 24 pedaços da cota do dia (o teto é 14 mil, dividido entre as frentes); uns 40 panoramas bastam pra um estádio.
-2. A casa que o mapa não tem — e em volta de muito estádio o mapa quase não tem casa — vai desenhada pelo satélite e pela
-   fachada em `arredores/<id>.contornos.json` (`contornos.py`: a `fileira` de casas lado a lado na beira de uma rua, com a
-   largura de cada uma). Elas entram depois dos prédios do mapa, com o número seguinte, na medição e no mapa de perto.
-3. `casas_streetview.py <id> <pasta> <pasta>/satelite.jpg <saída> --regiao=... --solido=...` mede; a revisão no olho, prédio
-   a prédio, vai em `arredores/<id>.casas_revisao.json`; `casas_streetview.py juntar` grava `arredores/<id>.casas.json`.
-4. `arredores/<id>.aproximar.json` com `pedacos: []` e `aproximar_arredores.py <id>`: o mapa de perto, igual ao do
-   levantamento, com a ficha em cada prédio. `perto: true` no `ajusteArredores` faz a cena ler o `.perto.mjs`; com 20 fichas
-   ou mais, as casas inventadas das outras quadras se vestem por elas.
-Os panoramas, as vistas e as folhas ficam fora do repositório; o número do panorama do Google não entra em arquivo nenhum.
-Se o meio do campo de verdade não cai no centro do levantamento (o Barradão: o mapa centrado no contorno do gramado do
-OpenStreetMap), `andar_tudo: [du, dv]` no `.aproximar.json` anda o mapa inteiro e as marcas junto, sem pedaço nenhum.
-Se o satélite tem véu (a telha de barro sai malva e todo telhado é lido como laje ou amianto: a Vila Belmiro),
-`casas_streetview.py ... --veu=R,G,B`, com a telha típica medida nele, puxa só essa cor até o barro antes de medir.
+**As casas, uma por uma, no passo a passo** (dono, 25/12/2026: "o formato antigo das casas dos modelos antigos do estádio e do
+mapa 3d que existia devem ser descartados pra serem refeitos do zero com o passo a passo que citei acima": "primeiro o
+formato das casas, depois as cores, depois as janelas, depois a vegetação na frente [...], depois o acabamento como grades,
+portões e etc", a calçada "de forma fidedigna, eu quero o máximo de realismo", e "replicar os itens da calçada: postes,
+bueiros, meio-fios, e quaisquer outros detalhes que estejam na calçada"). O motor é a pasta `ferramentas/estadios/casas/`;
+tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferramentas/estadios/casas/mostruario.js 8799
+<pasta>`, que também desenha cada item numa casinha — olhar as folhas antes de descrever as casas).
 
-**A fachada peça por peça** (dono, 25/12/2026: "Você tá com preguiça de modelar casa por casa, refaça tudo isso olhando pro
-padrão que o street view oferece pra fazer detalhadamente" e "Amplie o cardápio de detalhes das casas se for preciso"). A
-ficha da casa (andares, térreo, cores) dá a caixa; a foto de frente dá a casa:
-1. `python3 ferramentas/blender/casas_fachadas.py <id> <pasta do Street View> <saída> [--casas=19,20]`: pra cada casa com a
-   parede da foto (`frente`), o panorama que a vê de frente e a mesma câmera na cena do jogo (`ferramentas/estadios/
-   vistas.js`, com o servidor na porta 8799 ou `--porta=`); as folhas `<saída>/folha_NN.jpg` põem a foto e o jogo lado a
-   lado, 4 casas por folha. `--escolha=ARQ.json` troca o panorama ou o enquadramento de uma casa (a árvore, o caminhão).
-2. Olhando a foto, a casa vai descrita em `arredores/<id>.fachadas.json` (`{"casas": {"<número>": {...}}}`, o número do
-   prédio no `.osm.mjs`, o mesmo do `casas.json`): a `fachada` e o que a foto de frente corrige na ficha (`n`, `h`,
-   `terreo`, `parede`, `parede2`, `onde2`, `telhado`, `teto`).
-3. `aproximar_arredores.py <id>` põe a fachada no mapa de perto; `casas_fachadas.py` de novo mostra o resultado. Repetir até
-   a casa do jogo ser a da foto.
-O CARDÁPIO (desenhado por `ferramentas/estadios/casa.mjs`). As posições na parede são vistas da rua: `x` de 0 (a ponta
-esquerda) a 1 (a direita), o meio da peça, ou `xm` em metros da ponta esquerda; `z` em metros acima do chão do andar; `w` e
-`h` em metros; as cores em `#rrggbb`. Vários iguais numa fila: `n` e `de`/`ate` (frações; cada um no meio do seu pedaço).
-- `muro` (o da beira da calçada; `null` — sem muro; sem a chave, pelo térreo da ficha): `tipo` liso | chapisco | tijolo |
-  pedra | grade | gradil | mureta_grade | vidro | elemento_vazado | cerca_viva | tela (o alambrado); `h`; `cor`; `rev` (o revestimento do liso:
-  tijolo, pedra, pastilha, granito, concreto...); `capa` (a cor da pingadeira de cima); `mureta` (a altura dela); `grade_cor`;
-  `pilares` `{cada, larg, h, cor, rev}`; `topo` nada | grade | lancas | cerca_eletrica | concertina | telhinha (`topo_cor`);
-  `sebe` `{h, fundo, cor, atras}` (a cerca viva no canteiro da calçada; `atras: true`, a de dentro, atrás da grade); `lados: true` (o muro volta até a casa); `alem`,
-  `alem_esq`, `alem_dir` (m que ele passa da casa pros lados); `itens`: `portao` (`tipo` enrolar | basculante | barras |
-  chapa | lambri | vazado | madeira | lanca; `cor`; `h`), `porta` (`tipo` chapa | grade | madeira | vidro), `caixa_correio`,
-  `interfone`, `numero`, `relogio_luz`, `placa` (`texto`: a cor das letras; `cores`: as manchas do desenho), `arvore`,
-  `arbusto`, `cobertura` (do muro até a casa, por cima do portão: `forma` arco | reta, `w`, `h`, `sobe`, `cor`,
-  `colunas: false`). `recuo` (na `fachada`): a distância da casa à calçada, se a medida não servir.
-- `andares` (de baixo pra cima; faltando, os de cima repetem o último dado — com um só dado, os de cima saem pelo padrão, as
-  janelas de alumínio; `{}` é a parede lisa, sem nada):
-  `h`, `cor`, `rev` (reboco | tijolo | pedra | pastilha | azulejo | madeira | granito | concreto | vidro | cobogo | chapa (a
-  ondulada) | veneziana (a industrial)) e `itens`:
-  `janela` (`forma` reta | arco | redonda | basculante; `esquadria`, `vidro`, `folhas`, `bandeira`, `grade` (a cor),
-  `veneziana` (aberta dos lados, a cor), `fechada` (a veneziana fechada, a cor), `moldura` (a cor do requadro), `peitoril`,
-  `semPeitoril`); `porta` (`tipo` madeira | almofadada | vidro | chapa | grade | dupla; `arco`; `bandeira`; `cor`;
-  `moldura`); `portao` (como no muro; `aberta` de 0 a 1 na de enrolar); `vitrine` (`passo` dos montantes, `porta`); `vao` (a
-  abertura escura: a garagem aberta, a varanda funda; `moldura`); `faixa` (o friso deitado; `relevo` em m, `rev`); `painel`
-  (um pedaço de revestimento); `letreiro` (`texto`, `cores`); `toldo` (`listras`, `fundo`); `marquise` (`fundo`,
-  `colunas`); `sacada` e `varanda` (`fundo`, `guarda` grade | balaustre | vidro | alvenaria, `cor`, `cor_laje`); `coluna`
-  (`fundo`, `redonda`); `ar` (o ar-condicionado); `floreira`; `cobogo`; `numero`; `placa`; `luminaria`; `grafite`.
-- `telhado`: `cumeeira` paralela (à parede da foto: a água cai pra rua) | travessa (o oitão pra rua); `aguas` 1 (`cai`
-  frente | fundo) | 2 | 4; `caimento` (graus); `beiral` (m; a parede entra isso, o contorno é o do telhado visto de cima;
-  `forro`, a cor de baixo); `chamine` `{x, cor, larg, h, lado}` (na água da frente; `lado: "fundo"`, na de trás); `platibanda` (m da parede da foto acima do beiral); `caixa: false` (sem a
-  caixa d'água na laje).
-Faltando peça no cardápio pra uma casa, o cardápio cresce (`casa.mjs` e esta lista), não a casa vira outra.
+1. AS FOTOS. `streetview.py` baixa os panoramas das ruas da 1ª fileira (um ponto a cada 15 m; com `SV_CONTADOR=<contador da
+   sessão>`: a cota do dia é uma só) e o satélite. A casa que o mapa não tem vai desenhada pelo satélite em
+   `arredores/<id>.contornos.json` (`contornos.py`). Depois:
+   `python3 ferramentas/blender/casas_fotos.py baixar <id> <pasta do Street View> <arquivo de fotos>` guarda, por casa, a
+   foto de frente, de quina dos dois lados, da calçada (olhando pra baixo) e o satélite de perto; e
+   `casas_fotos.py medidas <id> ...` faz, por casa, a `prancha_a.jpg` — a planta do satélite com a rua embaixo e a régua em
+   metros, e a fachada RETIFICADA (como uma foto de frente sem perspectiva) no plano da parede e no plano do muro, também
+   com a régua — e a `prancha_b.jpg` (as quatro fotos). As fotos do Google ficam só no arquivo de trabalho, nunca no
+   repositório.
+2. A FICHA, uma casa por vez, olhando as duas pranchas. "Você vai observar o espaço da casa, o tamanho da área da casa, o
+   formato do telhado, de acordo com o Google Maps, para poder modelar o tamanho e a altura dela. E o resto, você vai
+   desenhar [...] de acordo com as imagens do Street View" (dono). As medidas em metros são as da régua da planta: x da
+   ponta esquerda da parede da frente (a linha vermelha), pra direita de quem olha da rua; y pro fundo (na frente da parede
+   é negativo); z do chão. A ficha vai em `arredores/<id>.casa_a_casa.json`, gravada por
+   `python3 ferramentas/estadios/casas/gravar.py <id> <fichas>.json <arquivo de fotos>` (que põe junto a parede da frente e a
+   câmera das leituras); a chave é o número do prédio no `.osm.mjs` (as desenhadas vêm depois das do mapa).
+3. `aproximar_arredores.py <id>` (com `pedacos: []` quando nada anda) grava o mapa de perto, com o `id` de cada prédio, e
+   `perto: true` no `ajusteArredores` faz a cena ler ele. O prédio sem ficha sai por um modelo pelo tamanho e pelo tipo do
+   mapa; o lote onde o mapa não tem casa, por um modelo de casa de rua (`casas/modelos.mjs`).
+4. CONFERIR: `casas_fotos.py jogo <id> <pasta do Street View> <arquivo de fotos> <saída> --partes=1,2 [--antes=<pasta>]` põe a
+   cena do jogo na mesma câmera de cada foto e monta as folhas foto × jogo, 3 casas por folha. Corrigir a ficha até a casa
+   do jogo ser a da foto. `PARTES` (no ambiente do `vistas.js`) desenha só as partes pedidas.
+Faltando no cardápio o que uma casa tem, o cardápio cresce (o módulo da parte e `cardapio.mjs`), não a casa vira outra.
+
+PARTE 1, O FORMATO (`formato`; `casas/formato.mjs` e `casas/telhado.mjs`):
+- `corpo`: a planta em retângulos `[x0, x1, y0, y1]`, medidos na beira do telhado no satélite (a parede entra o beiral); a
+  união deles é a casa — em L, em T, cada telhado se encaixa no outro. Um retângulo com `h`, `andares` ou `telhado` próprios
+  (`{ "x0":…, "x1":…, "y0":…, "y1":…, "h":…, "telhado":… }`) é uma parte de outra altura. Sem `corpo`, vale o contorno do
+  mapa. Outras plantas: `circulo: [x, y, raio]`, `contorno_xy: [[x, y], …]` (o terreno torto), `giro: [graus, x, y]` (a casa
+  torta em relação à rua: o corpo gira em volta do ponto), `chanfro: {canto, m}` (a esquina cortada). `contorno_da: "parede"`
+  na casa: a medida já é a da parede (o prédio de laje sem beiral). `vazio: true`: o quintal sem casa.
+- `andares`, `pe` (o andar, piso a piso) ou `h` (a parede toda), `base` (o porão alto) e `niveis`, um por andar de baixo pra
+  cima: `h`, `recuo` (pra dentro da frente), `balanco` (pra fora, de `x0` a `x1`), `de`/`ate` ou `x0`/`x1` (só uma parte da
+  largura), `fundo` (só a parte da frente), `entra: {x0, x1, m, viga, colunas}` (a garagem ou a varanda aberta embaixo do
+  mesmo telhado), `sobra` (o que o andar de cima não cobre: um telhado `{forma…}`; ou `terraco`: o guarda-corpo),
+  `pilotis`, `arcada`.
+- `telhado`: `forma` (as 25 do cardápio: duas, quatro, tres, uma, piramide, borboleta, serra, mansarda, holandes,
+  meio_quadril, desencontrado, arco, curvo, cone, cupula, laje, laje_aba, embutido, terraco, laje_coberta…), `cumeeira`
+  paralela | travessa (à rua), `cumeeira_em` (0 a 1: fora do meio), `caimento` em % (barro 28 a 35, fibrocimento 8 a 15, metal
+  4 a 10), `beiral`, `beiral_oitao`, `testeira`, `telha` (o material: ceramica, colonial, romana, portuguesa, concreto,
+  shingle, fibro, metal, sanduiche, policarbonato, vidro, palha), `cai` (da uma água: frente, fundo, esq, dir), `vezes` (duas
+  águas em fila), `peitoril` (da laje e do terraço), `guarda`, e em cima dele `chamine`, `claraboia`, `trapeira`, `lanternim`,
+  `calha`.
+- `platibanda`: `forma` (reta, escalonada, frontao, curva, ondulada, recortada, balaustrada, cobogo, cornija, ameias), `h`,
+  `de`/`ate`.
+- `volumes`: o que sai do corpo (`t`): garagem, varanda (o alpendre; `telhado: "continua"` segue o da casa), sacada
+  (`andares: [1, 9]` repete no prédio), torre, bay, marquise, cobertura (reta, curva, arco, duas), tenda, escada, caracol,
+  degraus, rampa, pergolado, arrimo, guarita, edicula, puxadinho, caixa_escada, caixa_torre, caixa. As colunas têm nove tipos e
+  o guarda-corpo, oito.
+A altura sai da fachada retificada: o que se lê no plano da parede (y = 0) vale na parede; a peça mais pra trás ou mais pra
+frente se corrige pela distância da câmera: z = 2,5 + (z lido − 2,5) × (distância da peça ÷ distância do plano).
 
 ## O que conferir antes de entregar
 

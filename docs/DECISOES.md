@@ -21062,6 +21062,48 @@ havia contorno nenhum.
 - O andar de cada torre foi contado até onde a foto alcança (a folha vai até 30 m), e o resto, estimado.
 - O gerador não foi mexido.
 
+## As casas refeitas do zero, no passo a passo (25/12/2026)
+
+O dono, vendo as casas da 1ª fileira do Brinco de Ouro da rua: "As casas todas saindo lowpoly e nada a ver com a casa mesmo?" e
+"Você tá com preguiça de modelar casa por casa". Depois: "Adicione pelo menos mais 300 itens pro cardápio de casas ficar mais
+variado"; "Faça tudo em partes: primeiro o formato das casas, depois as cores, depois as janelas, depois a vegetação na frente
+(procurando umas 5 texturas cc0 pra ficar variado), depois o acabamento como grades, portões e etc"; "Também se atente a
+desenhar a calçada de forma fidedigna, eu quero o máximo de realismo"; "Adicione mais um passo que é replicar os itens da
+calçada: postes, bueiros, meio-fios, e quaisquer outros detalhes que estejam na calçada"; e, sobre o que havia: "o formato
+antigo das casas dos modelos antigos do estádio e do mapa 3d que existia devem ser descartados pra serem refeitos do zero com
+o passo a passo que citei acima", "salvando as imagens das casas pra consultar depois". E o que mede cada coisa: "Você vai
+observar o espaço da casa, o tamanho da área da casa, o formato do telhado, de acordo com o Google Maps, para poder modelar o
+tamanho e a altura dela. E o resto, você vai desenhar [...] de acordo com as imagens do Street View."
+
+**O que saiu.** O prédio da casa de antes (`ferramentas/estadios/casa.mjs`), as fichas de andares, térreo e cor (`casas.json`,
+`casas_revisao.json`, `fachadas.json`: saem de cada estádio quando ele é refeito; o Brinco já não tem) e, nos estádios sem
+ficha, as casas do mapa 3D antigo no modo chapado (`casas3d.js`, que agora só serve à página de teste da cidade 3D).
+
+**O motor novo** (`ferramentas/estadios/casas/`) monta a casa por partes, na ordem do passo a passo: 1 formato, 2 cores, 3
+janelas e portas, 4 vegetação da frente, 5 acabamento, 6 calçada, 7 itens da calçada. A parte 1 sai em "gesso", só a forma, e
+cada parte entra por cima. O cardápio de tudo que ele sabe desenhar é `casas/CARDAPIO.md`, e o mostruário
+(`casas/mostruario.js`) desenha cada item numa casinha pra conferir. Três fontes de casa: a medida casa por casa
+(`arredores/<id>.casa_a_casa.json`), o prédio do mapa sem ficha (um modelo pelo tamanho e pelo tipo que o mapa diz) e o lote
+sem prédio no mapa (um dos 14 modelos de casa de rua, sorteado pelo lugar).
+
+**As fotos de cada casa** (`ferramentas/blender/casas_fotos.py`): por casa da 1ª fileira, a foto de frente, de quina dos dois
+lados e da calçada, o satélite de perto (7 cm por pixel), a planta do satélite com a rua embaixo e a régua em metros, e a
+fachada retificada — a foto de frente sem perspectiva, com a régua, no plano da parede e no do muro. A altura do muro, cada
+janela e o portão se leem no metro. As fotos ficam só no arquivo de trabalho da sessão, fora do repositório (licença do
+Google); o programa refaz o arquivo quando precisar.
+
+**A parte 1, o formato**, tem 129 itens: 25 telhados (com a cumeeira, o caimento em %, o beiral, a testeira), o que vai em
+cima deles, 10 platibandas, os andares (recuado, em balanço, só de um lado, o térreo em pilotis ou em arcada, o porão alto),
+39 volumes (garagem, alpendre, torre, sacada, escada de fora, marquise, cobertura, tenda…), 9 colunas, 8 guarda-corpos e 14
+modelos de casa inventada. O caimento do barro ficou em 28 a 35%: antes a telha saía a 27 graus (51%), o dobro do real, e
+todo telhado de casa parecia uma tenda.
+
+**O piloto é o Brinco de Ouro**: 44 casas da 1ª fileira com a planta, o telhado, os andares e as partes medidos no satélite e
+na fachada retificada (o sobrado de tijolo da Avenida Imperatriz com a sacada embutida, o prédio moderno da Guarani com o
+terraço e a marquise preta, a escola com o letreiro avançado e a quadra de arco, o restaurante redondo, o ginásio do clube com
+os cinco telhados em fila…). As folhas foto × jogo da maquete conferem casa por casa. A cena do jogo fica com a imagem de
+antes até as cores (a parte 2) entrarem.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
