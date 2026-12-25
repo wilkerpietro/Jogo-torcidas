@@ -11,11 +11,11 @@
      escudos brancos (externa 1).
    ESTIMADO: as alturas; a parede de fora (não há foto da rua: fica pro Street View); em que torres a luz está; os lugares das
    torcidas e as entradas, que são leitura minha. */
-import { POLI, dentro, letraEm } from '../medir.mjs';
+import { PATIO, dentro, letraEm } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZ = '#5fa8dc', AZ2 = '#549dd2', AZE = '#3f80bb', MURO = '#5f9fd6', ESC = '#2f62ae', BRANCO = '#eef0ee', CLARO = '#5fb0dc', MARINHO = '#232a55', OURO = '#d3a13c', PISO = '#a79f92';
 const R = (a, b) => ({ a, b, r: 0.5 });
-const TERRENO = POLI([[70.8, 49.8], [-69.8, 49.8], [-69.8, -63], [37.4, -63], [70.8, -52]], 71, 50), QUADRO = R(72, 65);
+const TERRENO = PATIO([[A(62.6, -35.4) - 360, A(62.6, 37.5), 'u', 62.6], [A(63.4, 40.4), A(-64, 40.4), 'v', 40.4], [A(-61.7, 37.5), A(-61.7, -38.8), 'u', -61.7], [A(-62, -43), A(37.4, -43), 'v', -43]], [-69.8, 70.8, -57, 49.8]), QUADRO = R(72, 65);
 const FACE = [[11, AZ], [40, BRANCO]];
 /* o degrau azul, com a beira dourada das escadas nas pontas (`p` metros de cada lado) */
 const DEG = { cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.25, semCadeiras: true, espelhoPintado: true, reto: true, corredor: 0, vomitorios: false, corredorFrente: 0.6, corMureta: ESC, corFachada: MURO, corLado: MURO, corEscada: OURO, passoFileira: 0.85 };

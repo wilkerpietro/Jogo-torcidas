@@ -18,3 +18,4 @@
 | Castelão de São Luís | (-148; 0), a curva da esquerda | (0; -136), a entrada principal | (148; 0), a curva da direita | leitura minha |
 | Mangueirão | Remo: (-165; 81) e (-33; 156). Paysandu: (187; -31) e (46; -153) | (a mesma coluna) | jogo do Remo: (68; -149); do Paysandu: (-54; 151) | marcas do dono, 3,8 m a menos em v (o meio do campo novo) |
 | Curuzu | (72; -42), o portão do pátio | (68; 52), a esquina da avenida | (-71; 0), o portão da rua da esquerda | leitura minha |
+| Colina | (-5; -54), a entrada do painel | (-80; -46), a torre do estacionamento | (80; 0), a rua do norte | leitura minha |

@@ -44,3 +44,9 @@ export const POLI = (pts, a, b) => ({ forma: 'raios', a, b, raios: Array.from({ 
 const L5 = { A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'], P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'], Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'], S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
   N: ['10001', '11001', '10101', '10101', '10011', '10001', '10001'], D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'], U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'], C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'] };
 export const letraEm = (c, x, y) => { const g = L5[c]; if (!g || x < 0 || x >= 1 || y < 0 || y >= 1) return false; return g[6 - Math.floor(y * 7)][Math.floor(x * 5)] === '1'; };
+/* O PÁTIO de um estádio de arquibancadas soltas: o piso que vai até o pé de cada arquibancada (`lados`: [de, ate, eixo, valor], em
+   graus, e a linha da frente dela: 'u' ou 'v' = valor) e, nos vãos dos cantos, até o muro (`caixa`: [u0, u1, v0, v1]). Ele não
+   pode passar por baixo dos degraus: o jogo tira a linha do alambrado de onde o piso acaba */
+export const PATIO = (lados, [u0, u1, v0, v1]) => ({ forma: 'raios', a: u1, b: v1, raios: Array.from({ length: 720 }, (_, i) => { const g = i / 2, c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180);
+  const l = lados.find(([de, ate]) => { const x = (((g - de) % 360) + 360) % 360; return x <= ate - de; });
+  const r = l ? (l[3] + Math.sign(l[3]) * 0.15) / (l[2] === 'u' ? c : s) : Math.min(c > 1e-9 ? u1 / c : c < -1e-9 ? u0 / c : 1e9, s > 1e-9 ? v1 / s : s < -1e-9 ? v0 / s : 1e9); return Math.round(r * 100) / 100; }) });
