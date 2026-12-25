@@ -3,6 +3,8 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # (`tinta`: 1 ou 2, a cor que quem usa a peça escolhe)
+    'luz_am': dict(cor='#d98a10', asp=0.3, luz='#ff9a10', forca=1.0), 'fruta_vd': dict(cor='#6f9a35', asp=0.5), 'fruta_vm': dict(cor='#b3241c', asp=0.4), 'fruta_mg': dict(cor='#4b1f4a', asp=0.45), 'coco': dict(cor='#5f8f3a', asp=0.5), 'milho': dict(cor='#e4b92f', asp=0.6), 'oleo': dict(cor='#8a6420', asp=0.1), 'folhas': dict(cor='#3f7034', asp=0.8), 'flor_rs': dict(cor='#d9447c', asp=0.7), 'flor_lx': dict(cor='#8a4fb0', asp=0.7),
+    'balde': dict(cor='#7f9aa8', asp=0.5), 'terra_p': dict(cor='#4b3526', asp=1.0), 'bronze': dict(cor='#5d4a2c', asp=0.4, met=0.8), 'saco_ci': dict(cor='#b9b2a2', asp=0.95), 'pano_velho': dict(cor='#6d4a3d', asp=1.0), 'azulejo_p': dict(cor='#9fb9c9', asp=0.3),
     'saco_az': dict(cor='#22466f', asp=0.45), 'papelao': dict(cor='#a07d52', asp=0.95), 'granito': dict(cor='#4a4846', asp=0.35), 'telha': dict(cor='#a5502f', asp=0.9), 'telha2': dict(cor='#934427', asp=0.9), 'areia_p': dict(cor='#c2a678', asp=1.0),
     'lona3': dict(cor='#b3201b', asp=0.85), 'lona': dict(cor='#1d5fa8', asp=0.85, tinta=1), 'lona2': dict(cor='#f0efe9', asp=0.85, tinta=2),
     # a torcida e a cavalaria (`imagem`: a estampa que quem usa der)

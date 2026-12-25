@@ -624,7 +624,8 @@ def exportar_glb(caminho, ob):
                               export_apply=True, export_yup=True, export_texcoords=True,
                               export_normals=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
-                              export_draco_position_quantization=14, export_draco_normal_quantization=8,
+                              export_draco_position_quantization=17,      # (com 14, a posição arredondava em 1,2 cm: o letreiro afundava na chapa)
+                              export_draco_normal_quantization=8,
                               export_draco_texcoord_quantization=10)
 
 CHAO = ('asfalto', 'calcada', 'intertravado', 'terra', 'grama', 'paralelepipedo', 'viela', 'quadra', 'quadra_az', 'concreto')

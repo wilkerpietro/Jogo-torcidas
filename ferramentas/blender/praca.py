@@ -213,6 +213,9 @@ P.placa_de_rua(K, M, PX0 + 0.6, Y(PY0 + 0.6), 'PRAÇA DO BAIRRO')
 # ---------------------------------------------------------------------
 # o que o jogo precisa: os pontos da praça de sempre, ajustados ao que dá pra andar
 # ---------------------------------------------------------------------
+import ambiente
+ambiente.fechar_bordas(K, M, rnd)
+ambiente.mobiliar(K, M, rnd, 'medio' if VAR != 'c' else 'popular', 13, 5, [(770, 530, 205), (200, 487, 60), (1316, 493, 60), (762, 935, 60), (796, 131, 60)])
 ob = K.terminar('praca_' + VAR)
 anda, alt, piso_g = B.grades(K)
 

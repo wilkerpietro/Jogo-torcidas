@@ -20,6 +20,7 @@ import bpy
 import base as B, pecas as P
 from pecas import Quadro
 from quarteirao import Bairro
+import ambiente
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['f2-a', '.']
 CENA, SAIDA = args[0], args[1]; FAM, VAR = CENA.split('-'); os.makedirs(SAIDA, exist_ok=True)
@@ -280,15 +281,11 @@ def m3():
         poli(arco(107, 40, 4.2, 4.2, 0, 2 * math.pi, 20)[:-1], Z + .004, 'grama'); K.caixa(107, Y(40), HC, 1.4, 1.4, 1.8, M['concreto']); K.cilindro(107, Y(40), HC + 1.8, .32, 1.7, M['ferro'], lados=8, r2=.16); K.cilindro(107, Y(40), HC + 3.45, .17, .3, M['ferro'], lados=8); fecha(quad(106.2, 107.8, 39.2, 40.8), 2.5)
     elif VAR == 'b':
         # a feira livre: as barracas de lona em duas fileiras, os caixotes, a kombi e o caminhãozinho
-        cores = ('lona_az', 'lona_vm', 'lona_vd', 'branco')
+        feira = ('barraca_frutas', 'barraca_pastel', 'barraca_coco', 'barraca_frutas', 'barraca_flores', 'barraca_celular', 'barraca_acai', 'barraca_frutas', 'barraca_brinquedos', 'barraca_milho', 'camelo'); cores = (M['lona_az'], M['lona_vm'], M['lona_vd'], M['laranja'], None)
         for j, y in enumerate((33.5, 47.0)):
-            for i in range(9):
-                x = 15 + i * 10.4
-                if (j == 0 and i in (4,)) or (j == 1 and i in (4, 5)): continue
-                Q = Quadro(K, x, Y(y + (1.2 if not j else -1.2)), 0.0 if not j else math.pi, HC); Q = Quadro(K, x if not j else x + 4.2, Y(y), 0.0 if not j else math.pi, HC); [Q.tubo((a, b_, 0), (a, b_, 2.3), .025, M['ferro_br'], 4) for a in (.05, 4.15) for b_ in (0, 2.0)]; Q.caixa(2.1, .6, .75, 4.1, 1.2, .06, M['madeira']); [Q.caixa(a, .6, 0, .07, 1.1, .75, M['madeira']) for a in (.3, 3.9)]
-                c = M[cores[(i + j) % 4]]; Q.quad((-.2, -.7, 2.15), (4.4, -.7, 2.15), (4.4, 1.0, 2.75), (-.2, 1.0, 2.75), c); Q.quad((-.2, 1.0, 2.75), (4.4, 1.0, 2.75), (4.4, 2.3, 2.25), (-.2, 2.3, 2.25), c); Q.quad((-.2, -.7, 1.95), (4.4, -.7, 1.95), (4.4, -.7, 2.15), (-.2, -.7, 2.15), M['branco'])
-                for k in range(8): Q.caixa(.45 + (k % 4) * 1.06, .3 + (k // 4) * .6, .81, .95, .5, .16, M['madeira']); Q.caixa(.45 + (k % 4) * 1.06, .3 + (k // 4) * .6, .97, .85, .4, .07, M[('laranja', 'lona_vd', 'vermelho', 'amarelo', 'folha', 'tijolo')[(k + i * 3 + j) % 6]])
-                Q.bloqueia(0, 0, 4.2, 1.3, 1.0)
+            for i in range(10):
+                if (j == 0 and i == 4) or (j == 1 and i in (4, 5)): continue
+                n = feira[(i + j * 4) % len(feira)]; peca(n, 14 + i * 9.8, y, -math.pi / 2 if not j else math.pi / 2, cores[(i + 2 * j) % 5] if n in ('barraca_frutas', 'camelo') else None)
         peca('banca_caldo', 84, 27.9 + 1.5, -math.pi / 2); peca('kombi', 100, 28.6, 0.0); peca('caminhao_madeira', 18, 28.3, 0.0); [P.sacos_de_lixo(K, M, x, Y(52), 4) for x in (52, 98)]
     else:
         # os trailers de lanche e o varal de lâmpada
@@ -455,6 +452,9 @@ BASE = {'rm': 'rua-media', 'rn': 'rua-nobre', 'ct': 'ct', 'cp': 'casa-piscina'}.
 # ---------------------------------------------------------------------
 # a ficha: os pontos do jogo no chão livre mais perto, e ligados entre si
 # ---------------------------------------------------------------------
+ambiente.fechar_bordas(K, M, rnd)
+TEMA = {'f2': ('popular', 7, 2), 'f3': ('popular', 12, 0), 'f4': ('popular', 13, 3), 'm1': ('medio', 5, 7), 'm2': ('medio', 11, 5), 'm3': ('medio', 5, 5), 'rm': ('medio', 15, 0), 'rn': ('medio', 11, 0), 'n1': ('medio', 5, 6), 'n2': ('comercio', 13, 4), 'n3': ('medio', 7, 2), 'ct': ('comercio', 7, 6), 'cp': ('popular', 4, 0)}[FAM]
+ambiente.mobiliar(K, M, rnd, *TEMA, livres=[(*p, 60) for p in [nosso, deles, se, so] + list(fug) + list(pmp)] + ([(960, 600, 150), (960, 420, 130)] if FAM == 'cp' else []), so_calcada=FAM not in ('f3', 'f2', 'cp'))
 ob = K.terminar(ARQ); anda, alt, piso = B.grades(K)
 import numpy as np
 corpo = anda.copy(); corpo[1:] &= anda[:-1]; corpo[:-1] &= anda[1:]; corpo[:, 1:] &= anda[:, :-1]; corpo[:, :-1] &= anda[:, 1:]
@@ -480,12 +480,12 @@ if FAM == 'ct':
 dados = dict(id=BASE + '-' + VAR, base=BASE, nome=NOMES[FAM]['abc'.index(VAR)], largura=B.W_PX, altura=B.H_PX, celula=B.CEL, mascara=B.mascara_txt(anda), alturas=B.rle_txt(alt), pisos=B.rle_txt(piso), postes=[[round(x * B.PX), round(-y * B.PX), round(xl * B.PX), round(-yl * B.PX)] for x, y, xl, yl in [p[:4] for p in K.postes]],
              spawns=spawns, entradas=entradas, fugas=[dict(**livre(p, 'fuga'), raio=34) for p in fug], pmPostos=[livre(p, 'PM') for p in pmp], escala=B.PX)
 arq = os.path.join(SAIDA, ARQ); json.dump(dados, open(arq + '.json', 'w'), ensure_ascii=False); B.exportar_glb(arq + '.glb', ob); print('TRIANGULOS', sum(len(p.vertices) - 2 for p in ob.data.polygons), '| anda-se em %d%%, solto %d%%' % (100 * visto.mean(), 100 * (corpo.astype(int) - visto).clip(0).mean()))
-if FAM == 'm1':          # a briga pequena, só na rua do parque: o mesmo modelo, com a máscara fechada fora da rua
-    so_rua = anda.copy(); so_rua[:int(61 * 13 / 8)] = 0; so_rua[int(75.4 * 13 / 8):] = 0; visto = visto & so_rua
+if FAM == 'm1':          # a briga pequena, só na rua do parque: o mesmo modelo e o mesmo chão, com os bondes na rua
+    so_rua = anda
     p = lambda x: livre((x, 880), 'rua'); json.dump(dict(dados, id='bairro-m1-rua-' + VAR, base='bairro-m1-rua', nome='Rua do parque', modelo_de=ARQ, mascara=B.mascara_txt(so_rua), fugas=[dict(**p(x), raio=34) for x in (20, 1516)], pmPostos=[p(614), p(1229)],
         spawns=[dict(spawns[0], **p(307)), dict(spawns[1], **p(952))], entradas=[dict(entradas[0], **p(1505)), dict(entradas[1], **p(31))]), open(os.path.join(SAIDA, 'bairro_m1_rua_%s.json' % VAR), 'w'), ensure_ascii=False)
-if FAM == 'n3':          # o barzinho do society: o mesmo modelo, só o pátio e a rua
-    patio = anda.copy(); patio[:int(46.2 * 13 / 8)] = 0; visto = visto & patio; p = lambda x, y: livre((x, y), 'pátio'); json.dump(dict(dados, id='bairro-n3-bar-' + VAR, base='bairro-n3-bar', nome='Barzinho do society', modelo_de=ARQ, mascara=B.mascara_txt(patio), fugas=[dict(**p(x, 889), raio=34) for x in (20, 1516)], pmPostos=[p(614, 740), p(1229, 889)],
+if FAM == 'n3':          # o barzinho do society: o mesmo modelo e o mesmo chão, com os bondes no pátio
+    patio = anda; p = lambda x, y: livre((x, y), 'pátio'); json.dump(dict(dados, id='bairro-n3-bar-' + VAR, base='bairro-n3-bar', nome='Barzinho do society', modelo_de=ARQ, mascara=B.mascara_txt(patio), fugas=[dict(**p(x, 889), raio=34) for x in (20, 1516)], pmPostos=[p(614, 740), p(1229, 889)],
         spawns=[dict(spawns[0], **p(307, 889)), dict(spawns[1], **p(845, 720))], entradas=[dict(entradas[0], **p(1496, 889)), dict(entradas[1], **p(40, 889))]), open(os.path.join(SAIDA, 'bairro_n3_bar_%s.json' % VAR), 'w'), ensure_ascii=False)
 if FAM == 'cp':
     pontos = [('DECK, LADO DA CASA', (890, 260)), ('CHURRASQUEIRA', (1090, 300)), ('BEIRA DA PISCINA', (870, 460)), ('ESPREGUIÇADEIRAS', (1076, 400)), ('NA VARANDA', (826, 330))]; abrigo = livre((1150, 460), 'abrigo')

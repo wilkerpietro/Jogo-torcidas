@@ -169,6 +169,46 @@ cel('card_camisa', 224, 160, cardapio('CAMISAS', [('Adulto', '50'), ('Infantil',
 texto('revista_br', 'REVISTA', 300, 60, BR); texto('entrada', 'ENTRADA', 300, 56, BR, VD); texto('bilheteria', 'BILHETERIA', 330, 56, BR, AZ); texto('visitante', 'VISITANTE', 300, 56, PT, AM)
 texto('banheiro', 'SANITÁRIO', 224, 48, BR); texto('estacionamento', 'ESTACIONAMENTO', 420, 52, PT, AM); texto('entulho_tel', 'ENTULHO  3200-0000', 420, 52, PT, None, 'e'); texto('pipoca', 'PIPOCA', 256, 64, VM); texto('caldo', 'CALDO DE CANA', 330, 52, VD)
 
+# ---- a rua fechada, a feira, a praça, a rua (25/12/2026) ----
+LJ, CR, MR = (228, 96, 24, 255), (250, 236, 200, 255), (96, 50, 24, 255)
+texto('rua_fechada', 'RUA FECHADA', 420, 72, PT, AM); texto('desvio', 'DESVIO', 256, 72, BR, LJ); texto('nao_passe', 'NÃO ULTRAPASSE', 420, 56, PT, AM, 'e'); texto('evento', 'EVENTO', 256, 72, PT, AM)
+def barras():                                               # as barras do gradil, vazadas (o gradil leve é uma chapa só)
+    im, d = nova(256, 128, (170, 175, 178, 0))
+    for k in range(17): x = (k + .5) * 256 * S / 17; d.rectangle((x - 2.0 * S, 0, x + 2.0 * S, 128 * S), fill=(168, 173, 176, 255)); d.rectangle((x - 2.0 * S, 0, x - .8 * S, 128 * S), fill=(206, 210, 212, 255))
+    return im
+cel('barras_gradil', 256, 128, barras)
+for nome, tit, it, f, c in (('card_pastel', 'PASTEL', [('Carne', '10'), ('Queijo', '9'), ('Caldo', '7')], (244, 178, 30, 255), (120, 20, 16, 255)), ('card_coco', 'COCO GELADO', [('Unidade', '8'), ('Garrafa', '15')], VD, BR), ('card_churros', 'CHURROS', [('Leite', '8'), ('Choco', '8')], MR, CR), ('card_frutas', 'FRUTAS', [('Banana', 'dz 8'), ('Manga', '3 p/ 5'), ('Laranja', 'dz 10')], BR, (20, 110, 50, 255)),
+                          ('card_milho', 'MILHO VERDE', [('Espiga', '7'), ('Pamonha', '9'), ('Curau', '8')], (250, 214, 70, 255), (30, 90, 40, 255)), ('card_acai', 'AÇAÍ', [('300 ml', '12'), ('500 ml', '17')], (84, 26, 96, 255), BR), ('card_flores', 'FLORES', [('Vaso', '20'), ('Buquê', '35')], (246, 214, 224, 255), (150, 30, 80, 255)), ('card_celular', 'CELULAR', [('Capinha', '15'), ('Película', '10'), ('Fone', '25')], (20, 24, 40, 255), (90, 220, 250, 255))): cel(nome, 224, 160, cardapio(tit, it, f, c))
+texto('jornais', 'JORNAIS E REVISTAS', 420, 56, BR, (30, 70, 60, 255), 'e'); texto('chaveiro', 'CHAVEIRO', 300, 56, PT, AM); texto('taxi_ponto', 'PONTO DE TÁXI', 330, 48, PT, BR); texto('vende', 'VENDE-SE', 256, 72, VM, BR); texto('aluga', 'ALUGA-SE', 256, 72, AZ, BR); texto('hidrante', 'H', 48, 48, BR, VM)
+def pare():
+    im, d = nova(160, 160); c = 80 * S; P = lambda r: [(c + r * S * math.cos(math.pi / 8 + k * math.pi / 4), c + r * S * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]; d.polygon(P(80), fill=BR); d.polygon(P(74), fill=VM); escreve(d, 'PARE', 22 * S, 56 * S, 138 * S, 104 * S, BR); return im
+cel('pare', 160, 160, pare)
+def proibido():
+    im, d = nova(128, 128); d.ellipse((2 * S, 2 * S, 126 * S, 126 * S), fill=VM); d.ellipse((18 * S, 18 * S, 110 * S, 110 * S), fill=BR); escreve(d, 'E', 42 * S, 32 * S, 86 * S, 96 * S, PT); d.line((30 * S, 30 * S, 98 * S, 98 * S), fill=VM, width=13 * S); return im
+cel('proibido', 128, 128, proibido)
+def relogio():
+    im, d = nova(128, 128); d.ellipse((2 * S, 2 * S, 126 * S, 126 * S), fill=(30, 32, 34, 255)); d.ellipse((8 * S, 8 * S, 120 * S, 120 * S), fill=(244, 242, 232, 255)); c = 64 * S
+    for k in range(12): a = k * math.pi / 6; d.line((c + 46 * S * math.sin(a), c - 46 * S * math.cos(a), c + 54 * S * math.sin(a), c - 54 * S * math.cos(a)), fill=PT, width=4 * S)
+    d.line((c, c, c + 26 * S, c - 16 * S), fill=PT, width=6 * S); d.line((c, c, c - 6 * S, c - 44 * S), fill=PT, width=4 * S); return im
+cel('relogio', 128, 128, relogio)
+def tabuleiro():
+    im, d = nova(128, 128, (206, 196, 176, 255)); p = 14 * S
+    for j in range(8):
+        for i in range(8):
+            if (i + j) % 2: d.rectangle((8 * S + i * p, 8 * S + j * p, 8 * S + i * p + p, 8 * S + j * p + p), fill=(60, 56, 52, 255))
+    return im
+cel('tabuleiro', 128, 128, tabuleiro)
+def cartazete(l1, l2, l3, f, c):
+    def fn(): im, d = nova(128, 176, f); escreve(d, l1, 8 * S, 12 * S, 120 * S, 52 * S, c); escreve(d, l2, 8 * S, 66 * S, 120 * S, 112 * S, c, 'e'); escreve(d, l3, 8 * S, 130 * S, 120 * S, 164 * S, c, 'e'); return im
+    return fn
+for i, a in enumerate((('BAILE', 'SÁBADO 22H', 'ENTRADA 20', (250, 220, 40, 255), PT), ('FORRÓ', 'DOMINGO', 'NA PRAÇA', (230, 60, 40, 255), BR), ('AULAS', 'VIOLÃO', '3200-0000', (240, 240, 236, 255), AZ), ('PROCURA-SE', 'GATO', 'RECOMPENSA', BR, PT))): cel('cartaz%d' % i, 128, 176, cartazete(*a))
+def capas():                                                # as capas da banca: blocos de cor, sem título nenhum
+    im, d = nova(256, 128, (60, 58, 56, 255)); R = random.Random(5)
+    for j in range(3):
+        for i in range(9): x, y = 6 + i * 27.6, 5 + j * 41; c = tuple(R.randrange(60, 250) for _ in range(3)); d.rectangle((x * S, y * S, (x + 24) * S, (y + 37) * S), fill=(*c, 255)); d.rectangle(((x + 2) * S, (y + 3) * S, (x + 22) * S, (y + 9) * S), fill=BR); d.ellipse(((x + 6) * S, (y + 13) * S, (x + 18) * S, (y + 27) * S), fill=(*[int(k * .5) for k in c], 255))
+    return im
+cel('capas', 256, 128, capas)
+
 def pacote():
     ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:

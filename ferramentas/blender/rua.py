@@ -294,6 +294,9 @@ else:
 # ---------------------------------------------------------------------
 # o que o jogo precisa: os pontos do combate (os da cena antiga, em px), a máscara
 # ---------------------------------------------------------------------
+import ambiente
+ambiente.fechar_bordas(K, M, rnd)
+ambiente.mobiliar(K, M, rnd, {'a': 'popular', 'b': 'comercio', 'c': 'popular'}[VAR], 15, 0, [(90, 512, 110), (1446, 512, 110), (880, 512, 60)])
 ob = K.terminar('rua_' + VAR)
 anda, alt, piso = B.grades(K)
 

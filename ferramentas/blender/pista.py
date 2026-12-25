@@ -207,6 +207,9 @@ for a, b in zip(pts, pts[1:]):
 # ---------------------------------------------------------------------
 # o que o jogo precisa
 # ---------------------------------------------------------------------
+import ambiente
+ambiente.fechar_bordas(K, M, rnd)
+ambiente.mobiliar(K, M, rnd, 'popular', 8, 5, [(90, 512, 90), (1446, 512, 90)])
 ob = K.terminar('pista')
 anda, alt, piso = B.grades(K)
 
