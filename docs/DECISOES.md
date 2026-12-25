@@ -19416,6 +19416,94 @@ serviu pra ver os pórticos de trás do tobogã. A zip_externa_2 é um desenho e
   `vista` da frente da social, olhando o tobogã, como a foto de dentro de oeste.
 - O gerador não foi mexido.
 
+## Arena MRV pelas fotos do dono (24/12/2026)
+
+A ficha (`ferramentas/estadios/fichas/estadio-arena-mrv.mjs`) foi refeita pelas 4 fotos de dentro e 4 de fora que o dono
+mandou e pelo satélite (perto, a 3 px/m, e longe, a 1 px/m, já no quadro da ficha). A primeira versão (15/11/2026) tinha
+saído só do satélite e da lista de setores. Os raios das arquibancadas não mudaram (a máscara do chão e as frações do
+`jogo` continuam valendo); mudaram o telhado, a fachada, as cadeiras, os telões, o em volta e a cena dos arredores.
+
+**O que as fotos e o satélite mostraram**
+
+- O telhado tem 64 listras brancas e cinzas, desenhadas por regra: 11 faixas paralelas de 10,3 m em cada lateral, 7 de
+  10,6 m em cada fundo e um leque de 7 gomos em cada canto, com o centro no canto (±56,6; ±37,1). A listra do meio de cada
+  lateral e de cada fundo é cinza; a do meio de cada canto é branca — é nela que fica o escudo, na fachada. A abertura tem
+  127 x 92 m, de cantos quase vivos, com a faixa clara de policarbonato em volta e a passarela branca dos refletores na beira.
+- O satélite é oblíquo: a abertura aparece deslocada 25 m pra +u e 10,9 m pra +v. O "escudo pintado no telhado" do canto
+  sul-sudeste é o escudo da fachada visto de lado (por isso não entrou no telhado).
+- As alturas saíram das duas fotos de dentro tiradas do lance de cima da lateral oeste (a de dia, de 2024, e a da noite):
+  a câmera de cada uma foi calibrada pelas linhas do gramado (solvePnP com varredura da focal, erro de 1,6 px), e as duas,
+  sozinhas, põem a beira de baixo da passarela dos refletores a 46 m do gramado (a primeira medida, pelo deslocamento no
+  satélite, tinha dado 40,5 m). A última fileira do lance de cima cai uns 2 m abaixo dos 34 m da ficha nas duas fotos.
+- A fachada: as listras descem do telhado num ombro redondo e caem em pé até o deque; as brancas chegam ao chão, as cinzas
+  param a uns 15 m e debaixo delas ficam as entradas de vidro escuro (com xis de aço na frente). O escudo do clube com a
+  estrela dourada no meio de cada canto. Em volta, um deque de uns 8 m com parapeito branco.
+- Dentro: três níveis (o de baixo sem boca; o intermediário com três fileiras na frente dos camarotes de vidro; o de cima,
+  o maior, com as caixas das bocas encostadas na frente do lance). As cadeiras são um mosaico de branco, cinza-claro,
+  cinza-escuro e um pouco de dourado (o de cima escurece pro fundo). No lance de cima do canto sul-sudeste, o monograma CAM
+  em cadeiras pretas; no fundo sul inteiro, listras pretas e cinza-claras no rumo das escadas. O lance de baixo do fundo
+  sul também tem cadeira (a ficha antiga deixava sem). Os telões ficam pendurados debaixo da faixa clara: um sobre o fundo
+  sul, do lado oeste; o outro no fundo norte, perto do meio.
+
+**O que mudou (com as medidas)**
+
+- Telhado: as 64 listras pela regra acima (`LISTRAS`, divisões perpendiculares à beira, `normal: true`); a faixa clara de
+  ABERTURA (a 63,5; b 46; r 4) a FAIXA (18,4 m do centro do canto), clara por cima e escura por baixo como o resto do forro
+  (nas fotos de dentro não se vê forro claro), com as treliças brancas e a passarela de 3,5 m com a fila de refletores; o
+  forro escuro com uma treliça em cada divisa de listra; o ombro e a fachada em pé inteiros (opacos) na vista de cima.
+- Alturas: a beira da abertura a 46 m; o resto do perfil subiu na mesma proporção (x 1,136): faixa 45,5, topo 43,6, ombro
+  41,9 e 37,2, beira da fachada 30,7 m, vidro até 14,8 m. Entre a última fileira e o telhado, um fundo escuro atrás do
+  corredor do alto (sem ele, a face de dentro do ombro listrado aparecia por cima das cadeiras, e nas fotos ali é escuro).
+- Fachada: as listras em pé e o vidro escuro debaixo das cinzas; o escudo (CAM, preto) com a ponta e a estrela dourada no
+  meio de cada canto, de 16,5 a 28,4 m. Tirado o letreiro com o nome comercial que a ficha antiga pintava no telhado.
+- Cadeiras: o mosaico em sorteio (lance de baixo mais claro; no intermediário e no de cima o escuro vai de 16% a 40% da
+  frente pro fundo). O desenho do fundo sul foi posto pela beira de dentro do lance (t, em metros): o monograma de t 303,5
+  a 339 (a diagonal do canto, t 337, cai na beira esquerda dele na foto de dia; v -26, na direita), de 6% a 90% da rampa,
+  com a oval de contorno grosso, o C de dentro e o A e o M em traços; as listras de 3,5 m do monograma até o canto oeste.
+- Escadas e bocas do lance de cima: 40 blocos na volta (uma escada a cada 13,9 m na beira de dentro); a caixa da boca no
+  meio de um bloco sim e outro não (20 caixas), como na foto do gramado da lateral leste.
+- Telões: 14 x 8,2 m, de 30,8 a 39 m. O do fundo sul de v 7 a 21, com os quatro cantos dele levados da foto de dia até o
+  plano do telão pela câmera calibrada; o do fundo norte em v 12 (estimado pela foto aérea de fora).
+- Em volta (cena do estádio): o deque de 8 m com o parapeito branco (com a abertura das escadas do meio do lado sul), o
+  gramado dos taludes, a esplanada em cima do estacionamento a oeste (pelo polígono do mapa), o prédio comprido da TV
+  (127 x 25 m, pelo polígono do mapa), a mata a noroeste, as palmeiras debaixo da beira do deque do lado sul-sudoeste e as
+  ruas. A câmera da vista de perto é a da foto de dia (1,5 m mais alta, pra não entrar nas cadeiras).
+- Arredores (`ajusteArredores`): o sólido é a fachada e o calçadão é o deque (8 m); o gramado e as palmeiras; o prédio da TV
+  com 9 m e a cor das fotos; e nenhuma casa inventada onde o satélite não tem casa: os taludes entre o deque e as ruas
+  Margarida Assis Fonseca, Evangelina Prates e a via marginal, a faixa de talude e alças entre a marginal e a avenida, e a
+  quadra do outro lado da Evangelina (de u -100 a 152), onde entraram um prédio comercial de telhado escuro (84 x 44 m), um
+  galpão branco (50 x 25 m), um estacionamento e uma faixa de mata, ao lado do prédio escuro e do galpão que vêm do mapa.
+  De 382 casas inventadas, ficaram 273. As entradas continuam as marcas do dono.
+- Torcidas: o `jogo` não mudou e segue as marcas do dono (a primeira torcida da casa no fundo norte; a visitante pelo canto
+  sul-sudeste).
+
+Conferido: "estadio-arena-mrv chão: um só · marcadores fora da ilha maior: nenhum" (escala 8,715 px/m, a mesma de antes) e
+"estadio-arena-mrv arredores · 2392×2632 · 4.866 px/m · 273 lotes, 273 casas, 0 falhas · ... · caminho até o portão:
+todos". O gerador não mudou.
+
+**Fotos descartadas**
+
+- A externa 2 do pacote (`descartadas/zip_externa_2`), como o dono pediu: não foi usada.
+- A externa 3 do pacote: é uma ilustração (pintura do projeto), não foto — as proporções não valem.
+- A interna 5 da web (obra, sem cadeiras) e a externa 5 da web (da época da obra) serviram só pra estrutura, nunca pras
+  cores nem pro em volta.
+
+**O que ainda fica diferente**
+
+- Os xis de aço na frente das entradas de vidro não entraram; o monograma é simplificado (oval, C, A e M em traços).
+- O telão do fundo norte está em posição estimada (nenhuma foto de dentro mostra o fundo norte de frente).
+- A altura da fachada não foi medida direto: subiu junto com o telhado, na proporção da beira da abertura.
+- A última fileira do lance de cima fica a 34 m (nas fotos, uns 2 m mais baixa): mudar os anéis mexeria no jogo.
+- O terreno é plano na ficha: na verdade a esplanada oeste fica em cima do estacionamento e, do lado sul-sudoeste, o deque
+  fica alto, em cima de pilotis com as palmeiras embaixo. Nos arredores, o estacionamento sai como um prédio cinza (é um
+  prédio do mapa), e não como a praça clara que o satélite mostra em cima dele.
+- Nas fotos, as faixas da Galoucura ficam no lance de baixo do fundo sul; o `jogo` segue as marcas do dono.
+- As placas e propagandas continuam genéricas; o nome comercial não aparece pintado em lugar nenhum.
+
+**Na integração (25/12/2026), pelo teste das cenas.**
+- *Os escalões da casa fora do corredor.* O assado avisou "bonde na beira do lance: mandante1 (-0.5 m), mandante3 (-0.5 m)". Com `fracao` 0.4, o 1º e o 3º escalão caíam no corredor entre o lance de baixo e o de cima, com a faixa atrás do bonde. Com 0.17, os dois ficam no meio do lance de baixo, e o aviso passou a "nenhum".
+- *A praça do sul.* Nos arredores, o 2º escalão da casa (o Esquadrão, que chega pelo nordeste e entra pelo portão do canto sudeste) ainda estava na rua quando a nossa torcida acabou de entrar: 50 de 65, em três rodadas seguidas. O caminho que o jogo mandava seguir tinha 690 m. O funil de grades do portão 1 corta o deque do leste de ponta a ponta (o deque tem 8 m e o funil, 14), e entre a Evangelina Prates e o deque não havia acesso até a alça do sudoeste. Assim o bonde descia a Margarida Assis Fonseca, passava a 50 m do portão dele do lado de fora do talude murado, ia pela Evangelina até a alça e voltava pelo deque. Pelo satélite, entre u −58 e 16 o deque desce para a Evangelina por uma praça calçada, com dois canteiros e a caixa escura da escada. No canto sudeste é talude murado, sem acesso. A praça entrou na ficha como chão (`ajusteArredores.pisos`). O caminho do 2º escalão caiu para 554 m e o do 3º, de 347 para 219 m. Nos arredores entraram 67 de 67, sem alerta, e na cena do estádio cada torcida ficou no seu setor (Galoucura 196/202 na faixa, Esquadrão 63/63, visitante 15/15).
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
