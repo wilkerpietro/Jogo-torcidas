@@ -63,9 +63,6 @@ const GRE_SUBESTACAO = [{ tipo: 'piso', pts: [[-185, 14], [-158, 14], [-158, -20
   ...[[-176, -8], [-170, -8], [-164, -8], [-176, -22], [-170, -22], [-164, -22], [-168, -36]].map(([u, v]) => ({ tipo: 'predio', u, v, w: 3.5, d: 5, h: 3.5, cor: '#6d6f70', cor2: '#6d6f70' }))];
 const GRE_TENDAS = [[-138.5, 74, 11, 0], [-146.5, 62, 11, 0], [-95, -118, 12, -30], [60, 141, 17, 22], [75.5, 134, 17, 22]].map(([u, v, w, giro]) => ({ tipo: 'predio', u, v, w, d: 10, h: 4.5, giro, cor: '#f1f1ec', cor2: '#e2e2dc' }));
 const GRE_QUADRA = { tipo: 'piso', pts: [[92.1, -124], [106.5, -115.9], [111.5, -122.8], [97.1, -129.6]], padrao: 'liso', cor: '#7da86e', y: 0.06 };
-/* o contorno de fora do andar de cima do Arruda, a `d` metros do de dentro */
-const ARR_FORA = d => ({ a: 90 + d, b: 59 + d, r: 59 + d });
-const ARR_BANDAS = [['#c3202d', 30], ['#efeee9', 13], ['#1d1d1f', 30], ['#efeee9', 13]];
 const ILHA_TETO = { h: 26, larg: 11, avanco: 2.5, cai: 1.2, cor: '#8f8e89', cor2: '#7d7c78', listras: true, corTrelica: '#5f5e5b', corPilar: '#8a8985' };
 /* A NEO QUÍMICA ARENA PELO SATÉLITE E PELAS FOTOS DO DONO (24/12/2026). As medidas são do meio do campo, em metros, tiradas do
    satélite de perto (3 px/m) com o desvio da foto tirado: a câmera do satélite fica pro sul, e o que é alto aparece puxado pro
@@ -890,55 +887,6 @@ export const FICHAS = {
      cadeiras, também nas cores corais, debaixo da cobertura de concreto. Em volta do gramado,
      a margem larga de terra clara. Nota do dono: Inferno Coral no leste,
      Raça Coral no norte, visitante no oeste. */
-  'estadio-arruda': {
-    id: 'estadio-arruda', nome: 'Arruda', clubes: ['santa-cruz'], norte: 180.0, vazado: 0.5, folga: 16,
-    chao: { cor: '#8b8a85' },
-    campo: { corMargem: '#cfc8b2' },
-    corMureta: '#eeeeea',
-    aneis: [
-      { dentro: { a: 80, b: 49, r: 49 }, fora: { a: 90, b: 59, r: 59 }, h: [1.5, 7], fileiras: 8, corredorFrente: 1.8,
-        trechos: [
-          { de: -25, ate: 205, padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 123, torcao: 8, semCadeiras: true, corredor: 20 },
-          /* (o lado coberto também é todo nas cores corais: correção do dono, 14/11/2026) */
-          { de: 205, ate: 335, padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 123, torcao: 8, semCadeiras: true, corredor: 18 }
-        ] },
-      /* o andar de cima, EM DEGRAUS (correção do dono, 14/11/2026: "deve se inspirar na imagem em anexo" — a vista
-         aérea em que cada trecho tem o seu tamanho): cinco trechos, cada um mais fundo e mais alto que o anterior,
-         do oeste até o leste; e a lateral coberta */
-      { dentro: { a: 90, b: 59, r: 59 }, fora: ARR_FORA(34), h: [9, 20], fileiras: 16, corredorFrente: 2,
-        trechos: [
-          { de: -25, ate: 25, fora: ARR_FORA(34), h: [9, 26], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 25, ate: 75, fora: ARR_FORA(28), h: [9, 23], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 75, ate: 125, fora: ARR_FORA(22), h: [9, 20], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 125, ate: 165, fora: ARR_FORA(16), h: [9, 17], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          { de: 165, ate: 205, fora: ARR_FORA(13), h: [9, 15.5], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, semCadeiras: true, corredor: 22, parapeito: 2 },
-          /* a lateral coberta: só o andar de cima, as cadeiras debaixo do concreto */
-          { de: 205, ate: 335, fora: ARR_FORA(22), h: [9, 20], padrao: 'redemoinho', bandas: ARR_BANDAS, fase: 80, torcao: 12, corredor: 16,
-            cobertura: { h: 30, larg: 21, avanco: 3, cai: 1.5, cor: '#7b7972', cor2: '#696761', listras: true, corTrelica: '#4f4e4a', corPilar: '#8a8985' } }
-        ] }
-    ],
-    fachada: { cor: '#d9d6cb' },
-    blocos: [
-      /* o gramado em volta do campo, dentro da margem de terra */
-      { u: 0, v: 0, w: 121, d: 80, h: 0.02, y: 0.07, cor: '#4c9656' },
-      /* os bancos de reserva do lado coberto e o placar no alto do norte */
-      { u: -22, v: -41.5, w: 10, d: 2, h: 1.6, cor: '#d98a92' }, { u: 22, v: -41.5, w: 10, d: 2, h: 1.6, cor: '#d98a92' },
-      { u: 2, v: 77, w: 14, d: 2, h: 5, y: 20, cor: '#17181b' }
-    ],
-    refletores: [[-82, 86, 46], [84, 90, 46], [-94, -88, 46], [96, -86, 46]],
-    entorno: [
-      { tipo: 'casas', u: -40, v: 118, nu: 16, nv: 3, passo: 13 }, { tipo: 'agua', u: 60, v: 142, w: 200, d: 10 },
-      { tipo: 'casas', u: -146, v: 10, nu: 3, nv: 14, passo: 13 }, { tipo: 'casas', u: 158, v: 60, nu: 3, nv: 6, passo: 13 },
-      { tipo: 'arvores', u: 150, v: -30, w: 30, d: 70, n: 14 }, { tipo: 'predio', u: 150, v: 118, w: 26, d: 18, h: 8, cor: '#d9d6cb', cor2: '#b5b2a7' },
-      { tipo: 'estacionamento', u: -30, v: -112, w: 110, d: 22, cheio: 0.25 }, { tipo: 'quadra', u: 96, v: -116, w: 44, d: 26 },
-      { tipo: 'rua', de: [-220, -98], ate: [220, -98], larg: 9 }, { tipo: 'rua', de: [-124, -160], ate: [-124, 160], larg: 9 }, { tipo: 'rua', de: [136, -160], ate: [136, 160], larg: 9 },
-      { tipo: 'rua', de: [-220, 100], ate: [220, 100], larg: 8 }
-    ],
-    /* o Inferno Coral atrás do gol do leste; a Raça Coral no norte; a visitante atrás do gol do oeste */
-    jogo: { mandante1: [-21, 15], mandante2: [72, 108], mandante3: [110, 150], visitante: [180, 214], tunelMandante: 0, tunelVisitante: 180,
-            torcidas: { inferno_coral: 'mandante1', raca_coral: 'mandante2' } }
-  },
-
   /* ARENA DO GRÊMIO PELAS FOTOS DO DONO (24/12/2026; a primeira, de 14/11/2026, era pela planta de setores). As medidas são do
      satélite de perto, no quadro da ficha (o norte à esquerda, o leste em cima). O satélite põe o campo 1,5 m pra -u e 4 m pra +v,
      e o que é alto ainda tomba pra -v (a beira da cobertura, a uns 40 m, sai 5 m mais embaixo que o campo): tudo foi medido pelo
@@ -1230,3 +1178,4 @@ import freiEpifanio from './fichas/estadio-frei-epifanio.mjs'; FICHAS[freiEpifan
 import maracana from './fichas/estadio-maracana.mjs'; FICHAS[maracana.id] = maracana;
 import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = beiraRio;
 import oba from './fichas/estadio-oba.mjs'; FICHAS[oba.id] = oba;
+import arruda from './fichas/estadio-arruda.mjs'; FICHAS[arruda.id] = arruda;
