@@ -70,6 +70,10 @@ ARR = RAIZ / 'arredores'
 t = (ARR / (ID + '.osm.mjs')).read_text()
 CAB = t.split('export default ', 1)[0]
 OSM = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
+# (as casas que o mapa não tem, desenhadas pelo satélite e pelo Street View: depois dos prédios do mapa, na mesma ordem de
+# casas_streetview.py — contornos.py)
+sys.path.insert(0, str(RAIZ)); import contornos
+OSM['predios'] = OSM['predios'] + contornos.carregar(ARR, ID)
 # (APROX_CFG e APROX_SAIDA: outro arquivo de pedaços e outra saída, pra experimentar sem mexer nos do estádio)
 CFG = json.loads(Path(os.environ.get('APROX_CFG') or (ARR / (ID + '.aproximar.json'))).read_text())
 FOLGA = CFG.get('folga', 6.0)

@@ -181,6 +181,10 @@ def main():
     os.makedirs(SAIDA, exist_ok=True)
     t = open(os.path.join(RAIZ, 'arredores', ID + '.osm.mjs')).read()
     osm = json.loads(t.split('export default ', 1)[1].strip().rstrip(';'))
+    # (as casas que o mapa não tem, desenhadas pelo satélite e pelo Street View: depois dos prédios do mapa — contornos.py)
+    sys.path.insert(0, RAIZ); import contornos
+    mao = contornos.carregar(os.path.join(RAIZ, 'arredores'), ID)
+    if mao: log('casas desenhadas: %d (do número %d em diante)' % (len(mao), len(osm['predios']))); osm['predios'] = osm['predios'] + mao
     rumo = Rumo(osm['norte']); meia = osm['meia']
     SAT = np.asarray(Image.open(PSAT).convert('RGB'))
     # (o satélite maior que a meia: o canto de cima à esquerda dele, no lugar da meia)

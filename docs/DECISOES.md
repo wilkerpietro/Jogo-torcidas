@@ -19504,6 +19504,20 @@ todos". O gerador não mudou.
 - *Os escalões da casa fora do corredor.* O assado avisou "bonde na beira do lance: mandante1 (-0.5 m), mandante3 (-0.5 m)". Com `fracao` 0.4, o 1º e o 3º escalão caíam no corredor entre o lance de baixo e o de cima, com a faixa atrás do bonde. Com 0.17, os dois ficam no meio do lance de baixo, e o aviso passou a "nenhum".
 - *A praça do sul.* Nos arredores, o 2º escalão da casa (o Esquadrão, que chega pelo nordeste e entra pelo portão do canto sudeste) ainda estava na rua quando a nossa torcida acabou de entrar: 50 de 65, em três rodadas seguidas. O caminho que o jogo mandava seguir tinha 690 m. O funil de grades do portão 1 corta o deque do leste de ponta a ponta (o deque tem 8 m e o funil, 14), e entre a Evangelina Prates e o deque não havia acesso até a alça do sudoeste. Assim o bonde descia a Margarida Assis Fonseca, passava a 50 m do portão dele do lado de fora do talude murado, ia pela Evangelina até a alça e voltava pelo deque. Pelo satélite, entre u −58 e 16 o deque desce para a Evangelina por uma praça calçada, com dois canteiros e a caixa escura da escada. No canto sudeste é talude murado, sem acesso. A praça entrou na ficha como chão (`ajusteArredores.pisos`). O caminho do 2º escalão caiu para 554 m e o do 3º, de 347 para 219 m. Nos arredores entraram 67 de 67, sem alerta, e na cena do estádio cada torcida ficou no seu setor (Galoucura 196/202 na faixa, Esquadrão 63/63, visitante 15/15).
 
+## Casa por casa pelo Street View nos 31 estádios (25/12/2026)
+
+**O pedido.** O dono escreveu: "Lembre de modelar casa por casa nas proximidades do estádio de acordo com o street view". Cada prédio da 1ª fileira em volta de cada estádio ganha a ficha dele, como no Maracanã, no Mineirão e no Beira-Rio: andares, térreo, as duas cores da parede e o telhado. Os passos são `streetview.py`, `casas_streetview.py`, a revisão no olho, `juntar` e o mapa de perto sem pedaços. Cada frente que modela um estádio faz o passo dele, e os estádios já integrados ganham uma segunda passada.
+
+**As casas que o mapa não tem.** A ficha da casa vai em cima de um contorno de prédio do mapa, e em volta de muitos desses estádios o OpenStreetMap quase não tem casa. No Orlando Scarpelli, por exemplo, são 26 prédios no mapa todo. A casa que falta é desenhada pelo satélite e pela fachada vista no Street View, num arquivo novo, `arredores/<id>.contornos.json` (`ferramentas/estadios/contornos.py`). Há dois jeitos de desenhar:
+- **a fileira:** as casas lado a lado na beira de uma rua, com a largura de cada uma ao longo da calçada, o fundo e os vãos sem casa;
+- **o contorno solto:** os pontos de um prédio de forma qualquer.
+
+As casas desenhadas entram depois dos prédios do mapa, com o número seguinte, nas duas ferramentas que contam os prédios pelo número: `casas_streetview.py` (a medição) e `aproximar_arredores.py` (o mapa de perto). O `.osm.mjs` continua só com o mapa. Nas cenas, os lotes de casa inventada não pisam nelas, porque o prédio do mapa de perto ocupa o chão como qualquer outro.
+
+**Conferido.** Sem o arquivo novo, os mapas de perto do Maracanã, do Mineirão e do Beira-Rio saem iguais, byte a byte. Com uma fileira de teste no Beira-Rio (duas casas e um vão de 4 m), as duas casas entraram depois dos 301 prédios do mapa, no lugar certo.
+
+**A cota.** Cada panorama gasta uns 24 pedaços. Uns 40 panoramas cobrem a 1ª fileira de um estádio, cerca de 1.000 pedaços, como no Mineirão (984) e no Beira-Rio (960). Os 31 estádios dão uns 31 mil pedaços, ou três dias da cota (14 mil por dia do Pacífico, num contador só para todas as frentes).
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

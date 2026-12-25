@@ -1052,6 +1052,22 @@ ajusteArredores: { ... }   // o que seria a linha de AJUSTES (arredores_marcas.m
 com `rumo` igual ao `norte` da ficha e o `.osm.mjs` baixado com o mesmo centro e o mesmo norte. As do dono, onde houver,
 mandam. Pra vários estádios ao mesmo tempo, cada cópia do repositório serve noutra porta: `PORTA=8801 node .../assar.js`.
 
+**Casa por casa pelo Street View** (dono, 25/12/2026: "Lembre de modelar casa por casa nas proximidades do estádio de acordo
+com o street view"). Cada prédio da 1ª fileira em volta do estádio ganha a ficha dele, como no Maracanã, no Mineirão e no
+Beira-Rio:
+1. `SV_CONTADOR=<o contador da sessão> python3 ferramentas/blender/streetview.py <ruas.json> <lat> <lon> <norte> <pasta> 15`:
+   só as ruas da 1ª fileira (um ponto a cada 15 m, 20 nas avenidas), no centro e no norte do `.osm.mjs`. Cada panorama gasta
+   uns 24 pedaços da cota do dia (o teto é 14 mil, dividido entre as frentes); uns 40 panoramas bastam pra um estádio.
+2. A casa que o mapa não tem — e em volta de muito estádio o mapa quase não tem casa — vai desenhada pelo satélite e pela
+   fachada em `arredores/<id>.contornos.json` (`contornos.py`: a `fileira` de casas lado a lado na beira de uma rua, com a
+   largura de cada uma). Elas entram depois dos prédios do mapa, com o número seguinte, na medição e no mapa de perto.
+3. `casas_streetview.py <id> <pasta> <pasta>/satelite.jpg <saída> --regiao=... --solido=...` mede; a revisão no olho, prédio
+   a prédio, vai em `arredores/<id>.casas_revisao.json`; `casas_streetview.py juntar` grava `arredores/<id>.casas.json`.
+4. `arredores/<id>.aproximar.json` com `pedacos: []` e `aproximar_arredores.py <id>`: o mapa de perto, igual ao do
+   levantamento, com a ficha em cada prédio. `perto: true` no `ajusteArredores` faz a cena ler o `.perto.mjs`; com 20 fichas
+   ou mais, as casas inventadas das outras quadras se vestem por elas.
+Os panoramas, as vistas e as folhas ficam fora do repositório; o número do panorama do Google não entra em arquivo nenhum.
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):
