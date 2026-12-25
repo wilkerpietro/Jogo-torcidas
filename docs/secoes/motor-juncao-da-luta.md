@@ -16,6 +16,9 @@ arquivos, e nenhum é briga de regra:
 **A receita.** (1) no ramo da luta, trocar o carimbo pelo do ramo do jogo; (2) juntar e resolver como na tabela; (3) `node ferramentas/montar.mjs --desmontar` e
 `node ferramentas/montar.mjs`, porque a luta editou o pacote e a fonte hoje é `js/`; (4) `node ferramentas/testar.mjs`.
 
+**Depois desta junção** o motor mudou mais em `combate.js`, `briga3d.js` e `jogo2d.js` (a chegada nos arredores, o peso): podem aparecer mais dois ou três trechos, resolvidos do mesmo jeito. No
+`briga3d.js`, a linha `assentos` certa é a do motor; no `jogo2d.js`, as roupas da luta entram na lista que baixa junto.
+
 **O que quebra.** Nada do que os testes veem: na cópia junta passaram o pacote, as regras, as páginas, o ano simulado, as cenas e os 20 tipos de briga. A única diferença é que a
 briga agora abre perguntando como vai ser o bote e fica parada até a resposta; o teste aprendeu a apertar "Começar". O grupo `estadios` não foi rodado na cópia.
 

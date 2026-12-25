@@ -49781,6 +49781,17 @@ TO.diaJogo.combate = (function(){
      (dados/cena_arredores.js), o contorno saiu, e no lugar dele ficou o
      `conferirPortoes()` lá embaixo, que grita quando uma cena sela um
      portão. */
+  /* quantos px de rua o último dos que vão entrar ainda tem até o portão dele */
+  function caminhoMaisLongo(J){
+    let m = 0;
+    for(const d of J.discos){
+      if(!d.vivo || !d.entrando) continue;
+      const campo = A.campoDaEntrada(d.entrada, J.grades, J.versaoGrades);
+      const v = campo && campo.dist && campo.dist[Math.floor(d.y/A.CEL)*A.COLS + Math.floor(d.x/A.CEL)];
+      if(v < Infinity && v*A.CEL > m) m = v*A.CEL;
+    }
+    return m;
+  }
   function mandarEntrar(J){
     if(J.fase !== 'ativo' || J.entrando) return 0;
     let n = 0;
@@ -49792,7 +49803,9 @@ TO.diaJogo.combate = (function(){
     if(!n) return 0;
     J.entrando = true;
     /* (no mapa com o estádio no meio a caminhada é mais comprida: o prazo de escape é maior) */
-    J.entrarAte = J.t + (D.assentos ? 150 : TEMPO_DE_ENTRAR);
+    /* (e o prazo cresce com a rua: na cena 3D, a 13 px por metro, a mesma caminhada é de 1,5 a 4 vezes mais longa: 60 pessoas
+       levaram 141 s no mapa do Castelão, e um bonde grande passaria dos 150 s ainda andando) */
+    J.entrarAte = J.t + (D.assentos ? Math.max(150, 60 + 1.5*caminhoMaisLongo(J)/P.velocidade) : TEMPO_DE_ENTRAR);
     logar(J, _t('Ordem de entrar: todo mundo pro portão.'), 'v');
     aviso(J, _t('TODO MUNDO PRO PORTÃO'), '#d9a441');
     return n;
@@ -49818,7 +49831,10 @@ TO.diaJogo.combate = (function(){
        ordem de entrar: o bonde inteiro vai atrás, sem botão. Só não vale
        com rival por perto (220 px) — passar correndo pelo portão no meio
        da briga não é desistir dela; aí a ordem continua sendo do botão. */
-    if(!J.entrando && J.fase === 'ativo' && D.assentos && !J.reuniao){
+    /* (só com o jogador levando o líder: no PRA CIMA quem anda é o piloto, e o caminho até o rival que passa em cima do nosso
+       portão recolhia o bonde inteiro sem briga — 25/12/2026, visto no Ary de Oliveira e Souza) */
+    const noPiloto = comandosAtivos(J) && J.comando === 'pracima' && J.t - (J._maoNoLider ?? -99) > SOLTO_PILOTO;
+    if(!J.entrando && J.fase === 'ativo' && D.assentos && !J.reuniao && !noPiloto){
       const l = J.discos.find(d=>d.lider && d.vivo);
       const e = l && (D.entradas.find(x=>x.id===l.entrada) || null);
       if(e && U.dist(l.x,l.y,e.x,e.y) < (e.raio||34)+8 &&
@@ -50387,6 +50403,18 @@ TO.diaJogo.combate = (function(){
     const D = U.dist(x1,y1,x2,y2), n = Math.max(1, Math.ceil(D/8));
     for(let k=1;k<n && D*k/n < D-24;k++) if(!A.cabe(x1+(x2-x1)*k/n, y1+(y2-y1)*k/n, 7)) return false;
     return true;
+  }
+  /* a célula com caminho mais perto (até 6), sem atravessar grade de pé */
+  function saidaDoGradil(J, campo, d){
+    const CEL=A.CEL, c0=Math.floor(d.x/CEL), r0=Math.floor(d.y/CEL); let bom=null, md=1e9;
+    for(let dr=-6;dr<=6;dr++) for(let dc=-6;dc<=6;dc++){
+      const q=dc*dc+dr*dr, c=c0+dc, r=r0+dr;
+      if(q>=md || c<0 || r<0 || c>=A.COLS || r>=A.ROWS || !(campo.dist[r*A.COLS+c]<Infinity)) continue;
+      const x=(c+0.5)*CEL, y=(r+0.5)*CEL;
+      if(A.atravessaGrade(d.x, d.y, x, y, J.grades)) continue;
+      md=q; bom=[x,y];
+    }
+    return bom;
   }
   /* a rota até o líder: um campo só, refeito quando ele muda de quadra
      (48 px) ou quando uma grade cai */
@@ -51022,8 +51050,22 @@ TO.diaJogo.combate = (function(){
              Dois segundos sem encurtar o caminho, e ele segue a linha do campo por quatro */
           if(campo.dist){
             const v=campo.dist[Math.floor(d.y/A.CEL)*A.COLS+Math.floor(d.x/A.CEL)];
-            if(d._campoDe!==campo.alvo || d._perto===undefined || v<d._perto-2){ d._campoDe=campo.alvo; d._perto=v; d._pertoEm=J.t; }
-            else if(J.t-d._pertoEm>2){ d._semRaiaAte=J.t+4; d._perto=v; d._pertoEm=J.t; }
+            if(v===Infinity){
+              /* ENCOSTADO NO GRADIL, fora do campo: a célula boa mais perto pode ser a do outro lado dele, e o disco empurrava a
+                 grade a noite toda. Um segundo assim, e ele procura a saída do lado em que está (`saidaDoGradil`); se ali não há
+                 caminho, é que o aperto o fez atravessar: volta pro último ponto bom por onde passou */
+              if(d._foraEm===undefined) d._foraEm=J.t;
+              else if(J.t-d._foraEm>1){
+                const s=saidaDoGradil(J, campo, d);
+                if(s){ const sd=hyp(s[0]-d.x, s[1]-d.y)||1; c={dx:(s[0]-d.x)/sd, dy:(s[1]-d.y)/sd}; }
+                else if(d._bomX!==undefined && J.t-d._foraEm>3 && A.caminhavel(d._bomX, d._bomY)){ d.x=d._bomX; d.y=d._bomY; d._foraEm=undefined; }
+                d._semRaiaAte=J.t+4;
+              }
+            } else {
+              d._foraEm=undefined; d._bomX=d.x; d._bomY=d.y;
+              if(d._campoDe!==campo.alvo || d._perto===undefined || v<d._perto-2){ d._campoDe=campo.alvo; d._perto=v; d._pertoEm=J.t; }
+              else if(J.t-d._pertoEm>2){ d._semRaiaAte=J.t+4; d._perto=v; d._pertoEm=J.t; }
+            }
             if(J.t<(d._semRaiaAte||0)) o=0;
           }
           if(Math.abs(o)>3 && campo.dist){

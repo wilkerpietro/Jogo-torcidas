@@ -413,9 +413,11 @@
 @media (max-width: 900px){
   body.em-cena #djPalco #djCmd{position:static; transform:none; flex:none; width:100%; max-width:none;
     border-radius:0; border-width:1px 0 0; padding:6px; box-sizing:border-box}
-  #djCmd .cmd{flex:1 1 0; min-width:0; padding:12px 4px; font-size:14px}
+  #djCmd .cmd{flex:1 1 0; min-width:0; padding:12px 4px; font-size:13px; display:flex; align-items:center; justify-content:center}
   #djCmd .cmd small{display:none}
   #djCmd .cmd-pausa{flex:0 0 52px}
+  /* (no celular em pé, "ENTRAR PELO PORTÃO" numa linha só saía por cima da pausa) */
+  #djCmd .cmd-entrar{font-size:11px; line-height:1.15; letter-spacing:0; white-space:normal; overflow-wrap:break-word}
   /* (no celular chamar e bomba ficam no pad, do lado da bola: a bomba de
      lá é a de segurar e arrastar) */
   #djPalco.com-pad #djCmd .cmd-chamar, #djPalco.com-pad #djCmd .cmd-bomba{display:none}

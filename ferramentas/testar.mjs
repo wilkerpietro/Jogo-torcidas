@@ -267,6 +267,36 @@ function rodarCena(id) {
   } catch (e) { return 'quebrou: ' + String(e.stack || e).split('\n').slice(0, 3).join(' '); }
 }
 
+/* A CHEGADA COM TORCIDA GRANDE, sem desenho: 350 nossos, 120 da outra e 200 visitantes nos arredores de verdade. Ninguém nasce fora do
+   chão, nenhum portão selado, e o nosso bonde inteiro entra andando antes do prazo de 150 s (quem entra pelo prazo estava preso) */
+teste('cenas', 'chegada nos arredores com 670 pessoas', 30, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P, ruins = [], dia = new Date().getDate();
+  const todos = await pg.evaluate(() => Object.keys(TO.dados.arredoresReais).filter(id => !id.includes('@')));
+  const ids = OPC.todas ? todos : ['estadio-vila-belmiro', 'estadio-zama-maciel', ...todos.filter((_, i) => i % 40 === dia % 40)];
+  for (const id of ids) {
+    const r = await pg.evaluate(chegadaGrande, id);
+    if (r) ruins.push(`${id}: ${r}`);
+  }
+  await P.fechar();
+  semErro([...ruins, ...P.erros]);
+  return `${ids.length} estádios`;
+});
+function chegadaGrande(id) {
+  const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores; TO.util.usarSemente(5);
+  A.usarCena('arredores', id);
+  const nossos = [...E.membros, ...E.membros].slice(0, 350).map((m, i) => Object.assign({}, m, { id: 'x' + i, ferido: 0, preso: 0 }));
+  const J = C.criarEstado({ escalacao: nossos, intencao: 'paz', paz: true, bombas: 0, local: 'arredores', estadioLP: id, bondes: [
+    { lado: 'mandante', n: 350, nossa: true, id: 'a', nome: 'a', cor: '#0a0', cor2: '#fff', sigla: 'A' },
+    { lado: 'mandante', n: 120, nossa: false, id: 'b', nome: 'b', cor: '#00a', cor2: '#fff', sigla: 'B' },
+    { lado: 'visitante', n: 200, nossa: false, id: 'c', nome: 'c', cor: '#a00', cor2: '#fff', sigla: 'C' }] });
+  const fora = J.discos.filter(d => !A.caminhavel(d.x, d.y)).length;
+  if (fora) return `${fora} nasceram fora do chão`;
+  if ((J.portoesSelados || []).length) return 'portão selado: ' + J.portoesSelados.map(p => p.portao).join(', ');
+  for (let q = 0; q < 20 * 160 && !J.acabou; q++) { if (q === 20) C.mandarEntrar(J); C.passo(J, 0.05, {}, true); }
+  const presos = J.discos.filter(d => d.porEmperro).length;
+  return !J.acabou ? 'não entrou em 160 s' : presos ? `${presos} presos seguraram a cena até ${Math.round(J.t)} s` : null;
+}
+
 /* CADA TIPO DE BRIGA PELA PORTA DO JOGO: o que abre, na página, com `x` = o contexto montado por `preparo` */
 const PORTAS = {
   'bairro: atacamos a praça': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'praca', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: true }),
