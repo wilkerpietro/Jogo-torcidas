@@ -47,7 +47,7 @@ CFG = {
 rnd = random.Random(CFG['semente']); random.seed(CFG['semente'])
 
 B.limpar()
-T = B.gerar_texturas(CFG['semente'])
+T = B.gerar_texturas(11)          # (o mesmo sorteio em toda cena: as texturas ficam uma vez só na pasta comum)
 MAT = B.Materiais(T)
 M = P.materiais_padrao(MAT)
 M['asfalto'] = MAT('asfalto', 'asfalto', (1, 1, 1), 6.0)
@@ -198,24 +198,8 @@ def fileira(A, Bp, n, dmin, dmax, principal):
         s += w + (0.0 if VAR == 'c' else rnd.choice([0.0, 0.0, 0.0, 0.25]))
 
 def miolo(r):
-    """o miolo do quarteirão (o que se vê por cima e pelas transversais): lajes de alturas diferentes"""
-    x0, x1, y0, y1 = r
-    x = x0
-    while x < x1 - 2:
-        w = min(rnd.uniform(5, 9), x1 - x); y = y0
-        while y < y1 - 2:
-            d = min(rnd.uniform(5, 9), y1 - y)
-            andares = rnd.choice([1, 1, 2, 2, 3]) + (1 if VAR == 'c' else 0)
-            mat = rnd.choice([M['tijolo'], M['cru'], rnd.choice(cores), M['tijolo']])
-            h = 2.8 * andares
-            K.caixa(x + w / 2, Y(y + d / 2), 0, w - 0.1, d - 0.1, h, mat)
-            K.caixa(x + w / 2, Y(y + d / 2), h - 0.14, w, d, 0.16, M['laje'])
-            if rnd.random() < 0.5: P.caixa_dagua(Quadro(K, x, Y(y), 0), M, w * 0.4, -d * 0.4, h + 0.02)
-            if rnd.random() < 0.25:
-                K.quad((x + 0.3, Y(y + 0.3), h + 2.2), (x + w * 0.6, Y(y + 0.3), h + 2.2), (x + w * 0.6, Y(y + d * 0.6), h + 2.0), (x + 0.3, Y(y + d * 0.6), h + 2.0), M['fibro'])
-                K.caixa(x + w * 0.3, Y(y + d * 0.45), h, w * 0.5, d * 0.5, 2.0, M['tijolo'])
-            y += d
-        x += w
+    from quarteirao import miolo_variado
+    miolo_variado(K, M, rnd, *r, 0.0, cores, VAR == 'c')
 
 for lado, r in internos:
     x0, x1, y0, y1 = r
@@ -310,6 +294,9 @@ else:
 # ---------------------------------------------------------------------
 # o que o jogo precisa: os pontos do combate (os da cena antiga, em px), a máscara
 # ---------------------------------------------------------------------
+import ambiente
+ambiente.fechar_bordas(K, M, rnd)
+ambiente.mobiliar(K, M, rnd, {'a': 'popular', 'b': 'comercio', 'c': 'popular'}[VAR], 15, 0, [(90, 512, 110), (1446, 512, 110), (880, 512, 60)])
 ob = K.terminar('rua_' + VAR)
 anda, alt, piso = B.grades(K)
 
