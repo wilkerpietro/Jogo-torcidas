@@ -19097,6 +19097,80 @@ O gerador não mudou.
 - A câmera de TV fica debaixo do lance de cima e não mostra nada. A foto de dentro é a `vista` da ficha, do canto sudoeste
   do lance de baixo.
 
+## Neo Química Arena pelas fotos do dono (24/12/2026)
+
+O dono pediu (24/12/2026): "cada estádio tem 4 fotos panoramicas internas e 4 fotos panoramicas externas pra voce ver e
+modelar a parte interna, fachada e arredores com a máxima precisão".
+
+**As fotos.** A pasta da Arena Corinthians tem onze fotos (externas 1, 2 e 3 e internas 1 a 5 do dono; externas 4, 5 e 6
+achadas na web) e os dois satélites do dono, no quadro da ficha (o de perto a 3 px/m, o de longe a 1 px/m). Duas foram
+descartadas:
+- A externa 3 é a maquete do projeto, não o estádio pronto. Serviu só pra confirmar as covas de escada da praça norte.
+- A interna 3 é da obra: guindastes, a cobertura sem terminar e a arquibancada provisória da Copa, que já foi desmontada.
+- As fotos com o nome do patrocinador na cobertura, no bloco norte do prédio oeste e nas placas serviram só pra forma.
+
+**Medido primeiro, no satélite.**
+- A câmera do satélite fica ao sul. O que é alto aparece puxado pro norte 0,2 m por metro de altura (e 0,04 m pro oeste):
+  a boca da cobertura, a uns 44 m, aparece 8,8 m mais pro norte que o gramado. O meio do campo aparece em (−0,2; −0,55).
+  Toda medida da cobertura desconta isso. Com o desvio tirado, a boca e o contorno de fora ficam simétricos em volta do meio
+  do campo, a menos de 1,5 m.
+- A boca da cobertura é um retângulo de 150 × 119 m. O contorno de fora é um trapézio: 99 m de meia medida no oeste, 81 m no
+  leste, com a beira leste a 122 m e a oeste a 129 m do eixo.
+- As alturas saem do quanto cada beira aparece desviada. A beira da boca vai de 48,8 m no oeste a 39,6 m no leste, em linha
+  reta. A de fora fica em 46 m na metade oeste e desce em curva até 31 m na ponta leste: é a curva da testeira das pontas
+  norte e sul nas externas 4, 5 e 6.
+- A faixa translúcida (o quadriculado claro do satélite) só existe nas laterais: 15,2 m, de 44,3 a 59,5 m do eixo.
+- O lance de baixo dá a volta inteira, com 20,5 m de fundura nos quatro lados. A frente fica a 61,9 m atrás dos gols, a
+  43,6 m no leste e a 45,5 m no oeste. As escadas das laterais caem a cada 15,2 m (±7,6, ±22,8, ±38 e ±53,2 m).
+- O lance de cima do leste é reto, de 66 a 90 m do eixo. O prédio leste vai até 131 m: a faixa de vidro e a mureta branca do
+  alto dele aparecem pra fora da cobertura.
+- No oeste, o pé da fachada de vidro fica a 136 m do eixo e o alto dela 6,2 m mais pra dentro: a fachada é inclinada (o
+  satélite e a externa 2). Os blocos das pontas norte e sul, de 35 m, vão de 98 a 115 m do eixo.
+
+**O que mudou no estádio.**
+- A ficha de 14/11 era um anel com dois lances retos de 130 m e a cobertura de blocos com o nome do patrocinador escrito.
+  Agora o lance de baixo tem a frente de cada lado no lugar do satélite (antes, 58 m nos gols e 39,5 m nas laterais), 24
+  fileiras de 1,1 a 10,6 m, e o corredor de trás liga tudo.
+- O norte é o setor das organizadas: degrau de concreto cinza sem cadeira, com as barras de apoio desencontradas (internas 1
+  e 5), e o telão nos pés brancos em cima do alto do lance.
+- O sul é da visitante: cadeira branca, o telão e, atrás, o terraço de degraus que desce até a praça (satélite e externa 1).
+- O leste tem o lance de cima com 29 fileiras, as bocas em Y a cada 15,2 m e a faixa preta do "Time do Povo" (o lema do
+  clube) no alto. A frente é a faixa escura dos painéis; as pontas são as paredes brancas inclinadas que aparecem de fora.
+- O oeste tem os dois níveis de camarote de vidro, o lance de cima com 30 fileiras (de 23,2 a 37,6 m), os prédios de vidro
+  dos cantos e as duas colunas brancas dos cantos (internas 2 e 4, externa 4).
+- A cobertura é o trapézio do satélite, sem o nome pintado (a regra das marcas). Nas laterais tem a faixa translúcida com a
+  grade branca, a viga branca na boca e o forro claro que desce até o fundo da arquibancada, com a fresta e a passarela
+  escura dos refletores (interna 4). As pontas norte e sul têm a viga de treliça branca por baixo.
+- O prédio oeste tem o bloco do meio até debaixo da cobertura (44 m), os blocos das pontas, a fachada de vidro inclinada
+  (nos `telhados`, com `inclina`), o térreo escuro recuado e a marquise da escada monumental. O prédio leste tem o painel de
+  led (genérico, escuro de dia), as torres de escada de vidro e, em cima, a faixa de vidro e a mureta.
+- A cena ficou com 7,288 px/m (antes 8,498): a folga foi a 72 m pra caber o prédio oeste inteiro.
+- O jogo: as organizadas no setor norte (de 150° a 210°), as outras duas torcidas da casa na lateral oeste e a visitante no
+  sul (de −6° a 24°), onde o dono marcou a entrada dela (os portões E e F, da Rua Padre José Vieira de Matos).
+- O log: "chão: um só · marcadores fora da ilha maior: nenhum".
+
+**Os arredores.** O conserto foi no `ajusteArredores` da ficha, e não na linha do estádio no AJUSTES (arredores_marcas.mjs).
+Aquela linha é dividida com o Allianz Parque e o Nilton Santos (`soFora`); as chaves são as mesmas.
+- `solido` com o contorno de verdade do que está em pé. O casco convexo, calculado sozinho, ligava o canto do prédio oeste
+  ao prédio leste e comia as praças norte e sul: a entrada das organizadas ficava uns 20 m longe da parede.
+- `lotesSo` só no conjunto de prédios do sudoeste. O satélite mostra as encostas de grama da Radial Leste, os canteiros das
+  alças e o terreno em obra, e a cena punha casas ao longo dessas ruas: as casas inventadas caíram de 159 pra 11.
+- O verde do levantamento, que a cena não pinta sozinha (os gramados e canteiros, `landuse=grass` e `greenery`, simplificados
+  a 4 m), a terra do terreno em obra, as árvores das encostas e da alça sul. A praça norte ganhou as seis covas de escada,
+  as duas fileiras de árvores e a quadra de basquete, também na cena de dentro.
+- As entradas ficaram onde o dono pôs; o log: "caminho até o portão: todos".
+
+**O que ainda fica diferente.**
+- O chão da cena é plano. De verdade, o estádio fica num platô acima da Radial Leste, com o talude de grama e as escadas
+  (externa 6), e as covas da praça norte são escadas que descem pro nível de baixo; na cena, são só o desenho no chão.
+- O painel de led do prédio leste é genérico. O nome do patrocinador (na cobertura, no bloco norte e nas placas) não foi
+  pintado, e o escudo do clube na parede do bloco norte também não: a ficha só escreve texto.
+- As vigas das pontas norte e sul são treliças de montantes verticais; a cena faz o zigue-zague da `trelicaBorda`.
+- A passarela pra estação de metrô (externa 5) e as tendas brancas do lado sul não entraram. As linhas dos trilhos passam da
+  beira do chão nas vistas aéreas dos arredores, como já passavam antes: é do gerador, que não foi mexido.
+- Na comparação de cima, a boca e as beiras da cobertura aparecem mais ao norte no satélite que no modelo: é o desvio da
+  câmera, não erro de medida.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

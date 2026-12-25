@@ -67,7 +67,70 @@ const GRE_QUADRA = { tipo: 'piso', pts: [[92.1, -124], [106.5, -115.9], [111.5, 
 const ARR_FORA = d => ({ a: 90 + d, b: 59 + d, r: 59 + d });
 const ARR_BANDAS = [['#c3202d', 30], ['#efeee9', 13], ['#1d1d1f', 30], ['#efeee9', 13]];
 const ILHA_TETO = { h: 26, larg: 11, avanco: 2.5, cai: 1.2, cor: '#8f8e89', cor2: '#7d7c78', listras: true, corTrelica: '#5f5e5b', corPilar: '#8a8985' };
-const NEO_B = '#ecebe6', NEO_C = '#b9bbbb';
+/* A NEO QUÍMICA ARENA PELO SATÉLITE E PELAS FOTOS DO DONO (24/12/2026). As medidas são do meio do campo, em metros, tiradas do
+   satélite de perto (3 px/m) com o desvio da foto tirado: a câmera do satélite fica pro sul, e o que é alto aparece puxado pro
+   norte 0,2 m por metro de altura (e 0,04 m pro oeste) — a boca da cobertura, a uns 44 m, aparece 8,8 m mais pro norte que o
+   gramado; com o desvio tirado, a boca e o contorno de fora ficam simétricos em volta do meio do campo. */
+const NEO_B = '#ecebe6', NEO_C = '#d3d4d0';
+/* (um polígono vira contorno ponto a ponto: o raio de meio em meio grau, do meio do campo até a beira mais de fora) */
+const NEO_POLI = (pts, a, b) => ({ forma: 'raios', a, b, raios: Array.from({ length: 720 }, (_, i) => { const t = i * Math.PI / 360, dx = Math.cos(t), dy = Math.sin(t); let r = 0;
+  for (let k = 0; k < pts.length; k++) { const [x1, y1] = pts[k], [x2, y2] = pts[(k + 1) % pts.length], ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+    const q = (x1 * ey - y1 * ex) / den, w = (x1 * dy - y1 * dx) / den; if (q > 0 && w >= 0 && w <= 1) r = Math.max(r, q); }
+  return Math.round(r * 100) / 100; }) });
+const NEO_RAIO = (c, ang) => { const n = c.raios.length, p = (((ang % 360) + 360) % 360) / 360 * n, i = Math.floor(p), f = p - i; return c.raios[i % n] * (1 - f) + c.raios[(i + 1) % n] * f; };
+/* O LANCE DE BAIXO dá a volta inteira, com a mesma fundura (20,5 m) dos quatro lados; a frente fica a 61,9 m atrás dos gols, a
+   43,6 m no leste e a 45,5 m no oeste (o lado dos bancos, com a margem mais larga) */
+const NEO_DE = { a: 61.9, b: 43.6, r: 2.5 }, NEO_FE = { a: 82.4, b: 64.1, r: 23 }, NEO_DO = { a: 61.9, b: 45.5, r: 2.5 }, NEO_FO = { a: 82.4, b: 66, r: 23 };
+/* (as escadas do lance de baixo das laterais, uma a cada 15,2 m, nos lugares do satélite: ±7,6, ±22,8, ±38 e ±53,2 m) */
+const NEO_ESC = [7.6, 22.8, 38, 53.2].flatMap(u => [u, -u]);
+const NEO_ESC_L = NEO_ESC.map(u => Math.round(Math.atan2(43.6, u) * 1800 / Math.PI) / 10), NEO_ESC_O = NEO_ESC.map(u => Math.round((360 + Math.atan2(-45.5, u) * 180 / Math.PI) * 10) / 10);
+/* (o setor norte, das organizadas, é de degrau de concreto sem cadeira, com as barras de apoio desencontradas — uma fileira de
+   barras a cada 5 degraus, cada barra de 3 m com 1,5 m de vão, a fileira seguinte deslocada de meio passo) */
+const NEO_BARRAS = (x, y) => { const k = Math.floor(y * 24); if (k % 5 !== 2) return; const X = x * 44 + (Math.floor(k / 5) % 2) * 2.25; if (X % 4.5 < 3) return '#55585a'; };
+const NEO_NORTE = { cor: '#a2a39b', cor2: '#97988f', semCadeiras: true, corredor: 14, corEscada: '#bdbcb4', pinta: NEO_BARRAS };
+const NEO_SUL = { cor: '#e6e5df', cor2: NEO_C, padrao: 'mosaico', mistura: 0.16, corredor: 15 };
+const NEO_LADO = { cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1 };
+/* A COBERTURA (o satélite, com o desvio tirado): a boca é um retângulo de 150 × 119 m; o contorno de fora é um trapézio, mais
+   largo no oeste (meia medida de 99 m em u) que no leste (81 m), com a beira leste a 122 m e a oeste a 129 m do meio do campo */
+const NEO_BEIRA = [[122, 81], [91, 84], [75, 86.2], [63, 87.7], [51, 89.7], [39, 91.2], [27, 93.2], [11, 94.7], [1, 96.5], [-9, 97], [-21, 98.5], [-33, 99], [-45, 99],
+  [-57, 98.5], [-69, 97.8], [-80, 97], [-100, 96.6], [-129, 96.4]];
+const NEO_COB = NEO_POLI([...NEO_BEIRA.map(([v, u]) => [u, v]), ...NEO_BEIRA.slice().reverse().map(([v, u]) => [-u, v])], 99, 129);
+const NEO_BOCA = NEO_POLI([[75, 59.5], [-75, 59.5], [-75, -59.5], [75, -59.5]], 75, 59.5);
+/* (a linha do fundo das arquibancadas: até ela a cobertura sai vazada na vista de cima do jogo; dali pra fora, em cima dos
+   prédios, inteira) */
+const NEO_MEIO = NEO_POLI([[82.4, 90], [-82.4, 90], [-82.4, -100], [82.4, -100]], 82.4, 100);
+/* AS ALTURAS DA COBERTURA (pelo quanto cada beira aparece desviada no satélite): a beira da boca vai de 48,8 m no oeste a 39,6 m
+   no leste, em linha reta; a beira de fora fica em 46 m na metade oeste e desce em curva até 31 m na ponta leste — a curva da
+   testeira das pontas norte e sul nas fotos de fora. Entre uma beira e a outra, em linha reta. */
+const NEO_HD = v => 44.2 - 0.0773 * Math.max(-59.5, Math.min(59.5, v)), NEO_HF = v => 46 - 15 * Math.pow(Math.max(0, (v + 40) / 162), 1.6);
+const NEO_H = (ang, r) => { const s = Math.sin(ang * Math.PI / 180), r0 = NEO_RAIO(NEO_BOCA, ang), r1 = NEO_RAIO(NEO_COB, ang), h0 = NEO_HD(r0 * s), h1 = NEO_HF(r1 * s);
+  return Math.round((h0 + (h1 - h0) * (r - r0) / (r1 - r0)) * 100) / 100; };
+const NEO_ALT = (de, ate) => ang => [NEO_H(ang, NEO_RAIO(ate, ang)), NEO_H(ang, NEO_RAIO(de, ang))];
+/* (os quatro lados da cobertura, divididos nos cantos da boca) */
+const NEO_LADOS = { sul: [-38.43, 38.43], leste: [38.43, 141.57], norte: [141.57, 218.43], oeste: [218.43, 321.57] };
+const NEO_TELHA = { cor: '#eeede6', nervuras: false, corBaixo: '#d6d7d1', luzBaixo: 0.3 };
+/* OS ARREDORES (o ajuste da ficha, `ajusteArredores`): O SÓLIDO é o contorno de verdade do que está em pé — o prédio oeste com
+   os blocos das pontas, os prédios de vidro dos cantos, o anel de trás do lance de baixo, o terraço de degraus do sul, o lance
+   de cima e o prédio leste, e a caixa do canto nordeste. O casco que se calcula sozinho é convexo: a diagonal do canto do
+   prédio oeste até o prédio leste comia as praças norte e sul (a entrada das organizadas e a da visitante ficavam 15 a 20 m
+   longe da parede) */
+const NEO_SOLIDO = [[-114.6, -136.6], [115.3, -136.6], [115.3, -77.5], [97.4, -77.5], [97.4, -66.8], [84.9, -40], [84.9, -28], [97.4, -28], [97.4, 58], [84.9, 58],
+  [84.9, 66], [83.6, 66], [83.6, 90], [81.2, 90], [81.2, 131.6], [-81.2, 131.6], [-81.2, 116], [-104.5, 116], [-104.5, 97], [-83.6, 97], [-83.6, 66], [-87, 40],
+  [-87, -40], [-97.4, -66.8], [-97.4, -77.5], [-114.6, -77.5]];
+/* (o verde do levantamento — os gramados das encostas, o canteiro e o terreno em obra —, que a cena não pinta sozinha: só o
+   parque, a mata e a quadra do mapa saem coloridos; os contornos são os do mapa, simplificados a 4 m) */
+const NEO_VERDES = [
+  [[-181, -88], [-199, -77], [-219, 70], [-213, 116], [-169, 230], [-166, 287], [-120, 293], [-132, 382], [-73, 258], [-157, 248], [-163, 200], [-184, 155], [-185, 102],
+    [-210, 103], [-209, 24], [-198, -37], [-180, -73], [-172, -74], [-172, -88]],
+  [[-177, -118], [-172, -118], [-172, -227], [-148, -288], [-144, -379], [-135, -387], [-108, -381], [-156, -399], [-188, -395], [-191, -384], [-208, -379], [-191, -275], [-191, -130]],
+  [[204, -72], [233, 67], [215, 98], [173, 122], [170, 98], [173, 114], [178, 114], [214, 91], [181, -72], [193, -81], [195, -70]],
+  [[151, -152], [166, -124], [162, 75], [155, 75]], [[28, 186], [33, 186], [33, 240], [-11, 239], [27, 236]]];
+/* (a praça norte, na cena de dentro e na dos arredores: as seis covas das escadas que descem pro nível de baixo, as duas fileiras
+   de árvores e a quadra de basquete, no lugar do satélite) */
+const NEO_PRACA = [
+  ...[[-38, -30], [-25, -10], [-5, 10], [13, 28], [32, 45], [48, 58]].map(([v0, v1]) => ({ tipo: 'piso', pts: [[-128, v0], [-110, v0], [-110, v1], [-128, v1]], cor: '#4a4f52' })),
+  { tipo: 'arvores', pts: [-140, -131].flatMap(u => Array.from({ length: 18 }, (_, k) => [u, -64 + k * 8, 2.6])) }, { tipo: 'quadra', u: -126.5, v: -103, w: 17, d: 30, cor: '#2f4c70' }];
+const NEO_OBRA = [[233, -34], [261, 79], [272, 96], [291, 105], [307, 103], [382, 89], [397, 78], [407, 59], [408, -3], [392, -236], [366, -238], [317, -140], [258, -128], [260, -40]];
 
 /* o Castelão (dono, 18/11/2026): os trechos do lance de baixo entre os quatro vãos dos escanteios (o canto fica a uns 34° do
    eixo), a lateral sul de quatro lances, o camarote e o lance de cima */
@@ -525,53 +588,129 @@ export const FICHAS = {
     jogo: { mandante1: [2, 58], mandante2: [94, 134], mandante3: [161, 201], visitante: [221, 277], tunelMandante: 0, tunelVisitante: 180 }
   },
 
-  /* NEO QUÍMICA ARENA (Corinthians) — pelas fotos do dono (14/11/2026).
-     Retangular: o lance de baixo dá a volta no campo; em cima dele, só nas
-     duas laterais, os lances altos (leste em cima da imagem, oeste embaixo,
-     com a faixa preta dos camarotes e o prédio branco atrás). Atrás do gol
-     norte (esquerda) o degrau de concreto sem cadeira das organizadas; os dois
-     telões nas pontas; as duas coberturas brancas com o nome da arena e as
-     vigas que fecham o retângulo. Nota do dono: organizadas no gol oeste
-     (esquerda), visitante na curva nordeste. */
+  /* NEO QUÍMICA ARENA (Corinthians) — pelo satélite e pelas fotos do dono (24/12/2026; a primeira, de 14/11/2026).
+     Retangular, o norte à esquerda. O LANCE DE BAIXO dá a volta inteira no campo, sem boca (entra-se pelo corredor de trás);
+     atrás do gol norte, o setor das organizadas, de degrau de concreto cinza sem cadeira, a céu aberto, com o telão em cima;
+     atrás do gol sul, a visitante. Na LATERAL LESTE, o lance de cima, com as bocas em Y e a faixa preta do "Time do Povo" no
+     alto, debaixo da cobertura, e as pontas dele de fora, paredes brancas inclinadas; atrás, o prédio leste com o painel de
+     led. Na LATERAL OESTE, os dois níveis de camarote de vidro, o lance de cima e, nas pontas, os prédios de vidro dos cantos;
+     atrás, o prédio oeste, com a fachada de vidro inclinada e os blocos mais baixos nas pontas norte e sul.
+     A COBERTURA é o trapézio branco do satélite, sem o nome pintado (a regra das marcas: nada de nome de patrocinador), com a
+     faixa translúcida só nas laterais, entre a boca de 150 × 119 m e a frente do lance de baixo; o forro desce pro fundo das
+     arquibancadas, com a passarela escura de luz, e as pontas norte e sul são as vigas de treliça branca, mais altas no oeste
+     que no leste. */
   'estadio-neo-quimica-arena': {
-    id: 'estadio-neo-quimica-arena', alambrado: false, muro: false, nome: 'Neo Química Arena', clubes: ['corinthians'], norte: 180.5, vazado: 0.46, folga: 58,
-    chao: { cor: '#8e8d88', esplanada: { a: 104, b: 118, r: 2 }, corEsplanada: '#b5b2a8' },
+    id: 'estadio-neo-quimica-arena', alambrado: false, muro: false, nome: 'Neo Química Arena', clubes: ['corinthians'], norte: 180.5, vazado: 0.42, folga: 72,
+    chao: { cor: '#86906c', esplanada: { a: 133, b: 146, r: 6 }, corEsplanada: '#bfb5a2' },
     campo: { corMargem: '#4c9656' },
-    corMureta: '#2e3033',
+    corMureta: '#2e3033', corEscada: '#c9c8c1',
     aneis: [
-      /* (o lance de baixo sem boca, acessado pelo anel de circulação atrás dele; as bocas nos dois lances de cima — a regra
-         dos cortes, dono, 15/11/2026) */
-      { dentro: { a: 58, b: 39.5, r: 3 }, fora: { a: 77.5, b: 59, r: 22.5 }, reto: true, h: [1, 10.5], fileiras: 16, vomitorios: false,
+      /* (o contorno de dentro do anel é o retângulo das duas frentes — leste a 43,6 m, oeste a 45,5 m —, pra a beira do gramado
+         e a linha das faixas seguirem cada lateral; cada trecho leva o contorno da metade dele) */
+      { dentro: NEO_POLI([[61.9, 43.6], [-61.9, 43.6], [-61.9, -45.5], [61.9, -45.5]], 61.9, 44.5), fora: NEO_FO, reto: true, h: [1.1, 10.6], fileiras: 24, vomitorios: false, corredorFrente: 0.8,
         trechos: [
-          { de: -33, ate: 33, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.14, corredor: 13 },
-          { de: 33, ate: 147, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 13 },
-          { de: 147, ate: 213, cor: '#c4c2ba', cor2: '#b6b4ac', padrao: 'mosaico', mistura: 0.5, corredor: 13, semCadeiras: true },
-          { de: 213, ate: 327, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 13, faixaTopo: { n: 2, cor: '#2e3033' } }
+          { de: 0, ate: 35, dentro: NEO_DE, fora: NEO_FE, ...NEO_SUL },
+          { de: 35, ate: 145, dentro: NEO_DE, fora: NEO_FE, ...NEO_LADO, escadasEm: NEO_ESC_L },
+          { de: 145, ate: 180, dentro: NEO_DE, fora: NEO_FE, ...NEO_NORTE },
+          { de: 180, ate: 216.2, dentro: NEO_DO, fora: NEO_FO, ...NEO_NORTE },
+          { de: 216.2, ate: 323.8, dentro: NEO_DO, fora: NEO_FO, ...NEO_LADO, escadasEm: NEO_ESC_O },
+          { de: 323.8, ate: 360, dentro: NEO_DO, fora: NEO_FO, ...NEO_SUL }
         ] },
-      { dentro: { a: 77.5, b: 59, r: 22.5 }, fora: { a: 81, b: 62.5, r: 26 }, reto: true, h: [10.6, 10.6], fileiras: 2, corredorFrente: 0,
-        trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 10.6, cor: '#cfcec8' }] }
+      /* o corredor de trás do lance de baixo, a 10,6 m: dá a volta inteira e liga o lance aos de cima */
+      { dentro: NEO_FO, fora: { a: 84.9, b: 68.5, r: 25.5 }, reto: true, h: [10.6, 10.6], fileiras: 2, corredorFrente: 0,
+        trechos: [{ de: 0, ate: 180, dentro: NEO_FE, fora: { a: 84.9, b: 66.6, r: 25.5 }, tipo: 'passagem', alt: 10.6, paredeAte: 11.8, cor: '#c9c8c1', corFachada: '#e4e4df' },
+          { de: 180, ate: 360, tipo: 'passagem', alt: 10.6, paredeAte: 11.8, cor: '#c9c8c1', corFachada: '#e4e4df' }] }
     ],
     retas: [
-      { u: 0, v: 62.5, ang: 90, comp: 130, prof: 38, h: [13, 35], base: 9, fileiras: 24, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 14, vomitorios: { f: 0.25, cada: 2 }, corFachada: '#e9e9e5' },
-      { u: 0, v: -62.5, ang: 270, comp: 130, prof: 38, h: [15, 35], base: 9, fileiras: 22, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 14, vomitorios: { f: 0.25, cada: 2 }, faixaBase: { n: 3, cor: '#2e3033' }, corFachada: '#e9e9e5' }
+      /* O LANCE DE CIMA DO LESTE: 29 fileiras de cadeira branca, de ponta a ponta reto (167 m), com a boca em Y em toda escada (a
+         escada do meio desce da boca até a frente e duas sobem dos lados dela até o alto) — as escadas caem nas do lance de baixo,
+         a cada 15,2 m. A frente é a faixa escura dos painéis; no alto, a faixa preta até o forro. As pontas são as paredes
+         brancas inclinadas que aparecem de fora */
+      { u: 0, v: 66, ang: 90, comp: 167.2, prof: 24, h: [13.6, 30.2], base: 10.6, fileiras: 29, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 15.2,
+        vomitorios: { f: 0.3, cada: 1, emY: true, asa: 1.3, larg: 3, fundo: 3 }, parapeito: 4.4, corFachada: '#222427', corMureta: '#26282b', corLado: '#e6e6e1' },
+      /* A LATERAL OESTE: os dois níveis de camarote (três fileiras de cadeira na frente do vidro escuro das salas; a laje do
+         primeiro é a faixa escura em cima do lance de baixo, a do segundo, a faixa branca) e o lance de cima, de 30 fileiras */
+      { u: 0, v: -66.4, ang: 270, comp: 164, prof: 4.2, h: [11.9, 13.3], base: 10.6, fileiras: 3, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 0,
+        vomitorios: false, parapeito: 3.4, corFachada: '#3a4550', corMureta: '#26282b', corLado: '#e6e6e1' },
+      { u: 0, v: -70.4, ang: 270, comp: 164, prof: 4.2, h: [17.3, 18.7], base: 16.7, fileiras: 3, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 0,
+        vomitorios: false, parapeito: 3.2, corFachada: '#3a4550', corMureta: '#e9e9e4', corLado: '#e6e6e1' },
+      { u: 0, v: -74.4, ang: 270, comp: 167.2, prof: 25.6, h: [23.2, 37.6], base: 21.9, fileiras: 30, cor: NEO_B, cor2: NEO_C, padrao: 'mosaico', mistura: 0.1, corredor: 15.2,
+        vomitorios: { f: 0.3, cada: 1, emY: true, asa: 1.3, larg: 3, fundo: 3 }, parapeito: 3.6, corFachada: '#d7d8d3', corMureta: '#e9e9e4', corLado: '#e6e6e1' }
     ],
-    fachada: { cor: '#e4e4e0' },
+    coberturasAnel: [
+      /* a telha de cima das arquibancadas (vazada na vista de cima) e a de cima dos prédios (inteira), lado a lado; a beira da
+         boca é a viga branca da treliça principal */
+      ...Object.entries(NEO_LADOS).map(([lado, [de, ate]]) => ({ de, ate, n: lado === 'leste' || lado === 'oeste' ? 60 : 40, dentro: NEO_BOCA, fora: NEO_MEIO, alturas: NEO_ALT(NEO_BOCA, NEO_MEIO),
+        ...NEO_TELHA, beiral: [0, 3], corBeiral: '#e9eae6',
+        /* (as pontas norte e sul por baixo: a viga grande de treliça branca, de canto a canto) */
+        ...(lado === 'norte' || lado === 'sul' ? { trelicaBorda: { f: 0.12, alt: 7, cor: '#e9eae6' } } : {}) })),
+      ...Object.entries(NEO_LADOS).map(([lado, [de, ate]]) => ({ de, ate, n: lado === 'leste' || lado === 'oeste' ? 60 : 40, dentro: NEO_MEIO, fora: NEO_COB, alturas: NEO_ALT(NEO_MEIO, NEO_COB),
+        opaca: true, ...NEO_TELHA, beiral: [3.2, 0] })),
+      /* A FAIXA TRANSLÚCIDA das laterais: de policarbonato creme, com a grade branca, da boca até em cima da frente do lance de
+         baixo (15,2 m); de dentro do estádio ela é clara, o céu passa por ela */
+      ...[[31, 149, 39.6], [211, 329, 48.8]].map(([de, ate, h]) => ({ de, ate, n: 46, normal: true, dentro: { a: 75, b: 44.3, r: 0.5 }, fora: { a: 75, b: 59.5, r: 0.5 },
+        alturas: () => [h, h + 0.6], cor: '#c9ccc4', corNervura: '#f1f1ed', larguraNervura: 0.1, corBaixo: '#d8d4c0', beiral: [0.4, 0.7], corBeiral: '#eeeee9',
+        bordaDentro: { larg: 15.2, cor: '#c9ccc4', corBaixo: '#e9dfb8', luz: 0.55, grade: { voltas: 6, cor: '#f3f3ef' } } })),
+      /* O FORRO das laterais: a laje clara de baixo, que desce da viga da boca até o alto da arquibancada, com a fresta escura
+         rente à viga e a passarela escura dos refletores a um quarto da fundura */
+      ...[['leste', 34.8, 36.6], ['oeste', 41.5, 45.8]].map(([lado, hf, hd]) => ({ de: NEO_LADOS[lado][0], ate: NEO_LADOS[lado][1], n: 60, dentro: NEO_BOCA, fora: NEO_MEIO,
+        alturas: () => [hf, hd], cor: '#d9dad5', nervuras: false, corBaixo: '#e6e7e2', luzBaixo: 0.55, beiral: [0.2, 0.2],
+        aneis: [{ f: 0.035, larg: 0.035, cor: '#2a2c2f', dh: -0.5 }, { f: 0.25, larg: 0.07, cor: '#2a2c2f', dh: -0.9 }] }))
+    ],
+    fachada: { cor: '#e4e4df' },
     blocos: [
-      /* as duas coberturas e as vigas das pontas */
-      { u: 0, v: 76, w: 168, d: 54, h: 1.6, y: 40, cor: '#f4f4f0', cobertura: true, texto: 'neo|química|arena', textoLargura: 0.2, textoAltura: 0.2, textoMeio: 0.52, textoAlinha: 'left' },
-      { u: 0, v: -76, w: 168, d: 54, h: 1.6, y: 40, cor: '#f4f4f0', cobertura: true, texto: 'neo|química|arena', textoLargura: 0.2, textoAltura: 0.2, textoMeio: 0.52, textoAlinha: 'left' },
-      { u: -76, v: 0, w: 16, d: 98, h: 1.6, y: 40, cor: '#ebebe7', cobertura: true }, { u: 76, v: 0, w: 16, d: 98, h: 1.6, y: 40, cor: '#ebebe7', cobertura: true },
-      /* o prédio oeste, a fachada de vidro leste e os telões */
-      { u: 0, v: -107, w: 150, d: 12, h: 37, cor: '#efefeb' }, { u: 0, v: 103, w: 140, d: 5, h: 30, cor: '#cfd6dc' },
-      { u: 84, v: 0, w: 2.2, d: 36, h: 9, y: 13, cor: '#17181b' }, { u: -84, v: 0, w: 2.2, d: 36, h: 9, y: 13, cor: '#17181b' }
+      /* OS TELÕES atrás dos gols, em cima do alto dos lances de baixo, nos pés brancos */
+      { u: -86, v: 0, w: 1.2, d: 30, h: 9, y: 15.8, cor: '#16181b' }, { u: 86, v: 0, w: 1.2, d: 30, h: 9, y: 15.8, cor: '#16181b' },
+      ...[-86, 86].flatMap(u => [-10, 10].map(v => ({ u, v, w: 0.8, d: 0.8, h: 5.2, y: 10.6, cor: '#eeeeea' }))),
+      /* (a faixa do "Time do Povo", o lema do clube, em letra branca na faixa preta do alto do lance de cima do leste) */
+      { u: 0, v: 89.7, w: 0.3, d: 70, h: 2.8, y: 30.9, giro: -90, cor: '#222427', texto: 'T I M E   D O   P O V O', textoFace: true, corTexto: '#f1f1ec', textoAltura: 0.6, textoLargura: 0.95 },
+      /* OS PRÉDIOS DE VIDRO DOS CANTOS do oeste, em cima das pontas do lance de cima: a torre branca do chão até eles e as três
+         faixas de janela viradas pro campo */
+      ...[-90.5, 90.5].flatMap(u => [{ u, v: -83.8, w: 13.8, d: 34, h: 25, cor: '#e4e4df' }, { u, v: -87.2, w: 13.8, d: 25.6, h: 15, y: 25, cor: '#ecece7' },
+        ...[27.5, 32.2, 36.9].map(y => ({ u, v: -74.3, w: 13.8, d: 0.5, h: 2.4, y, cor: '#3b4652' }))]),
+      /* O PRÉDIO OESTE: o bloco do meio até debaixo da cobertura e os blocos das pontas norte e sul, mais baixos (35 m); o térreo
+         escuro, recuado, debaixo da fachada de vidro inclinada (nos `telhados`) */
+      { u: 0, v: -114.6, w: 196, d: 29.2, h: 44, cor: '#efefea' }, { u: -106.3, v: -103.8, w: 16.6, d: 52, h: 35, cor: '#eeeee9' }, { u: 106.65, v: -103.8, w: 17.3, d: 52, h: 35, cor: '#eeeee9' },
+      { u: 0.35, v: -134.2, w: 229.9, d: 2.4, h: 4, cor: '#2b2f33' },
+      /* O PRÉDIO LESTE, do fundo do lance de cima até 131 m, com o painel de led (genérico, escuro de dia), as torres de escada de
+         vidro nas pontas, o térreo recuado e, em cima, a faixa de vidro e a mureta branca que aparecem no satélite */
+      { u: 0, v: 110.5, w: 162, d: 41, h: 29.6, cor: '#e8e8e3' }, { u: 0, v: 131.3, w: 146, d: 0.6, h: 20, y: 7.5, cor: '#363c45' }, { u: 0, v: 130.6, w: 146, d: 1.2, h: 6, cor: '#2c3034' },
+      { u: -77.5, v: 128, w: 7, d: 7, h: 29.6, cor: '#a7b8c2' }, { u: 77.5, v: 128, w: 7, d: 7, h: 29.6, cor: '#a7b8c2' },
+      { u: 0, v: 123.9, w: 162, d: 3.4, h: 0.5, y: 29.6, cor: '#7d95a5' }, { u: 0, v: 129.3, w: 162, d: 3.4, h: 1.4, y: 29.6, cor: '#f2f2ed' },
+      /* (as duas colunas brancas dos cantos oeste, que seguram as pontas das vigas grandes — as fotos de dentro 2 e 4 e a de fora
+         4) */
+      { u: -80, v: -62, w: 1.6, d: 1.6, h: 46.5, cor: '#eeeeea' }, { u: 80, v: -62, w: 1.6, d: 1.6, h: 46.5, cor: '#eeeeea' },
+      /* (a caixa branca baixa do canto nordeste, com a escada, fora da cobertura) */
+      { u: -96, v: 106.5, w: 17, d: 19, h: 8, cor: '#e6e6e1' },
+      /* (o terraço de degraus de fora atrás do gol sul: desce do corredor de trás do lance de baixo até a praça, de 83 a 96 m
+         do meio do campo, como no satélite e na foto de fora 1) */
+      ...[9.5, 8, 6.5, 5, 3.5, 2].map((h, k) => ({ u: 84.1 + k * 2.2, v: 15, w: 2.2, d: 86, h, cor: ['#d9d8d1', '#cfcec7'][k % 2], casco: false }))
+    ],
+    telhados: [
+      /* A FACHADA OESTE DE VIDRO, INCLINADA (o pé fica 6,2 m mais pra fora que o alto, como no satélite e na foto da quina
+         noroeste): do térreo, a 4 m, até 46 m no meio e 35 m nos blocos das pontas */
+      { pontos: [[-98, -135.4], [98, -135.4], [98, -129.2], [-98, -129.2]], y: 4, h: 0.5, inclina: { de: [0, -135.4], ate: [0, -129.2], dh: 42 }, cor: '#c3ced3', cobertura: false },
+      ...[[-114.6, -98], [98, 115.3]].map(([u0, u1]) => ({ pontos: [[u0, -135.4], [u1, -135.4], [u1, -130.8], [u0, -130.8]], y: 4, h: 0.5, inclina: { de: [0, -135.4], ate: [0, -130.8], dh: 31 }, cor: '#c3ced3', cobertura: false })),
+      /* (a marquise inclinada da escada monumental, na frente da fachada oeste) */
+      { pontos: [[-15, -152], [15, -152], [15, -136.6], [-15, -136.6]], y: 3, h: 0.6, inclina: { de: [0, -152], ate: [0, -136.6], dh: 9 }, cor: '#e9e9e4', cobertura: false, casco: false }
     ],
     entorno: [
-      { tipo: 'grama', u: -150, v: 0, w: 60, d: 260, cor: '#7c9a5c' }, { tipo: 'rua', de: [-128, -200], ate: [-128, 200], larg: 10 },
-      { tipo: 'estacionamento', u: 146, v: 30, w: 52, d: 150 }, { tipo: 'rua', de: [112, -200], ate: [112, 200], larg: 9 },
-      { tipo: 'arvores', u: -150, v: 40, w: 40, d: 120, n: 9 }, { tipo: 'arvores', u: 150, v: -84, w: 44, d: 30, n: 7 },
-      { tipo: 'estacionamento', u: -20, v: -160, w: 200, d: 60 }, { tipo: 'estacionamento', u: 10, v: 160, w: 180, d: 60 }
+      /* a praça norte: as seis covas de escada, as duas fileiras de árvores, a quadra e a rua curva; o gramado das encostas */
+      ...NEO_PRACA,
+      { tipo: 'rua', de: [-146, 70], ate: [-145, -60], larg: 6 }, { tipo: 'rua', de: [-145, -60], ate: [-128, -88], larg: 6 },
+      { tipo: 'grama', u: -182, v: 0, w: 60, d: 282, cor: '#6f8a52' }, { tipo: 'grama', u: 180, v: 20, w: 64, d: 240, cor: '#6f8a52' }
     ],
-    jogo: { mandante1: [137, 193], mandante2: [213, 261], mandante3: [263, 313], visitante: [-4, 24], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5 }
+    /* OS ARREDORES: o sólido de verdade (acima), a casa inventada só no conjunto de prédios do sudoeste — no resto do quadro, o
+       satélite mostra as encostas de grama da Radial Leste, os canteiros das alças e o terreno em obra, e a cena punha casas
+       ao longo dessas ruas —, e o verde, as árvores e a terra da obra do levantamento */
+    ajusteArredores: {
+      solido: NEO_SOLIDO, lotesSo: [[[-60, -296], [258, -296], [258, -350], [-60, -350]]],
+      entorno: [...NEO_VERDES.map(pts => ({ tipo: 'piso', pts, cor: '#7f9b5c' })), { tipo: 'piso', pts: NEO_OBRA, cor: '#b48a6a' }, ...NEO_PRACA,
+        { tipo: 'arvores', u: -192, v: 110, w: 24, d: 300, n: 48 }, { tipo: 'arvores', u: -182, v: -230, w: 20, d: 200, n: 18 }, { tipo: 'arvores', u: 198, v: 15, w: 28, d: 150, n: 16 }]
+    },
+    /* (a vista de conferência: do gramado, no meio do campo, pra lateral oeste — a foto de dentro 4 do dono) */
+    vista: [0, 1.2, 8, 0, 21, -80, 72],
+    jogo: { mandante1: [150, 210], mandante2: [222, 266], mandante3: [274, 318], visitante: [-6, 24], tunelMandante: 180, tunelVisitante: 10, folgaPM: 5 }
   },
 
   /* ARRUDA (Santa Cruz) — pela planta e pelas fotos do dono (14/11/2026).
