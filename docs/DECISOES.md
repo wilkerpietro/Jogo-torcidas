@@ -19975,6 +19975,89 @@ picotada.
 - Os setores das torcidas e os portões, fora o da visitante, são leitura minha.
 - Os prédios em volta, na cena de dentro, são os retângulos do mapa, sem a forma de cada um.
 
+## Antonio Accyoly pelas fotos do dono (24/12/2026)
+
+O dono mandou 4 fotos de dentro e 4 de fora de cada estádio ("pra você ver e modelar a parte interna, fachada e arredores com a
+máxima precisão") e pediu pra descartar as que não fazem sentido. O Antônio Accioly foi refeito inteiro: a planta medida no
+satélite de 3 px/m, de metro em metro, as cores e as peças pelas fotos, e os arredores de verdade no lugar do quarteirão padrão.
+
+**O meio do campo e o norte.** O círculo central e as duas linhas de gol (105 m entre elas) põem o meio 2,2 m a noroeste do ponto
+da lista (-16.670163, -49.284225 → -16.670152, -49.284242; 1,2 m pro norte e 1,9 m pro oeste). A grama vai de u -59,3 a 60,9 e de
+v -39,3 a 39,3 (sobra 6,8 m atrás do gol da T.D.A. e 8,4 m atrás do da visitante). A ficha, o mapa de ruas e as marcas usam o meio
+de verdade. O norte (55,6) ficou: o gramado do mapa está em esquadro com ele e as ruas do mapa caem em cima das do satélite. Os
+contornos das arquibancadas no mapa estão uns 8 m deslocados; vale o satélite.
+
+**A planta (antes eram quatro lances em leque, com os telhados se encontrando nos cantos).** O satélite mostra quatro
+arquibancadas retas e soltas, de cantos abertos, cada uma com o seu telhado branco plano em pilares no fundo. As sombras caem pra
+-u (a faixa escura do lado de -u de cada telhado é sombra, não estrutura; os retângulos azuis no telhado da visitante são a sombra
+das cabeças dos refletores).
+- A FAIXA VERMELHA (4,5 m) corre nas duas laterais e dobra os cantos; nos fundos, a beira é de cimento.
+- A TRIBUNA (noroeste): de u -63,3 a 59,2, a frente em v 47,5, elevada no muro vermelho de 3,6 m (os bancos de reserva ao pé, com
+  o túnel no meio), um lance só de 13 fileiras até 59,5, as cabines de vidro até 61,7 e, do lado da T.D.A. (u -63,3 a 10), o
+  prédio dos camarotes até 69,7. O telhado vai de 47 a 61,7. Pelas fotos (web_interna_3 e web_interna_4): 4 blocos de cadeira
+  branca do lado da T.D.A., o bloco da TRIBUNA de u -6,7 a 10 (fileiras vermelha, vermelha e preta, escada branca) e 3 blocos
+  brancos do lado da visitante. Antes: cadeira cinza de 50 a 67, com um bloco vermelho.
+- A GERAL (sudeste): de u -57,5 a 68,5, a frente em -48, elevada (3 m), 15 fileiras até -62, cadeira branca e escada vermelha a
+  cada 12,6 m, o telhado cobrindo tudo (é novo: a foto de 2019 ainda não tem). A fachada de quadros brancos (22 pilares a cada
+  5,85 m, a faixa vermelha no alto; a foto de noite) dá direto na calçada da Rua P-25. Antes: de 50 a 64.
+- A T.D.A. (sudoeste, a dos Dragões Atleticanos): de v -40,5 a 44,5 e de u 69 a 85,5, 18 fileiras, com o PÁTIO de cimento de 10 m
+  entre ela e a grama (antes começava colada no campo, em 61). As cinco manchas escuras na frente dela são as escadinhas que sobem
+  do pátio (v -27,3, -9,3, 8,3, 28,8 e 41,3); as escadas da arquibancada caem nelas, o que dá os 6 blocos da foto, o último
+  estreito, do lado da tribuna. O telhado vai de 69,2 a 85,7.
+- A VISITANTE (nordeste): de v -42,5 a 44,5, colada na grama (61,5) e funda (até 84, 26 fileiras), com o corredor do alto atrás
+  (até 87,5). O telhado cobre só a parte de trás (69,9 a 83,4): a sombra dele cai nas fileiras da frente, que ficam no sol.
+- As pontas de cada arquibancada são paredes vermelhas e a frente é o muro vermelho (as fotos); sem boca de vomitório, o acesso é
+  pela frente.
+- AS TORRES DE LUZ, pelas sombras: as de tubo atrás da T.D.A. (u -87,5; v 24 e -28) e as de treliça atrás da visitante (u 85,5;
+  v 24 e -25). Antes estavam em u 96 e -88.
+- O TELÃO fica no canto da Geral com a T.D.A., virado pro campo (a mancha escura de 10 x 3 m do satélite e web_interna_6). Antes
+  era um placar em (-72, -52).
+- O TERRENO: a esplanada de cimento até o muro branco de faixa vermelha (u -105,2 na Perimetral, 102,4 na D-6, v 88,4 no fundo do
+  estacionamento, -64 no canto da P-25) e o recorte da praça listrada de vermelho e preto da Av. 24 de Outubro, que fica fora do
+  muro (o muro em -51,2). As construções baixas da esplanada saíram do satélite: a do portão do estacionamento, a casinha do canto
+  de cima, o galpão de telhado azulado no canto da D-6, o quiosque atrás da visitante e o prédio baixo junto da praça. A
+  esplanada de cima é cimento batido: a rua de serviço do mapa que passa por ela não aparece no satélite e ficou coberta. A cerca
+  viva do muro do fundo, as árvores do canto da Geral com a visitante e as palmeiras do outro lado da P-25 também são do satélite.
+
+**As fotos que não valem.** A externa 1 do zip é o estádio antigo (cadeira vermelha, sem telhado nenhum, o prédio velho da
+tribuna com propaganda, a torre de celular). A externa 5 da lista é outro estádio (o de Rio Branco, com o escudo do Atlético
+Acreano). A interna 5 da lista é a obra do telhado da Geral (o guindaste, a treliça subindo, o gramado sendo trocado); dela só se
+aproveitou a base da Geral. A interna 2 do zip é de 2019, com a Geral ainda sem telhado: dela só a T.D.A., que não mudou. Valeram
+o mapa de setores do clube (web_externa_4), a foto de noite (zip_externa_2), a da tribuna (zip_interna_1) e as internas 3, 4 e 6
+da lista.
+
+**Os arredores.** O mapa de ruas (arredores/estadio-antonio-accyoly.osm.mjs) foi baixado no meio de verdade e no mesmo norte: a Av.
+Perimetral atrás da T.D.A., a Rua D-6 atrás da visitante, a Rua P-25 na fachada da Geral, a Av. 24 de Outubro na diagonal do canto
+da praça e a Av. Senador Jaime a noroeste. Sem as marcas do dono, as marcas são minhas, pelo mapa do clube ("Entrada torcida ACG –
+Av. Perimetral", "Entrada torcida ACG – Av. 24 de Outubro", "Entrada torcida visitante – Rua D-6") e pelos nós de entrada e de
+portão do mapa:
+- a 1ª entrada da casa (a dos Dragões, que ficam na T.D.A.) no muro da Perimetral, atrás da T.D.A. (o ponto é leitura minha); a 2ª
+  (a Geral) na praça da 24 de Outubro, junto do nó de entrada do mapa; a 3ª (tribuna e camarotes) no portão do estacionamento, na
+  Perimetral (o portão do mapa);
+- a da visitante no muro da D-6, atrás da arquibancada dela (o ponto, do lado da Geral, é leitura minha);
+- as chegadas: os Dragões pela Perimetral, do norte; a Geral pela 24 de Outubro, do sul; a tribuna pela Senador Jaime; a
+  visitante pela D-6, do norte, longe das da casa;
+- o corte: o quarteirão murado e a primeira volta de quarteirões (u -195 a 200, v -112 a 150).
+O `ajusteArredores` dá o sólido à mão, o contorno do terreno murado com o recorte da praça (o casco convexo das arquibancadas
+engoliria a praça e deixaria o muro de fora), o piso da praça com as listras e o que há em volta (a esplanada de cima, as árvores
+e as palmeiras, com o ponto de cada uma: a mancha solta os arredores tiram do piso e do sólido). Caminho até o portão: todos.
+
+**O jogo.** Os Dragões Atleticanos na T.D.A. (mandante1, 162 a 198 graus), a Geral (245 a 295) e a tribuna (65 a 115) pros
+outros escalões da casa e a visitante atrás do gol do nordeste (-22 a 22). Chão: um só; marcadores fora da ilha maior: nenhum;
+túnel ao alcance do 1º escalão: os dois; bonde na beira do lance: nenhum. O contorno de fora do último anel ficou em 50 m, com a
+folga de 40 m: o quadro da imagem é o mesmo (11,378 px/m, o terreno inteiro) e a câmera da TV, que sai desse contorno, fica na
+frente do telhado da Geral, em vez de em cima dele. O gerador não mudou.
+
+**O que ainda difere.**
+- Nas vistas de conferência as cadeiras saem cinza, à sombra dos telhados; nas fotos são de um branco forte. A vista de cima do
+  jogo já é feita sem a sombra das coberturas.
+- As torres de treliça da visitante saem iguais às de tubo da T.D.A. (o gerador tem um tipo só de refletor).
+- A base da Geral (pilares escuros e painéis brancos de faixa vermelha) e a fachada dos camarotes ficaram simplificadas: parede
+  branca, a faixa de janelas e a faixa vermelha.
+- O estacionamento em diagonal na calçada da Geral, na P-25, não foi desenhado, e a P-25 do mapa corre uns 4 m pro norte do
+  satélite na ponta leste (ficou a do mapa).
+- As placas de publicidade são genéricas, sem marca.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
