@@ -2560,6 +2560,14 @@ TO.diaJogo.combate = (function(){
     for(let k=1;k<n;k++) if(!A.caminhavel(x1+(x2-x1)*k/n, y1+(y2-y1)*k/n)) return false;
     return true;
   }
+  /* a mesma visada com a largura do CORPO (25/12/2026): a linha fina passava rente à quina do quiosque da praça, o líder ia
+     reto e ficava empurrando a parede a briga inteira, com o bonde esperando atrás dele. O fim da linha (24 px) não conta: ali
+     já é o rival, que pode estar encostado num muro */
+  function passagemLivre(x1,y1,x2,y2){
+    const D = U.dist(x1,y1,x2,y2), n = Math.max(1, Math.ceil(D/8));
+    for(let k=1;k<n && D*k/n < D-24;k++) if(!A.cabe(x1+(x2-x1)*k/n, y1+(y2-y1)*k/n, 7)) return false;
+    return true;
+  }
   /* a rota até o líder: um campo só, refeito quando ele muda de quadra
      (48 px) ou quando uma grade cai */
   function campoDoLider(J, lider){
@@ -4129,7 +4137,7 @@ TO.diaJogo.combate = (function(){
     const m = inimigoMaisPerto(J, l);
     if(!m || m.d < 110 || J.recuando || J.fase !== 'ativo'){ J.partindo = null; return null; }
     const o = m.o;
-    if(!A.atravessaGrade(l.x, l.y, o.x, o.y, J.grades) && visadaLivre(l.x, l.y, o.x, o.y)) return {x:o.x - l.x, y:o.y - l.y};
+    if(!A.atravessaGrade(l.x, l.y, o.x, o.y, J.grades) && passagemLivre(l.x, l.y, o.x, o.y)) return {x:o.x - l.x, y:o.y - l.y};
     const qx = Math.round(o.x/64)*64, qy = Math.round(o.y/64)*64, c0 = J._campoPartida;
     let campo = c0 && c0.qx === qx && c0.qy === qy && c0.v === J.versaoGrades ? c0.campo : null;
     if(!campo){ let px = qx, py = qy; if(!A.caminhavel(px, py)){ const q = A.pontoLivreMaisProximo(o.x, o.y, 7); px = q.x; py = q.y; }
@@ -4231,7 +4239,7 @@ TO.diaJogo.combate = (function(){
     for(const d of J.discos) if(d.doJogador && d.vivo && !d.lider && !d.fugindo){ sx += d.x; sy += d.y; n++; }
     const atras = n ? U.dist(l.x, l.y, sx/n, sy/n) : 0;
     const fator = m.d < 150 ? 1 : atras > 170 ? 0.55 : atras > 115 ? 0.85 : 1;
-    if(!A.atravessaGrade(l.x, l.y, ax, ay, J.grades) && visadaLivre(l.x, l.y, ax, ay)) return {x:ax - l.x, y:ay - l.y, fator};
+    if(!A.atravessaGrade(l.x, l.y, ax, ay, J.grades) && passagemLivre(l.x, l.y, ax, ay)) return {x:ax - l.x, y:ay - l.y, fator};
     /* pelo caminho, com as grades de pé; sem rota, pelo caminho sem elas:
        ele vai na grade, e quem encosta nela quebra (`contatos`) */
     const qx = Math.round(ax/64)*64, qy = Math.round(ay/64)*64, c0 = J._campoCmd;
