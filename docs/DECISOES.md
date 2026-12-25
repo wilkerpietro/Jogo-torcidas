@@ -19632,6 +19632,106 @@ O gerador não mudou.
 - o fundo da social ficou liso, porque nenhuma foto mostra ele de perto;
 - o escudo pintado no gramado, que é de dia de jogo, não entrou.
 
+## Ressacada pelas fotos do dono (24/12/2026)
+
+O dono mandou 4 fotos de dentro e 4 de fora de cada estádio ("pra voce ver e modelar a parte interna, fachada e arredores com
+a máxima precisão"), mais as que vieram da internet, e o satélite de perto e de longe. Da Ressacada eram 12 fotos. Duas
+ficaram de fora:
+
+- **zip_externa_1**: é o estádio antigo. A coberta tem o telhado apoiado em postes atrás, e as torres de luz não atravessam o
+  telhado. O teto do Setor A é pintado de azul por cima, e há campos de treino onde hoje o satélite mostra os galpões e o pátio.
+- **web_externa_4**: também é o estádio antigo. A coberta velha tem "ESTÁDIO DA RESSACADA" na beira e o telhado em postes; a
+  curva norte tem fachada de tijolo e uma praça com a estátua do leão, onde hoje ficam o estacionamento dos ônibus e as placas
+  azuis.
+
+As outras dez batem com o satélite de hoje (as torres atravessando o telhado da coberta, as placas solares, a laje cinza do
+Setor A com uma torre no chão em cada ponta) e foram usadas.
+
+### O quadro
+
+O ponto dado como meio do campo estava 0,77 m ao sul e 2,2 m a leste do círculo central, e o campo estava girado. A conta foi
+feita pelas linhas do gramado no satélite: as duas linhas de gol, a do meio em três alturas, o círculo, as grandes áreas e as
+laterais. Saiu um giro de 1,75°. Agora o centro é **-27,666603, -48,531664** e o **norte é 178,25** (era 180). Com isso as ruas
+do mapa caíram em cima das ruas do satélite: a João Sallum, a Galvão e a Saul Oliveira. O desenho do campo no mapa tem o giro
+certo, mas está 3 m deslocado, e não foi usado.
+
+### O estádio
+
+- **O anel**. É um retângulo de canto redondo, de curvas achatadas, e não um oval de meia-lua (o raio do canto é de uns 30 m).
+  A beira da grama fica a 85,5 m do meio atrás dos gols e a 41,5 m nas laterais. Atrás do gol norte são 86,7 m e atrás do sul,
+  84,2: a bacia está uns 1,5 m pro norte em relação ao campo, e vale a média. Em volta corre o **fosso**: o muro com o
+  alambrado na beira da grama, a vala escura de 3 m, a faixa clara de 1,2 m e então as cadeiras. O fundo do anel fica a
+  100,5 m e a 53,5 m do meio. No satélite o alto do muro de trás aparece 1,75 m deslocado pro norte, porque a foto é um pouco
+  oblíqua; por isso vale a média das duas pontas. A cadeira é **azul-clara**, com as escadas amarelas. A grama em volta do
+  campo virou um anel próprio: na cena de fora, a margem do campo brigava com o calçadão e saía listrada.
+- **A coberta (leste)**.
+  - Debaixo do telhado, o lance de baixo é mais fundo e mais alto que o resto do anel: vai até 68 m do meio e 12 m de altura,
+    em cima de pilotis. Nas fotos de dentro, o alto dele fica uns 2,6° acima do alto do anel no canto, e a foto da fachada
+    leste mostra o avesso dos degraus entre os pilares brancos em V.
+  - No bloco do meio, entre duas escadas (24 m), vai o **escudo do Avaí em cadeira branca**.
+  - Atrás vêm os **camarotes**, dois níveis de vidro (de 13 a 16 m e de 17 a 20 m), e o prédio fino até a rua. A fachada é azul,
+    com as faixas de placa branca, as três janelas corridas e o térreo de pilotis.
+  - A ficha antiga tinha ali um lance de cima de 24 fileiras e o telhado a 27 m, mas nenhuma foto mostra cadeira acima dos
+    camarotes.
+  - O **telhado** tem o desenho do satélite: o fundo reto a 80,2 m, as pontas em chanfro até (±89; 63,5) e a beira da frente a
+    55 m, cortando o canto do anel até (±73; 44,5). No satélite ele aparece 4 m pro norte, pelo mesmo motivo do muro (a beira
+    da frente sai torta em relação ao anel, que é baixo); aqui ele está centrado no anel.
+  - A altura do telhado saiu das duas fotos de frente: 24,5 m na beira e 23,5 m no fundo. A beira é azul, com "A MAIOR E MAIS
+    APAIXONADA TORCIDA DE SANTA CATARINA".
+  - Por cima do telhado vão as placas solares, na fileira do fundo e no chanfro norte.
+  - As duas **torres** nascem no alto do lance, passam na frente do vidro dos camarotes (é assim nas fotos de dentro) e
+    atravessam o telhado a 72 m do meio, onde a sombra delas começa no satélite. Sobem até 56 m.
+- **O Setor A (oeste)**.
+  - A laje mede 88,5 x 24 m no satélite (de u -47,4 a 41,1; fundo a 69,3 m do meio) e fica a 20 m, com a beira azul. A
+    arquibancada é reta, de pontas retas como as da laje, e sobe até 14 m. A cadeira é **azul-royal**, mais escura que a do
+    anel. No fundo fica o vidro das cabines.
+  - Na frente, a faixa clara de piso em vez da vala, com os **bancos de reserva azuis** (eram vermelhos) e a cabine do quarto
+    árbitro no meio.
+  - Uma torre no chão em cada ponta, de 50 m.
+- **As curvas** têm fachada de placas azul-claras. Atrás da curva sul fica o **telão** em dois postes, onde o satélite mostra a
+  linha escura com a sombra.
+- **O entorno da cena de dentro** é agora o do mapa: as ruas e as casas do OpenStreetMap. O desenho feito à mão punha a rua do
+  sul onde não tem rua.
+
+### Em volta
+
+- O mapa foi baixado com o centro e o norte corrigidos (250 x 210 m de meia largura): 45 ruas, 175 prédios e 8 áreas.
+- O terreno do estádio é murado. Fica entre a João Sallum (em cima, colada na coberta), a Galvão (atrás da curva sul) e a Saul
+  Oliveira (atrás do Setor A e da curva norte). O portão do mapa fica no canto noroeste, no estacionamento dos ônibus.
+- As marcas estão na ficha (`marcas`), no formato da prancheta. Do clube só se acha que a visitante entra pelo **Portão 9, no
+  Setor F**; onde ele fica não se acha.
+- As **entradas são leitura minha**. Cada uma segue o setor do `jogo` (a casa na curva norte, a visitante na curva sul, como
+  já estava) e o que o mapa e o satélite mostram: as faixas de pedestre e os pontos de ônibus das três ruas.
+  - O 1º escalão vem pela Saul Oliveira e entra pelo fundo da curva norte.
+  - O 2º vem pela Celso Martins da Silveira e entra pela fachada da coberta, na João Sallum.
+  - O 3º vem pela Tenente Calandrini e entra pelo pátio atrás do Setor A.
+  - A visitante vem pela Galvão (do sul, e pela Adílio Maria Firmínio) e entra pelo fundo da curva sul, do lado das três faixas
+    de pedestre da Galvão.
+- O Barra usa as mesmas marcas (os dois clubes ficam na curva norte).
+- O corte pega o terreno inteiro e a primeira fileira de quadras em volta, de u -230 a 225 e de v -185 a 165.
+
+### No gerador
+
+Nada mudou. Tudo está na ficha e nos dois arquivos do mapa (`arredores/estadio-da-ressacada.osm.mjs` e `.pontos.mjs`).
+
+### Conferido
+
+Cena de dentro: "chão: um só · marcadores fora da ilha maior: nenhum" e "túnel ao alcance do 1º escalão: os dois". Arredores:
+"184 lotes, 184 casas, 0 falhas · caminho até o portão: todos". A vista de cima foi comparada com o satélite girado, na mesma
+escala, e a vista da ficha e a da TV com as fotos de dentro.
+
+### O que ainda difere
+
+- **Estimado**: a fundura e a altura do lance de baixo da coberta (ele fica debaixo do telhado no satélite); a altura do
+  telhado (as duas fotos de frente dão de 22 a 27 m); a altura das torres; o lugar das torres do Setor A.
+- Os 1,5 m da bacia pro norte não foram desenhados.
+- A vala é uma faixa escura no chão, e não um buraco.
+- Não foram desenhados: a boca do túnel dos jogadores no meio do Setor A, as casinhas dos cantos do anel no lado oeste e o
+  estacionamento de carros atrás da curva norte (fica só o chão e as ruas de serviço do mapa).
+- Os galpões a noroeste são um bloco só, como no mapa.
+- Os anúncios dos camarotes e das placas são genéricos.
+- As torres saem como os postes finos do gerador, não como as colunas brancas grossas das fotos.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
