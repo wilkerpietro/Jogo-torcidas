@@ -48,11 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8f618b7687';
-import { criarMotor } from './movimentos3d.js?v=8f618b7687';
-import { GLTFLoader } from './GLTFLoader.js?v=8f618b7687';
-import { DRACOLoader } from './DRACOLoader.js?v=8f618b7687';
-import { CENAS } from '../dados/cenas_blender.js?v=8f618b7687';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=e6408daf7a';
+import { criarMotor } from './movimentos3d.js?v=e6408daf7a';
+import { GLTFLoader } from './GLTFLoader.js?v=e6408daf7a';
+import { DRACOLoader } from './DRACOLoader.js?v=e6408daf7a';
+import { CENAS } from '../dados/cenas_blender.js?v=e6408daf7a';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -419,7 +419,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=8f618b7687');
+  const mod = await import('../dados/' + F.modelo + '?v=e6408daf7a');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -863,7 +863,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=8f618b7687', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=e6408daf7a', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -962,7 +962,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=8f618b7687&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=e6408daf7a&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);

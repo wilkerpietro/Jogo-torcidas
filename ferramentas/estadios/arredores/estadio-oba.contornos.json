@@ -1,0 +1,13 @@
+{"sobre": "OBA: as casas da 1ª fileira que o mapa não tem, desenhadas pelo satélite de 2 px/m e pelas fachadas do Street View da Rua 256 (24-25/12/2026). Lado leste da Rua 256, de frente pro estádio: duas fileiras, da Av. Anhanguera à Rua 265 A e da Rua 265 A ao galpão da rotatória, na beira do lote (o meio da pista leste mais 6 m de meia pista e 2,6 m de calçada). Lado oeste, no quarteirão do estádio: o anexo e os dois prédios compridos brancos de faixa verde, o prédio vermelho de 3 andares, a loja do clube e a bilheteria do canto sudeste.",
+ "predios": [
+  {"fileira": {"de": [-181, 106.67], "ate": [-62, 102.93], "lado": "esq", "recuo": 0, "fundo": 18,
+               "larguras": [18, 6, 7, 7, 11, -4, 10, 5, 9, 6, 10, 10, 5, 11]}, "tipo": "house"},
+  {"fileira": {"de": [-52, 102.88], "ate": [110, 104.96], "lado": "esq", "recuo": 0, "fundo": 18,
+               "larguras": [4, 12, 4, 12, 12, 5, 11, 6, 7, 5, 15, 7, 10, 4, 8, 10, 30]}, "tipo": "house"},
+  {"pts": [[-150, 69], [-142, 69], [-142, 76.4], [-150, 76.4]], "tipo": "house"},
+  {"pts": [[-140.4, -6], [-125, -6], [-125, 72], [-140.4, 72]], "tipo": "industrial"},
+  {"pts": [[-120.6, 27], [-105, 27], [-105, 72], [-120.6, 72]], "tipo": "industrial"},
+  {"pts": [[-104, 68], [-96, 68], [-96, 76.4], [-104, 76.4]], "tipo": "house"},
+  {"pts": [[-96, 62.5], [-62, 62.5], [-62, 76.4], [-96, 76.4]], "tipo": "commercial"},
+  {"pts": [[86, 66], [100, 66], [100, 77.5], [86, 77.5]], "tipo": "industrial"}
+ ]}

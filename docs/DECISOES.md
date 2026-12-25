@@ -20615,6 +20615,129 @@ Nenhuma mudança no gerador: só a ficha e os arquivos dos arredores.
 
 **Na integração (25/12/2026).** O teste das cenas passou nos arredores (Bamor 140/140, Terror Tricolor 71/71, Falange Coral 21/22) e no jogo, com as três torcidas nos setores.
 
+## OBA pelas fotos do dono (24/12/2026)
+
+**O pedido.** "cada estádio tem 4 fotos panoramicas internas e 4 fotos panoramicas externas pra voce ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que nao fazem sentido". O OBA (Estádio
+Onésio Brasileiro Alvarenga, do Vila Nova, em Goiânia) não tinha ficha: a ficha é nova (`fichas/estadio-oba.mjs`,
+registrada no fim de `fichas.mjs`). Sem perguntar nada: o que foi decidido fica aqui e no cabeçalho da ficha. Quem liga o
+clube ao estádio no jogo é a integração; `cenario3d/` não foi mexido.
+
+**As fotos.** Ficaram seis:
+- a foto de drone do alto do canto noroeste, olhando o fundo sul: dela saiu a câmera da vista de perto da ficha, calibrada
+  por seis pontos do campo (o meio, as duas pontas da linha do meio no círculo, o canto nordeste e os dois gols; 12,8 px
+  de erro numa foto de 2048);
+- a de drone de frente pro fundo sul, que dá o "12" das cadeiras brancas;
+- a de dentro do gramado, a de drone de longe (a torre de luz do lado oeste) e a do canto norte da arquibancada oeste (os
+  degraus pintados sem cadeira e as grades brancas);
+- a da arquibancada leste vista pela fresta do banco, fraca (não dá pra saber de quando é).
+Saíram seis: a "externa 1", que é um recorte de mapa e não uma foto; a "externa 2", velha (sem o lance do "12", o gramado
+gasto, as placas pretas); a "externa 3", da obra; a "externa 5", que é uma maquete; a "interna 1" do pacote, da arquibancada
+leste velha, sem as escadas e com terra atrás; e a "interna 4" da internet, que é a mesma foto da "interna 3" do pacote.
+
+**Como foi medido.** O satélite de 3 px/m cortado no quadro do campo, lado a lado com a vista de cima assada na mesma
+escala, com a grade de 10 m (e o de 1 px/m pros arredores).
+- O campo: as linhas laterais a 68,0 m uma da outra e as de fundo a 105,7 m. O meio do campo fica em -16,6735291,
+  -49,2377326, 19 m a leste e 12 m ao sul do ponto do estádio no mapa, e o eixo comprido sai 2,8 graus do norte: `norte`
+  177,2. O +u é o fundo sul (o do "12") e o +v a arquibancada leste (a do VILA NOVA FC); a câmera da TV fica do lado oeste,
+  o da tribuna.
+- O mapa do OpenStreetMap (`arredores/estadio-oba.osm.mjs` e `.pontos.mjs`) foi baixado já nesse meio do campo, e não no
+  ponto do estádio do mapa (-16,6737028, -49,2376216): assim o mapa e a ficha têm o mesmo quadro e nada precisa andar.
+
+**O que foi modelado por dentro.** Os anéis retos com cantos (o gramado até u -59,4 e 60,5 e até v ±39):
+- LESTE: a grade em v 39, o corredor até 41,5 e 15 fileiras de cadeiras vermelhas até 53,5, com as escadas em u -41,3,
+  -23,7, -11, 1,7, 14, 24, 34,3 e 49,3 e o VILA NOVA FC em cadeiras brancas de ponta a ponta; atrás, a passarela de 7,6 m
+  de altura, azul de u 5 até a ponta norte (cinza no resto), com o guarda-corpo;
+- SUL: dois lances de v -39,5 a 43,3. O de baixo, de u 63,5 a 74, tem as escadas em v 36,7, 25, 15, 7,3, -7,7, -19 e -32 e
+  dobra os dois cantos em leque, de degrau pintado. O de cima, de 75 a 85,5, tem as escadas em v 25, 15,3, 2, -11,3 e
+  -25,7. O "12" em cadeiras brancas pelos dois lances foi medido na foto de frente: o traço de 2,4 m, o alto dos números a
+  um quinto do fundo do lance de cima e o pé a 23% do lance de baixo. Na vista de cima ele se lê de frente pra quem está no
+  campo;
+- OESTE: os degraus de cimento pintados de vermelho, sem cadeira, de v -42 a -50,5, com as escadas em u -46, -35, -21,7,
+  31,3, 42 e 56,7 e a grade branca de proteção no meio deles. A tribuna coberta vai de u -8,3 a 19,5, de cadeiras brancas,
+  com o telhado cinza a 8,2 m, a marquise vermelha com o lema do clube e o prédio escuro atrás;
+- NORTE: sem arquibancada. O prédio comprido de dois andares colado no gramado (u -67,8 a -61,7, a faixa de janelas) e o
+  prédio vermelho, e atrás as quadras e os galpões;
+- as três torres de luz que as fotos mostram (duas atrás da leste, a 30 m, e uma no oeste, em u 40, a 28 m — nenhuma perto
+  da tribuna), a torre de treliça do canto sudeste (46 m), as faixas de propaganda vermelhas sem marca e o galpão do canto
+  sudoeste.
+
+**Os arredores.** A ficha leva as `marcas` e o `ajusteArredores` (o dono não marcou o OBA):
+- o estádio só encosta numa rua, a Rua 256, a leste (mão dupla com canteiro); a oeste fica o BOSQUE, de terra vermelha e
+  árvores, entre a arquibancada oeste e as ruas de serviço que saem da Rua 225 (a venda de ingressos do clube fala do
+  "setor A, arquibancada com entrada pelo Bosque"). Ao sul, até a Av. Universitária, o terreno vazio;
+- chão desenhado: o Bosque, o pátio do canto sudeste e a passagem azul entre as quadras; as árvores do Bosque, mais
+  cerradas no lado norte; o terreno vazio do sul como reserva, sem casa inventada;
+- as entradas são leitura minha, porque nem o clube nem o mapa dizem onde fica cada portão. Casa: 1, o Esquadrão
+  Vilanovense, no "12", pelo pátio do canto sudeste, chegando pela Rua 261; 2, a arquibancada leste, pela passagem azul,
+  chegando pela Rua 256 desde o Terminal Praça da Bíblia; 3, o setor A, pelo Bosque, chegando pela Rua 225. A visitante
+  fica no lado norte da arquibancada oeste, também pelo Bosque, mas pela rua de serviço do lado norte;
+- a passagem azul tem 3 m (u -26 a -23), mas o chão andável vai de -28 a -20, e a entrada 2 ficou em u -21,5. Com 3 m o
+  caminho do bonde (células de 1,26 m, menos uma de cada lado) não passava, e a fila do portão, de 9 m de largura e
+  inclinada pelo raio do campo, fechava a boca da passagem. Antes das casas do Street View o caminho passava por fora da
+  passagem, por onde agora ficam a loja do clube e os prédios do lado norte.
+
+**As casas da 1ª fileira pelo Street View.** Como no Beira-Rio (`casas_streetview.py`), dono, 25/12/2026: "Lembre de
+modelar casa por casa nas proximidades do estádio de acordo com o street view".
+- A 1ª fileira do OBA é a Rua 256: as casas do outro lado dela, de frente pro estádio, da Av. Anhanguera à rotatória, e os
+  prédios do clube do lado de cá. Nos outros lados não há casa dentro do quadro: ao norte, o terminal e a Av. Anhanguera; a
+  oeste, o Bosque até a Rua 225, cujo outro lado sai do quadro; ao sul, o terreno vazio e a rotatória, com a Av.
+  Universitária do outro lado, também fora do quadro.
+- Um ponto a cada 20 m nas duas pistas da Rua 256. Vieram 21 panoramas, 11 de novembro de 2023, 9 de julho de 2024 e 1 de
+  junho de 2024, todos inteiros (4096 px, nenhum cortado, nenhuma vista só de céu). Gastaram 504 pedaços da cota do dia (24
+  cada um).
+- O mapa só tem 3 prédios na faixa, os três do clube atrás da arquibancada leste. As outras 36 casas foram desenhadas pelo
+  satélite (2 px/m) e pelas vistas da rua, em `arredores/estadio-oba.contornos.json`:
+  - 30 em duas fileiras do lado leste, na beira do lote (o meio da pista leste mais 6 m de meia pista e 2,6 m de calçada):
+    13 da Anhanguera à Rua 265 A e 17 da Rua 265 A até a oficina da rotatória;
+  - 6 contornos soltos do lado do estádio: o anexo e os dois prédios compridos brancos de faixa verde do canto noroeste, o
+    prédio vermelho de 3 andares, a loja do clube e a bilheteria do canto sudeste.
+- A revisão (`estadio-oba.casas_revisao.json`) tem os 39: 23 pela foto, 16 atrás de árvore (o canteiro e as calçadas da
+  Rua 256 são cheios de árvore, e as fotos de julho de 2024 do trecho sul quase só mostram os muros entre os troncos) e
+  nenhum pelo satélite. Nenhum sai só do telhado. São 27 térreos, 10 sobrados, 1 de 3 andares e 1 de 4; 15 telhados de
+  telha, 14 de amianto, 9 de laje e 1 de metal.
+- Na revisão, por exemplo:
+  - a loja verde de ração e atacado da esquina com a Anhanguera, com o letreiro branco;
+  - as lojas térreas da marquise de telha marrom, e o prédio branco de 4 andares das faixas laranja com os portões azuis
+    pichados;
+  - os muros brancos com concertina e os portões de garagem, e o prédio de 2 andares da varanda comprida de grade azul;
+  - a igreja da esquina da Rua 265 A, com a cruz e o letreiro laranja, e do outro lado o bar da esquina, sobrado branco de
+    térreo vermelho com o grafite;
+  - o sobrado amarelo-claro das varandas e a oficina de fachada preta perto da rotatória, com o painel de propaganda só na
+    cor;
+  - do lado do estádio, a loja do clube (branca de faixas vermelhas, o andar de cima de vidro), o prédio vermelho de 3
+    andares, o bar oficial (o cobogó branco no muro de bloco) e a bilheteria vermelha.
+- O mapa de perto (`estadio-oba.perto.mjs`, do `aproximar_arredores.py` com `estadio-oba.aproximar.json` sem pedaço
+  nenhum) é o mesmo mapa com a ficha de cada casa; a ficha pede `perto`. A primeira versão da ferramenta parava ("o norte
+  da ficha e o rumo das marcas do dono diferem em 177,2°"), porque só lia as marcas do dono; a corrigida lê as da ficha e
+  grava o mesmo mapa.
+- Nos arredores, a loja do clube e os dois prédios compridos do norte saíram do `entorno` do ajuste (eram caixas desenhadas
+  à mão no mesmo lugar) e vêm das casas; na cena de dentro, as caixas continuam.
+
+**A conferência.** Na cena de dentro, "chão: um só · marcadores fora da ilha maior: nenhum", "túnel ao alcance do 1º
+escalão: os dois" e "bonde na beira do lance: nenhum" (escala 14,163 px/m). Nos arredores, "178 lotes, 178 casas, 0
+falhas" e "caminho até o portão: todos". O gerador não foi mexido.
+
+**O que ainda fica diferente.**
+- O satélite é de antes da pintura: o "12" e o VILA NOVA FC vêm só das fotos.
+- As alturas e o número de fileiras são estimados; os bancos de reservas e as placas da beira do campo ficaram de fora (as
+  fotos não dão o lugar deles), e também o quiosque do canto sudoeste.
+- As entradas são leitura minha. As árvores e o chão do Bosque são aproximados, e o conjunto do lado norte está
+  simplificado.
+- Na cena dos arredores cada casa é a caixa da cor da parede: as faixas, o térreo de outra cor e os portões ficam só na
+  ficha, e a parede branca na sombra parece cinza.
+- A passagem azul é mais larga no chão andável (8 m) do que de verdade (3 m).
+
+**Na integração (25/12/2026).** O teste das cenas passou nos arredores (Vila Nova × Mixto: Esquadrão Vilanovense 100/100, Boca Suja 11/12) e no jogo, com as duas torcidas nos setores. O teste das cenas passou a achar o clube da casa pela mesma regra do jogo (o primeiro dos `clubes`, ver "O clube na casa dele").
+
+## O clube na casa dele: o Vila Nova no OBA (25/12/2026)
+
+**O que mudou.** Com os estádios das fotos do dono, um clube pode estar em duas fichas: o Vila Nova no Serra Dourada e no OBA, e o Paysandu no Mangueirão e na Curuzu. O jogo escolhe a cena do mandante por `estadioLowPolyDe` (`cenario3d/js/jogo.js`, desde 24/12). Vale a ficha em que o clube é o **primeiro** dos `clubes`, a casa dele; sem ela, a primeira ficha que o tem. O clássico que tem cena própria num estádio vai pra lá mesmo assim: o Re-Pa no Mangueirão, `estadio-mangueirao@paysandu@remo`.
+
+**O efeito, com o OBA no jogo.** Os jogos em casa do Vila Nova abrem a cena do OBA, os arredores e a arquibancada. O Goiás continua no Serra Dourada, onde é o primeiro dos `clubes`. Quando a Curuzu entrar, os jogos em casa do Paysandu vão pra ela, menos o Re-Pa.
+
+**O que não mudou.** Em 16/11 o dono decidiu: "Vamos agrupar os dois no serra dourada mesmo, e os dois do Pará no mangueirão". Depois, em 24/12, ele mandou as fotos do OBA e da Curuzu entre os 31 estádios. A cena de perto segue a casa do clube; os dados da planilha continuam como em 16/11. São `times.js`, `estadios.js` e `cidades.js`, gerados por `ferramentas/importar_planilha.py` e pelos outros importadores. Neles o Vila Nova tem o Serra Dourada como estádio, e o dia de jogo na cidade 3D (`dia_de_jogo.js`, os estádios com modelo no mapa da praça) continua no Serra Dourada. Pôr o OBA na praça é mudança na planilha, do dono.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

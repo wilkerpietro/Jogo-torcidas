@@ -1062,3 +1062,4 @@ import albertao from './fichas/estadio-albertao.mjs'; FICHAS[albertao.id] = albe
 import freiEpifanio from './fichas/estadio-frei-epifanio.mjs'; FICHAS[freiEpifanio.id] = freiEpifanio;
 import maracana from './fichas/estadio-maracana.mjs'; FICHAS[maracana.id] = maracana;
 import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = beiraRio;
+import oba from './fichas/estadio-oba.mjs'; FICHAS[oba.id] = oba;
