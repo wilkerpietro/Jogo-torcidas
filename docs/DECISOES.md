@@ -19002,6 +19002,101 @@ u = -18 que as fotos novas não têm — ficou o arranjo das fotos. Na cena dos 
 
 **Em aberto.** Os estádios genéricos com o mesmo caso ficam como estão até serem refeitos.
 
+## Allianz Parque pelas fotos do dono (24/12/2026)
+
+O dono pediu (24/12/2026): "cada estádio tem 4 fotos panoramicas internas e 4 fotos panoramicas externas pra voce ver e
+modelar a parte interna, fachada e arredores com a máxima precisão".
+
+**As fotos.** A pasta do Allianz tem dez fotos (externas 1 a 5, internas 1 e 2, e as internas 3, 5 e 6, achadas na web) e
+os dois satélites do dono, no quadro dele (o de perto a 3 px/m, o de longe a 1 px/m). Nenhuma foi descartada: todas são do
+Allianz Parque de hoje.
+- A interna 1 é da inauguração (grama natural; hoje é sintética), mas a arquibancada e o telhado são os mesmos.
+- As externas 3 e 5 mostram o nome do patrocinador no telhado e na fachada: serviram só pra forma.
+
+**Medido primeiro, no satélite.**
+- O ponto do dono fica 3,9 m ao sul e 0,7 m a leste do meio do campo (pelo gramado e pelas duas grandes áreas).
+- A foto não é a pino: o que está na altura do telhado (38 m) aparece 0,85 m pro norte e 2,5 m pro oeste. Toda medida do
+  telhado e das treliças desconta isso.
+- O vão do telhado tem 108,4 × 96 m, com cantos de raio 12 (antes, 108 × 94 m e cantos de 9).
+- A faixa translúcida em volta do vão tem 9,7 m nas laterais e 11,7 m no sul. No norte, ela abre num arco em D de raio
+  61 m, até 92,7 m do meio do campo.
+- A beira branca do telhado fica a 83 m do eixo nas laterais, a 91,9 m no sul e a 117,3 m no norte. Antes eram 86,5, 95
+  e 122 m: 3 a 5 m grande demais.
+- A fachada de inox perfurado sobe reta até uns 30 m e se curva 4,5 m pra dentro (3 m no sul), até a beira branca. Por
+  fora, o estádio tem 216,7 m de comprimento (94,9 m pro sul, 121,8 m pro norte) e 175 m de largura.
+- Cinco treliças em caixa, de uns 45 m: na ponta de fora, 16 m de largura e 10 m acima do telhado; na de dentro, baixas e
+  estreitas. Uma fica no meio do norte, duas perto do norte (noroeste e nordeste) e duas nos cantos do sul. Cada uma sai de
+  uma torre verde de 15 m de largura, com uma face de painéis.
+- Em volta, o OpenStreetMap bate com o satélite a menos de 1 m. A exceção é a garagem: o mapa a desenha 8 m dentro da
+  fachada.
+
+**O que mudou no estádio.**
+- O lance de baixo começa 3 m mais longe do campo (de 41 pra 44 m do eixo; cantos do sul de raio 12). O fundo dele foi de
+  60 pra 66 m do eixo nas laterais (de 87 pra 92 m no norte), e o alto, de 9,5 pra 11,2 m. A circulação e os camarotes
+  acompanham.
+- O fundo do lance de cima segue a beira do telhado, 2 m por fora dela. Ele vai de 18,6 a 27 m de altura (antes, de 16 a
+  31), com inclinação 0,75 e uma parede de 6 m atrás da última fileira. Na frente, a mureta azul e, embaixo dela, a faixa
+  escura dos camarotes de cima, como nas fotos internas.
+- Cadeiras: verde-escuro com as cunhas verde-claras do lance de baixo (internas 3, 5 e 6); o lance de cima em mosaico de
+  dois verdes.
+- Telhado: duas coberturas em anel no lugar das duas placas planas.
+  - A faixa translúcida: cinza, com nervuras claras, a parte de baixo clara, dois anéis de reforço e a treliça na borda do vão.
+  - A parte branca, com as treliças por baixo.
+- Fachada: o contorno medido, em painéis de 2,2 m.
+  - A base escura, recuada 1,5 m, vai até 5 m.
+  - A faixa perfurada tem 16 fileiras de dois cinzas, até 30 m.
+  - A curva de 4,5 m pra dentro leva a grade clara.
+- Treliças: barras (montantes, banzos e diagonais) no lugar das caixas maciças, nos lugares medidos e em cima das torres
+  verdes.
+- Letreiro: "PALMEIRAS" em verde nas duas laterais do telhado. O nome do patrocinador, que estava escrito ali, saiu.
+- Telões: 13,4 × 7,7 m (a medida publicada), a 26,6 m de altura, atrás de cada gol. Antes, 22 × 7 m.
+- Em volta, na cena de dentro:
+  - os 125 prédios e as 29 ruas do mapa, no lugar dos inventados;
+  - o prédio comprido do clube na Palestra Itália (que não está no mapa), medido no satélite: 85,5 × 7,3 m;
+  - as duas piscinas do clube, ao sul, com as medidas do satélite;
+  - o bosque do sudoeste e as quadras de saibro do noroeste;
+  - a garagem, como uma caixa de 37 × 83 m e 30 m de altura, a 1 m da fachada.
+
+**Os arredores.** A linha do Allianz no AJUSTES só tem `soFora: true`. As correções foram pro `ajusteArredores` da ficha.
+- O `bancada.html` junta os dois (`Object.assign({}, ficha.ajusteArredores, AJUSTES[id])`). Nenhuma chave nova bate com a
+  da linha: o resultado é o mesmo de escrevê-las lá, sem mexer no arquivo dos 31 estádios.
+- As piscinas do clube: no mapa elas são só contorno e não viravam água. Entraram como piscinas, com as medidas do
+  satélite: 50,2 × 25,1 m e 16,2 × 16,2 m. A terceira piscina do mapa, 200 m ao sul, não está no satélite (lá há uma obra)
+  e ficou de fora.
+- O bosque do sudoeste: 78 árvores dentro da mata do mapa, a 2,5 m dos prédios, das piscinas e das quadras e a 6 m da
+  fachada.
+- As cinco quadras de saibro do noroeste, com o contorno do mapa e a cor do saibro.
+- As entradas do dono ficaram onde ele pôs.
+
+**O jogo.** As torcidas ficaram nos setores que já tinham: cada escalão atrás da entrada dele, pelas marcas do dono; a
+visitante no lance de cima do canto sudeste (portão D).
+- Com o lance de cima novo, as frações da visitante foram de 0,78/0,86/0,7 pra 0,88/0,9/0,88. De 0,84 a 0,87, o 3º
+  escalão ainda caía no corredor da frente (a 0,4–0,7 m da mureta). Agora os três ficam no lance de cima, de 4,8 a 10,8 m atrás
+  da frente.
+- O comentário antigo ("a Mancha Verde no meio do Gol Norte") não batia com os setores e saiu.
+
+**A conferência.** As duas cenas passaram no gerador de quando a ficha foi feita e também no mais novo (o do túnel no
+setor e no nível do bonde):
+- dentro: "chão: um só · marcadores fora da ilha maior: nenhum" e "túnel ao alcance do 1º escalão: os dois";
+- arredores: "166 lotes, 166 casas, 0 falhas · caminho até o portão: todos".
+
+O gerador não mudou.
+
+**O que ainda é diferente, e por quê.**
+- Nos arredores, o estádio fica 3,9 m ao sul e 0,7 m a leste de onde está de verdade: a cena põe o meio do campo no ponto
+  do dono. É menos que uma calçada, e corrigir mexeria nas marcas dele.
+- O prédio comprido do clube não entrou nos arredores: o portão A passa por dentro dele, e a caixa fecharia a entrada do
+  dono. Na cena de dentro ele está; a quadra no telhado dele não foi desenhada.
+- A garagem da cena de dentro é uma caixa só.
+- Nos cantos, o lance de cima fica mais raso (9,5 a 10,8 m de fundo, contra 12,5 m nas laterais), porque o fundo dele
+  segue a beira do telhado.
+- A altura do telhado (38 m) ficou a de antes, porque nenhuma fonte dá a medida.
+- As treliças são feitas de barras retas.
+- A malha translúcida do norte virou nervuras radiais.
+- O escudo, os nomes da fachada e os anúncios não foram desenhados (os anúncios ficam genéricos).
+- A câmera de TV fica debaixo do lance de cima e não mostra nada. A foto de dentro é a `vista` da ficha, do canto sudoeste
+  do lance de baixo.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
