@@ -19975,7 +19975,7 @@ picotada.
 - Os setores das torcidas e os portões, fora o da visitante, são leitura minha.
 - Os prédios em volta, na cena de dentro, são os retângulos do mapa, sem a forma de cada um.
 
-## Antonio Accyoly pelas fotos do dono (24/12/2026)
+## Antônio Accioly pelas fotos do dono (24/12/2026)
 
 O dono mandou 4 fotos de dentro e 4 de fora de cada estádio ("pra você ver e modelar a parte interna, fachada e arredores com a
 máxima precisão") e pediu pra descartar as que não fazem sentido. O Antônio Accioly foi refeito inteiro: a planta medida no
@@ -20057,6 +20057,108 @@ frente do telhado da Geral, em vez de em cima dele. O gerador não mudou.
 - O estacionamento em diagonal na calçada da Geral, na P-25, não foi desenhado, e a P-25 do mapa corre uns 4 m pro norte do
   satélite na ponta leste (ficou a do mapa).
 - As placas de publicidade são genéricas, sem marca.
+
+## Maião pelas fotos do dono (24/12/2026)
+
+**O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que não fazem sentido". Sem perguntar nada:
+decidir, documentar e ir até o fim.
+
+**As fotos.** São onze: quatro do dono (zip_interna_1 e 2, zip_externa_1 e 2) e sete da web (web_interna_3 a 6,
+web_externa_3 a 5). Vêm também os dois satélites, o de perto (3 px/m) e o de longe (1 px/m). O Maião foi reformado aos
+pedaços entre 2024 e 2026, e cada foto pega um momento da obra.
+- **Descartada:** a web_externa_4. É de 2023: a fachada branca com "CAMPEÃO BRASILEIRO SÉRIE C 2022", o leste de cadeira
+  verde e a curva sul de degrau cru. É o modelo antigo.
+- **O satélite é de 2024, no meio da obra:** a curva norte velha demolida, o leste em obra e o ginásio ainda de pé. Dele
+  saíram só as medidas do que não mudou: a pista, a curva sul, a frente da coberta, os blocos de cadeira e o telhado dela.
+  Saiu também o rumo do campo.
+- **Valeram em parte:**
+  - a web_externa_5, o drone de cima, de 2025. A azul do norte ainda está sem cadeira e o leste tem cadeira branca. Mas é a
+    única planta do que é novo: a azul do norte, o canto noroeste, o leste novo com a cabine e o prédio do canto nordeste.
+    Registrei a foto no quadro pelas linhas do campo e medi nela como no satélite;
+  - a zip_interna_2, de 2025 (ainda com o alambrado de grade azul, antes do vidro). Valeu pra azul do norte e pras placas
+    do leste.
+- **Valeram:**
+  - a zip_externa_1 (aérea do noroeste) e a zip_externa_2 (a fachada de noite). Mostram a fachada amarela de placas, com os
+    retângulos verdes e cinza em pixel. No meio da curva do canto noroeste ficam o escudo MFC, com a fita MIRASSOL, e o nome
+    do estádio. Embaixo deles, os portões, com as grades amarelas e o portão azul;
+  - a zip_interna_1 e a web_interna_3. Mostram o prédio novo dos camarotes no canto sudoeste, ainda com o guindaste, e a ponta
+    sul da coberta: cadeira amarela e verde e a fila de camarotes de vidro no alto, debaixo do telhado de treliça cor de
+    ferrugem. Rente ao campo, outra fila de camarotes de vidro, com a faixa verde ("BICAMPEÃO BRASILEIRO", "VAI PRA CIMA
+    LEÃO", "NÃO PARA DE LUTAR"). Mostram também a curva sul de cadeira amarela, com o muro branco atrás;
+  - a web_interna_4 (2026, do terraço do prédio novo) e a web_interna_6 (de um camarote do alto da coberta). Mostram a azul
+    do norte e o leste amarelo, de umas 11 fileiras, com a cabine no alto do meio e o muro branco de placas atrás. Mostram
+    também o forro escuro do telhado da coberta;
+  - a web_externa_3 (aérea de longe) e a web_interna_5 (jogo de noite): o conjunto e as cores.
+
+**O norte estava torto.** No quadro de norte 0, as laterais do gramado no satélite dão −2,29° e −2,30° (resíduo de 0,3 a
+0,6 px). O polígono do campo no mapa dá −2,34° e −2,29°. O campo está girado 2,3°: `norte: 2.3` (era 0).
+- Baixei o mapa de novo com o norte certo. O campo do mapa sai em esquadro (u ±52,6, v ±34,1), e as ruas caem em cima das
+  do satélite: a Av. Dr. Lauro Lucchesi em u 100 e 109, a Rua São Vicente de Paula em u −92 e a Av. Prof. Luís Carlos
+  Donega em v −102 e −111.
+- O meio do campo ficou onde estava: no satélite, ele está a 0,4 m.
+
+**O que mudou na ficha** (medidas no quadro novo):
+- **A pista** ficou verde. Era azulada antes da reforma; o verde está nas fotos e no drone. Vai de {74, 39,5, r 25} a
+  {79, 44,5, r 29,5}, medida no satélite.
+- **A amarela** (a curva sul e o leste inteiro):
+  - frente {81, 46, r 35} e fundo {90,5, 56, r 44,5}, ajustados aos pontos medidos da curva (no meio, a frente em u −81 e o
+    fundo em u −90,2; nos cantos, desvio de até 1,9 m);
+  - o leste vai até u 54 (o drone), com umas 11 fileiras (10 m de fundura) e o muro branco de placas atrás, sem marca;
+  - a cabine fica no alto do meio, de u −15,5 a −1,7 (o drone): base de tijolo, vidro escuro e teto amarelo.
+- **A coberta:**
+  - frente em v 52,4 e fundo em v 66, com os quatro blocos do satélite: azul de u 20 a 39, verde de −1,6 a 19,3, verde de
+    −21,4 a −1,6 e amarelo de −45 a −21,4;
+  - as duas fileiras de cima amarelas e, no fundo, a fila de camarotes de vidro, até v 69,2;
+  - o telhado vai de v 57 a 70 (no satélite, a beira de trás fica em v 69,6 a 71). É branco, com a testeira azul e o forro
+    cor de ferrugem;
+  - embaixo, a fila de camarotes rente ao campo (v 48,4 a 52,4), com a faixa verde, e os bancos de reserva em v 46.
+- **A azul nova do norte e o canto noroeste:**
+  - frente em u 82 (no drone, o degrau começa em u 81,5 a 82) e fundo em u 96,5 (no drone e no satélite, o alto da fachada
+    fica em u 96 a 98);
+  - o canto noroeste vai até u 51, com a frente em v 47 e o fundo em v 67,5. O fundo dobra o canto em arco de raio 33,
+    seguindo a linha amarela da fachada no drone;
+  - cadeira azul. Atrás, a fachada amarela de 12 m: placas em dois tons, os retângulos de pixel e, no canto, o escudo e o
+    nome (as fotos de fora).
+- **O canto nordeste:** o pátio e o prédio baixo, de u 70 a 91 e v −37 a −56 (o drone).
+- **O canto sudoeste:** o prédio novo dos camarotes (2026), no lugar do ginásio. São três andares de vidro entre lajes de
+  concreto e um terraço com laje escura e a caixa branca, uns 20 m no total (zip_interna_1).
+- **As colunas em esquadro:** o anel ganhou `normal: true`. Onde o fundo tem desenho diferente da frente (a coberta, o canto
+  noroeste), o `reto` sozinho entortava as escadas e a ponta do canto noroeste.
+- **O alambrado** virou vidro: a reforma de 2025 trocou a grade.
+- **Os setores (leitura minha):**
+  - a visitante na azul do norte (num jogo de 2025, o clube deu à visitante os setores amarelo e azul da arquibancada
+    descoberta);
+  - a Fúria do Leão na curva sul, e os outros bondes da casa no leste e na coberta;
+  - o túnel de cada um no meio do setor.
+
+**Os arredores.** O Maião saiu dos arredores do padrão. Agora tem marcas na ficha (`marcas`) e o mapa novo, com o norte 2,3
+(`estadio-maiao.osm.mjs` e `.pontos.mjs`).
+- **Os portões.** O mapa não tem portão do estádio, e o clube não publica os acessos. O único portão que as fotos mostram é o
+  do canto noroeste, debaixo do escudo: ficou com a visitante. Os outros são leitura minha:
+  - 1, a Fúria do Leão, no fundo da curva sul, pela Rua São Vicente de Paula;
+  - 2, o leste, pelo pátio do canto nordeste, pela avenida;
+  - 3, a coberta, pelo vão entre a curva e o prédio dos camarotes.
+- **As chegadas** ficam na beira do corte, nas ruas que levam a cada portão: a Rua São Vicente de Paula e a Rua Luiz Vaz de
+  Camões, do leste; a Rua Jeremias Alves da Costa, do oeste; a Aristides Baccan e a Antônio Prado, do norte, pra visitante.
+- **O corte** pega o quarteirão do estádio e a primeira volta de quarteirões: u de −195 a 195, v de −175 a 200.
+- **No `ajusteArredores`:** as piscinas do clube (as do mapa, que a cena não desenha) e a mata do Parque Natural Municipal.
+
+**As conferências.** Na cena de dentro, "chão: um só · marcadores fora da ilha maior: nenhum" e "túnel ao alcance do 1º
+escalão: os dois". Nos arredores, "caminho até o portão: todos". O gerador não mudou.
+
+**O que ainda difere, e por quê.**
+- O satélite não prova o norte nem o leste de hoje: é da obra. A planta deles vem do drone, que tem um pouco de inclinação (o
+  que é alto sai uns 1 a 2 m pra fora).
+- As fileiras e a altura da azul do norte (de 1,2 a 8,6 m) são estimadas. O canto noroeste, com 20 m de fundura, ficou com as
+  mesmas alturas: nenhuma foto o mostra por dentro.
+- Do prédio do canto nordeste e do pátio só há a planta do drone. A altura do prédio (8 m) é chute.
+- A planta do prédio dos camarotes (u −86 a −47, v 58 a 80) é leitura das fotos de dentro. Nem o satélite nem o drone o
+  mostram: ele é de 2026.
+- As placas de patrocínio ficaram brancas, sem marca: o alto do leste e da curva e o muro da coberta.
+- Os quatro refletores continuam nos cantos. O do sudoeste foi pra fora do prédio novo (u −86, v 54), onde ele aparece em
+  zip_interna_1.
+- O "BAR" da curva sul e as faixas da torcida não entraram.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
