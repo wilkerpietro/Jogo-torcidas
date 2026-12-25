@@ -17,3 +17,10 @@ Nos três, a cena de fora foi assada com a ficha antiga: regravar quando chegar 
 - **O rumo mudou** na Arena das Dunas (170,1), no Canindé (334,8) e no Ulrico Mursa (55,3): conferir o que foi alinhado pelo rumo antigo.
 - A cena de fora ainda é a da ficha antiga em todos, menos na Curuzu, que foi regravada com os arredores padrão.
 - As fachadas foram feitas sem Street View; a da Curuzu é a mais estimada.
+
+**Mais três avisados às 23:17 UTC**:
+- **São Januário**: valem as marcas do dono; `meioDoCampo: [0.6, -2.8]`.
+- **Nilton Santos**: valem as marcas do dono; o meio do campo está longe do contorno do mapa: `meioDoCampo: [2.3, -14.1]` (conferir no satélite).
+- **Serrinha** (nova, a casa do Goiás): o dono não marcou; as entradas são leitura da sessão dos estádios.
+- **O Serra Dourada sai da fila**: o dono disse, na sessão dos estádios, "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora".
+- Em São Januário e no Nilton Santos a cena de fora ainda é a da ficha antiga; a da Serrinha foi gravada com os arredores padrão.
