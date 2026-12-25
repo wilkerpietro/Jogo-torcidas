@@ -123,35 +123,13 @@ const PREDIOS = [[-11.5,-232.5,29.5,5.5,-59,4],[-6.5,-226,20.5,10.5,-59,4],[24.5
    de areia e grama, com as árvores, do outro lado da rua da entrada. */
 const TERRENO = OSM.areas.find(a => a.tipo === 'leisure=stadium').pts;
 const ESTACIONAMENTO = [[84.4,49.3],[86.2,47.7],[87.8,46.3],[90.0,44.4],[98.8,37.0],[103.5,32.9],[112.2,25.6],[114.4,23.7],[120.3,18.7],[122.2,17.3],[136.4,4.8],[149.2,-6.6],[128.7,-21.4],[120.1,-27.7],[112.3,-21.1],[85.1,1.9]];
-const PRACA = { azul: [[-93.2,-59.8],[-120.5,-36.0],[-112.6,-26.9],[-108.4,-31.0],[-108.2,-34.1],[-103.8,-34.5],[-102.7,-34.8],[-100.3,-35.9],[-97.2,-38.2],[-94.9,-40.8],[-94.0,-42.6],[-92.9,-47.4],[-91.0,-47.3],[-88.2,-54.0]],
-  laranja: [[-62.7,74.7],[-24.2,99.6],[-21.4,95.3],[-25.3,92.4],[-26.3,89.7],[-28.3,90.1],[-29.0,87.7],[-30.4,85.0],[-31.6,83.5],[-33.5,81.7],[-36.2,80.1],[-38.0,79.4],[-41.0,78.8],[-45.2,79.1],[-45.7,76.3],[-47.5,76.0],[-59.0,68.9]],
-  amarela: [[123.5,-32.7],[102.2,-47.4],[96.5,-39.6],[85.9,-42.5],[85.7,-36.5],[89.3,-37.2],[90.1,-34.1],[91.0,-31.7],[92.1,-30.2],[93.2,-29.2],[96.1,-27.3],[97.8,-26.4],[99.6,-25.8],[101.7,-25.3],[105.9,-25.6],[106.3,-23.0],[112.3,-21.1],[120.1,-27.7]] };
-const PRACA_SUL = [[-24.3,-110.8],[-11.4,-111.2],[-8.7,-111.2],[-3.1,-111.5],[-2.5,-112.2],[-6.8,-115.3],[-8.9,-116.3],[-14.1,-119.9]];
-const MUROS = [
-      { tipo: 'divisa', h: 3.0, cor: '#c9c1b0', pts: [[-112.6,-26.9],[-81.8,-6.1],[-82.1,8.4],[-103.9,42.0]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[-110.4,38.9],[-103.9,42.0]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[-103.9,42.0],[-98.7,45.7],[-96.4,45.0],[-81.9,54.3],[-79.9,59.9],[-71.7,65.5],[-66.9,65.5],[-62.0,68.9],[-59.0,68.9],[-47.5,76.0],[-45.7,76.3]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[-28.3,90.1],[-26.3,89.7],[-25.3,92.4],[-23.3,93.9],[-21.4,95.3]] },
-      { tipo: 'divisa', h: 3.0, cor: '#c9c1b0', pts: [[-21.4,95.3],[-19.1,90.7],[-15.0,80.5],[-13.4,80.3],[8.1,77.3],[52.4,76.8],[53.0,76.3],[61.4,69.0],[67.7,63.8],[74.2,58.7],[79.7,53.4],[81.8,51.6],[84.4,49.3],[86.2,47.7],[87.8,46.3],[90.0,44.4],[98.8,37.0],[103.5,32.9],[112.2,25.6],[114.4,23.7],[120.3,18.7],[122.2,17.3],[136.4,4.8],[149.2,-6.6]] },
-      { tipo: 'muro_bege', h: 3.0, cor: '#bfae92', pts: [[149.2,-6.6],[128.7,-21.4]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[128.7,-21.4],[120.1,-27.7],[112.3,-21.1]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[112.3,-21.1],[109.3,-22.1],[106.3,-23.0]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[106.3,-23.0],[105.9,-25.6]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[89.3,-37.2],[85.7,-36.5],[85.9,-42.5],[96.5,-39.6],[96.7,-39.9]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[96.7,-39.9],[99.3,-43.2]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[99.4,-43.3],[76.9,-58.7],[68.3,-64.6]] },
-      { tipo: 'muro', h: 2.9, cor: '#a3a199', pts: [[68.3,-64.6],[65.6,-66.4]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[65.6,-66.4],[62.3,-68.7]] },
-      { tipo: 'muro', h: 2.9, cor: '#a3a199', pts: [[62.3,-68.7],[22.4,-96.2],[21.0,-93.3]] },
-      { tipo: 'muro', h: 2.9, cor: '#a3a199', pts: [[-23.0,-93.3],[-45.7,-92.8],[-48.8,-90.1]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[-48.8,-90.1],[-49.8,-89.3]] },
-      { tipo: 'muro', h: 2.9, cor: '#a3a199', pts: [[-49.8,-89.3],[-59.7,-80.8]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[-59.7,-80.8],[-62.4,-78.5]] },
-      { tipo: 'muro', h: 2.9, cor: '#a3a199', pts: [[-62.4,-78.5],[-78.6,-64.5]] },
-      { tipo: 'gradil', h: 2.3, cor: '#e9e9e4', pts: [[-78.6,-64.5],[-78.5,-62.4],[-88.2,-54.0],[-91.0,-47.3],[-92.9,-47.4]] },
-      { tipo: 'portao', h: 2.5, cor: '#f2f2ee', pts: [[-108.2,-34.1],[-108.4,-31.0],[-110.9,-28.5]] },
-      { tipo: 'faixa', h: 2.4, cor: '#8f948b', pts: [[-110.9,-28.5],[-112.6,-26.9],[-121.7,-28.7],[-151.2,12.4]] }
-];
+/* do quadro do mapa pro da ficha (o meio do campo do satélite no zero) */
+const daCena = ([u, v]) => [Math.round((u + 2.85) * 100) / 100, Math.round((v - 0.28) * 100) / 100];
+/* o contorno do mapa dos arredores (no quadro do mapa): as três ruas com a primeira fileira, a boca das que chegam e a cauda da Costa Sousa */
+const PV_LIMITE = [[16.6, 133.9], [8.6, 144.3], [-12.6, 132.9], [-42.5, 114.7], [-75.5, 92.5], [-103.5, 77.0], [-117.7, 65.7], [-150.9, 43.4], [-174.9, 28.0], [-178, 34], [-191, 24], [-186, 8], [-187, -4], [-188, -14], [-180, -24], [-163.4, -27.9], [-150.2, -40.1], [-152, -57], [-143, -57.5], [-139.6, -53.5], [-126.6, -60.0], [-111.0, -73.7], [-97.0, -88.2], [-90.7, -96.2], [-93, -111], [-80, -107], [-70.5, -105.8], [-55.6, -118.6], [-50.0, -124.9], [-33.1, -139.0], [-19.1, -150.4], [-9.2, -159.0], [-2.9, -157.8], [9.4, -142.1], [22, -141], [23.9, -124.6], [36.9, -118.1], [53.9, -107.5], [69.7, -95.2], [85.5, -83.0], [102.0, -71.6], [117.8, -55.8], [129.1, -45.4], [150.0, -35.5], [173.4, -16.7], [198.0, 0.5], [207.5, 9.6], [201.1, 22.2], [198.4, 26.4], [191.9, 30.4], [174.6, 22.0], [159.2, 16.1], [143.3, 7.4], [129.1, -0.1], [136, 8], [112, 29], [86, 52], [62, 77], [-0.0, 76.7], [14.0, 88.2], [24.6, 97.5], [32.5, 107.4], [25.5, 121.9]];
+const PV_QUADRO = { u0: -196, u1: 218, v0: -167, v1: 152 };
+/* o pátio de dentro do muro, que não se pisa (as três praças das entradas ficam fora) */
+const PV_PATIO = [[-111.6, -26.2], [-108.8, -28.0], [-108.6, -31.0], [-103.5, -32.4], [-99.4, -34.6], [-96.0, -38.0], [-92.6, -43.0], [-91.6, -47.6], [-88.2, -54.2], [-78.6, -63.0], [-65.6, -75.4], [-54.0, -85.2], [-47.6, -92.2], [-41.0, -92.9], [-23.0, -93.9], [-17.6, -95.8], [10.0, -97.8], [14.0, -96.8], [19.6, -97.0], [33.0, -87.8], [50.0, -76.8], [70.0, -63.0], [85.2, -52.6], [85.0, -42.4], [86.6, -36.6], [89.0, -32.0], [93.0, -28.0], [100.0, -24.4], [105.4, -24.4], [106.4, -22.0], [111.4, -21.2], [119.4, -26.8], [127.0, -22.0], [149.2, -6.6], [86.0, 48.0], [53.0, 76.8], [-13.0, 80.3], [-21.4, 95.3], [-26.0, 91.4], [-27.6, 89.8], [-29.0, 84.6], [-32.0, 80.8], [-37.0, 78.6], [-41.0, 77.6], [-45.6, 77.8], [-47.0, 76.0], [-66.0, 63.8], [-82.0, 54.5], [-96.0, 45.5], [-110.0, 39.0], [-83.0, 2.0], [-82.2, -5.0]];
 
 export default {
   id: 'estadio-presidente-vargas', nome: 'Presidente Vargas', clubes: ['ferroviario', 'floresta'], norte: 163.5, vazado: 0.3, folga: 24,
@@ -298,38 +276,15 @@ export default {
   jogo: { mandante1: [164, 196], mandante2: [76, 104], mandante3: [112, 134], visitante: [-16, 16], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { falange_coral: 'mandante1', jovem_do_floresta: 'mandante1' } },
-  /* OS ARREDORES DE VERDADE (dono, 22/12/2026: o Presidente Vargas com a mesma fidelidade do Castelão). Os portões são as três
-     entradas dos setores; o 1º escalão da casa vem pela Marechal Deodoro e entra pela Azul, atrás do gol do ginásio; o 2º e o
-     3º vêm pela Paulino Nogueira, um de cada lado, e entram pela Laranja, no canto de cima; a visitante vem pela Costa Sousa
-     — dois do lado da Avenida dos Expedicionários, um do lado da entrada principal — e entra pela Amarela, atrás do gol do
-     placar. A PM fica em dupla nas praças das entradas e na frente da entrada principal. */
-  arredores: {
-    osm: OSM, quadro: { u: 210, v: 160, cu: 25, cv: 0 }, semente: 31, terreno: TERRENO,
-    pisos: [
-      { pts: TERRENO, cor: '#a8735f', chao: 'tijolo' }, { pts: ESTACIONAMENTO, cor: '#9a9a96', chao: 'concreto' }, { pts: TERRENO, tira: true },
-      { pts: PRACA.azul, cor: '#b7b4ab', chao: 'bloquete' }, { pts: PRACA.laranja, cor: '#b7b4ab', chao: 'bloquete' },
-      { pts: PRACA.amarela, cor: '#b7b4ab', chao: 'bloquete' }, { pts: PRACA_SUL, cor: '#b3a487', chao: 'praca' }
-    ],
-    portoes: [
-      { n: 1, nome: 'SETOR AZUL', u: -97.8, v: -37.6, dir: [0.64, 0.77], larg: 7, cor: '#2f5fa8' },
-      { n: 2, nome: 'SETOR LARANJA', u: -35.7, v: 80.4, dir: [0.46, -0.89], larg: 7, cor: '#c8552f' },
-      { n: 3, nome: 'SETOR AMARELO', u: 95.1, v: -27.9, dir: [-0.53, 0.85], larg: 7, cor: '#d9a91c' }
-    ],
-    bondes: { mandante1: { de: [-158, -4], portao: 1 }, mandante2: { de: [-118, 39], portao: 2 }, mandante3: { de: [14, 124], portao: 2 },
-              visitante1: { de: [168, -2], portao: 3 }, visitante2: { de: [190, 13], portao: 3 }, visitante3: { de: [40, -90], portao: 3 } },
-    grades: [], filas: [],
-    pm: [[-114, -42], [-84, -60], [-54, 86], [-18, 102], [84, -52], [120, -38], [-8, -104], [14, -105]],
-    muros: MUROS,
-    // (as mangueiras: a copa larga que o satélite mostra na praça do Setor Amarelo e atrás do Setor Azul; o tronco e o canteiro
-    // alto de concreto, no Street View da Costa Sousa — o canteiro sai da calçada na direção da entrada. `canteiro` é
-    // [largura, comprimento, ângulo no quadro, u e v do meio])
-    arvores: [{ u: 106.4, v: -36.5, copa: [103.5, -36.0], r: 9, h: 12, canteiro: [2.0, 6.5, 148.6, 108.4, -37.7] },
-              { u: -89.4, v: -35.7, r: 8, h: 15, canteiro: [3.6, 3.6, 40] }],
-    // (a rua em volta, no Street View: a calçada de bloquete cinza e o meio-fio pintado de amarelo)
-    visual: { calcadaAv: 'bloquete_cinza', meioFio: '#d6b13c' },
-    predios: { 'Ginásio Aécio de Borba': { h: 14.5, cor: '#eeede8', corTeto: '#c7cacb', fachada: 'aletas' }, 'Federação Cearense de Futebol': { fachada: 'brise' }, 'Setor Azul': { h: 3.3, cor: '#3d67ad' },
-               'Setor Laranja': { h: 3.2, cor: '#c65a35' }, 'Setor Amarelo': { h: 3.1, cor: '#e0b62c' } },
-    entorno: [],
-    vista: [150, 45, -90, 95, 0, -30]
-  }
+  /* OS ARREDORES NO PADRÃO NOVO (dono, 25/12/2026: "agora os arredores são somente próximos ao estádio nas ruas imediatamente próximas"):
+     a Marechal Deodoro, a Paulino Nogueira e a Costa Sousa com a primeira fileira de casas, e a Costa Sousa até a Expedicionários como
+     cauda, de onde sai a visitante. As casas e o chão, em arredores/fontes/estadio-presidente-vargas/. As marcas são nossas (o dono não
+     marcou o PV na prancheta): as entradas são as três dos setores, em arco. O satélite põe o meio do campo em (-2,85, 0,28) do mapa. */
+  marcas: { rumo: 163.5, centro: OSM.centro, corte: [[-205, -135], [212, -135], [212, 150], [-205, 150]],
+    pontos: [{ k: 'entrada', de: 'ferroviario', u: -103, v: -39.5 }, { k: 'entrada', de: 'ferroviario', u: -36, v: 85 }, { k: 'entrada', de: 'visitante', u: 97, v: -34 },
+      { k: 'chegada', de: 'ferroviario', u: -186, v: 20 }, { k: 'chegada', de: 'ferroviario', u: 26, v: 131 }, { k: 'chegada', de: 'ferroviario', u: -178, v: 1 }, { k: 'chegada', de: 'visitante', u: 190, v: 15 }] },
+  ajusteArredores: { meioDoCampo: [-2.85, 0.28], perto: true, calcadao: 1.5, miolo: true, limite: PV_LIMITE.map(daCena), quadro: PV_QUADRO, nomes: { casa: [['SETOR AZUL', '#2f5fa8'], ['SETOR LARANJA', '#c8552f']], visitante: ['SETOR AMARELO', '#d9a91c'] },
+    pisos: [{ pts: TERRENO.map(daCena), cor: '#a8735f' }, { pts: ESTACIONAMENTO.map(daCena), cor: '#9a9a96' }], tiras: [PV_PATIO.map(daCena)],
+    chegadaEm: { mandante: [[-182, 16], [19, 127.6], [-180, -0.6]].map(daCena), visitante: [[187, 13], [193, 17], [178, 7]].map(daCena) },
+    portaoEm: { 'SETOR AZUL': daCena([-101.2, -37.6]), 'SETOR LARANJA': daCena([-34, 83]), 'SETOR AMARELO': daCena([106.6, -29]) } }
 };

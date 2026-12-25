@@ -315,8 +315,10 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
     porMarca.set(p, n); return n; };
   /* (nos estádios de dois clubes os portões servem a papéis diferentes conforme o mandante: levam número, não papel) */
   const neutro = Object.keys(variantes).length > 0;
-  base.enM.forEach((p, i) => portao(p, neutro ? null : 'ENTRADA ' + (i + 1)));
-  base.enV.forEach(p => portao(p, neutro ? null : 'VISITANTE', neutro ? null : '#7a2f2f'));
+  /* (`nomes: { casa: [['SETOR AZUL', cor], ...], visitante: ['SETOR AMARELO', cor] }`: o portão com o nome de verdade dele, no lugar de ENTRADA e VISITANTE) */
+  const nm = o.nomes || {}, daCasa = i => (nm.casa && nm.casa[i]) || ['ENTRADA ' + (i + 1), null], daFora = nm.visitante || ['VISITANTE', '#7a2f2f'];
+  base.enM.forEach((p, i) => portao(p, ...(neutro ? [null] : daCasa(i))));
+  base.enV.forEach(p => portao(p, ...(neutro ? [null, null] : daFora)));
   for (const v of Object.values(variantes)) [...v.papeis.enM, ...v.papeis.enV].forEach(p => portao(p, null));
   for (const g of portoes) if (!g.nome) g.nome = 'PORTÃO ' + g.n;
   const ult = (l, i) => l[Math.min(i, l.length - 1)];

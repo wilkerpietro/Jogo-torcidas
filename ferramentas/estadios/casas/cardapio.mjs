@@ -43,6 +43,7 @@ const TELHADOS = I(1, 'Telhado', [
   ['em_l', 'Casa em L (os telhados se encaixam)', exemplo({ corpo: [[0, 10, 3, 10], [0, 4.5, 0, 10]], telhado: { forma: 'duas', cumeeira: 'paralela' } }, { w: 10 }), 'alto'],
   ['em_fila', 'Duas águas em fila (ginásio)', exemplo({ h: 5, telhado: { forma: 'duas', vezes: 4, cumeeira: 'travessa', telha: 'metal', caimento: 20 }, platibanda: { forma: 'reta', h: 1 } }, { w: 16, d: 14 }), 'alto'],
   ['redonda', 'Casa redonda de telhado em cone', exemplo({ circulo: [5, 5, 5], h: 3.2, telhado: { forma: 'cone', caimento: 35 } }), 'alto'],
+  ['lote_torto', 'Telhado do lote torto (a frente segue a rua)', exemplo({ contorno_xy: [[0, 0], [8, 0], [11, 11], [3, 11]], telhado: { forma: 'duas', cumeeira: 'travessa', giro: -15 } }), 'alto'],
   ['em_t', 'Casa em T de quatro águas', exemplo({ corpo: [[0, 11, 3, 9], [3.2, 7.8, 0, 9]], telhado: { forma: 'quatro', cumeeira: 'paralela' } }, { w: 11 }), 'alto']], 'alto');
 
 const EM_CIMA = I(1, 'Em cima do telhado', [
