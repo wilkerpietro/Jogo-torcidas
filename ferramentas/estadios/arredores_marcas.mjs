@@ -31,7 +31,7 @@
    por tipo e lado: { 'chegada:visitante': { de, nota } } pega as marcas
    desse dono cujo recado tem o texto), `soFora`, `calcadao` (a largura do
    calçadão em volta do estádio, 12 m), `pisos`, `tiras`, `entorno`,
-   `predios`, `meioDoCampo` (abaixo).
+   `predios`, `meioDoCampo` e `ruas` (abaixo).
    ========================================================= */
 import { solidoDe } from './arredores_padrao.mjs';
 import { preparar } from './arredores.mjs';
@@ -179,9 +179,18 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const giro = ((ficha.norte - M.rumo) % 360 + 360) % 360, c = Math.cos(giro * RAD), s = Math.sin(giro * RAD);
   const gira = (mu || mv) ? p => { const x = p[0] - mu, y = p[1] - mv; return [r1(x * c - y * s), r1(x * s + y * c)]; }
                           : p => [r1(p[0] * c - p[1] * s), r1(p[0] * s + p[1] * c)];
-  const osm = giro || mu || mv ? Object.assign({}, osmLev, { norte: ficha.norte,
+  const osmG = giro || mu || mv ? Object.assign({}, osmLev, { norte: ficha.norte,
     ruas: osmLev.ruas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), trilhos: (osmLev.trilhos || []).map(r => Object.assign({}, r, { pts: r.pts.map(gira) })),
     predios: osmLev.predios.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })), areas: osmLev.areas.map(r => Object.assign({}, r, { pts: r.pts.map(gira) })) }) : osmLev;
+  /* A RUA REFEITA PELO SATÉLITE (o Heriberto Hülse, 24/12/2026: o mapa põe a Almirante Barroso por dentro do chanfro sul, e
+     o asfalto do satélite passa colado do lado de fora dele): `ruas: { nome: { trecho: [[u, v], ...], larg } }` no ajuste —
+     o `trecho` (no quadro da ficha) entra no lugar do pedaço da rua entre os pontos do mapa mais perto da primeira e da última
+     ponta dele (a até 2 m), e `larg` troca a largura da rua. Sem `ruas`, o mapa fica como veio */
+  const osm = o.ruas ? Object.assign({}, osmG, { ruas: osmG.ruas.map(r => { const t = o.ruas[r.nome]; if (!t) return r;
+    const perto = q => { let k = -1, d = 2; r.pts.forEach((p, i) => { const e = Math.hypot(p[0] - q[0], p[1] - q[1]); if (e <= d) { d = e; k = i; } }); return k; };
+    let pts = r.pts; if (t.trecho) { const i0 = perto(t.trecho[0]), i1 = perto(t.trecho[t.trecho.length - 1]);
+      if (i0 >= 0 && i1 >= 0) pts = [...r.pts.slice(0, Math.min(i0, i1)), ...(i0 <= i1 ? t.trecho : t.trecho.slice().reverse()), ...r.pts.slice(Math.max(i0, i1) + 1)]; }
+    return Object.assign({}, r, { pts }, t.larg ? { larg: t.larg } : {}); }) }) : osmG;
   /* O QUARTEIRÃO REDUZIDO (aproximar_arredores.py, dono, 23/12/2026): os pedaços do bairro que andaram até o estádio levam
      junto as marcas do dono e o entorno que estava neles; o entorno que ficou debaixo de onde eles chegaram sai. (Os pedaços
      estão no rumo do levantamento, como as marcas) */

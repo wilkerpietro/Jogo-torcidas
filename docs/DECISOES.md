@@ -19824,6 +19824,150 @@ Conferido: "chão: um só", "marcadores fora da ilha maior: nenhum", "túnel ao 
   lugar ali (na foto de drone o muro é a beira da rua). O caminho até o portão passa do mesmo jeito.
 - As **casas** da cena de dentro são genéricas: o mapa só tem 26 prédios em volta.
 
+## Heriberto Hülse pelas fotos do dono (24/12/2026)
+
+**O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", e "descartar algumas fotos que não fazem sentido". Sem perguntar nada:
+decidir, documentar e ir até o fim.
+
+**As fotos.** São onze: duas do dono (zip_externa_1, a aérea da fachada noroeste, e zip_interna_1, de dentro), cinco de fora da
+web (web_externa_2 a 6) e quatro de dentro (web_interna_3 a 6), mais os dois satélites (o de perto, a 3 px/m, e o de longe, a
+1 px/m), refeitos no quadro novo da ficha.
+- **Descartadas:**
+  - a web_externa_5: a fachada noroeste de antes da reforma, com a torre estreita e sem o bloco da entrada;
+  - a web_externa_6: o estádio antigo, com o fundo nordeste ainda sem telhado;
+  - a web_interna_4: foto antiga, com o quadro grande de refletores em cima do telhado;
+  - a web_externa_3: também de antes da reforma (a placa de propaganda antiga, a torre velha e as treliças de refletores na
+    beira do telhado). Valeu só pra conferir a planta em oitavado e o volume dos prédios em volta, não pra fachada nem pras cores.
+- **Valeram:**
+  - a zip_externa_1, a mais nova de todas: a fachada noroeste reformada, com a galeria aberta (a viga branca, o vão escuro e as
+    colunas brancas), a faixa amarela, a parede branca com janelas na metade sudoeste e amarela na metade nordeste; no meio, o
+    bloco branco da entrada com o ESTÁDIO HERIBERTO HÜLSE, o vidro escuro e o banco amarelo; o telhado branco até a beira com a
+    testeira amarela; os dois postes de luz; e, por dentro, os degraus em faixas deitadas (preto na frente, amarelo no meio,
+    branco em cima) no sudoeste, no canto sul e no sudeste, com as escadas e as duas bocas do sudeste;
+  - a web_interna_3 (olho de peixe das cadeiras): o mosaico azul-marinho e amarelo das cadeiras, os bancos de reserva, e as
+    outras três arquibancadas com o amarelo embaixo e o branco em cima — a mesma pintura da aérea do dono;
+  - a web_externa_2 (de trás do fundo sudoeste): as faixas deitadas do fundo nordeste, a fachada sudoeste branca com duas
+    fileiras de janelas, rodapé escuro e friso amarelo, e o chanfro sul de placas de concreto cinza com as portas amarelas;
+  - a web_externa_4: o escudo pintado no alto do fundo nordeste e o ginásio Colombo Salles a sudoeste;
+  - a web_interna_6: de trás de um gol, rente ao gramado, com os postes de luz em cima do telhado;
+  - a zip_interna_1 e a web_interna_5 mostram os degraus em blocos de pé, brancos e amarelos: é a pintura de antes da reforma
+    (a aérea do dono e a web_interna_3 mostram as faixas deitadas), e as cores delas não valeram. Valeu o resto: as escadas do
+    fundo sudoeste (cinco blocos), o canto sul raso com a saída da visitante no alto e a grade entre ela e a casa, a parede
+    dos camarotes do sudoeste com as placas, as cabines de imprensa do sudeste, as treliças escuras debaixo do telhado e o
+    telão do canto sul (só na web_interna_5). A câmera da web_interna_5 (atrás do gol nordeste, a uns 8,9 m) virou a vista de
+    conferência da ficha.
+
+**O quadro estava torto.** O meio do campo do satélite estava 4,6 m fora do centro da ficha e o campo girado 1,85°. Agora o
+centro é -28,684362, -49,367653 e o norte 47,15: o círculo central, a linha do meio e as linhas laterais caem no lugar, e as
+ruas do OpenStreetMap encostam nas do satélite.
+
+**O satélite inclina.** O que é alto aparece deslocado pro nordeste: 0,14 m em u e 0,29 m em v pra cada metro de altura
+(conferido em três prédios do mapa com altura conhecida: o Lúcio Cavaler, o Évora e o Casa Mila). O telhado de 14 m aparece
+uns 4,4 m pra dentro no chanfro sul e uns 4 m pra cima no noroeste. Tudo o que é alto foi medido com isso tirado.
+
+**As medidas (no satélite a 3 px/m, cada lado recortado a 200%).**
+- **A frente** (o pé da arquibancada, no chão): o noroeste a 42,5 m do meio, o sudeste a 36,5, o nordeste a 66 e o sudoeste a
+  64,5. Os chanfros dos cantos têm 7 m; o do sul, 10,5. A linha lateral fica a 33,9 m, e os bancos de reserva entre 40,5 e 42,5.
+- **A beira de fora do telhado** (sem a inclinação): 67 m no noroeste, 86,6 no nordeste, 59,4 no sudeste e 87,4 no sudoeste,
+  em oitavado — junto do contorno do estádio no mapa. É também a linha da fachada.
+- **A boca de dentro do telhado**: 50,9, 69,1, 42,9 e 70,4. Dá uns 16 m de telhado em toda a volta.
+- **A fundura**: 18 m nas laterais, no fundo nordeste e nos cantos norte, leste e oeste; 13,5 m no fundo sudoeste (dezessete
+  degraus nas fotos de dentro); 11,5 m no canto sul.
+
+**O que mudou por dentro.**
+- **A planta.** Antes era um anel só, reto, com o campo 4,6 m fora. Agora cada quadrante tem a frente dele (um retângulo de
+  canto chanfrado) e o fundo concêntrico, pra as escadas saírem de pé, perpendiculares.
+- **As alturas.** O noroeste vai de 1,2 a 11 m, o fundo nordeste e os cantos norte e oeste a 10,5, o sudeste e o canto leste a
+  10, o fundo sudoeste de 1 a 7,9 e o canto sul de 1,2 a 4,5. Atrás do último degrau, até a fachada, fica o piso de cima (os
+  camarotes, as cabines e a circulação), na altura dele.
+- **A pintura.** Os degraus de cimento são pintados em faixas deitadas em toda a volta: as fileiras da frente pretas (30%), o
+  meio amarelo (até 62%) e o alto branco. As escadas são pretas. O escudo amarelo de borda preta fica no alto do fundo
+  nordeste. As cadeiras do noroeste (o G e o setor cadeiras) têm seis fileiras amarelas embaixo, a mureta branca e, em cima,
+  o mosaico azul-marinho e amarelo.
+- **As escadas e as bocas.**
+  - No sudeste, as escadas e as duas bocas saíram da aérea do dono: escadas em u = −34,8, −14,8, 5,4, 24,6 e 38,8 (a última
+    com dúvida) e bocas no alto, em −32,6 e 7,7.
+  - O fundo nordeste tem duas bocas, a 30% e a 70%; as cadeiras, uma a cada duas escadas.
+- **O telhado** é feito de quatro `coberturasAnel`, uma por quadrante:
+  - a boca de dentro é um retângulo chanfrado, a beira de fora é o oitavado, e os gomos (de uns 6 m) são perpendiculares à boca;
+  - tem 14 m na beira de fora e sobe até 15,8 na boca;
+  - é branco até a beira, com a testeira amarela de 1,7 m por fora e, por baixo, o forro escuro com as treliças em zigue-zague.
+- **O noroeste.**
+  - O bloco da entrada: 36 m de frente, 6 de fundo e 15,5 de alto, no meio da fachada. Leva o nome do estádio, o vidro escuro
+    da entrada (26 × 10,6 m), o banco amarelo, as duas casinhas em cima e o escudo.
+  - As colunas brancas da galeria, a cada 7,55 m (medidas na foto, de u = ±23 até ±60,75).
+  - No alto das cadeiras, a faixa amarela com o CRICIÚMA ESPORTE CLUBE e o vidro dos camarotes.
+  - O prédio de 19,6 m de alto que a ficha punha atrás do noroeste saiu: no lugar dele ficam a fachada e o bloco.
+- **O resto em volta.**
+  - No sudeste, as cabines de imprensa no alto.
+  - No sudoeste, a parede branca dos camarotes, com seis placas de propaganda sem marca, e o vidro em cima; no canto oeste,
+    o vidro dos camarotes.
+  - No canto sul, o telão (a tela escura em cima da placa amarela, sem marca) e as quatro portas amarelas na parede de placas.
+  - Na frente das cadeiras, os bancos de reserva.
+- **Os postes de luz** são os dois da foto do dono: um em cima da casinha esquerda do bloco (u −14,4, a 29 m) e outro na beira
+  do telhado (u 26, a 28 m). Os três refletores de treliça que a ficha punha no sudeste eram do estado antigo e saíram.
+
+**A fachada**, de baixo pra cima, até 12,3 m. As alturas da noroeste foram medidas na foto do dono, a uns 11,6 px/m na parede.
+Acima de 12,3 m vem a testeira amarela do telhado. Antes, a parede ia até 14 m e brigava com a testeira, que aparecia
+picotada.
+- **Noroeste, metade nordeste:** o rodapé escuro, a faixa clara, a parede amarela com a fileira de janelinhas (de 3,7 a 4,7
+  m), o vão escuro da galeria (de 6 a 9,3 m), a viga branca (até 11 m) e o vão escuro debaixo da testeira. O fundo nordeste é
+  igual.
+- **Noroeste, metade sudoeste:** o rodapé escuro, o friso amarelo, a parede branca com a fileira de janelas, a faixa amarela,
+  a galeria, a viga branca e o vão.
+- **Sudeste e leste:** branco, com duas fileiras de janelas, rodapé escuro e friso amarelo.
+- **Sudoeste:** branco, com duas fileiras de janelas e a faixa escura dos camarotes.
+- **Chanfro sul:** placas de concreto cinza.
+
+**A cena de dentro e o jogo.**
+- **Em volta**, as ruas e os prédios do OpenStreetMap: 80 prédios, cada um no retângulo dele e com a altura do mapa quando ele
+  tem; 16 ruas; o ginásio como galpão de 12 m; o estacionamento na frente da fachada.
+- **Os setores** do `jogo`:
+  - Os Tigres no fundo nordeste (−18 a 18) e a Guerrilha Jovem no sudeste (257 a 290), escolha minha, sem fonte;
+  - o terceiro bonde da casa nas cadeiras (72 a 108);
+  - a visitante no setor U do mapa do clube (203,5 a 212,5), na frente do degrau raso;
+  - os túneis continuam em 0 e 208.
+- **A checagem** dá "chão: um só · marcadores fora da ilha maior: nenhum".
+- **A vista de conferência** (`vista`) é a de dentro, de trás do gol nordeste. A câmera da TV da bancada fica a 16 m, em cima
+  do telhado baixo, e só vê telhado.
+
+**Os arredores (marcas nossas).**
+- **O quadro** tem 390 × 370 m: o quarteirão do estádio (a Leone Perassoli em cima, a Constante Casagrande à direita, a
+  Almirante Barroso na diagonal do sul e a Desembargador Pedro Silva a oeste) e a 1ª volta de quarteirões. As ruas do mapa
+  caem nas do satélite.
+- **Os portões**, leitura minha onde o mapa do clube não diz:
+  - 1, Os Tigres, na fachada do fundo nordeste, pela Constante Casagrande;
+  - 2, a Guerrilha Jovem, no chanfro leste (atrás do sudeste são lotes particulares);
+  - 3, as cadeiras, no bloco da entrada, pelo estacionamento;
+  - a visitante no chanfro sul, o portão 09 do mapa do clube.
+- **As chegadas:** Os Tigres pela Rua 13 de Maio, a leste; a Guerrilha pela Constante Casagrande, do sul; as cadeiras pela
+  Pedro Silva, do norte; a visitante pela Pedro Silva, de oeste.
+- **A Almirante Barroso refeita pelo satélite.**
+  - O mapa põe a linha do meio dela por dentro do chanfro sul: na ponta oeste do chanfro, a parede fica 2,8 m pro lado de fora
+    da linha. Com a calçada, a faixa de chão passava até 11 m pra dentro do estádio, e o portão da visitante cairia lá dentro.
+  - No satélite, com a inclinação tirada, o asfalto passa colado do lado de fora da parede: os carros parados ficam a 6–9 m
+    dela, e o meio-fio de fora a 9,5–10 m.
+  - Ficou assim: o trecho dela no chanfro vai paralelo à parede, a 6,5 m, com 8 m de largura. Na cena de dentro vai a mesma
+    troca.
+  - Pra isso entrou uma chave nova no ajuste dos arredores, `ruas` (arredores_marcas.mjs): `{ nome: { trecho, larg } }` troca
+    o pedaço da rua entre as pontas do trecho. Sem ela, o mapa fica como veio.
+  - A prova: os arredores da Arena da Baixada e do Allianz Parque, assados antes e depois da mudança, saíram iguais byte a byte
+    (as quatro imagens de cada um).
+- **A checagem** dá "108 lotes, 108 casas, 0 falhas · caminho até o portão: todos".
+
+**O que ainda fica diferente.**
+- O satélite é de antes da reforma (as treliças de refletores na beira do telhado). O modelo segue a foto do dono.
+- A boca do telhado no chanfro sul é aproximada a 45°. A de verdade é mais deitada, de (−53,2, −42,9) a (−70,4, −31,4), e
+  passa até 2,9 m das pontas.
+- O telão só aparece na web_interna_5, que é da pintura de antes; na zip_interna_1 ele não está. Ficou, sem marca, porque é a
+  única fonte de onde ele fica.
+- As fachadas do sudeste, do sudoeste e do chanfro sul vêm da web_externa_2, que é anterior à reforma; a reforma pode ter
+  mudado as cores delas. O escudo do fundo nordeste só aparece na web_externa_4.
+- As escadas do fundo sudoeste vêm da foto da pintura antiga. A última escada do sudeste (38,8) tem dúvida.
+- Os setores das torcidas e os portões, fora o da visitante, são leitura minha.
+- Os prédios em volta, na cena de dentro, são os retângulos do mapa, sem a forma de cada um.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
