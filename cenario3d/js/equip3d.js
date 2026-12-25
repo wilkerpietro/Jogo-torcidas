@@ -28,8 +28,8 @@
    muda (o nome do shopping, a placa da praça) vai como decalque, pra
    quem mostra escrever.
    ========================================================= */
-import { Construtor, METRO, lerp, sub, unit } from './construtor3d.js?v=7c86880ff4';
-import { facesDaArvore } from './arvores_lowpoly.js?v=7c86880ff4';
+import { Construtor, METRO, lerp, sub, unit } from './construtor3d.js?v=a2b351ff13';
+import { facesDaArvore } from './arvores_lowpoly.js?v=a2b351ff13';
 
 const M = METRO;
 const lisa = tinta => ({ k: 'lisa', tinta });

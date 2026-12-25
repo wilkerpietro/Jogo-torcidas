@@ -19343,6 +19343,79 @@ era branco e hoje é preto (foto do dono mais nova).
   as casas genéricas do gerador.
 - Nada de patrocínio nem do nome comercial do estádio: o logotipo da fachada (nas fotos de noite) não foi pintado.
 
+## Brinco de Ouro pelas fotos do dono (24/12/2026)
+
+A ficha do Brinco de Ouro (`ferramentas/estadios/fichas/estadio-brinco-de-ouro.mjs`) foi refeita pelas fotos do dono (três
+de fora e três de dentro do zip, três de fora e três de dentro da lista) e pelo satélite de perto (3 px/m), medido raio a
+raio, de 3 em 3 graus, a partir do meio do campo. Os arredores deixaram de ser os genéricos: o estádio ganhou o mapa dele e
+as marcas.
+
+**O meio do campo.** Pelas quatro linhas do gramado no satélite (105,3 × 67,5 m), o meio fica 2,2 m ao sul e 1,25 m a oeste
+do ponto da lista: -22,909630, -47,043417. O mapa do OpenStreetMap foi baixado de novo com esse centro e as ruas e os
+prédios batem no satélite. O `norte` continua 0 (o campo é norte-sul; o gramado do mapa está torto 0,1°).
+
+**O que o satélite e as fotos mostraram, e o que mudou.**
+- O contorno não é o oval de pontas redondas de antes. A frente das arquibancadas está a 63,5 m do meio na social (antes
+  60), a 92,6 m no gol sul e a 94 m no gol norte, mais quadrada que um semicírculo; a beira de fora está a 110 m no gol sul,
+  114 m no gol norte e 83,8 m na social. As duas viraram tabelas medidas (720 raios), no lugar dos três retângulos
+  arredondados.
+- O fosso. Entre o gramado e a frente das arquibancadas corre uma faixa de 2 a 3 m (1,8 m na social, 2,6 m atrás dos gols)
+  que dá a volta pelas curvas e pela social. A foto de dentro do canto sudoeste mostra o muro verde curvo do gramado, com o
+  corredor afundado atrás. O fosso virou o primeiro anel (`passagem` escura) e some nos últimos 10° antes do tobogã, que não
+  tem fosso. Não há alambrado alto: o muro verde de 1,3 m sai do alambrado do gerador (mureta e tela verdes, a tela quase
+  opaca).
+- O tobogã é mais comprido e tem as pontas tortas. O fundo é uma elipse de 145 × 95,5 m com o centro 10 m ao norte do meio
+  (bate ponto a ponto de u = -50 a u = 80). As pontas são retas medidas: a sul vai de (-64,4; -51,4) a (-69,4; -80,6), a
+  norte de (74; -51,6) a (87,5; -81,25). Antes ele acabava 9 m antes, no norte. A frente do lance de cima (a viga branca)
+  está a 63 m, com a caixa das cabines encostada nela (u -11,4 a 17,5, 7 m de fundo). As quatro bocas estão onde o satélite
+  mostra, e as escadas passam por elas (a foto de dentro, de oeste: cada boca fica numa escada); entre elas há três lances de
+  13,1 m pro norte e três de 15 m pro sul. Embaixo, o anel de baixo de 7 m (oito fileiras), com a faixa escura das janelas
+  debaixo da viga (`frenteDe` + `rodape`). No alto, duas fileiras de placas, sem marca. Atrás, o térreo aberto entre os
+  pórticos.
+- A social. O telhado vai de 69,5 m (frente) a 83,8 m (fundo) no meio, em leque de 46° a 125°, com 19 vãos de painéis
+  marrons e as nervuras escuras (a foto de drone de oeste). As fileiras da frente (5,5 m) ficam descobertas. Nas duas pontas
+  ficam as torres brancas que o satélite mostra (de 44 a 50° e de 126 a 131°).
+- A curva norte nasce encostada na ponta torta do tobogã. A laje branca do canto nordeste fica em cima do fundo dela.
+- As cores. Todos os degraus têm o mesmo verde, o espelho também (as curvas e o tobogã são de cimento pintado e não têm
+  cadeira; o dono já tinha pedido o tobogã da cor das outras). As escadas são brancas, menos as da curva sul, amarelas.
+  As escadas estão nos ângulos medidos no satélite: sete na curva sul, cinco na social, cinco na curva norte. A fachada das
+  curvas e da social é em faixas (as fotos de drone de sul e de oeste): o térreo aberto de pilares brancos, a viga branca,
+  as ripas verdes e a faixa branca de cima, com "GUARANI FUTEBOL CLUBE" no gol sul e na social. O telão fica no alto da
+  curva norte, do lado oeste.
+- A margem: o escudo pintado no morrinho redondo de grama na frente do tobogã (fotos de dentro e de drone).
+- Em volta, pelo mapa e pelo satélite (na ficha e nos arredores): a quadra de areia e as três piscinas a noroeste, a quadra
+  de tênis a nordeste, o ginásio de cúpula branca a sudoeste, a quadra coberta de telhado claro a sudeste (o mapa marca só o
+  campo dela), o prédio comprido atrás do tobogã, o campo de terra do clube e a mata ao norte.
+
+**Os arredores.** O dono não marcou este estádio, então as marcas são leitura minha (não achei a página de portões do
+clube). O quarteirão é o do clube: a Av. Princesa d'Oeste a oeste, a Av. Imperatriz Dona Tereza Cristina (a do endereço) ao
+sul, a Av. Guarani a leste e, ao norte, o clube social até a Rua Avelino Amaral. O corte pega a primeira fileira de quadras
+além dessas ruas.
+- A Fúria (gol sul) entra pelo meio da fachada do gol sul, pela praça aberta entre o estádio e a Av. Imperatriz (no
+  satélite, o chão livre na sombra do estádio). Ela chega pela Av. Imperatriz, vinda do sul.
+- A visitante (gol norte) entra pelo lado leste da fachada do gol norte. Ela chega pela Av. Guarani, vinda do norte, e passa
+  pelo campo de terra atrás do tobogã, longe da praça da Fúria.
+- No ajuste dos arredores entram três pisos: a praça do gol sul, o campo de terra e a passagem dele até a Av. Guarani. Entra
+  também o `furo` na frente das arquibancadas: sem ele, a esplanada do mapa pintava de bege o gramado largo em volta do
+  campo.
+- Resultado: "caminho até o portão: todos". Na cena de dentro, "chão: um só · marcadores fora da ilha maior: nenhum". Os
+  setores do `jogo` continuam os do dono.
+
+**As fotos descartadas.** A zip_externa_1 é do estádio antigo, de antes da reforma (outra fachada, outro tobogã): ela só
+serviu pra ver os pórticos de trás do tobogã. A zip_externa_2 é um desenho em aquarela, não foto.
+
+**O que ainda fica diferente.**
+- As alturas são estimadas: o alto das curvas e da social com uns 11 a 12 m, o fundo do tobogã com uns 25 m. A fundura do
+  anel de baixo do tobogã também é estimada, porque o satélite só mostra a sombra dele (a sombra do tobogã cai pra sudoeste
+  e puxa a beira escura pra dentro no lado norte).
+- As torres de luz ficaram onde estavam: no satélite, as bases somem nas árvores.
+- A ponta norte do tobogã tem no satélite uma faixa escura de uns 6 m, que não deu pra entender (não é sombra: o sol vem de
+  nordeste); ficou como parte do tobogã.
+- A margem do gol norte está de terra no satélite (obra). Ficou verde, como nas fotos.
+- A vista da TV do gerador cai dentro do tobogã, porque a câmera dela fica no meio do lado leste, onde está o tobogã. A ficha ganhou uma
+  `vista` da frente da social, olhando o tobogã, como a foto de dentro de oeste.
+- O gerador não foi mexido.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
