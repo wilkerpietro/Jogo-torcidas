@@ -987,7 +987,7 @@ TO.jogo3d.palcoDe = (local, config) => {
       return { renderizador: palco, local: nome, falhou() { console.warn('os arredores em 3D não montaram: a cena de cima'); } };
     }
   }
-  if (!CENAS_3D.test(id) && !CENAS[id]) return null;
+  if (!CENAS_3D.test(id) && !CENAS[id] && !VARIANTES[id]) return null;
   /* a cena que tem variação feita no Blender sorteia uma (sem repetir a última); `?cena3d=rua-b` escolhe */
   registrarCenas();
   const vs = (VARIANTES[id] || []).filter(v => TO.dados.cenas[v]);

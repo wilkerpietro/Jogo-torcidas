@@ -4000,24 +4000,18 @@ void main() {`)
     }
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
     if(tem && !carroPM){
-      const g = G(), grupo = new THREE.Group();
-      const peca = (cor, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(g.caixa, mat(cor)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); grupo.add(m); return m; };
-      peca('#e8e4dc', 24, 9, 50, 0, 8.5, 0);       // a carroceria
-      peca('#1e3a2c', 24.4, 4, 50.4, 0, 8, 0);      // a faixa verde
-      peca('#e8e4dc', 22, 8, 26, 0, 17, -2);        // a cabine
-      peca('#10161a', 22.4, 5, 22, 0, 17.5, -2);    // os vidros
-      for(const [x, z] of [[-11, 15], [11, 15], [-11, -15], [11, -15]]) peca('#141414', 3, 7, 7, x, 3.5, z);
-      const luzes = [peca('#dc463c', 8, 2.4, 4, -5, 22.2, -2), peca('#508ceb', 8, 2.4, 4, 5, 22.2, -2)];
-      luzes[0].material = new THREE.MeshBasicMaterial({color:'#dc463c'}); luzes[1].material = new THREE.MeshBasicMaterial({color:'#508ceb'});
-      scene.add(grupo); carroPM = {grupo, luzes};
+      const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
+      import('./pecas3d.js?v=ff3968804e').then(async P => {
+        P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
+        const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
+      }).catch(e => console.error('a viatura não veio:', e));
     }
     if(carroPM){
-      if(!tem){ scene.remove(carroPM.grupo); carroPM.luzes.forEach(l => l.material.dispose()); carroPM = null; }
+      if(!tem){ scene.remove(carroPM.grupo); carroPM = null; }
       else {
         const q = pos(v.x, v.y), e = escalaDeCima/1.25;
         carroPM.grupo.position.set(q.x, q.y, q.z); carroPM.grupo.rotation.y = rumoDoTabuleiro(Math.sin(v.rumo), Math.cos(v.rumo)); carroPM.grupo.scale.setScalar(e);
-        const pisca = Math.sin(J.t*9) > 0;
-        carroPM.luzes[0].material.color.set(pisca ? '#ff4a3c' : '#3a1512'); carroPM.luzes[1].material.color.set(pisca ? '#12233a' : '#5a9cff');
+        if(carroPM.pecas) carroPM.pecas.giroflex(carroPM.carro, J.t);
       }
     }
   }
