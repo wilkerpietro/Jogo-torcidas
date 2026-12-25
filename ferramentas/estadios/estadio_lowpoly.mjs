@@ -1377,7 +1377,8 @@ export function construir(THREE, ficha) {
       /* (`bico`: quanto a ponta da aleta passa da beira de fora, em fração da largura da cobertura) */
       const pe = pu(a, al.de == null ? 0.3 : al.de, 0.15), topo = pu(a, 1 + (al.bico || 0), al.h == null ? 3 : al.h), beira = pu(a, 1, 0);
       barra(pe, topo, e, c, grupo); barra(beira, topo, e, c, grupo);
-      if (al.coluna !== false) barra([beira[0], beira[1], al.base || 0], beira, e * 0.9, c, cena); }
+      /* (`naPonta: true`, 25/12/2026: a coluna fina desce da PONTA da aleta, que passa bem da beira da laje, e não da beira — a foto de perto do Mangueirão) */
+      const pt0 = al.naPonta ? topo : beira; if (al.coluna !== false) barra([pt0[0], pt0[1], al.base || 0], pt0, al.espColuna || e * 0.9, c, cena); }
     if (cb.trelicas) for (const a of cb.trelicas.angs) { const tr = cb.trelicas, e = tr.esp || 1.4, h0 = tr.alt == null ? 1.1 : tr.alt, c = tr.cor || '#e6e8ea';
       barra(pu(a, 0.02, h0), pu(a, 1.02, h0), e, c, grupo);
       for (const f of [0.02, 0.35, 0.68, 1.02]) barra(pu(a, f, 0), pu(a, f, h0), e * 0.35, c, grupo); }
