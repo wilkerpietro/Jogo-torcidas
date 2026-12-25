@@ -18824,6 +18824,104 @@ lances, escadas e camarotes, pelas 12 fotos de dentro. Refazer a imagem com a fi
 **Em observação.** Às vezes um bonde fica pra trás nos arredores: 2 em umas 9 rodadas, sem causa achada ainda. O teste
 dos outros estádios vai juntar mais casos.
 
+## Arena do Grêmio pelas fotos do dono (24/12/2026)
+
+**O pedido.** "Cada estádio tem 4 fotos panorâmicas internas e 4 fotos panorâmicas externas pra você ver e modelar a parte
+interna, fachada e arredores com a máxima precisão", com o satélite de cada um, descartando as fotos que não fazem sentido.
+Da Arena vieram 4 de dentro (`zip_interna_1`, `web_interna_2`, `web_interna_4`, `web_interna_5`), 3 de fora (`zip_externa_1`
+a `3`) e os dois satélites, o de perto e o de longe. A ficha de antes, de 14/11/2026, era pela planta de setores.
+
+**Como foi medido.** Tudo no quadro da ficha (o norte à esquerda, o leste em cima), pelo satélite de perto (3 px/m):
+- o satélite põe o chão 1,5 m pra −u e 4 m pra +v; a cobertura, a uns 40 m, ainda tomba mais 5 m pra −v. Por isso cada
+  medida foi tirada pelo pé, a partir das linhas do campo, e a da cobertura pela beira dela, com essa correção;
+- as fotos de dentro deram as fileiras, as escadas, as bocas e as cores; a foto da quina sudoeste (`zip_interna_1`) virou a
+  vista de conferência da ficha (`vista`), com a câmera no lance de baixo olhando a Geral e a lateral leste.
+
+**O que mudou por dentro.**
+- O lance de baixo começa a 8,5 m da linha lateral e a 10,5 m da de fundo (v ±42,5 e u ±63; antes, 40 e 58,5). São 21
+  fileiras de cadeira celeste, sem boca, com o anel de circulação atrás.
+- Na lateral leste, "GRÊMIO FBPA" em cadeira azul-marinho: uns 80 m no meio da lateral e metade da fundura do lance, pela
+  `web_interna_2` (o círculo central dá a escala).
+- Atrás do gol norte e na quina noroeste, a Geral: degrau de concreto sem cadeira, uma escada amarela em cada ponta, os
+  corrimãos azuis descendo o lance, de 7 em 7 m, e a testeira azul-marinho "GERAL DO GRÊMIO" em cima (44 m).
+- No meio da lateral oeste, o túnel dos jogadores (o vão escuro de 8 × 8,5 m na frente do lance) e a placa branca "ARENA DO
+  GRÊMIO" na frente dele (14 m, no satélite).
+- Entre os dois lances, pelas fotos das laterais: a faixa do meio, de 7 fileiras, com a testeira clara dos painéis (sem
+  marca); a dos camarotes, de 3 fileiras, com a testeira azul-marinho; e o vidro escuro dos camarotes embaixo do lance de cima.
+- O lance de cima tem 22 fileiras, de 20,5 a 35 m de altura, com uma boca em cada escada (de 14 em 14 m) no meio da fundura.
+  Antes eram a 30% e em escadas alternadas; nas fotos, a caixa escura com a beira de concreto fica no meio do lance. No alto,
+  a faixa de vidro das cabines.
+- A primeira versão deixou 2 ilhas no chão andável, nas quinas da faixa dos camarotes: 2,8 m de fundo, com degrau de mais de
+  1,5 m dos dois lados. Ela desceu pra 15,3 a 16,5 m, e o degrau da faixa do meio pra ela ficou em 1,3 m, sem grade.
+
+**A cobertura.** Tapa tudo, como no satélite:
+- a abertura tem 132,7 × 92,7 m, cantos de 12 m (antes, 126 × 89);
+- em volta dela, a faixa translúcida de 14 m: cinza no satélite e clara de dentro, com a treliça branca por baixo (antes,
+  9 m e azulada);
+- a beira de fora fica a 129,3 m e 109,9 m do meio, cantos de uns 66 m (antes, 126 × 107, cantos de 72). No satélite
+  alinhado pelo campo, a beira vai de v −112,5 a +104,5; tirado o tombo de 5 m, de −107,5 a +109,5, contra ±109 no modelo;
+- em cima das cadeiras ela sai vazada na vista do jogo, e fora delas, inteira (a regra do Beira-Rio);
+- os dois telões ficam pendurados na beira da abertura, atrás dos gols: 14 × 7,6 m, a 32 m de altura, pretos e sem imagem.
+
+**A fachada.** O vidro corre 2,75 m pra dentro da beira da cobertura (253 × 214 m, cantos de 63 m). Antes ficava no fundo do
+lance de cima, 16 m pra dentro. Os quatro andares de baixo (até 18,5 m) são mais escuros, o vidro azul-marinho das fotos.
+- No meio de cada lateral sai debaixo da beira o puxado: o bloco baixo de vidro escuro com o terraço cinza em cima. No
+  satélite, é o crescente dos dois lados: 16,75 m pra fora no meio do lado leste, sumindo a 68 m pros lados, e 17,25 m no
+  oeste, sumindo a 58 m. A sombra dá uns 18 m de altura, e as fotos da obra mostram o terraço entre a beira e o vidro.
+- Com a fachada solta, o quadro da vista do jogo passou a ser o contorno dela: a escala foi de 8,715 pra 8,053 px/m.
+- A esplanada é uma elipse de 166 × 150 m (meios-eixos) na cor do satélite perto da fachada; mais longe, o chão mais escuro.
+- Em volta, na cena de dentro: as ruas do mapa (a volta da Ricardo Seibel de Freitas Lima, a Padre Leopoldo Brentano com
+  as alças, a Voluntários da Pátria), as rampas de pedestre, a subestação do lado norte, as tendas brancas das bilheterias,
+  a quadra de futebol society no canto sudoeste e, na quina, a freeway com o cinto de árvores.
+
+**Os arredores.** As marcas do dono ficam como estão: as chegadas e os portões no lugar em que ele pôs. O que muda vai no
+`ajusteArredores` da ficha (o Grêmio não tem linha em `AJUSTES`).
+- Antes, 249 casas inventadas em volta. Mas em volta da esplanada não tem casa: no satélite é a volta da Ricardo Seibel com
+  o estacionamento, a terra e as árvores do noroeste, as duas matas do leste e, do lado oeste, o cinto de árvores e a freeway.
+- As casas inventadas agora só no Humaitá, do outro lado da Padre Leopoldo Brentano, e do outro lado da João Moreira Maciel
+  (`lotesSo`): 18 lotes. As casas do mapa, a leste, ficam onde o mapa põe.
+- A freeway, que o mapa não traz, e o cinto de árvores colado nela: a beira de cá de cada um foi medida nos dois satélites,
+  nas mesmas alturas de `v`. O asfalto vai até a João Moreira Maciel, e o cinto tem 78 árvores, em duas fileiras.
+- O estacionamento do noroeste é um piso cinza, embaixo das ruas de serviço do mapa, pra que elas apareçam por cima.
+- As duas matas do leste estão no mapa como floresta (`landuse=forest`), que a cena não desenha: entram como piso verde, com
+  55 e 70 árvores. Mais 49 árvores soltas na terra do noroeste e na beira da Airton Ferreira da Silva.
+- Os quatro prédios do condomínio ao norte: três de uns 45 m (a sombra sai 26 m pro lado no satélite) e um de uns 27 m.
+- A subestação, as tendas e a quadra, como na cena de dentro. O telhado da bilheteria norte, que o mapa traz como prédio
+  (sairia cinza, com 7 m), sai como a tenda branca que o satélite mostra. O ponto "2 Sul" não tem nada no satélite (só um
+  ônibus) e ficou de fora.
+- A cena: 2600 × 2416 px, a 4,865 px/m, 18 lotes, 18 casas, 0 falhas, e todos os bondes chegam ao portão.
+
+**O jogo.** Os setores das torcidas ficaram os de antes, e todos caem em arquibancada:
+- o Grêmio na quina nordeste (no lance de baixo), na quina noroeste e na lateral oeste (na faixa do meio);
+- a visitante na quina sudeste, com as divisórias e a PM entre ela e o Grêmio.
+- O chão andável é um só, e nenhum marcador fica fora dele: escalões, faixas, portões, PM e grades.
+- O meio da Geral, atrás do gol norte (de 161° a 198°, em volta do túnel do mandante), fica sem setor: as duas pontas dela
+  caem nos setores das quinas. Se o dono quiser o 1º escalão do Grêmio no meio da Geral, é o `jogo.mandante1` da ficha.
+
+**As fotos descartadas.** As três de fora (`zip_externa_1` a `3`) são da obra, em 2012: guindastes, a cobertura só na
+treliça, sem gramado. Ficaram de fora do acabamento e serviram pra estrutura:
+- a treliça da cobertura e o contorno dela;
+- o vidro escuro embaixo e o puxado das laterais;
+- o platô da esplanada;
+- na `zip_externa_2`, a de cima, a freeway e o cinto de árvores do lado oeste.
+As quatro de dentro foram usadas:
+- `zip_interna_1`, da quina sudoeste: a Geral, a lateral leste e as faixas entre os lances;
+- `web_interna_2`, da lateral oeste: o letreiro, as escadas e as bocas;
+- `web_interna_4`, do lance de cima: a inclinação dele e a faixa de vidro das cabines;
+- `web_interna_5`, a Geral cheia: os corrimãos azuis e a testeira.
+
+**O que ainda fica diferente.**
+- A esplanada de verdade é um platô elevado, uns 4 a 5 m acima da rua, com as rampas e a grade branca em V na beira. Aqui
+  ela fica no chão, pros caminhos até os portões.
+- Os telões saem pretos, e os painéis e as testeiras, sem marca.
+- O vidro de cima da fachada é palpite: as fotos de fora são da obra, e a cor saiu do satélite e das fotos de dentro.
+- Do lado norte, os prédios do mapa ficam uns 6 a 8 m pra −u do satélite corrigido (as ruas batem com menos de 2 m). Na
+  cena de dentro, a subestação e as tendas vão pelo satélite. Nos arredores, o prédio da subestação vai onde o mapa põe.
+- A câmera automática da TV cai atrás do lance de cima, dentro da fachada solta, e a foto sai escura. A conferência de
+  dentro é pela `vista`.
+- O sol é o de sempre, e as sombras não batem com as do satélite.
+- Nenhuma mudança no gerador: só a ficha.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

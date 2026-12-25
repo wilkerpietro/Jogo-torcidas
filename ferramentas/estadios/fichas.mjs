@@ -10,7 +10,59 @@ const ROM_V = '#c3cf9c', ROM_V2 = '#b2c088';
 /* o arco da abóbada do Romeirão, da treliça da frente ao pé de trás */
 const ROM_ARCO = [[0, 20.5], [0.18, 23], [0.4, 23.6], [0.6, 21.5], [0.78, 17], [0.9, 11], [1, 4.5]];
 const BEI_V = '#c8343a', BEI_V2 = '#b22c33';
-const GRE_A = '#5aa7d8', GRE_A2 = '#4a93c8';
+/* A ARENA DO GRÊMIO (24/12/2026, pelas fotos do dono e pelo satélite): a cadeira celeste, o contorno de canto redondo em pontos
+   (o piso da circulação e o casco), os dois puxados das laterais, os telões e as ruas do mapa em volta da esplanada */
+const GRE_A = '#57a6da', GRE_A2 = '#4892c6';
+const GRE_PONTOS = (a, b, r, n = 12) => [[a - r, b - r, 0], [r - a, b - r, 90], [r - a, r - b, 180], [a - r, r - b, 270]].flatMap(([cx, cy, a0]) =>
+  Array.from({ length: n + 1 }, (_, k) => { const t = (a0 + 90 * k / n) * Math.PI / 180; return [+(cx + r * Math.cos(t)).toFixed(2), +(cy + r * Math.sin(t)).toFixed(2)]; }));
+/* (o puxado: do pé da fachada, v = ±107, até a beira medida no satélite — `B` metros pra fora no meio da lateral, sumindo em u = ±U) */
+const GRE_PUXADO = (sg, B, U, p) => [...Array.from({ length: 25 }, (_, k) => { const u = -U + 2 * U * k / 24;
+  return [+u.toFixed(2), +(sg * (107 + B * Math.pow(Math.max(0, 1 - (u / U) ** 2), p))).toFixed(2)]; }), [U, sg * 105], [-U, sg * 105]];
+/* (o telão: a tela virada pro campo, a caixa de trás e os dois tirantes até a treliça da beira da abertura) */
+const GRE_TELAO = sg => [{ u: sg * 63.4, v: 0, w: 0.7, d: 14, h: 7.6, y: 32, cor: '#121316', casco: false }, { u: sg * 64.3, v: 0, w: 1.4, d: 14.6, h: 8.2, y: 31.7, cor: '#3b3f45', casco: false },
+  ...[-5.5, 5.5].map(dv => ({ u: sg * 64.3, v: dv, w: 0.3, d: 0.3, h: 3.8, y: 39.9, cor: '#e9ebe8', casco: false }))];
+/* (a Geral pintada: as duas escadas amarelas das pontas e os corrimãos azuis que descem o lance, um a cada 7 m; `x` de 0 a 1 da
+   esquerda pra direita de quem olha do campo — no anel reto a coluna de trás fica bem atrás da da frente, e o corrimão sai reto) */
+const GRE_GERAL = x => x < 0.022 || x > 0.978 ? AMARELO : [0.13, 0.225, 0.32, 0.415, 0.51, 0.605, 0.7, 0.795, 0.89].some(c => Math.abs(x - c) < 0.0042) ? '#7fb2dc' : null;
+/* (as ruas do mapa em volta da esplanada, no quadro da ficha: a volta da Ricardo Seibel de Freitas Lima, a Padre Leopoldo
+   Brentano com as alças, a Voluntários da Pátria, as de serviço do estacionamento do noroeste; e as rampas de pedestre) */
+const GRE_RUAS = [
+  [8, [[-186, -54], [-204, -18], [-209, 6], [-203, 31], [-196, 50], [-174, 82], [-163, 97], [-141, 121], [-128, 135], [-114, 147], [-103, 156], [-85, 165]]],
+  [8, [[90, 154], [112, 136], [120, 127], [140, 105], [167, 76]]], [8, [[172, 140], [131, 133], [112, 136]]],
+  [12, [[176, 152], [172, 140], [172, 131], [167, 76], [163, 55], [162, -56], [160, -75], [157, -94], [155, -104], [150, -126], [139, -151]]],
+  [8, [[-186, -54], [-134, -104], [-123, -114], [-64, -160]]],
+  [8, [[191, -13], [191, 11], [191, 51], [186, 67], [167, 76]]], [8, [[195, -193], [190, -143], [190, -120], [191, -13]]],
+  [5, [[-205, 60], [-196, 75], [-187, 88], [-177, 102], [-165, 116], [-151, 131], [-133, 147]]], [5, [[-141, 121], [-115, 95]]],
+  [5, [[-134, -104], [-121, -92]]], [5, [[155, -104], [136, -101]]], [5, [[120, 127], [102, 108]]]];
+const GRE_RAMPAS = [[4, [[-156, 67], [-156, 42], [-154, 20], [-151, -25], [-142, -51], [-136, -65]]], [2.5, [[-174, 82], [-156, 67]]], [2.5, [[2, -159], [1, -106]]],
+  [2.5, [[190, -120], [163, -131], [150, -126]]]];
+/* (os arredores pelo satélite: a freeway, que o mapa não traz, e o cinto de árvores colado nela — a beira de cá de cada um
+   medida no satélite, já no quadro do mapa, nas mesmas alturas de `v`; do outro lado, a freeway vai até a João Moreira
+   Maciel —, o estacionamento do noroeste e as duas matas do leste. As casas inventadas só no Humaitá, do outro lado da
+   Padre Leopoldo Brentano, e do outro lado da João Moreira Maciel) */
+const GRE_FW_BEIRA = [[-300, 50], [-289.5, 36], [-274.5, 16], [-259.5, -4], [-247.5, -24], [-229.5, -44], [-211.5, -64], [-190.5, -84], [-172.5, -104], [-148.5, -124],
+  [-124.5, -144], [-97.5, -164], [-67.5, -184], [-39, -204], [-10, -224], [19, -244]];
+const GRE_CINTO_BEIRA = [[-258, 50], [-247.5, 36], [-232.5, 16], [-217.5, -4], [-211.5, -24], [-199.5, -44], [-184.5, -64], [-166.5, -84], [-148.5, -104], [-124.5, -124],
+  [-100.5, -144], [-73.5, -164], [-40.5, -184], [-12, -204], [16, -224], [45, -244]];
+const GRE_FREEWAY = [...GRE_FW_BEIRA, [-68, -277.5], [-100, -253.4], [-149.3, -216.6], [-194.5, -177.5], [-282.7, -81.4], [-350.3, -7.7]];
+const GRE_VERDE = [...GRE_FW_BEIRA, ...GRE_CINTO_BEIRA.slice().reverse()];
+/* (as árvores do cinto: duas fileiras, a 30% e a 70% da largura dele, de 10 em 10 m) */
+const GRE_CINTO = filtro => [[0.3, 0], [0.7, 5]].flatMap(([f, fase]) => { const m = GRE_FW_BEIRA.map((p, i) => [p[0] + (GRE_CINTO_BEIRA[i][0] - p[0]) * f, p[1]]), out = []; let s0 = 0;
+  for (let i = 0; i + 1 < m.length; i++) { const a = m[i], b = m[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let s = Math.ceil((s0 - fase) / 10) * 10 + fase - s0; s < L; s += 10) { const u = a[0] + (b[0] - a[0]) * s / L, v = a[1] + (b[1] - a[1]) * s / L;
+      if (filtro(u, v)) out.push([+u.toFixed(1), +v.toFixed(1), +(2.5 + Math.abs(Math.sin(u * 1.7 + v)) * 1.3).toFixed(1)]); }
+    s0 += L; }
+  return out; });
+const GRE_ESTAC = [[-240, 34], [-212, 30], [-205, 50], [-183, 82], [-172, 97], [-150, 121], [-140, 132], [-160, 154], [-240, 176], [-282, 196], [-282, 80]];
+const GRE_MATAS = [[[132, 190], [131, 337], [176, 358], [178, 205], [167, 188]], [[59, 187], [60, 209], [120, 204], [123, 184], [100, 171]]];
+const GRE_HUMAITA = [[206, -300], [420, -300], [420, 300], [206, 300]];
+const GRE_ALEM = [[-349.5, -7], [-281.9, -80.7], [-193.8, -176.8], [-148.5, -216.1], [-99.4, -253.2], [-67.5, -277.3], [-65, -300], [-350, -300]];
+/* (o que a cena de dentro e os arredores dividem: a subestação do lado norte e as tendas das bilheterias, pelo satélite) */
+const GRE_SUBESTACAO = [{ tipo: 'piso', pts: [[-185, 14], [-158, 14], [-158, -20], [-161, -44], [-165, -52], [-172, -48], [-182, -30], [-185, -10]], padrao: 'liso', cor: '#8f8b80' },
+  { tipo: 'predio', u: -168, v: 5.5, w: 13, d: 5, h: 4, cor: '#e4e4df', cor2: '#d0d0ca' },
+  ...[[-176, -8], [-170, -8], [-164, -8], [-176, -22], [-170, -22], [-164, -22], [-168, -36]].map(([u, v]) => ({ tipo: 'predio', u, v, w: 3.5, d: 5, h: 3.5, cor: '#6d6f70', cor2: '#6d6f70' }))];
+const GRE_TENDAS = [[-138.5, 74, 11, 0], [-146.5, 62, 11, 0], [-95, -118, 12, -30], [60, 141, 17, 22], [75.5, 134, 17, 22]].map(([u, v, w, giro]) => ({ tipo: 'predio', u, v, w, d: 10, h: 4.5, giro, cor: '#f1f1ec', cor2: '#e2e2dc' }));
+const GRE_QUADRA = { tipo: 'piso', pts: [[92.1, -124], [106.5, -115.9], [111.5, -122.8], [97.1, -129.6]], padrao: 'liso', cor: '#7da86e', y: 0.06 };
 /* o contorno de fora do andar de cima do Arruda, a `d` metros do de dentro */
 const ARR_FORA = d => ({ a: 90 + d, b: 59 + d, r: 59 + d });
 const ARR_BANDAS = [['#c3202d', 30], ['#efeee9', 13], ['#1d1d1f', 30], ['#efeee9', 13]];
@@ -581,61 +633,123 @@ export const FICHAS = {
             torcidas: { inferno_coral: 'mandante1', raca_coral: 'mandante2' } }
   },
 
-  /* ARENA DO GRÊMIO — pela planta de setores e pelas fotos do dono
-     (14/11/2026). O quadro é o da planta: o norte à esquerda, o leste em
-     cima. Retangular de cantos redondos, em três níveis que dão a volta
-     inteira: o Gramado (o lance de baixo), o anel Gold (a faixa azul-marinho
-     dos camarotes, com poucas fileiras) e a Alta (o lance de cima). Tudo de
-     cadeira celeste, menos a GERAL, atrás do gol norte: o degrau de
-     concreto sem cadeira, com os corrimãos amarelos, onde fica a torcida do
-     Grêmio. A cobertura branca tapa todas as cadeiras, com a abertura
-     retangular de cantos redondos em cima do campo e a borda azulada de
-     dentro. A fachada é o anel de vidro azul-escuro, em cima da esplanada
-     redonda. Visitante na quina sudeste (em cima, à direita). */
+  /* ARENA DO GRÊMIO PELAS FOTOS DO DONO (24/12/2026; a primeira, de 14/11/2026, era pela planta de setores). As medidas são do
+     satélite de perto, no quadro da ficha (o norte à esquerda, o leste em cima). O satélite põe o campo 1,5 m pra -u e 4 m pra +v,
+     e o que é alto ainda tomba pra -v (a beira da cobertura, a uns 40 m, sai 5 m mais embaixo que o campo): tudo foi medido pelo
+     pé, a partir das linhas do campo.
+     · O LANCE DE BAIXO começa a 8,5 m da linha lateral e a 10,5 m da de fundo (v = ±42,5, u = ±63; antes 40 e 58,5): 21
+       fileiras de celeste, sem boca, com o anel de circulação atrás. Na lateral leste, "GRÊMIO FBPA" em cadeira azul-marinho;
+       atrás do gol norte e na quina noroeste, a GERAL — degrau de concreto sem cadeira, uma escada amarela em cada ponta e os
+       corrimãos azuis descendo o lance (as fotos de 2024), com a testeira "GERAL DO GRÊMIO" em cima. No meio da lateral oeste, o túnel dos jogadores (o vão escuro
+       de 8 × 8 m na frente do lance) e a placa branca "ARENA DO GRÊMIO" na frente dele.
+     · Entre os dois lances (as fotos das laterais): a faixa do meio, de 7 fileiras, com a testeira clara dos painéis na frente;
+       a dos camarotes, de 3 fileiras, com a testeira azul-marinho; e o vidro escuro dos camarotes debaixo do lance de cima. O
+       LANCE DE CIMA tem 22 fileiras, íngreme, com uma boca em cada escada no meio da fundura (nas fotos a caixa escura com a
+       beira de concreto fica no meio do lance; antes, a 30% e em escadas alternadas) e a faixa de vidro das cabines no alto.
+     · A COBERTURA tapa tudo: a abertura tem 132,7 × 92,7 m, cantos de 12 m (antes 126 × 89); a faixa translúcida de 14 m em
+       volta (no satélite, cinza; de dentro, clara, com a treliça branca por baixo; antes 9 m e azulada); a beira de fora fica
+       a 129,3 × 109,9 m do meio, cantos de uns 66 m (antes 126 × 107, cantos de 72). Em cima das cadeiras sai vazada na vista do
+       jogo; fora delas, inteira (a regra do Beira-Rio). Os dois telões ficam pendurados na beira da abertura, atrás dos gols.
+     · A FACHADA de vidro corre 2,75 m pra dentro da beira da cobertura (antes, no fundo do lance de cima, 16 m pra dentro), mais
+       escura nos quatro andares de baixo; e no meio de cada lateral sai debaixo da beira o PUXADO: o bloco baixo de vidro
+       azul-marinho com o terraço cinza em cima — no satélite, o crescente dos dois lados, 17 m pra fora no meio e sumindo a
+       uns 60 m pros lados, com a sombra de uns 18 m de altura; nas fotos da obra, o terraço entre a beira da cobertura e o
+       vidro. A esplanada de verdade é um platô elevado, com as rampas e a grade branca na beira; aqui fica no chão, pros
+       caminhos até os portões.
+     · As três fotos de fora do dono são da obra, em 2012 (guindastes, a cobertura só na treliça, sem gramado): serviram pra
+       estrutura (a treliça da cobertura, o vidro escuro embaixo e o puxado), não pro acabamento. */
   'estadio-arena-do-gremio': {
-    id: 'estadio-arena-do-gremio', alambrado: false, muro: false, nome: 'Arena do Grêmio', clubes: ['gremio'], norte: 195.8, vazado: 0.28, folga: 26,
-    chao: { cor: '#8c8b86', esplanada: { a: 150, b: 132, forma: 'elipse' }, corEsplanada: '#b9b5aa' },
-    campo: { corMargem: '#3f78c0' },
+    id: 'estadio-arena-do-gremio', alambrado: false, muro: false, nome: 'Arena do Grêmio', clubes: ['gremio'], norte: 195.8, vazado: 0.28, folga: 20,
+    chao: { cor: '#8e8880', esplanada: { a: 166, b: 150, forma: 'elipse' }, corEsplanada: '#aaa296' },
+    campo: { corMargem: '#4f6286' },
     corMureta: '#1f2f66',
     aneis: [
-      /* (o lance de baixo sem boca, acessado pelo anel de circulação atrás dele; as bocas no lance de cima — a regra dos
-         cortes, dono, 15/11/2026) */
-      { dentro: { a: 58.5, b: 40, r: 5 }, fora: { a: 77.5, b: 59, r: 23.5 }, reto: true, h: [1, 9.5], fileiras: 22, vomitorios: false,
+      /* (o lance de baixo sem boca, acessado pelo anel de circulação atrás dele; as bocas no lance de cima — a regra dos cortes,
+         dono, 15/11/2026) */
+      { dentro: { a: 63, b: 42.5, r: 6 }, fora: { a: 79.8, b: 59.3, r: 22.8 }, reto: true, h: [1, 8.8], fileiras: 21, vomitorios: false,
         trechos: [
-          { de: -150, ate: 150, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.35, corredor: 13 },
-          /* a Geral: degrau de concreto, sem cadeira, as escadas amarelas */
-          { de: 150, ate: 210, cor: '#cfc8b6', cor2: '#c2bba9', padrao: 'mosaico', mistura: 0.4, semCadeiras: true, corredor: 9, corEscada: AMARELO }
+          { de: -145, ate: 30, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.3, corredor: 15 },
+          /* (o letreiro: uns 80 m no meio da lateral, pela foto da lateral oeste — o centro do círculo dá a escala) */
+          { de: 30, ate: 150, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.3, corredor: 15, texto: 'GRÊMIO FBPA', corTexto: '#1d2b55', textoLargura: 0.6, textoAltura: 0.48 },
+          /* a Geral: o degrau de concreto, as escadas amarelas e os corrimãos azuis */
+          { de: 150, ate: 215, cor: '#bebcb3', cor2: '#b4b2a9', padrao: 'mosaico', mistura: 0.4, semCadeiras: true, corredor: 0, pinta: GRE_GERAL }
         ] },
-      { dentro: { a: 77.5, b: 59, r: 23.5 }, fora: { a: 81, b: 62.5, r: 27 }, reto: true, h: [9.6, 9.6], fileiras: 2, corredorFrente: 0,
-        trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 9.6, cor: '#b9b7ad' }] },
-      { dentro: { a: 81, b: 62.5, r: 27 }, fora: { a: 87, b: 68.5, r: 33 }, reto: true, h: [11, 13.5], fileiras: 5, corredorFrente: 1.2, vomitorios: false, corMureta: '#f2f2ee',
-        trechos: [{ de: 0, ate: 360, cor: '#27408f', cor2: GRE_A2, padrao: 'mosaico', mistura: 0.3, corredor: 13 }] },
-      { dentro: { a: 87, b: 68.5, r: 33 }, fora: { a: 110, b: 91.5, r: 56 }, reto: true, h: [16, 32], fileiras: 24, corredorFrente: 2, corMureta: '#1f2f66',
-        trechos: [{ de: 0, ate: 360, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.35, corredor: 14, parapeito: 2, vomitorios: { f: 0.3, cada: 2 } }] }
+      { dentro: { a: 79.8, b: 59.3, r: 22.8 }, fora: { a: 82.3, b: 61.8, r: 25.3 }, reto: true, h: [9.3, 9.3], fileiras: 2, corredorFrente: 0,
+        trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 9.3, cor: '#bcbab2' }] },
+      /* a faixa do meio e a dos camarotes */
+      { dentro: { a: 82.3, b: 61.8, r: 25.3 }, fora: { a: 88.2, b: 67.7, r: 31.2 }, reto: true, h: [11.2, 14], fileiras: 7, corredorFrente: 0.6, vomitorios: false, corMureta: '#e9e8e3',
+        trechos: [{ de: 0, ate: 360, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.3, corredor: 13 }] },
+      { dentro: { a: 88.2, b: 67.7, r: 31.2 }, fora: { a: 91, b: 70.5, r: 34 }, reto: true, h: [15.3, 16.5], fileiras: 3, corredorFrente: 0.4, vomitorios: false, corMureta: '#1f2f66',
+        trechos: [{ de: 0, ate: 360, cor: '#4a8fc0', cor2: '#3f80b0', padrao: 'mosaico', mistura: 0.3, corredor: 13 }] },
+      /* o lance de cima: a frente é o vidro dos camarotes; no alto, a faixa de vidro das cabines */
+      { dentro: { a: 91, b: 70.5, r: 34 }, fora: { a: 111, b: 90.5, r: 54 }, reto: true, h: [20.5, 35], fileiras: 22, corredorFrente: 1.2, corMureta: '#c3c2bb',
+        trechos: [{ de: 0, ate: 360, cor: GRE_A, cor2: GRE_A2, padrao: 'mosaico', mistura: 0.3, corredor: 14, parapeito: 3, vomitorios: { f: 0.4, cada: 1 },
+          faixasFundo: [[35.2, '#a3a29b'], [99, '#8d9aa6']] }] }
     ],
-    coberturasAnel: [{ fora: { a: 126, b: 107, r: 72 }, dentro: { a: 63, b: 44.5, r: 12 }, h: 45, cai: 5, n: 64, cor: '#f3f3ef', cor2: '#ebebe6', corNervura: '#d6d6d0',
-      bordaFora: { larg: 3, cor: '#dcdcd6' }, bordaDentro: { larg: 9, cor: '#8fb0c6' } }],
-    fachada: { cor: '#1f2f66' },
+    coberturasAnel: [
+      /* em cima das cadeiras: a faixa translúcida em volta da abertura e, por baixo, a treliça branca */
+      { dentro: { a: 66.35, b: 46.35, r: 12 }, fora: { a: 111, b: 90.5, r: 54 }, h: 41.5, cai: -3.5, n: 64, cor: '#f1eee7', cor2: '#ebe8e1', corNervura: '#d8d5ce',
+        bordaDentro: { larg: 14, cor: '#959b9a', corBaixo: '#e6eeec', luz: 0.35, grade: { voltas: 3, cor: '#f4f5f3' } }, corBaixo: '#d9dcd8',
+        trelicasBaixo: { zigue: true, alt: 2.4, cor: '#eef0ee', cada: 1, voltas: [0.31, 0.65] }, trelicaBorda: { alt: 3.2, cor: '#f0f1ee' }, beiral: [0, 1.4] },
+      /* fora das cadeiras, até a beira de fora, com a testeira branca */
+      { dentro: { a: 111, b: 90.5, r: 54 }, fora: { a: 129.25, b: 109.9, r: 66 }, h: 38, cai: -3.5, n: 64, opaca: true, cor: '#f1eee7', cor2: '#ebe8e1', corNervura: '#d8d5ce',
+        corBaixo: '#cfd2ce', bordaFora: { larg: 1.5, cor: '#e7e4dd' }, beiral: [3, 0] }
+    ],
+    /* a fachada de vidro, mais escura nos quatro andares de baixo (o vidro azul-marinho das fotos da obra) */
+    fachada: { contorno: { a: 126.5, b: 107.15, r: 63.25 }, h: 37.5, cor: '#46566e', bojo: { m: 0, ate: 37.5, base: [18.5, '#26334a'] } },
+    telhados: [
+      /* o piso da circulação, entre o fundo do lance de cima e a fachada (com ele, o casco dos arredores chega até a fachada) */
+      { pontos: GRE_PONTOS(126.5, 107.15, 63.25), furo: GRE_PONTOS(110.6, 90.1, 53.6), h: 0.25, cor: '#8d8b85', cobertura: false },
+      /* os dois puxados: o bloco de vidro escuro e o teto cinza */
+      { pontos: GRE_PUXADO(1, 16.75, 68, 1.1), h: 18, cor: '#2a3850', cobertura: false }, { pontos: GRE_PUXADO(1, 16.75, 68, 1.1), y: 18, h: 0.5, cor: '#6f6e72', cobertura: false },
+      { pontos: GRE_PUXADO(-1, 17.25, 58, 0.75), h: 18, cor: '#2a3850', cobertura: false }, { pontos: GRE_PUXADO(-1, 17.25, 58, 0.75), y: 18, h: 0.5, cor: '#6f6e72', cobertura: false }
+    ],
+    /* o túnel dos jogadores, no meio da lateral oeste */
+    recortes: [{ u0: -4, u1: 4, v0: -50.5, v1: -42, tipo: 'fosso', h: 0.15, cor: '#4a4d52', corParede: '#2d2f33' }],
     blocos: [
-      /* os dois telões pendurados atrás dos gols e as cabines de imprensa das laterais */
-      { u: 84, v: 0, w: 1.8, d: 26, h: 8, y: 33, cor: '#17181b' }, { u: -84, v: 0, w: 1.8, d: 26, h: 8, y: 33, cor: '#17181b' },
-      { u: 0, v: 88, w: 60, d: 4, h: 3.4, y: 31, cor: '#e9e9e5' }, { u: 0, v: -88, w: 60, d: 4, h: 3.4, y: 31, cor: '#e9e9e5' },
-      /* o letreiro branco na fachada */
-      { u: 0, v: -93, w: 66, d: 1.4, h: 7, y: 12, cor: '#f4f4f0' }
+      ...GRE_TELAO(1), ...GRE_TELAO(-1),
+      /* a placa branca com o nome, na frente do túnel (no satélite, 14 m) */
+      { u: 0, v: -39.6, w: 1.6, d: 14, h: 2.4, giro: 90, cor: '#f2f2ee', texto: 'ARENA DO GRÊMIO', corTexto: '#1f3f7a', textoFace: true, textoLargura: 0.8, textoAltura: 0.5, casco: false },
+      /* a testeira da Geral, na frente da faixa do meio */
+      { u: -82.1, v: 0, w: 0.3, d: 44, h: 2.8, y: 9.4, cor: '#2c4580', texto: 'GERAL DO GRÊMIO', corTexto: '#f2f2ee', textoFace: true, casco: false }
     ],
     entorno: [
-      /* o viaduto e a estrada de um lado, o bairro de casas do outro */
-      { tipo: 'rua', de: [-300, 176], ate: [300, 150], larg: 20 }, { tipo: 'rua', de: [176, -260], ate: [196, 260], larg: 16 }, { tipo: 'rua', de: [60, 240], ate: [240, 60], larg: 12 },
-      { tipo: 'grama', u: 232, v: -60, w: 60, d: 200, cor: '#7c9a5c' },
-      { tipo: 'casas', u: -214, v: 30, nu: 5, nv: 16, passo: 14 }, { tipo: 'casas', u: -60, v: -190, nu: 14, nv: 3, passo: 14 },
-      { tipo: 'estacionamento', u: 60, v: -168, w: 120, d: 34, cheio: 0.3 },
-      { tipo: 'predio', u: -40, v: -150, w: 34, d: 12, h: 6, cor: '#e9e9e5', cor2: '#c9c9c4' },
-      { tipo: 'rua', de: [-300, -214], ate: [300, -214], larg: 10 }, { tipo: 'rua', de: [-172, -260], ate: [-172, 260], larg: 10 }
+      /* as ruas do mapa em volta da esplanada, as rampas, a subestação do lado norte e as tendas das bilheterias (satélite) */
+      { tipo: 'ruas', lista: GRE_RUAS }, { tipo: 'ruas', lista: GRE_RAMPAS, cor: '#d2ccbf' },
+      { tipo: 'piso', pts: GRE_FREEWAY, padrao: 'liso', cor: '#6e6d6b', y: 0.03 }, { tipo: 'piso', pts: GRE_VERDE, padrao: 'liso', cor: '#6f8f58', y: 0.035 },
+      { tipo: 'arvores', pts: GRE_CINTO((u, v) => u > -200 && u < -90 && v < -78) },
+      ...GRE_SUBESTACAO, { tipo: 'predio', u: -163.5, v: 25, w: 14, d: 18, h: 7, cor: '#585c61', cor2: '#4a4e53' },
+      ...GRE_TENDAS, { tipo: 'predio', u: -150.5, v: 48, w: 12, d: 10, h: 4.5, cor: '#f1f1ec', cor2: '#e2e2dc' },
+      /* a quadra de futebol society no canto sudoeste da esplanada */
+      GRE_QUADRA
     ],
-    /* a torcida do Grêmio na Geral (o gol norte); a visitante na quina sudeste */
-    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2 } }
+    /* a câmera da foto do dono da quina sudoeste, de dentro do lance de baixo, olhando a Geral e a lateral leste */
+    vista: [66, 12.5, -50, -45, 6, 30, 74],
+    /* (os setores de antes, que caem em arquibancada: o Grêmio nas duas quinas do lado norte e na lateral oeste; a visitante na
+       quina sudeste) */
+    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2 } },
+    /* OS ARREDORES PELO SATÉLITE (as marcas do dono ficam como estão): em volta da esplanada não tem casa — é a volta da Ricardo
+       Seibel de Freitas Lima com o estacionamento, a terra e as árvores do noroeste, as matas do leste e, do lado oeste, o
+       cinto de árvores e a freeway, que o mapa não traz. As casas inventadas só no Humaitá e do outro lado da freeway. Os
+       prédios do condomínio ao norte têm uns 45 m (a sombra no satélite sai 26 m pro lado), o mais baixo uns 27 m. */
+    ajusteArredores: {
+      lotesSo: [GRE_HUMAITA, GRE_ALEM],
+      entorno: [
+        { tipo: 'piso', pts: GRE_FREEWAY, padrao: 'liso', cor: '#6e6d6b', y: 0.03 }, { tipo: 'piso', pts: GRE_VERDE, padrao: 'liso', cor: '#6f8f58', y: 0.035 },
+        { tipo: 'arvores', pts: GRE_CINTO((u, v) => u > -276 && u < 0 && v > -231) },
+        { tipo: 'piso', pts: GRE_ESTAC, padrao: 'liso', cor: '#7c7873', y: 0.03 },
+        ...GRE_MATAS.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5d8650', y: 0.03 })),
+        { tipo: 'arvores', u: 91, v: 191, w: 60, d: 34, n: 55 }, { tipo: 'arvores', u: 154, v: 226, w: 42, d: 74, n: 70 },
+        /* as árvores soltas na terra do noroeste e na beira da Airton Ferreira da Silva */
+        ...[[-250, 214, 50, 56, 16], [-202, 226, 46, 40, 9], [-165, 176, 50, 34, 9], [-208, 136, 20, 16, 3], [-124, 214, 16, 90, 12]].map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n })),
+        /* os prédios do condomínio ao norte */
+        ...[[-55.4, 200.5, 40.2, 16, 45], [-70.2, 233.2, 40.2, 16, 45], [-70.3, 268.8, 40.5, 27.6, 45], [-34.2, 257, 18.6, 40.2, 27]].map(([u, v, w, d, h]) => ({ tipo: 'predio', u, v, w, d, h, cor: '#dcd6c8', cor2: '#8e98a3' })),
+        ...GRE_SUBESTACAO, ...GRE_TENDAS, GRE_QUADRA,
+        /* (a tenda branca do lado norte, onde o mapa tem o telhado: em cima dele, que sairia como prédio cinza de 7 m) */
+        { tipo: 'predio', u: -157.2, v: 47.2, w: 10.8, d: 11, h: 7.1, cor: '#f1f1ec', cor2: '#e2e2dc' }
+      ]
+    }
   },
-
   /* ARENA ROMEIRÃO (Icasa, Juazeiro do Norte) — pelas cinco fotos do dono
      (14/11/2026). Retangular, colada no gramado, de um lance só de cadeira
      verde-clara, as escadas brancas e três bocas de acesso no meio de cada
