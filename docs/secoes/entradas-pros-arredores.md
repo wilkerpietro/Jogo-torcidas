@@ -20,3 +20,4 @@
 | Curuzu | (72; -42), o portão do pátio | (68; 52), a esquina da avenida | (-71; 0), o portão da rua da esquerda | leitura minha |
 | Colina | (-5; -54), a entrada do painel | (-80; -46), a torre do estacionamento | (80; 0), a rua do norte | leitura minha |
 | Canindé | (-92; -16), o pátio da esquerda | (40; -74), o pátio da Marginal | (93; 16), o estacionamento da direita | leitura minha |
+| Ulrico Mursa | (60; -48), o prédio da entrada | (66; 38), o estacionamento | (40; -52), a avenida | leitura minha |
