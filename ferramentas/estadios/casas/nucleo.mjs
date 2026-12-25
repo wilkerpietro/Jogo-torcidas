@@ -71,8 +71,10 @@ const linear = h => { if (Array.isArray(h)) return h; let c = _cor.get(h); if (!
 export class Malha {
   constructor() { this.g = new Map(); this.n = 0; }
   _(m) { let g = this.g.get(m); if (!g) { g = { pos: [], cor: [], uv: [] }; this.g.set(m, g); } return g; }
+  /* o quadrado com a normal dada (a folhagem: a luz da copa, não a do cartão): `n` a mesma nos quatro cantos, ou `ns`, uma por canto */
+  quadN(m, a, b, c, d, h, ua, ub, uc, ud, n, ns) { const g = this._(m); if (!g.nor) g.nor = new Array(g.pos.length).fill(NaN); const N = ns || [n, n, n, n]; this.quad(m, a, b, c, d, h, ua, ub, uc, ud); const i = g.nor.length - 18, w = k => { const v = N[k], l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }; [0, 1, 2, 0, 2, 3].forEach((k, j) => { const v = w(k); g.nor[i + j * 3] = v[0]; g.nor[i + j * 3 + 1] = v[1]; g.nor[i + j * 3 + 2] = v[2]; }); }
   tri(m, a, b, c, h, ua, ub, uc) { const g = this._(m), k = linear(h), Z = [0, 0]; ua = ua || Z; ub = ub || Z; uc = uc || Z;
-    g.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); g.cor.push(k[0], k[1], k[2], k[0], k[1], k[2], k[0], k[1], k[2]); g.uv.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); this.n++; }
+    g.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); g.cor.push(k[0], k[1], k[2], k[0], k[1], k[2], k[0], k[1], k[2]); g.uv.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); if (g.nor) g.nor.push(NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN); this.n++; }
   quad(m, a, b, c, d, h, ua, ub, uc, ud) { this.tri(m, a, b, c, h, ua, ub, uc); this.tri(m, a, c, d, h, ua, uc, ud); }
   /* o polígono convexo, em leque */
   leque(m, p, h, uv) { for (let i = 1; i < p.length - 1; i++) this.tri(m, p[0], p[i], p[i + 1], h, uv && uv[0], uv && uv[i], uv && uv[i + 1]); }
@@ -83,7 +85,7 @@ export class Malha {
   /* os meshes prontos: um por material */
   grupo(materiais) { const G = new THREE.Group();
     for (const [m, g] of this.g) { if (!g.pos.length) continue; const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(g.cor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); geo.computeVertexNormals();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(g.cor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); geo.computeVertexNormals(); if (g.nor) { const N = geo.attributes.normal.array; for (let i = 0; i < N.length; i++) if (g.nor[i] === g.nor[i]) N[i] = g.nor[i]; }
       const me = new THREE.Mesh(geo, materiais(m)); me.castShadow = !(m === 'vidro' || /^(piso_|sujeira_|escorrido_|sombra_)/.test(m)); me.receiveShadow = true; if (/^(sujeira_|escorrido_|sombra_)/.test(m)) me.renderOrder = 2; me.userData.material = m; G.add(me); }
     return G; } }
 

@@ -1141,6 +1141,26 @@ folhas foto × jogo.
 As casas inventadas e as do mapa ganham as janelas sozinhas (`janelasInventadas`): a porta, as janelas de um estilo só, a porta de
 enrolar ou a vitrine na loja, as janelas de cada andar no prédio.
 
+ONDE FICA O QUE SE LÊ NO PLANO DO MURO (partes 4 a 7; `casas/leitura.mjs`, `lugar`): as plantas, os muros, os portões e os postes se
+leem na `elevacao_muro.jpg`. O `b` de cada um é o z lido no PÉ dele, onde toca o chão: a câmera está a 2,5 m do chão, então o pé
+diz a distância (b = 0 está no plano do muro; b > 0, mais pra dentro do terreno; b < 0, mais pra rua). Com ele, o x, a largura
+lida (`lw`) e o alto lido (`topo`) saem na escala certa. No lugar do `b` pode ir o `y` da planta; os dois juntos quando o terreno
+é mais alto que a rua (`y` diz onde, `b` diz o chão). `plano: "fachada"` quando a leitura é da `elevacao.jpg`. O que a conta
+poria no meio da rua fica na beira de dentro da calçada.
+
+PARTE 4, A VEGETAÇÃO (`verde`; `casas/verde.mjs`): a lista, cada planta com `t` (um dos 74 tipos do cardápio) e o lugar.
+- Uma: `x`, `b` (ou `y`), `h`, `w`, `cor`, `flor`, `tronco` (o diâmetro), `troncos`, `rala` (0,4 a 1: a copa com vãos), `torto`,
+  `hastes`, `vaso` (barro, cimento, branco, preto), `z0` (em cima da laje ou do muro).
+- Em fila: `x0`, `x1`, com `topo` ou `h` e `w` de fundo (a cerca viva, a moreia, a grama, o mato); `ao_fundo`, a fila que vai pro
+  fundo do terreno. A trepadeira (hera, unha-de-gato, primavera) cobre a face do muro: o mesmo `b` do muro.
+- As árvores do satélite (`arvoresEmOrdem`) viram árvores de folha, e a do satélite sai onde a ficha já pôs a da foto.
+
+PARTE 5, O ACABAMENTO (`acabamento`; `casas/acabamento.mjs`): `muro` (a frente do terreno em trechos, cada um com `t`, `x0`, `x1`, `b`
+ou `y`, `topo`; `topo2` pra testa inclinada; `ate_y` ou `ate` pra lateral; `pilares`, `base`, `capa`, `topo_t` — concertina, cerca
+elétrica, cacos, lanças, telhinha —, `faixa`, `vao` pra porta), `portoes` (20 tipos) e `itens` (o número da casa, o relógio de luz,
+o interfone, a caixa de correio, o toldo, o letreiro, o split, a antena, o padrão, as placas solares, a pichação…), presos no muro,
+na casa (`no: "casa"`) ou no telhado (`no: "telhado"`). Marca e nome de verdade não entram: o letreiro sai com letras genéricas.
+
 ## O que conferir antes de entregar
 
 **Antes de desenhar** (a lição da Vila Belmiro, que precisou ser refeita):

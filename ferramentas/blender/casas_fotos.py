@@ -16,11 +16,16 @@ a vegetação, o acabamento, a calçada, os itens da calçada) olham pra mesma p
                               e a altura dela. E o resto [...] você vai desenhar de acordo com as imagens do Street View")
   SAIDA/<n>/elevacao.jpg      a fachada de frente retificada, com a régua em metros (x da parede, z do chão): a altura da
   SAIDA/<n>/elevacao_muro.jpg parede, o lugar e o tamanho de cada janela, porta e portão; e o mesmo no plano do muro
+  SAIDA/<n>/chao.jpg          o chão retificado: a rua, a calçada e a frente do terreno vistas de cima, tiradas do Street View (1 a 2 cm
+  SAIDA/<n>/chao_lado.jpg     por pixel, muito mais que o satélite), com a régua da planta: o meio-fio, o desenho do piso, os
+                              rebaixos, as tampas e o pé de cada poste, planta e muro; e o mesmo de outro panorama, pro que o carro
+                              parado esconde
   SAIDA/<n>/info.json         as câmeras das fotos (pra pôr a cena do jogo na mesma vista)
   SAIDA/indice_NN.jpg         tudo lado a lado, 3 casas por folha
 
   python3 ferramentas/blender/casas_fotos.py baixar <id> PASTA_SV SAIDA [--casas=19,20] [--zoom=4]
   python3 ferramentas/blender/casas_fotos.py medidas <id> PASTA_SV SAIDA [--casas=..] [--muro=-3.5]     (a planta e as elevações)
+  python3 ferramentas/blender/casas_fotos.py chao    <id> PASTA_SV SAIDA [--casas=..]     (o chão retificado, pras partes 6 e 7)
   python3 ferramentas/blender/casas_fotos.py jogo   <id> PASTA_SV SAIDA SAIDA_JOGO [--casas=..] [--porta=8799] [--ficha=..]
         [--partes=1,2,...] [--antes=PASTA] [--por-folha=3]
 
@@ -316,6 +321,40 @@ def elevacao(k, c, P, q, pid, y, nome, zoom=4):
     im.save(os.path.join(P, nome + '.jpg'), quality=90)
 
 
+def chao(k, c, P, q, pid, nome, zoom=4, e=56):
+    """o chão (z = 0) visto de cima, com a rua embaixo, no quadro da planta: cada ponto do chão pega a cor do panorama na direção
+    dele. O que é alto (o carro, o muro, a planta) sai esticado pra longe da câmera; o pé dele, não. O que está mais alto que a
+    rua (a calçada, uns 15 cm) sai uns 6% mais longe"""
+    (ax, ay), (tx, ty), (fx, fy), L = quadro_da_frente(c); xc = (q['u'] - ax) * tx + (q['v'] - ay) * ty; yc = (q['u'] - ax) * fx + (q['v'] - ay) * fy
+    x0, x1 = -4.0, L + 4.0; y0, y1 = max(yc - 1.5, -26.0), 1.5
+    if x1 - x0 > 34: e = 36
+    W, H = int((x1 - x0) * e), int((y1 - y0) * e); X, Y = np.meshgrid(x0 + (np.arange(W) + 0.5) / e, y1 - (np.arange(H) + 0.5) / e)
+    u = ax + tx * X + fx * Y - q['u']; v = ay + ty * X + fy * Y - q['v']; dh = np.maximum(np.hypot(u, v), 0.05); e_ = SN * u - CS * v; n_ = CS * u + SN * v
+    im = amostrar(pid, np.degrees(np.arctan2(e_, n_)), np.arctan2(-2.5, dh), zoom); d0 = ImageDraw.Draw(im); px = lambda x, y: ((x - x0) * e, (y1 - y) * e)
+    for g in range(math.ceil(x0), math.floor(x1) + 1):
+        d0.line([px(g, y0), px(g, y1)], fill=(255, 255, 0) if g % 5 == 0 else (200, 200, 200), width=1); d0.text((px(g, 0)[0] + 2, H - 18), str(g), fill=(255, 240, 90), font=F2, stroke_width=1, stroke_fill=(0, 0, 0))
+    for g in range(math.ceil(y0), math.floor(y1) + 1):
+        d0.line([px(x0, g), px(x1, g)], fill=(255, 60, 60) if g == 0 else (255, 255, 0) if g % 5 == 0 else (200, 200, 200), width=1); d0.text((3, px(0, g)[1] - 17), str(g), fill=(255, 240, 90), font=F2, stroke_width=1, stroke_fill=(0, 0, 0))
+    d0.ellipse([px(xc - 0.3, yc + 0.3), px(xc + 0.3, yc - 0.3)], outline=(255, 60, 255), width=3)
+    d0.text((60, 6), 'casa %s · o chão retificado (rua embaixo) · a câmera em x %.1f, y %.1f' % (k, xc, yc), fill=(120, 255, 140), font=F1, stroke_width=2, stroke_fill=(0, 0, 0))
+    im.save(os.path.join(P, nome + '.jpg'), quality=90)
+
+
+def chaos():
+    for k, c in casas().items():
+        if SO and k not in SO: continue
+        P = os.path.join(SAIDA, k); a = os.path.join(P, 'info.json')
+        if not os.path.exists(a): continue
+        info = json.load(open(a)); c['frente'] = c.get('frente') or info.get('frente'); fr = info['fotos'].get('frente')
+        if not c['frente'] or not fr: continue
+        ch = lambda f: f.get('chave') or CHAVES[f['pano'] - 1]; pid = ch(fr); chao(k, c, P, PANOS[pid], pid, 'chao'); feito = ['frente']
+        for n in ('esq', 'dir'):
+            f = info['fotos'].get(n)
+            if f and ch(f) != pid and f.get('dist', 99) < 24: chao(k, c, P, PANOS[ch(f)], ch(f), 'chao_lado'); feito.append(n); break
+        log('casa %s: chão de %s' % (k, ' e '.join(feito)))
+    log('cota do dia: %d' % sv.gastar(0))
+
+
 def enquadrar(c, q, altura, W, H, folga=1.5, piso=-2.4):
     """a câmera no panorama: a mira no meio da parede da frente e as aberturas que cobrem a parede e a casa do chão ao alto"""
     mx, my, nx, ny, tx, ty, L = normal_da_frente(c); pu, pv = q['u'], q['v']; (ax, ay), (bx, by) = c['frente']
@@ -484,6 +523,7 @@ def folhas(ks, vistas_, PJ):
 if CMD == 'baixar': baixar()
 elif CMD == 'medidas': medidas(); pranchas()
 elif CMD == 'pranchas': pranchas()
+elif CMD == 'chao': chaos()
 elif CMD == 'jogo': jogo()
 elif CMD == 'indice': indice(sorted((d for d in os.listdir(SAIDA) if d.isdigit()), key=int))
 else: sys.exit(__doc__)

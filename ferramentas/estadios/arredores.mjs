@@ -37,7 +37,8 @@
 import { raioDe } from './estadio_lowpoly.mjs';
 import { iniciar, casa as montarCasa, malhaDasCasas, Malha as MalhaDasCasas, PARTES } from './casas/casa.mjs';
 import { casaDoLote, casaDoMapa } from './casas/modelos.mjs';
-import { anel } from './casas/nucleo.mjs';
+import { anel, sorteador as sorteadorVerde } from './casas/nucleo.mjs';
+import { planta, arvoresDasCasas, zerarArvores } from './casas/verde.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
 const M = 34 / 1.75;
@@ -262,7 +263,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
      - o lote sem prédio no mapa: um modelo de casa de rua (casas/modelos.mjs) sorteado pelo lugar.
      `window.PARTES` (as folhas do passo a passo) desenha só algumas partes */
   let casas = 0, falhas = 0; iniciar(THREE, new URL('./casas/texturas/', import.meta.url).href);
-  const B = new MalhaDasCasas(), partes = (typeof window !== 'undefined' && window.PARTES) || PARTES, fichas = ar.casas || {};
+  zerarArvores(); const B = new MalhaDasCasas(), partes = (typeof window !== 'undefined' && window.PARTES) || PARTES, fichas = ar.casas || {};
   const ptsDoLote = l => { const w = l.w / 2 - 0.05, d = l.d; return [[l.u - l.tx * w, l.v - l.ty * w], [l.u + l.tx * w, l.v + l.ty * w], [l.u + l.tx * w + l.nx * d, l.v + l.ty * w + l.ny * d], [l.u - l.tx * w + l.nx * d, l.v - l.ty * w + l.ny * d]]; };
   /* (o que está colado: os contornos dos prédios e dos lotes, em baldes de 16 m) */
   const pegadas = []; for (const q of lotes.map(ptsDoLote).concat(osm.predios.filter(p => p.tipo !== 'stadium').map(p => p.pts))) { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
@@ -280,6 +281,10 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
     const s = casaDoMapa(o.h ? Object.assign({}, p, { altura: o.h, tipo: 'office' }) : p, ctx); if (o.h) s.formato = Object.assign(s.formato, { h: o.h, andares: Math.max(1, Math.round(o.h / 3.2)) }); if (o.cor) s.cores = { parede: o.cor }; poe(s, p.nome || p.tipo); }
   /* (as casas medidas que o mapa não tinha: `contorno` na ficha, sem prédio com esse id) */
   for (const [k, f] of Object.entries(fichas)) if (f.contorno && f.formato && !f.fora && !osm.predios.some(p => String(p.id) === k)) poe(f, k);
+  /* as árvores do satélite (postas em ordem no preparar): as da pasta casas/, no lugar das bolotas do estádio; onde a ficha de uma
+     casa já põe a árvore da foto, a do satélite sai */
+  if (partes.includes(4)) { const h = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); }, daCasa = arvoresDasCasas();
+    for (const e of prep.entorno || []) if (e.tipo === 'arvores' && e.pts) for (const [u, v, r] of e.pts) { if (daCasa.some(t => Math.hypot(t[0] - u, t[1] - v) < 4.5)) continue; const k = h(u, v); planta(B, ['oiti', 'sibipiruna', 'ficus', 'oiti', 'pata_de_vaca', 'sibipiruna', 'ipe_rosa', 'mangueira'][Math.floor(k * 8)], u, v, 0, { h: 3.2 + r * 1.5, w: r * 2.15, leve: true, florida: 0.5 }, sorteadorVerde(u, v)); } }
   grupo.add(malhaDasCasas(B));
   for (const a of osm.areas) { if (a.pts.length < 4 || dentroDoEstadio(osm, a.pts)) continue;
     if (a.tipo === 'leisure=pitch') poli(a.pts, 0.06, /Quadra/.test(a.nome) ? '#b5553f' : '#4f9a55'); else if (a.tipo === 'leisure=park' || a.tipo === 'natural=wood') poli(a.pts, 0.06, '#6f9a5c'); }

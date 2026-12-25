@@ -22,6 +22,7 @@ window.cena = async (itens, w, h, partes) => { const out = [];
     const q = sol.shadow.camera, m = Math.max(s.x, s.z) * 0.9 + 4; q.left = -m; q.right = m; q.top = m; q.bottom = -m; q.near = 1; q.far = 90; sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02; scene.add(sol);
     await prontas(); r.setSize(w, h, false); const cam = new THREE.PerspectiveCamera(38, w / h, 0.1, 500), k = Math.max(s.x, s.y * 1.35, s.z * 0.55);
     if (it.vista === 'cima') { cam.position.set(c.x, k * 2.6, c.z + 0.01); cam.up.set(0, 0, -1); cam.lookAt(c.x, 0, c.z); }
+    else if (it.vista === 'arvore') { const H = Math.max(5, box.max.y); cam.position.set(c.x + H * 0.35, H * 0.42, c.z + 1 + H * 1.55); cam.lookAt(c.x, H * 0.47, c.z + 1); }
     else if (it.vista === 'detalhe') { cam.position.set(c.x + 0.9, 1.65, c.z + s.z / 2 + 4.1); cam.lookAt(c.x + 0.05, 1.35, c.z + s.z / 2); }
     else if (it.vista === 'perto') { cam.position.set(c.x + 1.6, 1.9, c.z + s.z / 2 + 5.2); cam.lookAt(c.x + 0.4, 1.7, c.z); }
     else if (it.vista === 'alto') { cam.position.set(c.x + k * 0.75, box.max.y + k * 0.62, c.z + s.z / 2 + k * 1.15); cam.lookAt(c.x, box.max.y * 0.45, c.z); }

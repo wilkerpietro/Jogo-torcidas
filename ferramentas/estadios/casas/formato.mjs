@@ -64,7 +64,7 @@ export function planejar(casa) { const F = Object.assign({}, casa.formato || {})
   if (F.contorno_xy) { pol = F.contorno_xy.map(p => p.slice()); if (area(pol) < 0) pol.reverse(); }
   else if (F.circulo) { const [cx, cy, r] = F.circulo, n = 28; pol = Array.from({ length: n }, (_, k) => [cx + r * Math.cos(2 * Math.PI * k / n), cy + r * Math.sin(2 * Math.PI * k / n)]); }
   else if (F.corpo) { const R = F.corpo.map(r => Array.isArray(r) ? { x0: r[0], x1: r[1], y0: r[2], y1: r[3] } : r); partes = R.filter(r => r.h != null || r.telhado || r.andares); const base = R.filter(r => !partes.includes(r)); pol = uniao((base.length ? base : [R[0]]).map(r => [r.x0, r.x1, r.y0, r.y1])); if (!base.length) partes = partes.filter(r => r !== R[0]); }
-  else pol = esquadrar(pts.map(p => plan(p, q)));
+  else pol = pts ? esquadrar(pts.map(p => plan(p, q))) : [[0, 0], [4, 0], [4, 1], [0, 1]];
   /* o contorno do satélite é a beira do telhado: a parede entra o beiral */
   const be = T0.beiral != null ? +T0.beiral : T0.forma === 'laje_aba' ? 0.6 : (TELHAS[T0.telha] || TELHAS.ceramica).beiral;
   if (!plana && casa.contorno_da !== 'parede' && be > 0 && !F.circulo) pol = deslocar(pol, -be) || pol;

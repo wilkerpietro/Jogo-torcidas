@@ -1,6 +1,6 @@
 # O cardápio das casas
 
-Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 389 itens.
+Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio.mjs` — não editar à mão. 571 itens.
 
 ## Parte 1: O formato
 
@@ -450,3 +450,210 @@ Gerado por `node ferramentas/estadios/casas/mostruario.js` a partir de `cardapio
 - `janela_meio_aberta` — Maxim-ar aberta
 - `persiana_meia` — Persiana pela metade
 - `predio_janelas` — Fachada de prédio (as janelas repetem)
+
+## Parte 4: A vegetação na frente
+
+**Planta** (74)
+
+- `planta_sebe_ficus` — Cerca viva de fícus
+- `planta_sebe_buxinho` — Cerca viva de buxinho
+- `planta_pingo_de_ouro` — Pingo-de-ouro
+- `planta_sebe_alta` — Cerca viva alta
+- `planta_sebe_florida` — Cerca viva florida
+- `planta_bordadura` — Bordadura baixa
+- `planta_clusia` — Cerca de clúsia
+- `planta_hera` — Hera no muro
+- `planta_unha_de_gato` — Unha-de-gato
+- `planta_primavera` — Primavera (bougainvillea)
+- `planta_primavera_branca` — Primavera branca
+- `planta_primavera_laranja` — Primavera laranja
+- `planta_jasmim` — Jasmim trepadeira
+- `planta_maracuja` — Trepadeira de folha larga
+- `planta_arbusto` — Arbusto
+- `planta_buxinho_bola` — Buxinho em bola
+- `planta_topiaria` — Topiaria de pompons
+- `planta_cone_podado` — Cipreste podado em cone
+- `planta_azaleia` — Azaleia
+- `planta_hibisco` — Hibisco
+- `planta_ixora` — Ixora
+- `planta_hortensia` — Hortênsia
+- `planta_manaca` — Manacá
+- `planta_croton` — Cróton
+- `planta_acalifa` — Acalifa vermelha
+- `planta_dracena` — Dracena
+- `planta_dracena_vermelha` — Dracena-vermelha
+- `planta_coqueiro_de_venus` — Pleomele (tronco fino)
+- `planta_yuca` — Iúca
+- `planta_agave` — Agave
+- `planta_cica` — Cica (sagu)
+- `planta_espada` — Espada-de-são-jorge
+- `planta_moreia` — Moreia
+- `planta_capim` — Capim-do-texas
+- `planta_heliconia` — Helicônia
+- `planta_bananeira` — Bananeira
+- `planta_estrelicia` — Bananeira-de-jardim (estrelícia)
+- `planta_costela` — Costela-de-adão
+- `planta_samambaia` — Samambaia
+- `planta_cacto` — Cacto mandacaru
+- `planta_suculentas` — Canteiro de suculentas
+- `planta_aspargo` — Aspargo ornamental
+- `planta_palmeira_imperial` — Palmeira-imperial
+- `planta_jeriva` — Jerivá
+- `planta_areca` — Areca-bambu
+- `planta_leque` — Palmeira-leque
+- `planta_rabo_de_raposa` — Rabo-de-raposa
+- `planta_coqueiro` — Coqueiro
+- `planta_fenix` — Fênix
+- `planta_rafis` — Ráfis
+- `planta_oiti` — Oiti
+- `planta_sibipiruna` — Sibipiruna
+- `planta_ficus` — Fícus
+- `planta_mangueira` — Mangueira
+- `planta_ipe_amarelo` — Ipê-amarelo florido
+- `planta_ipe_rosa` — Ipê-rosa florido
+- `planta_quaresmeira` — Quaresmeira
+- `planta_reseda` — Resedá florido
+- `planta_flamboyant` — Flamboyant
+- `planta_pata_de_vaca` — Pata-de-vaca
+- `planta_goiabeira` — Árvore de galho torto
+- `planta_jasmim_manga` — Jasmim-manga
+- `planta_salgueiro` — Salgueiro-chorão
+- `planta_cipreste` — Cipreste
+- `planta_pinheiro` — Pinheiro
+- `planta_arvorezinha` — Arvorezinha nova
+- `planta_grande_antiga` — Árvore grande de tronco grosso
+- `planta_grama` — Grama
+- `planta_mato` — Mato
+- `planta_canteiro_flores` — Canteiro de flores
+- `planta_vaso` — Vaso com planta
+- `planta_jardineira` — Jardineira
+- `planta_jardim_vertical` — Jardim vertical
+- `planta_barba_de_velho` — Barba-de-velho no galho
+
+**Vaso** (4)
+
+- `vaso_barro` — Vaso de barro
+- `vaso_cimento` — Vaso de cimento
+- `vaso_branco` — Vaso branco
+- `vaso_preto` — Vaso preto
+
+## Parte 5: O acabamento
+
+**Muro** (20)
+
+- `muro_liso` — Muro liso
+- `muro_reboco_gasto` — Muro de reboco gasto
+- `muro_chapisco` — Muro chapiscado
+- `muro_bloco` — Muro de bloco
+- `muro_tijolo` — Muro de tijolo
+- `muro_bloquinho` — Muro de bloquinho pintado
+- `muro_pedra` — Muro de pedra
+- `muro_canjiquinha` — Muro de canjiquinha
+- `muro_ripado` — Muro de ripado
+- `muro_placas` — Muro de placas de concreto
+- `muro_cobogo` — Muro de cobogó
+- `muro_balaustrada` — Muro com balaustrada
+- `muro_arco` — Muro de testa em arco
+- `muro_ondulado` — Muro ondulado
+- `muro_vidro` — Muro de vidro
+- `muro_acm` — Muro de ACM
+- `muro_gabiao` — Muro de gabião
+- `muro_arrimo` — Arrimo de pedra
+- `muro_faixas` — Muro de faixas em relevo
+- `muro_paineis` — Muro de painéis
+
+**Grade da frente** (13)
+
+- `gradil_grade_barras` — Grade de barras
+- `gradil_grade_lanca` — Grade de lança
+- `gradil_grade_tubular` — Grade tubular deitada
+- `gradil_grade_malha` — Gradil de malha (tela soldada)
+- `gradil_alambrado` — Alambrado
+- `gradil_grade_losango` — Grade em losango
+- `gradil_grade_volutas` — Grade com volutas
+- `gradil_grade_ripas` — Grade de ripas de madeira
+- `gradil_cerca_paulista` — Cerca de madeira
+- `gradil_bambu` — Cerca de bambu
+- `gradil_mureta_grade` — Mureta com grade
+- `gradil_mureta_vidro` — Mureta com vidro
+- `gradil_corrente` — Corrente em pilaretes
+
+**Topo do muro** (10)
+
+- `topo_concertina` — Concertina
+- `topo_cerca_eletrica` — Cerca elétrica
+- `topo_cacos` — Cacos de vidro
+- `topo_lancas` — Lanças no muro
+- `topo_telhinha` — Telhinha no muro
+- `topo_grade` — Grade em cima do muro
+- `topo_espetos` — Espetos
+- `muro_inclinado` — Muro de testa inclinada
+- `muro_barrado` — Muro com barrado de pedra
+- `pilar_bola` — Pilares com bola
+
+**Portão** (20)
+
+- `portao_chapa` — Portão de chapa
+- `portao_chapa_ondulada` — Portão de chapa ondulada
+- `portao_enrolar` — Portão de enrolar
+- `portao_basculante` — Portão basculante
+- `portao_barras` — Portão de barras
+- `portao_lanca` — Portão de lança
+- `portao_losango` — Portão em losango
+- `portao_volutas` — Portão de ferro trabalhado
+- `portao_vazado` — Portão com chapa embaixo
+- `portao_madeira` — Portão de madeira
+- `portao_ripado` — Portão ripado
+- `portao_lambri` — Portão de lambri
+- `portao_almofadas` — Portão de almofadas
+- `portao_vidro` — Portão de vidro
+- `portao_portinhola` — Portão com portinhola
+- `portao_paineis` — Portão de painéis (fotos)
+- `portao_tela` — Portão de tela
+- `portao_porta_chapa` — Porta de chapa no muro
+- `portao_porta_grade` — Porta de grade no muro
+- `portao_porta_madeira` — Porta de madeira no muro
+
+**Item preso** (41)
+
+- `item_numero` — Número da casa
+- `item_caixa_correio` — Caixa de correio
+- `item_interfone` — Interfone
+- `item_relogio_luz` — Relógio de luz
+- `item_relogio_agua` — Hidrômetro
+- `item_padrao` — Padrão de entrada (o poste da casa)
+- `item_camera` — Câmera
+- `item_sensor` — Alarme (sirene)
+- `item_refletor` — Refletor
+- `item_arandela` — Arandela
+- `item_lanterna` — Lanterna colonial
+- `item_placa` — Placa
+- `item_faixa_pano` — Faixa de pano
+- `item_letreiro` — Letreiro
+- `item_letreiro_luminoso` — Letreiro luminoso
+- `item_totem` — Totem
+- `item_toldo` — Toldo de lona
+- `item_toldo_listrado` — Toldo listrado
+- `item_toldo_fixo` — Toldo fixo curvo
+- `item_ar_split` — Condensadora de split
+- `item_antena` — Antena espinha
+- `item_parabolica` — Parabólica
+- `item_mini_parabolica` — Miniparabólica
+- `item_caixa_dagua` — Caixa d'água azul
+- `item_caixa_dagua_cinza` — Caixa d'água de amianto
+- `item_placas_solares` — Placas solares
+- `item_aquecedor` — Aquecedor solar
+- `item_varal` — Varal com roupa
+- `item_bandeira` — Bandeira na janela
+- `item_botijao` — Casinha do gás
+- `item_torre_antena` — Torre de antena treliçada
+- `item_exaustor` — Exaustor eólico
+- `item_calha_descida` — Descida de calha
+- `item_ralo_parede` — Nicho no muro
+- `item_grafite` — Pichação
+- `item_painel_grafite` — Grafite colorido
+- `item_placa_aluga` — Placa de aluga-se
+- `item_campainha` — Campainha
+- `item_bicicleta` — Bicicleta encostada
+- `item_vasos_parede` — Vasos na parede
+- `item_gaiola` — Gaiola

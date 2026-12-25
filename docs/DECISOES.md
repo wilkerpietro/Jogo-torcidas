@@ -21135,6 +21135,24 @@ vidro do prédio moderno, a porta em arco da loja preta, as janelas de sobrancel
 foto do carro do Google vinha deslocada até 4 m do satélite: a ficha guarda esse desvio (`dx`), que acerta a leitura e a câmera
 da comparação.
 
+## As casas do zero, partes 4 e 5: a vegetação e o acabamento (25/12/2026)
+
+**Parte 4, a vegetação** (`casas/verde.mjs`, 78 itens): cercas vivas, trepadeiras, arbustos floridos, dracenas, agaves, bananeiras,
+sete palmeiras, dezesseis árvores da rua brasileira (oiti, sibipiruna, ipê, quaresmeira, mangueira, flamboyant…), grama, mato,
+vasos. O pedido eram umas 5 texturas CC0 pra ficar variado: saíram de doze conjuntos de folhas e flores do ambientCG, cada
+folha recortada da foto e montada em ramos por `texturas/verde.py`. Cada planta é feita de cartões desses ramos, com a sombra
+redonda da copa; o tom vem da ficha. As árvores do satélite, que eram bolotas, viraram dessas também.
+
+**Parte 5, o acabamento** (`casas/acabamento.mjs`, 104 itens): 18 muros, 13 grades, 7 topos (concertina, cerca elétrica, cacos de
+vidro…), 20 portões e 38 itens presos (número, relógio de luz, interfone, toldo, letreiro, split, antena, placas solares,
+pichação…).
+
+**O lugar de cada coisa** sai da própria foto: na fachada retificada, o pé da planta ou do muro diz a que distância da câmera
+ele está, porque a câmera do carro fica a 2,5 m do chão. No Brinco: 249 plantas e filas de plantas em 43 casas, 194 trechos de
+muro, portões e itens em 40.
+
+O nome das lojas, da escola e as marcas das fotos não entram: letreiro e placa saem com letras genéricas.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
