@@ -41,7 +41,7 @@ SEM = 51
 rnd = random.Random(SEM); random.seed(SEM)
 
 B.limpar()
-T = B.gerar_texturas(SEM)
+T = B.gerar_texturas(11)
 MAT = B.Materiais(T)
 M = P.materiais_padrao(MAT)
 M['asfalto'] = MAT('asfalto', 'asfalto', (0.95, 0.95, 0.97), 7.0)

@@ -6,7 +6,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import * as Pecas from '../../cenario3d/js/pecas3d.js';
 const q = new URLSearchParams(location.search), nomes = q.get('p') ? q.get('p').split(',') : Object.keys(Pecas.PECAS), noite = q.get('noite') === '1';
 document.getElementById('n').innerHTML = q.get('limpo') ? '' : ['', ...Object.keys(Pecas.PECAS)].map(n => `<a href="?p=${n}">${n || 'tudo'}</a>`).join('');
-const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(R.domElement);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(R.domElement);
 const S = new THREE.Scene(), ceu = await new THREE.TextureLoader().loadAsync('../../cenario3d/img/ceu_dia.jpg'); ceu.mapping = THREE.EquirectangularReflectionMapping; ceu.colorSpace = THREE.SRGBColorSpace; if (!noite) S.environment = S.background = ceu; else S.background = new THREE.Color('#0a0d14');
 const sol = new THREE.DirectionalLight(noite ? '#8fa8d8' : '#fff1d6', noite ? 0.35 : 2.6); sol.position.set(-20, 30, 22); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); S.add(sol, new THREE.HemisphereLight('#cfe0f5', '#5a5348', noite ? 0.25 : 0.5));
 if (noite) for (const x of [-7, 7]) { const l = new THREE.PointLight('#ffb870', 260, 40, 2); l.position.set(x, 7, 5); S.add(l); }

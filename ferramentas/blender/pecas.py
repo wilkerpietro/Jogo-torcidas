@@ -56,7 +56,7 @@ def materiais_padrao(MAT):
     M['tijolo'] = MAT('tijolo', 'tijolo', (1, 1, 1), 1.2)
     M['bloco'] = MAT('bloco', 'concreto', (0.78, 0.77, 0.74), 1.6)
     M['concreto'] = MAT('concreto', 'concreto', (1, 1, 1), 2.0)
-    M['laje'] = MAT('laje', 'concreto', (0.82, 0.80, 0.76), 2.0)
+    M['laje'] = MAT('laje', 'reboco', (0.47, 0.46, 0.43), 3.0)      # (o concreto da foto saía quase preto visto de cima)
     M['telha'] = MAT('telha', 'telha', (1, 1, 1), 2.0)
     M['fibro'] = MAT('fibro', 'fibro', (1, 1, 1), 2.0)
     M['enrolar'] = MAT('enrolar', 'enrolar', (0.78, 0.80, 0.82), 2.5, rug=0.6)

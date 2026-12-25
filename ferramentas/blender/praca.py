@@ -46,7 +46,7 @@ CFG = {
 rnd = random.Random(CFG['semente']); random.seed(CFG['semente'])
 
 B.limpar()
-T = B.gerar_texturas(CFG['semente'])
+T = B.gerar_texturas(11)          # (o mesmo sorteio em toda cena: as texturas ficam uma vez só na pasta comum)
 MAT = B.Materiais(T)
 M = P.materiais_padrao(MAT)
 M['asfalto'] = MAT('asfalto', 'asfalto', (1, 1, 1), 6.0)

@@ -188,6 +188,21 @@ def cacamba():
     _monte(p, 0, 0, 1.02, 1.26, .80, .42, 'entulho', 14); [p.caixa(x, x + R.uniform(.14, .34), y, y + R.uniform(.09, .2), 1.26 + R.random() * .12, 1.36 + R.random() * .16, ('tijolo', 'concreto', 'madeira', 'tijolo')[R.randrange(4)], gira=rot('Z', R.uniform(0, 90)) @ rot('X', R.uniform(-25, 25))) for x, y in [(R.uniform(-.8, .6), R.uniform(-.5, .4)) for _ in range(16)]]; p.altura = 1.4; return p
 def mesa_de_bar():
     p = Peca('mesa_bar'); p.caixa(-.35, .35, -.35, .35, .70, .73, 'plastico_t', .015); [p.tubo((a * .30, b * .30, 0), (a * .26, b * .26, .70), .022, 'plastico_t', 6) for a in (-1, 1) for b in (-1, 1)]; [cadeira(p, *q, mat='plastico_t') for q in ((-.62, .03, 0), (.64, -.05, 180), (.04, .66, -90))]; [p.torno((x, y, .73), (0, 0, 1), [(.036, 0), (.036, .16), (.014, .23), (.014, .27), (0, .27)], 'garrafa', 9) for x, y in ((-.05, .08), (.10, -.10))]; [p.torno((x, y, .73), (0, 0, 1), [(.026, 0), (.032, .10), (0, .085)], 'cerveja', 8) for x, y in ((-.20, .02), (.22, .05), (.02, .22))]; p.altura = .8; return p
+def mesa_com_sol():
+    """a mesa de plástico com o guarda-sol fincado no meio"""
+    p = mesa_de_bar(); p.nome = 'mesa_sol'; guarda_sol(p, 0, 0, 1.2, 2.2, m1='lona2', m2='lona3', pe=False); return p
+def canoa():
+    """a canoa de madeira puxada pra beira, com o remo"""
+    p = Peca('canoa'); n = 9; S = []
+    for i in range(n):
+        t = i / (n - 1) * 2 - 1; w = .48 * (1 - abs(t) ** 2.6) + .015; z = .12 * abs(t) ** 2; S.append([(t * 2.3, -w, .46 + z), (t * 2.3, -w * .72, .10 + z), (t * 2.3, 0, .03 + z), (t * 2.3, w * .72, .10 + z), (t * 2.3, w, .46 + z)])
+    for A, B in zip(S, S[1:]):
+        for j in range(4): lona(p, [A[j], A[j + 1], B[j + 1], B[j]], 'lona' if j in (0, 3) else 'madeira')
+    [p.caixa(x - .10, x + .10, -.44, .44, .36, .40, 'madeira') for x in (-.8, .5)]; p.tubo((-1.2, .1, .42), (1.0, -.2, .44), .02, 'madeira', 5); p.caixa(1.0, 1.4, -.28, -.14, .43, .45, 'madeira'); p.altura = .5; return p
+def tabela():
+    """a tabela de basquete de praça, no braço de ferro"""
+    p = Peca('tabela'); p.cano([(0, 0, 0), (0, 0, 2.6), (.35, 0, 3.2), (1.1, 0, 3.4)], .06, 'galvanizado', 8); p.caixa(1.08, 1.12, -.90, .90, 2.90, 3.95, 'branco', .01); [p.caixa(1.12, 1.126, *q, 'vermelho') for q in ((-.30, .30, 3.05, 3.09), (-.30, .30, 3.46, 3.50), (-.30, -.26, 3.05, 3.50), (.26, .30, 3.05, 3.50))]
+    p.cano([(1.12 + .225 * (1 - math.cos(a)), .225 * math.sin(a), 3.05) for a in [2 * math.pi * k / 14 for k in range(15)]], .012, 'laranja', 5); p.altura = 3.0; p.pegadas = [ret(-.1, -.1, .1, .1)]; return p
 def caixa_de_som():
     p = Peca('caixa_som'); [(p.caixa(-.28, .28, -.33, .33, z, z + .62, 'preto', .02), p.torno((.283, 0, z + .24), (1, 0, 0), [(.21, 0), (.20, .012), (.07, -.0), (.05, .02), (0, .03)], 'plastico_cz', 18, mats=['plastico_cz', 'plastico', 'plastico', 'metal']), p.caixa(.28, .29, -.18, .18, z + .48, z + .56, 'plastico_cz', .004)) for z in (0, .63)]; p.altura = 1.25; return p
 def torre_de_luz():
@@ -196,4 +211,4 @@ def torre_de_luz():
     for y in (-.62, -.21, .21, .62): p.caixa(.36, .50, y - .17, y + .17, 6.62, 6.90, 'preto', .02, gira=rot('Y', 25), centro=(.35, y, 6.6)); q = p.caixa(.50, .505, y - .15, y + .15, 6.64, 6.88, 'refletor', gira=rot('Y', 25), centro=(.35, y, 6.6))
     [p.tubo((x, y * .5, .45), (x, y * 1.0, .02), .03, 'ferro', 5) for x in (-.8, .6) for y in (-1, 1)]; p.altura = 1.5; return p
 TODAS = dict(espetinho=espetinho, cerveja=cerveja, isopor=vendedor_isopor, pipoca=pipoca, lanche=lanche, camelo=camelo, varal_camisas=varal_de_camisas, banca_caldo=caldo, tenda_revista=tenda_revista, gradil=gradil, catraca=catraca, catracas=catracas, bilheteria=bilheteria, cone=cone, cavalete=cavalete, barreira=barreira,
-             banheiro=banheiro, banheiros=lambda: banheiro(4, 'banheiros'), cacamba=cacamba, mesa_bar=mesa_de_bar, caixa_som=caixa_de_som, torre_luz=torre_de_luz)
+             banheiro=banheiro, banheiros=lambda: banheiro(4, 'banheiros'), cacamba=cacamba, mesa_bar=mesa_de_bar, caixa_som=caixa_de_som, torre_luz=torre_de_luz, mesa_sol=mesa_com_sol, canoa=canoa, tabela=tabela)

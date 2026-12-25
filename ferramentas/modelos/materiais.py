@@ -3,7 +3,7 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # (`tinta`: 1 ou 2, a cor que quem usa a peça escolhe)
-    'lona': dict(cor='#1d5fa8', asp=0.85, tinta=1), 'lona2': dict(cor='#f0efe9', asp=0.85, tinta=2),
+    'lona3': dict(cor='#b3201b', asp=0.85), 'lona': dict(cor='#1d5fa8', asp=0.85, tinta=1), 'lona2': dict(cor='#f0efe9', asp=0.85, tinta=2),
     # a torcida e a cavalaria (`imagem`: a estampa que quem usa der)
     'estampa': dict(cor='#ffffff', asp=0.9, imagem=1), 'pele': dict(cor='#ece6d8', asp=0.6), 'feltro': dict(cor='#e9e4da', asp=1.0), 'bambu': dict(cor='#b99a55', asp=0.6), 'bambu_no': dict(cor='#8d7238', asp=0.7), 'dourado': dict(cor='#d3a436', asp=0.25, met=0.9), 'chama': dict(cor='#ff5a1a', asp=1.0, luz='#ff3c10', forca=3.0),
     'pelo': dict(cor='#6b3f25', asp=0.6, tinta=1), 'crina': dict(cor='#120e0c', asp=0.8), 'casco': dict(cor='#2a2420', asp=0.6), 'olho': dict(cor='#070505', asp=0.1), 'manta': dict(cor='#3d4c5e', asp=0.9), 'couro': dict(cor='#2b1a10', asp=0.55), 'uniforme': dict(cor='#4b5158', asp=0.9), 'uniforme2': dict(cor='#2b2f34', asp=0.35), 'rosto': dict(cor='#a8765a', asp=0.7),

@@ -638,6 +638,17 @@ def variar_chao():
         if not b or not b.inputs['Base Color'].links: continue
         orig = b.inputs['Base Color'].links[0].from_socket
         geo = nt.nodes.new('ShaderNodeNewGeometry')
+        # (a mesma foto de novo, girada e 2,7 vezes maior, misturada em manchas: de cima, o ladrilho repetido some)
+        ti = next((n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.outputs['Color'].links and n.image and n.image.colorspace_settings.name != 'Non-Color'), None)
+        if ti and m.name.split('.')[0] in ('terra', 'grama', 'asfalto', 'concreto', 'viela'):
+            uvn = nt.nodes.new('ShaderNodeUVMap'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, 0.65); mp.inputs['Scale'].default_value = (0.37, 0.37, 0.37)
+            t2 = nt.nodes.new('ShaderNodeTexImage'); t2.image = ti.image; nt.links.new(uvn.outputs['UV'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], t2.inputs['Vector'])
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.45; nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+            f = nt.nodes.new('ShaderNodeMapRange'); f.inputs['From Min'].default_value = 0.35; f.inputs['From Max'].default_value = 0.65; nt.links.new(nz.outputs['Fac'], f.inputs['Value'])
+            mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(f.outputs['Result'], mx.inputs['Factor'])
+            for l in [l for l in ti.outputs['Color'].links]: alvo = l.to_socket; nt.links.new(mx.outputs['Result'], alvo)
+            nt.links.new(ti.outputs['Color'], mx.inputs['A']); nt.links.new(t2.outputs['Color'], mx.inputs['B'])
+            if orig.node == ti: orig = mx.outputs['Result']
         ruidos = []
         for esc, peso in ((1 / 23.0, 0.65), (1 / 7.0, 0.35)):
             nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = esc
