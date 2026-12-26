@@ -1,83 +1,69 @@
-/* LIMEIRÃO (Estádio Major José Levy Sobrinho — Inter de Limeira, Limeira) —
-   pelo satélite e pelas fotos de referência (15/11/2026); o meio do campo
-   foi tirado do círculo central. O campo corre de sul-sudeste a
-   norte-noroeste; no quadro o OESTE (a coberta) fica em cima e o NORTE à
-   direita. NÃO achei mapa de setores do clube.
-   Bacia fechada, em retângulo de cantos bem redondos, em cima de um morro
-   gramado, toda de degrau de cimento:
-   · O ANEL dá a volta inteira: 29 a 30 m de fundo nos dois lados, 34 m
-     atrás do gol do norte (à direita) e 24 m atrás do gol do sul. Degrau
-     pintado de preto, com as escadas brancas e o muro branco no alto.
-   · EM CIMA (oeste), a COBERTA: o trecho do anel debaixo do telhado branco,
-     deslocado pro norte; cadeira branca nas fileiras da frente, escura
-     atrás; por fora, o prédio alto com o A. A. INTERNACIONAL no alto.
-   · EMBAIXO (leste), no meio, o INTER escrito em branco no degrau; por cima
-     do fundo, a viga comprida dos refletores.
-   · Entre o gramado e a arquibancada, a pista de asfalto.
-   O satélite mostra o cimento cru e encardido; as aéreas recentes mostram
-   o degrau pintado de preto e o INTER bem branco. Vale a pintura recente.
-   OS ACESSOS: nenhuma boca de vomitório aparece; ficou sem. */
-const PT = '#3a3b40', PT2 = '#44464b', ESC = '#dcdcd6', BR = '#f1f1ed';
-const RAD = Math.PI / 180;
-const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
-/* a grama; a beira de dentro do anel; o fundo da metade norte (mais funda) e o da metade sul */
-const GRAMA = { a: 58, b: 39.5, r: 6 }, I = { a: 76, b: 49.5, r: 25 }, F_N = { a: 110.5, b: 79, r: 58 }, F_S = { a: 99.5, b: 79, r: 50 };
-const DEG = (de, ate, mais) => ({ de, ate, fora: (de + ate) / 2 > 90 && (de + ate) / 2 < 270 ? F_S : F_N, cor: PT, cor2: PT2, padrao: 'mosaico', mistura: 0.4, semCadeiras: true, corredor: 24, corEscada: ESC,
-  vomitorios: false, paredeAtras: true, corFachada: BR, parapeito: 1.6, ...mais });
-/* as pontas da coberta e as do letreiro, na beira de dentro */
-const COB_N = A(49.7, 49.5), COB_S = A(-26.7, 49.5), LET_S = A(-36, -49.5), LET_N = A(36, -49.5);
+/* LIMEIRÃO (Estádio Major José Levy Sobrinho — Inter de Limeira, Limeira) — o preto dos degraus, o INTER, a coberta e o A. A. INTERNACIONAL vêm das
+   fotos de referência de 15/11/2026; a planta foi medida de novo em 26/12/2026 em quatro satélites. O rumo é 341,2 e o meio do campo fica em
+   (-1,2; 0,5) do contorno do mapa. No quadro o OESTE (a coberta) fica em cima e o NORTE à direita. NÃO achei mapa de setores.
+   Bacia fechada, retângulo de cantos bem redondos, em cima de um morro gramado:
+   · O ANEL de degrau de cimento, 22 m de fundo em toda a volta, com o passeio largo de uns 5 m no alto. De cima o piso é cimento escuro e gasto (os
+     três satélites de 2023 a 2026); de frente a face dos degraus é PRETA e o INTER é branco, como nas fotos: pintura na face não aparece de cima.
+     As vinte escadas são avermelhadas no satélite de 2026;
+   · EM CIMA (oeste), a COBERTA: o trecho debaixo do telhado branco, com dois corredores largos que entram do nível do campo; por fora, o prédio;
+   · EMBAIXO (leste), a viga comprida dos refletores, em quatro postes;
+   · em volta do gramado, a pista de asfalto e a mureta; por fora, as três torres de escada de telha listrada e os bares em arco de teto branco.
+   ESTIMADO: as alturas. As torcidas são escolha minha. */
+import { POLI, PE, foraDe } from '../medir.mjs';
+const RAD = Math.PI / 180, DU = 1.2, DV = -0.5;
+const CIM = '#7a7c80', CIM2 = '#6f7175', PT = '#303136', BR = '#efefeb', LETRA = '#8a8c90', ESC = '#93655d', ESC2 = '#6f4740', PASS = '#85868a';
+/* o retângulo de cantos redondos */
+const RR = (a, b, r) => POLI([[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].flatMap(([x, y, g]) => Array.from({ length: 19 }, (_, i) => [x * (a - r) + r * Math.cos((g + i * 5) * RAD), y * (b - r) + r * Math.sin((g + i * 5) * RAD)])));
+const GRAMA = { a: 58, b: 40, r: 6 }, GRADE = { a: 73.2, b: 48.2, r: 26 }, PE0 = RR(78.5, 53, 31), FIM = RR(100.4, 75.4, 52), TOPO = RR(105, 79.6, 56);
+const am = (u, v) => PE(PE0, [u + DU, v + DV]);
+/* a face preta; onde o piso leva a cor da letra, a face sai branca */
+const FACE = (f, c) => c === LETRA ? BR : PT;
+const DEG = { normal: true, dentro: PE0, fora: FIM, h: [1.6, 12], fileiras: 28, cor: CIM, cor2: CIM2, padrao: 'mosaico', mistura: 0.4, semCadeiras: true, espelhoPintado: true, corEspelho: FACE, corredor: 0, escadaNaBorda: true, larguraEscada: 1.8, corEscada: ESC, corEspelhoEscada: ESC2, vomitorios: false, corMureta: '#b9b5ab', corLado: '#a5a197' };
+const LET = { ...DEG, passoFileira: 0.45, celula: 0.4 };
+const COB = { ...DEG, espelhoPintado: false, corEspelho: undefined, semCadeiras: false, celula: 0.6, cor: '#2f3137', cor2: '#292b31', mistura: 0.3, h: [1.6, 13.4], fileiras: 30, pintaEm: (u, v, f) => f < 0.32 ? (Math.floor(f * 30) % 3 === 2 ? '#8a7a70' : '#e6e5e0') : null, corEscada: '#cfccc4', corEspelhoEscada: '#a9a69e', vomitorios: { angulos: [am(-22, 53.5), am(21.6, 53.5)], f: 0, larg: 9, fundo: 8, cor: '#6b655f', corParapeito: '#d9d6cc' } };
+const DIV = [[[77, 1], DEG], [[77, 25.4], DEG], [[75.4, 38], DEG], [[70, 47.6], DEG], [[60, 53], DEG], [[46.6, 53.5], DEG], [[39.6, 53.5], COB, 0], [[32, 53.5], COB, 1.6], [[0, 53.5], COB, 1.6], [[-33.4, 53.5], COB, 1.6], [[-39, 53.5], DEG, 0], [[-46.6, 53.5], DEG], [[-61, 53], DEG], [[-73.6, 47], DEG], [[-78.4, 37.4], DEG], [[-80, 24], DEG], [[-80, 0.4], DEG], [[-80, -22], DEG], [[-72.6, -46.4], DEG], [[-61, -52], DEG], [[-48, -52.5], LET, 2.4], [[48.4, -52.5], DEG, 2.8], [[61.6, -51], DEG], [[72, -45], DEG], [[76.6, -34], DEG], [[77, -21], DEG]].map(([p, t, w]) => ({ a: am(...p), t, w: w == null ? 1.8 : w })).sort((a, b) => a.a - b.a);
+const LANCE = DIV.map((d, i) => ({ ...d.t, de: d.a, ate: i + 1 < DIV.length ? DIV[i + 1].a : DIV[0].a + 360, ...(d.w ? { larguraEscada: d.w } : { escadaNaBorda: false, larguraEscada: 0 }), ...(d.t === LET ? { texto: 'INTER', corTexto: LETRA, textoLargura: 0.66, textoAltura: 0.6, escadasEm: [-24, 0, 23.4].map(u => am(u, -52.5)) } : {}) }));
+const bl = (u, v, w, d, h, cor, mais) => ({ u: u + DU, v: v + DV, w, d, h, cor, ...mais });
+/* os bares em arco: gomos de teto branco encostados por fora do passeio (de um ângulo a outro) */
+const arco = (a0, a1, d) => { const n = Math.max(2, Math.round((a1 - a0) / 3)); return Array.from({ length: n }, (_, i) => { const x = a0 + (a1 - a0) * i / n, y = a0 + (a1 - a0) * (i + 1) / n, p = foraDe(TOPO, x, d), q = foraDe(TOPO, y, d), L = Math.hypot(q[0] - p[0], q[1] - p[1]), g = Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD; return [{ u: (p[0] + q[0]) / 2, v: (p[1] + q[1]) / 2, w: L + 0.4, d: 2.2, h: 11.4, cor: '#b3aea3', giro: g }, { u: (p[0] + q[0]) / 2, v: (p[1] + q[1]) / 2, w: L + 0.5, d: 2.8, h: 0.35, y: 14.2, cor: '#f1efe9', giro: g }]; }).flat(); };
+const at = (u, v) => PE(TOPO, [u + DU, v + DV]);
+/* a torre de escada: a caixa de concreto e o telhado de telha listrada */
+const torre = (u, v, w, d, ao, h = 11) => [bl(u, v, w, d, h, '#9a9489'), ...Array.from({ length: Math.round((ao ? d : w) / 1.5) }, (_, i, l) => { const k = -((ao ? d : w) / 2) + 0.75 + i * 1.5; return bl(ao ? u : u + k, ao ? v + k : v, ao ? w + 0.8 : 1.5, ao ? 1.5 : d + 0.8, 0.4, i % 9 === 3 ? '#c9bba0' : i % 2 ? '#6f665f' : '#857b72', { y: h }); }), ...[3, 7].flatMap(y => ao ? [-1, 1].map(s => bl(u + s * w / 2, v, 0.2, d - 3, 1.4, '#3f4145', { y })) : [bl(u, v - d / 2, w - 3, 0.2, 1.4, '#3f4145', { y })])];
+const TETO = [0, -0.45].map(d => ({ cobertura: true, cor: d ? '#a9a7a2' : i => i % 8 === 7 ? '#e0ded8' : '#efede8', malha: Array.from({ length: 40 }, (_, i) => [60.6, 70, 80.6].map((v, k) => [-36.6 + DU + i * 1.98, v + DV, 19.6 - k * 0.5 + d])) }));
+const PORT = Array.from({ length: 16 }, (_, i) => -36 + DU + i * 5.07).map(u => ({ de: [u, 60.4], ate: [u, 61.4], esp: 0.4, cor: '#cfccc4', cobertura: true, perfil: [[0.4, 19], [17, 18.2], [17, 0], [20.6, 0], [20.6, 19.2], [0.4, 19.4]] }));
 
 export default {
-  id: 'estadio-limeirao', nome: 'Limeirão', clubes: ['inter-de-limeira'], norte: 341, vazado: 0.4, folga: 26,
-  corEscada: ESC,
-  /* a vista de perto do prédio da coberta */
-  vista: [11, 46, 190, 11, 10, 80],
-  chao: { cor: '#6f8a55' },
-  campo: { corMargem: '#55934f', pista: { dentro: GRAMA, fora: I, cor: '#6b6862', raias: 0 } },
-  corMureta: '#e3e1da',
+  id: 'estadio-limeirao', nome: 'Limeirão', clubes: ['inter-de-limeira'], norte: 341.2, vazado: 0.4, folga: 26,
+  corEscada: ESC, vista: [11, 46, 190, 11, 10, 80], chao: { cor: '#6f8152' },
+  campo: { corMargem: '#5a8a50', pista: { dentro: GRAMA, fora: GRADE, cor: '#6c6c70', raias: 0 } }, corMureta: '#d5d2c9', muro: { cor: '#c9c5ba' },
   aneis: [
-    /* O ANEL; a altura acompanha a fundura */
-    { dentro: I, fora: F_N, reto: true, h: [1.5, 13.5], inclinacao: 0.42, fileiras: 30,
-      trechos: [
-        /* a curva norte (à direita), até a ponta da coberta */
-        DEG(LET_N - 360, 0), DEG(0, COB_N),
-        /* a COBERTA: cadeira branca na frente, escura debaixo do telhado */
-        { de: COB_N, ate: 90, fora: F_N, cor: '#e3e3de', padrao: 'fracoes', fracoes: [[0.3, '#e3e3de'], [1, '#2b2d33']], corredor: 19, corEscada: ESC, vomitorios: false, paredeAtras: true, corFachada: BR },
-        { de: 90, ate: COB_S, fora: F_S, cor: '#e3e3de', padrao: 'fracoes', fracoes: [[0.3, '#e3e3de'], [1, '#2b2d33']], corredor: 19, escadaNaBorda: true, corEscada: ESC, vomitorios: false, paredeAtras: true, corFachada: BR },
-        /* o resto do lado oeste, a curva sul (à esquerda) e o começo do lado leste */
-        DEG(COB_S, 180, { escadaNaBorda: true }), DEG(180, LET_S),
-        /* o INTER escrito no degrau, no meio do lado leste */
-        DEG(LET_S, LET_N, { fora: F_N, corredor: 0, escadaNaBorda: true, cor: PT, cor2: PT, passoFileira: 0.45, celula: 0.4, texto: 'INTER', corTexto: BR, textoLargura: 0.9, textoAltura: 0.62 })
-      ] }
+    { dentro: GRADE, fora: PE0, h: [0.1, 0.1], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#8f8f90' }] },
+    { dentro: PE0, fora: FIM, h: [1.6, 12], trechos: LANCE },
+    /* o passeio do alto, com a parede de fora */
+    { dentro: FIM, fora: TOPO, h: [12, 12], trechos: [{ de: at(40, 80), ate: at(-37, 80), tipo: 'passagem', alt: 13.4, cor: PASS, corFachada: '#d5d2c9' }, { de: at(-37, 80), ate: at(40, 80) + 360, tipo: 'passagem', alt: 12, cor: PASS, corFachada: '#c5c1b6', paredeAte: 13.2 }] }
   ],
-  /* o telhado branco da coberta */
-  telhados: [{ y: 18, h: 0.6, cor: '#eeeeea', pontos: [[-26.7, 60], [49.7, 60], [49.7, 79.5], [-26.7, 79.5]] }],
-  fachada: { cor: BR },
-  refletores: [],
+  fachada: { cor: '#c5c1b6' }, lonas: TETO, laminas: PORT,
   blocos: [
-    /* o prédio alto de trás da coberta, com as faixas de janela e o A. A. INTERNACIONAL no alto */
-    { u: 11.5, v: 84.5, w: 76, d: 10, h: 21, cor: '#e9e9e4' },
-    ...[4, 8, 12, 16].map(y => ({ u: 11.5, v: 89.7, w: 74, d: 0.3, h: 1.4, y, cor: '#3a3d44' })),
-    { u: 11.5, v: 89.8, w: 0.5, d: 70, h: 2.6, y: 18.2, cor: '#e9e9e4', giro: 90, texto: 'A. A. INTERNACIONAL', corTexto: '#17181b', textoFace: true, textoLargura: 0.94, textoAltura: 0.7 },
-    /* a viga dos refletores por cima do fundo do lado leste, em dois postes */
-    { u: 0, v: -80.5, w: 74, d: 1.6, h: 1.6, y: 23, cor: '#55585c' }, { u: -36, v: -80.5, w: 1.4, d: 1.4, h: 23, cor: '#55585c' }, { u: 36, v: -80.5, w: 1.4, d: 1.4, h: 23, cor: '#55585c' },
-    /* as casinhas de telha por fora do muro: atrás dos dois gols e no meio do lado leste */
-    { u: -104.5, v: 0, w: 9, d: 20, h: 9, cor: '#7f776c' }, { u: 115.5, v: 0, w: 9, d: 20, h: 9, cor: '#7f776c' }, { u: 8, v: -84.5, w: 17, d: 8, h: 9, cor: '#7f776c' },
-    { u: -14.5, v: -83.5, w: 19, d: 6, h: 4, cor: '#e9e9e4' },
-    /* os bancos de reserva, do lado da coberta */
-    { u: -22, v: 41.5, w: 13, d: 1.8, h: 1.8, cor: '#2b2d33' }, { u: -1.5, v: 41.5, w: 5, d: 1.8, h: 1.8, cor: '#e9e9e4' }, { u: 6, v: 41.5, w: 5, d: 1.8, h: 1.8, cor: '#e9e9e4' },
-    { u: 23, v: 41.5, w: 13, d: 1.8, h: 1.8, cor: '#2b2d33' }
+    /* o prédio da coberta, por fora: a parede entre as nervuras, as faixas de janela e o letreiro do clube, das fotos */
+    bl(2, 80.6, 77, 1.6, 18.6, '#dedcd5'), ...[3, 7, 11].map(y => bl(2, 81.5, 75, 0.2, 1.7, '#3a3d44', { y })), bl(2, 82, 0.3, 66, 2.6, '#e9e9e4', { y: 15, giro: 90, texto: 'A. A. INTERNACIONAL', corTexto: '#17181b', textoFace: true, textoLargura: 0.94, textoAltura: 0.7 }), bl(2, 76.6, 62, 3, 2.6, '#3f4449', { y: 13.8, cobertura: true }), bl(47, 78.6, 13, 5, 3, '#a89b86', { y: 11.4 }),
+    /* a viga dos refletores, em quatro postes, com a fileira de lâmpadas */
+    bl(4, -77.6, 75, 1.4, 1.6, '#55585c', { y: 23.4 }), ...Array.from({ length: 36 }, (_, i) => bl(-32.4 + i * 2.1, -77, 1, 0.5, 1, '#f0eee6', { y: 25 })), ...[-33, -8, 17, 41].map(u => bl(u, -77.6, 1.2, 1.2, 23.4, '#55585c')),
+    /* as três torres de escada, os bares em arco e as marquises do portão do leste */
+    ...torre(-109.4, -0.6, 9.4, 21, true), ...torre(110.4, 1.4, 9.4, 21, true), ...torre(2.4, -83.6, 21.6, 8.6, false), bl(-17.6, -82.4, 18.4, 5.6, 3.2, '#efede8'), bl(13.6, -81.4, 2, 4.4, 3.2, '#efede8'), bl(108.6, 13, 6, 2.4, 3, '#efede8'), bl(108.6, -10.6, 6, 2.4, 3, '#efede8'),
+    ...arco(at(-104, -44), at(-92, -61), 1.6), ...arco(at(-86, -67), at(-50, -80), 1.6), ...arco(at(55, -80), at(91, -64), 1.6), ...arco(at(107, -33), at(107, -14), 1.6),
+    /* os bancos de reserva, do lado da coberta; as placas e o portão da pista */
+    ...[[-34, 14, '#2b2d33'], [-16.4, 5, '#e6e4dd'], [-9.2, 5, '#e2b7a6'], [0.4, 4.4, '#2b2d33'], [7.4, 5, '#e6e4dd'], [23.6, 12, '#2b2d33']].flatMap(([u, w, c]) => [bl(u, 41, w, 1.8, 0.2, c, { y: 2 }), bl(u, 41.9, w, 0.15, 2, '#8f8d88')]), ...[[-73.6, 19, 6], [-73.6, -18, 4], [-72.6, -29, 5], [70.6, -12, 6]].map(([u, v, d]) => bl(u, v, 0.4, d, 0.9, '#efe3dc'))
   ],
   entorno: [
-    /* em cima (oeste): o estacionamento; embaixo (leste): o pátio; em volta, o morro gramado, a avenida e as árvores */
-    { tipo: 'estacionamento', u: 10, v: 108, w: 110, d: 24, cheio: 0.12 }, { tipo: 'grama', u: 0, v: -112, w: 110, d: 26, cor: '#77746e' },
-    { tipo: 'rua', de: [-150, 130], ate: [150, 130], larg: 12 }, { tipo: 'rua', de: [148, 130], ate: [148, -130], larg: 12 },
-    { tipo: 'arvores', u: 128, v: 70, w: 20, d: 50, n: 12 }, { tipo: 'arvores', u: -122, v: -70, w: 20, d: 50, n: 10 }, { tipo: 'arvores', u: 60, v: -104, w: 60, d: 10, n: 8 },
-    { tipo: 'grama', u: -128, v: -108, w: 22, d: 20, cor: '#c9b18a' }
+    { tipo: 'ruas', cor: '#6d6a69', lista: [[13, [[-200, 96], [-160, 124], [-110, 137], [0, 139], [84, 136], [124, 112], [146, 76], [152, 30], [156, -30], [140, -78], [112, -116], [90, -132], [-20, -127], [-110, -124], [-200, -104]]], [10, [[128, 84], [128, -20], [124, -56], [106, -84], [76, -99], [40, -104], [-60, -106], [-130, -104], [-160, -88], [-158, -72], [-128, -72], [-96, -88], [-66, -104]]]] },
+    { tipo: 'estacionamento', u: 2, v: 112, w: 84, d: 34, cheio: 0.14, cor: '#77706a' }, { tipo: 'piso', pts: [[-46, -106], [-26, -87], [14, -88], [24, -106]], padrao: 'liso', cor: '#7f7973' }, { tipo: 'piso', pts: [[104, 8], [126, 8], [126, -40], [108, -40]], padrao: 'liso', cor: '#837b72' }, { tipo: 'piso', pts: [[-158, 60], [-150, 104], [-124, 120], [-84, 116], [-112, 90], [-118, 48]], padrao: 'liso', cor: '#b39b7e' }, { tipo: 'piso', pts: [[-160, 14], [-134, 14], [-124, -30], [-126, -48], [-158, -48]], padrao: 'liso', cor: '#a98f74' }, { tipo: 'piso', pts: [[-147, -74], [-140, -100], [-118, -100], [-112, -82]], padrao: 'liso', cor: '#d3b98a' }, { tipo: 'piso', pts: [[-112, -86], [-118, -100], [-98, -100], [-98, -90]], padrao: 'liso', cor: '#6a6f96' },
+    { tipo: 'arvores', u: 90, v: 76, w: 34, d: 26, n: 14 }, { tipo: 'arvores', u: 112, v: 38, w: 12, d: 36, n: 8 }, { tipo: 'arvores', u: -56, v: 122, w: 28, d: 24, n: 14 }, { tipo: 'arvores', u: -110, v: 132, w: 110, d: 8, n: 26 }, { tipo: 'arvores', u: 138, v: 92, w: 18, d: 40, n: 16 }, { tipo: 'arvores', u: 140, v: 10, w: 12, d: 90, n: 14 }, { tipo: 'arvores', u: -58, v: -115, w: 46, d: 12, n: 20 }, { tipo: 'arvores', u: 26, v: -114, w: 44, d: 14, n: 18 }, { tipo: 'arvores', u: 80, v: -90, w: 60, d: 8, n: 10 }, { tipo: 'arvores', pts: [[-110, -54, 7], [-114, -46, 6], [-104, -78, 5], [-130, -62, 6], [-150, -64, 5], [78, 106, 6], [32, -88, 4], [38, -85, 3], [-66, -96, 5], [146, -26, 5]] },
+    { tipo: 'casas', u: 176, v: 90, nu: 2, nv: 5, passo: 15 }, { tipo: 'casas', u: 180, v: 0, nu: 2, nv: 5, passo: 15 }, { tipo: 'casas', u: 166, v: -96, nu: 2, nv: 3, passo: 15 }
   ],
-  /* (escolhas minhas, sem fonte: não achei mapa de setores) a Interror em cima do INTER, no meio do lado leste, e a visitante
-     na curva sul (à esquerda); os outros bondes da casa na curva norte e ao lado da coberta */
-  jogo: { mandante1: [255, 285], mandante2: [-15, 15], mandante3: [112, 135], visitante: [165, 195], tunelMandante: 270, tunelVisitante: 180, folgaPM: 5,
-          fracao: { mandante1: 0.3, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a torre do leste, na viga dos refletores; a casa 2, a torre do norte; a
+     visitante, a torre do sul. Pra sessão dos arredores */
+  entradas: { rumo: 341.2, centro: [-22.555397, -47.385088], meioDoCampo: [-1.2, 0.5], pontos: [{ k: 'entrada', de: 'inter-de-limeira', u: 3, v: -92 }, { k: 'entrada', de: 'inter-de-limeira', u: 118, v: 1 }, { k: 'entrada', de: 'visitante', u: -117, v: -1 }] },
+  jogo: { mandante1: [255, 285], mandante2: [-15, 15], mandante3: [116, 136], visitante: [165, 195], tunelMandante: 270, tunelVisitante: 180, folgaPM: 5,
+          fracao: { mandante1: 0.5, mandante2: 0.55, mandante3: 0.55, visitante1: 0.55, visitante2: 0.6, visitante3: 0.5 },
           torcidas: { interror: 'mandante1' } }
 };

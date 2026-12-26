@@ -55,3 +55,4 @@
 | Alfredo de Castilho | (3; -94), o portal da avenida | (63; 55), a passagem do canto leste | (118; 6), a rua do sudeste | leitura minha |
 | Jayme Cintra | (-4; -84), o portão do leste | (28; 60), o estacionamento do oeste | (110; 14), a curva do norte | leitura minha |
 | Limeirão | (3; -92), a torre do leste | (118; 1), a torre do norte | (-117; -1), a torre do sul | leitura minha |
+| Bruno Daniel | (-36; 108), o pátio de trás da grande | (84; 80), o estacionamento do noroeste | (80; -78), a rua do leste | leitura minha |
