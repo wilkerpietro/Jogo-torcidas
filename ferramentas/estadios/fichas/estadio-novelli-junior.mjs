@@ -14,6 +14,8 @@
      com as pontas dobradas a 45 graus, de cadeira clara.
    · EMBAIXO (leste), a CENTRAL, em dois lances: o de baixo e, atrás do
      corredor, o de cima, com o ITUANO escrito em cadeira escura.
+   CONFERIDO em 26/12/2026 no satélite de perto: o rumo é o certo (o mapa aponta pro campo de treino vizinho), e o que mudou foi o escudo, as escadas
+   dos dois fundos, o placar e a volta do estádio.
    OS ACESSOS: nenhuma boca de vomitório aparece; ficou sem. */
 const VM = '#c8473f', VM2 = '#bb4038', PT = '#2b2d33', BR = '#e3ddd0', ESC = '#e9d9d3';
 const RAD = Math.PI / 180;
@@ -29,15 +31,20 @@ const CAD = (de, ate, mais) => ({ de, ate, cor: VM, cor2: VM2, padrao: 'mosaico'
    `lado`: +1 a do norte (à direita), -1 a do sul; `vfim`: onde o lance reto acaba; `k`: a fundura; `dobra`: os graus;
    `comp`: o comprimento da ponta, pela frente; `cor`: a cadeira da ponta. */
 const R0 = 2;
+/* O ESCUDO nas cadeiras (26/12/2026, pelo satélite de perto; era um retângulo): escuro, de 17 m de largura, com a ponta pro campo e duas faixas
+   claras. `v` atravessado, `f` de 0 na frente a 1 no fundo */
+const ESCUDO = (u, v, f) => { const P = [[0.04, 0], [0.14, 3], [0.28, 7], [0.42, 8.4], [0.54, 7.9], [0.66, 6.3], [0.71, 6.9], [0.8, 7.4], [0.88, 6.4], [0.92, 0]]; let w = 0; for (let i = 0; i < P.length - 1; i++) if (f >= P[i][0] && f < P[i + 1][0]) w = P[i][1] + (P[i + 1][1] - P[i][1]) * (f - P[i][0]) / (P[i + 1][0] - P[i][0]);
+  const x = Math.sign(u) * v; if (Math.abs(x) >= w) return null; if (x > -5.6 && x < -3.8 && f > 0.2 && f < 0.66) return '#e6b9b2'; if (x > 3.2 && x < 5 && f > 0.2 && f < 0.4) return '#e6b9b2'; if (x > 2.4 && x < 5.4 && f > 0.72 && f < 0.82) return '#eeeae4'; return PT; };
 const naDobra = (lado, sv, vfim, fi) => [lado * (87.5 - R0 + R0 * Math.cos(fi * RAD)), sv * (vfim + R0 * Math.sin(fi * RAD))];
 const angDe = (lado, [u, v]) => A(u, v) - (lado > 0 && v < 0 ? 360 : 0);
 const FUNDO = (lado, vfim, k, h, dobra, cor, cor2) => {
   const a = v => angDe(lado, [lado * 87.5, v]), base = { fora: C(k), h, paredeAtras: true, corFachada: '#d9d6cc' };
-  const o = lado > 0 ? [-vfim, -7, 7, vfim] : [vfim, 7, -7, -vfim];
+  const o = [-vfim, -26, -16.5, 0, 16.5, 26, vfim].map(v => -lado * v).map(v => -v);
   const leque = sv => { const x = [a(sv * vfim), angDe(lado, naDobra(lado, sv, vfim, dobra))].sort((p, q) => p - q);
     return { de: x[0], ate: x[1], dentro: { a: 87.5, b: vfim + R0, r: R0 }, fora: { a: 87.5 + k, b: vfim + R0 + k, r: R0 + k }, h, cor, cor2, padrao: 'mosaico', mistura: 0.3, celula: 0.045, corredor: 0,
       vomitorios: false, paredeAtras: true, corFachada: '#d9d6cc' }; };
-  return [CAD(a(o[0]), a(o[1]), base), CAD(a(o[1]), a(o[2]), { ...base, padrao: 'fracoes', fracoes: [[0.22, VM], [0.78, PT], [1, VM]], corredor: 0 }), CAD(a(o[2]), a(o[3]), base), leque(1), leque(-1)]; };
+  const vs = lado > 0 ? o : o.slice().sort((p, q) => q - p);
+  return [...vs.slice(0, -1).map((v, k) => CAD(a(v), a(vs[k + 1]), { ...base, corredor: 0, celula: 0.6, escadaNaBorda: k > 0, larguraEscada: k ? 1.3 : 0, ...(k === 2 || k === 3 ? { pintaEm: ESCUDO } : {}) })), leque(1), leque(-1)]; };
 /* o trecho reto de uma ponta, depois da dobra */
 const PONTA = (lado, sv, vfim, k, h1, dobra, comp, cor, cor2) => { const p = naDobra(lado, sv, vfim, dobra), c = Math.cos(dobra * RAD), n = Math.sin(dobra * RAD);
   return { u: p[0] - lado * n * comp / 2, v: p[1] + sv * c * comp / 2, ang: Math.atan2(sv * n, lado * c) / RAD, comp, prof: k, h: [1.5, h1], cor, cor2, padrao: 'mosaico', mistura: 0.3, corredor: 0, corredorFrente: 0,
@@ -86,21 +93,27 @@ export default {
   blocos: [
     /* o prédio de trás da coberta e o bloco das cabines */
     { u: 6, v: 66.5, w: 147, d: 7, h: 10, cor: '#3a3d44' }, { u: 29, v: 73.5, w: 43, d: 7, h: 9, cor: '#4a4d54' },
+    /* o placar escuro no alto da arquibancada do norte, em cima do escudo */
+    { u: 112, v: 0, w: 2, d: 15, h: 5.4, y: 12.4, cor: '#2a2d35' }, { u: 110.9, v: 0, w: 0.2, d: 13.6, h: 4.2, y: 13, cor: '#3b4150' },
     /* os bancos de reserva vermelhos, do lado da coberta */
     { u: -11, v: 42, w: 9, d: 2.2, h: 2, cor: '#c8473f' }, { u: 2, v: 42, w: 4, d: 2.2, h: 2, cor: '#c8473f' }, { u: 14, v: 42, w: 9, d: 2.2, h: 2, cor: '#c8473f' }
   ],
   entorno: [
-    /* em cima (oeste): o pátio, as piscinas do clube e o prédio de telha */
-    { tipo: 'piscina', u: 71, v: 91, w: 15, d: 12 }, { tipo: 'piscina', u: 101, v: 91, w: 24, d: 12 }, { tipo: 'predio', u: -93, v: 84, w: 18, d: 22, h: 6, cor: '#d9a070' },
-    /* à esquerda (sul): o campo de treino; embaixo (leste): a rua, as árvores e a rotatória */
-    { tipo: 'grama', u: -128, v: 0, w: 30, d: 110, cor: '#4f8a52' }, { tipo: 'rua', de: [-130, -86], ate: [60, -86], larg: 9 }, { tipo: 'arvores', u: 0, v: -80, w: 100, d: 8, n: 16 },
-    { tipo: 'rua', de: [60, -86], ate: [125, -100], larg: 14 },
-    /* à direita (norte): o ginásio redondo */
-    { tipo: 'cupula', u: 143, v: 5, r: 22, h: 9, cor: '#dcdcd6', cor2: '#c9c9c4' }
+    /* em cima (oeste): o pátio, as piscinas do clube, o prédio de telha e os campos; à esquerda (sul), o campo de treino */
+    { tipo: 'piscina', u: 71, v: 96, w: 15, d: 22 }, { tipo: 'piscina', u: 102, v: 98, w: 26, d: 21 }, { tipo: 'predio', u: -94, v: 88, w: 19, d: 34, h: 6, cor: '#c98a5a', cor2: '#dcd3c4' }, { tipo: 'predio', u: -96, v: 122, w: 14, d: 30, h: 6, cor: '#c9764a', cor2: '#dcd3c4' }, { tipo: 'estacionamento', u: -66, v: 104, w: 34, d: 44, cheio: 0.3, cor: '#a39c90' },
+    { tipo: 'grama', u: 4, v: 110, w: 94, d: 54, cor: '#6f7a4c' }, { tipo: 'grama', u: -148, v: -6, w: 70, d: 112, cor: '#4a7a50' }, { tipo: 'grama', u: -150, v: 104, w: 72, d: 72, cor: '#4a7a50' },
+    /* embaixo (leste): a rua, as árvores, a rotatória e as casas */
+    { tipo: 'ruas', cor: '#66656a', lista: [[11, [[-200, -60], [-60, -72], [60, -80]]], [26, [[62, -80], [82, -70], [102, -82], [104, -104], [84, -118], [64, -108], [62, -80]]], [10, [[104, -78], [150, -40], [200, 0]]], [9, [[106, -96], [220, -92]]]] },
+    { tipo: 'grama', u: 83, v: -94, w: 14, d: 14, cor: '#5f7f4a' }, { tipo: 'arvores', u: 14, v: -76, w: 100, d: 6, n: 24 }, { tipo: 'arvores', u: 30, v: -106, w: 44, d: 46, n: 34 }, { tipo: 'casas', u: 142, v: -62, nu: 3, nv: 2, passo: 14 }, { tipo: 'casas', u: 142, v: -116, nu: 4, nv: 2, passo: 14 }, { tipo: 'casas', u: -84, v: -108, nu: 8, nv: 3, passo: 14 },
+    /* à direita (norte): o ginásio redondo e as árvores */
+    { tipo: 'cupula', u: 147, v: 5, r: 23, h: 9, cor: '#dcdcd6', cor2: '#c9c9c4' }, { tipo: 'arvores', pts: [[120, 42, 6], [126, 38, 5], [122, -30, 7], [130, -26, 6], [138, -28, 6]] }
   ],
   /* pelo mapa de setores: a Galoucura do Ituano na Arquibancada Ituano (atrás do gol do norte) e a VISITANTE na Arquibancada
      Visitante (atrás do gol do sul); os outros bondes da casa na central e na metade norte da coberta */
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a rotatória do nordeste; a casa 2, o pátio de trás da coberta; a visitante,
+     a rua do leste, no canto da arquibancada dela. Pra sessão dos arredores */
+  entradas: { rumo: 338.3, centro: [-23.2807862, -47.2877077], pontos: [{ k: 'entrada', de: 'ituano', u: 72, v: -68 }, { k: 'entrada', de: 'ituano', u: 88, v: 62 }, { k: 'entrada', de: 'visitante', u: -72, v: -66 }] },
   jogo: { mandante1: [-14, 16], mandante2: [255, 285], mandante3: [50, 72], visitante: [165, 195], tunelMandante: 0, tunelVisitante: 180, folgaPM: 4,
-          fracao: { mandante1: 0.5, mandante2: 0.2, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.5, mandante2: 0.4, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { galoucura_do_ituano: 'mandante1' } }
 };

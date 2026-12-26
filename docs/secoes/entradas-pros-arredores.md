@@ -44,3 +44,5 @@
 | Batistão | (0; -100), o estacionamento do oeste | (88; -68), o pátio do sul | (-30; 95), a avenida do leste | leitura minha |
 | Bento Freitas | (60; -60), a rua da social | (-40; -60), o portão do pátio | (-76; 56), a avenida do canal | leitura minha |
 | Centenário | (0; -62), a avenida do leste | (-66; 70), o pátio do sudoeste | (66; 84), o portão 10, na rua das sociais | visitante: fonte pública; o resto, leitura minha |
+| Willie Davids | (0; -108), a escadaria do leste | (-118; 24), o portal do sul | (116; -40), a rampa do norte | leitura minha |
+| Novelli Júnior | (72; -68), a rotatória | (88; 62), o pátio de trás da coberta | (-72; -66), a rua do leste | leitura minha |
