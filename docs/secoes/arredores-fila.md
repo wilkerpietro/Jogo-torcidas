@@ -24,3 +24,8 @@ Nos três, a cena de fora foi assada com a ficha antiga: regravar quando chegar 
 - **Serrinha** (nova, a casa do Goiás): o dono não marcou; as entradas são leitura da sessão dos estádios.
 - **O Serra Dourada sai da fila**: o dono disse, na sessão dos estádios, "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora".
 - Em São Januário e no Nilton Santos a cena de fora ainda é a da ficha antiga; a da Serrinha foi gravada com os arredores padrão.
+
+**Mais quinze avisados às 04:35 UTC de 26/12** (as entradas, o rumo, o centro e, onde precisa, o meio do campo na chave `entradas` de cada ficha):
+- **A cena de fora tem de ser regravada**, porque o rumo ou a planta mudou: Morumbi, Germano Krüger, Zama Maciel (a planta antiga estava trocada), Joaquim Portugal, Estádio do Café e
+  Vila Capanema.
+- **Os outros**: Arena Condá, Nabi Abi Chedid, Alfredo Jaconi, Independência, Arena Pantanal, Rei Pelé, Santa Cruz (Ribeirão), Bernardo Rubinger e Jonas Duarte.
