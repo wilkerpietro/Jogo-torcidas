@@ -33,3 +33,6 @@
 | Estádio do Café | (4; -118), o pátio do leste | (-112; -28), a rua do sul | (-52; -112), a ponta sudeste | leitura minha |
 | Rei Pelé | (120; -124), a rampa da direita | (-115; -123), a rampa da esquerda | (96; 86), a ponta da reta | leitura minha |
 | Joaquim Portugal | (-60; 44), a rua de cima | (-57; -37), o canto de baixo | (52; 42), o canto de cima à direita | leitura minha |
+| Santa Cruz (Ribeirão) | (60; -112), a praça da nova | (-20; 108), o pátio do oeste | (140; 6), a avenida do norte | leitura minha |
+| Germano Krüger | (80; -40), a portaria da esquina | (83; 60), o portão da avenida | (-44; -88), a rua de baixo | leitura minha |
+| Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
