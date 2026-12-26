@@ -29,3 +29,5 @@
 | Nabi Abi Chedid | (55; 58), a entrada do leão | (72; -44), o canto da listrada | (-96; 4), o portão VISITANTE | leitura minha, pelas fotos |
 | Alfredo Jaconi | (-80; 50), a esquina da loja | (-80; -34), o canto de baixo da rua | (76; 56), o portão 5 | leitura minha |
 | Independência | os portões 1 a 6 | (os mesmos) | o portão 8, na Rua Ismênia Tunes | já estavam na chave `arredores` da ficha |
+| Arena Pantanal | o portão D, no sul | o B e o F, nas laterais | o portão I, no norte | já estavam na ficha, pelo mapa do clube |
+| Estádio do Café | (4; -118), o pátio do leste | (-112; -28), a rua do sul | (-52; -112), a ponta sudeste | leitura minha |
