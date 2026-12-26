@@ -28,7 +28,6 @@ export default {
   chao: { cor: '#77746e' }, campo: { corMargem: '#4f9353' },
   corMureta: AZ, muro: { cor: AZ }, alambrado: { h: 1.9, cor: '#dfe0e2', corTela: '#dfe0e2', opacidade: 0.1, corBase: AZ, limiar: 1 },
   aneis: [
-    { dentro: { a: 53.4, b: 35, r: 0.5 }, fora: { a: 56.8, b: 38.6, r: 1 }, h: [0.12, 0.12], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#4f9353', semParede: true }] },
     { dentro: { a: 56.8, b: 38.6, r: 1 }, fora: TERRENO, h: [0.12, 0.12], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#8d8a88' }] },
     { dentro: LAT(OV), fora: LAT(53), reto: true, h: [1.5, 5.6], trechos: [
       /* EM CIMA: a arquibancada da direita, a tribuna e a da esquerda */

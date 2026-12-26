@@ -43,7 +43,7 @@ export default {
   id: 'estadio-bernardo-rubinger-de-queiroz', nome: 'Bernardo Rubinger de Queiroz', clubes: ['mamore'], norte: 359.6, vazado: 0.25, folga: 22,
   chao: { cor: '#77754f' }, campo: { corMargem: '#55934f' }, corMureta: '#8d9a90', alambrado: { h: 2, cor: '#3d7a56', corTela: '#7d9a88', opacidade: 0.12, corBase: MV, limiar: 1 }, muro: { cor: MV },
   aneis: [
-    { dentro: { a: 53.4, b: 35, r: 0.5 }, fora: PE0, h: [0.12, 0.12], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#5b9558', semParede: true }] },
+    { dentro: OFFSET(PE0, -1.4, 56, 40), fora: PE0, h: [0.12, 0.12], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#5b9558', semParede: true }] },
     { dentro: PE0, fora: FIM, h: [1.2, 7], trechos: [...LANCE, { de: FO, ate: FE, tipo: 'passagem', normal: true, cor: '#7f8a5c', fora: FRENTE_C, semParede: true }, { de: FE, ate: DIV[0].a + 360, tipo: 'vazio' }] },
     /* os degraus debaixo das cabines; a laje larga atrás do fundo norte e a calçada do leste */
     { dentro: FRENTE_C, fora: FUNDO_C, h: [0.6, 2.8], trechos: [{ de: C0, ate: C1, normal: true, fileiras: 5, cor: '#6a6b60', cor2: '#5f6056', padrao: 'mosaico', mistura: 0.3, semCadeiras: true, corredor: 16, corEscada: '#c9c6bc', vomitorios: false, corFachada: '#4d4a45' }, { de: C1, ate: C0 + 360, tipo: 'vazio' }] },
