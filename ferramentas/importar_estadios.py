@@ -35,6 +35,10 @@ APELIDOS = {
 # A lotacao de verdade de estadio que nenhum clube da planilha aponta, e
 # que o legado traz com numero de preenchimento. So entra aqui o que se
 # sabe. (O Serra Dourada saiu daqui em 25/12/2026, com o estádio.)
+# o clássico que tem casa própria, seja quem for o mandante: o Re-Pa no Mangueirão
+CLASSICOS = {
+    'mangueirao': [['remo', 'paysandu']],
+}
 CAPACIDADE = {
 }
 
@@ -107,6 +111,8 @@ NOVOS = [
     # Marista) e o OBA no Setor Leste Universitário (o vizinho Vila Nova).
     {'nome': 'Serrinha', 'mapa': 'goiania', 'bairro': 'Setor Marista'},
     {'nome': 'OBA', 'mapa': 'goiania', 'bairro': 'Vila Nova'},
+    # 26/12/2026, o dono: o Paysandu joga em casa na Curuzu (no Marco).
+    {'nome': 'Curuzu', 'mapa': 'belem', 'bairro': 'Marco'},
     # 17/11/2026, o dono: "Vamos pro estádio do Sousa, ele vai ter estádio próprio agora" — o Sousa sai do Almeidão e manda no Marizão.
     {'nome': 'Marizão', 'mapa': 'paraiba', 'bairro': 'Sousa'},
     # 17/11/2026, o dono lista o Frei Epifânio entre os estádios que faltam — o Imperatriz sai do Castelão de São Luís e manda nele.
@@ -228,6 +234,8 @@ def main():
         }
         if apelidos:
             reg['apelidos'] = apelidos
+        if eid in CLASSICOS:
+            reg['classicos'] = CLASSICOS[eid]
         saida.append(reg)
 
     linhas = [

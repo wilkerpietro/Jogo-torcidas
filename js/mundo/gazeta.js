@@ -28,7 +28,7 @@ TO.gazeta = (function(){
 
   const COMP = ()=>TO.competicoes;
   const nome    = id => (M().time(id)||{}).nome || id;
-  const estadio = id => (M().time(id)||{}).estadio || '';
+  const estadio = (casa, fora) => M().estadioDoJogo(casa, fora).nome;
   const mapaDe  = id => (M().time(id)||{}).mapa;
   const saldo   = j => Math.abs(j.gc - j.gf);
   const gols    = j => j.gc + j.gf;
@@ -253,7 +253,7 @@ TO.gazeta = (function(){
                    pB: temPen(topo) ? Math.min(topo.pen.c, topo.pen.f) : '',
                    comp: dArt(topo.comp), rod: topo.rod,
                    dComp: dComp(topo.comp), pelComp: pelComp(topo.comp),
-                   est: estadio(topo.c), noEst: noEst(estadio(topo.c)),
+                   est: estadio(topo.c, topo.f), noEst: noEst(estadio(topo.c, topo.f)),
                    N: jogos.length, Gdia: totalGols};
     const H = MOLDES.manchete;
     const forceD = temPen(topo) ? 'penaltis'
@@ -272,7 +272,7 @@ TO.gazeta = (function(){
       : !A ? O.empate[0]
       /* ("o placar mais largo" só quando é) */
       : jogos.some(j=>saldo(j) > saldo(topo)) || (jogos.length >= 8 && saldo(topo) < 3) ? O.diaCheio[0]
-      : !estadio(topo.c) ? O.semEstadio[0]
+      : !estadio(topo.c, topo.f) ? O.semEstadio[0]
       : O.comEstadio[0], vTopo);
 
     /* ---- e o cabeçalho ---- */
@@ -340,7 +340,7 @@ TO.gazeta = (function(){
       textoPraca = encher(P.dois[0], {l1:l(praca[0]), l2:l(praca[1])});
     } else if(praca.length === 1){
       const j = praca[0];
-      const est = estadio(j.c);
+      const est = estadio(j.c, j.f);
       /* sem estádio o molde perde o " {noEst}" — as traduções do
          primeiro molde guardam o marcador com o espaço antes */
       const molde = est ? proxima(P.um, 'praca') : P.um[0].replace(' {noEst}','');

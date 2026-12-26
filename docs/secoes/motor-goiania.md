@@ -13,8 +13,17 @@ Quem joga com os dois não perde dinheiro com a mudança.
 
 **O que ficou.** No desenho da planta de Goiânia, o estádio pintado no Jardim Goiás continua lá, agora sem nome, e a Serrinha e o OBA não aparecem desenhados: a planta é uma imagem assada.
 
-**Pro dono escolher, o Paysandu.** É o único clube em que o nome que o jogo escreve não bate com a cena que abre: em casa ele abre a Curuzu, e o texto diz "Mangueirão", 53 mil lugares. A proposta: escrever Curuzu nos
-jogos dele em casa e manter o Mangueirão no clássico com o Remo, que tem cena própria lá. Não mexi porque em 16/11 a ordem foi "Remo e Paysandu com o mangueirão mesmo".
+## O Paysandu em casa na Curuzu (26/12/2026)
+
+O jogo abria a Curuzu nos jogos do Paysandu em casa e escrevia "Mangueirão". Perguntado se o texto passava a dizer Curuzu, o dono: "Sim". Vale no lugar do "Remo e Paysandu com o mangueirão mesmo" de 16/11/2026.
+
+- O Paysandu manda na **Curuzu**: 16.200 lugares (o número mais repetido na imprensa; uma matéria diz 16.700), no bairro do Marco.
+- O **Re-Pa continua no Mangueirão**, com o mando de qualquer um dos dois. A regra é um dado novo, `classicos`, em `dados/estadios.js`, e quem escreve o nome (`TO.mundo.estadioDoJogo`) é um só pra todas as telas: a agenda,
+  o planejamento, a partida e a Gazeta. Serve pra outro clássico com estádio próprio.
+- O texto diz "na Curuzu", e não "no Curuzu".
+- As fontes e os importadores acompanham.
+
+**Conferido:** um teste novo compara, em todos os clubes, o estádio que o jogo escreve com o da cena que abre. Era só o Paysandu que falhava, e agora nenhum falha.
 
 ## A bateria com os instrumentos modelados (25/12/2026)
 

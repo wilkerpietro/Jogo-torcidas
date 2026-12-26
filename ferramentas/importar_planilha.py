@@ -101,10 +101,11 @@ CLUBE_TROCADO = {
 # Almeidão (que fica só com o Botafogo/PB) e manda no Marizão (o Antônio Mariz, em Sousa).
 # 25/12/2026, o dono: "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora" — o Goiás manda na
 # Serrinha (o Hailé Pinheiro) e o Vila Nova no OBA (o Onésio Brasileiro Alvarenga); o Serra Dourada sai da lista.
+# 26/12/2026, o dono: o Paysandu joga em casa na Curuzu; o clássico com o Remo segue no Mangueirão (`classicos`, em dados/estadios.js).
 ESTADIO_CORRIGIDO = {
  'sao-bernardo':'Estadio Primeiro de Maio','santo-andre':'Estadio Bruno Daniel','sao-caetano':'Estadio Anacleto Campanella',
  'amazonas':'Carlos Zamith','manaus':'Carlos Zamith',
- 'remo':'Mangueirao','paysandu':'Mangueirao','aguia-de-maraba':'Zinho de Oliveira','tuna-luso':'Estádio do Souza',
+ 'remo':'Mangueirao','paysandu':'Curuzu','aguia-de-maraba':'Zinho de Oliveira','tuna-luso':'Estádio do Souza',
  'atletico-mineiro':'Arena MRV','ceilandia':'Bezerrão','paulista-de-jundiai':'Jayme Cintra','uniao-rondonopolis':'Dutrinha',
  'athletico':'Arena da Baixada','avai':'Estadio da Ressacada','barra':'Estadio da Ressacada',
  'goias':'Serrinha','vila-nova':'OBA','atletico-go':'Antonio Accyoly',
