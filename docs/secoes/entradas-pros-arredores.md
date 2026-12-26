@@ -56,3 +56,4 @@
 | Jayme Cintra | (-4; -84), o portão do leste | (28; 60), o estacionamento do oeste | (110; 14), a curva do norte | leitura minha |
 | Limeirão | (3; -92), a torre do leste | (118; 1), a torre do norte | (-117; -1), a torre do sul | leitura minha |
 | Bruno Daniel | (-36; 108), o pátio de trás da grande | (84; 80), o estacionamento do noroeste | (80; -78), a rua do leste | leitura minha |
+| Albertão | (-20; -138), debaixo da marquise | (-126; 8), o pátio da curva da esquerda | (108; 60), a rua de trás das casas | leitura minha |
