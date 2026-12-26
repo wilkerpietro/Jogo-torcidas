@@ -54,3 +54,4 @@
 | Anacleto Campanella | (104; -4), o portão do norte | (38; -76), o pátio do leste | (-104; -6), o portão do sul | leitura minha |
 | Alfredo de Castilho | (3; -94), o portal da avenida | (63; 55), a passagem do canto leste | (118; 6), a rua do sudeste | leitura minha |
 | Jayme Cintra | (-4; -84), o portão do leste | (28; 60), o estacionamento do oeste | (110; 14), a curva do norte | leitura minha |
+| Limeirão | (3; -92), a torre do leste | (118; 1), a torre do norte | (-117; -1), a torre do sul | leitura minha |
