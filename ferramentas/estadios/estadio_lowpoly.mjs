@@ -1735,6 +1735,12 @@ export function construir(THREE, ficha) {
     g.translate(0, 0, -es / 2); const m = sombra(new THREE.Mesh(g, mat(lm.cor || '#b5b1a6', { flatShading: true })));
     m.position.set(lm.de[0], 0, -lm.de[1]); m.rotation.y = Math.atan2(lm.ate[1] - lm.de[1], lm.ate[0] - lm.de[0]); cena.add(m);
   }
+  /* ---- AS LONAS (a tenda de três picos do Independência, 26/12/2026): uma superfície curva dada por uma malha de pontos, `lonas: [{
+     malha: [[[u, v, altura], ...], ...], cor, cor2, cobertura }]` (`cor2`: a das fatias alternadas; `cobertura: true` sai
+     transparente na vista de cima, como os telhados) ---- */
+  for (const ln of ficha.lonas || []) { const Ln = Malha(), M = ln.malha;
+    for (let i = 0; i < M.length - 1; i++) for (let j = 0; j < M[i].length - 1; j++) Ln.quad(P(...M[i][j]), P(...M[i + 1][j]), P(...M[i + 1][j + 1]), P(...M[i][j + 1]), i % 2 && ln.cor2 ? ln.cor2 : ln.cor || '#e6e0d2');
+    if (!Ln.vazia) (ln.cobertura ? coberturas : cena).add(Ln.malha()); }
   /* ---- OS ANÉIS DE PERFIL (o Maracanã; dono, 24/12/2026, com cinco fotos de fora: "Que visão esquisita da fachada externa do
      Maracanã é essa"): um desenho no plano do raio, `pontos: [[pra fora do contorno, altura], ...]`, varrido em volta do estádio
      inteiro — no Maracanã, a viga reta onde as colunas encostam e a viga redonda do alto, por cima dela.
