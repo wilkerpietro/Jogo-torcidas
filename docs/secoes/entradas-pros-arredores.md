@@ -40,3 +40,5 @@
 | Zama Maciel | (76; 46), a portaria da avenida do norte | (20; -50), a rua do leste | (-80; 34), a avenida do sul | leitura minha |
 | Jonas Duarte | (-100; 4), o portão da curva do sul | (0; 78), a calçada da social | (96; -24), o portão do norte | leitura minha |
 | Primeiro de Maio | (22; -62), a rua de baixo | (94; -62), a portaria da esquina | (-96; 34), a esquina atrás do gol | leitura minha |
+| Arena Joinville | (0; -76), o pátio de terra | (78; 74), o acesso do oeste | (106; 4), a avenida do norte | leitura minha |
+| Batistão | (0; -100), o estacionamento do oeste | (88; -68), o pátio do sul | (-30; 95), a avenida do leste | leitura minha |
