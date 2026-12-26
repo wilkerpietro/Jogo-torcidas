@@ -25,3 +25,4 @@
 | Serrinha | (92; -47), o portão do tobogã | (84; 52), a quina das cadeiras | (-104; -43), a ponta da geral, na avenida | leitura minha |
 | Nilton Santos | (-155; -5), a rampa da esquerda | (17; 127), o prédio do oeste | (143; 67), a quina do estacionamento | marcas do dono, no meio do campo novo |
 | Morumbi | (118; 72), o estacionamento do leste | (-43; 113) e (-155; -2), a avenida | (-37; -119), a esplanada do oeste | marcas do dono |
+| Arena Condá | (95; 5), o prédio da rua | (66; 80), o vão da praça | (-90; -52), o canto oposto | leitura minha |
