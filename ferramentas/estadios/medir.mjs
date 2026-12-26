@@ -50,3 +50,8 @@ export const letraEm = (c, x, y) => { const g = L5[c]; if (!g || x < 0 || x >= 1
 export const PATIO = (lados, [u0, u1, v0, v1]) => ({ forma: 'raios', a: u1, b: v1, raios: Array.from({ length: 720 }, (_, i) => { const g = i / 2, c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180);
   const l = lados.find(([de, ate]) => { const x = (((g - de) % 360) + 360) % 360; return x <= ate - de; });
   const r = l ? (l[3] + Math.sign(l[3]) * 0.15) / (l[2] === 'u' ? c : s) : Math.min(c > 1e-9 ? u1 / c : c < -1e-9 ? u0 / c : 1e9, s > 1e-9 ? v1 / s : s < -1e-9 ? v0 / s : 1e9); return Math.round(r * 100) / 100; }) });
+/* O CONTORNO DESLOCADO em esquadro: cada ponto da beira de `c` andando `d` metros pra fora (negativo, pra dentro). `foraDe` dá um ponto só */
+export const foraDe = (c, ang, d) => { const [x, y] = noAng(c, ang), p = noAng(c, ang - 2), q = noAng(c, ang + 2), L = Math.hypot(q[0] - p[0], q[1] - p[1]); return [x + (q[1] - p[1]) / L * d, y - (q[0] - p[0]) / L * d]; };
+export const OFFSET = (c, d, a, b) => POLI(Array.from({ length: 180 }, (_, i) => foraDe(c, i * 2, typeof d === 'function' ? d(i * 2) : d)), a, b);
+/* os pontos de um contorno, de `passo` em `passo` graus (pra uma chapa ou um furo) */
+export const pontosDe = (c, passo = 3) => Array.from({ length: Math.round(360 / passo) }, (_, i) => noAng(c, i * passo));

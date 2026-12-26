@@ -4,7 +4,6 @@
    Medidas em metros, tiradas das fotos de satélite e aéreas de referência. */
 const VERM = '#c8102e', PRETO = '#18181a', BRANCO = '#f1f0ea', AMARELO = '#e8c020';
 const E = (a, b) => ({ a, b, forma: 'elipse' });
-const MOR_V = '#c9373b', MOR_V2 = '#b32d31';
 const ROM_V = '#c3cf9c', ROM_V2 = '#b2c088';
 /* o arco da abóbada do Romeirão, da treliça da frente ao pé de trás */
 const ROM_ARCO = [[0, 20.5], [0.18, 23], [0.4, 23.6], [0.6, 21.5], [0.78, 17], [0.9, 11], [1, 4.5]];
@@ -625,48 +624,6 @@ export const FICHAS = {
     jogo: { mandante1: [-15, 11], mandante2: [52, 84], mandante3: [320, 342], visitante: [142, 166], tunelMandante: 0, tunelVisitante: 151 }
   },
 
-  /* MORUMBI (São Paulo) — pelas fotos do dono (14/11/2026). Oval sem
-     cobertura, todo de cadeira vermelha: o lance de baixo, a faixa escura dos
-     camarotes (com as duas coberturas azuis nas laterais) e o lance grande de
-     cima com as bocas de concreto; a pista de atletismo e as ondas tricolores
-     atrás dos gols; os quatro pórticos brancos de luz; os telões nas pontas e
-     as piscinas do clube ao lado. Nota do dono: organizada atrás do gol leste,
-     visitante no gol oeste. */
-  'estadio-morumbi': {
-    id: 'estadio-morumbi', alambrado: false, muro: false, nome: 'Morumbi', clubes: ['sao-paulo'], norte: 172.8, folga: 14,
-    chao: { cor: '#8a8984' },
-    campo: { corMargem: '#4c9656', corFosso: '#aaa69a', pista: { dentro: { a: 80, b: 44, r: 44 }, fora: { a: 88, b: 52, r: 52 }, cor: '#b9584a', raias: 6 },
-      ondas: [{ u: 60, amp: 2.6, v: 24, larg: 2.7, cor: '#f1efe8' }, { u: 63.4, amp: 2.6, v: 24, larg: 2.7, cor: '#c8363a' }, { u: 66.8, amp: 2.6, v: 24, larg: 2.7, cor: '#4a4c50' }] },
-    corMureta: '#d6d2c6',
-    aneis: [
-      /* (o lance de baixo sem boca: entra-se pelo anel do meio, atrás dele; no de cima, os acessos são as caixas de concreto
-         — a regra dos cortes, dono, 15/11/2026) */
-      { dentro: { a: 93, b: 57, r: 57 }, fora: { a: 101, b: 65, r: 65 }, h: [1.5, 5.5], fileiras: 8,
-        trechos: [{ de: 0, ate: 360, cor: MOR_V, cor2: MOR_V2, padrao: 'mosaico', mistura: 0.3, corredor: 15, vomitorios: false }] },
-      { dentro: { a: 101, b: 65, r: 65 }, fora: { a: 105, b: 69, r: 69 }, h: [6.6, 7.6], fileiras: 2, corredorFrente: 0, vomitorios: false, semCadeiras: true, passoFileira: 2,
-        trechos: [
-          { de: -58, ate: 58, cor: '#55585c', corredor: 0 },
-          { de: 58, ate: 122, cor: '#55585c', corredor: 0, cobertura: { h: 10.5, larg: 7, avanco: 0.5, cai: 0.8, cor: '#2f58b8', cor2: '#2a4fa6', listras: true, trelica: false, pilares: false, opaca: true } },
-          { de: 122, ate: 238, cor: '#55585c', corredor: 0 },
-          { de: 238, ate: 302, cor: '#55585c', corredor: 0, cobertura: { h: 10.5, larg: 7, avanco: 0.5, cai: 0.8, cor: '#2f58b8', cor2: '#2a4fa6', listras: true, trelica: false, pilares: false, opaca: true } }
-        ] },
-      { dentro: { a: 105, b: 69, r: 69 }, fora: { a: 124, b: 92, r: 90 }, h: [9, 27], fileiras: 26,
-        trechos: [{ de: 0, ate: 360, cor: MOR_V, cor2: MOR_V2, padrao: 'mosaico', mistura: 0.3, corredor: 19, parapeito: 2, vomitorios: false, bocas: { cada: 15, f: 0.22, w: 4.5, d: 5 } }] }
-    ],
-    fachada: { cor: '#d2cec2' },
-    porticos: [{ ang: 38, larg: 46, h: 46 }, { ang: 142, larg: 46, h: 46 }, { ang: 218, larg: 46, h: 46 }, { ang: 322, larg: 46, h: 46 }],
-    blocos: [{ u: 121, v: 0, w: 2.4, d: 26, h: 9, y: 27, cor: '#17181b' }, { u: -121, v: 0, w: 2.4, d: 26, h: 9, y: 27, cor: '#17181b' }],
-    entorno: [
-      { tipo: 'piscina', u: 150, v: 26, w: 16, d: 34 }, { tipo: 'piscina', u: 150, v: -22, w: 18, d: 20 },
-      { tipo: 'quadra', u: 150, v: -62, w: 18, d: 32, cor: '#c9773f' }, { tipo: 'arvores', u: 140, v: 70, w: 30, d: 30, n: 9 },
-      { tipo: 'estacionamento', u: -150, v: -70, w: 26, d: 60 }, { tipo: 'arvores', u: -146, v: 60, w: 24, d: 60, n: 10 },
-      { tipo: 'rua', de: [-200, 104], ate: [200, 104], larg: 9 }, { tipo: 'rua', de: [-200, -104], ate: [200, -104], larg: 9 },
-      { tipo: 'casas', u: -100, v: 124, nu: 9, nv: 2, passo: 13 }, { tipo: 'casas', u: 60, v: 124, nu: 12, nv: 2, passo: 13 },
-      { tipo: 'casas', u: -40, v: -124, nu: 14, nv: 2, passo: 13 }
-    ],
-    jogo: { mandante1: [2, 58], mandante2: [94, 134], mandante3: [161, 201], visitante: [221, 277], tunelMandante: 0, tunelVisitante: 180 }
-  },
-
   /* NEO QUÍMICA ARENA (Corinthians) — pelo satélite e pelas fotos do dono (24/12/2026; a primeira, de 14/11/2026).
      Retangular, o norte à esquerda. O LANCE DE BAIXO dá a volta inteira no campo, sem boca (entra-se pelo corredor de trás);
      atrás do gol norte, o setor das organizadas, de degrau de concreto cinza sem cadeira, a céu aberto, com o telão em cima;
@@ -1085,5 +1042,6 @@ import beiraRio from './fichas/estadio-beira-rio.mjs'; FICHAS[beiraRio.id] = bei
 import oba from './fichas/estadio-oba.mjs'; FICHAS[oba.id] = oba;
 import arruda from './fichas/estadio-arruda.mjs'; FICHAS[arruda.id] = arruda;
 import ilha from './fichas/estadio-ilha-do-retiro.mjs'; FICHAS[ilha.id] = ilha;
+import morumbi from './fichas/estadio-morumbi.mjs'; FICHAS[morumbi.id] = morumbi;
 import curuzu from './fichas/estadio-curuzu.mjs'; FICHAS[curuzu.id] = curuzu;
 import serrinha from './fichas/estadio-serrinha.mjs'; FICHAS[serrinha.id] = serrinha;

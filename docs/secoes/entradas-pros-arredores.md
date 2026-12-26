@@ -24,3 +24,4 @@
 | São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
 | Serrinha | (92; -47), o portão do tobogã | (84; 52), a quina das cadeiras | (-104; -43), a ponta da geral, na avenida | leitura minha |
 | Nilton Santos | (-155; -5), a rampa da esquerda | (17; 127), o prédio do oeste | (143; 67), a quina do estacionamento | marcas do dono, no meio do campo novo |
+| Morumbi | (118; 72), o estacionamento do leste | (-43; 113) e (-155; -2), a avenida | (-37; -119), a esplanada do oeste | marcas do dono |
