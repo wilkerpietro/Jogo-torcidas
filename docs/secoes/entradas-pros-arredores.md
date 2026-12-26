@@ -38,3 +38,4 @@
 | Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
 | Bernardo Rubinger | (18; 78), a rua ao lado da tribuna | (47; -76), a rampa do leste | (-66; -40), a volta do sul | leitura minha |
 | Zama Maciel | (76; 46), a portaria da avenida do norte | (20; -50), a rua do leste | (-80; 34), a avenida do sul | leitura minha |
+| Jonas Duarte | (-100; 4), o portão da curva do sul | (0; 78), a calçada da social | (96; -24), o portão do norte | leitura minha |
