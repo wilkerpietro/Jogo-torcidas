@@ -42,3 +42,5 @@
 | Primeiro de Maio | (22; -62), a rua de baixo | (94; -62), a portaria da esquina | (-96; 34), a esquina atrás do gol | leitura minha |
 | Arena Joinville | (0; -76), o pátio de terra | (78; 74), o acesso do oeste | (106; 4), a avenida do norte | leitura minha |
 | Batistão | (0; -100), o estacionamento do oeste | (88; -68), o pátio do sul | (-30; 95), a avenida do leste | leitura minha |
+| Bento Freitas | (60; -60), a rua da social | (-40; -60), o portão do pátio | (-76; 56), a avenida do canal | leitura minha |
+| Centenário | (0; -62), a avenida do leste | (-66; 70), o pátio do sudoeste | (66; 84), o portão 10, na rua das sociais | visitante: fonte pública; o resto, leitura minha |
