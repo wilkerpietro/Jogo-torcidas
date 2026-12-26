@@ -163,6 +163,14 @@ const REGRAS = {
         const soma = s.despesas.reduce((t, d) => t + d.v, 0); if (Math.abs(soma - s.despesa) > 2) ruins.push(`semana ${s.semana}: as linhas somam ${Math.round(soma)} e a despesa é ${Math.round(s.despesa)}`); }
     }
     return ruins.length ? ruins.slice(0, 4).join('; ') : viagens > 5 ? '' : `só ${viagens} viagens`; },
+  'o estádio que o jogo escreve é o da cena que abre': () => { const n = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(estadio|arena)( d[aeo]s?)? /, '').replace(/[^a-z0-9]/g, '');
+    const LP = TO.dados.estadiosLowPoly, E = TO.estado.E, ruins = [], adv = 'fortaleza';
+    const ver = (casa, fora) => { const id = String(TO.tela.cenaDoEstadio(E, { casaId: casa, foraId: fora })).split('@')[0], nome = TO.mundo.estadioDoJogo(casa, fora).nome;
+      if (LP[id] && n(LP[id].nome) !== n(nome)) ruins.push(`${casa} × ${fora}: escreve ${nome} e abre ${LP[id].nome}`); };
+    for (const t of TO.dados.times) if (t.id !== adv) ver(t.id, adv);
+    ver('remo', 'paysandu'); ver('paysandu', 'remo');
+    if (n(TO.mundo.estadioDoJogo('paysandu', 'remo').nome) !== 'mangueirao') ruins.push('o Re-Pa saiu do Mangueirão');
+    return ruins.slice(0, 6).join('; '); },
   'abrir subsede fora não leva o presidente': () => { const E = TO.estado.E, P = TO.patrimonio, pres = TO.membros.presidente(E); E.dinheiro = 9e6;
     for (const m of E.membros) if (m.cargo === 'diretoria' && m !== pres) m.forca = m.defesa = 20; pres.forca = pres.defesa = 15;
     const o = P.cidadesCandidatas(E)[0]; const r = P.comprar(E, 'filial:' + (o.id || o.cidade || o));

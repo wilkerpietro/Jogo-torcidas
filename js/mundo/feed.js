@@ -728,7 +728,7 @@ TO.feed = (function(){
                  nome:o.nome, grito:grito(o)};
       mensagemDe(E, o.id, _t('Dia de {clube} x {adv}{comp}! A {nome} vai dominar a pista e a arquibancada mostrando que a cidade é nossa. {grito}', P),
         'convocacao', {publico:true, chave:`convoca|${abs}|${o.id}`,
-         arte:{c:g.c, f:g.f, estadio:(M().time(g.c) || {}).estadio || '', hora:g.hora || ''}});
+         arte:{c:g.c, f:g.f, estadio:M().estadioDoJogo(g.c, g.f).nome, hora:g.hora || ''}});
       n++;
     }
   }
@@ -4287,7 +4287,7 @@ TO.feed = (function(){
         tipo: nosso ? 'nosso' : 'praca',
         grupo:{dia:j.dia, chaveJogo, casa:j.casa.id, vis:j.vis.id},
         comp:j.comp, diaN:j.dia, dia:NOME_DIA[j.dia], hora:j.hora || '',
-        estadio: j.casa.estadio || '', passou: passou(j.dia),
+        estadio: M().estadioDoJogo(j.casa.id, j.vis.id).nome, passou: passou(j.dia),
         clubes:[{id:j.casa.id, nome:j.casa.nome, cor:(j.casa.cores||[])[0]||'#888'},
                 {id:j.vis.id, nome:j.vis.nome, cor:(j.vis.cores||[])[0]||'#888'}],
         torcidas: ests.map(x=>({id:x.id, nome:x.nome, cor:corDe(x.id), faixa:x.faixa, hostil:x.hostil, deFora:!!x.deFora})),
@@ -4313,7 +4313,7 @@ TO.feed = (function(){
         linhas.push({
           tipo:'fora', advId:adv.id, cidade: cAdv ? cAdv.nome : (adv.cidade || ''), mapaAdv:adv.mapa,
           comp:g.comp || _t('fora de casa'), diaN:g.dia||6, dia:NOME_DIA[g.dia||6],
-          hora:g.hora || '', estadio:adv.estadio || '', passou:passou(g.dia||6),
+          hora:g.hora || '', estadio:M().estadioDoJogo(adv.id, clube.id).nome, passou:passou(g.dia||6),
           clubes:[{id:adv.id, nome:adv.nome, cor:(adv.cores||[])[0]||'#888'},
                   {id:clube.id, nome:clube.nome, cor:(clube.cores||[])[0]||'#888'}],
           torcidas: alvos.map(a=>({id:a.id, nome:a.nome, cor:corDe(a.id), faixa:a.faixa, hostil:!a.aliada})),
@@ -6487,7 +6487,7 @@ TO.feed = (function(){
       const hoje = {semana:E.data.semana, dia:E.data.dia};
       const p1 = TO.competicoes.posicaoNaTabela(E, nosso.comp, nosso.c, hoje);
       const p2 = TO.competicoes.posicaoNaTabela(E, nosso.comp, nosso.f, hoje);
-      const estadio = (M().time(nosso.c)||{}).estadio || '';
+      const estadio = M().estadioDoJogo(nosso.c, nosso.f).nome;
       /* "no Mineirão" / "en el Mineirão" / "at Mineirão" */
       const noEstadio = estadio ? TO.genero.em('estadio', estadio) : '';
       /* A ETAPA NA FRASE (reformulação do dono, 18/08/2026): grupos

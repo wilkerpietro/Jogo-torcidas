@@ -54,6 +54,14 @@ TO.mundo = (function(){
   const estadio = id => (idxE || (idxE = new Map(EST().map(x=>[x.id,x])))).get(id);
   const estadioDoClube = idClube =>
     EST().find(e=>(e.mandantes||[]).includes(idClube)) || null;
+  /* ONDE É O JOGO: na casa do mandante, menos o clássico que tem estádio próprio (`classicos`, dados/estadios.js: o Re-Pa no
+     Mangueirão, seja de quem for o mando). É o mesmo estádio que a cena abre */
+  function estadioDoJogo(casaId, foraId){
+    const e = EST().find(x=>(x.classicos||[]).some(p=>p.includes(casaId) && p.includes(foraId)));
+    if(e) return {nome:e.nome, capacidade:e.capacidade};
+    const t = time(casaId) || {};
+    return {nome:t.estadio || '', capacidade:t.capacidade};
+  }
 
   function estadiosEm(idMapa){
     const daPraca = EST().filter(e=>e.mapa === idMapa);
@@ -582,7 +590,7 @@ TO.mundo = (function(){
           CLASSES, ZONAS, bairrosDe, bairro, bairroDaSede, multiplicador,
           bairrosPorZona, baseDeRecrutamento,
           torcedoresDoClubeNa, evoluirTorcedores,
-          estadio, estadiosEm, estadioDoClube,
+          estadio, estadiosEm, estadioDoClube, estadioDoJogo,
           TIPOS, valorInicial, statusDoValor, relacaoBase, saoIrmas,
           estiloRelacao, relacoesDe,
           influencia, territorios, ficha, sigla, siglaTorcida, coresDaTorcida,

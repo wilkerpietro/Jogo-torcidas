@@ -34,9 +34,12 @@ APELIDOS = {
 
 # A lotacao de verdade de estadio que nenhum clube da planilha aponta, e
 # que o legado traz com numero de preenchimento. So entra aqui o que se
-# sabe: o Serra Dourada (Goiania) tem uns 50 mil, e o legado diz 35.
+# sabe. (O Serra Dourada saiu daqui em 25/12/2026, com o estádio.)
+# o clássico que tem casa própria, seja quem for o mandante: o Re-Pa no Mangueirão
+CLASSICOS = {
+    'mangueirao': [['remo', 'paysandu']],
+}
 CAPACIDADE = {
-    'serra-dourada': 50049,
 }
 
 
@@ -104,6 +107,12 @@ NOVOS = [
     {'nome': 'Zinho de Oliveira', 'mapa': 'belem', 'bairro': 'Marabá'},
     # 16/11/2026, o dono: o Amazonas e o Manaus saem da Arena da Amazônia e mandam no Carlos Zamith.
     {'nome': 'Carlos Zamith', 'mapa': 'manaus', 'bairro': 'Sâo José Operário'},
+    # 25/12/2026, o dono: cada time de Goiânia no seu estádio — a Serrinha fica no Setor Bela Vista (no mapa do jogo, o vizinho Setor
+    # Marista) e o OBA no Setor Leste Universitário (o vizinho Vila Nova).
+    {'nome': 'Serrinha', 'mapa': 'goiania', 'bairro': 'Setor Marista'},
+    {'nome': 'OBA', 'mapa': 'goiania', 'bairro': 'Vila Nova'},
+    # 26/12/2026, o dono: o Paysandu joga em casa na Curuzu (no Marco).
+    {'nome': 'Curuzu', 'mapa': 'belem', 'bairro': 'Marco'},
     # 17/11/2026, o dono: "Vamos pro estádio do Sousa, ele vai ter estádio próprio agora" — o Sousa sai do Almeidão e manda no Marizão.
     {'nome': 'Marizão', 'mapa': 'paraiba', 'bairro': 'Sousa'},
     # 17/11/2026, o dono lista o Frei Epifânio entre os estádios que faltam — o Imperatriz sai do Castelão de São Luís e manda nele.
@@ -190,7 +199,7 @@ def main():
     # (15/11/2026: sai o Estadio Regional — o nome genérico vira o Zama Maciel, na lista NOVOS.)
     # (16/11/2026: o Zinho de Oliveira volta — o Águia manda nele de novo, na lista NOVOS —, e sai a Arena da
     # Amazônia, que ficou sem clube: o Amazonas e o Manaus mandam no Carlos Zamith.)
-    TIRAR = set(TIRAR) | {'felipe-santiago', 'estadio-regional', 'arena-da-amazonia'}
+    TIRAR = set(TIRAR) | {'felipe-santiago', 'estadio-regional', 'arena-da-amazonia', 'serra-dourada'}
     legado_e_novos = [e for e in estadios if identificador(e['nome']) not in TIRAR] + \
         [{'nome': n['nome'], 'mapaNovo': n['mapa'], 'bairroEstadio': n['bairro']} for n in NOVOS]
     for e in sorted(legado_e_novos, key=lambda x: x['nome']):
@@ -225,6 +234,8 @@ def main():
         }
         if apelidos:
             reg['apelidos'] = apelidos
+        if eid in CLASSICOS:
+            reg['classicos'] = CLASSICOS[eid]
         saida.append(reg)
 
     linhas = [

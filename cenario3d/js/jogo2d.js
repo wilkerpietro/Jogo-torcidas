@@ -17,7 +17,7 @@
    cartão da partida cai perto da hora da bola e nada do que conta o
    placar passa na frente dele.
    ========================================================= */
-import { CASCA } from './jogo_casca.js?v=7aa1f8f309';
+import { CASCA } from './jogo_casca.js?v=c27b6fe806';
 
 const carregarScript = src => new Promise((ok, erro) => {
   const s = document.createElement('script');
@@ -38,19 +38,19 @@ async function montarJogo() {
      tudo; agora cada um é buscado em img/ quando aparece (`TO.imagem`, nucleo.js). E os quatro scripts baixam juntos, em vez de
      um esperar o outro: os estádios e os arredores (ferramentas/estadios/assar.js) rodam antes do jogo, que monta as cenas
      quando carrega */
-  const estadios = carregarScript('dados/estadios_cenas.js?v=7aa1f8f309').catch(() => {});
-  const arredores = carregarScript('dados/arredores_cenas.js?v=7aa1f8f309').catch(() => {});
-  const doJogo = carregarScript('js/jogo.js?v=7aa1f8f309');
-  const doPortal = carregarScript('js/portal.js?v=7aa1f8f309').catch(err => console.error('o portal não carregou:', err));
+  const estadios = carregarScript('dados/estadios_cenas.js?v=c27b6fe806').catch(() => {});
+  const arredores = carregarScript('dados/arredores_cenas.js?v=c27b6fe806').catch(() => {});
+  const doJogo = carregarScript('js/jogo.js?v=c27b6fe806');
+  const doPortal = carregarScript('js/portal.js?v=c27b6fe806').catch(err => console.error('o portal não carregou:', err));
   await Promise.all([estadios, arredores, doJogo, doPortal]);
   ligar();
   /* o boneco das cenas de imagem (os dois níveis afinados, em base64) */
-  if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=7aa1f8f309').catch(() => {});
-  await import('./bonecos3_global.js?v=7aa1f8f309').catch(err => console.error('o boneco das cenas não carregou:', err));
+  if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=c27b6fe806').catch(() => {});
+  await import('./bonecos3_global.js?v=c27b6fe806').catch(err => console.error('o boneco das cenas não carregou:', err));
   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
      abre na cena de cima, como sempre */
-  import('./briga3d.js?v=7aa1f8f309').catch(err => console.error('a briga em 3D não carregou:', err));
+  import('./briga3d.js?v=c27b6fe806').catch(err => console.error('a briga em 3D não carregou:', err));
 }
 
 function ligar() {

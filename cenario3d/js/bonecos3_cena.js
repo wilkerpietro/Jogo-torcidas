@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=7aa1f8f309';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=c27b6fe806';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3158,6 +3158,13 @@ let escalaDoTabuleiro = () => 1;
   const MED_INST = { surdo:{r:0.25, h:0.46, y:0.92, frente:0.36, lado:0, deita:0.45},
                      caixa:{r:0.17, h:0.15, y:1.0, frente:0.3, lado:0, deita:0.55},
                      repique:{r:0.14, h:0.32, y:1.02, frente:0.2, lado:-0.2, deita:1.0} };
+  const PECAS_INST = ['surdo', 'caixa', 'repique'];
+  let semBateria = false;
+  /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
+     o cilindro) */
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=c27b6fe806')
+    .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
+    .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
                          && !(d.fugindo || d._cacando || d.fugaBomba) && !d.preso;
   const _bT = new THREE.Vector3(), _bB = new THREE.Vector3(), _bL = new THREE.Vector3(), _bO = new THREE.Vector3();
@@ -3177,6 +3184,16 @@ let escalaDoTabuleiro = () => 1;
       const pele = new THREE.Mesh(new THREE.CylinderGeometry(md.r*m*1.03, md.r*m*1.03, md.h*m*0.12, 14), mp);
       pele.position.y = md.h*m*0.5;
       g.add(casco, pele);
+      /* o instrumento modelado (pecas3d.js: o surdo, a caixa e o repique) no lugar do cilindro liso, assim que baixa. Na peça o fundo
+         está na origem e a pele em cima; aqui o centro do casco é o do grupo */
+      if(PECAS_INST.includes(ins.tipo)) pecasDaBateria().then(P=>{
+        if(!P || c.inst !== g) return;
+        const novo = P.peca(ins.tipo, {cor: ins.cor || '#c0392b', escala: m});
+        novo.position.y = -(P.PECAS[ins.tipo].altura || md.h)*m*0.5;
+        novo.traverse(o=>{ o.castShadow = false; });
+        g.remove(casco, pele); mc.dispose(); mp.dispose(); casco.geometry.dispose(); pele.geometry.dispose();
+        g.add(novo);
+      });
       g.position.set(md.lado*m, md.y*m, md.frente*m);
       g.rotation.x = -md.deita;
       g.userData.tipo = ins.tipo;
@@ -4001,7 +4018,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=7aa1f8f309').then(async P => {
+      import('./pecas3d.js?v=c27b6fe806').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));
