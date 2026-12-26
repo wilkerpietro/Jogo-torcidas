@@ -53,3 +53,4 @@
 | Boca do Lobo | (0; 63), a avenida | (-26; -75), a rua da coberta | (90; -28), a esquina do 1908 | leitura minha |
 | Anacleto Campanella | (104; -4), o portão do norte | (38; -76), o pátio do leste | (-104; -6), o portão do sul | leitura minha |
 | Alfredo de Castilho | (3; -94), o portal da avenida | (63; 55), a passagem do canto leste | (118; 6), a rua do sudeste | leitura minha |
+| Jayme Cintra | (-4; -84), o portão do leste | (28; 60), o estacionamento do oeste | (110; 14), a curva do norte | leitura minha |
