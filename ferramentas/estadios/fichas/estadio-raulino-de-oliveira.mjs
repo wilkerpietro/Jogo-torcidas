@@ -33,6 +33,8 @@
    baixo e o degrau amarelo em cima, o corrimão branco na beira da
    arquibancada e a grade verde entre a pista e o gramado (essa não fiz: no
    jogo a grade fica na beira da arquibancada).
+   POR FORA (26/12/2026, pelo satélite de perto): as rampas dos quatro cantos são redondas no leste e em ferradura no oeste, a marquise da entrada
+   é um leque de telha, e em volta há a praça comprida do norte, as ruas arborizadas e o pátio dos caminhões. Por dentro nada mudou.
    Estimado: as alturas e o desenho exato do bloco azul.
    AS TORCIDAS (escolhas minhas, sem fonte): a Jovem do Voltaço no fundo
    norte; a visitante no fundo sul. */
@@ -70,6 +72,12 @@ const TELHADO = (dentro, fora, frente, h, cai) => ({ dentro, fora, normal: true,
 /* as torres de luz em cima das coberturas: os dois pés e o painel de lâmpadas */
 const TORRE = (u, v, y, w, alt) => [{ u: u - w / 2 + 0.3, v, w: 0.5, d: 0.5, h: alt, y, cor: '#d9dcde', cobertura: true }, { u: u + w / 2 - 0.3, v, w: 0.5, d: 0.5, h: alt, y, cor: '#d9dcde', cobertura: true },
   { u, v, w, d: 0.8, h: alt * 0.45, y: y + alt, cor: '#eef1f3', cobertura: true }];
+
+/* AS RAMPAS DOS CANTOS: as voltas de concreto, uma em cima da outra, com a mureta; as do oeste têm a ponta reta (a ferradura) */
+const RAMPA = (u, v, R, voltas, giro) => Array.from({ length: voltas }, (_, k) => [{ u, v, w: 2 * R, d: 2 * R, h: 0.5, y: 2.2 + k * 2.6, redondo: true, cor: '#a5a199' }, { u, v, w: 2 * R + 0.3, d: 2 * R + 0.3, h: 0.9, y: 2.6 + k * 2.6, redondo: true, cor: '#e6e7e2' }, { u, v, w: 2 * R - 0.5, d: 2 * R - 0.5, h: 0.1, y: 3.45 + k * 2.6, redondo: true, cor: '#97938b' },
+  ...(giro == null ? [] : [{ u: u + Math.cos(giro * RAD) * R * 0.75, v: v + Math.sin(giro * RAD) * R * 0.75, w: R * 1.5, d: 2 * R + 0.3, h: 1.4, y: 2.2 + k * 2.6, giro, cor: '#e6e7e2' }])]).flat().concat([{ u, v, w: R * 0.9, d: R * 0.9, h: 2.4 + voltas * 2.6, redondo: true, cor: '#b9b6ae' }, { u, v, w: 2 * R - 1.6, d: 2 * R - 1.6, h: 2.2 + (voltas - 1) * 2.6, redondo: true, cor: '#6f6c66' }]);
+/* A MARQUISE da entrada: o leque de telha em seis gomos, aberto pra rua */
+const LEQUE = [{ cor: (i, j) => i % 3 ? '#a5a29b' : '#c9c7c0', malha: Array.from({ length: 19 }, (_, i) => { const g = (180 + i * 10) * RAD; return [1, 5, 11.4].map((R, j) => [2 + Math.cos(g) * R, -74.5 + Math.sin(g) * R * 0.92, 7.6 - j * 0.7 + (i % 3 ? 0.25 : 0)]); }) }];
 
 export default {
   id: 'estadio-raulino-de-oliveira', nome: 'Raulino de Oliveira', clubes: ['volta-redonda'], norte: 193.3, vazado: 0.3, folga: 24,
@@ -111,7 +119,7 @@ export default {
       [[-72, -43.5], [-64, -51.5], [64, -51.5], [72, -43.5]], 16.8, -3.2)
   ],
   fachada: { cor: CONC },
-  refletores: [],
+  refletores: [], lonas: LEQUE,
   blocos: [
     /* as torres de luz em cima das coberturas: a grande do meio e uma menor em cada ponta */
     ...TORRE(5.5, 49, 14.5, 24, 7), ...TORRE(-72, 46, 14, 9, 5), ...TORRE(74, 46, 14, 9, 5),
@@ -126,24 +134,24 @@ export default {
     { u: 99.6, v: 0, w: 0.5, d: 6, h: 1, y: 12.3, cor: '#eceeed' },
     { u: 99.6, v: 0.5, w: 0.5, d: 0.9, h: 4.6, y: 13.3, cor: '#c3352f' }, { u: 99.6, v: -0.9, w: 0.5, d: 0.8, h: 3.2, y: 13.3, cor: '#c3352f' },
     /* a marquise da entrada, no meio do lado oeste, e os bancos de reserva amarelos */
-    { u: 0, v: -79, w: 22, d: 9, h: 5, cor: '#a7a39b' },
+    { u: 2, v: -76.4, w: 12, d: 4, h: 5.6, cor: '#5f7f6b' }, ...[-6, -2, 2, 6, 10].map(u => ({ u, v: -82, w: 0.4, d: 0.4, h: 6, cor: '#e3e5e6' })),
+    ...RAMPA(-89, 50, 8.6, 3), ...RAMPA(88, 50, 8.4, 3), ...RAMPA(-85, -77, 9.4, 4, 62), ...RAMPA(89, -76, 8.6, 4, 118),
     { u: -14, v: -40.9, w: 12, d: 1.6, h: 1.8, cor: '#d9b23a' }, { u: 10, v: -40.9, w: 12, d: 1.6, h: 1.8, cor: '#d9b23a' }
   ],
   /* a câmera do vídeo do dono: da pista, do lado leste, olhando a ponta sul da lateral principal e a asa da cobertura */
   vista: [22, 6, 34, 52, 9, -62],
   entorno: [
-    /* as torres redondas das rampas, nos cantos */
-    { tipo: 'cupula', u: -91, v: 50, r: 6.5, h: 7, cor: '#9b978f', cor2: '#a8a49c' }, { tipo: 'cupula', u: 88, v: 53, r: 6, h: 7, cor: '#9b978f', cor2: '#a8a49c' },
-    { tipo: 'cupula', u: -87, v: -76, r: 9, h: 7, cor: '#9b978f', cor2: '#a8a49c' }, { tipo: 'cupula', u: 86, v: -76, r: 7.5, h: 7, cor: '#9b978f', cor2: '#a8a49c' },
-    /* em cima (leste): a rua arborizada e as casas */
-    { tipo: 'rua', de: [-140, 72], ate: [140, 72], larg: 9 }, { tipo: 'arvores', u: -45, v: 70, w: 60, d: 6, n: 4 }, { tipo: 'casas', u: 0, v: 88, nu: 16, nv: 1, passo: 15 },
-    /* à direita (sul): a rua com os carros e as casas */
-    { tipo: 'rua', de: [112, -130], ate: [112, 130], larg: 9 }, { tipo: 'casas', u: 130, v: 0, nu: 1, nv: 12, passo: 15 },
-    /* embaixo (oeste): a rua e o estacionamento grande do outro lado */
-    { tipo: 'rua', de: [-140, -90], ate: [140, -90], larg: 10 }, { tipo: 'estacionamento', u: -10, v: -116, w: 110, d: 36, cheio: 0.25 }, { tipo: 'arvores', u: 80, v: -112, w: 40, d: 30, n: 7 },
-    /* à esquerda (norte): a praça calçada, a rua e as casas */
-    { tipo: 'rua', de: [-116, -130], ate: [-116, 130], larg: 9 }, { tipo: 'casas', u: -134, v: 0, nu: 1, nv: 12, passo: 15 }
+    { tipo: 'ruas', cor: '#77746f', lista: [[11, [[-220, 64], [110, 64], [220, 20]]], [12, [[-220, -92], [220, -92]]], [10, [[106, -200], [106, 200]]], [10, [[-110, 74], [-110, 200]]], [10, [[-136, -200], [-136, 200]]], [9, [[-112, -80], [-112, 60]]]] },
+    /* à esquerda (norte): a calçada larga e a praça comprida com as árvores */
+    { tipo: 'piso', pts: [[-107, -80], [-99, -80], [-99, 58], [-107, 58]], padrao: 'liso', cor: '#c2a878' }, { tipo: 'grama', u: -124, v: -4, w: 13, d: 104, cor: '#7f8d55' }, { tipo: 'grama', u: -124, v: 112, w: 18, d: 74, cor: '#8a8a58' }, { tipo: 'arvores', u: -124, v: 112, w: 16, d: 74, n: 18 }, { tipo: 'arvores', u: -124, v: -4, w: 10, d: 104, n: 9 }, { tipo: 'estacionamento', u: -113, v: -8, w: 7, d: 110, cheio: 0.8, cor: '#77746f' },
+    /* em cima (leste): as árvores da calçada e as casas; à direita (sul): os carros, as árvores e as casas */
+    { tipo: 'arvores', pts: [[-70, 66, 13], [-32, 67, 11], [92, 66, 9], [100, 88, 11], [120, 94, 12], [116, 8, 10], [134, 10, 7], [116, -42, 10], [116, -66, 12], [146, -46, 9], [136, -56, 7]] }, { tipo: 'casas', u: -4, v: 90, nu: 12, nv: 3, passo: 15 }, { tipo: 'casas', u: 138, v: -30, nu: 3, nv: 3, passo: 15 }, { tipo: 'casas', u: 144, v: 60, nu: 2, nv: 3, passo: 16 },
+    /* embaixo (oeste): o pátio dos caminhões, atrás das árvores */
+    { tipo: 'piso', pts: [[-62, -104], [78, -104], [78, -160], [-62, -160]], padrao: 'liso', cor: '#a39c90' }, { tipo: 'estacionamento', u: 8, v: -97, w: 124, d: 5, cheio: 0.85, cor: '#77746f' }, { tipo: 'arvores', u: 0, v: -106, w: 120, d: 6, n: 24 }, { tipo: 'arvores', u: -78, v: -116, w: 20, d: 34, n: 12 }, { tipo: 'predio', u: -94, v: -120, w: 21, d: 13, h: 6, cor: '#8f867c', cor2: '#cfc9bd' }, { tipo: 'predio', u: 130, v: -114, w: 36, d: 18, h: 6, cor: '#8d857b', cor2: '#cfc9bd' }, { tipo: 'arvores', u: -146, v: -120, w: 30, d: 50, n: 18 }, { tipo: 'casas', u: -168, v: 40, nu: 2, nv: 10, passo: 15 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a marquise do oeste; a casa 2, a praça do norte; a visitante, a rua do
+     sul. Pra sessão dos arredores */
+  entradas: { rumo: 193.3, centro: [-22.508299, -44.09683], meioDoCampo: [-3.5, 1.5], pontos: [{ k: 'entrada', de: 'volta-redonda', u: 2, v: -88 }, { k: 'entrada', de: 'volta-redonda', u: -104, v: 0 }, { k: 'entrada', de: 'visitante', u: 103, v: 0 }] },
   jogo: { mandante1: [166, 194], mandante2: [235, 305], mandante3: [55, 125], visitante: [-14, 14], tunelMandante: 270, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { jovem_do_voltaco: 'mandante1' } }
