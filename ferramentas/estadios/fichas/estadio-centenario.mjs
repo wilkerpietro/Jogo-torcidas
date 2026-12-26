@@ -1,107 +1,75 @@
-/* ESTÁDIO CENTENÁRIO (Francisco Stédile — S.E.R. Caxias, Caxias do Sul) — pelo
-   satélite e pelas fotos de referência (14/11/2026). Inaugurado em 1976. O
-   campo é norte-sul; no quadro o NORTE fica à DIREITA e o OESTE em cima (igual
-   ao Alfredo Jaconi, o vizinho). É uma FERRADURA baixa de degrau pintado em
-   volta de um gramado oval (sem pista), fechada do lado oeste pela
-   arquibancada coberta.
-   · EM CIMA (oeste), o lado das SOCIAIS, reto e alto, de dois lances: o de
-     baixo descoberto, em quatro blocos de cadeira (do sul pro norte: branco
-     com a faixa grená, azul, grená, azul), com duas bocas de túnel; o de cima
-     debaixo da cobertura marrom de telha, em sete blocos (azul nas pontas,
-     marrom no meio). Atrás, o esqueleto de concreto e a rua.
-   · A FERRADURA (curva sul à esquerda, lado leste embaixo, curva norte à
-     direita): um lance só de degrau de cimento pintado, em gomos azuis e
-     grenás alternados, com a risca branca da escada numa divisa e a boca do
-     vomitório na outra. O lado leste é mais fundo e fica em cima do prédio
-     que dá pra avenida, com as torres dos refletores na calçada.
-   · A ponta noroeste da ferradura (grená, colada nas sociais) é a da
-     visitante, que entra pelo portão 10, na Thomas Beltrão de Queiroz.
-   · Atrás do gol do sul, no gramado, o escudo do clube (a engrenagem). Ao
-     norte, o campo de treino. */
-const AZ = '#2557b6', AZ2 = '#1f4ca3';                  /* o azul */
-const GR = '#8d3142', GR2 = '#7e2a3a';                  /* o grená */
-const BR = '#e8e8e3', BR2 = '#d6d6d0';                  /* o branco */
-const MAR = '#6f5347', MAR2 = '#624a3f';                /* a cadeira marrom do lance de cima */
-const TELHA = '#513a30';
-/* a ferradura: o gramado oval, a beira de fora do leste (15 m de fundura) e a das curvas do lado oeste (mais rasa) */
-const HS_D = { a: 87, b: 44, r: 36 }, HS_L = { a: 99.5, b: 59, r: 49 }, HS_O = { a: 99.5, b: 54, r: 45 };
-/* as sociais: a frente reta de ponta a ponta, o fim do lance de baixo e o fim do lance de cima */
-const SO_D = { a: 87, b: 44, r: 30 }, SO_1 = { a: 99.5, b: 60, r: 42 }, SO_2 = { a: 99.5, b: 74, r: 42 };
-/* um gomo da ferradura: `ini` e `fim` dizem o que há em cada divisa ('E' a risca branca da escada, 'V' a boca do vomitório) */
-const GOMO = (de, ate, cor, ini, fim, mais) => ({ de, ate, cor, cor2: cor === AZ ? AZ2 : GR2, padrao: 'mosaico', mistura: 0.3, semCadeiras: true, corredor: 0,
-  escadaNaBorda: ini === 'E', vomitorios: (ini === 'V' || fim === 'V') ? { f: 0.25, larg: 4.4, fundo: 3.6, em: [...(ini === 'V' ? [0] : []), ...(fim === 'V' ? [1] : [])] } : false, ...mais });
-const O = { fora: HS_O };
-const SOCIAL = { dentro: SO_D, fora: SO_1, h: [1.5, 10.5], padrao: 'mosaico', corredor: 0, escadaNaBorda: true, paredeAtras: true };
+/* ESTÁDIO CENTENÁRIO (Francisco Stédile — S.E.R. Caxias, Caxias do Sul) — as quinze fotos de referência de 14/11/2026 dão o lance de cima, a
+   cobertura e a fachada; a planta e as cores dos blocos foram medidas de novo em 26/12/2026 no satélite de perto (8 px/m). O rumo é 11: a ficha
+   tinha 0, o estádio ficava torto em relação às ruas. O meio do campo fica em (-1,4; -1,5) do contorno do mapa. No quadro o NORTE fica à
+   DIREITA e o OESTE em cima.
+   Uma FERRADURA baixa de degrau pintado em volta de um gramado oval, fechada no oeste pela arquibancada coberta:
+   · os gomos GRENÁ e AZUL se alternam na volta toda; numa divisa há a escada branca, na outra a boca, com duas asas brancas;
+   · EM CIMA (oeste), as SOCIAIS: o lance de baixo descoberto, em quatro blocos (do sul pro norte: grená, azul, grená, azul), e o de cima debaixo
+     do telhado marrom de telha, azul nas pontas e marrom no meio; na frente, os bancos amarelos e a mesa do clube;
+   · entre a ferradura e o lado reto do norte, dois vãos escuros; atrás do gol do sul, a engrenagem do escudo no gramado;
+   · o leste fica em cima do prédio que dá pra avenida, com três torres de luz na calçada; ao norte, o campo de treino.
+   A visitante fica na ponta noroeste (portão 10, fonte pública). A Falange Grená atrás do gol do sul é escolha minha. ESTIMADO: as alturas. */
+import { CURVA, PE, foraDe, TORRE } from '../medir.mjs';
+const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, DU = 1.4, DV = 1.5, S = l => l.map(([u, v]) => [u + DU, v + DV]);
+const AZ = '#3d62ad', AZ2 = '#35589f', GR = '#94434f', GR2 = '#873a46', MAR = '#6f5347', MAR2 = '#624a3f', BR = '#eceae4', CONC = '#c9c5ba', TELHA = '#513a30';
+const PE0 = CURVA(S([[87, 0], [85.6, 10], [82, 20], [76, 29], [68, 37], [60, 40.6], [51, 42], [25, 42], [0, 42], [-25, 42], [-53, 42], [-62, 40.6], [-70, 37], [-77, 31], [-82.4, 24], [-86.4, 15], [-88.5, 0], [-87, -12], [-83, -23], [-77, -31], [-70, -37.5], [-62, -41.6], [-53, -43.2], [-25, -43.6], [0, -43.6], [25, -43.6], [52, -43.8], [60, -42.6], [69, -38.4], [76, -32], [82, -23], [85.6, -12]]), 88, 43);
+const FIM = CURVA(S([[100, 0], [99, 7], [95, 20], [89, 32], [80, 42], [71, 49], [62, 52], [53, 53.4], [25, 53.8], [0, 53.8], [-25, 53.8], [-52, 53.7], [-58, 53], [-67, 50], [-77, 44], [-86, 35], [-93, 25], [-97.6, 14], [-99.5, 0], [-98, -14], [-93, -28], [-86, -38], [-76, -47.5], [-65, -53], [-55, -54.8], [-25, -55.3], [0, -55.3], [25, -55.3], [52, -55.3], [58, -55], [68, -52], [78, -46], [87, -37], [94, -26], [98.5, -12]]), 100, 55);
+const af = (u, v) => PE(PE0, [u + DU, v + DV]), volta = a => a > 325 ? a - 360 : a;
+/* (a boca fica na divisa de dois gomos; aqui ela entra 2,8 m no gomo seguinte, pra caber inteira) */
+const PB = [[83.4, -20.6], [-85.2, 18.4], [-84.2, -20.6], [-49.4, -43.4], [1.8, -43.6], [45, -43.6]], BOCAS = PB.map(p => volta(af(...p)));
+const G = cor => ({ normal: true, dentro: PE0, fora: FIM, h: [2.2, 7.6], fileiras: 13, cor, cor2: cor === AZ ? AZ2 : GR2, padrao: 'mosaico', mistura: 0.3, semCadeiras: true, corEspelho: cor === AZ ? '#6d86bd' : '#a9626c', corredor: 0, escadaNaBorda: true, larguraEscada: 1.5, corEscada: BR, corEspelhoEscada: '#d5d3cc', vomitorios: { angulos: BOCAS, f: 0.18, larg: 3.6, fundo: 3.8, cor: '#2b2523', corParapeito: BR }, corMureta: '#d9d6cc', corLado: CONC, paredeAtras: true, parapeito: 0.6, corFachada: '#d5d2c7' });
+const VAO = { tipo: 'passagem', normal: true, dentro: PE0, fora: FIM, cor: '#6b665f', semParede: true }, NADA = { tipo: 'vazio' };
+/* os gomos: [ponto na frente, o que começa ali, escada na divisa?] */
+const DIV = [[[52.6, -43.8], G(GR), 0], [[82, -23.6], G(AZ), 0], [[87, -1], G(AZ), 1.5], [[80.6, 22.6], G(GR), 0], [[74, 31.4], G(GR), 1.5], [[53, 41.8], VAO, 0], [[48, 42], NADA, 0], [[-49.4, 42], VAO, 0], [[-52.4, 42], G(AZ), 0], [[-84, 21.6], G(GR), 0], [[-88.5, 0], G(GR), 1.5], [[-85.6, -18], G(AZ), 0], [[-52.6, -43.2], G(GR), 0], [[-27, -43.6], G(AZ), 1.8], [[-1, -43.6], G(GR), 0], [[24.6, -43.6], G(AZ), 1.8], [[48.8, -43.7], VAO, 0]].map(([p, t, w]) => ({ a: volta(af(...p)), t, w })).sort((x, y) => x.a - y.a);
+const LANCE = DIV.map((d, i) => ({ ...d.t, de: d.a, ate: i + 1 < DIV.length ? DIV[i + 1].a : DIV[0].a + 360, ...(d.t.tipo ? {} : d.w ? { larguraEscada: d.w } : { escadaNaBorda: false, larguraEscada: 0 }) }));
+/* as sociais, retas: a frente em v = 43,5, o fim do lance de baixo em 60,5 e o do de cima em 74 */
+const R = b => ({ a: 120, b, r: 0.5 }), SV = 43.5, s = u => A(u + DU, SV), t = u => A(u + DU, 60.5);
+const SOC = (u0, u1, cor, w) => ({ de: s(u0), ate: s(u1), reto: true, dentro: R(SV), fora: R(60.5), h: [1.5, 10.5], fileiras: 19, cor, cor2: cor === AZ ? AZ2 : GR2, padrao: 'mosaico', mistura: 0.3, celula: 0.6, pisoPintado: true, corredor: 0, escadaNaBorda: !!w, larguraEscada: w || 0, corEscada: BR, corEspelhoEscada: '#d5d3cc', vomitorios: { angulos: [s(47.6), s(-2.6), s(-49.2)], f: 0.24, larg: 3.8, fundo: 4, cor: '#2b2523', corParapeito: BR }, corMureta: BR, corLado: CONC, paredeAtras: true });
+const CIMA = (u0, u1, c, c2, w) => ({ de: t(u0), ate: t(u1), cor: c, cor2: c2, padrao: 'mosaico', mistura: 0.3, celula: 0.6, corredor: 0, escadaNaBorda: !!w, larguraEscada: w || 0, corEscada: BR, vomitorios: { angulos: [t(20), t(-22)], f: 0.3, larg: 4, fundo: 3.6, cor: '#26211f', corParapeito: CONC }, corMureta: BR, corLado: CONC });
+/* o telhado de telha marrom, em ondas miúdas, que cai pra rua */
+const TETO = [[0, (i, j) => i % 2 ? '#5b4238' : '#4c362d'], [-0.5, '#6d625a']].map(([d, cor]) => ({ cobertura: true, cor, malha: Array.from({ length: 57 }, (_, i) => [55.6, 63, 71, 80.6].map((v, k) => [-51 + i * 1.98, v, 26.4 - k * 0.7 + d + (i % 2 ? 0.12 : 0)])) }));
+const PORTICO = Array.from({ length: 12 }, (_, i) => -50 + i * 9.9).map(u => ({ de: [u, 55.8], ate: [u, 56.8], esp: 0.5, cor: '#a39d92', cobertura: true, perfil: [[0, 25.4], [18, 22.6], [18, 0], [19.4, 0], [19.4, 24.2], [0, 25.8]] }));
+const asa = ([u, v]) => { const a = volta(af(u, v)), p = (x, d) => { const o = foraDe(PE0, a, d), q = foraDe(PE0, a, d + 1), n = [q[0] - o[0], q[1] - o[1]]; return { u: o[0] - n[1] * x, v: o[1] + n[0] * x, giro: Math.atan2(n[1], n[0]) / RAD }; }; return [-1, 1].map(k => ({ ...p(k * 2.5, 3.6), w: 3.4, d: 1.1, h: 0.5, y: 3.8, cor: BR })); };
+const arco = (c, a0, a1, passo, d, f) => { const n = Math.max(1, Math.round((a1 - a0) / passo)); return Array.from({ length: n }, (_, i) => { const p = foraDe(c, a0 + (a1 - a0) * i / n, d), q = foraDe(c, a0 + (a1 - a0) * (i + 1) / n, d); return f({ u: (p[0] + q[0]) / 2, v: (p[1] + q[1]) / 2, w: Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.08, giro: Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD }, i); }).flat(); };
+const fx = (u, v) => PE(FIM, [u + DU, v + DV]);
+/* a engrenagem do escudo, no gramado */
+const EU = -71 + DU, EV = -1 + DV, GEAR = [{ u: EU, v: EV, w: 8.4, d: 8.4, h: 0.12, redondo: true, cor: GR }, ...Array.from({ length: 5 }, (_, i) => ({ u: EU, v: EV, w: 10, d: 1.7, h: 0.12, giro: i * 36, cor: GR })), { u: EU, v: EV, w: 6.8, d: 6.8, h: 0.17, redondo: true, cor: BR }, { u: EU, v: EV, w: 5, d: 2, h: 0.22, giro: -28, cor: AZ }];
 
 export default {
-  id: 'estadio-centenario', nome: 'Centenário', clubes: ['caxias'], norte: 0, vazado: 0.4, folga: 26,
-  corEscada: '#ecece8',
-  chao: { cor: '#8b8a85' },
-  campo: { corMargem: '#448f4b' },
-  corMureta: '#e4e3dc',
+  id: 'estadio-centenario', nome: 'Centenário', clubes: ['caxias'], norte: 11, vazado: 0.4, folga: 26,
+  corEscada: BR, chao: { cor: '#84827c' }, campo: { corMargem: '#558a48' }, corMureta: '#d9d6cc', muro: { cor: CONC },
   aneis: [
-    /* O LANCE DE BAIXO: a ferradura e, em cima, o lance descoberto das sociais */
-    { dentro: HS_D, fora: HS_L, reto: true, h: [2.2, 8.2], fileiras: 12,
-      trechos: [
-        /* a curva norte, do meio pro oeste: azul, grená e a ponta grená da visitante */
-        GOMO(0, 16.2, AZ, 'E', '', O), GOMO(16.2, 25.5, GR, '', '', O), GOMO(25.5, 37.2, GR, 'E', '', O),
-        /* as sociais, lance de baixo (do norte pro sul): azul, grená, azul, branco com a faixa grená */
-        { de: 37.2, ate: 57.5, ...SOCIAL, cor: AZ, cor2: AZ2, mistura: 0.3, vomitorios: false },
-        { de: 57.5, ate: 90, ...SOCIAL, cor: GR, cor2: BR, mistura: 0.22, vomitorios: { f: 0.3, larg: 4.4, fundo: 4, em: [0] } },
-        { de: 90, ate: 122.5, ...SOCIAL, cor: AZ, cor2: BR, mistura: 0.22, vomitorios: { f: 0.3, larg: 4.4, fundo: 4, em: [1] } },
-        { de: 122.5, ate: 141.8, ...SOCIAL, padrao: 'fracoes', fracoes: [[0.78, BR], [1, GR]], vomitorios: { f: 0.3, larg: 4.4, fundo: 4, em: [0] } },
-        /* a curva sul: azul colado nas sociais, grená atrás do gol */
-        GOMO(141.8, 165.6, AZ, '', 'V', O), GOMO(165.6, 180, GR, 'V', '', O),
-        GOMO(180, 198.5, GR, 'E', 'V'), GOMO(198.5, 221.3, AZ, 'V', 'V'),
-        /* o lado leste */
-        GOMO(221.3, 240.7, GR, 'V', ''), GOMO(240.7, 272.2, AZ, 'E', 'V'), GOMO(272.2, 301.3, GR, 'V', ''), GOMO(301.3, 319.2, AZ, 'E', 'V'),
-        /* a curva norte, do leste pro meio */
-        GOMO(319.2, 343.4, GR, 'V', 'V'), GOMO(343.4, 360, AZ, 'V', '')
-      ] },
-    /* O LANCE DE CIMA DAS SOCIAIS, debaixo da cobertura: azul nas pontas, marrom no meio */
-    { dentro: SO_1, fora: SO_2, reto: true, h: [13, 20.5], fileiras: 14, corredorFrente: 1.8,
-      trechos: [
-        { de: 46.7, ate: 68, cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.3, corredor: 16.1, escadaNaBorda: true, vomitorios: false },
-        { de: 68, ate: 112, cor: MAR, cor2: MAR2, padrao: 'mosaico', mistura: 0.35, corredor: 16.1, escadaNaBorda: true, vomitorios: { f: 0.3, larg: 4.2, fundo: 3.6, em: [0, 1] } },
-        { de: 112, ate: 133.3, cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.3, corredor: 16.1, escadaNaBorda: true, vomitorios: false }
-      ] }
+    { dentro: PE0, fora: FIM, h: [2.2, 7.6], trechos: LANCE },
+    { dentro: R(SV), fora: R(60.5), reto: true, h: [1.5, 10.5], trechos: [SOC(50.6, 24.6, AZ), SOC(24.6, 0.6, GR, 2), SOC(0.6, -24.6, AZ, 1.6), SOC(-24.6, -52, GR, 2), { de: s(-52), ate: s(50.6) + 360, tipo: 'vazio' }] },
+    { dentro: R(60.5), fora: R(74), reto: true, h: [13, 20.5], fileiras: 14, corredorFrente: 1.8, trechos: [CIMA(55, 38, AZ, AZ2), CIMA(38, 20, AZ, AZ2, 1.4), CIMA(20, 6, MAR, MAR2, 1.4), CIMA(6, -8, MAR, MAR2, 1.4), CIMA(-8, -22, MAR, MAR2, 1.4), CIMA(-22, -37, AZ, AZ2, 1.4), CIMA(-37, -52, AZ, AZ2, 1.4), { de: t(-52), ate: t(55) + 360, tipo: 'vazio' }] }
   ],
-  fachada: { cor: '#dedcd3' },
-  refletores: [[-37, -67, 30], [5, -68, 30], [40, -67, 30], [-62, 78, 30], [60, 78, 30]],
+  fachada: { cor: '#d5d2c7' }, lonas: TETO, laminas: PORTICO,
   blocos: [
-    /* OESTE: a cobertura marrom de telha, a testeira e o esqueleto de concreto atrás do lance de cima */
-    { u: -0.5, v: 68, w: 114, d: 26, h: 0.7, y: 25.5, cor: TELHA, cobertura: true },
-    { u: -0.5, v: 55.2, w: 114, d: 0.5, h: 1.3, y: 24.4, cor: '#3d2c25', cobertura: true },
-    { u: -0.5, v: 77.6, w: 114, d: 6.8, h: 25, cor: '#bdb8ab' },
-    /* a mureta com as placas entre os dois lances e a faixa do clube na frente das sociais */
-    { u: -0.5, v: 60.4, w: 113, d: 0.6, h: 2.2, y: 10.6, cor: '#e9e8e2' },
-    { u: 0, v: 42.6, w: 14, d: 1.6, h: 1.6, cor: '#8d3142' }, { u: -25, v: 42.9, w: 22, d: 0.8, h: 1.2, cor: '#f1f1ec' }, { u: 25, v: 42.9, w: 22, d: 0.8, h: 1.2, cor: '#f1f1ec' },
-    /* o escudo no gramado atrás do gol do sul (a engrenagem grená, o miolo branco e azul) */
-    { u: -70, v: -1, w: 8, d: 8, h: 0.12, cor: '#8d3142' }, { u: -70, v: -1, w: 8, d: 8, h: 0.12, cor: '#8d3142', giro: 45 },
-    { u: -70, v: -1, w: 5.4, d: 5.4, h: 0.2, cor: '#f0f0ec' }, { u: -70, v: -1, w: 3.2, d: 3.2, h: 0.28, cor: '#2557b6' },
-    /* os bancos de reserva, do lado das sociais */
-    { u: -12, v: 38.4, w: 8, d: 1.8, h: 1.8, cor: '#eeeeea' }, { u: 12, v: 38.4, w: 8, d: 1.8, h: 1.8, cor: '#eeeeea' },
-    /* o telão no alto da curva sul, do lado das sociais */
-    { u: -86.5, v: 41.5, w: 1, d: 8, h: 4.5, y: 9, cor: '#17181b', giro: -53 }
+    ...PB.flatMap(asa), ...GEAR,
+    /* as sociais: a testeira escura, a mureta com as placas, a parede de trás e o esqueleto de concreto da rua */
+    { u: 4.4, v: 55.5, w: 111, d: 0.3, h: 1.4, y: 25.2, cor: '#3d2c25', cobertura: true }, { u: 1, v: 60.8, w: 106, d: 0.5, h: 2.3, y: 10.6, cor: '#e9e8e2' }, { u: 1, v: 74.6, w: 108, d: 0.5, h: 21.6, cor: '#bdb8ab' }, ...[6, 12.4, 18.8].map(y => ({ u: 3, v: 77.6, w: 110, d: 5, h: 0.6, y, cor: '#a9a398' })), ...Array.from({ length: 23 }, (_, i) => ({ u: -51.6 + i * 4.95, v: 79.8, w: 0.6, d: 0.7, h: 23, cor: '#b3ada1' })), { u: 1, v: 57.4, w: 104, d: 6, h: 3, y: 10.4, cor: '#3a3634', cobertura: true },
+    { u: -21.6, v: 80, w: 4, d: 4, h: 3, y: 24.4, cor: '#8f8a80', cobertura: true }, { u: -52, v: 67, w: 2, d: 5, h: 18, cor: CONC },
+    /* os bancos de reserva amarelos e a mesa do clube, na frente das sociais */
+    ...[-18.6, 9.4].flatMap(u => [{ u, v: 41.6, w: 12, d: 1.8, h: 0.2, y: 1.9, cor: '#e2b95a' }, { u, v: 42.4, w: 12, d: 0.12, h: 1.9, cor: '#d9c08a' }]), { u: -5.4, v: 41, w: 12, d: 2.4, h: 1.7, cor: GR }, { u: -5.4, v: 41, w: 8, d: 1.6, h: 0.1, y: 1.7, cor: BR },
+    /* por fora da ferradura: os pilares e a cinta; no leste, o prédio da avenida */
+    ...arco(FIM, fx(-52, 53.7), fx(-53, -54.8), 4, 0.1, g => [{ ...g, w: 0.6, d: 0.8, h: 7.8, cor: '#b3ada1' }, { ...g, d: 0.4, h: 0.6, y: 4, cor: '#e3e0d6' }]), ...arco(FIM, fx(54, -55.2) - 360, fx(54, 53.3), 4, 0.1, g => [{ ...g, w: 0.6, d: 0.8, h: 7.8, cor: '#b3ada1' }, { ...g, d: 0.4, h: 0.6, y: 4, cor: '#e3e0d6' }]),
+    { u: -1, v: -56, w: 104, d: 3.4, h: 4, cor: '#c2bdb0' }, { u: -1, v: -57.8, w: 102, d: 0.2, h: 1.2, y: 2, cor: '#3f444a' }, ...Array.from({ length: 14 }, (_, i) => ({ u: -50 + i * 7.6, v: -57.9, w: 0.7, d: 0.5, h: 8, cor: '#b3ada1' })), ...[[-50, 5.6], [-7, 12], [2.4, 5]].map(([u, w]) => ({ u, v: -58.6, w, d: 4, h: 7, cor: '#8f8a80' })),
+    /* o telão da curva sul, a cabine da ponta e o prédio do posto */
+    { u: -86.5, v: 42.6, w: 1, d: 8, h: 4.5, y: 8, giro: -50, cor: '#17181b' }, { u: -52.4, v: 45.4, w: 3, d: 3, h: 2.4, y: 3, cor: '#7f8fae' }, { u: -112, v: 24, w: 11, d: 34, h: 6, giro: 11, cor: '#cfcfc9' }, { u: -112, v: 26, w: 10, d: 24, h: 0.3, y: 6, giro: 11, cor: '#2f3b4c' },
+    ...[[-64, -60.4], [-24, -62.6], [8, -63.4], [44, -65], [-66, 62], [66, 62]].flatMap(([u, v]) => TORRE(u, v, { h: 31, base: 1.2, topo: 1, painel: [5, 3.8], cores: ['#b5b2a9', '#c3c0b8'] }))
   ],
+  vista: [-30, 9, -34, 6, 9, 56, 72],
   entorno: [
-    /* o oeste (em cima): a rua das sociais, o pátio da ponta sul e as casas da ponta norte */
-    { tipo: 'rua', de: [-260, 91], ate: [260, 91], larg: 13 },
-    { tipo: 'estacionamento', u: -95, v: 68, w: 66, d: 26, cheio: 0.15 },
-    { tipo: 'arvores', u: -90, v: 84, w: 60, d: 5, n: 5 },
-    { tipo: 'casas', u: 102, v: 70, nu: 4, nv: 2, passo: 13 }, { tipo: 'arvores', u: 118, v: 38, w: 30, d: 40, n: 26 },
-    { tipo: 'casas', u: 0, v: 116, nu: 20, nv: 2, passo: 13 },
-    /* o norte (à direita): o campo de treino */
-    { tipo: 'grama', u: 160, v: -12, w: 106, d: 84, cor: '#4c9a4f' },
-    /* o sul (à esquerda): o posto na esquina e a avenida que contorna a curva */
-    { tipo: 'predio', u: -116, v: 24, w: 24, d: 44, h: 6, cor: '#cfcfc9', cor2: '#3b4756' },
-    { tipo: 'rua', de: [-140, 150], ate: [-140, 40], larg: 12 }, { tipo: 'rua', de: [-140, 40], ate: [-112, -40], larg: 12 }, { tipo: 'rua', de: [-112, -40], ate: [-76, -74], larg: 12 },
-    /* o leste (embaixo): a avenida encostada no estádio e o bairro */
-    { tipo: 'rua', de: [-78, -74], ate: [260, -74], larg: 13 },
-    { tipo: 'casas', u: 6, v: -98, nu: 19, nv: 2, passo: 12.5 }, { tipo: 'casas', u: -150, v: -60, nu: 3, nv: 6, passo: 13 }
+    { tipo: 'ruas', cor: '#6d6a67', lista: [[14, [[-220, 132], [-130, 106], [-60, 100], [60, 92], [220, 88]]], [13, [[-136, 100], [-128, 40], [-120, -30], [-100, -140], [-96, -200]]], [14, [[-126, -20], [-104, -46], [-76, -62], [-40, -68], [40, -70], [220, -78]]]] },
+    { tipo: 'grama', u: 158, v: -18, w: 110, d: 84, cor: '#5a9050' }, { tipo: 'grama', u: -166, v: 72, w: 40, d: 32, cor: '#6a8f4c' }, { tipo: 'piso', pts: [[-122, 82], [-62, 78], [-58, 60], [-78, 58], [-92, 50], [-124, 62]], padrao: 'liso', cor: '#8f867c' }, { tipo: 'estacionamento', u: -92, v: 80, w: 24, d: 8, cheio: 0.1, cor: '#8f867c' }, { tipo: 'estacionamento', u: 42, v: -60.6, w: 60, d: 5, cheio: 0.7, cor: '#8f867c' },
+    { tipo: 'arvores', u: 108, v: 52, w: 26, d: 24, n: 16 }, { tipo: 'arvores', u: 150, v: 38, w: 50, d: 8, n: 12 }, { tipo: 'arvores', u: -20, v: -80, w: 130, d: 5, n: 22 }, { tipo: 'arvores', pts: [[-85, 87, 7], [-105, 92, 9], [70, 62, 6], [78, 56, 6], [74, 72, 6]] },
+    { tipo: 'predio', u: 104, v: 72, w: 24, d: 10, h: 5, cor: '#d5cdbb', cor2: '#c9c4b8' }, { tipo: 'predio', u: 150, v: 46, w: 24, d: 8, h: 5, cor: '#c9cbcb' },
+    { tipo: 'casas', u: -40, v: 118, nu: 7, nv: 2, passo: 14 }, { tipo: 'casas', u: 66, v: 118, nu: 4, nv: 2, passo: 13 }, { tipo: 'casas', u: 30, v: -108, nu: 17, nv: 3, passo: 14 }, { tipo: 'casas', u: -156, v: -60, nu: 4, nv: 7, passo: 14 }, { tipo: 'casas', u: -160, v: 24, nu: 3, nv: 3, passo: 14 }
   ],
-  /* a Falange Grená atrás do gol do sul; a visitante na ponta noroeste da ferradura (portão 10); os outros bondes da casa
-     no lado leste */
-  jogo: { mandante1: [167, 196], mandante2: [250, 270], mandante3: [303, 317], visitante: [17.5, 36], tunelMandante: 198.5, tunelVisitante: 25.5, folgaPM: 5,
+  /* AS TRÊS ENTRADAS (metros do meio do campo): a casa 1, a avenida do leste, no prédio debaixo da arquibancada (leitura minha); a casa 2, o pátio
+     do sudoeste (leitura minha); a visitante, o portão 10, na rua das sociais, na ponta do norte (fonte pública). Pra sessão dos arredores */
+  entradas: { rumo: 11, centro: [-29.16504, -51.19648], meioDoCampo: [-1.4, -1.5], pontos: [{ k: 'entrada', de: 'caxias', u: 0, v: -62 }, { k: 'entrada', de: 'caxias', u: -66, v: 70 }, { k: 'entrada', de: 'visitante', u: 66, v: 84 }] },
+  jogo: { mandante1: [167, 196], mandante2: [250, 270], mandante3: [303, 317], visitante: [17.5, 36], tunelMandante: 190, tunelVisitante: 25.5, folgaPM: 5,
+          fracao: { mandante1: 0.7, mandante2: 0.7, mandante3: 0.7, visitante1: 0.7, visitante2: 0.7, visitante3: 0.7 },
           torcidas: { falange_grena: 'mandante1' } }
 };

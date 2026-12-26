@@ -24,3 +24,25 @@
 | São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
 | Serrinha | (92; -47), o portão do tobogã | (84; 52), a quina das cadeiras | (-104; -43), a ponta da geral, na avenida | leitura minha |
 | Nilton Santos | (-155; -5), a rampa da esquerda | (17; 127), o prédio do oeste | (143; 67), a quina do estacionamento | marcas do dono, no meio do campo novo |
+| Morumbi | (118; 72), o estacionamento do leste | (-43; 113) e (-155; -2), a avenida | (-37; -119), a esplanada do oeste | marcas do dono |
+| Arena Condá | (95; 5), o prédio da rua | (66; 80), o vão da praça | (-90; -52), o canto oposto | leitura minha |
+| Nabi Abi Chedid | (55; 58), a entrada do leão | (72; -44), o canto da listrada | (-96; 4), o portão VISITANTE | leitura minha, pelas fotos |
+| Alfredo Jaconi | (-80; 50), a esquina da loja | (-80; -34), o canto de baixo da rua | (76; 56), o portão 5 | leitura minha |
+| Independência | os portões 1 a 6 | (os mesmos) | o portão 8, na Rua Ismênia Tunes | já estavam na chave `arredores` da ficha |
+| Arena Pantanal | o portão D, no sul | o B e o F, nas laterais | o portão I, no norte | já estavam na ficha, pelo mapa do clube |
+| Estádio do Café | (4; -118), o pátio do leste | (-112; -28), a rua do sul | (-52; -112), a ponta sudeste | leitura minha |
+| Rei Pelé | (120; -124), a rampa da direita | (-115; -123), a rampa da esquerda | (96; 86), a ponta da reta | leitura minha |
+| Joaquim Portugal | (-60; 44), a rua de cima | (-57; -37), o canto de baixo | (52; 42), o canto de cima à direita | leitura minha |
+| Santa Cruz (Ribeirão) | (60; -112), a praça da nova | (-20; 108), o pátio do oeste | (140; 6), a avenida do norte | leitura minha |
+| Germano Krüger | (80; -40), a portaria da esquina | (83; 60), o portão da avenida | (-44; -88), a rua de baixo | leitura minha |
+| Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
+| Bernardo Rubinger | (18; 78), a rua ao lado da tribuna | (47; -76), a rampa do leste | (-66; -40), a volta do sul | leitura minha |
+| Zama Maciel | (76; 46), a portaria da avenida do norte | (20; -50), a rua do leste | (-80; 34), a avenida do sul | leitura minha |
+| Jonas Duarte | (-100; 4), o portão da curva do sul | (0; 78), a calçada da social | (96; -24), o portão do norte | leitura minha |
+| Primeiro de Maio | (22; -62), a rua de baixo | (94; -62), a portaria da esquina | (-96; 34), a esquina atrás do gol | leitura minha |
+| Arena Joinville | (0; -76), o pátio de terra | (78; 74), o acesso do oeste | (106; 4), a avenida do norte | leitura minha |
+| Batistão | (0; -100), o estacionamento do oeste | (88; -68), o pátio do sul | (-30; 95), a avenida do leste | leitura minha |
+| Bento Freitas | (60; -60), a rua da social | (-40; -60), o portão do pátio | (-76; 56), a avenida do canal | leitura minha |
+| Centenário | (0; -62), a avenida do leste | (-66; 70), o pátio do sudoeste | (66; 84), o portão 10, na rua das sociais | visitante: fonte pública; o resto, leitura minha |
+| Willie Davids | (0; -108), a escadaria do leste | (-118; 24), o portal do sul | (116; -40), a rampa do norte | leitura minha |
+| Novelli Júnior | (72; -68), a rotatória | (88; 62), o pátio de trás da coberta | (-72; -66), a rua do leste | leitura minha |

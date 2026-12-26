@@ -824,8 +824,10 @@ export function construir(THREE, ficha) {
         /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
            fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
            da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
+        /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo: a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
+           o espelho pintado em faixas e o piso no cimento gasto: de frente ela é listrada, de cima é bege) */
         /* (`corEspelhoEscada`: a escada pintada por inteiro, com a face de pé também na cor — as amarelas da Ilha do Retiro, 25/12/2026) */
-        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
+        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
         if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
         if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }
@@ -1729,12 +1731,19 @@ export function construir(THREE, ficha) {
   }
   /* ---- AS LÂMINAS (o Arruda, 25/12/2026: os pórticos de concreto que seguram as gerais, com a perna inclinada em cima da
      avenida): uma chapa em pé de `esp` metros no plano que vai de `de` a `ate` (pontos [u, v]), com o desenho `perfil: [[x,
-     altura], ...]`, x em metros a partir de `de` na direção de `ate`. `laminas: [{ de, ate, perfil, esp, cor }]` ---- */
+     altura], ...]`, x em metros a partir de `de` na direção de `ate`. `laminas: [{ de, ate, perfil, esp, cor,
+     cobertura }]` (`cobertura: true`: transparente na vista de cima) ---- */
   for (const lm of ficha.laminas || []) {
     const es = lm.esp || 0.8, sh = new THREE.Shape(lm.perfil.map(([x, h]) => new THREE.Vector2(x, h))), g = new THREE.ExtrudeGeometry(sh, { depth: es, bevelEnabled: false });
     g.translate(0, 0, -es / 2); const m = sombra(new THREE.Mesh(g, mat(lm.cor || '#b5b1a6', { flatShading: true })));
-    m.position.set(lm.de[0], 0, -lm.de[1]); m.rotation.y = Math.atan2(lm.ate[1] - lm.de[1], lm.ate[0] - lm.de[0]); cena.add(m);
+    m.position.set(lm.de[0], 0, -lm.de[1]); m.rotation.y = Math.atan2(lm.ate[1] - lm.de[1], lm.ate[0] - lm.de[0]); (lm.cobertura ? coberturas : cena).add(m);
   }
+  /* ---- AS LONAS (a tenda de três picos do Independência, 26/12/2026): uma superfície curva dada por uma malha de pontos, `lonas: [{
+     malha: [[[u, v, altura], ...], ...], cor, cor2, cobertura }]` (`cor` pode ser `(i, j) => cor`; `cor2`: a das fatias alternadas; `cobertura: true` sai
+     transparente na vista de cima, como os telhados) ---- */
+  for (const ln of ficha.lonas || []) { const Ln = Malha(), M = ln.malha;
+    for (let i = 0; i < M.length - 1; i++) for (let j = 0; j < M[i].length - 1; j++) Ln.quad(P(...M[i][j]), P(...M[i + 1][j]), P(...M[i + 1][j + 1]), P(...M[i][j + 1]), typeof ln.cor === 'function' ? ln.cor(i, j) : i % 2 && ln.cor2 ? ln.cor2 : ln.cor || '#e6e0d2');
+    if (!Ln.vazia) (ln.cobertura ? coberturas : cena).add(Ln.malha()); }
   /* ---- OS ANÉIS DE PERFIL (o Maracanã; dono, 24/12/2026, com cinco fotos de fora: "Que visão esquisita da fachada externa do
      Maracanã é essa"): um desenho no plano do raio, `pontos: [[pra fora do contorno, altura], ...]`, varrido em volta do estádio
      inteiro — no Maracanã, a viga reta onde as colunas encostam e a viga redonda do alto, por cima dela.
