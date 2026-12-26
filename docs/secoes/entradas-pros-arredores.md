@@ -49,3 +49,5 @@
 | Barão de Serra Negra | (0; -72), a avenida do leste | (-18; 84), a rua de trás da coberta | (88; 76), o canto do noroeste | leitura minha |
 | Raulino de Oliveira | (2; -88), a marquise do oeste | (-104; 0), a praça do norte | (103; 0), a rua do sul | leitura minha |
 | Passo d'Areia | (6; -52), a avenida do leste | (84; -46), a esquina do norte | (-70; -42), o estacionamento do sul | leitura minha |
+| Colosso da Lagoa | (0; -88), a fachada da avenida | (-96; -27), a rua do norte | (96; 0), a rua do sul | leitura minha |
+| Boca do Lobo | (0; 63), a avenida | (-26; -75), a rua da coberta | (90; -28), a esquina do 1908 | leitura minha |
