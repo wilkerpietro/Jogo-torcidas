@@ -46,3 +46,6 @@
 | Centenário | (0; -62), a avenida do leste | (-66; 70), o pátio do sudoeste | (66; 84), o portão 10, na rua das sociais | visitante: fonte pública; o resto, leitura minha |
 | Willie Davids | (0; -108), a escadaria do leste | (-118; 24), o portal do sul | (116; -40), a rampa do norte | leitura minha |
 | Novelli Júnior | (72; -68), a rotatória | (88; 62), o pátio de trás da coberta | (-72; -66), a rua do leste | leitura minha |
+| Barão de Serra Negra | (0; -72), a avenida do leste | (-18; 84), a rua de trás da coberta | (88; 76), o canto do noroeste | leitura minha |
+| Raulino de Oliveira | (2; -88), a marquise do oeste | (-104; 0), a praça do norte | (103; 0), a rua do sul | leitura minha |
+| Passo d'Areia | (6; -52), a avenida do leste | (84; -46), a esquina do norte | (-70; -42), o estacionamento do sul | leitura minha |
