@@ -824,10 +824,11 @@ export function construir(THREE, ficha) {
         /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
            fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
            da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
-        /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo: a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
+        /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo — e da cor do degrau, com `espelhoPintado`, pra letra
+           pintada passar pro espelho (a Boca do Lobo): a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
            o espelho pintado em faixas e o piso no cimento gasto: de frente ela é listrada, de cima é bege) */
         /* (`corEspelhoEscada`: a escada pintada por inteiro, com a face de pé também na cor — as amarelas da Ilha do Retiro, 25/12/2026) */
-        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
+        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N, corCad) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
         if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
         if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }

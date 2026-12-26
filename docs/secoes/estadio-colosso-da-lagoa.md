@@ -13,6 +13,7 @@
 
 **As três entradas** (leitura minha): casa 1 em (0; -88), a fachada da avenida; casa 2 em (-96; -27), a rua do norte; visitante em (96; 0), a rua do sul.
 
-**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Nos arredores sai o aviso "o assento não
+bate com o setor": um bonde da casa mudou de lado, e o aviso some quando a cena de fora for regravada.
 
 **O que falta.** As alturas são estimadas.

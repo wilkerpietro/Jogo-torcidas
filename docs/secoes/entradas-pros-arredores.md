@@ -51,3 +51,4 @@
 | Passo d'Areia | (6; -52), a avenida do leste | (84; -46), a esquina do norte | (-70; -42), o estacionamento do sul | leitura minha |
 | Colosso da Lagoa | (0; -88), a fachada da avenida | (-96; -27), a rua do norte | (96; 0), a rua do sul | leitura minha |
 | Boca do Lobo | (0; 63), a avenida | (-26; -75), a rua da coberta | (90; -28), a esquina do 1908 | leitura minha |
+| Anacleto Campanella | (104; -4), o portão do norte | (38; -76), o pátio do leste | (-104; -6), o portão do sul | leitura minha |
