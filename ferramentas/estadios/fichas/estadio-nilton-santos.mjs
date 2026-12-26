@@ -70,6 +70,16 @@ const plano = (u0, u1, v0, v1, cor, y = 0.1) => ({ pontos: [[u0, v0], [u1, v0], 
 const banco = (u, w) => [{ u, v: 53.2, w, d: 2, h: 0.2, y: 2.1, cor: '#f1f2f0' }, { u, v: 54.1, w, d: 0.2, h: 2.1, cor: '#1f2125' }];
 const ARCO = (de, ate, topo, nn) => ({ de, ate, pe: 47, topo, inclina: 2, base: 43, n: 24, esp: 1.9, escoras: { n: nn, abre: 4.4, pes: [[17, 43.4], [-17, 38.6]], esp: 0.7 }, pilar: { r: 2.9, cor: '#d9d5c9' } });
 
+/* A PRAÇA DO OESTE e a entrada, pelo satélite e pelas fotos da lista (26/12/2026): o tijolo listrado que desce até o prédio, a MARQUISE branca
+   abaulada sobre treliça, as catracas, os muros de azulejo e as duas estátuas */
+const PRACA = [[-36, 206], [36, 206], [38, 190], [48, 168], [46, 156], [18, 156], [6, 166], [-6, 166], [-14, 156], [-28, 156], [-36, 180]];
+const MARQUISE = [[0.2, '#eef0ef'], [-0.25, '#b9b4ab']].map(([d, cor]) => ({ cor, malha: Array.from({ length: 13 }, (_, i) => { const x = -26 + i * 4.3, k = 1 - ((i - 6) / 6) ** 2; return Array.from({ length: 7 }, (_, j) => { const f = j / 6 * 2 - 1; return [x, 222 + f * (3.4 + 2.2 * k), 5.6 + 0.9 * k - 0.9 * f * f + d]; }); }) }));
+const FAIXA_O = [[-10, 'SETOR OESTE', '#eceeed', '#33383d'], [0, 'NILTON SANTOS', '#3d4349', '#f1f2f0'], [10, 'SETOR OESTE', '#eceeed', '#33383d']];
+const ENTRADA = [...[-24, -12, 12, 24].flatMap(u => [219.4, 224.8].map(v => ({ u, v, w: 0.5, d: 0.5, h: 5.6, cor: '#f1f2f1' }))), ...[219.4, 224.8].flatMap(v => Array.from({ length: 16 }, (_, i) => ({ u: -22.5 + i * 3, v, w: 3, d: 0.2, h: 0.9, y: 4.7, xis: { n: 1, colunas: 1, esp: 0.12 }, cor: '#f1f2f1' }))), ...FAIXA_O.map(([u, texto, cor, corTexto]) => ({ u, v: 226, w: 0.2, d: 9.8, h: 1.1, y: 3.9, giro: 90, cor, texto, textoFace: true, corTexto, textoAltura: 0.6, textoLargura: 0.76 })),
+  ...[-20, -7.6, 7.6, 20].map(u => ({ u, v: 222, w: 3.6, d: 2.6, h: 3, cor: '#e6e6e3' })), { u: 0, v: 222, w: 44, d: 0.2, h: 2.8, cor: '#4b5257' }, ...[-34, 34].map(u => ({ u, v: 222, w: 16, d: 0.15, h: 2.4, cor: '#8a9094' })), ...Array.from({ length: 11 }, (_, i) => ({ u: 0, v: 160 + i * 4.2, w: i < 2 ? 30 : 74, d: 0.5, h: 0.04, y: 0.1, cor: '#d6b9a9' })), { u: 0, v: 184, w: 13, d: 40, h: 0.05, y: 0.1, cor: '#c9bda4' },
+  /* os degraus de fora e as estátuas nos pedestais */
+  ...[0, 1, 2, 3].map(k => ({ u: 0, v: 231 + k * 1.1, w: 50, d: 1.1, h: 0.9 - k * 0.2, cor: k % 2 ? '#b5a78f' : '#c4b69d' })), ...[-12, 11].flatMap(u => [{ u, v: 238.4, w: 5, d: 4, h: 1.4, cor: '#b3aea2' }, { u, v: 238.4, w: 2.4, d: 2, h: 2, y: 1.4, cor: '#a7a297' }, { u, v: 238.4, w: 0.9, d: 0.6, h: 1.2, y: 3.4, cor: '#4a5552' }, { u, v: 238.4, w: 1.1, d: 0.6, h: 1, y: 4.6, cor: '#4a5552' }, { u, v: 238.4, w: 0.45, d: 0.45, h: 0.5, y: 5.6, redondo: true, cor: '#4a5552' }]), ...[-29, 32].map(u => ({ u, v: 199, w: 5.6, d: 5.4, h: 3, cor: '#eceded' }))];
+
 export default {
   id: 'estadio-nilton-santos', nome: 'Nilton Santos', clubes: ['botafogo'], norte: 25.6, vazado: 0.14, folga: 20,
   chao: { cor: '#8f887d', esplanada: { a: 172, b: 142, forma: 'elipse' }, corEsplanada: '#a9a093' },
@@ -92,7 +102,7 @@ export default {
   ],
   arcos: [ARCO([-112.6, 92.6], [112.6, 92.6], 78, 12), ARCO([112.6, -92.6], [-112.6, -92.6], 78, 12), ARCO([123.6, 81], [123.6, -81], 72, 9), ARCO([-123.6, -81], [-123.6, 81], 72, 9)],
   fachada: { cor: CONC, galerias: [gal(38, 142, [6, 11, 16, 21, 26, 31], 31), gal(218, 322, [6, 11, 16, 21, 26, 31], 31), gal(-38, 38, [6, 11, 16.2], 16), gal(142, 218, [6, 11, 16.2], 16)] },
-  laminas: COSTELAS,
+  laminas: COSTELAS, lonas: MARQUISE,
   telhados: [...CHAO(1), ...CHAO(-1),
     /* o chão azul: a reta dos cem metros, o retângulo dos saltos com as duas pistas, os bolsos atrás dos gols e a grama sintética */
     plano(-67, 60, 46.2, 47.2, '#5b8fca'), plano(-49.4, 49, -60.2, -46.4, '#6d9ed4'), ...[[-39, 30, -53.4], [-27, 42, -57.8]].map(([a, b, v]) => plano(a, b, v - 0.55, v + 0.55, '#4b7fb8', 0.13)), ...[[60.4, 65.4, 4.8, 29.6], [-65.4, -60.4, 4.8, 29.6]].map(([a, b, c, d]) => plano(a, b, c, d, '#4b9a45', 0.13)), ...[59.6, 66.8, -59.6, -66.8].map(u => plano(u - 0.55, u + 0.55, -24, 24, '#5b8bc0', 0.11)),
@@ -102,6 +112,7 @@ export default {
     /* a portaria branca do canto sudeste */
     { pontos: [[112, -100], [124, -88], [134, -98], [122, -110]], y: 5, h: 0.6, cor: '#eceae3', cobertura: false }],
   blocos: [
+    ...ENTRADA,
     ...banco(-22, 14), ...banco(24.4, 14), ...banco(-8.6, 3), ...banco(9.4, 3), { u: 0.6, v: 62, w: 5, d: 10, h: 0.14, y: 0.12, cor: '#8fb2d2' }, { u: 0.6, v: -62.6, w: 3.4, d: 8, h: 0.14, y: 0.12, cor: '#8fa6bd' },
     ...[[-55, 34], [-55, 15], [-55, -11.4], [-55, -30], [55.6, 33], [55.6, 14.6], [55.6, -13], [55.6, -31]].map(([u, v]) => ({ u, v, w: 1.8, d: 1.8, h: 0.5, cor: '#eef0ee' })),
     /* os dois telões, pendurados no telhado atrás dos gols, e o placar do alto do oeste */
@@ -116,7 +127,7 @@ export default {
     { tipo: 'piso', pts: [[60, -122], [180, -122], [180, -200], [60, -200]], padrao: 'liso', cor: '#6d9ed4' }, { tipo: 'grama', u: 122, v: -164, w: 96, d: 56, cor: '#3f8a45' }, { tipo: 'grama', u: 158, v: -92, w: 36, d: 34, cor: '#2f6b4a' },
     { tipo: 'estacionamento', u: 142, v: 84, w: 44, d: 30, cheio: 0.4, cor: '#97908a' }, { tipo: 'ruas', cor: '#77767a', lista: [[24, [[226, -250], [226, 250]]], [12, [[-200, -250], [-194, 250]]]] },
     { tipo: 'arvores', pts: [[-104, -104, 9], [-90, -116, 10], [-76, -124, 9], [-120, -98, 7], [-130, 128, 7], [-112, 140, 7], [-108, 100, 6], [164, 64, 9], [172, 56, 8], [-60, -134, 8], [-40, -138, 7], [100, 140, 6]] },
-    { tipo: 'predio', u: 30, v: 206, w: 160, d: 30, h: 9, cor: '#a5583f' }, { tipo: 'casas', u: -40, v: -190, nu: 10, nv: 3, passo: 15 }, { tipo: 'casas', u: -225, v: 0, nu: 2, nv: 14, passo: 15 }
+    { tipo: 'predio', u: -98, v: 224, w: 54, d: 24, h: 10, cor: '#8f3f27', cor2: '#c98f86' }, { tipo: 'piso', pts: PRACA, padrao: 'liso', cor: '#a4584c' }, { tipo: 'piso', pts: [[-36, 206], [36, 206], [36, 262], [-64, 262]], padrao: 'liso', cor: '#c4b59b' }, { tipo: 'piso', pts: [[54, 172], [104, 172], [104, 250], [54, 250]], padrao: 'liso', cor: '#97908a' }, { tipo: 'grama', u: -64, v: 184, w: 44, d: 26, cor: '#5b8a48' }, { tipo: 'piso', pts: [[-76, 196], [-59, 188], [-67, 172], [-84, 180]], padrao: 'liso', cor: '#b5a57f' }, { tipo: 'arvores', pts: [[-50, 172, 12], [44, 236, 7], [42, 222, 7], [50, 196, 6], [52, 180, 6], [86, 160, 10], [-88, 212, 5], [-80, 214, 5]] }, { tipo: 'casas', u: -40, v: -190, nu: 10, nv: 3, passo: 15 }, { tipo: 'casas', u: -225, v: 0, nu: 2, nv: 14, passo: 15 }
   ],
   jogo: { mandante1: [172, 202], mandante2: [67, 97], mandante3: [99, 129], visitante: [5, 28], tunelMandante: 0, tunelVisitante: 180, folgaPM: 5,
           fracao: { mandante1: 0.45, mandante2: 0.68, mandante3: 0.68, visitante1: 0.45, visitante2: 0.45, visitante3: 0.45 },

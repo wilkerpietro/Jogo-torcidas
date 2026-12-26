@@ -48219,7 +48219,7 @@ window.__ARREDORES = {
  "estadio-serrinha": {
   "nome": "Serrinha",
   "escala": 7.621,
-  "imagem": "img/cenas/arredores_estadio_serrinha.webp?v=e34aba3f",
+  "imagem": "img/cenas/arredores_estadio_serrinha.webp?v=d1f0d689",
   "largura": 2800,
   "altura": 2248,
   "celula": 8,
