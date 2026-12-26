@@ -57,3 +57,6 @@
 | Limeirão | (3; -92), a torre do leste | (118; 1), a torre do norte | (-117; -1), a torre do sul | leitura minha |
 | Bruno Daniel | (-36; 108), o pátio de trás da grande | (84; 80), o estacionamento do noroeste | (80; -78), a rua do leste | leitura minha |
 | Albertão | (-20; -138), debaixo da marquise | (-126; 8), o pátio da curva da esquerda | (108; 60), a rua de trás das casas | leitura minha |
+| Conselheiro Galvão | (-40; -58), o clube do lado oeste | (-26; 54), a rua estreita do leste | (34; 54), a ponta sul do leste | leitura minha |
+| Carlos Zamith | (76; -16), o prédio da entrada | (0; -62), o estacionamento de baixo | (0; 62), a rua de cima | leitura minha |
+| Ary de Oliveira e Souza | (-10; -69), a rua do oeste | (-72; 0), a rua do norte | (56; -68), o terreiro do sudoeste | leitura minha |
