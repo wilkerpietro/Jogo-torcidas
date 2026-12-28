@@ -32,7 +32,7 @@ Levantado em 28/12/2026 contra o ramo do jogo em 7d94fb16. "Sim" é o que o joga
 | Grade de janela | b28dcefd | em lugar nenhum | não: nenhuma cena usa |
 | Fumaça, chafariz, cometas e bomba de cor | d6c39a91, 54d41617, `pirotecnia3d.js` | a partida, na entrada do time e no gol; dois itens na loja | não: ligado só no ramo do motor (412f5103), e ali sem o ajuste de encostar na arquibancada |
 | Faixas da torcida emendadas no alambrado | d6c39a91, `pirotecnia_e_faixas.patch` | a partida e a briga no estádio | não: só no ramo do motor |
-| Estádio por dentro em 3D | 132b505b, `estadio3d.js` | a partida | não: falta só a importação no `jogo2d.js` (`estadio_por_dentro_3d.patch`); o modo sem placa ficou pronto às 21:35 UTC |
+| Estádio por dentro em 3D | 132b505b, `estadio3d.js` | a partida | não: falta só a importação no `jogo2d.js` (`estadio_por_dentro_3d.patch`); o modo sem placa ficou pronto às 21:24 UTC |
 | Conferidor dos espaços de pirotecnia | 54d41617 | ferramenta | não se aplica |
 | Cadeiras sem ruído | 370d12d2, `cadeiras_sem_ruido.patch` | a foto dos estádios | não: pedido à sessão dos estádios, de hoje |
 

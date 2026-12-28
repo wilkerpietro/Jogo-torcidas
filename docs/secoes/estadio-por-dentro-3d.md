@@ -17,7 +17,7 @@ texto não havia resposta. Sem ela, o caminho foi o que não mexe em arquivo de 
   nitidez, e guardados com a profundidade. A cada quadro entram o fundo pronto e o que se mexe: os bonecos, 1.500 pessoas que pulam em figura de 2 triângulos, o fogo e a fumaça em resolução menor.
 - `?estadio3d=0` desliga; `?noite=1` mostra de noite.
 
-**Pra ligar.** `git apply ferramentas/modelos/pedidos/estadio_por_dentro_3d.patch`: uma importação no `cenario3d/js/jogo2d.js`, refeita em 28/12 às 21:35 UTC sobre o ramo do jogo. A pirotecnia e as faixas emendadas vêm do ramo do
+**Pra ligar.** `git apply ferramentas/modelos/pedidos/estadio_por_dentro_3d.patch`: uma importação no `cenario3d/js/jogo2d.js`, refeita em 28/12 às 21:24 UTC sobre o ramo do jogo. A pirotecnia e as faixas emendadas vêm do ramo do
 motor. **O `pirotecnia3d.js` que vale é o deste ramo**: o do motor é de antes de encostar os fogos na arquibancada. O jogo publicado precisa levar `ferramentas/estadios/`.
 
 **Conferido**
