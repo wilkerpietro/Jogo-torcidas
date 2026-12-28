@@ -104,19 +104,24 @@ export default {
   /* a câmera de uma foto do dono: da tribuna, olhando a arquibancada e a curva */
   vista: [-14, 7.5, -47, 34, 3, 40],
   entorno: [
-    /* à esquerda (norte): os dois galpões colados no muro */
-    { tipo: 'predio', u: -72, v: 30, w: 26, d: 40, h: 9, cor: '#77736c' }, { tipo: 'predio', u: -71, v: -4, w: 24, d: 27, h: 8, cor: '#dcd6c7' },
-    /* em cima (leste): as casas coladas no fundo da arquibancada e a rua */
-    { tipo: 'casas', u: 0, v: 61, nu: 9, nv: 1, passo: 14 }, { tipo: 'rua', de: [-140, 72], ate: [140, 72], larg: 8 }, { tipo: 'casas', u: 0, v: 86, nu: 14, nv: 1, passo: 15 },
-    /* à direita (sul): as árvores atrás do gol e os prédios */
-    { tipo: 'arvores', u: 63, v: -4, w: 6, d: 16, n: 3 }, { tipo: 'predio', u: 78, v: -18, w: 28, d: 32, h: 9, cor: '#e3ddcd', giro: -28 },
-    { tipo: 'predio', u: 76, v: -52, w: 40, d: 26, h: 8, cor: '#8a857d' },
-    /* embaixo (oeste): o estacionamento, o prédio branco do clube, as árvores, a piscina e o campo de grama sintética */
-    { tipo: 'estacionamento', u: -42, v: -51.5, w: 24, d: 13, cheio: 0.35 }, { tipo: 'predio', u: 31, v: -51, w: 16, d: 14, h: 9, cor: BR },
-    { tipo: 'arvores', u: 48, v: -50, w: 12, d: 8, n: 4 },
-    { tipo: 'rua', de: [-56, -60], ate: [24, -60], larg: 6 }, { tipo: 'quadra', u: -12, v: -74, w: 52, d: 20, cor: '#2f8a52' },
-    { tipo: 'piscina', u: -52, v: -70, w: 6, d: 12 }, { tipo: 'rua', de: [-140, -100], ate: [140, -100], larg: 12 }
+    /* o quarteirão pelo satélite de perto (26/12/2026). À esquerda (norte): os dois galpões colados no muro e a rua em diagonal */
+    { tipo: 'predio', u: -76, v: 30, w: 39, d: 39, h: 9, cor: '#62605e', cor2: '#cfcabd' }, { tipo: 'predio', u: -67, v: -3, w: 19, d: 26, h: 8, cor: '#cdc5b4', cor2: '#d9d5ca' },
+    { tipo: 'ruas', cor: '#77746f', lista: [[7, [[-22, -140], [-58, -50], [-88, 14], [-112, 66], [-146, 150]]], [7, [[-92, -128], [-118, -66], [-140, -10], [-170, 60]]], [6, [[-27, 53], [-42, 150]]], [6, [[33, 53], [18, 150]]], [6, [[-69, 53], [-84, 150]]]] },
+    /* em cima (leste): as casas coladas no fundo da arquibancada, entre as ruas estreitas */
+    { tipo: 'casas', u: -48, v: 78, nu: 2, nv: 3, passo: 14 }, { tipo: 'casas', u: -3, v: 78, nu: 3, nv: 3, passo: 14 }, { tipo: 'casas', u: 50, v: 78, nu: 2, nv: 3, passo: 14 }, { tipo: 'casas', u: -12, v: 122, nu: 3, nv: 2, passo: 14 }, { tipo: 'casas', u: 36, v: 122, nu: 2, nv: 2, passo: 14 }, { tipo: 'casas', u: -92, v: 84, nu: 2, nv: 4, passo: 14 },
+    { tipo: 'casas', u: -132, v: 30, nu: 2, nv: 5, passo: 14 }, { tipo: 'casas', u: -96, v: -64, nu: 2, nv: 4, passo: 14 }, { tipo: 'casas', u: -128, v: -86, nu: 2, nv: 3, passo: 14 }, { tipo: 'casas', u: -58, v: -84, nu: 1, nv: 4, passo: 14 }, { tipo: 'casas', u: -70, v: -34, nu: 1, nv: 2, passo: 14 },
+    /* à direita (sul): as árvores atrás do gol, o galpão branco de placas solares, a fábrica de telhado em dentes, os galpões de placas e a avenida com o trem */
+    { tipo: 'arvores', u: 60, v: -2, w: 9, d: 14, n: 4 }, { tipo: 'arvores', u: 57, v: -24, w: 9, d: 16, n: 5 }, { tipo: 'predio', u: 79, v: -19, w: 46, d: 23, h: 9, cor: '#e6e0d2', cor2: '#d9d3c4', giro: -33 },
+    ...[0, 1, 2].map(i => ({ tipo: 'piso', pts: [[75, -20 + i * 5.4], [97, -34.4 + i * 5.4], [98.6, -32 + i * 5.4], [76.6, -17.6 + i * 5.4]], padrao: 'liso', cor: '#2f3a55' })), ...[0, 1, 2, 3, 4].map(i => ({ tipo: 'predio', u: 96 + i * 5.6, v: 2 + i * 8.6, w: 54, d: 9.4, h: 8, cor: i % 2 ? '#bdb09a' : '#d3c7b2', cor2: '#c9c2b2', giro: -33 })),
+    { tipo: 'predio', u: 73, v: 94, w: 24, d: 96, h: 9, cor: '#39455f', cor2: '#cfcabd', giro: 9 }, { tipo: 'predio', u: 122, v: 72, w: 62, d: 30, h: 9, cor: '#3b4560', cor2: '#cfcabd', giro: -14 }, { tipo: 'predio', u: 72, v: -52, w: 46, d: 34, h: 8, cor: '#6f6a64', cor2: '#c9c2b2', giro: -33 },
+    { tipo: 'ruas', cor: '#5c5d60', lista: [[14, [[40, -160], [112, -36], [184, 70]]]] }, { tipo: 'ruas', cor: '#9a8068', lista: [[13, [[66, -168], [136, -44], [206, 60]]]] }, { tipo: 'estacionamento', u: 40, v: -90, w: 54, d: 44, cheio: 0.3, cor: '#8d857b' },
+    /* embaixo (oeste): o clube — o estacionamento, a quadra de grama sintética, a piscina, o prédio de placas solares e as árvores */
+    { tipo: 'estacionamento', u: -39, v: -48, w: 24, d: 13, cheio: 0.35, cor: '#7b7873' }, { tipo: 'predio', u: 14, v: -66, w: 14, d: 18, h: 5, cor: '#7f786f', cor2: '#d9d5ca' }, { tipo: 'arvores', u: 36, v: -48, w: 28, d: 10, n: 9 }, { tipo: 'piso', pts: [[-50, -55], [22, -55], [22, -59], [-50, -59]], padrao: 'liso', cor: '#84807a' },
+    { tipo: 'quadra', u: -19, v: -69, w: 36, d: 20, cor: '#2c6b4c' }, { tipo: 'piscina', u: 5, v: -62, w: 6, d: 4 }, { tipo: 'predio', u: 3, v: -84, w: 24, d: 11, h: 6, cor: '#37425c', cor2: '#d9d5ca', giro: 58 }, { tipo: 'arvores', u: -20, v: -88, w: 30, d: 14, n: 14 }, { tipo: 'arvores', u: -50, v: -42, w: 8, d: 6, n: 2 }, { tipo: 'arvores', u: 166, v: -100, w: 50, d: 60, n: 34 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o clube do lado oeste, pelo estacionamento; a casa 2, a rua estreita do leste, no
+     meio da arquibancada; a visitante, a ponta sul do leste. Pra sessão dos arredores */
+  entradas: { rumo: 198.1, centro: [-22.869693, -43.337259], meioDoCampo: [-1, 0], pontos: [{ k: 'entrada', de: 'madureira', u: -40, v: -58 }, { k: 'entrada', de: 'madureira', u: -26, v: 54 }, { k: 'entrada', de: 'visitante', u: 34, v: 54 }] },
   jogo: { mandante1: [78, 103], mandante2: [113, 132], mandante3: [245, 290], visitante: [13, 38], tunelMandante: 270, tunelVisitante: 30, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { ultras_madureira: 'mandante1' } }

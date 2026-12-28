@@ -104,16 +104,16 @@ export default {
   /* a câmera da foto recente do dono: da lateral leste, com o fundo AMERICA UNIDO VENCERÁS à esquerda e a lateral principal ao fundo */
   vista: [-30, 12, 44, 60, 4, -45],
   entorno: [
-    /* em cima (leste): o terreno e os galpões grandes */
-    { tipo: 'grama', u: -10, v: 78, w: 130, d: 24, cor: '#7c9a5f' }, { tipo: 'predio', u: -10, v: 118, w: 70, d: 34, h: 11, cor: '#b9b6ae' }, { tipo: 'predio', u: 74, v: 126, w: 60, d: 44, h: 12, cor: '#c9c6be' },
-    /* à direita (sul): os campos de treino */
-    { tipo: 'grama', u: 150, v: 20, w: 90, d: 130, cor: '#5f9a55' },
-    /* embaixo (oeste): o gramado de fora, a rua e as casas */
-    { tipo: 'grama', u: -5, v: -80, w: 140, d: 16, cor: '#739a5a' }, { tipo: 'rua', de: [-150, -94], ate: [150, -94], larg: 8 },
-    { tipo: 'casas', u: 0, v: -108, nu: 16, nv: 1, passo: 15 }, { tipo: 'casas', u: 0, v: -124, nu: 16, nv: 1, passo: 15 },
-    /* à esquerda (norte): o estacionamento e a rua */
-    { tipo: 'estacionamento', u: -110, v: -40, w: 24, d: 50, cheio: 0.3 }, { tipo: 'rua', de: [-128, -130], ate: [-128, 130], larg: 9 }, { tipo: 'arvores', u: -112, v: 30, w: 14, d: 50, n: 6 }
+    /* em volta, pelo satélite de perto (26/12/2026): a garagem de ônibus em cima, os campos de treino e a mata à direita, a rua larga da esquerda e as casas de baixo */
+    { tipo: 'ruas', cor: '#77726f', lista: [[10, [[-126, 180], [-120, 40], [-117, -180]]], [9, [[-117, -99], [220, -97]]], [6, [[-30, -99], [-31, -180]]], [6, [[36, -99], [35, -180]]], [6, [[102, -99], [101, -180]]]] },
+    { tipo: 'piso', pts: [[-114, 170], [122, 170], [130, 98], [-112, 98]], padrao: 'liso', cor: '#8c857e' }, { tipo: 'piso', pts: [[-116, 50], [-94, 46], [-92, -44], [-104, -54], [-116, -50]], padrao: 'liso', cor: '#7b756c' }, { tipo: 'piso', pts: [[62, -48], [88, -50], [70, -92], [56, -92]], padrao: 'liso', cor: '#8a8275' }, { tipo: 'grama', u: 134, v: -38, w: 76, d: 108, cor: '#4c7342' }, { tipo: 'grama', u: 98, v: 62, w: 74, d: 68, cor: '#5f7a4a' }, { tipo: 'grama', u: -26, v: 82, w: 170, d: 28, cor: '#66794a' }, { tipo: 'grama', u: 0, v: -80, w: 120, d: 24, cor: '#5f7a4a' }, { tipo: 'piso', pts: [[-104, -58], [58, -70], [58, -75], [-104, -72]], padrao: 'liso', cor: '#8f836c' }, { tipo: 'grama', u: -100, v: 72, w: 26, d: 40, cor: '#687a4c' },
+    { tipo: 'predio', u: -8, v: 106, w: 62, d: 14, h: 7, cor: '#c5bfb2', cor2: '#d9d5ca' }, { tipo: 'predio', u: 76, v: 124, w: 50, d: 34, h: 9, cor: '#d5d1c6', cor2: '#c2bdb1' }, { tipo: 'predio', u: -86, v: 116, w: 48, d: 28, h: 6, cor: '#6d6861', cor2: '#c2bdb1' }, ...[14, 20, 27].map(u => ({ tipo: 'predio', u, v: 121, w: 2.8, d: 12, h: 3.2, cor: '#e6e6e2', cor2: '#c9ccd0' })), ...[[93, 100, 0], [115, 108, 80], [119, 108, 80]].map(([u, v, giro]) => ({ tipo: 'predio', u, v, w: 12, d: 2.8, h: 3.2, cor: '#a9c48a', cor2: '#c9ccd0', giro })),
+    { tipo: 'predio', u: -150, v: 3, w: 24, d: 20, h: 16, cor: '#d9cfbf', cor2: '#b9694f' }, { tipo: 'predio', u: -150, v: -28, w: 26, d: 22, h: 14, cor: '#d3cabb', cor2: '#b9694f' }, { tipo: 'predio', u: -148, v: -76, w: 26, d: 22, h: 12, cor: '#cdc7ba', cor2: '#8f8c85' }, { tipo: 'predio', u: -148, v: 112, w: 20, d: 30, h: 8, cor: '#b7b2a8', cor2: '#8f8c85' }, { tipo: 'casas', u: -148, v: 58, nu: 2, nv: 4, passo: 14 }, { tipo: 'casas', u: -74, v: -120, nu: 6, nv: 3, passo: 13 }, { tipo: 'casas', u: 2, v: -120, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: 68, v: -120, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: 134, v: -120, nu: 4, nv: 3, passo: 13 },
+    { tipo: 'arvores', u: 150, v: 86, w: 28, d: 100, n: 70 }, { tipo: 'arvores', u: 134, v: 128, w: 30, d: 40, n: 26 }, { tipo: 'arvores', u: -76, v: 92, w: 54, d: 14, n: 20 }, { tipo: 'arvores', u: -32, v: 93, w: 28, d: 12, n: 9 }, { tipo: 'arvores', u: 50, v: 88, w: 18, d: 14, n: 7 }, { tipo: 'arvores', u: -84, v: -88, w: 60, d: 18, n: 26 }, { tipo: 'arvores', u: -18, v: -92, w: 70, d: 8, n: 17 }, { tipo: 'arvores', u: 106, v: -93, w: 80, d: 5, n: 14 }, { tipo: 'arvores', u: -109, v: -62, w: 12, d: 14, n: 5 }, { tipo: 'arvores', u: -128, v: -60, w: 6, d: 50, n: 9 }, { tipo: 'arvores', pts: [[68, 54, 5], [-132, 82, 6]] }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a rua da esquerda, no pátio de trás do fundo; a casa 2, a rampa do canto de
+     baixo; a visitante, a passagem do canto da direita. Pra sessão dos arredores */
+  entradas: { rumo: 158.7, centro: [-22.795445, -43.419865], meioDoCampo: [-1, 3], pontos: [{ k: 'entrada', de: 'america', u: -106, v: 20 }, { k: 'entrada', de: 'america', u: -84, v: -64 }, { k: 'entrada', de: 'visitante', u: 72, v: -62 }] },
   jogo: { mandante1: [163, 185], mandante2: [245, 295], mandante3: [70, 110], visitante: [-22, 20], tunelMandante: 270, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { sangue_americano: 'mandante1' } }
