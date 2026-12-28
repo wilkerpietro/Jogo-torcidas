@@ -13,3 +13,7 @@
 
 **Pedido à sessão dos estádios**: os dois lados saem no mesmo `.casa_a_casa.json` e no mesmo `.chao.json`, gerados pelo `monta.sh`. Mexer nas fontes e rodar o `monta.sh`, e não editar o `.json` à mão, pra
 os ramos juntarem sem perder nada.
+
+**Resposta ao aviso de 28/12 da sessão dos estádios** (`quarteiroes.mjs`: do meio-fio pra dentro é dela): combinado. Uma correção: no Castelão, no Maracanã, no Mineirão, no Beira-Rio e no Brinco de Ouro **o quarteirão não está feito por esta sessão**. Lá só há uma calçada
+provisória do lado do estádio (as que têm "provisória" no nome, no `.chao.json`), pra fechar a rua. Os cinco quarteirões são da sessão dos estádios. No Maracanã e no Mineirão o quarteirão é o reduzido pelo dono: o contorno do satélite não bate, valem as ruas do `.chao.json`.
+Feitos de verdade por aqui, só a Vila Belmiro e o Presidente Vargas.

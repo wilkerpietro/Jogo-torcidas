@@ -53,7 +53,6 @@ const RAD = Math.PI / 180;
    · casa inventada só do outro lado da Padre Cacique, depois da calçada de baixo dela: o resto é o complexo, o parque e a
      orla, sem casa */
 const BEI_LIMITE = [[-33.5, -194.4], [-41.9, -193.7], [-41.6, -190.8], [-75, -184.9], [-173.8, -174.2], [-234, -170.3], [-234, 171.6], [-158.5, 201.9], [-41.7, 253], [181.4, 253], [167.8, 177.6], [165.1, 152.6], [166.8, 133.1], [174.2, 114.9], [200.4, 78.6], [338, -97.9], [338, -253.5], [335.7, -253.5], [336.2, -255.1], [331.6, -256.4], [331.3, -255], [322.1, -257.1], [322.7, -259.2], [316.2, -260.6], [314.3, -252.1], [288.7, -250], [249.4, -244.1], [249.2, -245.9], [243.8, -245.1], [243.9, -244.2], [230, -243.4], [220.7, -241.1], [221.2, -238.1], [172.4, -229.6], [171.1, -235.4], [154.5, -231.8], [155.7, -226.3], [104.9, -217.1], [104.1, -220.9], [78.6, -214.8], [77.7, -218.5], [65.2, -215.7], [66.4, -210.1], [31.6, -203.8], [29.1, -231.9], [-10, -228.7], [-7.2, -196.9], [-13.5, -195.8], [-13.7, -199.6], [-15, -199.5], [-15.2, -201.2], [-22.6, -200.6], [-22, -194.3], [-33.3, -192.3]];
-const BEI_SUL = [[-531.9, -111.8], [-275.7, -122.7], [-169.9, -129.4], [-118, -134.7], [-68.6, -140.3], [291.3, -205.1], [333.2, -208.5], [378.3, -208.8], [429.8, -199.2], [900, -62.6], [900, -900], [-900, -900], [-900, -94]];
 
 /* O MINEIRÃO NO MEIO DE QUATRO AVENIDAS (dono, 24/12/2026, "Encolher a esplanada": "as avenidas e o que fica do outro lado
    (quadras da UFMG, Mineirinho, São José, mata) chegam perto do estádio, como no Castelão, com a entrada na calçada"). No
@@ -69,8 +68,9 @@ const BEI_SUL = [[-531.9, -111.8], [-275.7, -122.7], [-169.9, -129.4], [-118, -1
      quadro girado): do outro lado das outras avenidas é a UFMG, o Mineirinho e a mata, sem casa, e ao norte da Palmeiras
      é um terreno vazio */
 const MIN_GIRO = 28 * RAD, minDoGiro = ([x, y]) => [Math.round((x * Math.cos(MIN_GIRO) - y * Math.sin(MIN_GIRO)) * 10) / 10, Math.round((x * Math.sin(MIN_GIRO) + y * Math.cos(MIN_GIRO)) * 10) / 10];
-const MIN_LIMITE = [[-240, -225], [175, -225], [175, -246], [270, -246], [270, 225], [-240, 225]].map(minDoGiro);
-const MIN_SAO_JOSE = [[196, -50], [200, -54.1], [260.8, -73.5], [285.5, -81.6], [358.7, -103.8], [429.8, -126.6], [900, -270], [900, -900], [196, -900]].map(minDoGiro);
+const MIN_LIMITE = [[-215, 200], [206, 200], [216, 190], [216, -42], [250, -42], [250, -205], [176, -205], [176, -192], [-40, -192], [-70, -225], [-190, -225], [-215, -150]].map(minDoGiro);   /* (o mapa no padrão novo, 28/12/2026: a beira de fora de cada avenida, a primeira fileira do São José e o estacionamento em que a visitante chega) */
+/* o estacionamento da visitante, do outro lado da Carlos Luz, já andado com ela */
+const MIN_PATIO = [[-166, -112], [-172, -180], [-160, -232], [-104, -250], [-35, -225], [5, -192], [22, -181], [-6, -183], [-32, -181], [-64, -172], [-100, -152], [-138, -126]];
 const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...pts.map(p => p[0])), v0: Math.min(...pts.map(p => p[1])), v1: Math.max(...pts.map(p => p[1])) });
 
 /* O QUE CADA ESTÁDIO TEM DE DIFERENTE (as respostas do dono, 17/11/2026) */
@@ -82,18 +82,22 @@ const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...p
 const MAR_COMPLEXO = [[-223, -270], [-221, -213], [-219, -164], [-219, -147], [-217, -102], [-215, -29], [-177, -28], [-176, 10], [-175, 23], [-172, 117],
   [-104, 121], [-103, 135], [-103, 156], [-100, 232], [-101, 306], [-104, 323], [-112, 336], [-112, 420], [300, 420], [300, -323], [191, -323], [159, -321],
   [71, -312], [-60, -297], [-92, -291], [-158, -276], [-199, -272], [-207, -272]];
-/* SÓ OS QUARTEIRÕES VIZINHOS DO MARACANÃ (dono, 24/12/2026: "reduza o mapa dos arredores pra pegar somente os quarteirões
-   vizinhos do estádio mesmo"; escolhido: o complexo e a primeira fileira). Ficam o complexo, os três quarteirões a oeste da
-   Prof. Eurico Rabelo e o da Artur Menezes; saem o quarteirão de cima da Conselheiro Olegário, o canto da Dona Zulmira e as
-   casas do outro lado da Av. Maracanã — a avenida fica, que a visitante chega por ela. O quadro fecha nas ruas que cercam esses
-   quarteirões (a calçada de fora da São Francisco Xavier, a de cima da Conselheiro Olegário, a pista de baixo da Av. Maracanã),
-   e onde a rua corre torta no quadro sobra uma cunha do quarteirão de lá: ela fica fora do `limite` (escurecida, ninguém pisa,
-   o bonde nasce na rua de dentro). O contorno, no mapa de perto: a beira das casas do outro lado da Av. Maracanã (a pista de
-   8 m, a do lado delas), a calçada de cima da Artur Menezes até a São Francisco Xavier, a calçada de fora dela até a
-   Conselheiro Olegário e a calçada de cima desta até a Eurico Rabelo; o resto passa por fora do quadro */
-const MAR_LIMITE = [[-312, -297.2], [-312, 117], [-298.5, 117.6], [-294.9, 130], [-289, 150], [-281.5, 175], [-272.4, 200], [-268.5, 210],
-  [-266.5, 216.5], [-260, 216.4], [-250, 219.5], [-200, 226.4], [-150, 232.9], [-110, 238.1], [-103, 239], [-100, 252], [212, 252],
-  [212, -345], [0, -338.6], [-50, -332.5], [-100, -326.8], [-150, -315.9], [-200, -307.6], [-250, -304.3]];
+/* O MARACANÃ NO MAPA CURTO (28/12/2026), no quadro da ficha e com o quarteirão já reduzido (dono, 23/12/2026): a Prof. Eurico Rabelo com a primeira fileira, as
+   bocas das ruas do oeste, a Av. Maracanã com o rio e as casas do outro lado (é por ela que a visitante chega) e a Rei Pelé até o muro da ferrovia. O
+   pedaço de cima acaba depois da Conselheiro Olegário. Antes, em 24/12/2026, eram os quarteirões vizinhos inteiros */
+const MAR_LIMITE = [[-277, -304], [-277, -248], [-266, -246], [-266, -174], [-277, -172], [-277, -148], [-266, -146], [-266, -42], [-277, -40], [-277, -26], [-238, -20], [-227, -14], [-227, 96], [-254, 97], [-254, 128], [-190, 130], [-160, 134], [-160, 208], [-192, 206],
+  [-192, 240], [-150, 247], [112, 247], [131, 226], [168, 148], [180, 123], [204, 66], [232, 2], [245, -27], [232, -62], [214, -100], [206, -200], [204, -290], [236, -308], [236, -346], [196, -349], [186, -360], [160, -360], [-214, -334], [-234, -334], [-236, -312], [-262, -310]];
+const MAR_QUADRO = { u0: -280, u1: 248, v0: -362, v1: 249 };
+const MAR_RIO = [[-340, -250], [-210, -262], [-90, -284], [60, -302], [250, -322], [250, -356], [150, -347], [60, -339], [-20, -331], [-120, -318], [-160, -304], [-215, -301], [-340, -292]];
+const MAR_LESTE = [[212, -372], [212, -100], [250, -20], [130, 240], [90, 330], [420, 330], [420, -372]];
+/* O CASTELÃO NO MAPA CURTO (28/12/2026), no quadro do satélite: o contorno; o quarteirão do estádio (o que as ruas cercam); e os vazios de verdade, em que
+   não nasce casa: o quarteirão, o CFO, o terreno baldio e a rotatória */
+const CAST_LIMITE = [[-240, 172], [228, 172], [236, 198], [280, 198], [278, 150], [302, 145], [302, 102], [292, 96], [292, 36], [302, 32], [303, -14], [280, -32], [279, -62], [302, -68], [302, -82], [237, -84], [226, -108], [250, -124], [250, -144],
+  [240, -150], [222, -170], [234, -206], [226, -222], [190, -204], [148, -190], [120, -222], [112, -262], [122, -300], [132, -322], [124, -333], [-68, -333], [-76, -318], [-66, -300], [-62, -262], [-70, -236], [-112, -212], [-172, -178], [-302, -92], [-302, -2], [-240, -42]];
+const CAST_QUADRO = { u0: -310, u1: 311, v0: -341, v1: 206 };
+const CAST_QUARTEIRAO = [[-420, 47], [-330, -8], [-250, -55], [-170, -107], [-116, -145], [-78, -172], [-40, -191], [0, -199], [40, -193], [74, -173], [110, -135], [150, -91], [184, -49], [206, -11], [217, 32], [227, 96], [235, 146], [228, 150], [-290, 149], [-360, 60]];
+const CAST_VAZIOS = [CAST_QUARTEIRAO, [[-420, 20], [-306, -56], [-250, -92], [-130, -171], [-60, -224], [-46, -262], [-56, -300], [-80, -345], [-420, -345]], [[150, -177], [228, -221], [196, -283], [140, -330], [108, -292], [100, -255], [112, -214]], [[-420, 164], [240, 164], [240, 200], [-420, 330]],
+  [[262, 200], [306, 200], [306, 40], [258, 40]], [[-46, -346], [-80, -346], [-60, -312], [-40, -262], [-56, -226], [-90, -200], [-60, -184], [40, -200], [86, -166], [150, -96], [196, -36], [226, -56], [170, -130], [102, -206], [94, -262], [118, -316], [150, -346]]];
 export const AJUSTES = {
   /* "Arena Corinthians, Allianz Parque, Engenhão, Couto Pereira": só se briga do lado de fora */
   'estadio-neo-quimica-arena': { soFora: true }, 'estadio-allianz-parque': { soFora: true }, 'estadio-nilton-santos': { soFora: true },
@@ -109,7 +113,13 @@ export const AJUSTES = {
   /* Castelão: 0 entrada TUF (= Aliança, 4), 1 JGT (= MOFI, 3), 2 Cearamor (= a da visitante nos jogos do Fortaleza, 6), 5 a
      da visitante nos jogos do Ceará; chegadas 7 visitante (Ceará em casa), 8 visitante (Fortaleza em casa), 9 Cearamor,
      10 MOFI, 11 Aliança, 12 TUF, 13 JGT */
-  'estadio-castelao': { unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
+  /* (o mapa no padrão novo, 28/12/2026: a Paulino Rocha com a primeira fileira do outro lado, a rotatória com a trincheira, a rua do norte e a Alberto
+     Craveiro até -302, a cauda por onde chega a visitante do Fortaleza. As marcas do dono valem; as chegadas vieram pra dentro do contorno: a
+     visitante do Ceará na Regina de Fátima, a TUF na Trajano de Morais, a JGT na Amâncio Pereira, a Aliança na Paulino Rocha, a MOFI na rua do norte e
+     a Cearamor na cauda. O chão do quarteirão — o concreto que o dono pediu em 22/12 — é provisório: o quarteirão é da sessão dos estádios) */
+  'estadio-castelao': { perto: true, miolo: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], limite: CAST_LIMITE, quadro: CAST_QUADRO, reservas: CAST_VAZIOS, semMiolo: CAST_VAZIOS,
+    pisos: [{ pts: CAST_QUARTEIRAO, cor: '#aaa79c' }],
+    marcasEm: { 7: [211, -112], 8: [-272, -45.4], 9: [-286, -36.2], 10: [-225, 157], 11: [247, 182], 12: [276, -72], 13: [279, 131.6] }, unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
     variantes: {
       'ceara': { sel: { chM: [9, 10, 11], enM: [2, 3, 3], chV: [7], enV: [5] }, torcidas: { cearamor: 'mandante1', mofi: 'mandante2', alianca: 'mandante3' } },
       'fortaleza@ceara': { sel: { chM: [12, 13], enM: [0, 1], chV: [9, 10, 11], enV: [2, 3, 3] }, torcidas: { leoes_da_tuf: 'mandante1', jovem_garra_tricolor: 'mandante2' } },
@@ -130,7 +140,9 @@ export const AJUSTES = {
      reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
      aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
      o que o bairro andou; e só com os quarteirões vizinhos (24/12/2026, `MAR_LIMITE`, acima) */
-  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -302, v0: -322, v1: 240 }, limite: MAR_LIMITE, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+  /* (o mapa no padrão novo, 28/12/2026: o contorno curto, `MAR_LIMITE`; as chegadas do dono valem, e as duas da casa vieram pra dentro dele, na mesma rua) */
+  'estadio-maracana': { perto: true, miolo: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], reservas: [MAR_COMPLEXO], semMiolo: [MAR_COMPLEXO, MAR_LESTE, MAR_RIO], quadro: MAR_QUADRO, limite: MAR_LIMITE,
+    marcasEm: { 4: [-30.9, -300.6], 8: [-237, 113.4], 9: [-177, 222.6], 10: [112, 214], 11: [100.6, 237] }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],
@@ -140,7 +152,7 @@ export const AJUSTES = {
   /* Mineirão (dono, 23/12/2026, com a foto aérea das placas solares): o Mineirinho em pé (o mapa só tem o contorno dele, e a
      casa do mapa sai rasa debaixo da cúpula), a mata da UFMG do lado sudeste sem casas dentro, os canteiros verdes da esplanada
      e as árvores do satélite em volta */
-  'estadio-mineirao': { perto: true, quadro: caixaDe(MIN_LIMITE), limite: MIN_LIMITE, lotesSo: [MIN_SAO_JOSE],
+  'estadio-mineirao': { perto: true, quadro: caixaDe(MIN_LIMITE), limite: MIN_LIMITE, lotesSo: [[[0, 0], [1, 0], [1, 1]]], pisos: [{ pts: MIN_PATIO, cor: '#77736b' }],
     predios: { 'Estádio Jornalista Felipe Drummond': { h: 0.3 } }, reservas: [...MATA_AR, ...MIN_VERDES],
     entorno: [{ ...MINEIRINHO, w: 2 * MINEIRINHO.r, d: 2 * MINEIRINHO.r },
       ...MATA_AR.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5f7f4f' })), ...MIN_VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
@@ -150,7 +162,7 @@ export const AJUSTES = {
      estádio, e estádio do mapa não sai como casa), o parque com a lagoa do outro lado da avenida, sem casa dentro, e as árvores
      do satélite em volta. `furo`: o calçadão do quarteirão se abre na fachada — o gramado largo em volta do campo fica na mesma
      altura dele, e os dois brigavam (o gramado saía bege e piscando) */
-  'estadio-beira-rio': { perto: true, quadro: caixaDe(BEI_LIMITE), limite: BEI_LIMITE, lotesSo: [BEI_SUL], furo: { a: 129, b: 103, forma: 'elipse' }, reservas: [BEI_MATA],
+  'estadio-beira-rio': { perto: true, quadro: caixaDe(BEI_LIMITE), limite: BEI_LIMITE, lotesSo: [[[0, 0], [1, 0], [1, 1]]], furo: { a: 129, b: 103, forma: 'elipse' }, reservas: [BEI_MATA],
     entorno: [{ ...GIGANTINHO, w: 2 * GIGANTINHO.r, d: 2 * GIGANTINHO.r },
       { tipo: 'piso', pts: BEI_MATA, padrao: 'liso', cor: '#62804f' }, { tipo: 'piso', pts: BEI_LAGO, padrao: 'liso', cor: '#6b8a8c', y: 0.115 },
       ...BEI_ARVORES.map(([u, v, w, d, n]) => ({ tipo: 'arvores', u, v, w, d, n }))],
@@ -204,6 +216,8 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const anda = (u, v) => { const pc = doPedaco(u, v); return pc ? [r1(u + pc.d[0]), r1(v + pc.d[1])] : [u, v]; };
   const pontos = [...M.pontos, ...(o.extras || [])].map(p => { if (coberto(p.u, p.v)) console.warn(ficha.id + ': marca debaixo do pedaço que chegou', p);
     return Object.assign({}, p, (([u, v]) => ({ u, v }))(gira(anda(p.u, p.v)))); });
+  /* (`marcasEm: { n: [u, v] }`: a marca n da lista do dono num lugar novo, no quadro da ficha — a chegada que veio pra dentro do contorno curto; vale em todas as variantes) */
+  for (const [n, [u, v]] of Object.entries(o.marcasEm || {})) Object.assign(pontos[n], { u, v });
   const corte = M.corte.map(gira);
   let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of corte) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); }
   /* (`quadro`: o ajuste corta o quadro do dono — { u0, u1, v0, v1 }, cada um opcional — quando o bairro chegou mais perto) */

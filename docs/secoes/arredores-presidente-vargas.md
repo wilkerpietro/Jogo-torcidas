@@ -25,4 +25,7 @@ portão, e a calçada, o piso de cada trecho, os postes e a fiação. Letreiro s
 **Conferido**: a cena assa com 0 falha e "caminho até o portão: todos". No jogo (`testar_cena.mjs`), 0 com falha: entraram 20 de 20 da casa e 54 de 55 da visitante. A Vila
 Belmiro e o Brinco de Ouro dão a mesma conferência de antes do telhado novo. Na cena de dentro, as ruas e os prédios do fundo andaram os mesmos 2,85 m.
 
-**Falta**: as duas rodadas de foto contra jogo das casas do outro lado das ruas.
+**Foto contra jogo**: duas rodadas nas casas do outro lado das ruas. A primeira viu 41 vistas (um grupo caiu por falta de memória) e a segunda, 30, as que tinham o que corrigir. Mudaram os telhados que
+estavam de empena pra rua, o reboco descascado forte demais, o estacionamento e o bar da esquina, que são abertos, a guarita do instituto e as cores.
+
+**Falta**: olhar de novo os últimos retoques (depois da segunda rodada só foram conferidos em quatro vistas da rua), as torres dos condomínios, que têm menos sacada do que as de verdade, e as copas das árvores, mais fechadas que as da foto.

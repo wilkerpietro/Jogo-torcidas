@@ -1,0 +1,93 @@
+diff --git a/dados/i18n/social.js b/dados/i18n/social.js
+index 547b10c2..3a98bfb4 100644
+--- a/dados/i18n/social.js
++++ b/dados/i18n/social.js
+@@ -1261,6 +1261,18 @@ TO.i18n.registrar({
+   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
+   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
+   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
++  "na praia": {es:"en la playa", en:"on the beach"},
++  "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
++  "praia": {es:"playa", en:"beach"},
++  "estação do metrô": {es:"estación del metro", en:"metro station"},
++  "Praia": {es:"Playa", en:"Beach"},
++  "Estação do metrô": {es:"Estación del metro", en:"Metro station"},
++  "Na beira da praia": {es:"A la orilla de la playa", en:"By the beach"},
++  "Na estação do metrô": {es:"En la estación del metro", en:"At the metro station"},
++  "sua torcida saiu da praia por cima": {es:"tu barra salió de la playa por arriba", en:"your crew left the beach on top"},
++  "sua torcida saiu da estação por cima": {es:"tu barra salió de la estación por arriba", en:"your crew left the station on top"},
++  "Ponta da orla (leve o líder)": {es:"Punta de la costanera (lleva al líder)", en:"End of the seafront (bring the leader)"},
++  "Leve o líder até a ponta da orla.": {es:"Lleva al líder hasta la punta de la costanera.", en:"Take the leader to the end of the seafront."},
+   "No bar da lagoa": {es:"En el bar de la laguna", en:"At the lagoon bar"},
+   "Nos becos da favela": {es:"En los callejones de la favela", en:"In the favela alleys"},
+   "Na quadra do parque": {es:"En la cancha del parque", en:"On the park court"},
+diff --git a/js/diajogo/bancada.js b/js/diajogo/bancada.js
+index 11d140fc..441aa8fc 100644
+--- a/js/diajogo/bancada.js
++++ b/js/diajogo/bancada.js
+@@ -70,6 +70,10 @@ TO.diaJogo.bancada = (function(){
+      cfg:{intencao:'atacar', bombas:3, efetivoRival:15}},
+     {id:'bairro-n3-bar', rot:'Nobre · barzinho', titulo:'Briga de bairro no barzinho do society (nobre, jogo)',
+      cfg:{intencao:'atacar', bombas:3, efetivoRival:15}},
++    {id:'bairro-praia', rot:'Praia', titulo:'Briga na praia (cidade de praia, praça)',
++     cfg:{intencao:'atacar', bombas:3, efetivoRival:15}},
++    {id:'bairro-metro', rot:'Metrô', titulo:'Briga na estação do metrô (cidade com metrô, bobeira)',
++     cfg:{intencao:'atacar', bombas:3, efetivoRival:7}},
+     {id:'bairro-n2', rot:'Nobre · corredor', titulo:'Briga de bairro no corredor comercial (nobre, bobeira)',
+      cfg:{intencao:'atacar', bombas:3, efetivoRival:7}},
+     {id:'emb-posto', rot:'Emboscada · posto', titulo:'Emboscada no pátio do posto',
+diff --git a/js/mundo/feed.js b/js/mundo/feed.js
+index a9a8b626..043169f6 100644
+--- a/js/mundo/feed.js
++++ b/js/mundo/feed.js
+@@ -6080,6 +6080,11 @@ TO.feed = (function(){
+     const c = String((b && b.classe) || '');
+     const grupo = c === 'Nobre' ? 'nobre' : c === 'Classe Média' ? 'media' : c ? 'popular' : null;
+     const C = (TO.dados && TO.dados.cenas) || {};
++    /* A PRAIA E O METRÔ (28/12/2026): numa cidade de praia, um bairro em cada três faz a reunião na areia; numa que tem metrô, outro terço
++       junta a turma na estação. As duas só existem em 3D (as variações entram com o palco): sem ele, a cena de sempre */
++    const cd = M().cidade(cid) || {}, terco = TO.mapa.hash(`cenaPraiaMetro|${cid}|${bid}`) % 3;
++    if(terco === 0 && tipo === 'praca' && cd.temPraia && C['bairro-praia-a']) return 'bairro-praia';
++    if(terco === 1 && tipo !== 'jogo' && cd.temMetro && C['bairro-metro-a']) return 'bairro-metro';
+     const lista = grupo ? CENAS_POR_CLASSE[grupo][tipo].filter(id => C[id]) : [];
+     if(!lista.length) return CENA_BAIRRO[tipo];
+     return lista[TO.mapa.hash(`cenaBairro|${cid}|${bid}`) % lista.length];
+@@ -6903,6 +6908,8 @@ TO.feed = (function(){
+     'bairro-n2':'no corredor comercial',
+     'bairro-n3':'no campo society',
+     'bairro-n3-bar':'no barzinho do society',
++    'bairro-praia':'na praia',
++    'bairro-metro':'na estação do metrô',
+     'emb-posto':'no posto', 'emb-onibus':'na estrada',
+     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
+   };
+diff --git a/js/mundo/porrada.js b/js/mundo/porrada.js
+index 9943a0e8..c0de84ca 100644
+--- a/js/mundo/porrada.js
++++ b/js/mundo/porrada.js
+@@ -455,6 +455,8 @@ TO.porrada = (function(){
+     'bairro-n2':'no corredor comercial',
+     'bairro-n3':'no campo society',
+     'bairro-n3-bar':'no barzinho do society',
++    'bairro-praia':'na praia',
++    'bairro-metro':'na estação do metrô',
+     'emb-posto':'no posto', 'emb-onibus':'na estrada',
+     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
+   };
+@@ -471,6 +473,7 @@ TO.porrada = (function(){
+     rua:'rua', 'rua-media':'rua', 'rua-nobre':'rua',
+     arredores:'arredores',
+     'treta-beco':'treta', 'treta-galpao':'treta', 'treta-campo':'treta',
++    'bairro-praia':'treta', 'bairro-metro':'treta',
+     'bairro-f4':'treta', 'bairro-f2':'treta', 'bairro-f3':'treta', 'bairro-m1':'treta', 'bairro-m1-rua':'treta', 'bairro-m2':'treta', 'bairro-m3':'treta', 'bairro-n1':'treta', 'bairro-n2':'treta', 'bairro-n3':'treta', 'bairro-n3-bar':'treta'
+   };
+   /* o mesmo lugar sem a preposição, pra tarja ("praça", "bar") — era
+@@ -496,6 +499,8 @@ TO.porrada = (function(){
+     'bairro-n2':'corredor comercial',
+     'bairro-n3':'campo society',
+     'bairro-n3-bar':'barzinho do society',
++    'bairro-praia':'praia',
++    'bairro-metro':'estação do metrô',
+     'emb-posto':'posto', 'emb-onibus':'estrada',
+     'casa-piscina':'casa de piscina', 'praca-reuniao':'praça'
+   };

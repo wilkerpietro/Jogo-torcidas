@@ -40,9 +40,9 @@
    abre, e tira quando ela fecha. A peça é montada com o kit de peças
    detalhadas (detalhe3d.js) e juntada por material.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import * as K from './detalhe3d.js?v=46e1e3a2be';
-import { METRO } from './construtor3d.js?v=46e1e3a2be';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+import * as K from './detalhe3d.js?v=58a3af20fe';
+import { METRO } from './construtor3d.js?v=58a3af20fe';
 
 const M = METRO;
 export const TABULEIRO = { W: 1536, H: 1024, CEL: 8 };

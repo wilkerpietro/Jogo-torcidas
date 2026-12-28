@@ -45,7 +45,7 @@ def miolo_variado(K, M, rnd, x0, x1, y0, y1, HC, cores, favela=False, dentro=Non
             elif r < (0.56 if favela else 0.72):             # o quintal
                 K.quad((a, Y(b + d), HC + .02), (a + w, Y(b + d), HC + .02), (a + w, Y(b), HC + .02), (a, Y(b), HC + .02), M['terra'])
                 for sx, sy, lx, ly in ((w / 2, .07, w, .14), (.07, d / 2, .14, d)): K.caixa(a + sx, Y(b + sy), HC, lx, ly, 2.1, mat)
-                if rnd.random() < .6: P.arvore(K, M, a + w * .5, Y(b + d * .5), rnd.uniform(3.8, 5.2), rnd.uniform(1.3, 2.0))
+                if rnd.random() < .6: P.arvore(K, M, a + w * .5, Y(b + d * .5), rnd.uniform(3.8, 5.2), rnd.uniform(1.3, 2.0), quintal=True)
                 else: K.caixa(a + w * .3, Y(b + d * .3), HC, w * .5, d * .45, 2.4, mat); K.caixa(a + w * .3, Y(b + d * .3), HC + 2.4, w * .54, d * .5, .06, M['fibro'])
             else:                                            # a laje
                 h = 2.8 * (rnd.choice([1, 1, 2, 2, 3]) + (1 if favela else 0)); l = rnd.choice(laje); K.caixa(cx, cy, HC, w - 0.1, d - 0.1, h, mat); K.caixa(cx, cy, HC + h - 0.14, w, d, 0.16, l)

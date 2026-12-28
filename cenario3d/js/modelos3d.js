@@ -31,9 +31,9 @@
    Relevo que conta de verdade é GEOMETRIA: pilastra, cornija, laje,
    requadro da janela, toldo, ar-condicionado. O resto é pintura.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { ATLAS } from './modelos_atlas.js?v=46e1e3a2be';
-import { Construtor, METRO, lerp, sub, soma, esc, pv, pe, unit, recuoPoligono, mureta, toldo, arSplit } from './construtor3d.js?v=46e1e3a2be';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+import { ATLAS } from './modelos_atlas.js?v=58a3af20fe';
+import { Construtor, METRO, lerp, sub, soma, esc, pv, pe, unit, recuoPoligono, mureta, toldo, arSplit } from './construtor3d.js?v=58a3af20fe';
 
 /* =======================================================
    1. A IGREJA MATRIZ

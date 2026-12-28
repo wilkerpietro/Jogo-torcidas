@@ -34,7 +34,7 @@
    Tudo pequeno de propósito: a peça tem o detalhe que se vê da câmera
    da briga (de 15 a 45 m, bem de cima), e não o que só se vê encostado.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 const PI = Math.PI;
 /* o sorteio de semente fixa (a mesma cena sai igual toda vez) */

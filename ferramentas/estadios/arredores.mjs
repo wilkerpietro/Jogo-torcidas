@@ -43,7 +43,7 @@ import { iniciar, casa as montarCasa, malhaDasCasas, Malha as MalhaDasCasas, PAR
 import { casaDoLote, casaDoMapa } from './casas/modelos.mjs';
 import { anel, sorteador as sorteadorVerde } from './casas/nucleo.mjs';
 import { planta, arvoresDasCasas, zerarArvores } from './casas/verde.mjs';
-import { ruasDoChao, prepararChao, desenharChao, asfalto, calcadasDoMapa, casaNoChao, mancha, deitado, linha, ALT as ALTO_CALCADA } from './casas/chao.mjs';
+import { ruasDoChao, prepararChao, desenharChao, asfalto, calcadasDoMapa, casaNoChao, mancha, deitado, linha, ALT as ALTO_CALCADA, trincheira, bocaDaTrincheira } from './casas/chao.mjs';
 import { itemDaRua, fiacao } from './casas/rua.mjs';
 const RAD = Math.PI / 180;
 /* o metro do jogo 3D antigo, em unidades do mundo dele (construtor3d.js) */
@@ -78,6 +78,8 @@ export function preparar(ficha) {
      anda-se numa faixa de pelo menos 9 m — o asfalto desenhado continua com a largura do mapa) */
   for (const r of ruas) pintarFaixa(r.pts, r.tipo === 'service' ? Math.max(r.larg / 2, ar.servicoMeia || 4.5) : r.larg / 2, 1, via);
   if (chao) for (const c of chao.canteiros) if (!c.fechado) pintarPoli(c.pol, 2, via);
+  /* (a trincheira do túnel: não se anda no buraco, só na rua que passa por cima dele) */
+  if (chao && chao.ch.trincheira) { pintarPoli(bocaDaTrincheira(chao.ch.trincheira), 0, via); for (const r of ruas) if (r.ponte) pintarFaixa(r.pts, r.larg / 2, 1, via); }
   /* onde não cabe casa: as vias, o estádio, os prédios e as áreas do mapa, e o que a ficha reservar */
   for (let q = 0; q < via.length; q++) if (via[q]) ocup[q] = 1;
   for (const a of osm.areas) if (/stadium|pitch|park|parking|wood|railway/.test(a.tipo) && a.pts.length > 3) pintarPoli(a.pts, 1, ocup);
@@ -267,6 +269,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   if (cavado) { const W = MU + 60, H = MV + 60, sh = new THREE.Shape([[cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H]].map(([x, y]) => new THREE.Vector2(x, y)));
     sh.holes.push(buraco());
     const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(ar.corQuadra || '#8d887d')); m.receiveShadow = true; grupo.add(m); }
+  else if (prep.chao && prep.chao.ch.trincheira) grupo.add(chaoAberto(THREE, bocaDaTrincheira(prep.chao.ch.trincheira), [cu - MU - 60, cv - MV - 60, cu + MU + 60, cv + MV + 60], mat(ar.corQuadra || '#8d887d'), 0));
   else { const m = new THREE.Mesh(new THREE.PlaneGeometry((MU + 60) * 2, (MV + 60) * 2), mat(ar.corQuadra || '#8d887d')); m.rotation.x = -Math.PI / 2; m.position.set(cu, 0.0, -cv); m.receiveShadow = true; grupo.add(m); }
   /* as calçadas, o asfalto e a faixa do meio das ruas maiores (com o chão lido no Street View, `prep.chao`, o asfalto, as
      calçadas medidas, a pintura e os itens saem de casas/chao.mjs e casas/rua.mjs, depois das casas) */
@@ -318,7 +321,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   if (partes.includes(4)) { const h = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); }, daCasa = arvoresDasCasas();
     for (const e of prep.entorno || []) if (e.tipo === 'arvores' && e.pts) for (const [u, v, r] of e.pts) { if (daCasa.some(t => Math.hypot(t[0] - u, t[1] - v) < 4.5) || (medido && (ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v))))) continue; const k = h(u, v); planta(B, ['oiti', 'sibipiruna', 'ficus', 'oiti', 'pata_de_vaca', 'sibipiruna', 'ipe_rosa', 'mangueira'][Math.floor(k * 8)], u, v, noAlto(u, v) ? ALTO_CALCADA : 0, { h: 3.2 + r * 1.5, w: r * 2.15, leve: true, florida: 0.5 }, sorteadorVerde(u, v)); } }
   if (novo) { /* O CHÃO QUE NINGUÉM MEDIU: a terra dos quarteirões, o asfalto e a calçada das ruas do mapa, com a textura das casas */
-    if (!furo) { const W = MU + 60, H = MV + 60; deitado(B, 'terra_batida', [cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H], 0.012, (ch && ch.ch.cor_quintal) || ar.corQuintal || '#8a8375'); } if (!medido) asfalto(B, ruas.filter(r => r.tipo !== 'pedestrian')); calcadasDoMapa(B, ruas, calc, medido ? (u, v) => ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v)) || ch.cal.some(C => { const r = C.K.perto([u, v]); return r.d < 1.2 || (r.d < 10 && r.s > 0.05 && r.s < C.K.L - 0.05); }) : undefined); }
+    if (!furo) { const W = MU + 60, H = MV + 60; { const tc = ch && ch.ch.trincheira, r4 = [[cu - W, cv - H], [cu + W, cv - H], [cu + W, cv + H], [cu - W, cv + H]], cr = (ch && ch.ch.cor_quintal) || ar.corQuintal || '#8a8375'; if (tc) { B.plano('terra_batida', r4, [bocaDaTrincheira(tc)], (u, v) => [u, 0.012, -v], cr, (u, v) => [u, v]); if (partes.includes(6)) trincheira(B, tc); } else deitado(B, 'terra_batida', ...r4, 0.012, cr); } } if (!medido) asfalto(B, ruas.filter(r => r.tipo !== 'pedestrian')); calcadasDoMapa(B, ch && ch.ch.so_medidas ? ruas.filter(r => !r.medida) : ruas, calc, medido ? (u, v) => ch.contornos.some(q => dentroPoli(q, u, v)) || ch.canteiros.some(c => dentroPoli(c.pol, u, v)) || ch.cal.some(C => { const r = C.K.perto([u, v]); return r.d < 1.2 || (r.d < 10 && r.s > 0.05 && r.s < C.K.L - 0.05); }) : undefined); }
   if (medido) { /* O CHÃO E OS ITENS DA RUA: o rebaixo do meio-fio nasce sozinho na frente de cada portão de carro */
     for (const [a, b, t] of gates) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.1 || /^porta_/.test(t)) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let q = null; for (const C of ch.cal) { const d = C.W.perto(m).d; if (d < 1.6 && (!q || d < q.d)) q = { d, C }; } if (!q) continue; const s0 = q.C.K.perto(a).s, s1 = q.C.K.perto(b).s, r = [Math.min(s0, s1) + 0.1, Math.max(s0, s1) - 0.1]; if (r[1] - r[0] > 1.2 && !q.C.reb.some(x => x[0] < r[1] + 0.6 && x[1] > r[0] - 0.6)) q.C.reb.push(r); }
     const av = [], aviso = x => av.push(x), verde = partes.includes(4); desenharChao(B, ch, ruas, { verde, aviso });
@@ -360,6 +363,9 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   void linha; return { grupo, casas, falhas };
 }
 function dentroDoEstadio(osm, pts) { const e = osm.areas.find(a => a.tipo === 'leisure=stadium'); if (!e) return false; const cu = pts.reduce((q, p) => q + p[0], 0) / pts.length, cv = pts.reduce((q, p) => q + p[1], 0) / pts.length; return dentroPoli(e.pts, cu, cv); }
+
+/* o plano do chão com um buraco (a trincheira do túnel): `q`: [u0, v0, u1, v1] */
+export function chaoAberto(THREE, boca, [u0, v0, u1, v1], material, y) { const V = p => new THREE.Vector2(p[0], p[1]), sh = new THREE.Shape([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(V)); sh.holes.push(new THREE.Path(boca.map(V))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, material); m.position.y = y; m.receiveShadow = true; return m; }
 
 /* ---- OS MARCADORES da cena, no formato da cena de arredores do jogo (dados/cena_arredores.js) ---- */
 export function marcadoresArredores(ficha, prep, paraPx) {
