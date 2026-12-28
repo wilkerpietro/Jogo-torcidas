@@ -22957,6 +22957,511 @@ Saiu a pasta `cenario3d/modelos/festa/` (o combinado antigo de um `.glb` por pe�
 
 **Falta.** Medir os quadros no celular.
 
+## A praia e o metrô no sorteio (28/12/2026)
+
+O pedido da sessão dos modelos: aplicar o remendo que põe as seis cenas novas no sorteio das brigas de bairro. Aplicado como veio.
+
+**Quando caem.** Contado em todos os bairros do jogo: a praia, em 42 dos 973, só na briga da praça e só em cidade com praia (11 cidades); o metrô, em 138, na briga da praça e na da turma de bobeira, só em cidade com metrô (31). Cada bairro tem sempre a mesma cena.
+
+**Um conserto junto.** Pra quem desliga o 3D, ou tem um aparelho em que ele não sobe, as duas abriam num fundo cinza: não há foto antiga delas. Agora abre a foto de cima da primeira variação, com o chão certo.
+
+**Conferido.** As duas em 3D e em 2D, sem erro e com todo mundo no chão; entraram no `testar.mjs`, no grupo das brigas.
+
+## Os quadros por segundo no celular (28/12/2026)
+
+O pedido, a todas as sessões: medir a briga no celular, depois das árvores novas. **Só deu pra medir num celular simulado**, numa máquina sem placa de vídeo: ela diz quanto trabalho a cena dá, e não quantos quadros por segundo um aparelho faz.
+
+Briga de 20 contra 20, tela de iPhone 13, antes e depois das árvores:
+
+| Cena | Triângulos por quadro | Chamadas de desenho | Arquivo |
+|---|---|---|---|
+| Rua A | 397 mil → 455 mil | 274 → 273 | 1,2 → 1,5 MB |
+| Praça A | 545 mil → 597 mil | 287 → 287 | 1,7 → 2,0 MB |
+| Bar da lagoa A | 294 mil → 336 mil | 288 → 295 | 0,9 → 1,1 MB |
+| Bairro nobre A | 307 mil → 400 mil | 258 → 266 | 0,7 → 1,3 MB |
+
+As árvores somam de 10% a 30% de triângulos e quase nenhuma chamada. A diferença no trabalho do processador ficou dentro do erro da medida. O que mais pesa é a sombra: com `?qualidade=baixa`, o bairro nobre cai de 396 mil pra 210 mil triângulos e de 260 pra 126 chamadas.
+
+**Pra medir num celular de verdade:** abrir o jogo com `?quadros=1` no fim do endereço (`.../cenario3d/jogo.html?quadros=1`). No canto de cima aparecem os quadros por segundo, a cena, a média e o pior segundo. Junto com `&cena3d=bairro-n1-a` ele escolhe a variação. Abaixo de 30 na média, o
+primeiro corte é desligar a sombra sozinho no aparelho lento. Não mexi nisso sem a medida.
+
+## A onda da praia anda (28/12/2026)
+
+O pedido do dono: aplicar `praia_e_metro_no_sorteio.patch` e `ondas_da_praia.patch`, do ramo dos modelos. O primeiro já estava aplicado, igual. O segundo entrou com o arquivo que ele usa (`cenario3d/js/ondas3d.js`), copiado sem mudança do ramo deles.
+
+**O que se vê agora e depois.** As praias que estão no jogo só têm a espuma da beira, e é ela que sobe e desce a areia. As ondas que quebram estão nos modelos novos das três praias, no ramo `claude/torcidas-modelos`: aparecem quando ele for junto. Não copiei os modelos pra cá porque a
+ficha das cenas (`cenas_blender.js`) é um arquivo só e daria conflito na junção.
+
+**Conferido.** Numa junção de teste, que não subiu, os dois ramos se juntam sem conflito, e nas três praias novas a beira e as duas turmas de onda andam, sem erro no console.
+
+## Praia e metrô viram cena de briga (28/12/2026)
+
+**O pedido.** "Fazer praia e metrô." Até aqui os dois só existiam no mapa de teste (`praia3d.js`, `metro3d.js`), que o jogador não vê.
+
+**O que mudou.** Seis cenas novas no Blender (`ferramentas/blender/bairro.py`, famílias `pr` e `mt`), três variações de cada, com borda fechada e mobiliário como as outras:
+
+| Cena | a | b | c |
+|---|---|---|---|
+| `bairro-praia` | Orla do calçadão: pedra em onda, quiosques, vôlei, guarda-vidas | Praia de pescador: jangadas, barcos, redes secando, casas simples atrás | Praia do espigão: o mar no leste, o quebra-mar de pedra |
+| `bairro-metro` | Praça da estação: duas bocas subterrâneas com a escada descendo | Estação de superfície: plataforma a 1,05 m com três escadas largas, trem parado, catracas | Estação elevada: o viaduto com o trem em cima, camelôs embaixo |
+
+- **Peças**: 24 novas no catálogo (`praia.py`: guarda-sol com cadeiras, barraca de palha, posto de guarda-vidas, rede de vôlei, barco, jangada, pranchas, chuveirão, carrinho de picolé, rede de pesca, pedras;
+  `metro.py`: trem de ponta e do meio, trilho, viaduto, entrada, totem, máquina de bilhete, banco, painel, placa, cobertura, bilheteria). O trem e as placas têm cor trocável. Sem marca.
+- **Cena-base**: `bairro-praia` e `bairro-metro` em `dados/cenas.js`. Pra abrir direto: `cenario3d/jogo.html?cena3d=bairro-praia-a`.
+
+**Pedido pra sessão do motor: o sorteio.** As cenas ainda NÃO caem sozinhas no jogo. Falta aplicar `ferramentas/modelos/pedidos/praia_e_metro_no_sorteio.patch` (`git apply` e depois `node ferramentas/montar.mjs`):
+- na reunião na praça, um terço dos bairros das cidades com `temPraia` abre na praia, e outro terço dos das cidades com `temMetro` abre na estação. Sem o palco 3D, vale a cena de sempre;
+- os nomes nas manchetes, a bancada de testes e as traduções (espanhol e inglês) vão junto.
+Com ele aplicado, conferi: a praia só cai em cidade de praia, o metrô só em cidade com metrô, e `testar.mjs pacote paginas cenas` passa 13 de 13.
+
+**Conferido.** As seis abrem no jogo, sem erro no console. Duas brigas simuladas em cada: todas terminam (27 a 42 s) e ninguém fica preso. A noite foi vista em duas (orla e estação de superfície).
+
+**Falta.** O mar é parado: a espuma não anda. Medir os quadros no celular.
+
+## Acabamento gasto, fundo da praia e peças de calçada (28/12/2026)
+
+**O pedido.** O dono mandou quatro imagens de outro projeto e perguntou se dava pra extrair os modelos. De imagem não dá, e o projeto não é nosso até ele dizer que é. Ficou combinado fazer os nossos, na ordem
+("Pode ir fazendo na ordem"): o acabamento, o fundo da praia, as peças que faltavam. Nada foi copiado: nem modelo, nem nome, nem letreiro.
+
+**1. O acabamento** (todas as peças do catálogo, sem remodelar nenhuma)
+- **Seis texturas de 512 px, feitas aqui e divididas por todas** (`ferramentas/modelos/desgaste.py`, em `cenario3d/img/texturas/pecas/`): tinta lascada, zinco com ferrugem, ferro preto enferrujado, madeira com veio,
+  concreto escorrido, lona empoeirada. Somam 100 KB. A cor continua a pedida: a textura multiplica e o material se corrige pela média dela.
+- **A sombra de canto**: cada peça guarda o quanto cada canto está encoberto (1 byte por vértice).
+- Carro, plástico, vidro e as cadeiras `_leve` ficam lisos. O que cada material usa está em `TEXTURAS`, no `materiais.py`.
+- As peças passaram de 9,4 para uns 12 MB no total (só baixa a que se usa).
+
+**2. O fundo da praia**: morro e ilha nas três cenas (`morro`, no `bairro.py`), e prédio alto na orla. A neblina do jogo faz a distância.
+
+**3. Oito peças** (`ferramentas/modelos/calcada.py`): `ponto_onibus`, `placa_rua`, `medidor_luz`, `grade_janela`, `ar_janela`, `posto_praia`, `ducha`, `carrinho_mate`. O ar-condicionado e o medidor já saem nas
+fachadas das cenas, aqui e ali. As de parede têm a parede em x = 0 e já saem na altura de uso.
+
+**Pedido pra sessão do motor: a onda.** `git apply ferramentas/modelos/pedidos/ondas_da_praia.patch` (três linhas no `briga3d.js`, que chamam o `cenario3d/js/ondas3d.js`). Sem ele o mar continua parado. Testado com
+o patch: nas três praias a espuma anda pra areia, some e volta, sem erro no console.
+
+**Pra sessão dos estádios**: as peças agora têm `color` e, quase todas, `uv` e `map`. Traga juntos `pecas.webp`, `texturas/pecas/`, `pecas3d.js` e `dados/pecas3d/`. A folha de letreiros cresceu pra 2048 × 2304.
+
+**Conferido.** As 52 cenas assadas de novo e as 58 versões abertas no jogo, sem erro. A ficha de combate só mudou em três (praia a e c, metrô a: o posto e o ponto de ônibus ocupam chão); duas brigas simuladas em cada uma terminam e ninguém fica preso. Os modelos das cenas passaram de 83 pra 100 MB no total, por volta de 0,3 MB por cena.
+
+**Falta.** Do que a referência tem e nós não: interior de loja com a porta que abre, gente sentada (é do boneco) e versão leve de cada peça. Medir os quadros no celular.
+
+## Árvores, coqueiros e moitas (28/12/2026)
+
+**O pedido.** "Siga com a festa de aniversário e as árvores e coqueiros."
+
+**O que mudou.** Quinze peças novas no catálogo (`ferramentas/modelos/arvores.py`). O tronco entorta e abre em galhos que afinam. A copa é folha recortada em volta da ponta de cada galho, e a luz
+bate nela como num volume.
+
+| Peça | Altura × largura da copa (m) | Triângulos | Onde cabe |
+|---|---|---|---|
+| `oiti` | 6,7 × 6 | ~870 | calçada |
+| `castanhola` | 7,7 × 9 | ~2.500 | calçada, praça, praia |
+| `mangueira` | 9,9 × 11 | ~1.400 | praça, quintal grande |
+| `flamboyant` | 7,7 × 11 | ~1.300 | praça |
+| `ipe_amarelo`, `ipe_rosa` | 8,4 × 6,5 | ~920 | calçada, praça |
+| `arvore_magra` | 5,5 × 4,8 | ~570 | calçada estreita |
+| `arvore_quintal` | 5,6 × 5 | ~480 | fundos: a leve |
+| `arvore_ripas` | 3,3 × 2,7 | ~760 | muda nova, com o cercado |
+| `coqueiro_anao`, `coqueiro`, `coqueiro_alto` | 5,3, 10 e 14,8 de altura | 1.700 a 2.600 | praia, canteiro, lagoa |
+| `bananeira` | 3,7 × 3 | ~1.000 | quintal, beira de canal |
+| `moita`, `moita_florida` | 1,2 × 2 | 180 | canteiro |
+
+**Nas cenas.** `arvore`, `arvore_grande` e `palmeira` do `ferramentas/blender/pecas.py` agora plantam essas, na altura e no raio que a cena pedia. A espécie sai do lugar (a mesma rua dá sempre as mesmas).
+O sorteio da cena anda o mesmo tanto de antes: só as árvores mudam.
+
+**Pras outras sessões**
+- **Arredores**: o `arredores.py` usa as mesmas três funções. Na próxima vez que uma cena for assada, as árvores dela trocam. Quem quiser uma espécie certa num ponto chama
+  `P.por_peca(K, M, 'mangueira', x, y, rumo, esc=(planta, altura))`.
+- **Estádios**: na chave `pecas`, pelo nome. Pra ver as de rua, basta trazer `pecas.webp`, `pecas3d.js` e `dados/pecas3d/` juntos (a folha de texturas mudou de novo).
+
+**A copa acima da câmera.** A câmera da briga anda a 3,95 m do chão. Na primeira leva a copa descia até uns 3 m e a folha tampava o jogador em cinco cenas. Agora, nas cenas, ela começa em 4,3 m e o
+tronco estica junto (`_podada`, no `pecas.py`), como árvore de rua podada. As dos quintais ficam como são.
+
+**Conferido.** As 46 cenas refeitas no Blender e as 52 versões abertas no jogo, sem erro no console. A ficha de combate (máscara, alturas, pontos) é idêntica à de antes nas 52. Quatro brigas simuladas,
+duas vezes cada: todas terminam e ninguém fica preso. A noite foi vista em quatro cenas, com a versão de copa baixa.
+
+**Peso.** Os modelos das cenas somam 73 MB; eram 58. É o preço da copa nova, uns 0,3 MB por cena pra quem joga.
+
+**Falta.** Medir os quadros no celular.
+
+## Peças pras frentes dos estádios (28/12)
+
+**O pedido.** A sessão dos estádios pediu, em nome do dono, o cardápio novo de artefatos pra aplicar nas frentes das fachadas, e listou o que faltava.
+
+**Resposta curta.** As 127 peças eram o cardápio mais novo. Agora são 176 (mais as da festa e as árvores, nas seções delas): entraram 49, todas em `ferramentas/modelos/fachada.py`. Estão em `cenario3d/dados/pecas3d/` e se usam como as outras.
+
+**Pra trazer:** `cenario3d/img/texturas/pecas.webp`, `cenario3d/js/pecas3d.js` e a pasta `cenario3d/dados/pecas3d/` **inteira, juntos**. A folha de texturas foi rearrumada: peça velha com folha nova (ou o contrário) sai com a textura trocada.
+
+### As regras de montagem
+
+- Metros. Frente no +X, largura em Y, chão em 0. `medida` abaixo = largura × altura (profundidade quando importa).
+- Peça de parede tem a parede em x = 0 e sai pra frente.
+- **Quatro peças pedem altura (`y`) de quem usa**, porque a origem está na própria peça: as `placa_*` (origem no meio da placa), `braco_luz` (no meio da chapa de fixação) e `ar_condicionado` (no fundo da caixa). Sem altura, ficam no chão. A `concertina` é a quarta: vai no topo do muro. Se a chave `pecas` da ficha é só `[nome, u, v, rumo, cores]`, falta nela um campo de altura.
+- Módulo se repete em largura: `cerca_tubo`, `cerca_ripa`, `tapume` de 3 em 3 m; `concertina` de 2 em 2; `toldo_lona` e `marquise_telha` de 4 em 4.
+- Portão com número = portão + `placa_portao_N` em cima dele (1 a 8). Sem a placa, é o portão sem número.
+- `fiacao_30` tem a origem no **meio do vão** e corre ao longo do X: um poste a 15 m pra cada lado, com o mesmo rumo do fio.
+- `poste_rede` e `poste_trafo` têm a luminária no +Y (a 2 m) e os fios em X: o +Y fica virado pra rua.
+- `cor` e `cor2` pintam o que a tabela diz. Sem cor, vale a de fábrica.
+
+### A lista
+
+| Peça | Medida (m) | `cor` / `cor2` (de fábrica) | Triângulos |
+|---|---|---|---|
+| `portao_correr_4`, `portao_correr`, `portao_correr_6` | vão de 4, 5 e 6 × 3, com pilares | chapa (#3f6f9a) | 628 a 756 |
+| `portao_folhas_4`, `portao_folhas` | vão de 4 e 5 × 3, com pilares | chapa (#3f6f9a) | 832 e 896 |
+| `portao_grade` | 5 × 2,6 | tubo (#2f6b45) | 628 |
+| `cerca_tubo` | 3 × 2,4 | tubo (#2f6b45) | 260 |
+| `cerca_ripa` | 3 × 2,4 | ripa (#dcdcd6) | 288 |
+| `concertina` | 2, rolo de 0,5 | não muda | 686 |
+| `tapume` | 3 × 2,2 | compensado (#c08d57) | 184 |
+| `grades_pilha` | 2,2 × 1,1 (oito gradis) | não muda | 384 |
+| `guiche` | 1 × 2,25 | não muda | 296 |
+| `guiches` | 3,7 × 2,4 (três, com letreiro BILHETERIA) | não muda | 880 |
+| `porta_enrolar`, `porta_enrolar_aberta` | 3 × 2,8 | chapa (#9aa3aa) | 236 e 98 |
+| `toldo_lona` | 4, sai 1,3; beira a 2,3 | listras (#1d4e9e / #f0efe9) | 148 |
+| `marquise_telha` | 4, sai 1,55; beira a 2,6 | não muda | 242 |
+| `ar_condicionado` | 0,9 × 0,6 | não muda | 316 |
+| `braco_luz` | sai 2 | não muda | 152 |
+| `poste_rede`, `poste_trafo` | 9 de altura, cruzeta de 2 | não muda | 486 e 836 |
+| `fiacao_30` | vão de 30, fios até 8,7 | não muda | 434 |
+| `poste_calcada` | 5,4 de altura | não muda | 184 |
+| `torre_trelica` | 31 de altura, painel de 6 × 4 | não muda | 3.556 |
+| `torre_concreto` | 45 de altura, painel de 8 × 5 | não muda | 4.258 |
+| `mastros` | trio, 4,4 × 9,5 | bandeiras de fora / do meio (#1d4e9e / #f0efe9) | 449 |
+| `totem_entrada` | 1,5 × 4,2 | fundo (#1d4e9e) | 112 |
+| `palmeira_imperial` | 13,9 de altura, copa de 8 | não muda | 642 |
+| `arvore_gola` | 5,75 de altura, copa de 4 | não muda | 371 |
+| `floreira` | 3,1 × 1 | não muda | 96 |
+| `banco_concreto` | 2 × 0,47 | não muda | 132 |
+| `bicicletario_baixo` | 2,5 × 0,43 | não muda | 500 |
+| `caixa_dagua` | 1,5 × 1,07 | não muda | 494 |
+| `motos_fila` | cinco motos, 4,15 × 1,4 | pintura (#8d1a16 / #23262b) | 9.704 |
+| `placa_portao_1` a `placa_portao_8` | 1,66 de largura | não muda | 46 |
+| `placa_visitante`, `placa_bilheteria`, `placa_saida`, `placa_entrada`, `placa_socios`, `placa_imprensa`, `placa_arquibancada` | 1,5 a 2,3 de largura | não muda | 46 |
+
+**Peso.** `motos_fila` é a mais pesada: uma ou duas por frente. A `concertina` custa 343 triângulos por metro: 100 m de muro são 34 mil, então ponha só no trecho que a câmera vê.
+
+**Marca.** Nenhuma. Letreiro só com texto genérico.
+
+**O que mudou por baixo.** As peças com mais de 32 m não cabiam no formato (milímetro em 16 bits): o arquivo delas traz `mm: 2` e o `pecas3d.js` multiplica. O endereço da folha agora leva a versão, pra o navegador não misturar a velha com peça nova. A copa das árvores é folha recortada, vista dos dois lados.
+
+**Conferido.** As 176 peças exportaram sem erro. As novas foram vistas no three.js, no olho. Duas cenas já publicadas (`rua-a` e `bairro-f4-a`) abriram no jogo com o módulo novo, e a `f4-a` foi gerada e rendida de novo no Blender com a folha nova, sem erro. As outras cenas não foram reabertas: levam cópia própria da folha e não mudaram.
+
+**Falta.** Ver as peças encostadas numa fachada de verdade (é da sessão dos estádios) e medir os quadros no celular.
+
+## Dentro do estádio: a beira do campo (28/12/2026)
+
+**O pedido.** "Construa os detalhes de dentro do estádio: banco de reservas, cobertura do banco de reservas, trave com redes, placas de publicidade divulgando o nosso jogo, corrimão, alambrado de vidro,
+alambrado de grade, etc."
+
+**O que ficou pronto.** 39 peças no catálogo (`ferramentas/modelos/campo.py`). Medida = profundidade × largura × altura, em metros.
+
+| Peça | O que é | Medida | Cor | Triângulos |
+|---|---|---|---|---|
+| `banco_reservas` | 13 poltronas, cobertura curva, isopor | 1,8 × 8,2 × 2,3 | `cor` poltrona e testeira, `cor2` o meio do encosto | 8.926 |
+| `banco_reservas_7` | o mesmo, com 7 lugares | 1,8 × 4,7 × 2,3 | igual | 5.186 |
+| `cobertura_banco` | só a cobertura de 8 m, pra pôr em banco que já existe | 1,6 × 8,1 × 2,3 | `cor` a testeira | 798 |
+| `banco_simples` | mureta, telha e tábua corrida: estádio pequeno | 1,9 × 6,3 × 2,5 | `cor` os canos | 672 |
+| `trave_gol` | a oficial, 7,32 × 2,44, com a rede esticada nos dois postes de trás | 2,9 × 8,7 × 2,8 | não muda | 372 |
+| `trave_gol_antiga` | a mesma, com a rede caída no ferro em curva | 2,1 × 7,6 × 2,6 | não muda | 388 |
+| `rede_protecao` | a rede alta de trás do gol | 0,2 × 12,2 × 6,2 | não muda | 208 |
+| `placa_jogo_1` | a `_1` a `_6`: placa inclinada de 5 m, com seis frases | 0,7 × 5,0 × 0,9 | não muda | 140 |
+| `placa_led_1` | a `_1` a `_6`: painel de LED de 6 m, aceso | 0,5 × 6,0 × 1,1 | `cor` a almofada | 270 |
+| `tapete_jogo` | o tapete do lado do gol | 1,8 × 8,0 × 0,0 | não muda | 14 |
+| `painel_entrevista` | o fundo da entrevista, com o microfone | 1,9 × 3,2 × 2,3 | não muda | 253 |
+| `alambrado_vidro` | módulo de 3 m: mureta e vidro | 0,2 × 3,0 × 2,2 | `cor` os montantes | 476 |
+| `alambrado_grade` | módulo de 3 m: tela de losango e três fios | 0,4 × 3,0 × 2,9 | `cor` os canos | 150 |
+| `portao_alambrado` | o portão, no mesmo módulo | 0,4 × 3,1 × 2,9 | `cor` | 432 |
+| `alambrado_barra` | módulo de 3 m: barra vertical | 0,2 × 3,0 × 2,3 | `cor` | 412 |
+| `divisoria_setor` | a grade entre duas torcidas, 3 m, com a escora | 1,7 × 3,1 × 2,6 | `cor` | 480 |
+| `corrimao` | o reto, 3 m, corre em y | 0,1 × 3,5 × 1,0 | não muda | 432 |
+| `corrimao_escada` | o da escada: 2,55 m de comprido, sobe 1,26 m pro −x (três degraus de 0,85 × 0,42) | 3,1 × 0,1 × 2,3 | não muda | 432 |
+| `guarda_corpo` | módulo de 3 m: vidro baixo e barra de inox (frente do anel de cima) | 0,1 × 3,0 × 1,1 | não muda | 184 |
+| `quebra_onda` | a barra acolchoada do setor em pé, 2,4 m | 0,6 × 2,4 × 1,1 | `cor` a barra e os pés | 250 |
+| `bandeira_escanteio` | a bandeirinha | 0,5 × 0,1 × 1,6 | `cor` o pano | 80 |
+| `mesa_arbitro` | a do quarto árbitro, com a placa de substituição | 1,8 × 2,4 × 2,8 | `cor` e `cor2` a tenda | 600 |
+| `carrinho_maca` | o carrinho elétrico da maca | 3,2 × 1,2 × 1,9 | não muda | 1.228 |
+| `camera_tv` | câmera no tripé, com o banquinho | 1,8 × 1,1 × 1,8 | não muda | 460 |
+| `tunel_vestiario` | o túnel sanfonado de 6 m, a boca no +x | 6,1 × 3,1 × 2,7 | `cor` e `cor2` as listras | 534 |
+| `placar_eletronico` | o placar em duas colunas, a 4 m do chão; o "0 × 0" é fixo | 1,4 × 9,2 × 8,3 | `cor` a estrutura | 288 |
+| `bola` | a bola | 0,2 × 0,2 × 0,2 | não muda | 216 |
+| `pedestal_bola` | o pedestal da bola do jogo | 0,6 × 0,6 × 1,3 | `cor` | 342 |
+| `material_treino` | escadinha, cones, barreirinhas e bolas | 3,8 × 2,3 × 0,4 | não muda | 1.498 |
+
+**As frases das placas** (só o nosso jogo, nenhuma marca, com o branco e vermelho da abertura): 1 "Torcida Organizada", 2 "Monte a sua torcida", 3 "A arquibancada é sua", 4 "De torcedor a presidente",
+5 "Bateria, faixa e caravana", 6 "Jogue agora". Pra variar, siga a ordem de 1 a 6.
+
+**Pra sessão dos estádios aplicar** (pela chave `pecas` da ficha, como nas fachadas)
+- A frente (+X) da placa, do banco e do alambrado é o campo. O travessão da trave fica em x = 0 e a rede vai pra trás: ponha a origem em cima da linha do gol.
+- Módulos de fila, um do lado do outro: 3 m nos alambrados, no guarda-corpo e na divisória; 5 m na `placa_jogo`; 6 m na `placa_led`.
+- O corrimão de escada é do degrau de 0,85 × 0,42. Escada de outra inclinação estica por `escala` ou me pede a medida.
+- `placar_eletronico` tem o 0 × 0 pintado. Se o estádio já desenha o placar de verdade, não troque.
+- Traga juntos `pecas.webp`, `pecas3d.js` e `dados/pecas3d/`: a folha mudou, e o `pecas3d.js` ganhou a rede vista dos dois lados e o LED com luz própria.
+
+**Peso.** O que pesa é o `banco_reservas` (são dois por campo). Uma beira de campo inteira, sem as cadeiras, fica por volta de 60 mil triângulos.
+
+**Conferido.** Peça por peça e numa beira de campo montada de teste (bancos, trave, placas, LED, alambrados, escada, cadeiras), no three.js: os módulos emendam. O jogo e a festa continuam abrindo com a folha nova.
+Nenhum estádio do jogo foi mexido.
+
+**Falta.** A folha de texturas está quase cheia (2.000 de 2.048): o próximo lote de letreiro pede uma folha maior. Medir os quadros no celular.
+
+## Cadeiras da arquibancada: a normal, a recolhível e o assento sem encosto (28/12/2026)
+
+**O pedido.** "Faça o modelo da cadeira recolhível e da cadeira normal pra gente aplicar nas arquibancadas que tem isso", com duas fotos. Depois: "coloque o assento sem encosto", com a foto do assento baixo.
+
+**O que ficou pronto** (`ferramentas/modelos/cadeiras.py`, no catálogo do `pecas3d.js`):
+
+| Peça | Medida (m) | Triângulos | Leve |
+|---|---|---|---|
+| `cadeira_concha` | 0,46 de largura × 0,39 de altura, direto no degrau | 628 | `cadeira_concha_leve`: 92 |
+| `assento_baixo` | o sem encosto: 0,43 de largura × 0,17 de altura, direto no degrau | 1.252 | `assento_baixo_leve`: 148 |
+| `cadeira_recolhivel_aberta` | 0,50 × 0,86, assento a 0,42 | 1.544 | `cadeira_recolhivel_aberta_leve`: 160 |
+| `cadeira_recolhivel_fechada` | a mesma, com o assento levantado | 1.544 | `cadeira_recolhivel_fechada_leve`: 160 |
+
+**Pra sessão dos estádios aplicar**
+- A frente (pra onde a pessoa olha) é o +X e o chão do degrau é y = 0. `cor` pinta o plástico (de fábrica: amarelo na concha, vermelho na recolhível, azul no assento sem encosto).
+- Passo entre vizinhas: 0,50 m. A barra de alumínio da recolhível tem 0,50 e emenda nesse passo.
+- Use `Pecas.espalhar([{ nome, x, y, z, rumo, cor }])`: uma chamada de desenho por material, com quantas cadeiras forem.
+- **A conta.** Um setor de 5 mil cadeiras são 460 mil triângulos na concha leve e 800 mil na recolhível leve. É muito pro celular: ponha a detalhada só nas primeiras fileiras perto da câmera, a leve no
+  meio, e no fundo do estádio fique com o que já existe.
+- Cadeira vazia de estádio fica fechada. Aberta só onde tem gente, mais umas soltas.
+
+**Conferido.** Vistas de frente, de trás e em cinco fileiras no three.js. Sem a marca do encosto da foto. Não foram postas em nenhum estádio: isso é da sessão dos estádios.
+
+## O degrau de concreto, a cadeira de verdade e a beira do campo (28/12/2026)
+
+**Pedidos do dono:** "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores que estão aplicadas na arquibancada"; "aplique as peças de dentro do estádio nas fichas, pela chave pecas [...] Comece por um estádio só e me mostre antes de fazer os outros".
+
+O primeiro foi a Arena Fonte Nova. O dono viu e respondeu: "ficou bonito, mas faça o prompt pra sessão demais modelos pra pedir pra aprimorar o gramado também, mas paralelamente faça os outros estádios". O pedido do gramado foi pra sessão dos modelos no mesmo dia.
+
+**Nos outros estádios:** `comDentro(ficha)`, em `dentro.mjs`, mede a sobra entre a linha e a beira do primeiro anel e põe só o que cabe, sem encostar em bloco nenhum. A caixa que fazia de banco vira o banco de verdade, no mesmo lugar; o banco já desenhado em detalhe fica. `beira: false` na ficha desliga; `beira: { bancos, lado, tunel, placas, trave }` ajusta. O alambrado do chão virou peça: de vidro onde a ficha pede `corTela`, de tela nos demais.
+
+**Escolhas minhas, sem foto:** a lista `GRANDES` (as séries A e B e as arenas) leva placa de LED, banco coberto e túnel onde couber; os demais, placa inclinada, banco simples e trave de rede caída. Onde a ficha não tinha banco nenhum, entram dois do lado de baixo.
+
+**Degrau pintado e sem cadeira:** a pintura ficou, porque ali a cor é do próprio degrau. O dono foi perguntado e não respondeu sobre isso.
+
+**De fora:** só a Serra Dourada (o Castelão, o Bezerrão e o Serejão entraram depois: `castelao-bezerrao-serejao.md`).
+
+**No gerador (vale pra todos quando forem regravados):**
+
+- Onde há cadeira, o degrau e o espelho são sempre de concreto. `pisoPintado` e `corEspelho` não valem mais debaixo de cadeira; `corDegrau`, só se for de tom de concreto.
+- A cadeira é a peça da sessão dos modelos: a recolhível nas 13 arenas da lista `RECOLHIVEIS` (escolha pelo tipo do estádio, sem conferir uma a uma), a concha nas demais. `cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho manda mais. Uma cadeira a cada 0,8 m, pouco maior que a real, pra se ler de cima; na curva, quantas couberem na célula. A recolhível entra aberta: fechada, vista de cima, ela some e a arena fica sem cor.
+- `corrimaos: true`: a peça `corrimao_escada` a cada três degraus de cada escada.
+- A trave das peças troca a caixa branca antiga. O travessão ganha largura, senão some visto de cima.
+- A escada ganhou o espelho do meio degrau, que faltava.
+
+**`ferramentas/estadios/dentro.mjs`:** `beiraDoCampo({ muro, bancos, cores, placas })` devolve as peças pra chave `pecas` (traves, bancos, mesa do árbitro, túnel, placas do nosso jogo, câmeras, maca, bandeirinhas); `guardaCorpo(contorno, a0, a1, y)`, o vidro da frente dos anéis. `dentro: true` na peça põe ela no nível do gramado.
+
+**No assado:** `SO_CIMA=1` tira só a imagem do jogo, sem as fotos de conferência. Vários lotes podem correr ao mesmo tempo, porque a gravação relê o arquivo e troca só os estádios do lote. O `THREE_LOCAL` saiu.
+
+**O peso:** as cadeiras só pesam na hora de gravar, porque o jogo mostra a imagem pronta. O conjunto das imagens de dentro foi de 27,8 pra 30,1 MB.
+
+**Conferido:** 88 estádios e as duas variantes do Maracanã regravados. A máscara e os marcadores das 102 cenas são idênticos aos de antes, que passaram nos testes. Testados de novo nas duas cenas, sem falha: Fonte Nova, Vila Belmiro, Presidente Vargas, Mineirão, Morumbi, Romeirão, Junco, Lacerdão, Curuzu, Mangueirão, Maracanã, Grêmio e Barradão; Morumbi e Romeirão dão o aviso "assento nos arredores não bate" até a cena de fora ser regravada. Já vinham de antes: na Vila Belmiro o chão tem duas partes, e na Ulrico Mursa e no Presidente Vargas o bonde nasce a menos de 1,1 m da beira do lance.
+
+**Falta:** encaixar o gramado novo quando a sessão dos modelos entregar; medir a velocidade no celular.
+
+## O gramado: grama, corte, desgaste, cal e margem (28/12/2026)
+
+**O pedido.** O dono viu a Fonte Nova com as peças de dentro e pediu pra "aprimorar o gramado também". Veio pela sessão dos estádios, que encaixa.
+
+**Como usar.**
+
+```js
+import { gramado, chaoDoCampo } from '/cenario3d/js/gramado3d.js';
+const g = await gramado(THREE, { comp: 105, larg: 68, corte: 'xadrez', estado: 'comum', margem: 5, tipoMargem: 'rala', linha: 0.15, sol: [sx, sz] });
+```
+
+Devolve um grupo em metros: origem no meio do campo, +X ao longo dele, y = 0 no chão. As camadas têm nome: `grama`, `falhas`, `linhas`, `margem` (`g.getObjectByName('falhas').visible = false` tira o desgaste).
+
+| Opção | O que faz |
+|---|---|
+| `corte` | `atravessado`, `ao_longo`, `xadrez`, `diagonal` (com `angulo`), `circulos`, `liso`. `faixas`: quantas (sem isso, uma a cada 5,6 m) |
+| `estado` | `arena` (impecável), `comum` (falha leve na pequena área e no meio), `castigado` (terra na pequena área, no meio e na frente dos bancos; grama seca) |
+| `bancos` | −1 ou 1: de que lado (z) estão os bancos, pro desgaste da lateral |
+| `margem`, `tipoMargem` | a largura (um número ou `{ n, s, l, o }`) e o chão: `grama`, `rala`, `terra`, `sintetica` |
+| `linha` | a MEIA largura da cal: 0,06 é a de verdade; na vista de cima do jogo use de 0,15 a 0,30 |
+| `sol` | `[x, z]`, de que lado vem a luz. **Passe o `x` e o `z` do `sol.position` de cada estádio**: com o lado errado a faixa enfraquece |
+| `verde`, `forca`, `semente`, `passo` | a cor; quanto a faixa aparece; outras manchas; a malha (0,5 pra gravar, 1,5 no 3D do celular) |
+
+`chaoDoCampo(THREE, { contorno, furos, tipo, y })` faz a margem de forma livre (canto redondo, pista), com os mesmos chãos.
+
+**Como é feito.** O verde é um só. A faixa do corte é a normal da grama tombada pro lado em que a máquina andou: quem faz a diferença é a luz (mais um nada de brilho na cor, pra faixa não sumir quando o sol vem
+de lado). Não há shader, só textura, cor por vértice e normal: por isso sai igual na imagem e no GLB. A textura da grama só tem detalhe miúdo e as manchas largas são calculadas no campo inteiro, então a
+repetição não aparece.
+
+**As texturas** (`cenario3d/img/texturas/gramado/`, feitas por `ferramentas/modelos/gramado.py`; nenhuma foto): `grama` cobre 4 m, `rala` e `terra` 12 m, `sintetica` 3 m, `cal` 8 m de linha; `falhas_comum` e
+`falhas_castigado` cobrem o campo inteiro (12 px por metro). Cada campo usa de 220 a 650 KB delas.
+
+**Conferido**
+- De cima, a 10 px por metro, com a mesma luz da bancada dos estádios: os quatro cortes, os três estados e as quatro margens. Do nível do campo também.
+- O peso na imagem, só do campo (1280 × 860, webp 80): 3 KB no liso de hoje, 11 KB no `arena`, uns 30 KB no `comum`.
+- Exportado em GLB e aberto de novo: as camadas voltam com textura, cor e normal.
+- Não foi posto em nenhum estádio: isso é da sessão dos estádios.
+
+**O que falta ou limita**
+- As falhas têm 12 px por metro: com a câmera colada no chão, a beira da terra fica borrada.
+- O GLB leva as texturas em PNG e fica pesado (5 MB no teste com terra e sintética). Na cena 3D, melhor chamar a função do que carregar o GLB.
+- O desenho das falhas é o mesmo em todo campo (só espelha com `bancos`). Medir os quadros no celular.
+
+## O gramado novo nos estádios (28/12/2026)
+
+**Pedido do dono:** "O gramado está pronto no ramo claude/torcidas-modelos, commit 6954bee0 [...] Não esqueça de passar a direção do sol de cada estádio, senão as faixas do corte enfraquecem. Comece pela Fonte Nova e me mostre antes de fazer os outros."
+
+O dono viu a Fonte Nova e respondeu: "pode pôr o gramado novo nos outros estádios".
+
+**A primeira, a Arena Fonte Nova.** Nas duas fotos de dentro que ele mandou, o corte é em faixas atravessadas, suaves, e a grama para antes da arquibancada, num passeio claro de concreto. O gramado ficou assim: corte `atravessado`, estado `arena`, margem de grama até uns 2,3 m do pé da arquibancada (medida pela foto, a olho) e concreto dali em diante. Entraram também a meia-lua, a marca do pênalti e os cantos, que o campo antigo não tinha.
+
+**Os outros 87 (`ferramentas/estadios/gramados.mjs`):** o corte de cada um foi lido no satélite, campo a campo, e está numa tabela com o estado e, quando não é o padrão, o número de faixas. Sem leitura (campo em obra, na sombra ou coberto), o corte é escolha minha: Arena Joinville, Joaquim Portugal, Nabi Abi Chedid, Arena da Baixada, Mangueirão, Vila Capanema e Godofredo Cruz.
+
+**O estado:** arenas e Série A, impecável; B e C, falha leve; menores, castigado. Fugiram da regra, pelo satélite: Barradão, Vila Belmiro e São Januário com falha leve, porque a pequena área está gasta; Passo d'Areia e Alfredo Jaconi impecáveis, porque o campo está uniforme.
+
+**A margem:** a mesma grama do campo; rala nos castigados de margem estreita (numa larga ela vira um anel marrom); terra no Nogueirão; o verde da ficha onde ele veio diferente das fotos (Bruno Daniel, Frasqueirão, Ilha do Retiro). Pista, pintura e piso ficaram como estavam.
+
+**O xadrez:** o sol acende bem só as faixas de um sentido; as do outro ganham mais brilho na cor (`brilho: 0.13`).
+
+**Como usar na ficha:** `campo: { gramado: { corte, estado, faixas, angulo, linha, verde, forca, contorno, tipoMargem } }`. `contorno` é até onde vai a grama da margem; sem ele, vai até o pé da arquibancada. Sem a chave, o campo sai no desenho de antes.
+
+**O sol:** `solDe(ficha)` dá o lado da luz da bancada, pelo `norte` de cada ficha, e `prepararGramado(THREE, ficha, sol)` carrega as texturas antes do `construir`. Medido na Fonte Nova, na imagem de cima: a faixa clara e a escura diferem 15 tons (de 255) com o sol certo e 9 com ele trocado.
+
+**A cal:** meia largura de 0,22 m (a de antes era 0,35). Mais fina que isso ela some na escala do jogo.
+
+**Conferido:** 88 estádios e as duas variantes do Maracanã regravados. A máscara e os marcadores das 102 cenas são idênticos aos de antes, que passaram nos testes. Testados de novo nas duas cenas, sem falha: Fonte Nova, Maracanã, Serrinha, Nogueirão, Lacerdão, Grêmio e Anacleto Campanella. O conjunto das imagens foi de 30,1 pra 31,7 MB.
+
+**Falta:** a Serra Dourada, que não é mexida (o Castelão, o Bezerrão e o Serejão entraram depois: `castelao-bezerrao-serejao.md`). O desenho das falhas é o mesmo em todo campo: a sessão dos modelos pode fazer variações. A cena de fora, da sessão dos arredores, segue com o campo antigo até chamar `prepararGramado`.
+
+## Castelão, Bezerrão e Serejão no padrão novo (28/12/2026)
+
+**Pedido do dono:** "Faça castelao, bezerrão, serejao." Eram os três que tinham ficado de fora do quarteirão, da cadeira, da beira do campo e do gramado.
+
+**Castelão de Fortaleza**
+- A imagem de dentro era a de 18/11/2026, mais velha que a ficha. Agora sai da ficha de hoje, com o que veio das fotos do dono em dezembro: o vidro verde, as treliças, os camarotes e os lances. A trava do `assar.js` (`SO_TUNEIS`) e a do `dia_de_jogo.mjs` saíram.
+- Em volta, pelo satélite e por seis fotos da rua de 2024: a esplanada de cimento com os poços, o anel de rampas, o prédio das bilheterias, a grade em cima da mureta, as faixas de barro e as avenidas. No vidro, o nome do estádio.
+- O gramado tem corte em faixas atravessadas, como na ficha.
+- O chão tem duas partes: o lance de cima da lateral dos camarotes fica separado do resto, como nas fotos do dono (os camarotes e os dois vãos). Nenhuma torcida nasce lá.
+
+**Bezerrão**
+- A parte de trás da concha é uma tela verde-água de quadrículas, em cima de uma parede verde, com a escadaria no meio. Era uma parede verde lisa.
+- O muro ficou de placa cinza e verde, com os dois portões e as guaritas; em volta, o estacionamento de bloquete avermelhado e as árvores do satélite.
+- Gramado sem faixa, com falha leve.
+
+**Serejão**
+- O muro oval ficou pichado, caiado do lado da avenida e no cimento do resto, com os portões vermelhos e os telheiros das bilheterias; em volta, o pátio de asfalto, o barro com os ônibus guardados e as árvores.
+- Gramado em vinte faixas atravessadas, contadas no satélite.
+
+**Quarteirões:** os do Bezerrão (117.494 m²) e do Serejão (52.744 m²) entraram à mão em `quarteiroes.mjs`. O do Serejão é o muro com a calçada, porque as ruas em volta não fecham quarteirão. **Se `quarteiroes.py` for rodado de novo, os dois se perdem.**
+
+**As entradas (metros do meio do campo; leitura minha, confirmada pelo dono em 28/12/2026):** Bezerrão: casa 1 (-108; 20), o portão do sul; casa 2 (11; 123), a escadaria; visitante (126; -2), o portão do norte. Serejão: casa 1 (137; -6), as bilheterias do nordeste; casa 2 (0; 94), atrás da tribuna; visitante (-134; 32), o sudoeste. No Castelão valem as marcas do dono.
+
+**Conferido:** assados sem alerta (fora o chão do Castelão, acima); os três passaram nas duas cenas. As outras 99 cenas têm a máscara e os marcadores idênticos.
+
+**Falta:** a cena de fora, da sessão dos arredores. A Serra Dourada saiu por decisão do dono.
+
+## As fachadas das séries A e B pela foto da rua, e a Arena do Grêmio refeita por fora (28/12/2026)
+
+**Pedidos do dono:** "pule o castelão e siga com as demais fachadas"; "veja mais detalhes da arena do gremio pra fazer melhor" (com quatro fotos).
+
+**Como foi feito:** os 30 estádios que faltavam foram comparados lado a lado com o Street View, a foto e o jogo do mesmo ponto e com o mesmo ângulo. O que já tinha vindo das fotos do dono ficou como estava. As correções estão em `ferramentas/estadios/fachadas_rua.mjs`, que só a cena de dentro com quarteirão usa: nenhuma ficha mudou, então a cena de fora (da sessão dos arredores) também não.
+
+**Arena do Grêmio.** Antes era uma parede de vidro lisa até o teto. Agora, pelas fotos e pelo contorno do satélite: a esplanada elevada a 8,4 m, de contorno irregular, com guarda-corpo, pilares em Y de pé amarelo por baixo e a rampa em caracol do nordeste; a tigela oval de vidro azul em lâminas, entre a cinta e o anel brancos; dali pra cima aberto, com as colunas brancas e a cobertura que avança; nas duas pontas, o letreiro e a cabine cinza. O dia de jogo sobe pra esplanada. Chaves novas: `piso` (a esplanada elevada), `casca` (a parede de fora) e `feira`, lidas por `dia_de_jogo.mjs`.
+
+**Os outros 23:**
+
+- **Muro do terreno que faltava:** Antônio Accioly (preto e vermelho, com a bilheteria e os portões), OBA (tijolo branco emoldurado de vermelho), Orlando Scarpelli (preto e branco), Ressacada (bloco azul de pilarete branco), Ilha do Retiro (preto, da bilheteria visitante), Arruda (caiado), São Januário (cinza de rodapé preto), Maião, Brinco de Ouro (com as marquises redondas), Barradão (com o prédio das bilheterias).
+- **Parede que era lisa ou de cor chutada:** Moisés Lucarelli (o rodapé preto), Ressacada (o azul-rei), Couto Pereira (a pastilha e as vigas verdes da Mauá, os portões verdes da curva), Arruda (o cobogó), Independência, Jorjão (a bilheteria), Rei Pelé (o portal do nome, os tambores vermelhos e a marquise das lojas), Nilton Santos (o vidro verde da entrada, os tambores brancos das rampas e os mastros), Morumbi (as placas das arquibancadas).
+- **Arena da Baixada:** a ficha tinha a parte de baixo de vidro preto com murais vermelhos; nas três fotos da rua, de maio de 2025, ela é um mosaico de placas claras. (Depois o dono disse que os murais ainda existem: eles voltaram na face da Buenos Aires; ver `entradas-no-comercio-e-fotos-do-dono.md`.)
+- **Grade ou cerca:** Arena MRV, Fonte Nova, Maracanã, Mineirão, Nilton Santos. **Tapume:** Allianz Parque.
+
+**Vistos e sem mudança:** Heriberto Hülse, Aflitos, Beira-Rio, Neo Química Arena e Mangueirão. **Arena Pantanal:** não há Street View da frente.
+
+**Conferido:** 24 estádios (e as duas variantes do Maracanã) assados: chão único, marcadores na ilha maior, túneis ao alcance; a máscara e os marcadores são idênticos aos da rodada anterior, que passou nos testes (102 de 102 cenas). A Arena do Grêmio, o Antônio Accioly e o Nilton Santos foram testados de novo nas duas cenas.
+
+**Ressalvas:** as fotos do Maracanã (duas), do Mineirão, do Morumbi e do Nilton Santos são velhas (2011 a 2014). O Heriberto Hülse e o Maião, na rua, aparecem antes da reforma; valem as fotos do dono.
+
+## Entrada no meio do comércio (Lacerdão, Madureira, Athletic) e as fotos novas do dono (28/12/2026)
+
+**Pedidos do dono:** "o estadio do athletic e do madureira compartilham o quarteirão com outros pontos comerciais, e a entrada é um espaço pequeno dentro do quarteirão mesmo"; "o madureira e o central de caruaru tem a entrada no meio de uma rua cheia de comércios"; "arena fonte nova tem a cor das cadeiras toda azul, refaça" (duas fotos); "o nome perovita é patrocinio. os murais vermelhos ainda existem"; e seis fotos da Arena Pantanal, do Conselheiro Galvão e do Joaquim Portugal.
+
+**O que mudou:**
+
+- **Lacerdão:** pelas fotos da rua (novembro de 2025), as lojas foram postas uma a uma nas três ruas, com letreiro genérico. As entradas são portões de loja no meio delas. As três marcas mudaram: a casa 1 vai pra avenida, debaixo da placa do estádio; a casa 2, pra rua de cima, no portão das cativas; a visitante, pra rua de baixo (o portão 03; o 05 também foi feito). A guia do quarteirão caía dentro do prédio e saiu alguns metros pra fora, em `quarteiroes.mjs`: **se `quarteiroes.py` for rodado de novo, essa correção se perde**.
+- **Conselheiro Galvão:** a sede do clube na rua de mesmo nome, com o portão de três cores, a loja da ponta, o ginásio atrás e os vizinhos dos dois lados. A casa 1 passou pra lá.
+- **Joaquim Portugal:** o portal de azulejo branco na Rua João Hallack, entre um prédio de lojas e um restaurante, com a viela que desce até o campo. A casa 1 passou pra lá. Hoje o portal está coberto pela cor do patrocinador; vale o azulejo da foto do dono.
+- **Arena Fonte Nova:** o mosaico branco, azul e vermelho de trás do gol do norte era de um dia de festa e saiu. O azul-turquesa foi medido nas duas fotos. O anel do meio continua num azul mais fechado, como o dono pediu em 16/11/2026 e a primeira foto mostra.
+- **Arena Pantanal:** a tela era de ripas marrons; agora são panos grandes, dourados, de emenda escura. A mureta e as palmeiras em volta.
+- **Bernardo Rubinger:** o nome do patrocinador saiu da arquibancada.
+- **Arena da Baixada:** os murais vermelhos voltaram na face da Buenos Aires. As outras três seguem com as placas cinza das fotos de 2025.
+- **Nabi Abi Chedid:** a rua de cima está toda branca (agosto de 2025), com portas azuis e janelas redondas; o laranja era velho. **Germano Krüger** e **Primeiro de Maio** foram conferidos e já batiam.
+- **Portões:** todo portão que o `MURO` desenha (42 estádios) virou a peça da sessão dos modelos, de correr ou de duas folhas, na mesma cor.
+- **Mineirão:** a visitante nasce mais pra dentro do lance.
+
+**Peças novas em `fachadas_rua.mjs`:** `FRENTE` (o quadro de uma rua), `LOJAS` (a fila de lojas), `DISCO` (o lugar do escudo) e `comPortoes`.
+
+**Pra sessão dos arredores:** mudaram as entradas do Lacerdão, do Conselheiro Galvão e do Joaquim Portugal, o quarteirão do Lacerdão e as fichas da Fonte Nova, da Pantanal e do Bernardo Rubinger.
+
+**Conferido:** 48 estádios assados sem alerta. A máscara e os marcadores das cenas são idênticos aos da rodada anterior, menos os marcadores do Mineirão, que mudaram de propósito. Nove foram testados nas duas cenas, sem falha: Lacerdão, Conselheiro Galvão, Joaquim Portugal, Fonte Nova, Arena Pantanal, Bernardo Rubinger, Mineirão, Nabi Abi Chedid e Orlando Scarpelli. O Bernardo Rubinger dá o aviso "assento nos arredores não bate" até a cena de fora ser regravada.
+
+**Ressalva:** no Lacerdão, as placas da rua dizem que a visitante entra pela arquibancada grande, a da rua de baixo. No jogo ela ainda assiste atrás do gol da esquerda; não mudei.
+
+## O Mamoré pelas fotos do dono, e as respostas dele (28/12/2026)
+
+**Pedidos do dono:** quatro fotos do Bernardo Rubinger de Queiroz ("As 3 primeiras [...] são atrás do gol do estádio do Mamoré na única estrada que liga o estádio. Tem uma curva à direita que liga ao prédio principal no na arquibancada do centro do gramado, que é a última foto"); "Resolva a sua parte. Deixe o gramado como está. Coloque a visitante do Lacerdão atrás de um dos gols"; as entradas do Bezerrão e do Serejão: "sim"; as escadas do Castelão "são de concreto"; os bancos de reserva: "deixe como está".
+
+**Mamoré** (na ficha, então vale também pra cena de fora):
+- O que era uma laje cinza atrás do gol do norte é o **pórtico** da rua: a cobertura, a testeira de metal branco com o nome, os pilares verdes, a parede verde recuada, a bilheteria visitante e os portões dos dois lados. Em volta, a grama até o meio-fio, com as estacas, a caixa d'água e as palmeiras.
+- Depois da curva, o **prédio principal**: os pilares de concreto, verdes embaixo, os panos de parede com as frestas, a escadaria verde, os três portões de cobertura em arco e o muro do "Seja bem-vindo". O anúncio do banco não entrou.
+- As três entradas mudaram: casa 1 (20; 81), a escadaria; casa 2 (82; 37), os portões do pórtico perto da curva; visitante (83; -15), os do outro lado, junto da bilheteria dela (numa das fotos aparece o fim da palavra "visitante").
+- A calçada automática do quarteirão saiu (`guia` vazia em `quarteiroes.mjs`), porque ali não existe. **Se `quarteiroes.py` for rodado de novo, ela volta.**
+
+**Castelão:** as escadas do lance de baixo passaram de avermelhadas pra concreto.
+
+**Lacerdão:** a visitante já ficava atrás do gol da esquerda. Nada mudou.
+
+**Assento sem encosto:** a opção existe (`cadeiras: 'baixo'`), mas nenhum estádio usa. Nas fotos de dentro que tenho, de 12 estádios, todos têm encosto ou são degrau pintado. Falta o dono dizer qual usa.
+
+**O peso no celular (estimado aqui, com o processador freado em seis vezes; não é um aparelho de verdade):** comparadas com as imagens de antes de hoje, as de agora levam o mesmo tempo pra desenhar cada quadro (2 a 3 ms) e até uns 27 ms a mais pra abrir, uma vez só. As medidas foram no Maracanã, no Castelão, na Fonte Nova, no Romeirão e no Lacerdão.
+
+**Conferido:** o Mamoré, o Castelão e o Lacerdão passaram nas duas cenas. A cena de fora do Mamoré dá o aviso de sempre, "assento nos arredores não bate", até ser regravada. As outras 101 cenas têm a máscara e os marcadores idênticos.
+
+## O quarteirão do estádio e o dia de jogo do lado de fora (28/12/2026)
+
+**Pedidos do dono:** "Dialogue com a sessão que tá fazendo os demais modelos […] pra puxar logo o cardápio novo de artefatos pra você ir aplicando nas frentes das fachadas do estádio"; "Todo o quarteirão do estádio é responsabilidade sua, aí você vai anotar a área do quarteirão pra avisar à sessão que tá fazendo os arredores"; "Então você vai fazer inclusive os detalhes de dia de jogo do lado de fora: barraquinha, espetinho, etc".
+
+**O que mudou**
+
+- **A divisão ficou assim:** do meio-fio pra dentro é da sessão dos estádios (calçada, muro, portão, barraca, polícia na porta); da rua pra fora, da sessão dos arredores.
+- **`ferramentas/estadios/quarteiroes.mjs`** (gerado por `quarteiroes.py`, das ruas do OpenStreetMap, ODbL): 92 estádios. Em metros do meio do campo, no quadro da ficha: `contorno` (no meio-fio), `guia` (os pedaços do contorno que encostam em rua), `feira` (até 20 m do estádio, onde ficam as barracas), `area` em m², `ruas` que o fecham e as cores do clube. Onde nenhuma rua fecha a volta, o contorno é o estádio mais 40 m, cortado pelas ruas que existem.
+- **`ferramentas/estadios/dia_de_jogo.mjs`**: `diaDeJogo(ficha, quarteirao, cores)` enche a calçada com as peças da sessão dos modelos (`cenario3d/dados/pecas3d`). Em cada entrada: catracas, funil de gradil, tendas de revista, cones. Na da casa: a bilheteria e uma viatura. Na visitante: van do choque, viaturas, base móvel, moto e cavalaria. Na calçada, pros dois lados: espetinho, cerveja, camisa, pipoca, caldo, lanche, milho, coco, churros, isopor, mesa de bar; e lixeira, banheiro químico, orelhão, banca, caçamba. O sorteio é sempre o mesmo pro mesmo estádio; nada fica em cima de arquibancada, bloco, casa, piscina, refletor ou no corredor da entrada. A barraca de camisa e a tenda da entrada saem na cor do clube.
+- **Na ficha:** `pecas: [[nome, u, v, rumo em graus, { cor, cor2 }]]` põe peça à mão (o sorteio desvia dela); `diaDeJogo: false` desliga.
+- **A cena de dentro** dos 57 estádios com as entradas marcadas mostra o quarteirão de verdade (o que a ficha põe em volta, a calçada no meio-fio e o dia de jogo) no lugar do quarteirão genérico.
+- **`ferramentas/estadios/fachada.mjs`**: muro com faixas e portões, painéis entre pilares, cavaletes de concreto, passos numa curva; é o que as fachadas novas usam.
+
+**As fachadas refeitas pelas fotos da rua:** Albertão, Colosso da Lagoa, Anacleto Campanella, Bruno Daniel, Jayme Cintra, Limeirão (a bacia cavada no morro), Passo d'Areia, Barão de Serra Negra, Raulino de Oliveira, Joia da Princesa, Lacerdão, Fumeirão, Frei Epifânio, Willie Davids, Novelli Júnior, Alfredo de Castilho, Junco e Boca do Lobo.
+
+**Segundo lote de fachadas pelas fotos da rua:** Batistão (as ripas amarelas, o muro creme e os portais), Centenário, Bento Freitas, Canindé, Castelão de São Luís, Arena Joinville, Vila Capanema, Serrinha, Arena Condá, Ulrico Mursa, Alfredo Jaconi, Santa Cruz, Café, Ary de Oliveira e Souza, Carlos Zamith, Dutrinha (hoje pintado de preto e branco), Cornélio de Barros, Etelvino Mendonça, Giulite Coutinho, Curuzu, Marizão, Moça Bonita, Nogueirão, Jonas Duarte e Zama Maciel.
+
+**O Castelão de São Luís é enterrado:** da avenida só se veem uns 8 m de estádio; o gramado fica 14 m abaixo da rua (medida tirada da altura dos carros e dos portões nas fotos). A ficha ganhou `chao.nivel: 14` e `chao.buraco`, como no Mineirão.
+
+**Os carros dos estacionamentos** eram caixas; agora são os da sessão dos modelos, só na cena com quarteirão. Sem ele, a ficha monta igual a antes.
+
+**`THREE_LOCAL=pasta`** no `assar.js`: usa a cópia do three da máquina em vez da CDN, que recusa às vezes e deixava a página esperando cinco minutos.
+
+**As peças novas da sessão dos modelos** (`pecas-pras-fachadas.md` e `arvores-e-coqueiros.md`, trazidas do ramo dela com a folha de texturas e o carregador, juntos): poste com transformador e fio de 30 em 30 m nas ruas do quarteirão, totem de entrada, os três mastros com a bandeira do clube, a placa VISITANTE nas tendas, floreira, banco, grades empilhadas, motos em fila. **As árvores e as palmeiras de bloco viraram árvores de verdade** na cena com quarteirão: a espécie sai do tamanho da copa lida no satélite (mangueira e castanhola nas grandes; oiti, ipê e quintal nas menores).
+
+**As casas da vizinhança** eram caixas laranja; agora têm parede pintada, porta, janela e telhado de telha em duas ou quatro águas, laje com caixa-d'água azul ou fibrocimento, sorteadas pelo lugar (`casaDeTelha`, no gerador). Só na cena com quarteirão.
+
+**As séries A e B:** o dia de jogo sai pelos portões que o dono marcou na prancheta (`comEntradas`, em `dia_de_jogo.mjs`). Entram também o Maracanã, o Mineirão e o Beira-Rio, porque a sessão dos arredores confirmou que só fez o quarteirão do Presidente Vargas e da Vila Belmiro. O Castelão de Fortaleza fica de fora até o dono decidir se a imagem de dentro é refeita.
+
+**A vizinhança do OBA, do Moisés Lucarelli, do Jorge Ismael de Biasi e do Maião** foi lida no satélite: prédios, quadras, piscinas, terrenos, ruas e árvores no lugar.
+
+**Conferido:** os 88 estádios com quarteirão (mais as variantes) assados: chão único, marcadores na ilha maior e túneis ao alcance em todos. Bonde perto da beira do lance em dois: Ulrico Mursa (1,0 m, a arquibancada tem cinco degraus) e Mineirão (1,3 m). Testados nas duas cenas, sem falha. O último assado, o das árvores, postes e casas, não mudou a máscara nem os marcadores de nenhum dos já testados (comparados um a um); o Romeirão, que mudou, foi testado de novo. O aviso de assento nos arredores aparece em cinco (Albertão, Colosso da Lagoa, Alfredo de Castilho, Willie Davids e Romeirão) até a cena de fora ser refeita. O gerador, sem quarteirão, dá as mesmas imagens de antes (Barradão e Arena MRV, 8 de 8).
+
+**Falta:** nada nesta lista: o Castelão, o Bezerrão e o Serejão entraram em 28/12/2026 (`castelao-bezerrao-serejao.md`).
+
+**Pra sessão dos arredores**
+
+- O quarteirão de cada estádio está em `QUARTEIROES[id].contorno`: não ponha casa, muro nem barraca dentro dele. Pra pôr o que é meu na cena de fora: `ficha.quarteirao = QUARTEIROES[id]` e `await carregarPecas(THREE, [ficha])` antes do `construir`; saem a calçada e as peças.
+- O chão delas: `pegadasDe(diaDeJogo(ficha, q, q.cores))` devolve o polígono de cada peça no chão, pra travar o andar.
+- O muro do terreno (`MURO`) sai com `arredores: false`: na cena de fora ele só entra se a ficha pedir.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
