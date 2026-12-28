@@ -310,17 +310,36 @@ def placar():
     im, d = nova(256, 96, (10, 10, 11, 255)); o = (255, 176, 46, 255); escreve(d, 'CASA', 8 * S, 8 * S, 84 * S, 28 * S, BR); escreve(d, 'VISITANTE', 172 * S, 8 * S, 248 * S, 28 * S, BR); escreve(d, '0', 22 * S, 34 * S, 72 * S, 90 * S, o); escreve(d, '0', 186 * S, 34 * S, 236 * S, 90 * S, o); escreve(d, '12:00', 92 * S, 42 * S, 164 * S, 68 * S, (110, 226, 120, 255)); escreve(d, '1º TEMPO', 96 * S, 74 * S, 160 * S, 88 * S, BR); return im
 cel('placar', 256, 96, placar)
 
+# ---- a calçada, a parede e a praia (28/12/2026) ----
+texto('linha', '101  CENTRO', 256, 52, BR, None); texto('rua1', 'RUA DAS PALMEIRAS', 256, 60, BR, None); texto('rua2', 'RUA DO CAMPO', 256, 60, BR, None); texto('elas', 'ELAS', 112, 44, BR, None); texto('eles', 'ELES', 112, 44, BR, None)
+def poster():
+    im, d = nova(184, 292, PJ); d.rectangle((0, 214 * S, 184 * S, 292 * S), fill=VJ); [estrela(d, 92 + k * 34, 34, 13, BR) for k in (-1, 0, 1)]; escreve(d, 'TORCIDA', 14 * S, 62 * S, 170 * S, 104 * S, BR); escreve(d, 'ORGANIZADA', 14 * S, 108 * S, 170 * S, 142 * S, VJ); escreve(d, 'A RUA É NOSSA', 14 * S, 160 * S, 170 * S, 196 * S, BR, 'e'); escreve(d, 'JOGUE AGORA', 14 * S, 228 * S, 170 * S, 278 * S, BR); return im
+cel('poster', 184, 292, poster)
+def posto5():
+    im, d = nova(124, 168, (214, 84, 58, 255)); d.rectangle((6 * S, 6 * S, 118 * S, 162 * S), outline=BR, width=3 * S); escreve(d, 'POSTO', 16 * S, 16 * S, 108 * S, 46 * S, BR); escreve(d, '5', 24 * S, 52 * S, 100 * S, 154 * S, BR); return im
+cel('posto5', 124, 168, posto5)
+def azulejo():                                              # quatro azulejos de flor azul, sem desenho de ninguém
+    im, d = nova(96, 120, (236, 238, 236, 255)); az = (44, 92, 150, 255); cl = (120, 160, 200, 255)
+    for i in range(2):
+        for j in range(2):
+            x, y = (24 + 48 * i) * S, (30 + 60 * j) * S; [d.ellipse((x + 15 * S * math.cos(k * math.pi / 2) - 7 * S, y + 15 * S * math.sin(k * math.pi / 2) - 7 * S, x + 15 * S * math.cos(k * math.pi / 2) + 7 * S, y + 15 * S * math.sin(k * math.pi / 2) + 7 * S), fill=az) for k in range(4)]; d.ellipse((x - 6 * S, y - 6 * S, x + 6 * S, y + 6 * S), fill=cl); [d.arc((x + a * 24 * S - 12 * S, y + b * 30 * S - 12 * S, x + a * 24 * S + 12 * S, y + b * 30 * S + 12 * S), 0, 360, fill=cl, width=3 * S) for a in (-1, 1) for b in (-1, 1)]
+    [d.line(q, fill=(196, 200, 200, 255), width=S) for q in ((48 * S, 0, 48 * S, 120 * S), (0, 60 * S, 96 * S, 60 * S))]; return im
+cel('azulejo', 96, 120, azulejo)
+def mate():
+    im, d = nova(224, 108, (176, 60, 34, 255)); d.polygon([(0, 108 * S), (0, 84 * S)] + [(x * S, (84 + 7 * math.sin(x / 14)) * S) for x in range(0, 225, 4)] + [(224 * S, 108 * S)], fill=(238, 176, 52, 255)); escreve(d, 'MATE E LIMÃO', 10 * S, 10 * S, 214 * S, 50 * S, (250, 236, 200, 255)); escreve(d, 'GELADO NA AREIA', 26 * S, 54 * S, 198 * S, 76 * S, (250, 236, 200, 255), 'e'); return im
+cel('mate', 224, 108, mate)
+
 def pacote():
-    ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
+    ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N * 2), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:
         if x + w + g > N: x = 8; y += alt + g; alt = 0
-        assert y + h + g < N, 'a folha encheu em ' + nome
+        assert y + h + g < N * 2, 'a folha encheu em ' + nome
         im = fn().resize((w, h), Image.LANCZOS)
         # (a borda se estende 3 px pra fora: o mipmap não puxa a cor do vizinho)
         for k in (3, 2, 1): folha.paste(im.resize((w + 2 * k, h + 2 * k)), (x - k, y - k))
         folha.paste(im, (x, y)); mapa[nome] = (x, y, w, h); x += w + g; alt = max(alt, h)
     H = 512
-    while H < y + alt + g: H *= 2                           # (a folha termina na potência de dois que coube)
+    while H < y + alt + g: H = H * 2 if H < 2048 else H + 256   # (potência de dois até 2048; daí em diante cresce de 256 em 256)
     print('altura usada', y + alt, 'de', H, '|', len(ordem), 'células')
     return folha.crop((0, 0, N, H)), {n: [round(q, 5) for q in (x / N, 1 - (y + h) / H, (x + w) / N, 1 - y / H)] for n, (x, y, w, h) in mapa.items()}
 if __name__ == '__main__':

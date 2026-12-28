@@ -139,6 +139,12 @@ def janela(Q, M, x, z, w, h, grade=True, moldura='aluminio', venez=False):
             Q.caixa(xx, -0.09, z, 0.018, 0.018, h, M['ferro'])
         for zz in (z + 0.05, z + h * 0.5, z + h - 0.05):
             Q.caixa(x, -0.09, zz, w, 0.02, 0.025, M['ferro'])
+    # (28/12/2026: aqui e ali, o ar-condicionado do lado ou embaixo da janela; sai do lugar, sem gastar o sorteio da cena)
+    a, b = Q.p(x, 0)[:2]; s = _sorte(a + z * 7.3, b, 100)
+    if s < 8 and w < 1.7: _na_parede(Q, M, 'ar_condicionado', x + w / 2 + .62, z + .10) if s % 2 else _na_parede(Q, M, 'ar_janela', x, z - .62 - 2.05)
+
+def _na_parede(Q, M, nome, x, z):
+    a, b = Q.p(x, 0)[:2]; por_peca(Q.K, M, nome, a, b, Q.ang - math.pi / 2, oz=Q.oz + z, bloqueia=False)
 
 def porta(Q, M, x, w=0.85, h=2.1, mat='madeira'):
     Q.quad((x - w / 2, -0.012, 0.02), (x + w / 2, -0.012, 0.02), (x + w / 2, -0.012, h), (x - w / 2, -0.012, h), M[mat])
@@ -146,6 +152,7 @@ def porta(Q, M, x, w=0.85, h=2.1, mat='madeira'):
     Q.caixa(x - w / 2 - 0.03, -0.03, 0, 0.06, 0.06, h, M['concreto'])
     Q.caixa(x + w / 2 + 0.03, -0.03, 0, 0.06, 0.06, h, M['concreto'])
     Q.caixa(x, -0.25, 0, w + 0.3, 0.5, 0.12, M['concreto'])                     # o degrau
+    a, b = Q.p(x, 0)[:2]; _sorte(a, b, 100) < 30 and _na_parede(Q, M, 'medidor_luz', x - w / 2 - .46, 0)   # (o padrão da luz)
 
 def enrolar(Q, M, x, w, h=2.6, aberta=0.0, mat='enrolar'):
     """porta de enrolar; `aberta` (0–1): o vão escuro embaixo, a lâmina recolhida em cima"""
@@ -407,7 +414,17 @@ def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True,
     lin = lambda h: tuple((lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
     def novo(chave, m, hexa=None):
         s = materiais.MATERIAIS[m]; return MAT(chave, None, lin(hexa or s['cor']), rug=s['asp'], metal=s.get('met', 0), luz=(*lin(s['luz']), s['forca']) if s.get('luz') else None)
+    def gasta(m, base):
+        """o material com o desgaste, na cor `base` (linear)"""
+        s = materiais.MATERIAIS[m]; tx = 'gasta_' + s['tex']
+        if tx not in MAT.T: MAT.T[tx] = B.textura_gasta(s['tex'])
+        c = (1, 1, 1) if s.get('propria') else tuple(min(1, a / b) for a, b in zip(base, s['media'])); return MAT('g_%s_%s' % (s['tex'], '_'.join('%03d' % round(v * 255) for v in c)) + ('' if s.get('met', 0) < .3 else '_m'), tx, c, 1.0, rug=max(.45, s['asp']), metal=min(.5, s.get('met', 0)))
+    d = {**d, 'gastas': [n for n in d['mats'] if materiais.MATERIAIS[n].get('tex')]}
     def mapa(m):
+        if m in d['gastas']:
+            t = materiais.MATERIAIS[m].get('tinta'); dado = (cor if t == 1 else cor2) if t else None; h = (prontas[0] if t == 1 else prontas[1]) if t else None
+            if dado is None: return gasta(m, lin(h or materiais.MATERIAIS[m]['cor']))
+            nt = MAT.lista[dado].node_tree.nodes['Principled BSDF'].inputs['Base Color']; return dado if nt.links else gasta(m, tuple(nt.default_value)[:3])
         t = materiais.MATERIAIS[m].get('tinta')
         if t:                                               # (as duas tintas: a pedida, a de fábrica ou a do material)
             c, h = (cor, prontas[0]) if t == 1 else (cor2, prontas[1]); h = h or materiais.MATERIAIS[m]['cor']
