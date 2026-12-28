@@ -7,13 +7,14 @@
    Tudo cabe dentro do meio-fio (`quarteirao.contorno`), desvia dos blocos do estádio e das outras peças, e deixa livre o corredor de cada entrada. O sorteio é sempre o
    mesmo pro mesmo estádio. O que a ficha puser em `pecas` vem primeiro, e o sorteado desvia dele; `diaDeJogo: false` na ficha desliga. */
 import { PECAS } from '../../cenario3d/dados/pecas3d/_catalogo.js';
+import { daRua } from './fachadas_rua.mjs';
 const RAD = Math.PI / 180;
 /* AS ENTRADAS DA FICHA, ou, na falta delas, OS PORTÕES QUE O DONO MARCOU na prancheta (marcas_do_dono.mjs), passados pro quadro da ficha: o rumo do mapa pode ser o oposto, e
    o meio do campo pode não cair no centro das marcas. Ficam de fora os estádios em que a sessão dos arredores já fez o quarteirão */
 const DOS_ARREDORES = new Set(['estadio-presidente-vargas', 'estadio-vila-belmiro', 'estadio-castelao']);   /* (o Castelão: a imagem de dentro espera a decisão do dono, ver assar.js) */
-export function comEntradas(ficha, marcas, ajustes) { const id = ficha.id.split('@')[0]; if (ficha.entradas || DOS_ARREDORES.has(id)) return ficha.entradas ? ficha : null; const m = ((marcas || {})[id] || ficha.marcas); if (!m || !m.pontos) return null;
+export function comEntradas(ficha, marcas, ajustes) { const id = ficha.id.split('@')[0]; if (ficha.entradas || DOS_ARREDORES.has(id)) return ficha.entradas ? daRua(ficha) : null; const m = ((marcas || {})[id] || ficha.marcas); if (!m || !m.pontos) return null;
   const g = (m.rumo - (ficha.norte == null ? m.rumo : ficha.norte)) * RAD, c = Math.cos(g), s = Math.sin(g), [mu, mv] = ({ ...(ficha.ajusteArredores || {}), ...((ajustes || {})[id] || {}) }).meioDoCampo || [0, 0];
-  const pontos = m.pontos.filter(p => p.k === 'entrada').map(p => ({ k: 'entrada', de: p.de, u: p.u * c - p.v * s - mu, v: p.u * s + p.v * c - mv })); return pontos.length ? { ...ficha, entradas: { rumo: ficha.norte, pontos } } : null; }
+  const pontos = m.pontos.filter(p => p.k === 'entrada').map(p => ({ k: 'entrada', de: p.de, u: p.u * c - p.v * s - mu, v: p.u * s + p.v * c - mv })); return pontos.length ? daRua({ ...ficha, entradas: { rumo: ficha.norte, pontos } }) : null; }
 const dentroDe = (P, u, v) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, e] = P[j]; if ((b > v) !== (e > v) && u < (c - a) * (v - b) / (e - b) + a) d = !d; } return d; };
 /* o ponto mais perto na volta do quarteirão, e a normal pra fora dali */
 const naBeira = (P, u, v) => { let m = null, s = 0; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, e] = P[(i + 1) % P.length], L = Math.hypot(c - a, e - b) || 1e-6, t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (e - b)) / (L * L))), x = a + (c - a) * t, y = b + (e - b) * t, d = Math.hypot(x - u, y - v);
@@ -23,7 +24,7 @@ const naVolta = (P, s, rec) => { let T = 0; const n = P.length, L = P.map(([a, b
   for (let i = 0; i < n; i++) { if (s <= T + L[i] || i === n - 1) { const t = (s - T) / L[i], [a, b] = P[i], [c, e] = P[(i + 1) % n], x = a + (c - a) * t, y = b + (e - b) * t; let nx = (e - b) / L[i], ny = -(c - a) / L[i]; if (dentroDe(P, x + nx * 0.5, y + ny * 0.5)) { nx = -nx; ny = -ny; } return { x: x - nx * rec, y: y - ny * rec, nx, ny, quina: Math.min(s - T, T + L[i] - s) }; } T += L[i]; } };
 export function diaDeJogo(ficha, quarteirao, cores) {
   const feitas = ficha.pecas || []; if (ficha.diaDeJogo === false || !quarteirao || !quarteirao.contorno || !ficha.entradas) return feitas;
-  const P = quarteirao.feira || quarteirao.contorno, [C1, C2] = cores && cores.length ? [cores[0], cores[1] || '#f0efe9'] : ['#b3201b', '#f0efe9'], out = [], ocup = [], corr = [];
+  const P = ficha.feira || quarteirao.feira || quarteirao.contorno, [C1, C2] = cores && cores.length ? [cores[0], cores[1] || '#f0efe9'] : ['#b3201b', '#f0efe9'], out = [], ocup = [], corr = [];
   let s0 = 0; for (const c of ficha.id) s0 = (s0 * 31 + c.charCodeAt(0)) % 2147483647; s0 = s0 || 7; const R = () => (s0 = s0 * 16807 % 2147483647) / 2147483647, um = l => l[Math.floor(R() * l.length)];
   /* o que já está no chão: os blocos do estádio (os que chegam ao chão e têm corpo) e o próprio estádio */
   const caixas = (ficha.blocos || []).filter(b => !(b.y > 2.4) && b.h > 0.3 && !b.cobertura).map(b => { const g = (b.giro || 0) * RAD; return { u: b.u, v: b.v, w: b.w / 2, d: b.d / 2, c: Math.cos(g), s: Math.sin(g) }; });
@@ -35,7 +36,7 @@ export function diaDeJogo(ficha, quarteirao, cores) {
   const bate = (u, v, r) => caixas.some(b => { const x = u - b.u, y = v - b.v, p = Math.abs(x * b.c + y * b.s) - b.w, q = Math.abs(-x * b.s + y * b.c) - b.d; return p < r && q < r; }) || troncos.some(t => Math.hypot(t[0] - u, t[1] - v) < r + 0.5);
   const raioNo = (c, a) => c.forma === 'raios' ? c.raios[Math.round(a * 2) % 720] : c.forma === 'elipse' ? 1 / Math.sqrt(Math.cos(a * RAD) ** 2 / c.a ** 2 + Math.sin(a * RAD) ** 2 / c.b ** 2) : Math.min(c.a / Math.max(1e-6, Math.abs(Math.cos(a * RAD))), c.b / Math.max(1e-6, Math.abs(Math.sin(a * RAD))));
   /* (o lado aberto, sem arquibancada: até a beira do primeiro lance é campo e pista) */
-  const noEstadio = (u, v, r) => { const a = ((Math.atan2(v, u) / RAD) % 360 + 360) % 360, d = Math.hypot(u, v), k0 = raioNo(ficha.aneis[0].dentro, a); if (k0 < 200 && d < k0 + r + 2) return true;
+  const noEstadio = (u, v, r) => { const a = ((Math.atan2(v, u) / RAD) % 360 + 360) % 360, d = Math.hypot(u, v), k0 = raioNo(ficha.aneis[0].dentro, a); if (k0 < 200 && d < k0 + r + 2) return true; if (ficha.casca && d < raioNo(ficha.casca, a) + r) return true;   /* (`casca`: a parede de fora, onde ela passa da arquibancada) */
     return ficha.aneis.some(n => { const k = raioNo(n.fora, a); return n.trechos.some(t => t.tipo !== 'vazio' && t.fora == null && ((a - t.de) % 360 + 360) % 360 <= t.ate - t.de) && k < 200 && d < k + r; }); };
   const cabe = (u, v, r, livre = true) => { if (!dentroDe(P, u, v) || bate(u, v, r) || noEstadio(u, v, r * 0.8)) return false; if (ocup.some(o => Math.hypot(o[0] - u, o[1] - v) < o[2] + r)) return false; return !livre || !corr.some(c => { const x = u - c.u, y = v - c.v, p = x * c.cx + y * c.cy, q = Math.abs(-x * c.cy + y * c.cx); return p > -3 && p < c.L + 6 && q < 4.4 + r; }); };
   const raio = n => { const p = PECAS[n]; return Math.min(p.comp, p.larg) / 2 + (Math.max(p.comp, p.larg) - Math.min(p.comp, p.larg)) / 4 + 0.15; };
@@ -74,6 +75,8 @@ export function diaDeJogo(ficha, quarteirao, cores) {
   /* a miudeza, espalhada pela volta inteira do quarteirão */
   const V = naBeira(P, P[0][0], P[0][1]).volta, SOLTAS = ['lixeira', 'placa_proibido', 'sacos_lixo', 'orelhao', 'banheiros', 'lixeira', 'container_lixo', 'bicicletario', 'banco_madeira', 'frades', 'cacamba', 'banca_jornal', 'floreira', 'hidrante', 'faixa_gradil', 'banco_concreto', 'grades_pilha', 'motos_fila'];
   for (let d = R() * 10, i = Math.floor(R() * 9); d < V; d += 11 + R() * 12, i++) { const n = SOLTAS[i % SOLTAS.length], q = naVolta(P, d, Math.max(0.9, PECAS[n].comp / 2 + 0.35)), g = Math.atan2(-q.ny, -q.nx) / RAD; if (q.quina > PECAS[n].larg / 2 + 0.4) por(n, q.x, q.y, g, n === 'faixa_gradil' ? { cor: C1, cor2: C2 } : {}); }
+  /* (`piso`: a esplanada elevada; o que cai dentro dela sobe) */
+  if (ficha.piso) for (const q of out) if (dentroDe(ficha.piso.contorno, q[1], q[2])) q[4] = { ...(q[4] || {}), y: ((q[4] || {}).y || 0) + ficha.piso.h };
   return [...feitas, ...out];
 }
 /* A CALÇADA do quarteirão (`guia`: só onde ele encosta em rua): a guia branca e a faixa de `larg` metros pra dentro, pra cena de fora saber onde acaba o que é do estádio */
