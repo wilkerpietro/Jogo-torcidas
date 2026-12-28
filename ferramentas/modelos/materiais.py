@@ -3,6 +3,8 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # a fachada (`dupla`: a face vale dos dois lados)
+    # dentro do estádio (`led`: a folha com luz própria)
+    'malha': dict(cor='#ffffff', asp=0.8, folha=FOLHA, alfa=1, dupla=1), 'acrilico': dict(cor='#cfe2ea', asp=0.08, transp=0.26), 'aluminio_p': dict(cor='#b9bec2', asp=0.35, met=0.6), 'led': dict(cor='#ffffff', asp=0.5, folha=FOLHA, alfa=1, luz='#ffffff', forca=0.85, luzfolha=1),
     # a praia e o metrô
     'palha_p': dict(cor='#b39a62', asp=1.0), 'palha_p2': dict(cor='#94794a', asp=1.0), 'corda': dict(cor='#c9ba93', asp=0.95), 'pedra_p': dict(cor='#77736c', asp=0.95), 'pedra_p2': dict(cor='#66625c', asp=0.95), 'brita': dict(cor='#6d6a66', asp=1.0),
     # a festa e as árvores
