@@ -32,3 +32,10 @@ Nos três, a cena de fora foi assada com a ficha antiga: regravar quando chegar 
 
 **Mais cinco avisados às 04:42 UTC de 26/12**: Primeiro de Maio, Arena Joinville, Batistão, Bento Freitas e Centenário. A cena de fora tem de ser regravada nos cinco. O rumo mudou no
 Centenário (de 0 pra 11) e na Arena Joinville (de 0 pra 356,5), as duas com `meioDoCampo` na chave `entradas`.
+
+**Mais trinta e um avisados em 28/12**, prontos por dentro: Willie Davids, Novelli Júnior, Barão de Serra Negra, Raulino de Oliveira, Passo d'Areia, Colosso da Lagoa, Boca do Lobo, Anacleto Campanella, Alfredo de
+Castilho, Jayme Cintra, Limeirão, Bruno Daniel, Albertão, Frei Epifânio, Conselheiro Galvão, Carlos Zamith, Ary de Oliveira e Souza, Fumeirão, Junco, Lacerdão, Marizão, Joia da Princesa, Dutrinha, Etelvino Mendonça,
+Giulite Coutinho, Nogueirão, Zinho de Oliveira, Souza (Tuna), Cornélio de Barros, Moça Bonita e Godofredo Cruz.
+- A cena de fora tem de ser regravada do Willie Davids ao Frei Epifânio, porque a planta mudou.
+- No satélite de hoje, o Nogueirão e o Godofredo Cruz estão demolidos: ficou o das fotos do dono.
+- As fachadas ainda vão ser refeitas pelo Street View, começando pelo Albertão.
