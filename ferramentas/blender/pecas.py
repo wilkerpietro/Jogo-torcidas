@@ -412,7 +412,7 @@ def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True,
         if t:                                               # (as duas tintas: a pedida, a de fábrica ou a do material)
             c, h = (cor, prontas[0]) if t == 1 else (cor2, prontas[1]); h = h or materiais.MATERIAIS[m]['cor']
             return c if c is not None else novo(m.rstrip('2') + '_' + h[1:], m, h)
-        if m in ('pecas', 'copa'):
+        if m in ('pecas', 'copa', 'malha', 'led'):
             if 'pecas' not in MAT.T: MAT.T['pecas'] = B.folha_de_pecas()
             return MAT(m, 'pecas', (1, 1, 1), None, rug=0.4 if m == 'pecas' else 0.85, alfa=True)
         k = _NA_CENA.get(m, m)

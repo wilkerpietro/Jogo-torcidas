@@ -477,7 +477,7 @@ class Construtor:
     def peca(self, d, x, y, rumo, z=0.0, mapa=None):
         """a peça pronta da oficina (ferramentas/modelos) no lugar dela; `mapa(nome do material)` → o índice na cena"""
         c, s = math.cos(rumo), math.sin(rumo); vs = [self.bm.verts.new((x + a * c - b * s, y + a * s + b * c, z + h)) for a, b, h in d['v']]
-        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa')]
+        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa', 'malha', 'led')]
         for q, m, uv, nn in zip(d['f'], d['m'], d['uv'], d['n']):
             try: f = self.bm.faces.new([vs[i] for i in q])
             except ValueError: continue                      # (a mesma face duas vezes)
