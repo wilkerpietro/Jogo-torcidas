@@ -1261,6 +1261,8 @@ TO.i18n.registrar({
   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
+  "Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.": {es:"Tu navegador está sin la placa de video y así el 3D no anda: la pelea abrió en la vista de arriba. Para jugar en 3D, activa la aceleración gráfica en la configuración del navegador (Sistema) y abre el juego de nuevo.", en:"Your browser is not using the graphics card, so 3D can't run: the fight opened in the top view. To play in 3D, turn on graphics acceleration in the browser settings (System) and open the game again."},
+  "O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.": {es:"El 3D anduvo demasiado lento en este aparato: la pelea abrió en la vista de arriba.", en:"3D ran too slowly on this device: the fight opened in the top view."},
   "na praia": {es:"en la playa", en:"on the beach"},
   "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
   "praia": {es:"playa", en:"beach"},

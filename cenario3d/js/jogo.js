@@ -4575,6 +4575,8 @@ TO.i18n.registrar({
   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
+  "Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.": {es:"Tu navegador está sin la placa de video y así el 3D no anda: la pelea abrió en la vista de arriba. Para jugar en 3D, activa la aceleración gráfica en la configuración del navegador (Sistema) y abre el juego de nuevo.", en:"Your browser is not using the graphics card, so 3D can't run: the fight opened in the top view. To play in 3D, turn on graphics acceleration in the browser settings (System) and open the game again."},
+  "O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.": {es:"El 3D anduvo demasiado lento en este aparato: la pelea abrió en la vista de arriba.", en:"3D ran too slowly on this device: the fight opened in the top view."},
   "na praia": {es:"en la playa", en:"on the beach"},
   "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
   "praia": {es:"playa", en:"beach"},
@@ -48141,6 +48143,7 @@ TO.diaJogo.combate = (function(){
     /* campo de fluxo é geometria da cena que estava no ar. Trocar de
        cena sem limpar faz o bonde de 'mandante1' andar pro spawn da
        cena anterior, que na nova é dentro de um prédio. */
+    A.limparCampos();
     for(const k in camposSpawn) delete camposSpawn[k];
     cacheFuga = {versao:-1, lista:null};
     const J={
@@ -51380,7 +51383,6 @@ TO.diaJogo.combate = (function(){
     if(d.vagoParado || d.vagoX===undefined){ d.vagoX=d.x; d.vagoY=d.y; }
   }
 
-  const camposSpawn={};
   /* O LUGAR DE CADA UM NO RECUO: uma roda em volta do ponto, empurrada pra
      trás dele (o lado longe do inimigo), com o raio crescendo com o bonde
      (de 60 a 220 px); os lugares saem em espiral (ângulo de ouro), um por
@@ -51404,12 +51406,13 @@ TO.diaJogo.combate = (function(){
     d._recuoLugar = {sid:s.id, t:J.t, x, y};
     return d._recuoLugar;
   }
+  const camposSpawn={};
   /* A ROTA CONTA COM AS GRADES DE PÉ (28/12/2026, a sessão dos arredores, no Maracanã): sem elas, o bonde que vinha brigar passava rente à
      fachada, dava na grade da fila do portão e ficava ali empurrando. Onde a grade fecha tudo e não há volta, vale a rota sem elas,
      como antes: o bonde vai na grade e quebra */
   function campoDoSpawn(s, J, d){
     if(J && J.grades && J.grades.length){
-      const c = A.campoDoPonto('spawn:'+s.id, s.x, s.y, J.grades, J.versaoGrades);
+      const c = A.campoDoPonto('spawn:'+s.id+':'+Math.round(s.x)+':'+Math.round(s.y), s.x, s.y, J.grades, J.versaoGrades);
       if(!c.passo(d.x, d.y).semRota) return c;
     }
     if(!camposSpawn[s.id]) camposSpawn[s.id]=A.criarCampo(s.x,s.y);

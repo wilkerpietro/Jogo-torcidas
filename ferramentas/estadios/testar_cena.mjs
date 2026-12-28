@@ -409,6 +409,9 @@ async function cenaArredores(pg, C, dir, esc, dia) {
                     primeiraEntradaEm: mk.primeiraEntrada != null ? mk.primeiraEntrada : null, todosEntraramEm: mk.todosEntraram != null ? mk.todosEntraram : null,
                     entraramPorEmperro: b.emperro, seguradoNaRua: segura, ultimosNaRua: mk.retardatarios || null };
     if (b.emperro) R.alertas.push(`${k} (${Object.keys(b0.torcidas).join(',')}): ${b.emperro} disco(s) só entraram pela regra do emperro/prazo do jogo (travados perto do portão ou o prazo de 150 s estourou)`);
+    /* (o bonde que o jogo sorteou pra brigar larga o portão na hora dele e vai atrás do rival: não é falha, desde que ande; parado, é) */
+    if (/^atacar/.test(b.humor || '') && b.entrou < esperado) { const d5 = dists.slice(-5), andou = d5.length > 1 && Math.max(...d5) - Math.min(...d5) > 30;
+      if (andou) { R.alertas.push(`${k} (${Object.keys(b0.torcidas).join(',')}): veio pra brigar e largou o portão (${b.entrou} de ${b.n} já tinham entrado)`); continue; } }
     const pct = esperado > 0 ? b.entrou / esperado : 1;
     if (b.entrou === 0) R.problemas.push(`${k} (${Object.keys(b0.torcidas).join(',')}): ninguém entrou pelo portão ${b0.portao}`);
     else if (pct < 0.9) R.problemas.push(`${k} (${Object.keys(b0.torcidas).join(',')}): só ${b.entrou} de ${esperado} entraram (${b.rua} ainda na rua, ${b.fora} fora)`);

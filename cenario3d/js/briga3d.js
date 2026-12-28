@@ -48,12 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=7392e09293';
-import { criarMotor } from './movimentos3d.js?v=7392e09293';
-import { GLTFLoader } from './GLTFLoader.js?v=7392e09293';
-import { ondasDe } from './ondas3d.js?v=7392e09293';
-import { DRACOLoader } from './DRACOLoader.js?v=7392e09293';
-import { CENAS } from '../dados/cenas_blender.js?v=7392e09293';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=7c8bc6c6da';
+import { criarMotor } from './movimentos3d.js?v=7c8bc6c6da';
+import { GLTFLoader } from './GLTFLoader.js?v=7c8bc6c6da';
+import { ondasDe } from './ondas3d.js?v=7c8bc6c6da';
+import { DRACOLoader } from './DRACOLoader.js?v=7c8bc6c6da';
+import { CENAS } from '../dados/cenas_blender.js?v=7c8bc6c6da';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -92,6 +92,43 @@ const ligado = () => {
     return localStorage.getItem('to.briga3d') !== '0';
   } catch (e) { return true; }
 };
+
+/* O COMPUTADOR SEM PLACA DE VÍDEO (dono, 28/12/2026: "no pc tá 1 fps"). Com a aceleração gráfica desligada, o navegador faz o 3D no processador:
+   qualquer briga anda a 1 quadro por segundo, e baixar a qualidade não salva. O nome da placa conta (SwiftShader e llvmpipe são programas; o
+   Basic Render é o do Windows sem driver). Aí a briga abre na vista de cima, com um recado de como ligar a placa. O mesmo vale, por uma
+   semana, pro aparelho que tem placa e nem na qualidade mínima passa de 8 quadros (`vigiar`). `?briga3d=1` no endereço abre em 3D assim mesmo.
+   (O navegador dos testes não tem placa: `webdriver` passa direto, menos com `?semplaca=1`, que é pra testar isto.) */
+const DE_CIMA = 'to.briga3d.decima', PEDIU_3D = PARAM.get('briga3d') === '1', TESTE = navigator.webdriver && PARAM.get('semplaca') !== '1';
+let placaDaTela = null;
+function placa() {
+  if (placaDaTela) return placaDaTela;
+  let nome = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2'), x = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    nome = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : '';
+    const solta = gl && gl.getExtension('WEBGL_lose_context'); if (solta) solta.loseContext();
+  } catch (e) {}
+  return (placaDaTela = { nome, falta: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(nome) });
+}
+function porQueDeCima() {
+  if (PEDIU_3D || TESTE || (TO.jogo3d && TO.jogo3d.semTrava)) return '';
+  if (placa().falta) return 'placa';
+  try { if (Date.now() - +(localStorage.getItem(DE_CIMA) || 0) < 6048e5) return 'lento'; } catch (e) {}
+  return '';
+}
+let recadoDado = false;
+function recadoDeCima(motivo) {
+  if (recadoDado) return;
+  recadoDado = true;
+  const T = t => { try { return TO.i18n && TO.i18n.t ? TO.i18n.t(t) : t; } catch (e) { return t; } }, d = document.createElement('div'), p = document.createElement('span'), b = document.createElement('button');
+  d.id = 'recadoDeCima'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;' +
+    'background:#14181d;color:#ecebe4;border:1px solid #39404b;padding:12px 14px;font:14px/1.4 system-ui,sans-serif';
+  p.textContent = motivo === 'placa' ? T('Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.')
+    : T('O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.');
+  b.type = 'button'; b.textContent = T('Entendi'); b.style.cssText = 'flex:none;min-height:40px;padding:0 14px;border:0;background:#58b97c;color:#08130c;font:600 14px system-ui,sans-serif;cursor:pointer';
+  b.onclick = () => d.remove(); d.append(p, b); document.body.appendChild(d);
+}
 
 /* =========================================================
    O CENÁRIO: a foto, a máscara, os volumes
@@ -431,7 +468,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=7392e09293');
+  const mod = await import('../dados/' + F.modelo + '?v=7c8bc6c6da');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -882,6 +919,7 @@ void main() {
     const s = (t - vigia.ini) / 1000;
     if (s < 3 || vigia.n < 3) return;
     const fps = vigia.n / s; vigia.ini = 0;
+    if (fps < 8 && QUALIDADE === 'minima' && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
     if (fps >= 25 || QUALIDADE === 'minima') return;
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
@@ -908,7 +946,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7392e09293', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7c8bc6c6da', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1009,7 +1047,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=7392e09293&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=7c8bc6c6da&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -1021,6 +1059,7 @@ TO.jogo3d = TO.jogo3d || {};
 const ultima = {};
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
+  { const motivo = porQueDeCima(); if (motivo) { recadoDeCima(motivo); return null; } }
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
   /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
   if ((!id || id === 'arredores') && config && config.estadioLP) {
@@ -1049,6 +1088,6 @@ TO.jogo3d.palcoDe = (local, config) => {
   if (!D || !(D.imagem || D.pintura)) return null;
   return { renderizador: palco, local: id, falhou() { console.warn('a briga em 3D não montou: a cena de cima'); } };
 };
-TO.jogo3d.briga3d = { pronto, get palco() { return palco; } };
+TO.jogo3d.briga3d = { pronto, placa, get palco() { return palco; } };
 /* (as cenas do Blender entram já: a pista é local do jogo, e o 2D também abre nela) */
 registrarCenas();

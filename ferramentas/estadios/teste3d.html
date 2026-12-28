@@ -28,14 +28,19 @@
   <fieldset><legend>Estádio</legend><div class="op"><label><input type="radio" name="est" value="estadio-castelao" checked><span>Castelão</span></label><label><input type="radio" name="est" value="estadio-maracana"><span>Maracanã</span></label></div></fieldset>
   <fieldset><legend>Torcida na rua</legend><div class="op"><label><input type="radio" name="n" value="30" checked><span>Pouca<br>60</span></label><label><input type="radio" name="n" value="80"><span>Média<br>160</span></label><label><input type="radio" name="n" value="150"><span>Cheia<br>300</span></label></div></fieldset>
   <button id="abrir" disabled>Carregando o jogo…</button>
+  <p id="semplaca" hidden style="margin-top:14px;padding:12px;border:1px solid #d9a441;color:#ecebe4"><b>Este navegador está sem a placa de vídeo.</b> Vai dar 1 quadro por segundo em qualquer cena 3D. No Chrome e no Edge: Configurações, Sistema, ligue “Usar aceleração gráfica quando disponível” e reinicie o navegador.</p>
   <p id="aviso" role="status" style="margin-top:12px"></p>
+  <p id="placa" style="font-size:12px;overflow-wrap:anywhere"></p>
 </div></div>
 <button id="fps" hidden></button>
 <script>
 const q = i => document.getElementById(i), marcado = n => document.querySelector(`input[name="${n}"]:checked`).value, W = () => q('jogo').contentWindow;
 let palco = null, tempos = [], ult = 0, lig = 0;
 (async () => { for (;;) { const w = W(); try { if (w.TO && w.TO.tela && w.TO.mundo && w.TO.diaJogo && w.TO.diaJogo.ponte && w.TO.jogo3d && w.TO.jogo3d.briga3d) break; } catch (e) {} await new Promise(r => setTimeout(r, 300)); }
-  try { await W().TO.jogo3d.briga3d.pronto; } catch (e) {} q('abrir').disabled = false; q('abrir').textContent = 'Abrir a cena'; })();
+  try { await W().TO.jogo3d.briga3d.pronto; } catch (e) {} q('abrir').disabled = false; q('abrir').textContent = 'Abrir a cena';
+  /* sem placa de vídeo o número não diz nada do jogo: avisa antes, e a página abre em 3D assim mesmo, que é pra isso que ela serve */
+  const J3 = W().TO.jogo3d, pl = J3.briga3d.placa ? J3.briga3d.placa() : { nome: '' }; J3.semTrava = true; q('placa').textContent = 'Placa de vídeo: ' + (pl.nome || 'o navegador não diz');
+  if (pl.falta) { q('semplaca').hidden = false; q('placa').textContent = 'Desenhando por programa: ' + pl.nome; } })();
 q('abrir').onclick = () => { const w = W(), TO = w.TO, $ = i => w.document.getElementById(i), est = marcado('est'), n = +marcado('n'), P = TO.diaJogo.ponte, sel = TO.mundo.selecionaveis(), lp = TO.dados.estadiosLowPoly[est], casaId = lp.clubes[0], time = TO.mundo.time(casaId) || {};
   const maior = l => l.sort((a, b) => (b.membros || 0) - (a.membros || 0)), casa = maior(sel.filter(t => t.clubeId === casaId)), fora = maior(sel.filter(t => t.uf === casa[0].uf && !lp.clubes.includes(t.clubeId)))[0] || maior(sel.filter(t => t.clubeId !== casaId))[0];
   const presenca = [{ id: casa[0].id, n, casa: true }, casa[1] && { id: casa[1].id, n: Math.round(n * .6), casa: true }, { id: fora.id, n: Math.round(n * .4), casa: false }].filter(Boolean);

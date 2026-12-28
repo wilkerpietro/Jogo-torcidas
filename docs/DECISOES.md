@@ -23462,6 +23462,67 @@ O dono viu a Fonte Nova e respondeu: "pode pôr o gramado novo nos outros estád
 - O chão delas: `pegadasDe(diaDeJogo(ficha, q, q.cores))` devolve o polígono de cada peça no chão, pra travar o andar.
 - O muro do terreno (`MURO`) sai com `arredores: false`: na cena de fora ele só entra se a ficha pedir.
 
+## O 3D sem placa de vídeo: 1 quadro por segundo no computador do dono (28/12/2026)
+
+**O que houve.** O dono abriu a página de teste dos arredores em 3D: "no pc tá 1 fps".
+
+**A medida.** Nos arredores do Castelão, o JavaScript gasta 22 ms por quadro (46 quadros por segundo numa máquina fraca): não é ele. Desenhando sem placa de vídeo, a máquina de teste faz 1,5 quadro por segundo no
+Castelão e 1,3 na briga de rua de sempre. É o mesmo número do dono, e não depende da cena: é a cara do navegador com a aceleração gráfica desligada. **Falta a confirmação dele**: a página agora diz o nome da placa.
+
+**O que mudou**
+- **O jogo percebe que não há placa** (`placa`, em `briga3d.js`, pelo nome que o navegador dá) e abre a briga na vista de cima, com um recado de como ligar a aceleração. Sem placa, a vista de cima anda a 47 quadros.
+- **O aparelho que tem placa e não dá conta**: se nem na qualidade mínima passa de 8 quadros, as próximas brigas abrem de cima por uma semana. `?briga3d=1` no endereço abre em 3D assim mesmo.
+- **A página de teste** (`teste3d.html`) mostra a placa e avisa quando não há. Ela abre em 3D de qualquer jeito.
+- Pra testar: `?semplaca=1`. O navegador dos testes nunca tem placa, então passa direto.
+
+**Na junção**: as sessões do motor e dos arredores consertaram a mesma função, a rota do bonde que travava na grade (`campoDoSpawn`). Ficou a do motor, que tem a saída pra quando a grade fecha tudo, com a chave e a limpeza
+da outra.
+
+## O bonde que travava na grade e o 3D que se ajusta ao aparelho (28/12/2026)
+
+Os pedidos 1 e 2 de `pedidos-ao-motor.md`, vindos da sessão dos arredores. O terceiro (a rua em ladeira) espera a medida num celular de verdade.
+
+### O bonde que vem brigar conta com as grades
+
+**O que mudou** (`js/diajogo/combate.js`, `campoDoSpawn`). A rota de quem vem pra cima, de quem recua e de quem foge pro ponto de partida agora conta com as grades de pé. É a proposta da sessão dos arredores, com um acréscimo: onde a grade fecha tudo e não
+há volta, vale a rota de antes, sem as grades. O bonde vai até ela e derruba.
+
+**Por que o acréscimo.** Em 693 das 918 rotas entre os pontos dos visitantes e os da casa (102 mapas), não existe volta: o cordão da PM separa as torcidas. Só com a proposta, o bonde ficaria sem rota nesses casos.
+
+**Conferido.**
+- As rotas que atravessam grade no Maracanã caíram de 6 em 9 pra nenhuma, e no Castelão de 3 em 9 pra 1.
+- Ataque forçado, 20 visitantes: no Castelão chegavam 15 e agora chegam os 20. No Maracanã, na minha montagem, chegavam os 20 antes e depois: não repeti a trava que a sessão dos arredores viu, só a causa dela.
+- Nos estádios em que o cordão fecha a passagem, o ataque forçado continua sem chegar na casa, como antes. Em três deles (Curuzu, Morumbi, Moisés Lucarelli) vi o bonde derrubar uma grade e depois recuar. A separação e o recuo são regra e não foram mexidos.
+
+### A qualidade do 3D desce sozinha
+
+**O que mudou** (`cenario3d/js/briga3d.js`, `vigiar`). Se a média de 3 segundos fica abaixo de 25 quadros por segundo, a cena desce um nível e mede de novo:
+
+| nível | o que muda |
+|---|---|
+| `alta` | computador: sombra grande e borrão |
+| `media` | celular: sombra menor, sem borrão |
+| `baixa` | sem sombra |
+| `multidao` | 45 bonecos inteiros, os mais perto do meio da câmera; o resto em peças, com a pose de cada um |
+| `minima` | 28 bonecos inteiros e menos pontos na tela |
+
+- A carga da cena, a aba escondida e a troca de nível não contam na média. Só desce: subir de volta faria a imagem ir e vir.
+- O aparelho lembra o nível por uma semana (`to.briga3d.nivel`). `?qualidade=` no endereço trava o nível e desliga a queda.
+- O medidor `?quadros=1` mostra o nível.
+
+**Medido**, celular simulado, 300 pessoas (mil triângulos e chamadas de desenho por quadro):
+
+| cena | `media` | `minima` |
+|---|---|---|
+| Maracanã | 1.713 e 1.161 | 545 e 235 |
+| Castelão | 1.416 e 1.237 | 644 e 253 |
+
+**Conferido.** Os níveis caem em ordem nas duas cenas e na rua, sem erro no console. Bateria: 27 de 27.
+
+**O que falta.** A velocidade num celular de verdade: aqui não há placa de vídeo, então só o peso foi medido, e o corte de 25 quadros não foi provado num aparelho.
+
+**Pra quem juntar a `claude/luta-dinamica`**: aquele ramo tem outro `vigiar` no mesmo arquivo, com o nível `leve`. Vai dar conflito: fica um só.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
