@@ -107,7 +107,8 @@ const arco = (E, a0, a1, passo, dr0, dr1, y, h, cor) => { const pecas = [];
 export default {
   id: 'estadio-arena-fonte-nova', nome: 'Arena Fonte Nova', clubes: ['bahia'], norte: 178.8, vazado: 0.3, folga: 37,
   chao: { cor: '#9a988f' },
-  campo: { corMargem: '#4f9a55' },
+  /* (o gramado novo, dono, 28/12/2026: nas duas fotos de dentro o corte é em faixas atravessadas, suaves; a grama para uns 2,3 m antes da arquibancada e dali é um passeio claro de concreto) */
+  campo: { corMargem: '#c6c3b8', gramado: { corte: 'atravessado', estado: 'arena', contorno: { a: 62.2, b: 38.7, r: 15.7 } } },
   corMureta: '#cfd1d2', alambrado: false, muro: false,
   aneis: [
     /* EMBAIXO: o anel verde-água, sem vomitório; na boca da ferradura, o piso atrás do gol */

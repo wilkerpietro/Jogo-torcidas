@@ -469,6 +469,18 @@ const COPA = { mangueira: 11.2, castanhola: 9.1, flamboyant: 11.4, oiti: 6, ipe_
 const arvoreDe = (u, v, r) => { const h = Math.abs(Math.sin(u * 3.17 + v * 5.71) * 9301.7), L = MATO.find(q => r >= q[0])[1], nome = L[Math.floor(h) % L.length]; return { nome, x: u, z: -v, rumo: h % 6.28, escala: Math.min(1.9, 2 * r / COPA[nome]) }; };
 const FROTA = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua'];
 /* (e o quarteirão: com `ficha.quarteirao`, elas são as do dia de jogo, `dia_de_jogo.mjs`, e a calçada do quarteirão sai junto) */
+/* O GRAMADO da sessão dos modelos (cenario3d/js/gramado3d.js, docs/secoes/gramado.md; dono, 28/12/2026). A ficha pede em `campo.gramado`:
+     { corte, estado, faixas, angulo, linha, verde, forca, contorno, tipoMargem }
+   `contorno` é até onde vai a grama da margem (um contorno da ficha; sem ele, até o pé da arquibancada) e `tipoMargem`, o chão dela. Carrega texturas, então quem monta a cena chama antes
+   `await prepararGramado(THREE, ficha, solDe(ficha))`; sem isso o campo sai no desenho liso de antes. `solDe` é o lado de onde vem a luz da bancada: com o lado errado a faixa do corte enfraquece */
+export const solDe = (ficha, giro = 50) => { const a = ((ficha.norte == null ? 90 : ficha.norte) + giro) * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
+const GRAMADOS = new Map();
+export async function prepararGramado(THREE, ficha, sol) {
+  GRAMADOS.delete(ficha.id); const cp = ficha.campo || {}, g = cp.gramado; if (!g) return; const { gramado, chaoDoCampo } = await import('../../cenario3d/js/gramado3d.js'), C = cp.c || 105, L = cp.l || 68, so = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+  const G = await gramado(THREE, so({ comp: C, larg: L, corte: g.corte || 'atravessado', estado: g.estado || 'comum', faixas: g.faixas, angulo: g.angulo, linha: g.linha || 0.22, verde: g.verde, forca: g.forca, bancos: g.bancos, semente: g.semente, margem: 0, sol, passo: 0.5 }));
+  const c = g.contorno || ficha.aneis[0].dentro, volta = Array.from({ length: 180 }, (_, i) => { const r = raioDe(i * 2, c), a = i * Math.PI / 90; return [Math.cos(a) * r, -Math.sin(a) * r]; }), x = C / 2, z = L / 2;
+  const M = await chaoDoCampo(THREE, so({ contorno: volta, furos: [[[-x, -z], [x, -z], [x, z], [-x, z]]], tipo: g.tipoMargem || 'grama', verde: g.verde, y: -0.02 })); G.add(M); GRAMADOS.set(ficha.id, G);
+}
 /* A CADEIRA de cada estádio: a recolhível nas arenas (escolha minha, pelo tipo do estádio), a concha nos demais; `cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho manda mais.
    E O DEGRAU É SEMPRE CONCRETO onde há cadeira (dono, 28/12/2026: "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores"): `pisoPintado`, o
    `corDegrau` colorido ou escuro e o `corEspelho` não valem mais debaixo de cadeira; só o `corDegrau` de tom de concreto (claro e sem cor) continua valendo */
@@ -551,7 +563,8 @@ export function construir(THREE, ficha) {
   /* o gramado em faixas */
   /* (`faixas: { n, cores: [a, b] }` no campo: o número de faixas do corte e as duas cores — o Castelão, pelas fotos do meio do
      campo, tem o verde mais apagado e as faixas mais finas) */
-  const NF = (cp.faixas && cp.faixas.n) || 14, CF = (cp.faixas && cp.faixas.cores) || ['#47a05a', '#3f9450'];
+  const GR = GRAMADOS.get(ficha.id); if (GR) { GR.position.y = 0.1; cena.add(GR); }
+  const NF = GR ? 0 : (cp.faixas && cp.faixas.n) || 14, CF = (cp.faixas && cp.faixas.cores) || ['#47a05a', '#3f9450'];
   for (let i = 0; i < NF; i++) {
     const u0 = -C / 2 + C * i / NF, u1 = u0 + C / NF;
     M.quad(P(u0, -L / 2, 0.1), P(u1, -L / 2, 0.1), P(u1, L / 2, 0.1), P(u0, L / 2, 0.1), i % 2 ? CF[1] : CF[0]);
@@ -559,7 +572,7 @@ export function construir(THREE, ficha) {
   /* as linhas */
   /* (`campo.linha`: a meia-largura das linhas; 0,35 por padrão, grossa pra aparecer na vista de cima do jogo — o Castelão usa a
      de verdade, pelas fotos do meio do campo) */
-  const linha = (u0, v0, u1, v1, e) => { e = e || cp.linha || 0.35; const du = u1 - u0, dv = v1 - v0, q = Math.hypot(du, dv) || 1, nx = -dv / q * e, ny = du / q * e;
+  const linha = (u0, v0, u1, v1, e) => { if (GR) return; e = e || cp.linha || 0.35; const du = u1 - u0, dv = v1 - v0, q = Math.hypot(du, dv) || 1, nx = -dv / q * e, ny = du / q * e;
     M.quad(P(u0 - nx, v0 - ny, 0.13), P(u1 - nx, v1 - ny, 0.13), P(u1 + nx, v1 + ny, 0.13), P(u0 + nx, v0 + ny, 0.13), '#f3f3ee'); };
   const ret = (u0, v0, u1, v1) => { linha(u0, v0, u1, v0); linha(u1, v0, u1, v1); linha(u1, v1, u0, v1); linha(u0, v1, u0, v0); };
   ret(-C / 2, -L / 2, C / 2, L / 2); linha(0, -L / 2, 0, L / 2);

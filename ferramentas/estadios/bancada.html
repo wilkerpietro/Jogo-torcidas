@@ -8,7 +8,7 @@
    cena do jogo (1536 × 1024), com as coberturas vazadas por cima, e de dois
    ângulos de conferência (aérea e TV). ferramentas/estadios/assar.js chama. */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { construir, carregarPecas, marcadores, mascara, mascaraDaArquibancada, limites, raioDe } from './estadio_lowpoly.mjs';
+import { construir, carregarPecas, prepararGramado, solDe, marcadores, mascara, mascaraDaArquibancada, limites, raioDe } from './estadio_lowpoly.mjs';
 import { FICHAS } from './fichas.mjs';
 import { QUARTEIROES } from './quarteiroes.mjs';
 import { comEntradas } from './dia_de_jogo.mjs';
@@ -93,7 +93,7 @@ window.assar = async function (id, opc) {
   const pad = ficha.arredores && ficha.arredores.padrao ? ficha.arredores : null;
   /* O QUARTEIRÃO DE VERDADE (dono, 28/12/2026: "Todo o quarteirão do estádio é responsabilidade sua" e "os detalhes de dia de jogo do lado de fora"): o estádio com
      o quarteirão medido (quarteiroes.mjs) e as entradas marcadas mostra o que a ficha dele põe em volta, a calçada no meio-fio e as peças do dia de jogo */
-  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null, semQ = window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha); await carregarPecas(THREE, [comQ || semQ]);   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
+  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null, semQ = window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha); await carregarPecas(THREE, [comQ || semQ]); await prepararGramado(THREE, comQ || semQ, solDe(ficha));   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
   const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, semQ, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : semQ));
   const s = escalaDe(ficha);
   const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
