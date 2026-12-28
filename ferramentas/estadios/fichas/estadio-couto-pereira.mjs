@@ -254,9 +254,10 @@ export default {
      estacionamento e o pátio da entrada da visitante. O contorno do terreno e do estacionamento é do mapa; a altura dos
      prédios é minha. */
   arredores: {
-    osm: OSM, servico: true, soFora: true, quadro: { u: 207.1, v: 202, cu: -11.5, cv: 61 },
+    osm: OSM, servico: true, soFora: true, quadro: { u: 201, v: 204, cu: -28, cv: 64 },
     /* (o corte da 2ª rodada, de cinco cantos: o que fica fora dele escurece e não se pisa) */
-    limite: [[-205.1, 225.8], [-218.6, -140.3], [195.6, -141], [163.1, 244.7], [-156.4, 263]], vazado: 0.62, semente: 23,
+    /* (o contorno no padrão novo, 28/12/2026: a Amâncio Moro, a Mauá, a 21 de Abril, a Floriano e a Ubaldino, com a primeira fileira; a cauda da visitante é o alto da Floriano) */
+    limite: [[-118.0, 264.0], [-74.0, 262.0], [40.0, 200.0], [104.0, 164.0], [138.0, 152.0], [142.0, 214.0], [168.0, 214.0], [166.0, 160.0], [184.0, 152.0], [184.0, 128.0], [156.0, 122.0], [148.0, 72.0], [170.0, 72.0], [170.0, 56.0], [146.0, 54.0], [142.0, -4.0], [170.0, -6.0], [170.0, -22.0], [140.0, -24.0], [138.0, -66.0], [170.0, -66.0], [170.0, -92.0], [142.0, -94.0], [150.0, -134.0], [124.0, -136.0], [110.0, -104.0], [86.0, -108.0], [70.0, -134.0], [58.0, -124.0], [78.0, -102.0], [-48.0, -102.0], [-58.0, -134.0], [-80.0, -134.0], [-76.0, -102.0], [-150.0, -98.0], [-220.0, -92.0], [-220.0, -68.0], [-150.0, -64.0], [-220.0, -20.0], [-226.0, 0.0], [-210.0, 30.0], [-176.0, 110.0]], vazado: 0.62, semente: 23,
     /* (o mapa dá a largura pelo tipo da rua; a Amâncio Moro e a Mauá passam coladas no estádio e são mais estreitas) */
     largura: LARGURA,
     pisos: [
@@ -272,8 +273,8 @@ export default {
       { n: 2, nome: 'ENTRADA 2', u: -60, v: -77.6, dir: [0.24, 0.97], larg: 9 },
       { n: 3, nome: 'VISITANTE', u: -77.2, v: 69.9, dir: [0.45, -0.89], larg: 9, cor: '#7a2f2f' }
     ],
-    bondes: { mandante1: { de: [155, 200], portao: 1 }, mandante2: { de: [135, -126], portao: 2 }, mandante3: { de: [141, -146], portao: 2 },
-              visitante1: { de: [-98, 248], portao: 3 }, visitante2: { de: [-92, 240], portao: 3 }, visitante3: { de: [-104, 262], portao: 3 } },
+    bondes: { mandante1: { de: [155, 200], portao: 1 }, mandante2: { de: [133, -124], portao: 2 }, mandante3: { de: [128, -106], portao: 2 },
+              visitante1: { de: [-99, 250], portao: 3 }, visitante2: { de: [-92, 240], portao: 3 }, visitante3: { de: [-107, 238], portao: 3 } },
     grades: [], filas: [],
     pm: [[126, 20], [126, -2], [-70, -86], [-50, -86], [-90, 80], [-66, 88]],
     /* (o santuário tem o telhado redondo BRANCO no satélite; antes ia de telha) */
