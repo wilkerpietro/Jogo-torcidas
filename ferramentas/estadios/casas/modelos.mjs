@@ -57,6 +57,7 @@ export function casaDoMapa(p, ctx) { const pts = antiHorario(p.pts), A = Math.ab
   const publico = /university|school|hospital|public|civic|government|office|hotel|college|clinic|fire_station|police/.test(tipo);
   let formato; if (/^(roof|carport|canopy)$/.test(tipo)) formato = { andares: 1, h: 3.2, aberto: true, telhado: { forma: A > 200 ? 'duas' : 'uma', telha: 'metal', beiral: 0.2 } };
   else if (publico) formato = { andares: Math.max(1, n0 || (A > 800 ? 2 : 1)), pe: 3.4, telhado: { forma: 'laje', peitoril: 0.8 }, volumes: A > 300 ? [{ t: 'caixa_escada', x: 0.5, y0: 4, w: 3 }] : [] };
+  else if (/garage|parking/.test(tipo) && A > 1000) formato = { andares: n0 || 2, pe: 3, telhado: { forma: 'laje', peitoril: 1 } };   /* (o edifício-garagem: a laje de concreto, não um galpão de telha) */
   else if (galp) formato = { andares: 1, h: +p.altura || ent(R, 5, 7), telhado: { forma: A > 900 ? sorteia(R, [[3, 'duas'], [2, 'arco'], [1, 'serra']]) : 'duas', telha: escolhe(R, ['metal', 'fibro']), beiral: 0.1 }, platibanda: R() < 0.4 ? { forma: 'reta', h: 1.2 } : undefined };
   else if (n >= 4) formato = { andares: n, niveis: [{ h: 3.1 }, ...Array(n - 1).fill({ h: 2.8 })], telhado: { forma: 'laje', peitoril: 0.9 }, volumes: [{ t: 'caixa_escada', x: 0.5, y0: 3, w: 3, h: 3 }] };
   else { const q = quadro(pts[0], pts[1]); void q; formato = { andares: n, telhado: n === 1 && R() < 0.2 ? { forma: 'laje', peitoril: 0.4 } : barro(R, Math.sqrt(A), Math.sqrt(A)) }; }
