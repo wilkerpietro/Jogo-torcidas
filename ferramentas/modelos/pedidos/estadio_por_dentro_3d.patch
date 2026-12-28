@@ -1,0 +1,15 @@
+diff --git a/cenario3d/js/jogo2d.js b/cenario3d/js/jogo2d.js
+index bbea1463..1b71ae09 100644
+--- a/cenario3d/js/jogo2d.js
++++ b/cenario3d/js/jogo2d.js
+@@ -50,7 +50,9 @@ async function montarJogo() {
+   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
+      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
+      abre na cena de cima, como sempre */
+-  import('./briga3d.js?v=dd907bc762').catch(err => console.error('a briga em 3D não carregou:', err));
++  import('./briga3d.js?v=dd907bc762').catch(err => console.error('a briga em 3D não carregou:', err))
++    /* e o jogo assistido abre dentro do estádio (estadio3d.js), que entra na mesma porta, depois da briga */
++    .then(() => import('./estadio3d.js?v=dd907bc762')).catch(err => console.error('o estádio em 3D não carregou:', err));
+ }
+ 
+ function ligar() {
