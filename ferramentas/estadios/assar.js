@@ -71,11 +71,12 @@ function tuneis(mascara, largura, cena) {
 (async () => {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
+  await (await import('../cdn_local.mjs')).cdnLocal(pg);
   pg.on('pageerror', e => console.log('ERRO', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
   await pg.goto('http://127.0.0.1:' + PORTA + '/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
   /* (a bancada carrega o mapa de todos os estádios antes de ficar pronta: com o swiftshader, passa de um minuto) */
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
-  const ids = FICHA ? [await pg.evaluate(() => window.SO_FICHA)] : (await pg.evaluate(() => window.FICHAS)).filter(id => !SO || SO.includes(id));
+  const ids = FICHA ? [await pg.evaluate(() => window.SO_FICHA)] : (await pg.evaluate(() => window.FICHAS)).filter(id => !SO || SO.includes(id) || (process.env.ARREDORES && SO.includes(id.split('@')[0])));   /* (nos arredores, o estádio leva as variantes dele: a imagem é a mesma, e a escala e os lugares têm de sair juntos) */
   /* ---- OS ARREDORES DE VERDADE ---- */
   if (process.env.ARREDORES) {
     const saidaA = path.join(RAIZ, 'cenario3d', 'dados', 'arredores_cenas.js');

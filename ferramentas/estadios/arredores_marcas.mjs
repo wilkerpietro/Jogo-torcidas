@@ -82,18 +82,14 @@ const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...p
 const MAR_COMPLEXO = [[-223, -270], [-221, -213], [-219, -164], [-219, -147], [-217, -102], [-215, -29], [-177, -28], [-176, 10], [-175, 23], [-172, 117],
   [-104, 121], [-103, 135], [-103, 156], [-100, 232], [-101, 306], [-104, 323], [-112, 336], [-112, 420], [300, 420], [300, -323], [191, -323], [159, -321],
   [71, -312], [-60, -297], [-92, -291], [-158, -276], [-199, -272], [-207, -272]];
-/* SÓ OS QUARTEIRÕES VIZINHOS DO MARACANÃ (dono, 24/12/2026: "reduza o mapa dos arredores pra pegar somente os quarteirões
-   vizinhos do estádio mesmo"; escolhido: o complexo e a primeira fileira). Ficam o complexo, os três quarteirões a oeste da
-   Prof. Eurico Rabelo e o da Artur Menezes; saem o quarteirão de cima da Conselheiro Olegário, o canto da Dona Zulmira e as
-   casas do outro lado da Av. Maracanã — a avenida fica, que a visitante chega por ela. O quadro fecha nas ruas que cercam esses
-   quarteirões (a calçada de fora da São Francisco Xavier, a de cima da Conselheiro Olegário, a pista de baixo da Av. Maracanã),
-   e onde a rua corre torta no quadro sobra uma cunha do quarteirão de lá: ela fica fora do `limite` (escurecida, ninguém pisa,
-   o bonde nasce na rua de dentro). O contorno, no mapa de perto: a beira das casas do outro lado da Av. Maracanã (a pista de
-   8 m, a do lado delas), a calçada de cima da Artur Menezes até a São Francisco Xavier, a calçada de fora dela até a
-   Conselheiro Olegário e a calçada de cima desta até a Eurico Rabelo; o resto passa por fora do quadro */
-const MAR_LIMITE = [[-312, -297.2], [-312, 117], [-298.5, 117.6], [-294.9, 130], [-289, 150], [-281.5, 175], [-272.4, 200], [-268.5, 210],
-  [-266.5, 216.5], [-260, 216.4], [-250, 219.5], [-200, 226.4], [-150, 232.9], [-110, 238.1], [-103, 239], [-100, 252], [212, 252],
-  [212, -345], [0, -338.6], [-50, -332.5], [-100, -326.8], [-150, -315.9], [-200, -307.6], [-250, -304.3]];
+/* O MARACANÃ NO MAPA CURTO (28/12/2026), no quadro da ficha e com o quarteirão já reduzido (dono, 23/12/2026): a Prof. Eurico Rabelo com a primeira fileira, as
+   bocas das ruas do oeste, a Av. Maracanã com o rio e as casas do outro lado (é por ela que a visitante chega) e a Rei Pelé até o muro da ferrovia. O
+   pedaço de cima acaba depois da Conselheiro Olegário. Antes, em 24/12/2026, eram os quarteirões vizinhos inteiros */
+const MAR_LIMITE = [[-277, -304], [-277, -248], [-266, -246], [-266, -174], [-277, -172], [-277, -148], [-266, -146], [-266, -42], [-277, -40], [-277, -26], [-238, -20], [-227, -14], [-227, 96], [-254, 97], [-254, 128], [-190, 130], [-160, 134], [-160, 208], [-192, 206],
+  [-192, 240], [-150, 247], [112, 247], [131, 226], [168, 148], [180, 123], [204, 66], [232, 2], [245, -27], [232, -62], [214, -100], [206, -200], [204, -290], [236, -308], [236, -346], [196, -349], [186, -360], [160, -360], [-214, -334], [-234, -334], [-236, -312], [-262, -310]];
+const MAR_QUADRO = { u0: -280, u1: 248, v0: -362, v1: 249 };
+const MAR_RIO = [[-340, -250], [-210, -262], [-90, -284], [60, -302], [250, -322], [250, -356], [150, -347], [60, -339], [-20, -331], [-120, -318], [-160, -304], [-215, -301], [-340, -292]];
+const MAR_LESTE = [[212, -372], [212, -100], [250, -20], [130, 240], [90, 330], [420, 330], [420, -372]];
 /* O CASTELÃO NO MAPA CURTO (28/12/2026), no quadro do satélite: o contorno; o quarteirão do estádio (o que as ruas cercam); e os vazios de verdade, em que
    não nasce casa: o quarteirão, o CFO, o terreno baldio e a rotatória */
 const CAST_LIMITE = [[-240, 172], [228, 172], [236, 198], [280, 198], [278, 150], [302, 145], [302, 102], [292, 96], [292, 36], [302, 32], [303, -14], [280, -32], [279, -62], [302, -68], [302, -82], [237, -84], [226, -108], [250, -124], [250, -144],
@@ -123,7 +119,7 @@ export const AJUSTES = {
      a Cearamor na cauda. O chão do quarteirão — o concreto que o dono pediu em 22/12 — é provisório: o quarteirão é da sessão dos estádios) */
   'estadio-castelao': { perto: true, miolo: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], limite: CAST_LIMITE, quadro: CAST_QUADRO, reservas: CAST_VAZIOS, semMiolo: CAST_VAZIOS,
     pisos: [{ pts: CAST_QUARTEIRAO, cor: '#aaa79c' }],
-    marcasEm: { 7: [238, -127.5], 8: [-272, -45.4], 9: [-286, -36.2], 10: [-225, 157], 11: [247, 182], 12: [276, -72], 13: [288, 130.2] }, unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
+    marcasEm: { 7: [211, -112], 8: [-272, -45.4], 9: [-286, -36.2], 10: [-225, 157], 11: [247, 182], 12: [276, -72], 13: [279, 131.6] }, unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
     variantes: {
       'ceara': { sel: { chM: [9, 10, 11], enM: [2, 3, 3], chV: [7], enV: [5] }, torcidas: { cearamor: 'mandante1', mofi: 'mandante2', alianca: 'mandante3' } },
       'fortaleza@ceara': { sel: { chM: [12, 13], enM: [0, 1], chV: [9, 10, 11], enV: [2, 3, 3] }, torcidas: { leoes_da_tuf: 'mandante1', jovem_garra_tricolor: 'mandante2' } },
@@ -144,7 +140,9 @@ export const AJUSTES = {
      reduzido o quarteirão no mesmo estilo que fizemos no castelão, a jogabilidade fica melhor") — o mapa é o de
      aproximar_arredores.py (o bairro do oeste andou 38 m, o de cima da Artur Menezes mais 68 m), e o quadro perde do lado oeste
      o que o bairro andou; e só com os quarteirões vizinhos (24/12/2026, `MAR_LIMITE`, acima) */
-  'estadio-maracana': { perto: true, reservas: [MAR_COMPLEXO], quadro: { u0: -302, v0: -322, v1: 240 }, limite: MAR_LIMITE, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
+  /* (o mapa no padrão novo, 28/12/2026: o contorno curto, `MAR_LIMITE`; as chegadas do dono valem, e as duas da casa vieram pra dentro dele, na mesma rua) */
+  'estadio-maracana': { perto: true, miolo: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], reservas: [MAR_COMPLEXO], semMiolo: [MAR_COMPLEXO, MAR_LESTE, MAR_RIO], quadro: MAR_QUADRO, limite: MAR_LIMITE,
+    marcasEm: { 4: [-30.9, -300.6], 8: [-237, 113.4], 9: [-177, 222.6], 10: [112, 214], 11: [100.6, 237] }, sel: { chM: [8, 9], enM: [0, 1], chV: [3, 4], enV: [2] },
     entorno: MAR_EM_VOLTA.map(e => e === MARACANAZINHO ? { ...e, w: 2 * e.r, d: 2 * e.r } : e),
     tiras: [Array.from({ length: 36 }, (_, i) => [MARACANAZINHO.u + (MARACANAZINHO.r + 1) * Math.cos(i * 10 * RAD), MARACANAZINHO.v + (MARACANAZINHO.r + 1) * Math.sin(i * 10 * RAD)])],
     extras: [{ k: 'chegada', de: 'flaflu', u: 121.4, v: 215.1 }, { k: 'chegada', de: 'flaflu', u: 77.2, v: 259.4 }, { k: 'entrada', de: 'flaflu', u: 100, v: 150 }],

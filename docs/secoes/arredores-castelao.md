@@ -18,8 +18,13 @@
 
 **Pra sessão dos estádios**: o concreto liso do quarteirão e a calçada do lado do estádio são provisórios, só pra fechar a rua. Faltam nele o gradil, as escadas, as covas e o campinho.
 
+**Correção no mesmo dia.** A primeira gravação levou só a cena do Fortaleza: a do Ceará e as dos clássicos ficaram com a escala antiga em cima da imagem nova. `assar.js` agora leva as variantes junto com o estádio. Ao gravar as quatro, a visitante do Ceará e o
+terceiro bonde do clássico nasciam fora do contorno; a chegada da Regina de Fátima andou 32 m pra dentro, e a da Amâncio Pereira, 9 m.
+
 **Conferido (28/12)**
-- A assada: 1115 casas, 0 falhas, "caminho até o portão: todos" nas quatro variantes.
-- O teste no jogo, só dos arredores, com o Fortaleza em casa: 0 falha; entraram 151 de 151 da TUF, 74 de 74 da JGT e 39 de 40 da visitante.
+- A assada das quatro cenas: 1115 casas, 0 falhas, "caminho até o portão: todos" em cada uma.
+- O teste no jogo, só dos arredores, com 0 falha: com o Fortaleza em casa, 150 de 150 da TUF, 66 de 66 da JGT e 30 de 31 da visitante; com o Ceará em casa, 150 de 150 da Cearamor, 50 de 50 da MOFI, 19 de 19 da Aliança e 37 de 38 da visitante.
+- Um alerta com o Ceará em casa: o assento da Aliança não bate com o setor dela na cena de dentro (78° contra 159°). É da cena de dentro, da sessão dos estádios.
+- Os clássicos foram conferidos só pelo caminho: o teste não deixa escolher o adversário.
 - `cruza.py` sem casa dentro de casa. `conferir.mjs` ainda avisa de quatro paredes sobre a calçada (2003, 2011, 2013 e 2014): ficam pra acertar com as fotos.
 - **Falta**: a fachada de cada casa pelas fotos da rua, e as duas rodadas de foto × jogo.
