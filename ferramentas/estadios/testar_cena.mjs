@@ -205,7 +205,7 @@ const fnRetrato = () => {
     if (d.porEmperro) b.emperro++;
     if (d.vivo && !d.entrou) { const r = (d._ramo || '?') + (d.vadiando ? '/vad' : '') + (d.entrando ? '/ent' : ''); b.ramos[r] = (b.ramos[r] || 0) + 1; }
     if (d.entraEm != null) b.entraEm = b.entraEm == null ? +d.entraEm.toFixed(1) : Math.min(b.entraEm, +d.entraEm.toFixed(1));
-    b.n++; if (d.doJogador) b.meu = true;
+    b.n++; if (d.doJogador) b.meu = true; if (b.humor === undefined) { const x = (J.bondes || {})[d.spawn] || {}; b.humor = [x.humor || '-', x.alvo || '-', x.agirEm != null ? +x.agirEm.toFixed(0) : '-', J.paz ? 'paz' : 'sem paz'].join('/'); }
     const tid = d.torcidaId || d.torcida || '?'; b.torcidas[tid] = (b.torcidas[tid] || 0) + 1;
     if (d.naArquibancada) b.arq++;
     if (d.entrou) b.entrou++; else if (d.vivo) b.rua++; else b.fora++;
@@ -392,6 +392,8 @@ async function cenaArredores(pg, C, dir, esc, dia) {
   await pg.waitForTimeout(800);
   await pg.screenshot({ path: path.join(dir, 'arredores_4_fim.png') }); R.fotos.push('arredores_4_fim.png');
   const ult = amostras[amostras.length - 1];
+  /* (o que cada bonde estava fazendo, amostra a amostra: o humor dele e os ramos de decisão; explica quem não entrou) */
+  R.conduta = Object.fromEntries(Object.keys(inicio.por).map(k => [k, amostras.map(a => a.por[k] && [a.t, a.por[k].humor, a.por[k].dist, JSON.stringify(a.por[k].ramos)].join(' ')).filter(Boolean)]));
   R.fim = fim; R.duracaoCena = +(ult.t - t0).toFixed(1);
   R.prazoDoJogo = ult.entrarAte != null ? +(ult.entrarAte - t0).toFixed(1) : null;
   R.relatorioAberto = await pg.evaluate(() => { const r = document.getElementById('telaRelatorio'); return !!r && !r.classList.contains('oculto'); });

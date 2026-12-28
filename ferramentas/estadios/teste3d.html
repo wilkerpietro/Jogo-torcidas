@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Teste dos arredores em 3D</title>
+<!-- O TESTE DO 3D NO CELULAR (dono, 28/12/2026: "Mande o link do jogo pra eu testar uma cena dessas no celular"): o jogo inteiro numa moldura, que abre direto na chegada ao
+     estádio, no palco 3D, com os quadros por segundo na tela. É a mesma ideia da Bancada da Chegada (ferramentas/chegada). Não entra no jogo -->
+<style>
+  :root { color-scheme: dark; } * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #0c0e11; color: #ecebe4; font: 16px/1.45 system-ui, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #painel { position: fixed; inset: 0; z-index: 2; overflow: auto; display: flex; background: rgba(8,9,11,.93); padding: max(18px, env(safe-area-inset-top)) 18px 18px; }
+  #cartao { margin: auto; width: 100%; max-width: 440px; } h1 { font-size: 22px; margin: 0 0 6px; } p { margin: 0 0 14px; color: #a5abb5; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; } legend { padding: 0; margin-bottom: 6px; color: #a5abb5; font-size: 14px; }
+  .op { display: flex; gap: 8px; } .op label { flex: 1; } .op input { position: absolute; opacity: 0; } .op span { display: block; text-align: center; padding: 12px 6px; border: 1px solid #39404b; border-radius: 6px; }
+  .op input:checked + span { background: #1f6a45; border-color: #58b97c; font-weight: 600; } .op input:focus-visible + span { outline: 2px solid #d9a441; }
+  button { font: inherit; min-height: 48px; border: 0; border-radius: 6px; } #abrir { width: 100%; background: #58b97c; color: #08130c; font-weight: 700; } #abrir:disabled { opacity: .5; }
+  #fps { position: fixed; z-index: 3; right: 6px; top: 34%; padding: 6px 9px; min-height: 0; background: rgba(0,0,0,.72); color: #fff; font: 600 13px/1.3 ui-monospace, monospace; text-align: right; white-space: pre; } [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<iframe id="jogo" src="../../cenario3d/jogo.html" title="O jogo"></iframe>
+<div id="painel"><div id="cartao">
+  <h1>Teste dos arredores em 3D</h1>
+  <p>Abre direto na chegada ao estádio. O número no canto direito é a velocidade: 30 ou mais está bom, abaixo de 20 trava.</p>
+  <fieldset><legend>Estádio</legend><div class="op"><label><input type="radio" name="est" value="estadio-castelao" checked><span>Castelão</span></label><label><input type="radio" name="est" value="estadio-maracana"><span>Maracanã</span></label></div></fieldset>
+  <fieldset><legend>Torcida na rua</legend><div class="op"><label><input type="radio" name="n" value="30" checked><span>Pouca<br>60</span></label><label><input type="radio" name="n" value="80"><span>Média<br>160</span></label><label><input type="radio" name="n" value="150"><span>Cheia<br>300</span></label></div></fieldset>
+  <button id="abrir" disabled>Carregando o jogo…</button>
+  <p id="aviso" role="status" style="margin-top:12px"></p>
+</div></div>
+<button id="fps" hidden></button>
+<script>
+const q = i => document.getElementById(i), marcado = n => document.querySelector(`input[name="${n}"]:checked`).value, W = () => q('jogo').contentWindow;
+let palco = null, tempos = [], ult = 0, lig = 0;
+(async () => { for (;;) { const w = W(); try { if (w.TO && w.TO.tela && w.TO.mundo && w.TO.diaJogo && w.TO.diaJogo.ponte && w.TO.jogo3d && w.TO.jogo3d.briga3d) break; } catch (e) {} await new Promise(r => setTimeout(r, 300)); }
+  try { await W().TO.jogo3d.briga3d.pronto; } catch (e) {} q('abrir').disabled = false; q('abrir').textContent = 'Abrir a cena'; })();
+q('abrir').onclick = () => { const w = W(), TO = w.TO, $ = i => w.document.getElementById(i), est = marcado('est'), n = +marcado('n'), P = TO.diaJogo.ponte, sel = TO.mundo.selecionaveis(), lp = TO.dados.estadiosLowPoly[est], casaId = lp.clubes[0], time = TO.mundo.time(casaId) || {};
+  const maior = l => l.sort((a, b) => (b.membros || 0) - (a.membros || 0)), casa = maior(sel.filter(t => t.clubeId === casaId)), fora = maior(sel.filter(t => t.uf === casa[0].uf && !lp.clubes.includes(t.clubeId)))[0] || maior(sel.filter(t => t.clubeId !== casaId))[0];
+  const presenca = [{ id: casa[0].id, n, casa: true }, casa[1] && { id: casa[1].id, n: Math.round(n * .6), casa: true }, { id: fora.id, n: Math.round(n * .4), casa: false }].filter(Boolean);
+  q('aviso').textContent = 'Montando…'; try { if (P.rodando) P.parar(); } catch (e) {}
+  TO.estado.novo({ torcida: TO.mundo.ficha(casa[0]), presidente: 'Teste', semente: 1 + Math.floor(Math.random() * 99999) }); $('telaMenu').classList.add('oculto'); $('telaSelecao') && $('telaSelecao').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  const R = TO.relacoes, g = { rd: R.relacaoDelas, mr: R.ehMaiorRival, montar: P.montar }; R.relacaoDelas = () => -100; R.ehMaiorRival = () => false; palco = null; let erro = '';
+  P.montar = function (m) { P.montar = g.montar; const c = m.config; c.local = 'arredores'; c.estadioLP = est; delete c.setores; c.intencao = 'paz'; c.paz = true;
+    const P3 = TO.jogo3d.palcoDe('arredores', c); if (P3 && P3.renderizador && P3.local) { palco = P3.renderizador; for (const i of ['djPrincipal3d', 'djSobre']) if ($(i)) $(i).hidden = true; $('djPrincipal').hidden = false; c.local = P3.local; m.canvas = $('djPrincipal'); m.tres = true; m.renderizador = palco; m.sobreGL = null; m.bonecos = false; } return g.montar.call(P, m); };
+  try { TO.tela.abrirBrigaNoEstadio({ id: 90000 + Math.floor(Math.random() * 9999), dados: { presenca, somosCasa: true, mapa: time.mapa, estadio: time.estadio, casaId } }, () => { q('painel').hidden = false; q('aviso').textContent = 'A cena acabou. Dá pra abrir outra.'; }); } catch (e) { erro = e.message; } finally { R.relacaoDelas = g.rd; R.ehMaiorRival = g.mr; P.montar = g.montar; }
+  if (erro || !P.J) { q('aviso').textContent = 'A cena não abriu: ' + (erro || 'sem motivo'); return; } if (!palco) { q('aviso').textContent = 'O 3D não subiu neste aparelho.'; return; }
+  setTimeout(() => { const J = P.J, ord = [...new Set(J.discos.map(d => d.spawn))]; for (const d of J.discos) if (!d.doJogador && !d.lider && d.vadiando) d.entraEm = J.t + 15 + ord.indexOf(d.spawn) * 5 + Math.random() * 6; const o = J.discos.filter(d => d.lado !== 'mandante' && d.vadiando); if (o.length) o[o.length - 1].entraEm = Infinity; }, 800);
+  q('aviso').textContent = ''; q('painel').hidden = true; q('fps').hidden = false; tempos = []; ult = 0; lig++; const eu = lig, bat = t => { if (eu !== lig) return; if (ult) tempos.push(t - ult); ult = t; w.requestAnimationFrame(bat); }; w.requestAnimationFrame(bat); };
+/* a velocidade dos últimos dois segundos e a pior dela (o quadro mais lento em 20) */
+setInterval(() => { if (q('fps').hidden || !tempos.length || !palco) return; let s = 0, i = tempos.length; while (i > 0 && s < 2000) s += tempos[--i]; const l = tempos.slice(i).sort((a, b) => b - a), d = palco._dbg; tempos = tempos.slice(-400); const r = d && d.renderer && d.renderer.info.render;
+  q('fps').textContent = Math.round(1000 * l.length / s) + ' fps\npior ' + Math.round(1000 / l[Math.floor(l.length / 20)]) + (d && d.cenario ? '' : '\ncarregando') + (r && r.calls > 5 ? '\n' + r.calls + ' ch · ' + (r.triangles / 1e6).toFixed(1) + ' mi' : ''); }, 1000);
+q('fps').onclick = () => { q('painel').hidden = !q('painel').hidden; };
+</script>
+</body>
+</html>
