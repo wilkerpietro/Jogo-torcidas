@@ -30,6 +30,7 @@
      transparente) ficam deste lado.
    AS TORCIDAS: a visitante num dos fundos (pus no do sul) e a Sangue
    Americano no outro (escolha minha; não sei qual dos dois é o setor C). */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const CIM = '#b4af9f', CIM2 = '#a5a091', ESP = '#97927f', VM = '#c8372d', CONC = '#928e86', BR = '#eceae4', SOMBRA = '#4d4340', BCO = '#f2f0ea', BCO2 = '#e9e6df';
@@ -75,6 +76,10 @@ export default {
   /* as quatro torres de refletores, uma em cada canto (a do nordeste não aparece em foto nenhuma: é por simetria) */
   refletores: [[66, 57, 38], [67, -57, 38], [-67, -57, 38], [-67, 57, 38]],
   blocos: [
+    /* A RUA (fotos da rua, 02/2025): o portão grande de ferro com a moldura vermelha, a fila de catracas debaixo da marquise vermelha e o muro branco de pilares e beira vermelhos; no canto de
+       baixo, o portal alto da rampa e o muro branco emoldurado */
+    ...MURAR([[-106, 78], [-106, 31]], 3.4, [[0.5, VM], [2.9, '#ece9e2'], [3.4, VM]], { pilar: [6, VM] }), ...MURAR([[-106, 9], [-106, -40], [-96, -66], [-72, -72]], 3.4, [[0.5, VM], [2.9, '#ece9e2'], [3.4, VM]], { pilar: [6, VM], portoes: [[-92, -67, 7, '#7a2f2c', 4.4]] }),
+    ...[[-106, 30.6, 1, 1.2, 5], [-106, 23, 1, 1.2, 5]].map(([u, v, w, d, h]) => ({ u, v, w, d, h, cor: VM, casco: false, arredores: false })), { u: -106, v: 26.8, w: 1, d: 8, h: 0.8, y: 4.4, cor: VM, casco: false, arredores: false }, { u: -106, v: 26.8, w: 0.3, d: 7, h: 4.2, cor: '#6f2b29', casco: false, arredores: false }, { u: -100, v: 15.6, w: 9, d: 13, h: 0.7, y: 3.6, cor: VM, casco: false, arredores: false }, ...Array.from({ length: 8 }, (_, i) => ({ u: -97, v: 10 + i * 1.6, w: 2, d: 0.35, h: 2.3, cor: '#5d2422', casco: false, arredores: false })), { u: -95.6, v: 15.6, w: 0.4, d: 13, h: 3.6, cor: VM, casco: false, arredores: false },
     /* os dizeres dos dois fundos, na faixa vermelha do alto */
     { u: -92.3, v: -3, w: 0.4, d: 86, h: 2.2, y: 11.5, cor: VM, texto: 'CAMPEÃO        DOS        CAMPEÕES', corTexto: '#f4f2ec', textoFace: true, textoLargura: 0.9, textoAltura: 0.5 },
     { u: 90.2, v: -1, w: 0.4, d: 90, h: 2.2, y: 10.8, cor: VM, texto: 'AMERICA        UNIDO        VENCERÁS', corTexto: '#f4f2ec', textoFace: true, giro: 180, textoLargura: 0.9, textoAltura: 0.5 },

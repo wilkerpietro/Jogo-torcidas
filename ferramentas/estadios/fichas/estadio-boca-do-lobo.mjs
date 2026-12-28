@@ -10,6 +10,7 @@
      na esquina, o quiosque redondo; no canto do norte, o terreno de demolição.
    ESTIMADO: as alturas. As torcidas são escolha minha. */
 import { PATIO, TORRE } from '../medir.mjs';
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
 const CIM = '#7d7f84', CIM2 = '#737579', AZ = '#2f61a6', AM = '#dcc04a', CONC = '#a39e93', MURO = '#3c5f95';
 /* as frentes e os fundos (já no meio do campo) */
@@ -37,16 +38,20 @@ export default {
       { ...DEG, de: A(B0, BF), ate: A(-3, BF), h: [4.6, 8.4], escadasEm: [A(-17, BF)] }, { ...DEG, semCadeiras: false, espelhoPintado: false, corEspelho: undefined, passoFileira: undefined, celula: 0.6, cor: '#2f5c9e', cor2: '#27508c', de: A(-3, BF), ate: A(B1, BF), h: [4.8, 11.4], escadasEm: [6.4, 17, 27.6].map(u => A(u, BF)) }, { de: A(B1, BF), ate: A(B0, BF) + 360, ...NADA }] }
   ],
   fachada: { cor: MURO },
-  telhados: [teto(-3.4, 38.4, -55, -70.4, 17, '#8f8b81', 0.5)],
+  telhados: [{ ...teto(-3.4, 38.4, -55, -70.4, 15.6, '#8f8b81', 0.5), inclina: { de: [0, -55], ate: [0, -70.4], dh: 3.8 } }],
   laminas: [
     /* as nervuras da marquise e as duas empenas azuis */
-    ...Array.from({ length: 9 }, (_, i) => LAMINA(-3 + i * 5.1, '#b5b0a4', [[0, 17.4], [15.4, 17.4], [15.4, 19], [9, 18.9], [0, 17.9]], 0.6)), ...[-3.4, 38.4].map(u => LAMINA(u, AZ, [[5, 0], [15.2, 0], [15.2, 17], [11, 17], [5, 6]])),
-    ...[2, 12, 22, 32].map(u => LAMINA(u, '#a9a498', [[12.6, 10], [13.6, 10], [13.6, 17], [6, 17], [12.6, 14.6]], 0.6))],
+    ...Array.from({ length: 9 }, (_, i) => LAMINA(-3 + i * 5.1, '#b5b0a4', [[0, 16], [15.4, 19.8], [15.4, 21.6], [9, 19.6], [0, 16.6]], 0.6)), ...[-3.4, 38.4].map(u => LAMINA(u, AZ, [[4, 0], [15.4, 0], [15.4, 21.4], [0, 16.6], [0, 15.4], [10.4, 13.4], [4, 5]])),
+    ...[2, 12, 22, 32].map(u => LAMINA(u, '#a9a498', [[12.6, 10], [13.6, 10], [13.6, 19.2], [6, 17.3], [12.6, 15.6]], 0.6))],
   blocos: [
+    /* (das fotos da rua, 28/12/2026) na avenida, o fundo da arquibancada é um prédio: as lojas azuis, a sacada, a faixa azul e o andar amarelo de janelas, entre
+       colunas; na rua da coberta, o muro azul alto, com o pedaço amarelo na esquina dela */
+    { u: -3, v: 61.6, w: 104, d: 1.8, h: 9.6, cor: '#d9bd63' }, { u: -3, v: 62.7, w: 104, d: 0.5, h: 5.6, cor: '#2f74c4' }, ...PAINEIS([-55, 63], [49, 63], { n: 18, vao: 0.14, y: 0.1, h: 2.9, cores: ['#23507f', '#2b2e33', '#285a94', '#8f9599', '#23507f', '#3a3f45'] }), ...PAINEIS([-55, 63], [49, 63], { n: 18, vao: 0.1, y: 4, h: 0.9, cor: '#1f3550' }), ...PAINEIS([-55, 62.6], [49, 62.6], { n: 18, vao: 0.6, y: 6.8, h: 1.4, cor: '#4a525a' }), ...Array.from({ length: 19 }, (_, i) => ({ u: -55 + i * 5.78, v: 62.9, w: 0.5, d: 0.7, h: 9.6, cor: i % 6 ? '#3a7cc6' : '#d9d3c2' })),
+    ...MURAR([[-90, -46], [-90, -73.4], [-6, -74.6]], 3.6, [[3.6, '#2b6db8']], { portoes: [[-26, -74.4, 4.6, '#234f86', 3.2]] }), ...MURAR([[-6, -74.6], [40, -75]], 5.4, [[5.4, '#2b6db8']], { pilar: [7.6, '#d9b84a'] }), { u: -4, v: -74.9, w: 5, d: 0.5, h: 5.4, cor: '#dcb94c' },
     /* o 1908: o corredor e o muro com a faixa amarela virada pro campo */
     { u: 83.6, v: 6.6, w: 2.4, d: 60, h: 7, cor: '#b3ada0' }, { u: 79.4, v: 6.6, w: 0.3, d: 59, h: 2.2, y: 8.6, cor: AM }, ...[[21, 11, 'LOBÃO'], [7.4, 12.6, 'A MAIOR'], [-7, 12, 'PAIXÃO']].map(([v, d, texto]) => ({ u: 79.2, v, w: 0.12, d, h: 1.9, y: 8.75, giro: 180, cor: AM, texto, textoFace: true, corTexto: AZ, textoAltura: 0.76, textoLargura: 0.88 })),
     /* a coberta: os refletores da beira, a parede das cabines */
-    { u: 17.5, v: -54.9, w: 41, d: 0.3, h: 0.9, y: 17, cor: '#dfe3e6', cobertura: true }, { u: 17.5, v: -68.6, w: 41, d: 0.4, h: 5, y: 11.6, cor: '#d9bd4c', cobertura: true }, { u: 17.5, v: -68.3, w: 38, d: 0.3, h: 1.6, y: 13.4, cor: '#33393f', cobertura: true }, { u: 0.6, v: -72.6, w: 75, d: 0.4, h: 3.4, cor: '#c9c2b2' }, { u: 0.6, v: -72.9, w: 75, d: 0.3, h: 1.2, cor: AZ },
+    { u: 17.5, v: -54.9, w: 41, d: 0.3, h: 0.9, y: 15.7, cor: '#dfe3e6', cobertura: true }, { u: 17.5, v: -68.6, w: 41, d: 0.4, h: 5, y: 11.6, cor: '#d9bd4c', cobertura: true }, { u: 17.5, v: -68.3, w: 38, d: 0.3, h: 1.6, y: 13.4, cor: '#33393f', cobertura: true }, { u: 0.6, v: -72.6, w: 75, d: 0.4, h: 3.4, cor: '#c9c2b2' }, { u: 0.6, v: -72.9, w: 75, d: 0.3, h: 1.2, cor: AZ },
     ...[[-38, 6], [-27, 9], [-4, 11], [6, 12]].flatMap(([u, w]) => [{ u, v: -40.6, w, d: 1.8, h: 0.2, y: 1.9, cor: '#d5d8dc' }, { u, v: -41.5, w, d: 0.12, h: 1.9, cor: '#8fa3c2' }]), { u: -13, v: -45, w: 16, d: 3.6, h: 0.05, y: 0.15, cor: '#8f97ab' },
     /* as casas dos cantos: a de telha, o prédio da esquina com a tenda branca, a sede e o quiosque redondo */
     { u: -61.6, v: 54, w: 15.4, d: 15, h: 7, cor: '#dcd3c2' }, ...[0, 1, 2, 3].map(k => ({ u: -61.6, v: 54, w: 16 - k * 3.4, d: 15.6 - k * 3.4, h: 0.7, y: 7 + k * 0.7, cor: k === 3 ? '#cfd0cc' : k % 2 ? '#a95a3b' : '#b8664a' })), { u: -82, v: 55.4, w: 15, d: 12, h: 4, cor: '#b9b5a4' }, { u: -76, v: 43, w: 24, d: 10, h: 3, cor: '#77746e' },

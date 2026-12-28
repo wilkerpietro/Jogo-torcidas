@@ -447,7 +447,14 @@ export function andavel(ficha, u, v) {
   return false;
 }
 
+/* baixa as peças da calçada das fichas dadas (uma lista de fichas); `await` antes do `construir` */
+let PECAS3D = null, DIA = null;
+const FROTA = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua'];
+/* (e o quarteirão: com `ficha.quarteirao`, elas são as do dia de jogo, `dia_de_jogo.mjs`, e a calçada do quarteirão sai junto) */
+export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : [])))]; if (!nomes.length) return;
+  const P = await import('../../cenario3d/js/pecas3d.js'); P.usar(THREE); await P.carregar(nomes.filter(n => P.PECAS[n]), true); PECAS3D = P; const faltam = nomes.filter(n => !P.PECAS[n]); if (faltam.length) console.warn('peças que não existem: ' + faltam.join(', ')); }
 export function construir(THREE, ficha) {
+  if (DIA && ficha.quarteirao) ficha = Object.assign({}, ficha, { lonas: [...(ficha.lonas || []), ...DIA.calcadaDoQuarteirao(ficha.quarteirao, 3, (ficha.chao || {}).nivel || 0)] });
   const cena = new THREE.Group(), coberturas = new THREE.Group();
   const cor = h => new THREE.Color(h);
   const mat = (h, extra) => new THREE.MeshLambertMaterial(Object.assign({ color: cor(h) }, extra || {}));
@@ -1905,6 +1912,7 @@ export function construir(THREE, ficha) {
   const rnd = semente(99 + (ficha.id || '').length);
   /* (com o campo enterrado, o entorno fica no chão de fora: tudo o que ele puser na cena sobe `nivel` no fim) */
   const antesDoEntorno = cena.children.length;
+  const carros = [];
   for (const e of ficha.entorno || []) {
     if (e.tipo === 'predio') {
       const m = caixa(e.w, e.h, e.d, e.cor || '#b9bbbd', e.u, e.h / 2, -e.v); if (e.giro) m.rotation.y = e.giro * RAD;
@@ -2068,12 +2076,20 @@ export function construir(THREE, ficha) {
       caixa(e.w, 0.1, e.d, e.cor || '#66676a', e.u, 0.03, -e.v);
       const CARROS = ['#d9d9d6', '#2f3033', '#8f9396', '#b8322e', '#27507f', '#e9e9e6'];
       for (let v = -e.d / 2 + 5; v < e.d / 2 - 3; v += 13) { caixa(e.w - 4, 0.06, 0.3, '#d8d8d2', e.u, 0.1, -(e.v + v + 3));
-        for (let u = -e.w / 2 + 3; u < e.w / 2 - 2; u += 2.9) for (const sg of [0, 6]) if (rnd() < (e.cheio == null ? 0.45 : e.cheio)) caixa(2, 1.4, 4.3, CARROS[Math.floor(rnd() * CARROS.length)], e.u + u, 0.8, -(e.v + v + sg)); }
+        for (let u = -e.w / 2 + 3; u < e.w / 2 - 2; u += 2.9) for (const sg of [0, 6]) if (rnd() < (e.cheio == null ? 0.45 : e.cheio)) { const cor = CARROS[Math.floor(rnd() * CARROS.length)];
+          /* (com as peças baixadas, o carro é o da sessão dos modelos; sem elas, a caixa de sempre) */
+          if (PECAS3D && ficha.quarteirao) carros.push({ nome: FROTA[Math.floor(Math.abs(Math.sin(u * 12.9 + (v + sg) * 78.2 + e.u)) * 997) % FROTA.length], x: e.u + u, z: -(e.v + v + sg), y: 0.08, rumo: (sg ? 90 : -90) * RAD, cor }); else caixa(2, 1.4, 4.3, cor, e.u + u, 0.8, -(e.v + v + sg)); } }
     } else if (e.tipo === 'agua') {
       caixa(e.w, 0.1, e.d, '#3f6f86', e.u, 0.03, -e.v);
     }
   }
   if (NIVEL) for (let i = antesDoEntorno; i < cena.children.length; i++) cena.children[i].position.y += NIVEL;
+  /* AS PEÇAS DA CALÇADA (`pecas`: [[nome, u, v, rumo em graus, { cor, cor2, y, escala }], ...]; dono, 28/12/2026: "puxar logo o cardápio novo de artefatos pra você
+     ir aplicando nas frentes das fachadas"): as da sessão dos modelos (`cenario3d/js/pecas3d.js`). Rumo 0 olha pro +u e cresce no anti-horário. Só saem se quem monta
+     a cena chamou antes o `carregarPecas`; sem isso, a ficha monta igual, sem elas */
+  const naRua = g => { g.position.y += NIVEL; cena.add(g); };   /* (com o campo enterrado, no chão de fora) */
+  if (carros.length) naRua(PECAS3D.espalhar(carros));
+  if (PECAS3D && (ficha.pecas || ficha.quarteirao)) { const P = DIA.diaDeJogo(ficha, ficha.quarteirao, (ficha.quarteirao || {}).cores).filter(q => PECAS3D.pronta(q[0])); if (P.length) naRua(PECAS3D.espalhar(P.map(([nome, u, v, g, o]) => ({ nome, x: u, z: -v, rumo: (g || 0) * RAD, ...(o || {}) })))); }
   return { cena, coberturas };
 }
 

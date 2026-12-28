@@ -13,6 +13,7 @@
    · No canto da avenida com o estacionamento, o prédio da entrada, vermelho em cima e verde embaixo (externa 3).
    ESTIMADO: as alturas; as divisas dos blocos da social (a foto é de um lado só); o que há atrás dela. Os setores das torcidas foram
    ditos pelo dono (15/11/2026). */
+import { PAINEIS } from '../fachada.mjs';
 import { PATIO } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, S = (u, v) => [u - 0.9, v + 0.5], SS = l => l.map(([u, v]) => S(u, v));
 const VM = '#b8433f', VM2 = '#aa3b38', VD = '#3f7d5c', VD2 = '#377252', VMV = '#c6514b', BR = '#eceae4', PISO = '#9f9b93', MURO = '#a83f3b', VERDE = '#2f6b4d';
@@ -50,7 +51,7 @@ export default {
       ...[E1, 14.6, 0, -20.6, E0].map(v => A(EU, v)).slice(0, -1).map((de, i, l) => ({ ...DEG, de, ate: [...l, A(EU, E0)][i + 1], escadaNaBorda: i > 0, dentro: R(-EU, 60), fora: R(-EF, 60), h: [1.1, 3.1], cor: VM, cor2: VM2, pinta: L_FU, passoFileira: 0.6, corredorFrente: 0.3, parapeito: 0.5 })),
       { de: A(EU, E0), ate: AVENIDA[0], tipo: 'vazio' },
       /* EMBAIXO, a da avenida, com o muro alto de listra verde e vermelha */
-      ...AVENIDA.slice(0, -1).map((de, i) => ({ ...DEG, de, ate: AVENIDA[i + 1], escadaNaBorda: i > 0, dentro: R(70, BV), fora: R(70, BF), h: [1, 4.8], cor: VM, cor2: VM2, pinta: L_AV, faixasFundo: [[5.8, VERDE], [40, MURO]], parapeito: 2.6 }))
+      ...AVENIDA.slice(0, -1).map((de, i) => ({ ...DEG, de, ate: AVENIDA[i + 1], escadaNaBorda: i > 0, dentro: R(70, BV), fora: R(70, BF), h: [1, 4.8], cor: VM, cor2: VM2, pinta: L_AV, faixasFundo: [[1.5, VERDE], [40, MURO]], parapeito: 2.6 }))
     ] }
   ],
   fachada: { cor: MURO },
@@ -64,6 +65,8 @@ export default {
     { pontos: SS([[51, -41], [57, -38.6], [57, -46.4], [51, -48]]), y: 0.05, h: 0.1, cor: '#b9b3a8', cobertura: false }
   ],
   blocos: [
+    /* A RUA (fotos da rua, 2025): o muro alto da avenida: o rodapé verde com as janelinhas da bilheteria, a faixa vermelha e, em cima, os painéis verdes entre os pilares vermelhos */
+    ...PAINEIS([-51, -49.2], [18, -49.2], { n: 9, y: 3.7, h: 2.9, vao: 0.12, cores: ['#2a6652', '#2f6e59', '#265e4b'], esp: 0.3 }), ...PAINEIS([18, -49.2], [48, -49.2], { n: 4, y: 3.7, h: 2.9, vao: 0.12, cores: ['#2a6652', '#2f6e59'], esp: 0.3 }), ...PAINEIS([-51, -49.3], [48, -49.3], { n: 13, y: 3.2, h: 0.35, vao: 0, cor: '#a03c34', esp: 0.7 }), ...PAINEIS([14, -49.2], [44, -49.2], { n: 10, y: 1.1, h: 0.6, vao: 0.8, cor: '#26302c', esp: 0.3 }),
     /* a social: a testeira vermelha, os pilares e as vigas por baixo da laje, os cobogós do fundo e o andar branco das salas */
     { u: S(-28, 0)[0], v: S(0, 44)[1], w: 21.1, d: 0.3, h: 0.7, y: 10.9, cor: VMV, cobertura: true }, { u: S(11.5, 0)[0], v: S(0, 42.7)[1], w: 57.8, d: 0.3, h: 0.7, y: 11, cor: VMV, cobertura: true },
     ...VAOS.flatMap((u, i) => [{ u, v: 48.4, w: 0.35, d: 11, h: 0.5, y: 9.6, cor: BR, cobertura: true }, ...(i && i < 11 ? [{ u, v: 47.6, w: 0.45, d: 0.45, h: 2, y: 4.6, cor: VERDE }, { u, v: 47.6, w: 0.45, d: 0.45, h: 3.4, y: 6.6, cor: BR }, { u: u + 3.6, v: 53.9, w: 1.3, d: 0.15, h: 1, y: 8.6, cor: '#e9e4d8' }] : [])]),
@@ -103,6 +106,6 @@ export default {
      longe dela); os outros bondes da casa na social */
   jogo: { mandante1: [A(EU, 14), A(EU, -14)], mandante2: [A(12, CV), A(-12, CV)], mandante3: [A(37, CV), A(20, CV)], visitante: [A(22, -BV), A(46, -BV)],
           tunelMandante: 180, tunelVisitante: A(34, -BV), folgaPM: 4,
-          fracao: { mandante1: 0.7, mandante2: 0.68, mandante3: 0.68, visitante1: 0.6, visitante2: 0.6, visitante3: 0.6 },
+          fracao: { mandante1: 0.82, mandante2: 0.68, mandante3: 0.68, visitante1: 0.6, visitante2: 0.6, visitante3: 0.6 },
           torcidas: { forca_rubro_verde: 'mandante1' } }
 };

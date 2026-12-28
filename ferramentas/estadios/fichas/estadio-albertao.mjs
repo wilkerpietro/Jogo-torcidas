@@ -7,10 +7,10 @@
      altura; duas divisórias escuras; no alto, o passeio com as vigas de concreto;
    · EMBAIXO, por cima do fundo dele, o anel de CIMA: a meia-lua íngreme que afina até sumir nas curvas, azul no meio e clara nos lados (do dono);
    · a MARQUISE de concreto cobre o anel de cima e as vigas dela passam pra fora do estádio, em cima das aletas da fachada; ela dá quase meia volta;
-   · quatro torres de luz de concreto, encostadas na bacia.
+   · quatro torres de luz, lâminas de concreto maciço, encostadas na bacia. A fachada saiu das fotos da rua (28/12/2026).
    ESTIMADO: as alturas e a fundura do anel de cima. AS TORCIDAS (escolha minha): a Esporão do Galo na curva da esquerda, com apoio na lateral de
    cima; a visitante na curva da direita. */
-import { CURVA, PE as PA, OFFSET, foraDe, TORRE } from '../medir.mjs';
+import { CURVA, PE as PA, OFFSET, foraDe } from '../medir.mjs';
 const RAD = Math.PI / 180, DV = 2.5;
 /* do satélite pro quadro: tira a inclinação da altura `h` e põe o zero no meio do campo */
 const P = ([u, v], h = 0) => [u - 0.4 * h, v - 0.17 * h + DV], S = (l, h) => l.map(p => P(p, h));
@@ -36,10 +36,22 @@ const LANCE = DIV.map((d, i) => { const de = d.a, ate = i + 1 < DIV.length ? DIV
 const BOCA = E(108, 89), RIM = E(113, 109), FORA = E(121, 133), rE = (ang, c) => 1 / Math.sqrt(Math.cos(ang * RAD) ** 2 / (c.a * c.a) + Math.sin(ang * RAD) ** 2 / (c.b * c.b));
 const M0 = 193, M1 = 347, D0 = 203, D1 = 337, SOBE = 0.55, PE = 15.5, TOPO = ang => PE + SOBE * (rE(ang, RIM) - rE(ang, BOCA));
 const MARQ = { de: M0, ate: M1, n: 42, cor: '#85837e', cor2: '#7b7975', corNervura: '#b3b1ab', larguraNervura: 0.3, corBaixo: '#a09a8e', corBeiral: '#958e81' };
-/* as ALETAS da fachada: uma lâmina de concreto debaixo de cada viga, da beira do anel de cima até a ponta de fora */
-const ALETAS = Array.from({ length: 36 }, (_, i) => { const ang = M0 + 2 + i * ((M1 - M0 - 4) / 35), r0 = rE(ang, RIM) + 0.6, r1 = rE(ang, FORA) - 0.6, r = (r0 + r1) / 2; return { u: r * Math.cos(ang * RAD), v: r * Math.sin(ang * RAD), w: r1 - r0, d: 0.7, h: TOPO(ang) + 1.4, cor: '#aca9a2', giro: ang }; });
+/* A FACHADA DA MARQUISE (as fotos da rua, 28/12/2026): a parede de concreto inclinada pra fora, do chão até a ponta da marquise, com três fileiras de janelas
+   (duas quadradas e, no alto, a de frestas) entre as nervuras; no pé, os portões verdes e as bilheterias brancas */
+const PZ = (ang, t, fora = 0) => { const r0 = rE(ang, RIM) + 2, r1 = rE(ang, FORA) - 1.2, r = r0 + (r1 - r0) * Math.max(0, (t - 0.13) / 0.87) + fora; return [r * Math.cos(ang * RAD), r * Math.sin(ang * RAD), (TOPO(ang) + 2.2) * t]; };
+const PASSO = (M1 - M0 - 4) / 35, NERV = Array.from({ length: 36 }, (_, i) => M0 + 2 + i * PASSO), CC = ['#a19e97', '#98958e'];
+const PAREDE = [{ cor: (i, k) => CC[(i * 5 + k * 3) % 7 < 3 ? 1 : 0], malha: Array.from({ length: 71 }, (_, i) => M0 + 2 + i * PASSO / 2).map(a => [0, 0.13, 0.35, 0.57, 0.79, 1].map(t => PZ(a, t))) }];
+const JAN = NERV.slice(0, -1).flatMap(a => [[0.24, 0.33, 0.27], [0.45, 0.54, 0.27], [0.72, 0.755, 0.3]].map(([t0, t1, w]) => ({ cor: '#2b2824', malha: [0.5 - w, 0.5 + w].map(f => [t0, t1].map(t => PZ(a + PASSO * f, t, 0.14))) })));
+const ALETAS = NERV.map(a => { const [u0, v0] = PZ(a, 0), H = TOPO(a) + 3.2, D = rE(a, FORA) - rE(a, RIM) - 2; return { de: [u0, v0], ate: [u0 + Math.cos(a * RAD), v0 + Math.sin(a * RAD)], esp: 0.75, cor: '#b0ada6', perfil: [[-0.4, 0], [0.9, 0], [0.9, 4], [D + 0.4, H], [D - 2.4, H], [-0.4, 4]] }; });
+const PORTAS = NERV.slice(4, -4).map((a, i) => { const g = a + PASSO / 2, [u, v] = PZ(g, 0.05, 0.25); return { u, v, w: 0.3, d: 5.2, h: 3, giro: g, cor: i % 3 === 1 ? '#e7e6e1' : '#2c6b4b' }; });
 /* as vigas do passeio do alto, de uns sete em sete metros, com o pilar por fora */
-const VIGAS = Array.from({ length: 48 }, (_, i) => -10 + i * 200 / 47).map(a => { const p = foraDe(FIM, a, 2.7), q = foraDe(FIM, a, 4.7), g = Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD, f = foraDe(FIM, a, 5.5); return [{ u: p[0], v: p[1], w: 6, d: 0.45, h: 0.8, y: 16.6, cor: '#b9b6ae', giro: g }, { u: f[0], v: f[1], w: 1.2, d: 0.6, h: 17.4, cor: '#b9b6ae', giro: g }]; }).flat();
+const VA = Array.from({ length: 48 }, (_, i) => -10 + i * 200 / 47), VIGAS = VA.map((a, i) => { const p = foraDe(FIM, a, 2.7), q = foraDe(FIM, a, 4.7), g = Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD, f = foraDe(FIM, a, 5.4), n = i < 47 ? foraDe(FIM, VA[i + 1], 5.4) : null, L = n && Math.hypot(n[0] - f[0], n[1] - f[1]);
+  return [{ u: p[0], v: p[1], w: 6, d: 0.45, h: 0.7, y: 19.4, cor: '#aaa69c', giro: g }, { u: f[0], v: f[1], w: 1.3, d: 0.7, h: 20, cor: '#aaa69c', giro: g }, ...(n ? [{ u: (f[0] + n[0]) / 2, v: (f[1] + n[1]) / 2, w: L, d: 0.6, h: 0.9, y: 19.4, cor: '#b3afa5', giro: Math.atan2(n[1] - f[1], n[0] - f[0]) / RAD }] : [])]; }).flat();
+/* as TORRES de luz: lâminas de concreto maciço, que afinam pra cima, com o painel no alto, virado pro campo */
+const TORRES = [[-71.4, 92], [70, 91.4], [-76, -119], [73.6, -119.6]].flatMap(q => { const [u, v] = P(q), g = Math.atan2(-v, -u) / RAD, c = Math.cos(g * RAD), z = Math.sin(g * RAD); return [...[0, 1, 2, 3, 4].map(k => ({ u, v, w: 2.6 - k * 0.2, d: 5.4 - k * 0.45, h: 10, y: k * 10, giro: g, cor: k % 2 ? '#aba79d' : '#b0aca2' })), { u: u + c * 2, v: v + z * 2, w: 0.5, d: 7, h: 6.4, y: 42.6, giro: g, cor: '#3a3c40' }, ...[-2.2, 0, 2.2].flatMap(d => [43.6, 45.6, 47.6].map(y => ({ u: u + c * 2.35 - z * d, v: v + z * 2.35 + c * d, w: 0.2, d: 1.5, h: 1.2, y, giro: g, cor: '#dfe2e4' })))]; });
+/* a CERCA de ripas de concreto em volta do terreno */
+const cerca = pts => pts.slice(1).flatMap((b, i) => { const a = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, n = Math.round(L / 1.3); return [{ u: (a[0] + b[0]) / 2, v: (a[1] + b[1]) / 2, w: L, d: 0.3, h: 1.3, cor: '#8d877c', giro: g }, ...Array.from({ length: n }, (_, k) => ({ u: a[0] + (b[0] - a[0]) * (k + 0.5) / n, v: a[1] + (b[1] - a[1]) * (k + 0.5) / n, w: 0.4, d: 0.26, h: k % 7 ? 2.7 : 3, cor: k % 7 ? '#a29c90' : '#8d877c', giro: g }))]; });
+const CERCA = [...cerca([[-150, -60], [-140, 30], [-116, 76], [-70, 118], [-6, 127], [34, 124]]), ...cerca([[36, 116], [80, 94], [112, 60], [126, 24]]), ...cerca([[52, -143], [92, -122], [118, -92]])];
 const T0 = 252, T1 = 292, bl = (u, v, w, d, h, cor, mais) => { const [x, z] = P([u, v]); return { u: x, v: z, w, d, h, cor, ...mais }; };
 const CIMA = (cor, cor2, mais) => ({ cor, cor2, padrao: 'mosaico', mistura: 0.35, corEscada: '#bdbbb2', corredor: 13, corMureta: '#ecece7', vomitorios: false, paredeAtras: true, corFachada: '#a8a49c', parapeito: 1.2, ...mais });
 
@@ -57,7 +69,7 @@ export default {
     { dentro: BOCA, fora: RIM, h: [PE, PE + 11], inclinacao: SOBE, fileiras: 20, corredorFrente: 1.4,
       trechos: [{ de: D1 - 360, ate: D0, tipo: 'vazio' }, { de: D0, ate: T0, ...CIMA(CLARO, CLARO2) }, { de: T0, ate: T1, ...CIMA(AZUL, AZUL2, { vomitorios: { f: 0.1, cada: 2, larg: 3.6, fundo: 3, corParapeito: '#dcdcd6' } }) }, { de: T1, ate: D1, ...CIMA(CLARO, CLARO2) }] }
   ],
-  fachada: { cor: '#a8a49c' },
+  fachada: { cor: '#a8a49c' }, lonas: [...PAREDE, ...JAN], laminas: ALETAS,
   /* a MARQUISE: cobre o anel de cima (a ponta 3 m à frente dele, um pouco mais alta) e segue pra fora nas vigas. Em dois pedaços, pra vista de cima do
      jogo: o de cima das cadeiras sai transparente, como toda cobertura; o de fora delas, inteiro */
   coberturasAnel: [
@@ -68,9 +80,9 @@ export default {
     /* a faixa de grama e os bancos de reserva, ao pé da lateral da marquise, com as trincheiras */
     bl(0, -55, 88, 7, 0.12, '#5f7a4a'), ...[[-26, 8, '#d3b3a6'], [-7, 15.4, '#e4e3df'], [11.6, 15.8, '#e4e3df'], [24.6, 8, '#c9b3bd']].flatMap(([u, w, c]) => [bl(u, -59, w, 2.6, 0.25, c, { y: 2.2 }), bl(u, -60.2, w, 0.15, 2.2, '#8f887b')]), ...[[-31, 14], [-10, 10], [8, 10], [30, 14]].map(([u, w]) => bl(u, -56, w, 1.6, 0.5, '#4d473f')),
     bl(-3.4, 53, 1.4, 6.6, 1.2, '#e9e8e3'), bl(1.4, 43.6, 10, 1, 0.7, '#e6e0c4'), bl(-65.6, -45, 5.6, 4.6, 0.3, '#8d95a3', { y: 3, giro: 45 }), bl(59.6, 1.6, 2.4, 2.4, 1.6, '#d9d6cc'),
-    ...VIGAS, ...ALETAS, bl(6.6, 101.6, 12, 0.6, 5, '#3a4048', { y: 9 }),
+    ...VIGAS, ...PORTAS, ...CERCA, bl(6.6, 104.6, 12, 0.5, 4.4, '#a8473a', { y: 19.6 }),
     /* as torres de luz de concreto, encostadas na bacia */
-    ...[[-71.4, 92], [70, 91.4], [-76, -119], [73.6, -119.6]].flatMap(p => { const [u, v] = P(p); return TORRE(u, v, { h: 50, base: 3.6, topo: 2.6, painel: [10.5, 5.6], cores: ['#8f8779', '#a0988a'] }); }),
+    ...TORRES,
     /* fora: o muro da rua de trás, os galpões e as quadras do lado do kartódromo */
     ...[[-118, -96, 10, 10, 5, '#8d8577'], [-110, -118, 9, 34, 5, '#bdb9ae'], [-100, -112, 8, 40, 3, '#a89b86'], [-134, -115, 28, 20, 0.2, '#c3bcae'], [-130, -72, 8, 12, 3, '#c9c2a4']].map(([u, v, w, d, h, c]) => bl(u, v, w, d, h, c))
   ],

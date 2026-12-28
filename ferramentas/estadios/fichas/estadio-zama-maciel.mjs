@@ -7,6 +7,7 @@
    · À ESQUERDA (sul), o lance estreito de trás do gol, com as letras pintadas no degrau; atrás, os galpões;
    · À DIREITA (norte), sem arquibancada: a tela alta, a árvore grande e as casas; na avenida, a PORTARIA branca e azul.
    ESTIMADO: as alturas, onde fica a portaria (pela largura da rua na foto) e a visitante no sul (a foto de jogo do dono, de 15/11/2026). */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 import { PATIO, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZ = '#2b3fb4', AZ2 = '#24349a', BR = '#eceae5', DEG = '#8b91ad', DEG2 = '#7f86a4', TEL = '#a8968c', TEL2 = '#968178';
@@ -51,6 +52,8 @@ export default {
   lonas: CHAPA,
   laminas: [...TESOURA, ...[16.4, 59.4, -15.4, -56.8].map(u => SOBE(u, 42, 53, 1.6, 5.6)), ...[13.6, -12.2].map(u => SOBE(u, 41.6, 46, 1.7, 3.9)), ...Array.from({ length: 19 }, (_, i) => ({ de: [-56.6 + i * 6.12, -39.3], ate: [-56.6 + i * 6.12, -40.3], esp: 0.18, cor: '#5a6078', cobertura: true, perfil: [[0, 5.2], [7, 5.9], [7, 6.1], [0, 5.6]] }))],
   blocos: [
+    /* A RUA (fotos da rua, 03/2026): na avenida, pros dois lados da portaria, o muro de painéis vermelhos e brancos, lisos; nas costas da coberta, as lojas de porta de enrolar azul */
+    ...PAINEIS([79.6, -44], [76.4, 34], { n: 16, y: 0, h: 3, vao: 0.03, cores: ['#b8302c', '#b8302c', '#e6e2da', '#a82a27', '#e6e2da', '#b8302c'], esp: 0.35, mais: { casco: false, arredores: false } }), ...PAINEIS([-54, -48.7], [52, -48.7], { n: 16, y: 0.1, h: 2.8, vao: 0.3, cores: ['#2f6fae', '#2a65a0', '#dfe4e6', '#2f6fae'], esp: 0.4 }), ...PAINEIS([-54, -48.6], [52, -48.6], { n: 9, y: 3.3, h: 0.5, vao: 0.3, cores: ['#2f4fa8', '#8d9298', '#c9c4b8'], esp: 1.4 }),
     /* A TRIBUNA: a parede com as portas e os escudos, o balcão, as cabines, a testeira */
     { u: TU, v: 46.6, w: TW, d: 0.6, h: 6.2, cor: '#e6dfd2' }, { u: TU, v: 46.4, w: TW, d: 0.5, h: 0.9, y: 3.9, cor: AZ }, ...[-7.6, 0, 7.6].map(d => ({ u: TU + d, v: 46.1, w: 1.3, d: 0.3, h: 1.3, y: 5, cor: '#3a3f55' })), ...[-10.4, -4, 4, 10.4].map(d => ({ u: TU + d, v: 46.15, w: 1.4, d: 0.3, h: 1.9, y: 4.1, cor: '#30364f' })),
     { u: TU, v: 47.6, w: TW + 0.4, d: 3.6, h: 0.3, y: 6.4, cor: BR, cobertura: true }, { u: TU, v: 45.9, w: TW + 0.4, d: 0.2, h: 1.3, y: 6.5, cor: BR }, ...[-10.4, 10.4].map(d => ({ u: TU + d, v: 45.7, w: 4.8, d: 0.2, h: 1.3, y: 6.5, cor: '#2a2f8f' })), { u: TU, v: 49.6, w: TW, d: 0.4, h: 2.6, y: 6.6, cor: '#3d434e', cobertura: true }, ...Array.from({ length: 9 }, (_, i) => ({ u: TU - 12 + i * 3, v: 49.3, w: 0.35, d: 0.4, h: 2.6, y: 6.6, cor: BR, cobertura: true })),

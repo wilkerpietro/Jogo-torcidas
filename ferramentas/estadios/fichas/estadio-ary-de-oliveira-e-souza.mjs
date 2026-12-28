@@ -20,6 +20,7 @@
      casinhas brancas de porta azul do clube.
    AS TORCIDAS (escolhas minhas, sem fonte): a Jovem Goyta no degrau azul
    coberto do oeste; a visitante na arquibancada do fundo sul. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZ = '#2f88de', AZ2 = '#2a7fd4', ESP = '#236fc2', MURO = '#1d5cc0', BR = '#e9ecef', CAD_BR = '#f1f3f5', CAD_AZ = '#2452a6', PISO = '#aaa9a2';
@@ -70,6 +71,11 @@ export default {
   /* os postes de luz: quatro na frente do leste e um no terreiro do sudoeste */
   refletores: [[56, 42.5, 18], [33, 42, 18], [1, 42, 18], [-37, 42, 18], [36, -49, 18]],
   blocos: [
+    /* A RUA (fotos da rua, 08/2024): a rua do oeste é um prédio branco de três andares com vigas e pilares azul-claros, janelas pequenas e portas de enrolar azuis no térreo; a do norte tem as
+       lojas de porta azul debaixo da arquibancada; pro lado do terreiro, o muro branco de portões azuis com a marquise */
+    ...PAINEIS([-49, -65], [26, -65], { n: 15, y: 0.1, h: 2.7, vao: 0.22, cores: ['#2f4fae', '#3357b8', '#2f4fae', '#e9eaea'], esp: 0.3 }), ...[3.3, 6.6].map(y => ({ u: -11.7, v: -64.95, w: 75.9, d: 0.5, h: 0.45, y, cor: '#6f96bf' })), ...PAINEIS([-49.6, -65], [26.2, -65], { n: 15, y: 0, h: 9, vao: 0.9, cor: '#6f96bf', esp: 0.6 }), ...[4.4, 7.5].flatMap(y => PAINEIS([-49, -65], [26, -65], { n: 15, y, h: 1.2, vao: 0.66, cor: '#4a5560', esp: 0.3 })),
+    ...PAINEIS([-68.4, 34], [-68.4, -34], { n: 14, y: 0.1, h: 2.7, vao: 0.2, cores: ['#2f4fae', '#3357b8', '#c9a24a', '#2f4fae'], esp: 0.4 }), { u: -68.4, v: 0, w: 0.6, d: 70, h: 0.4, y: 3.1, cor: '#6f96bf' },
+    ...MURAR([[27, -65.6], [71, -65.6]], 3.4, [[3.4, '#eef0f0']], { pilar: [8, '#dfe2e3'], portoes: [[34, -65.6, 3.4, '#2563b5', 2.6], [41, -65.6, 4, '#2563b5', 2.6], [56, -65.6, 6, '#2563b5', 3]] }), { u: 40, v: -66, w: 24, d: 1.8, h: 0.35, y: 3.5, cor: '#eef0f0', casco: false, arredores: false },
     /* o fundo da arquibancada do oeste, debaixo do telhado: as salas e cabines, com o letreiro pra rua */
     { u: -11.7, v: -62.2, w: 75.9, d: 5.2, h: 13.2, cor: BR },
     { u: -11.7, v: -64.95, w: 0.3, d: 40, h: 1.8, y: 9, cor: MURO, texto: 'GOYTACAZ F.C.', corTexto: '#ffffff', textoFace: true, giro: -90, textoLargura: 0.7, textoAltura: 0.7 },

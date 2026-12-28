@@ -9,6 +9,7 @@
    · atrás do leste, o prédio baixo com as caixas-d'água nas duas pontas e a escadaria da entrada.
    ESTIMADO: as alturas e a fundura da coberta. AS TORCIDAS são escolha minha: não achei mapa de setores. */
 import { CURVA, PE, OFFSET, TORRE } from '../medir.mjs';
+import { MURO, EMVOLTA } from '../fachada.mjs';
 const DU = 0.5, DV = -3.3, S = l => l.map(([u, v]) => [u + DU, v + DV]), CIM = '#a3a39f', CIM2 = '#96969a', ESCADA = '#e0d9a4', VIN = '#8e3b34', VIN2 = '#7e332d', AM = '#d9b23a', AM2 = '#c9a233', VERM = '#a94a3e', AZE = '#2a3558';
 const PE0 = CURVA(S([[97.5, 0], [95.5, 19], [90, 35.6], [83, 45.4], [75.5, 53.6], [66, 56.6], [50, 55.6], [30, 55], [0, 55], [-30, 55], [-50, 55.6], [-66, 57], [-76, 54.6], [-82, 47], [-88.5, 39], [-93, 28], [-96.4, 16.6], [-97, 0], [-96.4, -9], [-94.6, -18.2], [-88.6, -30.4], [-78, -41.4], [-65, -47.8], [-50, -49], [-25, -49], [0, -49], [25, -49], [49, -49], [64, -48], [77.6, -41.4], [88, -30.4], [93.6, -19], [96.6, -9]]), 97, 55);
 const FIM = CURVA(S([[102.4, 0], [100.6, 19.4], [95.6, 37.4], [91, 48], [84.4, 60.6], [74, 71], [58, 80], [38, 86.6], [18, 89.4], [0, 90], [-18, 89.4], [-38, 86.6], [-58, 80], [-73, 71.4], [-84, 60.6], [-90, 50], [-95.4, 40.6], [-99.6, 28], [-102.4, 16.6], [-103.6, 0], [-103, -9], [-100.4, -20.8], [-93.6, -33.6], [-83.4, -46.2], [-70.4, -56.6], [-54, -64], [-36.6, -68.6], [-18.4, -71.2], [0, -72], [18.6, -71.2], [36.6, -68.4], [53.4, -64], [69.4, -57], [81.6, -47], [93.4, -34], [99.6, -20.6], [102, -9]]), 102, 72);
@@ -41,6 +42,8 @@ export default {
   ],
   fachada: { cor: '#6b8f4e' }, lonas: PANOS, laminas: VIGAS,
   blocos: [
+    /* (da foto da rua, 28/12/2026) o canto da visitante: sem aterro, a parede de pastilha creme de 7 m entre pilares, com a cerca verde do estacionamento */
+    ...EMVOLTA(RUA, -44, -8, 6, 0.25, (i, L, giro, u, v) => [{ u, v, w: L + 0.2, d: 0.4, h: 6.9, giro, cor: '#b9b08c' }, { u: u + Math.sin(giro * Math.PI / 180) * 0.4, v: v - Math.cos(giro * Math.PI / 180) * 0.4, w: 0.8, d: 0.8, h: 6.4, giro, cor: '#a59c7c' }]), ...MURO([[96, -92], [128, -58], [138, -20]], 2.4, [[0.3, '#8f8b80']], { pilar: [3, '#2f6b4a'] }),
     /* o gramado de dentro da pista do lado norte, as caixas de salto e o tablado azul */
     { u: 62, v: 8, w: 15, d: 40, h: 0.05, y: 0.08, cor: '#5b8a4a' }, { u: 60, v: 25, w: 6, d: 9, h: 0.5, cor: '#7f86ad' }, { u: -65, v: -7, w: 6, d: 4, h: 0.5, cor: '#6a6fa8' }, { u: 80, v: 33.4, w: 3.4, d: 7, h: 0.08, y: 0.12, giro: 40, cor: '#c9c4b8' },
     ...banco(-10, 48.6, 8, '#eeeeea'), ...banco(12, 48.6, 8, '#eeeeea'),

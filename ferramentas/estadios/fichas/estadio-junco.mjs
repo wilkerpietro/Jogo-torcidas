@@ -28,6 +28,7 @@
    AS TORCIDAS (escolha minha): a Força Jovem Guarany no meio da tribuna, com
    apoio no arco de cima e na curva da esquerda; a visitante na curva da
    direita. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZUL = '#2f55c4', AZUL2 = '#2a4db6', CINZA = '#9aa3b0', CINZA2 = '#8f98a6', AMARELO = '#e3b63a', MURO = '#2a3fa6', BRANCO = '#f1f1ed', TERRA = '#a98e6b';
@@ -45,12 +46,12 @@ const PONTA = DEGRAU(AMARELO, AMARELO, { escadaNaBorda: false, mistura: 0 });
 /* o PÓRTICO: três arcos em degraus de caixa (a meia-lua branca), o anel azul no meio de cada um, os quatro pilares e as grades */
 const PU = 6, PV = -93;
 const PORTICO = [
-  ...[-14.7, -4.9, 4.9, 14.7].flatMap((d, i) => [{ u: PU + d, v: PV, w: 1.5, d: 1.2, h: 9 + (i === 1 || i === 2 ? 1 : 0), cor: BRANCO }, { u: PU + d, v: PV - 0.65, w: 0.7, d: 0.2, h: 9 + (i === 1 || i === 2 ? 1 : 0), cor: MURO }]),
+  ...[-14.7, -4.9, 4.9, 14.7].flatMap((d, i) => [{ u: PU + d, v: PV, w: 1.7, d: 1.2, h: 9 + (i === 1 || i === 2 ? 1 : 0), cor: '#e2b838' }, { u: PU + d, v: PV - 0.65, w: 0.5, d: 0.2, h: 9 + (i === 1 || i === 2 ? 1 : 0), cor: '#c23f38' }]),
   ...[-9.8, 0, 9.8].flatMap(d => [
     { u: PU + d, v: PV, w: 8.4, d: 0.5, h: 0.4, y: 5, cor: BRANCO }, { u: PU + d, v: PV, w: 8.2, d: 0.4, h: 1.5, y: 5.4, cor: BRANCO },
     { u: PU + d, v: PV, w: 6.8, d: 0.4, h: 1.2, y: 6.9, cor: BRANCO }, { u: PU + d, v: PV, w: 4.4, d: 0.4, h: 0.8, y: 8.1, cor: BRANCO },
-    { u: PU + d, v: PV - 0.25, w: 1.7, d: 0.15, h: 1.7, y: 5.9, cor: MURO }, { u: PU + d, v: PV - 0.3, w: 0.9, d: 0.15, h: 0.9, y: 6.3, cor: '#cfe0ee' },
-    { u: PU + d, v: PV + 0.2, w: 8.2, d: 0.15, h: 5, cor: '#8f3b3b' }, { u: PU + d, v: PV - 0.1, w: 8.4, d: 0.3, h: 0.35, y: 2.6, cor: MURO }]),
+    { u: PU + d, v: PV - 0.25, w: 1.7, d: 0.15, h: 1.7, y: 5.9, cor: '#c98a7a' }, { u: PU + d, v: PV - 0.3, w: 0.9, d: 0.15, h: 0.9, y: 6.3, cor: '#cfe0ee' },
+    { u: PU + d, v: PV + 0.2, w: 8.2, d: 0.15, h: 4.4, cor: '#c0504a' }, { u: PU + d, v: PV - 0.1, w: 9.6, d: 1.6, h: 0.25, y: 4.5, cor: '#d9dbd6' }]),
   { u: PU, v: PV - 0.3, w: 0.25, d: 6.6, h: 1.1, y: 7, cor: BRANCO, giro: -90, texto: 'ESTÁDIO PLÁCIDO ADERALDO CASTELO', corTexto: '#2c2f3a', textoFace: true, textoLargura: 0.96, textoAltura: 0.42 }
 ];
 
@@ -95,6 +96,9 @@ export default {
   fachada: { cor: MURO },
   refletores: [[-45, 74, 30], [44, 77, 30], [-44, -80, 30], [48, -80, 30]],
   blocos: [
+    /* (das fotos da rua, 28/12/2026) o muro branco encardido em volta do terreno; as bilheterias de cada lado do pórtico, com os óculos */
+    ...MURAR([[-16, -94], [-52, -96], [-70, -76], [-98, -24], [-118, 30], [-128, 52]], 2.8, [[2.8, '#d9d6cc']], { pilar: [7, '#c5c1b6'] }), ...MURAR([[28, -94], [60, -82], [70, -56], [96, -38]], 2.8, [[2.8, '#d9d6cc']], { pilar: [7, '#c5c1b6'] }), ...MURAR([[46, 82], [74, 74], [90, 56], [104, 26], [108, -8]], 3, [[3, '#d3d0c6']], { pilar: [7, '#bdb9ae'] }),
+    ...[-18, 30].flatMap(u => [{ u, v: -92.6, w: 13, d: 4, h: 3, cor: '#e3e1d8' }, { u, v: -94.8, w: 14, d: 3, h: 0.2, y: 3.2, cor: '#c9cdc8' }, ...[-4.5, -1.5, 1.5, 4.5].map(d => ({ u: u + d, v: -94.7, w: 1.1, d: 0.15, h: 1.1, y: 1.1, cor: '#7f8486' }))]),
     /* o prédio branco das cabines, no alto da tribuna: as janelas, a faixa azul embaixo e o telhado azul */
     { u: 0.5, v: -75.2, w: 73, d: 6, h: 13, cor: BRANCO }, { u: 0.5, v: -72.15, w: 68, d: 0.2, h: 1.3, y: 10.6, cor: '#5b6470' },
     { u: 0.5, v: -72.1, w: 73, d: 0.25, h: 1.2, y: 8.6, cor: MURO }, { u: 0.5, v: -75.2, w: 74.4, d: 7.2, h: 0.35, y: 13, cor: MURO },

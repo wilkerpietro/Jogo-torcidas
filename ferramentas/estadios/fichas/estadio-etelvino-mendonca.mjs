@@ -20,6 +20,7 @@
    azul e vermelha, do muro de fora não entraram.
    AS TORCIDAS (escolha minha, sem mapa de setores): a Jovem Tricolor no meio
    da lateral de frente pra tribuna; a visitante atrás do gol do sul. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZUL = '#2d5fb0', VERM = '#c9404f', BRANCO = '#ececea';
@@ -55,6 +56,10 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-45, 56.5, 22], [0, 56.5, 22], [45, 56.5, 22], [-45, -57, 22], [48, -57, 22]],
   blocos: [
+    /* A RUA (fotos da rua, 03/2026): na avenida, o muro branco de listra rosa e listra azul com a portinha azul; por trás dele, as salas da tribuna, uma rosa e uma azul; no pátio do norte, as
+       mesmas listras dão a volta no muro redondo */
+    ...MURAR([[-70, -61], [80, -61]], 3.2, [[1.1, '#e2e2df'], [1.6, '#2a5bb0'], [2.1, '#e2e2df'], [2.6, '#cf7f8d'], [3.2, '#e2e2df']], { portoes: [[0, -61, 5, '#2a5bb0', 2.8], [30, -61, 1.6, '#2a5bb0', 2.3], [-40, -61, 1.6, '#2a5bb0', 2.3]] }),
+    ...[[-9, '#d06f80', 7], [9, '#2a62b8', 7], [3, '#2a62b8', 8.6]].map(([u, cor, h], i) => ({ u, v: -57.4, w: i === 2 ? 3.4 : 8, d: 3.4, h, cor })), ...[-11, -7, 7.4, 11].map(u => ({ u, v: -59.2, w: 1.5, d: 0.2, h: 1.2, y: 4.8, cor: '#dfe6ea' })),
     /* o letreiro no muro branco do fundo do norte, virado pra fora */
     { u: -94.4, v: 0, w: 0.3, d: 26, h: 1.7, y: 2.4, cor: BRANCO, texto: 'O MENDONÇÃO', corTexto: '#1d2c5e', textoFace: true, giro: 180, textoLargura: 0.9, textoAltura: 0.62 },
     /* as três coberturas brancas dos túneis, ao pé do fundo do norte */

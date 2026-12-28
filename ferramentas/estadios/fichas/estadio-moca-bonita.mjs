@@ -28,6 +28,7 @@
      branco atrás.
    AS TORCIDAS (escolhas minhas, sem fonte): a Super Bangu no meio da
    arquibancada do leste; a visitante na curva do sul. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const CIM = '#77767a', CIM2 = '#828185', VM = '#c8372d', AM = '#e3c23a', AZ = '#2f4f9e', BR = '#eeece6';
@@ -76,6 +77,11 @@ export default {
   fachada: { cor: BR },
   refletores: [[65, -43, 26], [-67, 45, 26], [65, 44, 26], [-66, -44, 26]],
   blocos: [
+    /* A RUA (fotos da rua, 2025): o quarteirão inteiro é fechado por um paredão claro de uns 5 m, com o alto manchado e as telhas em bico; no canto da visitante, a torre estreita de
+       concreto, o portão vermelho e o trecho de mural, aqui em faixas lisas de cor */
+    ...MURAR([[-92, 76.8], [40, 75.4]], 5, [[3.9, '#ece4d6'], [4.05, '#b5453c'], [5, '#8d887c']], { pilar: [14, '#d9d1c2'], portoes: [[-80, 76.6, 7, '#a83a34', 3.6]] }), ...PAINEIS([-90, 76.8], [38, 75.4], { n: 44, y: 5, h: 0.5, vao: 0.5, cor: '#7d786d', esp: 0.4 }),
+    ...MURAR([[-93.4, 66], [-93.4, -44], [-90, -58]], 4, [[4, '#e9e2d6']], { pilar: [12, '#d5cec0'], portoes: [[-93.4, -50, 5, '#a83a34', 3.4]] }), { u: -92.4, v: -43.6, w: 2.6, d: 2, h: 9.4, cor: '#a9a49a', casco: false, arredores: false },
+    ...MURAR([[-88, -64.6], [104, -64.6]], 5, [[3.4, '#efe8da'], [5, '#d5cdbd']], { pilar: [16, '#ddd5c6'], portoes: [[0, -64.6, 7, '#8f3a34', 3.6]] }), ...PAINEIS([-84, -64.9], [-44, -64.9], { n: 9, y: 0.4, h: 2.8, vao: 0.06, cores: ['#2b2b2d', '#c9c4ba', '#8f3a34', '#c9803a', '#2b2b2d'], esp: 0.3, mais: { casco: false, arredores: false } }),
     /* as placas de publicidade pretas, baixas, rente ao campo: no lado leste e atrás dos dois gols (as aéreas do dono) */
     { u: 0, v: -38, w: 112, d: 0.4, h: 0.9, cor: '#16171a' }, { u: 57.5, v: 0, w: 0.4, d: 60, h: 0.9, cor: '#16171a' }, { u: -57.5, v: 0, w: 0.4, d: 60, h: 0.9, cor: '#16171a' },
     /* os bancos de reserva de cadeira azul com a marquise branca, ao pé do muro da social */
