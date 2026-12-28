@@ -3649,6 +3649,9 @@ let escalaDoTabuleiro = () => 1;
     {maoD:'ombroD', cotoveloD:'ombroD', maoE:'ombroE', cotoveloE:'ombroE', pescoco:'tronco', cabeca:'tronco', pelvis:'tronco',
      quadrilD:'tronco', joelhoD:'tronco', peD:'tronco', quadrilE:'tronco', joelhoE:'tronco', peE:'tronco'},
     {}];
+  /* (sem placa de vídeo, com a câmera da briga na altura do olho: na multidão a perna balança inteira, do quadril, em vez de ficar parada) */
+  const JUNTA_COM_PERNAS = {maoD:'ombroD', cotoveloD:'ombroD', maoE:'ombroE', cotoveloE:'ombroE', pescoco:'tronco', cabeca:'tronco', pelvis:'tronco',
+    joelhoD:'quadrilD', peD:'quadrilD', joelhoE:'quadrilE', peE:'quadrilE'};
   let simplificador = null, simplificadorPedido = false;
   function pedirSimplificador(){
     if(simplificadorPedido) return;
@@ -3791,7 +3794,7 @@ void main() {`)
     let idx = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({length:pos.count}, (_, k) => k);
     if(c.nivel.org) idx = soldado(pos, zo, idx);
     const P = pos.array instanceof Float32Array ? pos.array : Float32Array.from(pos.array);
-    let fino = idx;
+    let fino = idx, nCabeca = 0;
     try{
       /* A CABEÇA SE AFINA À PARTE (22/12/2026, "os cabelos bugaram"): o cabelo
          fica a uns 2 cm do couro, e o erro que serve pro corpo deixava o couro
@@ -3805,7 +3808,7 @@ void main() {`)
       }
       const menos = (l, tri, erro) => l.length ? simplificador.simplify(Uint32Array.from(l), P, 3, Math.min(l.length, tri * 3), erro)[0] : [];
       const h = menos(daCabeca, CABECA_TRI[nivel].tri, CABECA_TRI[nivel].erro * ESCALA_ERRO(P)), c0 = menos(doCorpo, PECAS_TRI[nivel].tri * (cfg.pecasTri || 1), E);
-      fino = new Uint32Array(h.length + c0.length); fino.set(h); fino.set(c0, h.length);
+      fino = new Uint32Array(h.length + c0.length); fino.set(h); fino.set(c0, h.length); nCabeca = h.length;
     }catch(err){ console.warn('boneco de peças: '+(err && err.message)); return null; }
     if(!fino || fino.length < 9) return null;
     /* A ESTÁTUA PELA GRADE (22/12/2026): as emendas da roupa seguram o
@@ -3813,16 +3816,19 @@ void main() {`)
        boneco pequeno na tela (15 pontos de altura, 12 cm por ponto) junta
        os cantos que caem no mesmo cubo de 5 cm; a zona de cada triângulo
        é a de antes de juntar, e a roupa continua a dele */
+    /* (`cfg.grade`, do modo sem placa de vídeo: a mesma grade, mais fina, no corpo dos bonecos de peças que andam. A cabeça fica de fora, que
+       nela o penteado se desmancha) */
     let zonas = null;
-    if(nivel === 2){
+    const cubo = nivel === 2 ? (cfg.grade ? 0.075 : 0.05) : (cfg.grade || 0), daCab = nivel === 2 ? 0 : nCabeca;
+    if(cubo){
       const cubos = new Map(), de = i => {
-        const k = (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/0.05) + '|' + Math.floor(P[i*3+1]/0.05) + '|' + Math.floor(P[i*3+2]/0.05);
+        const k = (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/cubo) + '|' + Math.floor(P[i*3+1]/cubo) + '|' + Math.floor(P[i*3+2]/cubo);
         if(!cubos.has(k)) cubos.set(k, i);
         return cubos.get(k);
       };
       const I = [], vistos = new Set(); zonas = [];
       for(let t = 0; t + 2 < fino.length; t += 3){
-        const a = de(fino[t]), b = de(fino[t+1]), d = de(fino[t+2]);
+        const f = t < daCab ? i => i : de, a = f(fino[t]), b = f(fino[t+1]), d = f(fino[t+2]);
         if(a === b || b === d || a === d) continue;
         const k = [a, b, d].sort((x, y) => x - y).join('|');
         if(vistos.has(k)) continue;
@@ -3831,7 +3837,7 @@ void main() {`)
       fino = I;
     }
     const nomeDe = new Map(sk.bones.map((b, k) => [b.name, k]));
-    const grupo = sk.bones.map((b, k) => { const pai = JUNTA_COM[nivel][b.name]; return pai != null && nomeDe.has(pai) ? nomeDe.get(pai) : k; });
+    const grupo = sk.bones.map((b, k) => { const pai = (nivel === 1 && cfg.grade ? JUNTA_COM_PERNAS : JUNTA_COM[nivel])[b.name]; return pai != null && nomeDe.has(pai) ? nomeDe.get(pai) : k; });
     c._grupoDaCabeca = nomeDe.has('cabeca') ? grupo[nomeDe.get('cabeca')] : -1;
     const peso = new Float32Array(sk.bones.length), tris = [];
     for(let t = 0; t + 2 < fino.length; t += 3){
@@ -3984,7 +3990,7 @@ void main() {`)
     for(const v of q.vars) porNaFamilia(v.chave, c, v.vid, q.hk, q.rk, nivel);
     c.junto.visible = false;
     /* (a sombra da multidão é uma malha só, e só de quem está no nível de perto; o anel do lado fica com quem está de pé inteiro) */
-    if(nivel < 1) porSombra(c);
+    if(nivel < 1 || cfg.grade) porSombra(c);
     c.sombra.visible = false; c._emPecas = true;
     if(c.anel) c.anel.visible = false;
     if(c.anelFundo) c.anelFundo.visible = false;
@@ -4194,7 +4200,7 @@ void main() {`)
           const q = pos(d.x, d.y, d);
           ds.push((q.x - camX) * (q.x - camX) + (q.z - camZ) * (q.z - camZ));
         }
-        if(ds.length > cfg.tetoFiguras){ ds.sort((a, b) => a - b); raioFig2 = ds[cfg.tetoFiguras - 1]; raioPec2 = ds[Math.min(ds.length - 1, cfg.tetoFiguras + PECAS_PERTO - 1)]; }
+        if(ds.length > cfg.tetoFiguras){ ds.sort((a, b) => a - b); raioFig2 = ds[cfg.tetoFiguras - 1]; raioPec2 = ds[Math.min(ds.length - 1, cfg.tetoFiguras + (cfg.pecasPerto || PECAS_PERTO) - 1)]; }
       }
     }
     const animar = (d, i, pm) => {

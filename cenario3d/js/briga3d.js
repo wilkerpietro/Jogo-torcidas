@@ -106,7 +106,7 @@ let QUALIDADE = PROC ? 'processador' : FIXA ? PARAM.get('qualidade') : (() => {
 })();
 const comSombra = () => PROC || NIVEIS.indexOf(QUALIDADE) >= 3;
 /* quantos bonecos inteiros por nível: os mais perto do meio da câmera; o resto da multidão em peças, com a pose de cada um */
-const FIGURAS = { multidao: 45, minima: 28, processador: 16 };
+const FIGURAS = { multidao: 45, minima: 28, processador: 9 };      // (sem placa eram 16, com a câmera a 7 m do líder; a que mostra o bonde todo fica a uns 19)
 const CENAS_3D = /^(rua|bar|sede|subsede|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
 
 const ligado = () => {
@@ -962,7 +962,7 @@ function registrarArredores(id, f, T) {
 function criarPalco(B, motor) {
   let montado = false, renderer = null, tela = null, cvJogo = null;
   const cena = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 330 * M), camera = cam;
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, (PROC ? 175 : 330) * M), camera = cam;
   /* (o anel do horizonte: só nas cenas com o bairro em volta) */
   const fundoLonge = horizonte(285 * M); fundoLonge.grupo.visible = false; cena.add(fundoLonge.grupo);
   const hemi = new THREE.HemisphereLight('#b8c8d8', '#4a4036', 1.6);
@@ -1143,7 +1143,7 @@ void main() {
     cena.fog = new THREE.Fog(fundo, (noite ? 22 : 45) * M, (noite ? 70 : 150) * M);
     if (VISUAL_NOVO) {
       /* (a névoa de distância, da cor do horizonte; de dia o céu de foto no fundo e refletindo) */
-      cena.fog = new THREE.FogExp2(noite ? '#0b0f16' : tarde ? '#d6c7b6' : '#c3cfdb', (noite ? 0.016 : 0.0065) / M);
+      cena.fog = new THREE.FogExp2(noite ? '#0b0f16' : tarde ? '#d6c7b6' : '#c3cfdb', (noite ? 0.016 : PROC ? 0.0088 : 0.0065) / M);      // (sem placa, mais fechada: o que está a mais de 175 m não se desenha)
       if (!noite && ceu) cena.background = ceu;
       cena.environment = noite ? null : ceuEnv;
       CEU.forca.value = !noite && ceuEnv ? 0.4 : 0;
@@ -1469,7 +1469,7 @@ void main() {
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
   }
-  bonecosDoNivel(); if (PROC) B.cfg.nivelLeve = true;
+  bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.45; B.cfg.grade = 0.04; B.cfg.pecasPerto = 6; }
 
   /* ---------- a tela → o tabuleiro ---------- */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
