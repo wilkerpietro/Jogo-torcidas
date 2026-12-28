@@ -24,7 +24,7 @@ import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 const FOLHA = new URL('../img/texturas/pirotecnia/fumaca.webp', import.meta.url).href;
 let folha = null;
 const cel = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
-const MAXF = cel ? 420 : 900, MAXG = cel ? 1600 : 4200, CORTE = cel ? 0.6 : 1;
+const MAXF0 = cel ? 420 : 900, MAXG0 = cel ? 1600 : 4200, CORTE0 = cel ? 0.6 : 1;
 const az = (a, b) => a + Math.random() * (b - a), PI2 = Math.PI * 2;
 const lin = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
@@ -40,8 +40,8 @@ const MISTURA = { transparent: true, depthWrite: false, blending: THREE.CustomBl
 const VS_FUMACA = `attribute vec4 lugar; attribute vec4 cor; attribute vec3 jeito; attribute vec3 brasa; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA;
 void main(){ float c = cos(jeito.x), s = sin(jeito.x); vec2 q = position.xy; vec4 mv = modelViewMatrix * vec4(lugar.xyz, 1.0); mv.xy += mat2(c, s, -s, c) * q * lugar.w; gl_Position = projectionMatrix * mv;
   float t = jeito.y; vUv = (vec2(mod(t, 4.0), 1.0 - floor(t / 4.0)) + q * .5 + .5) / vec2(4.0, 2.0); vQ = q; vCor = cor; vBrasa = brasa; vA = jeito.x; }`;
-const FS_FUMACA = `uniform sampler2D folha; uniform vec3 ceu; uniform vec3 sol; uniform vec2 rumo; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA;
-void main(){ vec4 t = texture2D(folha, vUv); float a = t.a * vCor.a * smoothstep(1.0, .8, max(abs(vQ.x), abs(vQ.y))); if (a < .004) discard;
+const FS_FUMACA = `uniform sampler2D folha; uniform sampler2D prof; uniform vec3 tela; uniform vec3 ceu; uniform vec3 sol; uniform vec2 rumo; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA;
+void main(){ if (tela.z > .5 && gl_FragCoord.z > texture2D(prof, gl_FragCoord.xy / tela.xy).r) discard; vec4 t = texture2D(folha, vUv); float a = t.a * vCor.a * smoothstep(1.0, .8, max(abs(vQ.x), abs(vQ.y))); if (a < .004) discard;
   float c = cos(vA), s = sin(vA); vec2 L = vec2(c * rumo.x + s * rumo.y, -s * rumo.x + c * rumo.y); float baixo = 1.0 - t.r * .8;
   float luz = (max(L.y, 0.0) * t.r + max(-L.y, 0.0) * baixo + max(L.x, 0.0) * t.g + max(-L.x, 0.0) * t.b) / (abs(L.x) + abs(L.y) + .001);
   luz = smoothstep(.04, .95, luz); vec3 k = vCor.rgb * (ceu * (.42 + .58 * luz) + sol * luz * 1.5) + (vCor.rgb * .92 + .06) * vBrasa * (.35 + .65 * luz);
@@ -59,10 +59,12 @@ void main(){ vec2 q = vec2(vQ.x, max(abs(vQ.y) - vL, 0.0)); float r = length(q);
   #include <colorspace_fragment>
   gl_FragColor = vec4(gl_FragColor.rgb * vCor.a, min(1.0, miolo * .9 + halo * .25) * vCor.a); }`;
 
-export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', sol = '#fff2dc', rumo = [-0.5, 0.86], acesa = 1 } = {}) {
+export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', sol = '#fff2dc', rumo = [-0.5, 0.86], acesa = 1, leve = false } = {}) {
+  /* (`leve`: o aparelho sem placa de vídeo. Menos tufos, maiores, e menos faísca) */
+  const MAXF = leve ? 230 : MAXF0, MAXG = leve ? 1100 : MAXG0, CORTE = leve ? .42 : CORTE0, GORDO = leve ? 1.22 : 1;
   if (!folha) { folha = new THREE.TextureLoader().load(FOLHA); folha.colorSpace = THREE.NoColorSpace; folha.generateMipmaps = true; folha.anisotropy = 2; }
   const grupo = new THREE.Group(); grupo.name = 'pirotecnia';
-  const mf = new THREE.ShaderMaterial({ vertexShader: VS_FUMACA, fragmentShader: FS_FUMACA, uniforms: { folha: { value: folha }, ceu: { value: new THREE.Color(ceu) }, sol: { value: new THREE.Color(sol) }, rumo: { value: new THREE.Vector2(...rumo) } }, ...MISTURA });
+  const mf = new THREE.ShaderMaterial({ vertexShader: VS_FUMACA, fragmentShader: FS_FUMACA, uniforms: { prof: { value: null }, tela: { value: new THREE.Vector3(1, 1, 0) }, folha: { value: folha }, ceu: { value: new THREE.Color(ceu) }, sol: { value: new THREE.Color(sol) }, rumo: { value: new THREE.Vector2(...rumo) } }, ...MISTURA });
   const mg = new THREE.ShaderMaterial({ vertexShader: VS_FOGO, fragmentShader: FS_FOGO, ...MISTURA });
   const F = malha(MAXF, { lugar: 4, cor: 4, jeito: 3, brasa: 3 }, mf), G = malha(MAXG, { lugar: 4, cor: 4, vel: 4 }, mg); F.renderOrder = 20; G.renderOrder = 21; grupo.add(F, G);
   let tufos = [], graos = [], bocas = [], T = 0; const luzes = [], v3 = new THREE.Vector3(), olho = new THREE.Vector3(0, 1, 0);
@@ -137,7 +139,7 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
     }
     tufos = tufos.filter(p => p.t < p.vida); tufos.sort((a, b) => b.f - a.f);
     { const { lugar, cor, jeito, brasa } = F.B; let i = 0; for (const p of tufos) {
-      lugar.setXYZW(i, p.x * M, p.y * M, p.z * M, p.r * M * 1.25); const g = Math.min(1, p.t / p.vida * 1.1) * .22; cor.setXYZW(i, p.c[0] + (.55 - p.c[0]) * g, p.c[1] + (.55 - p.c[1]) * g, p.c[2] + (.57 - p.c[2]) * g, p.al); jeito.setXYZ(i, p.ang, p.q, 0);
+      lugar.setXYZW(i, p.x * M, p.y * M, p.z * M, p.r * M * 1.25 * GORDO); const g = Math.min(1, p.t / p.vida * 1.1) * .22; cor.setXYZW(i, p.c[0] + (.55 - p.c[0]) * g, p.c[1] + (.55 - p.c[1]) * g, p.c[2] + (.57 - p.c[2]) * g, p.al); jeito.setXYZ(i, p.ang, p.q, 0);
       let l = 0; for (let j = 0; j < luzes.length; j += 5) { const dx = p.x - luzes[j], dy = p.y - luzes[j + 1], dz = p.z - luzes[j + 2], R = luzes[j + 4]; l += luzes[j + 3] / (1 + (dx * dx + dy * dy + dz * dz) / (R * R) * 6); } l = Math.min(.9, l * .42) * acesa; brasa.setXYZ(i, l, l * .74, l * .42); i++; }
       F.geometry.instanceCount = i; for (const a of [lugar, cor, jeito, brasa]) a.needsUpdate = true; F.visible = i > 0; }
     let n = 0; const { lugar, cor, vel } = G.B;
@@ -148,7 +150,7 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
     graos = graos.filter(p => p.t < p.vida); G.geometry.instanceCount = n; for (const a of [lugar, cor, vel]) a.needsUpdate = true; G.visible = n > 0;
   }
   const limpar = () => { tufos = []; graos = []; bocas = []; F.geometry.instanceCount = G.geometry.instanceCount = 0; };
-  return { grupo, fumaca, chafariz, cometa, leque, bomba, quadro, limpar, fim: () => { limpar(); grupo.removeFromParent(); F.geometry.dispose(); G.geometry.dispose(); mf.dispose(); mg.dispose(); },
+  return { grupo, malhaFumaca: F, malhaFogo: G, fumaca, chafariz, cometa, leque, bomba, quadro, limpar, fim: () => { limpar(); grupo.removeFromParent(); F.geometry.dispose(); G.geometry.dispose(); mf.dispose(); mg.dispose(); },
     luz(c, s, forte) { mf.uniforms.ceu.value.set(c); mf.uniforms.sol.value.set(s); if (forte != null) acesa = forte; }, get vivo() { return bocas.length + tufos.length + graos.length > 0; }, get conta() { return { tufos: tufos.length, graos: graos.length, bocas: bocas.length }; } };
 }
 
@@ -166,7 +168,7 @@ const claro = c => { const k = new THREE.Color(c || '#888'); return .299 * k.r +
 const vivas = L => { const s = [...new Set(L.filter(Boolean).map(c => c.toLowerCase()))]; return s.length ? s : ['#c81a2a']; };
 export function pirotecniaDoJogo(cena, J, D, O = {}) {
   if (!J || !J.assistir || !D || !D.faixas || !J.setores) return null;
-  const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: O.M || 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12], ...(O.luz || {}) }); cena.add(P.grupo);
+  const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: O.M || 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12], ...(O.luz || {}), leve: !!O.leve }); cena.add(P.grupo);
   const lista = (J.festa && J.festa.lista) || [], tem = id => lista.includes(id), agenda = []; let t = 0, ant = performance.now(), gol = 0;
   const em = (s, f) => agenda.push([t + s, f]), lados = [];
   for (const [sid, b] of Object.entries(J.setores)) {

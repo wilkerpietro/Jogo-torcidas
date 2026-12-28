@@ -54,3 +54,9 @@ Levantamento pedido pela sessão principal. A conversa foi relida desde 25/12, e
 2. Montar o estádio enquanto a tela de antes do jogo está aberta.
 3. Refazer o pedido de uma linha pro motor.
 4. Depois: a noite, o público previsto e as festas em 3D dentro do estádio.
+
+## Atualização, 21:35 UTC
+
+- O **modo sem placa do estádio por dentro está pronto** (números em `estadio-por-dentro-3d.md`): de 15 a 22 quadros por segundo na vista principal dos três estádios mais pesados. Os itens que o davam como pendente, em 1, 3, 5 e 6, ficam
+  resolvidos, menos a vista junto da torcida, o girar da câmera e a espera de 5 s.
+- O `estadio_por_dentro_3d.patch` foi refeito e aplica no ramo do jogo de agora. Os dois pedidos velhos foram apagados.
