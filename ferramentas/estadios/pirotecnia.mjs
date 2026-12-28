@@ -1,0 +1,65 @@
+/* O ESPAÇO DA PIROTECNIA (dono, 28/12/2026: "Mande cada estádio dedicar um espaço pra pirotecnia pra cada escalão e visitante"; o pedido inteiro, da sessão dos modelos, está em
+   docs/secoes/pedido-espaco-da-pirotecnia.md; quem usa é cenario3d/js/pirotecnia3d.js; quem confere, ferramentas/pirotecnia/conferir_espacos.mjs).
+   `espacos(ficha, cena, s, reusa)` acha, na beira do campo, uma linha reta pra cada um dos seis setores: no chão, entre a linha do campo e a arquibancada, na frente da torcida, a 3 m ou mais da
+   faixa, longe de trave, rede, banco, túnel, bloco e posto da PM, e 2 m ou mais uma da outra. `ficha` é a completa (com a beira do campo e a rua); `cena`, os marcadores em px; `s`, px por metro;
+   `reusa`, os espaços já marcados em outra versão do mesmo estádio (o Maracanã do Fla × Flu usa a mesma imagem), que valem mais que um lugar novo.
+   Se só não couber por causa de placa, tapete, maca ou câmera (peças minhas, soltas), elas saem dali: vêm em `saem`. `ficha.pirotecnia: { setor: [u, v, comprimento, rumo] }` manda no lugar à mão. */
+import { PECAS } from '../../cenario3d/dados/pecas3d/_catalogo.js';
+import { naArquibancada, raioDe } from './estadio_lowpoly.mjs';
+const RAD = Math.PI / 180, SOLTAS = /^(placa_|tapete_jogo|carrinho_maca|camera_tv|painel_entrevista|material_treino|pedestal_bola)/, FORA = /^(guarda_corpo|bola$|trave_|corrimao)/, W0 = 3072, H0 = 2048;
+export const SETORES = ['mandante1', 'mandante2', 'mandante3', 'visitante1', 'visitante2', 'visitante3'];
+const FUNDO = 1.5, noArco = (a, d, e) => ((a - d) % 360 + 360) % 360 <= ((e - d) % 360 + 360) % 360, difA = (a, b) => { const x = ((a - b) % 360 + 540) % 360 - 180; return x; };
+const aoSeg = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(p[0] - a[0] - x * k, p[1] - a[1] - y * k); };
+const segSeg = (A, B) => { const l = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); if (l(A.a, A.b, B.a) !== l(A.a, A.b, B.b) && l(B.a, B.b, A.a) !== l(B.a, B.b, A.b)) return 0; return Math.min(aoSeg(A.a, B.a, B.b), aoSeg(A.b, B.a, B.b), aoSeg(B.a, A.a, A.b), aoSeg(B.b, A.a, A.b)); };
+/* a volta do campo a `e` metros da linha (o canto em quarto de círculo): o ponto, o lado do campo e o rumo */
+function volta(c, l, e, passo = 1.2) { const a = c / 2, b = l / 2, r = e, o = []; const reta = (p, q, n) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / passo)); for (let i = 0; i <= k; i++) o.push({ p: [p[0] + (q[0] - p[0]) * i / k, p[1] + (q[1] - p[1]) * i / k], n }); };
+  const arco = (cx, cy, g) => { const k = Math.max(2, Math.round(r * Math.PI / 2 / passo)); for (let i = 1; i < k; i++) { const t = (g + 90 * i / k) * RAD; o.push({ p: [cx + r * Math.cos(t), cy + r * Math.sin(t)], n: [-Math.cos(t), -Math.sin(t)] }); } };
+  reta([a + e, -b], [a + e, b], [-1, 0]); arco(a, b, 0); reta([a, b + e], [-a, b + e], [0, -1]); arco(-a, b, 90); reta([-a - e, b], [-a - e, -b], [1, 0]); arco(-a, -b, 180); reta([-a, -b - e], [a, -b - e], [0, 1]); arco(a, -b, 270); return o; }
+export function espacos(ficha, cena, s, reusa = [], larg = W0, alt = H0) {
+  const uv = p => [(p[0] - larg / 2) / s, (alt / 2 - p[1]) / s], px = p => [Math.round((larg / 2 + p[0] * s) * 10) / 10, Math.round((alt / 2 - p[1] * s) * 10) / 10], cp = ficha.campo || {}, c = cp.c || 105, l = cp.l || 68;
+  const frente = []; for (let i = 0; i < cena.frente.length; i += 2) if (!(cena.frenteSem || []).includes(i / 2)) frente.push(uv([cena.frente[i], cena.frente[i + 1]])); else frente.push(null);
+  const setor = {}; for (const k of SETORES) { const f = cena.faixas[k]; if (!f) continue; const d = uv(f.de), a = uv(f.ate), m = uv([f.x, f.y]); setor[k] = { de: d, ate: a, f: m, dir: [f.dir[0], -f.dir[1]], a0: Math.atan2(d[1], d[0]) / RAD, a1: Math.atan2(a[1], a[0]) / RAD, am: Math.atan2(m[1], m[0]) / RAD }; }
+  /* o que está no chão da beira */
+  const fixos = [], soltos = [], caixa = (l, u, v, a, b, g, i) => l.push({ u, v, a: a + 0.25, b: b + 0.25, c: Math.cos(g * RAD), s: Math.sin(g * RAD), i });
+  for (const b of ficha.blocos || []) if (!b.cobertura && !b.pirotecnia && (b.y || 0) < 2.3 && b.h > 0.12 && Math.abs(b.u) < c / 2 + 32 && Math.abs(b.v) < l / 2 + 32) caixa(fixos, b.u, b.v, b.w / 2, b.d / 2, b.giro || 0);
+  (ficha.pecas || []).forEach(([nome, u, v, g, o], i) => { const P = PECAS[nome]; if (!P || FORA.test(nome) || (o && o.y > 2.3) || Math.abs(u) > c / 2 + 32 || Math.abs(v) > l / 2 + 32) return; const e = (o && o.escala) || 1; caixa(SOLTAS.test(nome) ? soltos : fixos, u, v, P.comp / 2 * e, P.larg / 2 * e, g || 0, i); });
+  for (const g of [1, -1]) caixa(fixos, g * (c / 2 + 1.4), 0, 1.7, 4.5, 0);
+  for (const p of [...(cena.pmPostos || []), ...(cena.entradas || [])]) { const q = uv([p.x, p.y]); caixa(fixos, q[0], q[1], 1.6, 1.6, 0); }
+  const bate = (q, x, y) => { const du = x - q.u, dv = y - q.v; return Math.abs(du * q.c + dv * q.s) < q.a && Math.abs(-du * q.s + dv * q.c) < q.b; };
+  /* o ALAMBRADO corre pela beira de dentro do primeiro anel (o gerador o desenha ali): dali pra trás é a pista ou a geral, que só serve quando do lado do campo a faixa fica a mais de 14 m. 1: do lado do campo; -1: atrás; 0: em cima dela */
+  const anel = (ficha.aneis || [])[0], ladoDaGrade = (x, y) => { if (!anel) return 1; const a = Math.atan2(y, x) / RAD, t = anel.trechos.find(t => !(t.tipo === 'vazio' || (t.tipo === 'passagem' && t.alt > 1)) && (t.ate - t.de >= 359.9 || noArco(a, t.de, t.ate))); if (!t) return 1; const d = Math.hypot(x, y) - raioDe((a + 360) % 360, t.dentro || anel.dentro); return d < -0.2 ? 1 : d > 0.3 ? -1 : 0; };
+  /* (o que há em cada quadradinho de 25 cm do chão, guardado: 2 não serve, 1 livre, ou a lista das peças soltas) */
+  const chao = new Map(), noChao = (x, y) => { const X = Math.round(x / 0.25), Y = Math.round(y / 0.25), k = X * 4096 + Y; let v = chao.get(k); if (v === undefined) { x = X * 0.25; y = Y * 0.25; v = (Math.abs(x) < c / 2 + 0.2 && Math.abs(y) < l / 2 + 0.2) || fixos.some(f => bate(f, x, y)) || !ladoDaGrade(x, y) || naArquibancada(ficha, x, y) ? 2 : soltos.filter(f => bate(f, x, y)).map(f => f.i); chao.set(k, v); } return v; };
+  /* o retângulo de `L` por 1,5 m em volta da linha: null se não serve; senão as peças soltas que teriam de sair */
+  const serve = (p, n, L, F = FUNDO) => { const t = [-n[1], n[0]], saem = new Set(), lado = ladoDaGrade(p[0], p[1]); saem.atras = lado < 0; for (let x = -L / 2; x <= L / 2 + 0.01; x += L / Math.ceil(L / 0.8)) for (const y of [-F / 2, 0, F / 2]) { const q = [p[0] + t[0] * x + n[0] * y, p[1] + t[1] * x + n[1] * y];
+      const v = noChao(q[0], q[1]); if (v === 2 || ladoDaGrade(q[0], q[1]) !== lado) return null; for (const f of v) saem.add(f); }
+    return saem; };
+  const longe = (a, b) => { let d = 1e9; for (let i = 0; i < frente.length; i++) { const p = frente[i], q = frente[(i + 1) % frente.length]; if (p) d = Math.min(d, q ? segSeg({ a, b }, { a: p, b: q }) : aoSeg(p, a, b)); } return d; };
+  /* (uma atrás da outra, o fogo de trás sai por cima da da frente: só quando lado a lado não cabe) */
+  const atras = (f, q) => { if (f.n[0] * q.n[0] + f.n[1] * q.n[1] < 0.6) return 0; const t = Math.abs((q.p[0] - f.p[0]) * -f.n[1] + (q.p[1] - f.p[1]) * f.n[0]), cobre = (f.L + q.L) / 2 - t; return cobre > 0.5 ? 12 + cobre * 2 : 0; };
+  const pistas = []; for (let e = 0.5; e <= 46; e += e < 0.6 ? 0.2 : e < 4 ? 0.3 : e < 15 ? 0.8 : 1.6) pistas.push(...volta(c, l, e).map(q => ({ ...q, e })));
+  const casa = SETORES.slice(0, 3).filter(k => setor[k]), dentro = (k, p, folga = 0) => { const S = setor[k], a = Math.atan2(p[1], p[0]) / RAD; return noArco(a, S.a0 - folga, S.a1 + folga); };
+  const candidatos = k => { const S = setor[k], vis = k[0] === 'v', comps = vis ? [14, 11, 8.1] : [20, 16, 12.1], outros = [...casa.filter(x => x !== k), ...(vis ? [] : ['visitante1'].filter(x => setor[x]))], o = [], POR = globalThis.POR_QUE, nao = m => { if (POR) { (POR[k] = POR[k] || {})[m] = (POR[k][m] || 0) + 1; } };
+    const poe = (p, n, L, bonus = 0) => { const dBeira = Math.max(Math.abs(p[0]) - c / 2, Math.abs(p[1]) - l / 2); const d = aoSeg(p, S.de, S.ate); if (d < 3.1 || d > 13.8 || (p[0] - S.f[0]) * S.dir[0] + (p[1] - S.f[1]) * S.dir[1] <= 0) return nao(d < 3.1 ? 'perto da faixa' : d > 13.8 ? 'longe da faixa' : 'atras'); const t = [-n[1], n[0]], a = [p[0] - t[0] * L / 2, p[1] - t[1] * L / 2], b = [p[0] + t[0] * L / 2, p[1] + t[1] * L / 2];
+      const na = [a, p, b].filter(q => outros.some(x => dentro(x, q))).length; if (na) return nao('na frente de outra torcida'); let F = FUNDO, saem = serve(p, n, L); if (!saem) saem = serve(p, n, L, F = 0.9); if (!saem) saem = serve(p, n, L, F = 0.7); if (!saem && dBeira < 0.6) saem = serve(p, n, L, F = 0.5); if (!saem) return nao('bate em algo ' + (globalThis.BATEU || '')); const df = longe(a, b); if (df < (F < 1 ? 0.6 : 1)) return nao('perto da arquibancada');
+      const fora = [a, b].filter(q => !dentro(k, q)).length, ida = Math.abs(difA(Math.atan2(p[1], p[0]) / RAD, S.am)) * RAD * Math.hypot(p[0], p[1]);
+      o.push({ a, b, p, n, L, F, atras: saem.atras, saem: [...saem], custo: (saem.atras ? 30 : 0) + /* (na imagem que serve a vários jogos, lugar novo só quando nenhum dos já marcados serve, e longe deles) */ (reusa.length && !bonus ? 12 + (reusa.some(r => segSeg({ a, b }, r) < 3 || atras(r, { p, n, L }) > 0) ? 60 : 0) : 0) + (F < 1 ? 15 + (0.9 - F) * 40 : 0) + ida * 0.7 + Math.abs(df - 4.2) * 0.8 + /* (a menos de 2,6 m da grade só onde a beira do campo é estreita) */ (df < 2.6 ? 25 + (2.6 - df) * 6 : 0) + fora * 5 + saem.size * 1.2 + (comps[0] - L) * 0.7 - bonus }); };
+    for (const r of reusa) if (r.L >= (vis ? 8 : 12)) poe(r.p, r.n, r.L, 34);
+    for (const q of pistas) { if (Math.abs(difA(Math.atan2(q.p[1], q.p[0]) / RAD, S.am)) > 60) continue; for (const L of comps) poe(q.p, q.n, L); }
+    /* (de cada trecho de 1,2 m, só o melhor de cada comprimento: os vizinhos quase iguais só faziam a conta demorar) */
+    const vistos = new Set(); return o.sort((x, y) => x.custo - y.custo).filter(q => { const i = Math.round(q.p[0] / 1.2) + '|' + Math.round(q.p[1] / 1.2) + '|' + (q.L > 100 ? 0 : q.L); if (vistos.has(i)) return false; vistos.add(i); return true; }).slice(0, 260); };
+  const mao = ficha.pirotecnia || {}, C = {}; for (const k of SETORES) if (setor[k]) { if (mao[k]) { const [u, v, L, g] = mao[k], n = [Math.cos(g * RAD), Math.sin(g * RAD)], t = [-n[1], n[0]]; C[k] = [{ p: [u, v], n, L, a: [u - t[0] * L / 2, v - t[1] * L / 2], b: [u + t[0] * L / 2, v + t[1] * L / 2], saem: [...(serve([u, v], n, L) || [])], custo: 0 }]; } else C[k] = candidatos(k); }
+  const erros = SETORES.filter(k => setor[k] && !C[k].length), ks = SETORES.filter(k => C[k] && C[k].length).sort((x, y) => C[x].length - C[y].length), DIST = 2.12; let melhor = null, passos = 0;
+  /* a combinação mais barata em que ninguém fica por cima de ninguém */
+  const resto = ks.map((_, i) => ks.slice(i).reduce((x, k) => x + C[k][0].custo, 0));
+  const vai = (i, feitos, custo) => { if (passos++ > 250000 || (melhor && custo + (resto[i] || 0) >= melhor.custo)) return; if (i === ks.length) { melhor = { custo, l: feitos.slice() }; return; }
+    for (const q of C[ks[i]]) { if (melhor && custo + q.custo + (resto[i + 1] || 0) >= melhor.custo) break; if (feitos.some(f => Math.hypot(f.p[0] - q.p[0], f.p[1] - q.p[1]) < (f.L + q.L) / 2 + DIST && segSeg(f, q) < DIST)) continue; const p2 = feitos.reduce((x, f) => x + atras(f, q), 0); if (melhor && custo + q.custo + p2 + (resto[i + 1] || 0) >= melhor.custo) continue; feitos.push(q); vai(i + 1, feitos, custo + q.custo + p2); feitos.pop(); } };
+  vai(0, [], 0);
+  const out = {}, usados = [], saem = new Set(); if (melhor) melhor.l.forEach((q, i) => { out[ks[i]] = { de: px(q.a), ate: px(q.b), dir: [+q.n[0].toFixed(3), +(-q.n[1]).toFixed(3)] }; usados.push({ p: q.p, n: q.n, L: q.L, a: q.a, b: q.b, F: q.F || FUNDO, atras: !!q.atras, setor: ks[i] }); q.saem.forEach(x => saem.add(x)); });
+  return { pirotecnia: out, usados, saem: [...saem], erros: melhor ? erros : [...erros, 'não couberam juntos'] };
+}
+/* O LUGAR MARCADO NO CHÃO, discreto e sem letreiro: um tapete escuro de borracha com três caixas de areia */
+export const chaoDaPirotecnia = usados => usados.flatMap(({ p, n, L, F }) => { const g = Math.atan2(n[1], n[0]) / RAD, t = [-n[1], n[0]], em = (x, y, w, d, h, y0, cor) => ({ u: p[0] + t[0] * x + n[0] * y, v: p[1] + t[1] * x + n[1] * y, w: d, d: w, h, y: y0, giro: g, cor, casco: false, arredores: false, pirotecnia: true });
+  return [em(0, 0, L, (F || FUNDO) - 0.2, 0.03, 0.12, '#33352f'), ...[-L / 2 + 0.7, 0, L / 2 - 0.7].flatMap(x => [em(x, -0.05, 0.9, 0.6, 0.22, 0.12, '#6b5a42'), em(x, -0.05, 0.72, 0.44, 0.24, 0.12, '#bfa97d')])]; });
+/* a ficha sem as peças soltas que estavam no lugar e com o chão marcado */
+export const comPirotecnia = (ficha, saem, usados) => ({ ...ficha, pecas: (ficha.pecas || []).filter((_, i) => !saem.includes(i)), blocos: [...(ficha.blocos || []), ...chaoDaPirotecnia(usados)] });
