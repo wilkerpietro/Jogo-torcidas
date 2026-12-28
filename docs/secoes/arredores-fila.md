@@ -1,17 +1,13 @@
 ## A fila dos arredores (25/12/2026)
 
-**A ordem do dono não muda**: Presidente Vargas (o passo 1 está feito; espera as fotos da rua), Castelão, Maracanã, Mineirão, Beira-Rio, o recorte do Brinco de Ouro, e
-depois os que têm casas do jeito antigo e os outros com ruas de verdade.
-
-**Quais estádios têm arredores realistas** (o dono pediu a lista em 28/12). São 41 dos 94 com ficha. Os outros ficam no mapa padrão.
-- **Os que o dono escolheu em 16/11** (20, mais o Independência): Maracanã, Nilton Santos, São Januário, Mineirão, Arena MRV, Morumbi, Allianz Parque, Neo Química Arena, Vila Belmiro, Beira-Rio, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda,
-  Aflitos, Barradão, Arena Fonte Nova, Arena Castelão e Mangueirão.
-- **Os que entraram pelas fotos de 24/12** ("fachada e arredores com a máxima precisão", 18): Brinco de Ouro, Moisés Lucarelli, Heriberto Hülse, Ressacada, Orlando Scarpelli, Jorge Ismael de Biasi, Maião, OBA, Antônio Accioly, Frasqueirão, Arena das Dunas, Almeidão, Amigão,
-  Castelão de São Luís, Curuzu, Colina, Canindé e Ulrico Mursa.
-- **O Presidente Vargas**, que o dono pôs na fila em 25/12, e **a Serrinha**, por leitura minha: o Goiás estava na lista de 16/11 pelo Serra Dourada, que saiu.
-- **Situação**: casa por casa, Vila Belmiro, Presidente Vargas e Brinco de Ouro; ruas medidas no satélite, Castelão, Maracanã, Mineirão e Beira-Rio. Ainda no mapa padrão: Frasqueirão, Arena das Dunas, Almeidão, Amigão, Castelão de São Luís, Curuzu, Colina, Canindé, Ulrico Mursa e
-  Serrinha. Os outros 24 têm as ruas do mapa, do jeito antigo.
-- **Os avisos abaixo não põem ninguém na fila**: o estádio que não está nesta lista só precisa da cena padrão regravada.
+**Quais estádios têm arredores realistas (a decisão que vale).** O dono, em 28/12: "vamos refazer apenas os arredores escolhidos em 16/11, os demais vai ser somente um arredor padrão pra todos".
+- **Os 21 de 16/11**: Maracanã, Nilton Santos, São Januário, Mineirão, Arena MRV, Independência, Morumbi, Allianz Parque, Neo Química Arena, Vila Belmiro, Beira-Rio, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda, Aflitos, Barradão, Arena Fonte Nova,
+  Arena Castelão e Mangueirão.
+- **Ficam por já estarem feitos**: o Brinco de Ouro (o dono: "se voce ja tiver produzindo, pode deixar") e o Presidente Vargas.
+- **Todos os outros ficam no arredor padrão**, inclusive os das fotos de 24/12 e a Serrinha. Os que tinham as ruas do mapa voltam pro padrão: Heriberto Hülse, Ressacada, Orlando Scarpelli, Moisés Lucarelli, Maião, Jorge Ismael de Biasi, Antônio Accioly, OBA e Serra Dourada.
+- **Casa por casa**: Vila Belmiro, Presidente Vargas e Brinco de Ouro. **Ruas medidas no satélite, faltam as fotos**: Castelão, Maracanã, Mineirão e Beira-Rio.
+- **A fila agora**: Barradão, Arena Fonte Nova, Aflitos, Nilton Santos, São Januário, Arena MRV, Independência, Morumbi, Allianz Parque, Neo Química Arena, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda e Mangueirão.
+- **Os avisos abaixo não põem ninguém na fila**: servem pra quem está nos 21 e pra regravar a cena padrão dos outros.
 
 **Avisados como prontos pela sessão dos estádios** (por dentro e na fachada; as entradas em `entradas-pros-arredores.md`, no ramo `claude/torcidas-estadios`):
 - **Arruda**: valem as marcas do dono, sem mudança.

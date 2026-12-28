@@ -12296,7 +12296,7 @@ window.__ARREDORES = {
  "estadio-brinco-de-ouro": {
   "nome": "Brinco de Ouro",
   "escala": 6.794,
-  "imagem": "img/cenas/arredores_estadio_brinco_de_ouro.webp?v=585a3b15",
+  "imagem": "img/cenas/arredores_estadio_brinco_de_ouro.webp?v=fc0f1efb",
   "largura": 2840,
   "altura": 2216,
   "celula": 8,
@@ -33496,7 +33496,7 @@ window.__ARREDORES = {
  "estadio-presidente-vargas": {
   "nome": "Presidente Vargas",
   "escala": 6.821,
-  "imagem": "img/cenas/arredores_estadio_presidente_vargas.webp?v=4338578e",
+  "imagem": "img/cenas/arredores_estadio_presidente_vargas.webp?v=5c3693b6",
   "largura": 2824,
   "altura": 2232,
   "celula": 8,
@@ -36721,7 +36721,7 @@ window.__ARREDORES = {
  "estadio-castelao": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=766fc829",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=750f0ab7",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -37824,7 +37824,7 @@ window.__ARREDORES = {
  "estadio-maracana": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e8bbb85d",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=eda8055f",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -39887,7 +39887,7 @@ window.__ARREDORES = {
  "estadio-beira-rio": {
   "nome": "Beira-Rio",
   "escala": 4.629,
-  "imagem": "img/cenas/arredores_estadio_beira_rio.webp?v=cc9a655f",
+  "imagem": "img/cenas/arredores_estadio_beira_rio.webp?v=35f5f201",
   "largura": 2648,
   "altura": 2376,
   "celula": 8,
@@ -41078,7 +41078,7 @@ window.__ARREDORES = {
  "estadio-vila-belmiro": {
   "nome": "Vila Belmiro",
   "escala": 8.288,
-  "imagem": "img/cenas/arredores_estadio_vila_belmiro.webp?v=0af56dd6",
+  "imagem": "img/cenas/arredores_estadio_vila_belmiro.webp?v=a7d669cf",
   "largura": 2760,
   "altura": 2280,
   "celula": 8,
@@ -41375,7 +41375,7 @@ window.__ARREDORES = {
  "estadio-mineirao": {
   "nome": "Mineirão",
   "escala": 4.314,
-  "imagem": "img/cenas/arredores_estadio_mineirao.webp?v=dd97dc2b",
+  "imagem": "img/cenas/arredores_estadio_mineirao.webp?v=6a457fa9",
   "largura": 2592,
   "altura": 2424,
   "celula": 8,
@@ -44002,7 +44002,7 @@ window.__ARREDORES = {
  "estadio-castelao@ceara": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=0a94b283",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=e1665464",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -44365,7 +44365,7 @@ window.__ARREDORES = {
  "estadio-castelao@fortaleza@ceara": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=8bac4b9c",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=9c546e35",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -44728,7 +44728,7 @@ window.__ARREDORES = {
  "estadio-castelao@ceara@fortaleza": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=8bac4b9c",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=9c546e35",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -46231,7 +46231,7 @@ window.__ARREDORES = {
  "estadio-maracana@flamengo@fluminense": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=b37e1159",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=32304c5d",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -46695,7 +46695,7 @@ window.__ARREDORES = {
  "estadio-maracana@fluminense@flamengo": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=b37e1159",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=32304c5d",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
