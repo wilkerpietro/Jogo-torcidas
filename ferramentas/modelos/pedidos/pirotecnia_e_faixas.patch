@@ -1,0 +1,183 @@
+diff --git a/cenario3d/js/bonecos3_cena.js b/cenario3d/js/bonecos3_cena.js
+index e90fdcc3..03966cc3 100644
+--- a/cenario3d/js/bonecos3_cena.js
++++ b/cenario3d/js/bonecos3_cena.js
+@@ -104,6 +104,7 @@
+    ========================================================= */
+ import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+ import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=7c8bc6c6da';
++import { quadroDaPirotecnia } from './pirotecnia3d.js?v=7c8bc6c6da';
+ 
+ /* onde o modelo mora, quando não vem embutido em base64: o detalhado
+    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
+@@ -3989,6 +3990,8 @@ void main() {`)
+     efeitosDaPM(J, dt);
+     atualizarParticulas(dt);
+     gradesDeFerro(J.grades);
++    /* a fumaça e os fogos da torcida no jogo assistido (pirotecnia3d.js) */
++    try{ quadroDaPirotecnia(scene, J, TO.diaJogo.arredores && TO.diaJogo.arredores.D); }catch(e){ console.warn('pirotecnia: ' + (e && e.message)); }
+   }
+ 
+   /* =======================================================
+diff --git a/dados/i18n/social.js b/dados/i18n/social.js
+index 57c12e07..d014cd4a 100644
+--- a/dados/i18n/social.js
++++ b/dados/i18n/social.js
+@@ -1143,6 +1143,10 @@ TO.i18n.registrar({
+   "Bandeirão": {es:"Bandera gigante", en:"Giant flag"},
+   "Chuva de papel picado": {es:"Lluvia de papelitos", en:"Confetti shower"},
+   "Depósito vazio: o próximo jogo vai sem festa.": {es:"Depósito vacío: el próximo partido va sin fiesta.", en:"Storeroom empty: the next match goes without a show."},
++  "Fumaça colorida": {es:"Humo de colores", en:"Coloured smoke"},
++  "sinalizadores de fumaça nas cores da torcida no alambrado inteiro, na entrada do time e a cada gol nosso": {es:"bengalas de humo con los colores de la hinchada en todo el alambrado, en la salida del equipo y en cada gol nuestro", en:"smoke flares in the crew's colours along the whole fence, when the team comes out and at each of our goals"},
++  "Show de fogos": {es:"Show de fuegos", en:"Fireworks show"},
++  "chafariz de faísca, leque de cometas e bomba de cor na frente da torcida, na entrada do time e a cada gol nosso": {es:"fuentes de chispas, abanicos de cometas y bombas de color delante de la hinchada, en la salida del equipo y en cada gol nuestro", en:"spark fountains, comet fans and colour shells in front of the crew, when the team comes out and at each of our goals"},
+   "Festa com trapos": {es:"Fiesta con trapos", en:"Streamer show"},
+   "Festa desconhecida.": {es:"Fiesta desconocida.", en:"Unknown show."},
+   "Festa na arquibancada <small>sobe no próximo jogo do clube em que a torcida estiver no estádio, uma de cada tipo, e empurra o time no placar</small>": {es:"Fiesta en la tribuna <small>se hace en el próximo partido del club en que la hinchada esté en el estadio, una de cada tipo, y empuja al equipo en el marcador</small>", en:"Stand show <small>goes up at the club's next match with the crew in the stadium, one of each kind, and pushes the team on the scoreboard</small>"},
+diff --git a/js/diajogo/combate.js b/js/diajogo/combate.js
+index dbb450f1..fe006767 100644
+--- a/js/diajogo/combate.js
++++ b/js/diajogo/combate.js
+@@ -6158,6 +6158,70 @@ TO.diaJogo.combate = (function(){
+      visitante com três escalões, as três faixas e as bandeiras caíam
+      umas por cima das outras. Quando não cabem no trecho do setor (de
+      `de` a `ate`), todas encolhem na mesma proporção. */
++  /* A FAIXA PREENCHE O ALAMBRADO (dono, 28/12/2026: "que as faixas preencham os espaços da forma que está disposto na imagem de referência"):
++     as artes são as de sempre; em volta da faixa principal (a que se toma), as outras da torcida vão emendadas uma na outra, da mesma altura, até
++     a torcida encher a parte dela do setor. `F.linha` são essas: só desenho, e saem do alambrado junto com a principal. */
++  function encherOSetor(g, Fr){
++    const PAT = TO.patrimonio, EMENDA = 3, BEIRA = 6;
++    if(!PAT || !PAT.imagemDaFaixaObj) return false;
++    const donos = [];
++    for(const p of g.pecas.sort((x, y) => x.u - y.u)){
++      let d = donos.find(q => q.id === p.F.torcidaId);
++      if(!d) donos.push(d = {id:p.F.torcidaId, faixa:null, band:null, d:p.d});
++      if(p.F.tipo === 'bandeira') d.band = p.F; else d.faixa = p.F;
++    }
++    if(!donos.some(d => d.faixa)) return false;
++    const cada = (g.comp - 2*BEIRA) / donos.length;
++    donos.forEach((q, i) => {
++      const larg = cada - (donos.length > 1 ? 8 : 0), ini = g.ini + BEIRA + cada*i + (cada - larg)/2;
++      const pecas = [];
++      if(q.faixa){
++        const F = q.faixa, o = F.nossa ? TO.estado.E.torcida : (TO.mundo.torcida(F.torcidaId) || {id:F.torcidaId, nome:F.nome});
++        /* a altura de todas é a da principal; com o setor curto, encolhe tudo junto */
++        const alt = F.h, item = (img, f) => ({F:f || null, img, w: alt * (img.width / img.height), h:alt});
++        const meio = F.img && F.img.width ? item(F.img, F) : {F, img:F.img, w:F.w, h:F.h};
++        pecas.push(meio);
++        let soma = meio.w;
++        if(q.band){ pecas.push({F:q.band, img:q.band.img, w:Math.min(q.band.w, alt*1.15), h:Math.min(q.band.h, alt*1.15)}); soma += pecas[1].w + EMENDA; }
++        const n = PAT.quantasArtes ? PAT.quantasArtes(o) : 3, v0 = typeof F.variante === 'number' ? F.variante : 0;
++        for(let k = 1; k < 16 && soma < larg; k++){
++          const img = PAT.imagemDaFaixaObj(o, 'faixa', (v0 + k) % Math.max(1, n));
++          if(!img || !img.width) break;
++          const it = item(img), falta = larg - soma;
++          if(it.w > falta * 1.7 && soma > larg * 0.8) break;
++          if(k % 2) pecas.push(it); else pecas.unshift(it);
++          soma += it.w + EMENDA;
++        }
++        const e = Math.min(1.12, larg / soma);
++        for(const p of pecas){ p.w *= e; p.h *= e; }
++        F.linha = [];
++      } else pecas.push({F:q.band, img:q.band.img, w:q.band.w, h:q.band.h});
++      const tot = pecas.reduce((t, p) => t + p.w, 0) + EMENDA * (pecas.length - 1);
++      let s = ini + Math.max(0, (larg - tot)/2);
++      for(const p of pecas){
++        const L = lugarNaFrente(Fr, s + p.w/2, q.d); s += p.w + EMENDA;
++        const alvo = p.F || {tipo:'faixa', img:p.img};
++        Object.assign(alvo, L, {w:p.w, h:Math.max(6, p.h)});
++        if(p.F) p.F.base = {x:p.F.x, y:p.F.y}; else q.faixa.linha.push(alvo);
++      }
++    });
++    return true;
++  }
++  /* o ponto `s` da frente da arquibancada, a direção do campo e a curva do alambrado ali: o centro do círculo por três pontos dele; reta (raio
++     enorme) fica sem `arco` */
++  function lugarNaFrente(Fr, s, d){
++    const q = Fr.em(s, d), r = {x:q.x, y:q.y, dir:[-q.nx, -q.ny], arco:null};
++    const a = Fr.em(s - 60, 0), b = Fr.em(s, 0), c = Fr.em(s + 60, 0);
++    const den = 2 * (a.x*(b.y - c.y) + b.x*(c.y - a.y) + c.x*(a.y - b.y));
++    if(Math.abs(den) > 1e-6){
++      const a2 = a.x*a.x + a.y*a.y, b2 = b.x*b.x + b.y*b.y, c2 = c.x*c.x + c.y*c.y;
++      const ux = (a2*(b.y - c.y) + b2*(c.y - a.y) + c2*(a.y - b.y)) / den, uy = (a2*(c.x - b.x) + b2*(a.x - c.x) + c2*(b.x - a.x)) / den;
++      const R = Math.hypot(ux - b.x, uy - b.y);
++      /* (o centro tem de ficar do lado do campo) */
++      if(R < 1400 && (ux - b.x)*r.dir[0] + (uy - b.y)*r.dir[1] > 0) r.arco = [ux, uy];
++    }
++    return r;
++  }
+   function estenderNoAlambrado(pecas){
+     const Fr = frenteDaCena();
+     if(!Fr || !pecas.length) return;
+@@ -6175,6 +6239,7 @@ TO.diaJogo.combate = (function(){
+       grupos.get(k).pecas.push({F, u:mod(o.s - ini) + (F.tipo === 'bandeira' ? 0.5 : 0), d:o.d});
+     }
+     for(const g of grupos.values()){
++      if(encherOSetor(g, Fr)) continue;
+       const ps = g.pecas.sort((x, y) => x.u - y.u);
+       const total = ps.reduce((t, p) => t + p.F.w, 0) + VAO * (ps.length - 1);
+       const cabe = Math.max(40, g.comp - 16);
+@@ -6472,6 +6537,9 @@ TO.diaJogo.combate = (function(){
+   const caidaDoPano = () => () => 0;
+   function desenharFaixa(c, J, F){
+     if(!F || F.estado==='tomada') return;
++    /* as emendadas em volta da principal */
++    if(F.linha && F.estado==='exposta') for(const v of F.linha)
++      desenharFaixa(c, J, Object.assign({}, F, v, {linha:null}));
+     const bandeira = F.tipo === 'bandeira';
+     let N = bandeira ? 10 : 28;
+     if((F.estado==='exposta' || F.estado==='recolhendo') && F.arco && F.dir){
+diff --git a/js/gestao/festas.js b/js/gestao/festas.js
+index 8bdff522..fc0a9b50 100644
+--- a/js/gestao/festas.js
++++ b/js/gestao/festas.js
+@@ -29,10 +29,14 @@ TO.festas = (function(){
+   const CATALOGO = [
+     {id:'papel',     nome:_t('Chuva de papel picado'), custo:3000,  pct:0.04,
+      nota:_t('papel picado nas cores da torcida na entrada do time e a cada gol nosso')},
++    {id:'fumaca',    nome:_t('Fumaça colorida'),       custo:5000,  pct:0.05,
++     nota:_t('sinalizadores de fumaça nas cores da torcida no alambrado inteiro, na entrada do time e a cada gol nosso')},
+     {id:'trapos',    nome:_t('Festa com trapos'),      custo:6000,  pct:0.05,
+      nota:_t('tiras de tecido nas cores da torcida penduradas na arquibancada o jogo inteiro')},
+     {id:'bandeirao', nome:_t('Bandeirão'),             custo:12000, pct:0.08,
+      nota:_t('a torcida sobe o bandeirão e ele tremula por cima das cabeças')},
++    {id:'fogos',     nome:_t('Show de fogos'),         custo:15000, pct:0.09,
++     nota:_t('chafariz de faísca, leque de cometas e bomba de cor na frente da torcida, na entrada do time e a cada gol nosso')},
+     {id:'mosaico',   nome:_t('Mosaico'),               custo:20000, pct:0.10,
+      nota:_t('cada um levanta um papel colorido: de cima, forma o escudo do clube ou as cores da torcida')},
+     {id:'mosaico3d', nome:_t('Mosaico 3D'),            custo:35000, pct:0.13,
+diff --git a/js/gestao/patrimonio.js b/js/gestao/patrimonio.js
+index 112d2931..f8602875 100644
+--- a/js/gestao/patrimonio.js
++++ b/js/gestao/patrimonio.js
+@@ -803,6 +803,8 @@ TO.patrimonio = (function(){
+   }
+   /* quanto a faixa k é mais comprida que alta (a arte, sem a margem do
+      pano) — null: a gerada, que cada cena põe na proporção dela */
++  /* quantas artes diferentes a torcida tem (as do dono, ou os três dizeres da gerada): o alambrado inteiro usa todas */
++  const quantasArtes = o => { const r = faixaReal(o, 0); return r ? r.n : 3; };
+   const proporcaoDaFaixa = (o, variante) => { const r = faixaReal(o, variante); return r ? r.proporcao : null; };
+   /* a tira carrega uma vez por torcida (a cena, o Patrimônio e a loja
+      pedem juntos) */
+@@ -1185,7 +1187,7 @@ TO.patrimonio = (function(){
+   }
+ 
+   return {textoDaFaixaDaSubsede, temFaixaDaSubsede, filialDe, FAIXA, BANDEIRA, faixasDe, bandeirasDe, imagemDaFaixa, imagemDaBandeira, imagemDaFaixaObj, dizerDaFaixa, faixasIA,
+-          faixaReal, proporcaoDaFaixa,
++          faixaReal, proporcaoDaFaixa, quantasArtes,
+           SEDE, TETO, PONTO, FABRICA, FILIAL,
+           filiaisDe, temFilialEm, cidadesCandidatas,
+           linhas, opcoes, comprar,
+diff --git a/js/main.js b/js/main.js
+index ed9667ae..98ec25da 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -2430,6 +2430,8 @@
+           festaNaArquibancada(nosso ? 'nos' : 'eles', 4);
+           /* gol nosso com papel picado no estoque do jogo: chove de novo */
+           if(nosso && palcoEmbutido && TO.diaJogo.festas) TO.diaJogo.festas.gol(TO.diaJogo.J);
++          /* e quem fez o gol acende a fumaça (e os fogos, se comprou): pirotecnia3d.js */
++          if(palcoEmbutido && TO.diaJogo.J) TO.diaJogo.J.golPiro = {nosso, n:((TO.diaJogo.J.golPiro || {}).n || 0) + 1};
+         }
+       }
+       pintarPlacar(vistos.filter(x=>x.lado==='c').length,
