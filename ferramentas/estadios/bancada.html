@@ -93,8 +93,8 @@ window.assar = async function (id, opc) {
   const pad = ficha.arredores && ficha.arredores.padrao ? ficha.arredores : null;
   /* O QUARTEIRÃO DE VERDADE (dono, 28/12/2026: "Todo o quarteirão do estádio é responsabilidade sua" e "os detalhes de dia de jogo do lado de fora"): o estádio com
      o quarteirão medido (quarteiroes.mjs) e as entradas marcadas mostra o que a ficha dele põe em volta, a calçada no meio-fio e as peças do dia de jogo */
-  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null; if (Q) await carregarPecas(THREE, [comQ]);
-  const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, ficha, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : ficha));
+  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null, semQ = window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha); await carregarPecas(THREE, [comQ || semQ]);   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
+  const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, semQ, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : semQ));
   const s = escalaDe(ficha);
   const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
   /* ---- de cima ---- */

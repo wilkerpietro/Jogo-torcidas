@@ -775,7 +775,7 @@ export const FICHAS = {
      · As três fotos de fora do dono são da obra, em 2012 (guindastes, a cobertura só na treliça, sem gramado): serviram pra
        estrutura (a treliça da cobertura, o vidro escuro embaixo e o puxado), não pro acabamento. */
   'estadio-arena-do-gremio': {
-    id: 'estadio-arena-do-gremio', alambrado: false, muro: false, nome: 'Arena do Grêmio', clubes: ['gremio'], norte: 195.8, vazado: 0.28, folga: 20,
+    beira: { bancos: false }, id: 'estadio-arena-do-gremio', alambrado: false, muro: false, nome: 'Arena do Grêmio', clubes: ['gremio'], norte: 195.8, vazado: 0.28, folga: 20,
     chao: { cor: '#8e8880', esplanada: { a: 166, b: 150, forma: 'elipse' }, corEsplanada: '#aaa296' },
     campo: { corMargem: '#4f6286' },
     corMureta: '#1f2f66',

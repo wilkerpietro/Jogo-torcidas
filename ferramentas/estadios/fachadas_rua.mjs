@@ -7,6 +7,7 @@
 import { foraDe } from './medir.mjs';
 import { raioDe } from './estadio_lowpoly.mjs';
 import { QUARTEIROES } from './quarteiroes.mjs';
+import { comDentro } from './dentro.mjs';
 import { MURO as MUROS, PAINEIS, PASSOS, EMVOLTA, RIPAS, FILA } from './fachada.mjs';
 const RAD = Math.PI / 180, dentroArco = (a, t) => ((a - t.de) % 360 + 360) % 360 <= t.ate - t.de;
 /* um contorno qualquer (elipse, retângulo de canto redondo, raios) em `raios`; e a beira de fora do estádio inteiro */
@@ -205,5 +206,5 @@ const RUA = {
 /* OS PORTÕES DOS MUROS (as peças da sessão dos modelos): cada portão que o MURO desenhou, na ficha ou aqui, vira o de correr ou o de duas folhas, do tamanho mais perto, na mesma cor */
 const comPortoes = f => { const P = (f.blocos || []).filter(b => b.portao && b.w >= 3.4 && b.w <= 8); if (!P.length) return f; const pecas = P.map((b, i) => { const g = b.giro * RAD, s = b.u * Math.sin(g) - b.v * Math.cos(g) > 0 ? 1 : -1, n = [Math.sin(g) * s, -Math.cos(g) * s], [nome, L] = b.w < 4.6 ? [i % 2 ? 'portao_folhas_4' : 'portao_correr_4', 4] : b.w < 5.6 ? [i % 2 ? 'portao_folhas' : 'portao_correr', 5] : ['portao_correr_6', 6]; return [nome, b.u + n[0] * (b.portao / 2 + 0.12), b.v + n[1] * (b.portao / 2 + 0.12), Math.atan2(n[1], n[0]) / RAD, { cor: b.cor, escala: Math.max(0.85, Math.min(1.3, b.w / L)), y: b.y || 0 }]; });
   return { ...f, blocos: f.blocos.filter(b => !P.includes(b)), pecas: [...(f.pecas || []), ...pecas] }; };
-export function daRua(f) { return comPortoes(somaRua(f)); }
+export function daRua(f) { return comDentro(comPortoes(somaRua(f))); }
 function somaRua(f) { const g = RUA[f.id.split('@')[0]]; if (!g) return f; const o = g(f), fora = l => (l || []).map(b => ({ ...b, casco: false, arredores: false })); const q = { ...f, ...(o.troca || {}) }; return { ...q, blocos: [...(q.blocos || []), ...fora(o.blocos)], laminas: [...(q.laminas || []), ...(o.laminas || [])], lonas: [...(q.lonas || []), ...(o.lonas || [])], pecas: [...(q.pecas || []), ...(o.pecas || [])] }; }

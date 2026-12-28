@@ -476,7 +476,7 @@ const RECOLHIVEIS = new Set(['neo-quimica-arena', 'arena-do-gremio', 'arena-da-b
 const tipoDaCadeira = (f, t) => t.cadeiras || f.cadeiras || (RECOLHIVEIS.has(String(f.id).split('@')[0]) ? 'recolhivel' : 'concha'), PECA_CADEIRA = { concha: 'cadeira_concha_leve', recolhivel: 'cadeira_recolhivel_aberta_leve' };   /* (aberta: fechada, vista de cima ela some e a arena fica sem cor) */
 const CADEIRAS_DE = f => [...new Set([f, ...(f.retas || []), ...(f.aneis || []).flatMap(a => a.trechos || [])].map(t => PECA_CADEIRA[tipoDaCadeira(f, t)]))];
 const deConcreto = c => { if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return false; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.min(...v) >= 120 && Math.max(...v) - Math.min(...v) <= 28; };
-export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => CADEIRAS_DE(f).concat(f.corrimaos ? ['corrimao_escada'] : []).concat(DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : []))))]; if (!nomes.length) return;
+export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => CADEIRAS_DE(f).concat(f.corrimaos ? ['corrimao_escada'] : [], (f.pecas || []).some(q => /^trave_gol/.test(q[0])) && f.alambrado !== false ? ['alambrado_vidro', 'alambrado_grade'] : []).concat(DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : []))))]; if (!nomes.length) return;
   const P = await import('../../cenario3d/js/pecas3d.js'); P.usar(THREE); await P.carregar(nomes.filter(n => P.PECAS[n]), true); PECAS3D = P; const faltam = nomes.filter(n => !P.PECAS[n]); if (faltam.length) console.warn('peças que não existem: ' + faltam.join(', ')); }
 export function construir(THREE, ficha) {
   if (DIA && ficha.quarteirao) ficha = Object.assign({}, ficha, { lonas: [...(ficha.lonas || []), ...DIA.calcadaDoQuarteirao(ficha.quarteirao, 3, (ficha.chao || {}).nivel || 0)] });
@@ -818,7 +818,7 @@ export function construir(THREE, ficha) {
                     const liso = (G.semAssento && G.semAssento(i, k)) || (rc && rc.tipo === 'plano');
           /* (`corDegrau`: o piso debaixo das cadeiras — o Presidente Vargas, 23/12/2026: no satélite, entre uma fileira e outra de
              encostos claros, o que aparece é o vão escuro, não o concreto claro) */
-          const base = liso ? ((rc && rc.cor) || t.corEscada || CONCRETO) : t.semCadeiras ? corDe(i, k) : (deConcreto(t.corDegrau) ? t.corDegrau : CONCRETO), degrau = liso ? base : tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
+          const base = liso ? ((rc && rc.cor) || t.corEscada || CONCRETO) : t.semCadeiras ? corDe(i, k) : tomL(deConcreto(t.corDegrau) ? t.corDegrau : CONCRETO, PECAS3D ? 0.8 : 1), degrau = liso ? base : tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
           q4(i, i + 1, f0, f1, hk, degrau);
           /* `espelhoPintado: true` (o tobogã do Souza): arquibancada de cimento pintada por inteiro, o espelho leva a cor do
              degrau em vez do concreto — sem isso o desenho pintado nos degraus sai desbotado visto de frente */
@@ -827,8 +827,8 @@ export function construir(THREE, ficha) {
           else if (!t.semCadeiras && !liso) { const c = corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
             /* A CADEIRA DE VERDADE (`cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho; as peças da sessão dos modelos, 28/12/2026): uma por célula, virada pra frente do
                lance, na cor sorteada. Só pesa na hora de assar: o jogo mostra a imagem pronta */
-            if (PECAS3D) { const V = q => q.isVector3 ? [q.x, q.y, q.z] : q, a = V(Q(i + 0.5, f0 + df * 0.62, hk)), b = V(Q(i + 0.5, f0, hk)), d = V(Q(i + 1.5, f0 + df * 0.62, hk));
-              const esc = Math.min(1.7, Math.hypot(d[0] - a[0], d[2] - a[2]) * 0.86 / 0.5); CADEIRAS.push({ nome: PECA_CADEIRA[tipoDaCadeira(ficha, t)], x: a[0], y: a[1], z: a[2], rumo: Math.atan2(-(b[2] - a[2]), b[0] - a[0]), escala: esc, cor: tomL(c, luz) }); } else {
+            if (PECAS3D) { const V = q => q.isVector3 ? [q.x, q.y, q.z] : q, a0 = V(Q(i, f0 + df * 0.62, hk)), a1 = V(Q(i + 1, f0 + df * 0.62, hk)), lg = Math.hypot(a1[0] - a0[0], a1[2] - a0[2]), nC = Math.max(1, Math.round(lg / 0.8));   /* (na curva a célula abre: entram quantas cadeiras couberem) */
+              for (let x = 0; x < nC; x++) { const fi = i + (x + 0.5) / nC, a = V(Q(fi, f0 + df * 0.62, hk)), b = V(Q(fi, f0, hk)); CADEIRAS.push({ nome: PECA_CADEIRA[tipoDaCadeira(ficha, t)], x: a[0], y: a[1], z: a[2], rumo: Math.atan2(-(b[2] - a[2]), b[0] - a[0]), escala: Math.min(1.95, lg / nC * 0.98 / 0.5), cor: tomL(c, luz) }); } } else {
             q4(i + 0.12, i + 0.88, f0 + df * 0.10, f0 + df * 0.58, hk + 0.45, tomL(c, luz * 0.94));     /* o assento */
             q4(i + 0.12, i + 0.88, f0 + df * 0.58, f0 + df * 0.80, hk + 0.9, tomL(c, Math.min(1.25, luz * 1.1)));  /* o encosto */
             /* (`encostoEmPe: true`: o encosto ganha a face de pé, virada pro campo, do assento até o alto dele — os camarotes do
@@ -1608,7 +1608,12 @@ export function construir(THREE, ficha) {
     if (ALA !== false && ficha.aneis.length) {
       const cfg = ALA && typeof ALA === 'object' ? ALA : {}, corA = cfg.cor || '#e3e6e8', corBase = cfg.corBase || '#cfccc2', limiar = cfg.limiar == null ? 8 : cfg.limiar, CAMPO = { a: 52.5, b: 34, r: 0 }, tela = [];
       /* a cerca por uma linha de pontos: um poste a cada 3 m, o cano de cima e a tela */
-      const cerca = (pts, base, alt) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)), d = dir(a, b), n = [-d[1] * 0.2, d[0] * 0.2], g = [-d[1] * 0.3, d[0] * 0.3];
+      /* (com a beira de peças, o alambrado do chão é a peça da sessão dos modelos: a de vidro onde a ficha pede `corTela`, a de tela nas demais; fica o cano de cima, que é o que se vê do alto) */
+      const MOD = PECAS3D && (ficha.pecas || []).some(q => /^trave_gol/.test(q[0])) ? (cfg.corTela ? 'alambrado_vidro' : 'alambrado_grade') : null, comPeca = MOD && PECAS3D.pronta(MOD) ? [] : null;
+      const cerca = (pts, base, alt) => { if (comPeca && base < 0.5) { let ant = pts[0]; const linha = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], Lg = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s <= Lg; s += 0.1) { const p = entre(a, b, s / (Lg || 1)); if (Math.hypot(p[0] - ant[0], p[1] - ant[1]) >= 2.98) { linha.push([ant, p]); ant = p; } } }
+          for (const [a, b] of linha) { const u = (a[0] + b[0]) / 2, v = (a[1] + b[1]) / 2, d = dir(a, b), k = u * -d[1] + v * d[0] > 0 ? 1 : -1, n = [-d[1] * -k, d[0] * -k], y = MOD === 'alambrado_vidro' ? 2.2 : 2.45, w = [n[0] * 0.09, n[1] * 0.09]; comPeca.push({ nome: MOD, x: u, y: 0.05, z: -v, rumo: Math.atan2(n[1], n[0]), cor: corA });
+            Pm.quad(P(a[0] - w[0], a[1] - w[1], y), P(b[0] - w[0], b[1] - w[1], y), P(b[0] + w[0], b[1] + w[1], y), P(a[0] + w[0], a[1] + w[1], y), corA); }
+          return; } for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)), d = dir(a, b), n = [-d[1] * 0.2, d[0] * 0.2], g = [-d[1] * 0.3, d[0] * 0.3];
           for (let k = 0; k < m; k++) { const p0 = entre(a, b, k / m), p1 = entre(a, b, (k + 1) / m), y = base + alt;
             caixa(0.42, alt, 0.42, corA, p0[0], base + alt / 2, -p0[1]);
             /* (no chão, a cerca nasce de uma mureta baixa de concreto) */
@@ -1624,6 +1629,7 @@ export function construir(THREE, ficha) {
         const m = (t.de + t.ate) / 2; if (raioDe(m, t.dentro || anel.dentro) - raioDe(m, CAMPO) < limiar) continue;
         const L = lance(anel, t); cerca(L.angs.map(a => L.pos(a, 0)), L.h0 + 1.1, 1.5);
       }
+      if (comPeca && comPeca.length) cena.add(PECAS3D.espalhar(comPeca));
       if (tela.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tela, 3));
         /* (`corTela` e `opacidade`: o alambrado de VIDRO do Presidente Vargas, de painel azulado entre montantes brancos) */
         cena.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: cfg.corTela || corA, transparent: true, opacity: cfg.opacidade || 0.3, side: THREE.DoubleSide, depthWrite: false }))); }
