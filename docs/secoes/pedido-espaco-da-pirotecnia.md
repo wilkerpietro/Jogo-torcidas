@@ -9,7 +9,7 @@
 `de` e `ate` são as pontas da linha de fogos, em px da cena; `dir`, de tamanho 1, aponta pro campo; `teto`, em metros e opcional, diz que há cobertura em cima daquela linha.
 
 **As regras do espaço**
-- No chão, entre o alambrado e a linha do campo, na frente do setor daquela torcida: de 3 a 14 m pra dentro da faixa, sem tapá-la.
+- No chão, entre a arquibancada e a linha do campo, na frente do setor daquela torcida: de 1 a 6 m pra dentro da faixa, o mais encostado que der na arquibancada (o dono, no mesmo dia: "deixe a pirotecnia mais próxima à arquibancada"; antes este pedido dizia de 3 a 14 m).
 - 12 m ou mais pra cada escalão da casa e 8 m ou mais pra cada visitante; 2 m ou mais entre um espaço e outro.
 - Fora de trave, rede, banco de reservas, placa de publicidade, túnel, escada e posto da PM.
 - As três visitantes hoje dividem o mesmo trecho nos 102, e em 31 sobra menos de 10 m pra cada (os piores: Vila Belmiro 2,0 m, Heriberto Hülse 2,9, São Januário 4,5, Alfredo Jaconi 5,0, Moisés Lucarelli 5,1). Onde não

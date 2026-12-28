@@ -164,9 +164,9 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
    ========================================================= */
 const claro = c => { const k = new THREE.Color(c || '#888'); return .299 * k.r + .587 * k.g + .114 * k.b; };
 const vivas = L => { const s = [...new Set(L.filter(Boolean).map(c => c.toLowerCase()))]; return s.length ? s : ['#c81a2a']; };
-export function pirotecniaDoJogo(cena, J, D) {
+export function pirotecniaDoJogo(cena, J, D, O = {}) {
   if (!J || !J.assistir || !D || !D.faixas || !J.setores) return null;
-  const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12] }); cena.add(P.grupo);
+  const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: O.M || 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12], ...(O.luz || {}) }); cena.add(P.grupo);
   const lista = (J.festa && J.festa.lista) || [], tem = id => lista.includes(id), agenda = []; let t = 0, ant = performance.now(), gol = 0;
   const em = (s, f) => agenda.push([t + s, f]), lados = [];
   for (const [sid, b] of Object.entries(J.setores)) {
@@ -180,18 +180,18 @@ export function pirotecniaDoJogo(cena, J, D) {
     const gente = J.discos.filter(d => d.spawn === sid).length; if (!b.nossa && gente < 15) continue;
     const o = (TO.mundo && TO.mundo.torcida(id)) || b, c = TO.mundo.coresDaTorcida ? TO.mundo.coresDaTorcida(o) : b, cores = vivas([c.cor3, c.cor, c.cor2]).sort((x, y) => sat(y) - sat(x));
     /* a linha dos fogos: um passo pra dentro do campo, na frente da faixa */
-    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; return proprio ? [x, 0, z] : [x + F.dir[0] * 60, 0, z + F.dir[1] * 60]; };
+    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; if (O.lugar) return proprio ? [x, 0, z] : O.lugar(x, z, F.dir); return proprio ? [x, 0, z] : [x + F.dir[0] * 40, 0, z + F.dir[1] * 40]; };   // (encostada na arquibancada: dono, 28/12/2026)
     const comp = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; lados.push({ dir: F.dir, teto: F.teto || 0, sid, proprio, id, nossa: !!b.nossa, gente, p, cores, lado: [(F.ate[0] - F.de[0]) / comp, (F.ate[1] - F.de[1]) / comp], comp });
   }
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
   const fogo = L => { const v = L.cores.filter(c => claro(c) > .04); return v.length ? v : ['#ffd23c']; };
-  const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(n > 1 ? i / (n - 1) : .5), L.cores[i % L.cores.length], { dura, vento: [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
+  const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(n > 1 ? i / (n - 1) : .5), L.cores[i % L.cores.length], { dura, vento: O.dentro ? [L.lado[0] * .6 - L.dir[0] * .1, L.lado[1] * .6 - L.dir[1] * .1] : [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
   const show = (L, s0, forte) => {
     const bomba = (...a) => { if (!L.teto || L.teto > 40) P.bomba(...a); }, leque = (x, y, z, o) => { if (!L.teto || L.teto > 8) P.leque(x, y, z, L.teto ? { ...o, alto: Math.min(1, L.teto / 24) } : o); };
     const n = Math.max(3, Math.min(7, Math.round(L.comp / 56))), q = i => L.p(i / (n - 1)), C = fogo(L), fora = q,
       /* na câmera de cima o que sobe reto vira um risco só: tudo sai inclinado pro campo, como a torcida aponta de verdade (pra longe da arquibancada) */
-      T = L.dir.map(v => v * .85), B = L.dir.map(v => v * .3);
-    for (let i = 0; i < n; i++) em(s0 + i * .12, () => P.chafariz(...q(i), { dura: forte ? 11 : 5, tomba: L.dir.map(v => v * .35) }));
+      T = L.dir.map(v => v * (O.dentro ? .12 : .85)), B = L.dir.map(v => v * (O.dentro ? .02 : .3));
+    for (let i = 0; i < n; i++) em(s0 + i * .12, () => P.chafariz(...q(i), { dura: forte ? 11 : 5, tomba: L.dir.map(v => v * (O.dentro ? 0 : .35)) }));
     const leques = (s, par, o) => { for (let i = par; i < n; i += 2) em(s0 + s + i * .07, () => leque(...q(i), { lado: L.lado, tomba: T, ...o })); };
     leques(1.6, 0, { n: 3 }); leques(2.8, 1, { n: 3 }); em(s0 + 1.4, () => bomba(...fora(0), [C[0]], { alto: 30, tomba: B })); em(s0 + 3, () => bomba(...fora(n - 1), ['#ffffff', '#ffd23c'], { alto: 33, tomba: B }));
     if (!forte) return;
@@ -214,6 +214,7 @@ export function pirotecniaDoJogo(cena, J, D) {
 /* o que a cena dos bonecos chama a cada quadro (bonecos3_cena.js): monta quando entra um jogo assistido, troca com a cena e se desmonta sozinha */
 let atual = null, deQuem = null, naCena = null;
 export function quadroDaPirotecnia(cena, J, D) {
+  if (J && J.piroPropria) return null;   // (o palco do estádio por dentro tem a dele: estadio3d.js)
   if (J !== deQuem || cena !== naCena) { if (atual) atual.fim(); deQuem = J; naCena = cena; atual = null; esperou = performance.now(); }
   if (!atual && J && J.assistir && esperou && performance.now() - esperou > 300) { esperou = 0; atual = pirotecniaDoJogo(cena, J, D); }   // (a lista da festa chega logo depois da cena)
   if (atual) atual.quadro();
