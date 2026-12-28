@@ -48,12 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=bb0966ea4a';
-import { criarMotor } from './movimentos3d.js?v=bb0966ea4a';
-import { GLTFLoader } from './GLTFLoader.js?v=bb0966ea4a';
-import { ondasDe } from './ondas3d.js?v=bb0966ea4a';
-import { DRACOLoader } from './DRACOLoader.js?v=bb0966ea4a';
-import { CENAS } from '../dados/cenas_blender.js?v=bb0966ea4a';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=84edfa1f04';
+import { criarMotor } from './movimentos3d.js?v=84edfa1f04';
+import { GLTFLoader } from './GLTFLoader.js?v=84edfa1f04';
+import { ondasDe } from './ondas3d.js?v=84edfa1f04';
+import { DRACOLoader } from './DRACOLoader.js?v=84edfa1f04';
+import { CENAS } from '../dados/cenas_blender.js?v=84edfa1f04';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -115,7 +115,8 @@ const ligado = () => {
 
 /* O APARELHO QUE NEM ASSIM ANDA: abaixo de 8 quadros no nível mais leve (`vigiar`), as próximas brigas abrem na vista de cima por uma semana.
    `?briga3d=1` no endereço abre em 3D de qualquer jeito */
-const DE_CIMA = 'to.briga3d.decima', PEDIU_3D = PARAM.get('briga3d') === '1';
+/* (o `2`: a marca gravada antes do modo sem placa não vale mais) */
+const DE_CIMA = 'to.briga3d.decima2', PEDIU_3D = PARAM.get('briga3d') === '1';
 function porQueDeCima() {
   if (PEDIU_3D || TESTE || (TO.jogo3d && TO.jogo3d.semTrava)) return '';
   try { if (Date.now() - +(localStorage.getItem(DE_CIMA) || 0) < 6048e5) return 'lento'; } catch (e) {}
@@ -582,7 +583,7 @@ function emPedacos(raiz) {
   }
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=bb0966ea4a');
+  const mod = await import('../dados/' + F.modelo + '?v=84edfa1f04');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1113,7 +1114,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=bb0966ea4a', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=84edfa1f04', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1231,7 +1232,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=bb0966ea4a&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=84edfa1f04&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
