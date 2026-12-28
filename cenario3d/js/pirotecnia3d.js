@@ -156,6 +156,8 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
    O MAESTRO DA ARQUIBANCADA: a pirotecnia no jogo assistido (`J.assistir`), em volta do que o combate já sabe.
 
    - ONDE: no pé do alambrado, do lado do campo, ao longo do setor de cada torcida (`D.faixas[setor]`: o ponto, a direção do campo e as pontas do setor).
+     O ESPAÇO DEDICADO (dono, 28/12/2026: "cada estádio dedicar um espaço pra pirotecnia pra cada escalão e visitante"): se a cena tem `D.pirotecnia[setor] = { de: [x, y], ate: [x, y], dir: [x, y], teto }`, é ali e só ali que
+     aquela torcida acende. `teto` (metros, opcional): há cobertura em cima, e a bomba e o cometa que passariam dela não sobem.
    - QUEM E QUANDO: toda torcida com 15 ou mais no setor acende fumaça nas cores dela quando o time entra. A nossa, com `fumaca` comprada na loja, cobre o setor inteiro; com `fogos`, tem o show
      (chafariz, leque de cometa e bomba no céu). No gol, quem fez acende de novo: `J.golPiro = { nosso, n }` (n sobe a cada gol).
    O relógio é o de verdade: a festa não acelera com o jogo no 4x.
@@ -168,29 +170,36 @@ export function pirotecniaDoJogo(cena, J, D) {
   const lista = (J.festa && J.festa.lista) || [], tem = id => lista.includes(id), agenda = []; let t = 0, ant = performance.now(), gol = 0;
   const em = (s, f) => agenda.push([t + s, f]), lados = [];
   for (const [sid, b] of Object.entries(J.setores)) {
-    const F = D.faixas[sid]; if (!b || !F || !F.dir || !F.de || !F.ate) continue; const id = b.nossa ? E && E.torcida.id : b.id; if (lados.some(l => l.id === id)) continue;
+    let F = D.faixas[sid]; if (!b || !F || !F.dir || !F.de || !F.ate) continue; const Q = D.pirotecnia && D.pirotecnia[sid], proprio = !!(Q && Q.de && Q.ate);
+    if (proprio) F = { dir: Q.dir || F.dir, de: Q.de, ate: Q.ate, teto: Q.teto || 0 };
+    else {   /* sem espaço dedicado: quem divide o mesmo trecho (as visitantes) reparte, na ordem em que estão no alambrado, e ninguém acende na frente do outro */
+      const eixo = G => { const p = G.x != null ? G : { x: G.de[0], y: G.de[1] }; return (p.x - F.de[0]) * (F.ate[0] - F.de[0]) + (p.y - F.de[1]) * (F.ate[1] - F.de[1]); }, junto = Object.keys(J.setores).filter(s => J.setores[s] && D.faixas[s] && String(D.faixas[s].de) === String(F.de) && String(D.faixas[s].ate) === String(F.ate)).sort((a, c) => eixo(D.faixas[a]) - eixo(D.faixas[c])), i = junto.indexOf(sid), n = junto.length;
+      if (n > 1) { const em = k => [F.de[0] + (F.ate[0] - F.de[0]) * k, F.de[1] + (F.ate[1] - F.de[1]) * k]; const c = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; let nx = -(F.ate[1] - F.de[1]) / c, ny = (F.ate[0] - F.de[0]) / c; if (nx * F.dir[0] + ny * F.dir[1] < 0) { nx = -nx; ny = -ny; }   // (na curva cada faixa olha pra um lado: aqui vale a direção do trecho, igual pra todas)
+        F = { dir: [nx, ny], de: em((i + .06) / n), ate: em((i + .94) / n) }; }
+    } const id = b.nossa ? E && E.torcida.id : b.id; if (lados.some(l => l.id === id)) continue;
     const gente = J.discos.filter(d => d.spawn === sid).length; if (!b.nossa && gente < 15) continue;
     const o = (TO.mundo && TO.mundo.torcida(id)) || b, c = TO.mundo.coresDaTorcida ? TO.mundo.coresDaTorcida(o) : b, cores = vivas([c.cor3, c.cor, c.cor2]).sort((x, y) => sat(y) - sat(x));
     /* a linha dos fogos: um passo pra dentro do campo, na frente da faixa */
-    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; return [x + F.dir[0] * 60, 0, z + F.dir[1] * 60]; };
-    const comp = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; lados.push({ dir: F.dir, id, nossa: !!b.nossa, gente, p, cores, lado: [(F.ate[0] - F.de[0]) / comp, (F.ate[1] - F.de[1]) / comp], comp });
+    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; return proprio ? [x, 0, z] : [x + F.dir[0] * 60, 0, z + F.dir[1] * 60]; };
+    const comp = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; lados.push({ dir: F.dir, teto: F.teto || 0, sid, proprio, id, nossa: !!b.nossa, gente, p, cores, lado: [(F.ate[0] - F.de[0]) / comp, (F.ate[1] - F.de[1]) / comp], comp });
   }
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
   const fogo = L => { const v = L.cores.filter(c => claro(c) > .04); return v.length ? v : ['#ffd23c']; };
   const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(n > 1 ? i / (n - 1) : .5), L.cores[i % L.cores.length], { dura, vento: [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
   const show = (L, s0, forte) => {
-    const n = Math.max(4, Math.min(7, Math.round(L.comp / 56))), q = i => L.p(i / (n - 1)), C = fogo(L), fora = q,
+    const bomba = (...a) => { if (!L.teto || L.teto > 40) P.bomba(...a); }, leque = (x, y, z, o) => { if (!L.teto || L.teto > 8) P.leque(x, y, z, L.teto ? { ...o, alto: Math.min(1, L.teto / 24) } : o); };
+    const n = Math.max(3, Math.min(7, Math.round(L.comp / 56))), q = i => L.p(i / (n - 1)), C = fogo(L), fora = q,
       /* na câmera de cima o que sobe reto vira um risco só: tudo sai inclinado pro campo, como a torcida aponta de verdade (pra longe da arquibancada) */
       T = L.dir.map(v => v * .85), B = L.dir.map(v => v * .3);
     for (let i = 0; i < n; i++) em(s0 + i * .12, () => P.chafariz(...q(i), { dura: forte ? 11 : 5, tomba: L.dir.map(v => v * .35) }));
-    const leques = (s, par, o) => { for (let i = par; i < n; i += 2) em(s0 + s + i * .07, () => P.leque(...q(i), { lado: L.lado, tomba: T, ...o })); };
-    leques(1.6, 0, { n: 3 }); leques(2.8, 1, { n: 3 }); em(s0 + 1.4, () => P.bomba(...fora(0), [C[0]], { alto: 30, tomba: B })); em(s0 + 3, () => P.bomba(...fora(n - 1), ['#ffffff', '#ffd23c'], { alto: 33, tomba: B }));
+    const leques = (s, par, o) => { for (let i = par; i < n; i += 2) em(s0 + s + i * .07, () => leque(...q(i), { lado: L.lado, tomba: T, ...o })); };
+    leques(1.6, 0, { n: 3 }); leques(2.8, 1, { n: 3 }); em(s0 + 1.4, () => bomba(...fora(0), [C[0]], { alto: 30, tomba: B })); em(s0 + 3, () => bomba(...fora(n - 1), ['#ffffff', '#ffd23c'], { alto: 33, tomba: B }));
     if (!forte) return;
-    leques(4.2, 0, { n: 4 }); leques(5, 0, { n: 2, cor: C[0] }); leques(5.2, 1, { n: 2, cor: C[0] }); em(s0 + 4.6, () => P.bomba(...fora(n >> 1), [C[0], C[1] || '#ffd23c'], { alto: 35, tomba: B }));
-    leques(6.6, 1, { n: 4 }); leques(7.6, 0, { n: 3, cor: C[1] || C[0] }); em(s0 + 6.4, () => P.bomba(...fora(1), [C[0], '#ffffff'], { alto: 31, tomba: B })); em(s0 + 7.4, () => P.bomba(...fora(n - 2), [C[1] || '#ffd23c'], { alto: 34, tomba: B }));
-    for (let i = 0; i < n; i++) em(s0 + 9.2, () => P.leque(...q(i), { n: 3, lado: L.lado, tomba: T, cor: C[i % C.length] })); em(s0 + 9.4, () => P.bomba(...fora(n >> 1), [C[0], '#ffd23c'], { alto: 38, tomba: B, raio: 1.25 }));
+    leques(4.2, 0, { n: 4 }); leques(5, 0, { n: 2, cor: C[0] }); leques(5.2, 1, { n: 2, cor: C[0] }); em(s0 + 4.6, () => bomba(...fora(n >> 1), [C[0], C[1] || '#ffd23c'], { alto: 35, tomba: B }));
+    leques(6.6, 1, { n: 4 }); leques(7.6, 0, { n: 3, cor: C[1] || C[0] }); em(s0 + 6.4, () => bomba(...fora(1), [C[0], '#ffffff'], { alto: 31, tomba: B })); em(s0 + 7.4, () => bomba(...fora(n - 2), [C[1] || '#ffd23c'], { alto: 34, tomba: B }));
+    for (let i = 0; i < n; i++) em(s0 + 9.2, () => leque(...q(i), { n: 3, lado: L.lado, tomba: T, cor: C[i % C.length] })); em(s0 + 9.4, () => bomba(...fora(n >> 1), [C[0], '#ffd23c'], { alto: 38, tomba: B, raio: 1.25 }));
   };
-  for (const L of lados) { const cheio = L.nossa && tem('fumaca'); fumacas(L, cheio ? Math.max(5, Math.min(7, Math.round(L.comp / 62))) : L.gente >= 60 ? 3 : 2, cheio ? 20 : 11, 1); if (L.nossa && tem('fogos')) show(L, 2, true); }
+  for (const L of lados) { const cheio = L.nossa && tem('fumaca'); fumacas(L, cheio ? Math.max(3, Math.min(7, Math.round(L.comp / 62))) : L.gente >= 60 && L.comp > 90 ? 3 : 2, cheio ? 20 : 11, 1); if (L.nossa && tem('fogos')) show(L, 2, true); }
   return {
     P, lados,
     quadro() {
@@ -211,3 +220,4 @@ export function quadroDaPirotecnia(cena, J, D) {
   return atual;
 }
 let esperou = 0;
+export const ultimo = () => atual;
