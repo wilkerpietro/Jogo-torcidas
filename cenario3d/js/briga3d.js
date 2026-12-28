@@ -48,12 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=7c8bc6c6da';
-import { criarMotor } from './movimentos3d.js?v=7c8bc6c6da';
-import { GLTFLoader } from './GLTFLoader.js?v=7c8bc6c6da';
-import { ondasDe } from './ondas3d.js?v=7c8bc6c6da';
-import { DRACOLoader } from './DRACOLoader.js?v=7c8bc6c6da';
-import { CENAS } from '../dados/cenas_blender.js?v=7c8bc6c6da';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=bb0966ea4a';
+import { criarMotor } from './movimentos3d.js?v=bb0966ea4a';
+import { GLTFLoader } from './GLTFLoader.js?v=bb0966ea4a';
+import { ondasDe } from './ondas3d.js?v=bb0966ea4a';
+import { DRACOLoader } from './DRACOLoader.js?v=bb0966ea4a';
+import { CENAS } from '../dados/cenas_blender.js?v=bb0966ea4a';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -73,32 +73,14 @@ const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dis
 const PARAM = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
 const VISUAL_NOVO = PARAM.get('visual') !== 'antigo';
 const CELULAR = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
-const NIVEIS = ['minima', 'multidao', 'baixa', 'media', 'alta'], GUARDADO = 'to.briga3d.nivel';
-const FIXA = NIVEIS.includes(PARAM.get('qualidade'));
-let QUALIDADE = FIXA ? PARAM.get('qualidade') : (() => {
-  const n = CELULAR ? 'media' : 'alta';
-  try { const g = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); if (g && Date.now() - g.em < 6048e5 && NIVEIS.indexOf(g.n) >= 0 && NIVEIS.indexOf(g.n) < NIVEIS.indexOf(n)) return g.n; } catch (e) {}
-  return n;
-})();
-const comSombra = () => NIVEIS.indexOf(QUALIDADE) >= 3;
-/* quantos bonecos inteiros por nível: os mais perto do meio da câmera; o resto da multidão em peças, com a pose de cada um */
-const FIGURAS = { multidao: 45, minima: 28 };
-const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
-
-const ligado = () => {
-  try {
-    const q = new URLSearchParams(location.search).get('briga3d');
-    if (q != null) return q !== '0';
-    return localStorage.getItem('to.briga3d') !== '0';
-  } catch (e) { return true; }
-};
-
-/* O COMPUTADOR SEM PLACA DE VÍDEO (dono, 28/12/2026: "no pc tá 1 fps"). Com a aceleração gráfica desligada, o navegador faz o 3D no processador:
-   qualquer briga anda a 1 quadro por segundo, e baixar a qualidade não salva. O nome da placa conta (SwiftShader e llvmpipe são programas; o
-   Basic Render é o do Windows sem driver). Aí a briga abre na vista de cima, com um recado de como ligar a placa. O mesmo vale, por uma
-   semana, pro aparelho que tem placa e nem na qualidade mínima passa de 8 quadros (`vigiar`). `?briga3d=1` no endereço abre em 3D assim mesmo.
-   (O navegador dos testes não tem placa: `webdriver` passa direto, menos com `?semplaca=1`, que é pra testar isto.) */
-const DE_CIMA = 'to.briga3d.decima', PEDIU_3D = PARAM.get('briga3d') === '1', TESTE = navigator.webdriver && PARAM.get('semplaca') !== '1';
+/* (`?material=completo` põe de volta o material completo em tudo: é pra comparar) */
+const COMPLETO = PARAM.get('material') === 'completo';
+/* O COMPUTADOR SEM PLACA DE VÍDEO (o do dono: 28/12/2026, "no pc tá 1 fps"). O navegador faz o 3D no processador, e o que pesa é a conta de cada
+   ponto da tela. Ele ganha um modo só dele, `processador`: a luz calculada nos cantos das paredes e não ponto a ponto (`deProcessador`), a
+   sombra do cenário guardada e só refeita quando a câmera anda, a mancha no pé dos bonecos no lugar da sombra deles, e a tela com menos
+   pontos, que sobe e desce sozinha conforme a máquina aguenta. O nome da placa conta: SwiftShader e llvmpipe são programas; o Basic Render é
+   o do Windows sem driver. (O navegador dos testes não tem placa: `webdriver` passa direto, menos com `?semplaca=1`, que é pra testar isto.) */
+const TESTE = navigator.webdriver && PARAM.get('semplaca') !== '1';
 let placaDaTela = null;
 function placa() {
   if (placaDaTela) return placaDaTela;
@@ -110,22 +92,44 @@ function placa() {
   } catch (e) {}
   return (placaDaTela = { nome, falta: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(nome) });
 }
+const PROC = VISUAL_NOVO && (PARAM.get('qualidade') === 'processador' || (!PARAM.get('qualidade') && !TESTE && placa().falta));
+const NIVEIS = ['minima', 'multidao', 'baixa', 'media', 'alta'], GUARDADO = 'to.briga3d.nivel';
+const FIXA = NIVEIS.includes(PARAM.get('qualidade'));
+let QUALIDADE = PROC ? 'processador' : FIXA ? PARAM.get('qualidade') : (() => {
+  const n = CELULAR ? 'media' : 'alta';
+  try { const g = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); if (g && Date.now() - g.em < 6048e5 && NIVEIS.indexOf(g.n) >= 0 && NIVEIS.indexOf(g.n) < NIVEIS.indexOf(n)) return g.n; } catch (e) {}
+  return n;
+})();
+const comSombra = () => PROC || NIVEIS.indexOf(QUALIDADE) >= 3;
+/* quantos bonecos inteiros por nível: os mais perto do meio da câmera; o resto da multidão em peças, com a pose de cada um */
+const FIGURAS = { multidao: 45, minima: 28, processador: 16 };
+const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
+
+const ligado = () => {
+  try {
+    const q = new URLSearchParams(location.search).get('briga3d');
+    if (q != null) return q !== '0';
+    return localStorage.getItem('to.briga3d') !== '0';
+  } catch (e) { return true; }
+};
+
+/* O APARELHO QUE NEM ASSIM ANDA: abaixo de 8 quadros no nível mais leve (`vigiar`), as próximas brigas abrem na vista de cima por uma semana.
+   `?briga3d=1` no endereço abre em 3D de qualquer jeito */
+const DE_CIMA = 'to.briga3d.decima', PEDIU_3D = PARAM.get('briga3d') === '1';
 function porQueDeCima() {
   if (PEDIU_3D || TESTE || (TO.jogo3d && TO.jogo3d.semTrava)) return '';
-  if (placa().falta) return 'placa';
   try { if (Date.now() - +(localStorage.getItem(DE_CIMA) || 0) < 6048e5) return 'lento'; } catch (e) {}
   return '';
 }
 let recadoDado = false;
-function recadoDeCima(motivo) {
+function recadoDeCima() {
   if (recadoDado) return;
   recadoDado = true;
   const T = t => { try { return TO.i18n && TO.i18n.t ? TO.i18n.t(t) : t; } catch (e) { return t; } }, d = document.createElement('div'), p = document.createElement('span'), b = document.createElement('button');
   d.id = 'recadoDeCima'; d.setAttribute('role', 'status');
   d.style.cssText = 'position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;' +
     'background:#14181d;color:#ecebe4;border:1px solid #39404b;padding:12px 14px;font:14px/1.4 system-ui,sans-serif';
-  p.textContent = motivo === 'placa' ? T('Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.')
-    : T('O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.');
+  p.textContent = T('O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.');
   b.type = 'button'; b.textContent = T('Entendi'); b.style.cssText = 'flex:none;min-height:40px;padding:0 14px;border:0;background:#58b97c;color:#08130c;font:600 14px system-ui,sans-serif;cursor:pointer';
   b.onclick = () => d.remove(); d.append(p, b); document.body.appendChild(d);
 }
@@ -467,8 +471,118 @@ float rChao(vec2 p) {
   };
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
+/* A SUPERFÍCIE FOSCA SAI MAIS BARATA (dono, 28/12/2026: "otimização da renderização [...] sem perder tanta qualidade"). O asfalto, a parede e a
+   telha passavam pelo material completo, que em cada ponto da tela busca o reflexo do céu numa textura e calcula o brilho de cada luz; em
+   coisa fosca isso vira só uma claridade. A claridade do céu cabe em nove cores (harmônicos esféricos), calculadas uma vez da mesma foto, e o
+   brilho rasante, num clarinho fixo. A cor e o relevo da foto ficam. O que é liso ou de metal (carro, vidro, placa) segue no material completo. */
+const CEU = { sh: Array.from({ length: 9 }, () => new THREE.Vector3()), forca: { value: 0 } };
+function luzDoCeu(img) {
+  const L = 128, A = 64, c = document.createElement('canvas'); c.width = L; c.height = A;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, L, A);
+  const D = x.getImageData(0, 0, L, A).data, b = new Array(9), v = new THREE.Vector3(), cor = new THREE.Color(); let peso = 0;
+  for (const q of CEU.sh) q.set(0, 0, 0);
+  for (let j = 0; j < A; j++) for (let i = 0; i < L; i++) {
+    /* (o contrário de `equirectUv`, do Three.js) */
+    const fi = ((i + 0.5) / L - 0.5) * 2 * Math.PI, y = Math.sin((0.5 - (j + 0.5) / A) * Math.PI), h = Math.sqrt(1 - y * y), k = (j * L + i) * 4;
+    v.set(Math.cos(fi) * h, y, Math.sin(fi) * h); cor.setRGB(D[k] / 255, D[k + 1] / 255, D[k + 2] / 255, THREE.SRGBColorSpace);
+    THREE.SphericalHarmonics3.getBasisAt(v, b); peso += h;
+    for (let n = 0; n < 9; n++) { CEU.sh[n].x += cor.r * b[n] * h; CEU.sh[n].y += cor.g * b[n] * h; CEU.sh[n].z += cor.b * b[n] * h; }
+  }
+  for (const q of CEU.sh) q.multiplyScalar(4 * Math.PI / peso);
+}
+/* (com mapa de aspereza, vale a média dele: o canal verde, lido numa cópia de 8 × 8) */
+const asperezas = new WeakMap();
+function aspereza(m) {
+  const t = m.roughnessMap, img = t && t.image;
+  if (!img) return m.roughness;
+  if (!asperezas.has(img)) {
+    let v = 0;
+    try { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 8, 8); const D = x.getImageData(0, 0, 8, 8).data; for (let i = 1; i < D.length; i += 4) v += D[i]; v /= 64 * 255; } catch (e) {}
+    asperezas.set(img, v);
+  }
+  return m.roughness * asperezas.get(img);
+}
+const FOSCO = m => m.isMeshStandardMaterial && m.metalness < 0.2 && aspereza(m) >= 0.53;
+function fosco(m) {
+  const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, normalMap: m.normalMap, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity,
+    alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, vertexColors: m.vertexColors, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+  n.name = m.name; n.alphaMap = m.alphaMap; n.aoMap = m.aoMap; n.aoMapIntensity = m.aoMapIntensity; if (m.normalScale) n.normalScale.copy(m.normalScale);
+  const antes = m.customProgramCacheKey() === 'chaoSemRepeticao' ? m.onBeforeCompile : null;
+  n.onBeforeCompile = sh => {
+    if (antes) antes(sh);
+    sh.uniforms.ceuSH = { value: CEU.sh }; sh.uniforms.ceuForca = CEU.forca;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 ceuSH[9];\nuniform float ceuForca;')
+      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb = diffuseColor.rgb * 0.97 + 0.022;')
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nif (ceuForca > 0.0) irradiance += max(vec3(0.0), getLightProbeIrradiance(ceuSH, normal)) * ceuForca;');
+  };
+  n.customProgramCacheKey = () => 'fosco' + (antes ? '+chaoSemRepeticao' : '');
+  return n;
+}
+/* O MATERIAL DO MODO SEM PLACA: a mesma foto e a mesma luz (o céu, o sol, a claridade de cima), mas calculada em cada canto da malha; no ponto da
+   tela fica só a foto vezes a luz, com uma amostra da sombra. As lâmpadas da rua, de noite, entram por distância */
+const LUZ = { hemiCeu: { value: new THREE.Color() }, hemiChao: { value: new THREE.Color() }, solCor: { value: new THREE.Color() }, solRumo: { value: new THREE.Vector3(0, 1, 0) },
+  posteCor: { value: new THREE.Color() }, posteEm: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -1e6, 0, 0)) }, deNoite: { value: 0 } };
+function deProcessador(m, chao) {
+  const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, alphaTest: m.alphaTest, transparent: m.transparent,
+    opacity: m.opacity, vertexColors: m.vertexColors, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+  n.name = m.name; n.alphaMap = m.alphaMap;
+  /* (o que era liso ou de metal perde o reflexo; um pouco de claro no lugar, senão o carro e o vidro escurecem) */
+  const claro = (m.metalness > 0.2 ? 0.05 : 0.022).toFixed(3);
+  n.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, LUZ, { ceuSH: { value: CEU.sh }, ceuForca: CEU.forca });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+uniform vec3 ceuSH[9]; uniform float ceuForca; uniform vec3 hemiCeu, hemiChao, solCor, solRumo; varying vec3 vClaro, vSol, vOnde;
+vec3 doCeu(vec3 n) { return ceuSH[0] * 0.886227 + ceuSH[1] * 1.023328 * n.y + ceuSH[2] * 1.023328 * n.z + ceuSH[3] * 1.023328 * n.x + ceuSH[4] * 0.858086 * n.x * n.y + ceuSH[5] * 0.858086 * n.y * n.z
+  + ceuSH[6] * (0.743125 * n.z * n.z - 0.247708) + ceuSH[7] * 0.858086 * n.x * n.z + ceuSH[8] * 0.429043 * (n.x * n.x - n.y * n.y); }`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>
+{ vec3 nm = normalize(mat3(modelMatrix) * objectNormal);
+  vSol = solCor * max(dot(nm, solRumo), 0.0) * RECIPROCAL_PI;
+  vClaro = (mix(hemiChao, hemiCeu, nm.y * 0.5 + 0.5) + max(doCeu(nm), vec3(0.0)) * ceuForca) * RECIPROCAL_PI;
+  vOnde = (modelMatrix * vec4(transformed, 1.0)).xyz; }`);
+    const de = sh.fragmentShader.indexOf('#include <normal_fragment_begin>'), fim = '#include <aomap_fragment>', ate = sh.fragmentShader.indexOf(fim) + fim.length;
+    sh.fragmentShader = (sh.fragmentShader.slice(0, de) + `
+  diffuseColor.rgb = diffuseColor.rgb * 0.97 + ${claro};
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+  float aoSol = receiveShadow ? getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowBias, 1.0, vDirectionalShadowCoord[0]) : 1.0;
+  #else
+  float aoSol = 1.0;
+  #endif
+  vec3 luz = vClaro + vSol * aoSol;
+  if (deNoite > 0.5) for (int i = 0; i < 5; i++) { vec3 d = posteEm[i].xyz - vOnde; float q = dot(d, d) * posteEm[i].w, c = clamp(1.0 - q * q, 0.0, 1.0); luz += posteCor * (c * c * 0.62); }
+  reflectedLight.indirectDiffuse = diffuseColor.rgb * luz;` + sh.fragmentShader.slice(ate))
+      .replace('#include <common>', '#include <common>\nvarying vec3 vClaro, vSol, vOnde; uniform vec3 posteCor; uniform vec4 posteEm[5]; uniform float deNoite;');
+  };
+  n.customProgramCacheKey = () => 'processador' + claro;
+  return n;
+}
+/* SEM PLACA, O CENÁRIO EM PEDAÇOS DE 60 M: as malhas vêm em quadras de 120 m, e bastava um canto dentro da câmera pra quadra toda ser calculada, ponto por
+   ponto. Cortadas, o que está atrás ou do lado da câmera não custa nada. Os pontos são os mesmos (só a lista de triângulos é dividida). Com placa não
+   compensa: seriam mais desenhos por quadro */
+function emPedacos(raiz) {
+  const L = 60 * M, v = new THREE.Vector3(), todas = [];
+  raiz.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry.index && o.geometry.index.count >= 900 && !o.geometry.groups.length) todas.push(o); });
+  for (const o of todas) {
+    const g = o.geometry, ix = g.index, p = g.attributes.position, b = new Map();
+    g.computeBoundingSphere(); if (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < 30 * M) continue;
+    for (let i = 0; i < ix.count; i += 3) {
+      v.fromBufferAttribute(p, ix.getX(i)).applyMatrix4(o.matrixWorld);
+      const k = Math.floor(v.x / L) + '|' + Math.floor(v.z / L); let l = b.get(k); if (!l) b.set(k, l = []);
+      l.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+    }
+    if (b.size < 2) continue;
+    for (const l of b.values()) {
+      const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]);
+      n.setIndex(p.count < 65536 ? new THREE.Uint16BufferAttribute(l, 1) : new THREE.Uint32BufferAttribute(l, 1));
+      const cx = new THREE.Box3(); for (const q of l) cx.expandByPoint(v.fromBufferAttribute(p, q)); n.boundingBox = cx; n.boundingSphere = cx.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(n, o.material); m.name = o.name; m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m);
+    }
+    o.parent.remove(o);
+  }
+}
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=7c8bc6c6da');
+  const mod = await import('../dados/' + F.modelo + '?v=bb0966ea4a');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -482,10 +596,14 @@ async function montarCenarioBlender(F, anisotropia) {
       /* (o PBR do glTF fica: a cor, o relevo e a aspereza da foto, o céu refletindo) */
       m.side = THREE.DoubleSide; m.envMapIntensity = 0.4;
       if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) acesas.push(m);
-      for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) { m[k].anisotropy = anisotropia; liberar.push(m[k]); }
+      /* (a filtragem fina é das mais caras: inteira no chão, que se vê de raspão; metade na parede; nenhuma no relevo, onde não se nota) */
+      for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) { m[k].anisotropy = k !== 'map' ? 1 : CHAO.test(m.name || '') || /^foto/.test(m.name || '') ? anisotropia : Math.min(2, anisotropia); liberar.push(m[k]); }
       if (m.map && CHAO.test(m.name || '')) chaoSemRepeticao(m);
-      liberar.push(m); trocas.set(m, m);
-      return m;
+      if (PROC) for (const k of ['map', 'emissiveMap']) if (m[k]) { m[k].anisotropy = 1; m[k].minFilter = THREE.LinearMipmapNearestFilter; m[k].needsUpdate = true; }
+      const n = PROC ? deProcessador(m) : FOSCO(m) && !COMPLETO ? fosco(m) : m;
+      if (n !== m) { const i = acesas.indexOf(m); if (i >= 0) acesas[i] = n; m.dispose(); }
+      liberar.push(n); trocas.set(m, n);
+      return n;
     }
     const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map || null, side: THREE.DoubleSide, alphaTest: m.alphaTest || 0, transparent: false });
     if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) { n.emissive.copy(m.emissive); acesas.push(n); }
@@ -494,14 +612,19 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
+  if (PROC) { raiz.updateMatrixWorld(true); emPedacos(raiz); }
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
     if (VISUAL_NOVO) o.castShadow = o.receiveShadow = true;
+    /* (a camada 1 é a da passada de fundo, `pintar`: o que é inteiro, sem folha recortada nem vidro) */
+    if (![].concat(o.material).some(m => m.alphaTest > 0 || m.transparent || m.depthWrite === false)) o.layers.enable(1);
     liberar.push(o.geometry);
   });
   raiz.updateMatrixWorld(true);
   raiz.traverse(o => { o.matrixAutoUpdate = false; });
+  /* (sem placa, o mato da calçada e a folha solta somem a mais de 45 m) */
+  const mato = []; if (PROC) raiz.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.alphaTest > 0)) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (e.center.y < 1.2 * M) mato.push([o, e]); } });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
   const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
   const cel = (g, x, z) => {
@@ -510,9 +633,10 @@ async function montarCenarioBlender(F, anisotropia) {
   };
   const postes = (F.postes || []).map(([x, z, lx, lz]) => ({ x, z, lx, lz, ly: 7.25 * M }));
   return {
-    grupo, postes, acesas, ondas: ondasDe(raiz, M),
+    grupo, postes, acesas, blender: true, ondas: ondasDe(raiz, M),
     alturaEm: (x, z) => cel(alt, x, z) / 10 * M,
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
+    peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < 45 * M; },
     liberar() { for (const x of liberar) x.dispose(); }
   };
 }
@@ -584,11 +708,25 @@ function registrarArredores(id, f, T) {
 function criarPalco(B, motor) {
   let montado = false, renderer = null, tela = null, cvJogo = null;
   const cena = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 260 * M);
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.3 * M, 260 * M), camera = cam;
   const hemi = new THREE.HemisphereLight('#b8c8d8', '#4a4036', 1.6);
   const sol = new THREE.DirectionalLight('#fff1dc', 2.0);
   sol.position.set(-0.5, 1, -0.35);
   cena.add(hemi, sol, sol.target);
+  /* A PASSADA DE FUNDO (28/12/2026): antes de pintar, o cenário vai uma vez só com a distância, sem cor. Aí a parede que está atrás de outra
+     não é mais pintada inteira pra depois ser coberta: um quarto a menos de trabalho, e a imagem é a mesma, ponto por ponto. Só no
+     computador: o chip do celular já separa o que está escondido sozinho, e lá ela só somaria */
+  const deFundo = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, fog: false });
+  function pintar(cam = camera) {
+    if (CELULAR || (PROC && PARAM.get('fundo') !== '1') || !VISUAL_NOVO || !cenario || !cenario.blender || COMPLETO) { renderer.render(cena, cam); return; }
+    const camadas = cam.layers.mask, ceuDeFundo = cena.background, sombra = renderer.shadowMap.needsUpdate, sozinha = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
+    cam.layers.set(1); cena.overrideMaterial = deFundo; cena.background = null;
+    renderer.render(cena, cam);
+    cam.layers.mask = camadas; cena.overrideMaterial = null; cena.background = ceuDeFundo;
+    renderer.shadowMap.autoUpdate = sozinha; renderer.shadowMap.needsUpdate = sombra;
+    renderer.autoClearDepth = false; renderer.render(cena, cam); renderer.autoClearDepth = true;
+  }
   /* O BORRÃO DE QUEM CORRE (o visual novo, no computador): quando o que a câmera segue passa de uns 5 m/s, a cena vai pra
      uma textura e volta pra tela borrada pra fora do meio — o meio fica nítido, as bordas esticam, como nos jogos de rua */
   const _alvoAnt = new THREE.Vector3(); let borrao = 0, rtBorrao = null, telaBorrao = null;
@@ -618,22 +756,24 @@ void main() {
     }
     if (rtBorrao.width !== tam.x || rtBorrao.height !== tam.y) rtBorrao.setSize(tam.x, tam.y);
     telaBorrao.material.uniforms.k.value = borrao * 0.025;
-    renderer.setRenderTarget(rtBorrao); renderer.render(cena, cam); renderer.setRenderTarget(null);
+    renderer.setRenderTarget(rtBorrao); pintar(); renderer.setRenderTarget(null);
     renderer.render(telaBorrao, camBorrao);
     return true;
   }
   /* (o visual novo: o rumo do sol, a sombra dele num quadrado de 70 m em volta do líder, o céu de foto) */
   const rumoSol = new THREE.Vector3(-0.5, 1, -0.35).normalize();
-  let ceu = null, ceuEnv = null, sombrasEm = 0;
+  let ceu = null, ceuEnv = null, sombrasEm = 0, sombraEm = null, quadroLonge = 0;
   if (VISUAL_NOVO && comSombra()) {
-    const lado = QUALIDADE === 'alta' ? 35 : 25, px = QUALIDADE === 'alta' ? 2048 : 1024;
+    const lado = PROC ? 48 : QUALIDADE === 'alta' ? 35 : 25, px = QUALIDADE === 'alta' ? 2048 : 1024;
     sol.castShadow = true; sol.shadow.mapSize.set(px, px);
     const sc = sol.shadow.camera; sc.left = sc.bottom = -lado * M; sc.right = sc.top = lado * M; sc.near = 1 * M; sc.far = 200 * M; sc.updateProjectionMatrix();
-    sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03 * M; sol.shadow.radius = 4;
+    sol.shadow.bias = PROC ? -0.0012 : -0.0004; sol.shadow.normalBias = (PROC ? 0.14 : 0.03) * M; sol.shadow.radius = 4;
   }
   /* as luzes dos postes (sempre as mesmas cinco: mudar a conta de luzes recompila tudo) */
   const LUZES = [];
   for (let i = 0; i < 5; i++) { const l = new THREE.PointLight('#ffb46a', 0, 24 * M, 0); cena.add(l); LUZES.push(l); }
+  /* (as luzes também na camada da passada de fundo: se a conta delas mudasse entre as duas passadas, o Three.js refaria todo material a cada quadro) */
+  for (const l of [hemi, sol, ...LUZES]) l.layers.enable(1);
   const brilhos = [];
   let texBrilho = null;
   const bonecos = B.entrarEm(cena, {
@@ -673,12 +813,17 @@ void main() {
   const aoSoltar = e => { if (arrasto && e.pointerId === arrasto.id) arrasto = null; };
   const aoRodar = e => { if (!montado) return; orb.zoom = Math.max(0.45, Math.min(2.4, orb.zoom * Math.exp(e.deltaY * 0.0015))); };
 
+  /* (sem placa, a nitidez começa no meio e anda pros dois lados: `NITIDEZ` é quanto de cada lado da tela é desenhado) */
+  const NITIDEZ = [0.36, 0.45, 0.55, 0.7, 0.85, 1], GUARDADA = 'to.briga3d.nitidez';
+  let degrau = 1, tetoDoDegrau = 5;
+  if (PROC) try { const g = JSON.parse(localStorage.getItem(GUARDADA) || 'null'); if (g && Date.now() - g.em < 6048e5 && NITIDEZ[g.n]) degrau = g.n; } catch (e) {}
+  let nitidez = PROC ? +PARAM.get('nitidez') || NITIDEZ[degrau] : 1;
   function ajustarTela() {
     if (!tela || !cvJogo) return;
     const w = cvJogo.offsetWidth, h = cvJogo.offsetHeight;
     tela.style.left = cvJogo.offsetLeft + 'px'; tela.style.top = cvJogo.offsetTop + 'px';
     tela.style.width = w + 'px'; tela.style.height = h + 'px';
-    const pr = Math.min(window.devicePixelRatio || 1, QUALIDADE === 'minima' ? 1 : innerWidth < 800 ? 1.25 : 1.5);
+    const pr = PROC ? nitidez : Math.min(window.devicePixelRatio || 1, QUALIDADE === 'minima' ? 1 : innerWidth < 800 ? 1.25 : 1.5) * nitidez;
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     const sz = renderer.getSize(new THREE.Vector2());
     if (w && h && (sz.x !== w || sz.y !== h)) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -737,6 +882,7 @@ void main() {
       cena.fog = new THREE.FogExp2(noite ? '#0b0f16' : tarde ? '#d6c7b6' : '#c3cfdb', (noite ? 0.016 : 0.0065) / M);
       if (!noite && ceu) cena.background = ceu;
       cena.environment = noite ? null : ceuEnv;
+      CEU.forca.value = !noite && ceuEnv ? 0.4 : 0;
     }
     hemi.color.set(noite ? '#4a5a78' : tarde ? '#dfe0e6' : '#c4d4e4'); hemi.groundColor.set(noite ? '#16130f' : '#4a4036');
     hemi.intensity = noite ? 0.55 : tarde ? 1.45 : 1.6;
@@ -747,7 +893,11 @@ void main() {
     if (VISUAL_NOVO && tarde) sol.position.set(-1, 0.78, -0.55);
     rumoSol.copy(sol.position).normalize();
     if (VISUAL_NOVO) { hemi.intensity *= 0.45; sol.intensity *= 1.7; }
-    for (const l of LUZES) l.intensity = noite ? 2.4 : 0;
+    /* (de dia as cinco saem da conta: apagadas, elas ainda eram calculadas em cada ponto da tela) */
+    for (const l of LUZES) { l.intensity = noite ? 2.4 : 0; l.visible = noite; }
+    LUZ.hemiCeu.value.copy(hemi.color).multiplyScalar(hemi.intensity); LUZ.hemiChao.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
+    LUZ.solCor.value.copy(sol.color).multiplyScalar(sol.intensity); LUZ.solRumo.value.copy(rumoSol); LUZ.posteCor.value.set('#ffb46a').multiplyScalar(2.4 / Math.PI); LUZ.deNoite.value = noite ? 1 : 0;
+    sombraEm = null;
     if (cenario && cenario.acesas) for (const m of cenario.acesas) m.emissiveIntensity = noite ? 1.6 : 0;
     for (const b of brilhos) b.visible = noite;
   }
@@ -774,6 +924,7 @@ void main() {
     _lp.sort((a, b) => a[0] - b[0]);
     LUZES.forEach((l, i) => {
       const p = _lp[i] && _lp[i][1];
+      LUZ.posteEm.value[i].set(p ? p.lx : 0, p ? (p.ly || 6.85 * M) - 0.35 * M : -1e6, p ? p.lz : 0, 1 / (24 * M * 24 * M));
       if (!p) { l.intensity = 0; return; }
       l.intensity = 2.4; l.position.set(p.lx, (p.ly || 6.85 * M) - 0.35 * M, p.lz);
     });
@@ -822,7 +973,8 @@ void main() {
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
     _v.copy(orb.alvo); _v.x += sx * 0.5; _v.z += sz * 0.5;
     cam.lookAt(_v);
-    sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).add(_v.set(noite ? 60 * M : -60 * M, 90 * M, -40 * M));
+    /* (no visual novo quem põe o sol no lugar é o `desenhar`) */
+    if (!VISUAL_NOVO) sol.target.position.copy(orb.alvo), sol.position.copy(orb.alvo).add(_v.set(noite ? 60 * M : -60 * M, 90 * M, -40 * M));
   }
 
   /* ---------- o que o boneco não desenha: o nome do líder, o objetivo, a mira ---------- */
@@ -908,10 +1060,10 @@ void main() {
     cena.traverse(o => { if (o.isMesh && o.receiveShadow && o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     try { localStorage.setItem(GUARDADO, JSON.stringify({ n: q, em: Date.now() })); } catch (e) {}
   }
-  const vigia = { t: 0, n: 0, ini: 0, folga: 0 };
+  const vigia = { t: 0, n: 0, ini: 0, folga: 0, antes: 0, semGanho: false };
   function vigiar() {
     const t = performance.now(), d = t - vigia.t; vigia.t = t;
-    if (FIXA) return;
+    if (FIXA || (PROC && PARAM.get('nitidez'))) return;
     if (!cenario || d > 4000 || document.hidden) { vigia.ini = 0; vigia.folga = t + 2500; return; }
     if (t < vigia.folga) { vigia.ini = 0; return; }
     if (!vigia.ini) { vigia.ini = t; vigia.n = 0; return; }
@@ -919,12 +1071,27 @@ void main() {
     const s = (t - vigia.ini) / 1000;
     if (s < 3 || vigia.n < 3) return;
     const fps = vigia.n / s; vigia.ini = 0;
+    if (PROC) {
+      const era = degrau;
+      if (fps < 15 && degrau > 0) { tetoDoDegrau = Math.max(0, degrau - 1); degrau--; }
+      else if (fps > 27 && degrau < tetoDoDegrau) degrau++;
+      else if (fps < 7 && !degrau && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
+      if (era !== degrau) { nitidez = NITIDEZ[degrau]; vigia.folga = t + 800; try { localStorage.setItem(GUARDADA, JSON.stringify({ n: degrau, em: Date.now() })); } catch (e) {} }
+      return;
+    }
+    /* PRIMEIRO A NITIDEZ (28/12/2026): abaixo de 45 quadros a cena é desenhada com menos pontos (85%, depois 70% de cada lado) e esticada: com a tela
+       andando mal se nota. Se não ajudou, o que segura não é a placa: volta a nitidez toda e não tenta mais */
+    if (vigia.antes) {
+      if (fps < vigia.antes * 1.07) { nitidez = 1; vigia.semGanho = true; }
+      vigia.antes = 0;
+    }
+    if (fps < 45 && !vigia.semGanho && nitidez > 0.71) { vigia.antes = fps; nitidez = nitidez > 0.9 ? 0.85 : 0.7; vigia.folga = t + 600; return; }
     if (fps < 8 && QUALIDADE === 'minima' && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
     if (fps >= 25 || QUALIDADE === 'minima') return;
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
   }
-  bonecosDoNivel();
+  bonecosDoNivel(); if (PROC) B.cfg.nivelLeve = true;
 
   /* ---------- a tela → o tabuleiro ---------- */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
@@ -933,22 +1100,22 @@ void main() {
   const R = {
     MODOS: [{ nome: 'perto', rot: 'câmera atrás do líder' }, { nome: 'alto', rot: 'a briga do alto' }],
     get ativo() { return montado; },
-    get qualidade() { return QUALIDADE; },
+    get qualidade() { return QUALIDADE + (nitidez < 1 ? ' ' + Math.round(nitidez * 100) + '%' : ''); },
     montar(cv) {
       if (!cv || !cv.parentElement) return false;
       try {
         if (!renderer) {
           tela = document.createElement('canvas');
           tela.id = 'djBriga3d';
-          tela.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;display:block';
-          renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
+          tela.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;display:block;image-rendering:auto';
+          renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: !PROC, powerPreference: 'high-performance' });
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-            renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7c8bc6c6da', t => {
+            renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=bb0966ea4a', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
-              const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
+              luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
             });
           }
@@ -977,6 +1144,7 @@ void main() {
       ajustarTela();
       trocarCenario();
       if (cenario && cenario.ondas) cenario.ondas(performance.now() / 1000);
+      if (cenario && cenario.peloLonge && ++quadroLonge % 12 === 1) cenario.peloLonge(cam);
       if (j) {
         seguir(j, dt);
         luzesDosPostes();
@@ -985,11 +1153,27 @@ void main() {
       }
       if (VISUAL_NOVO) {
         /* (a sombra acompanha o que a câmera olha; os bonecos novos ganham sombra de tempos em tempos) */
+        if (PROC) {
+          /* (sem placa: a sombra é só do cenário, que não anda, e a mesma serve enquanto a câmera não sai do meio dela) */
+          if (!sombraEm || !cenario || sombraEm.c !== cenario || sombraEm.p.distanceTo(orb.alvo) > 14 * M) {
+            sombraEm = { c: cenario, p: orb.alvo.clone() };
+            sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).addScaledVector(rumoSol, 90 * M);
+            renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+          }
+          pintar(); return;
+        }
         sol.target.position.copy(orb.alvo); sol.position.copy(orb.alvo).addScaledVector(rumoSol, 90 * M);
-        if (++sombrasEm % 30 === 1) cena.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && !o.castShadow && !o.isSprite) o.castShadow = true; });
+        if (++sombrasEm % 30 === 1) cena.traverse(o => {
+          if (!o.isMesh || o.castShadow || o.isSprite) return;
+          /* (a argola no chão, o rótulo e o que é transparente não fazem sombra, e eram metade dos desenhos dela) */
+          const m = Array.isArray(o.material) ? o.material[0] : o.material;
+          if (m && !m.isMeshBasicMaterial && !m.isShaderMaterial && !m.transparent) o.castShadow = true;
+        });
+        /* a sombra é refeita um quadro sim, um não: ninguém percebe, e ela é quase metade do que se desenha */
+        renderer.shadowMap.autoUpdate = false; if (sombrasEm % 2) renderer.shadowMap.needsUpdate = true;
         if (QUALIDADE === 'alta' && borrar(dt)) return;
       }
-      renderer.render(cena, cam);
+      pintar();
     },
     vetorDoTeclado(t) {
       let dx = 0, dy = 0;
@@ -1035,7 +1219,7 @@ void main() {
     },
     pedirCenario,
     /* (os testes) */
-    get _dbg() { return { cena, cam, orb, renderer, cenario, bonecos, get modo() { return modo; } }; }
+    get _dbg() { return { cena, cam, orb, renderer, cenario, bonecos, clima, pintar, get modo() { return modo; } }; }
   };
   return R;
 }
@@ -1047,7 +1231,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=7c8bc6c6da&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=bb0966ea4a&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -1059,7 +1243,7 @@ TO.jogo3d = TO.jogo3d || {};
 const ultima = {};
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
-  { const motivo = porQueDeCima(); if (motivo) { recadoDeCima(motivo); return null; } }
+  { const motivo = porQueDeCima(); if (motivo) { recadoDeCima(); return null; } }
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
   /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
   if ((!id || id === 'arredores') && config && config.estadioLP) {

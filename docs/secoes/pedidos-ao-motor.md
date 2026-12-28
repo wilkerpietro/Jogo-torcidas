@@ -8,3 +8,5 @@ Quem fizer, risca.
    verdade (o dono vai testar em `ferramentas/estadios/teste3d.html`). Preparar a queda automática: se a média ficar abaixo de 25 quadros nos primeiros segundos, desligar a sombra; se não bastar, menos detalhe
    nos bonecos de longe, que são o grosso do peso.
 3. **A rua em ladeira** (`arredores-desnivel.md`): a câmera seguir a altura do chão e o toque cruzar o plano na altura do líder, no `briga3d.js`. Só depois da medida no celular.
+4. **A briga nos arredores que às vezes não acaba** (junção de 28/12/2026, noite). `node ferramentas/testar.mjs brigas --nome="arredores do"`: "não terminou em 7 minutos de cena" em umas 4 de 52 rodadas. A semente não
+   repete o resultado. Não é a conta do empurra-empurra, que mudou no mesmo dia: a nova dá as mesmas posições da antiga. Ver se é a rota nova com as grades ou o caso da PM no meio que sobrou.

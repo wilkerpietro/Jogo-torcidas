@@ -23469,6 +23469,8 @@ O dono viu a Fonte Nova e respondeu: "pode pôr o gramado novo nos outros estád
 **A medida.** Nos arredores do Castelão, o JavaScript gasta 22 ms por quadro (46 quadros por segundo numa máquina fraca): não é ele. Desenhando sem placa de vídeo, a máquina de teste faz 1,5 quadro por segundo no
 Castelão e 1,3 na briga de rua de sempre. É o mesmo número do dono, e não depende da cena: é a cara do navegador com a aceleração gráfica desligada. **Falta a confirmação dele**: a página agora diz o nome da placa.
 
+**Mudou no mesmo dia:** o dono joga sem placa mesmo; a vista de cima e o recado deram lugar a um modo 3D próprio (`O 3D mais leve sem mudar a cara`).
+
 **O que mudou**
 - **O jogo percebe que não há placa** (`placa`, em `briga3d.js`, pelo nome que o navegador dá) e abre a briga na vista de cima, com um recado de como ligar a aceleração. Sem placa, a vista de cima anda a 47 quadros.
 - **O aparelho que tem placa e não dá conta**: se nem na qualidade mínima passa de 8 quadros, as próximas brigas abrem de cima por uma semana. `?briga3d=1` no endereço abre em 3D assim mesmo.
@@ -23522,6 +23524,39 @@ há volta, vale a rota de antes, sem as grades. O bonde vai até ela e derruba.
 **O que falta.** A velocidade num celular de verdade: aqui não há placa de vídeo, então só o peso foi medido, e o corte de 25 quadros não foi provado num aparelho.
 
 **Pra quem juntar a `claude/luta-dinamica`**: aquele ramo tem outro `vigiar` no mesmo arquivo, com o nível `leve`. Vai dar conflito: fica um só.
+
+## O 3D mais leve sem mudar a cara, e um modo pra quem joga sem placa de vídeo (28/12/2026)
+
+**O pedido.** "Tome medidas gráficas de otimização da renderização do jogo sem perder tanta qualidade", logo depois de "no pc tá 1 fps".
+
+**O PC do dono não tem placa de vídeo.** Estava escrito desde novembro neste diário e no código, e eu não li antes de responder: mandei ligar a aceleração do navegador e pus a briga pra abrir na vista de cima. As duas coisas saíram.
+
+**O que mudou pra todo mundo** (`briga3d.js`)
+- **As lâmpadas dos postes só entram na conta de noite.** De dia as cinco eram calculadas em cada ponto da tela, apagadas.
+- **A parede, a telha e a calçada foscas** (`fosco`): a claridade do céu vira nove cores calculadas uma vez, no lugar de uma busca em textura por ponto. A cor e o relevo ficam. O asfalto que brilha, o carro e o vidro
+  seguem no material completo. `?material=completo` põe o antigo, pra comparar.
+- **A passada de fundo** (`pintar`, só no computador): primeiro a distância de tudo, depois a cor. O que está atrás de uma parede não é mais pintado. A imagem é a mesma, ponto por ponto.
+- **A sombra** é refeita um quadro sim, um não, e só por quem faz sombra: as argolas do chão e os rótulos eram metade dos desenhos dela.
+- **A filtragem fina das texturas** fica inteira no chão, metade na parede e nenhuma no relevo.
+- **A nitidez cai antes da qualidade**: abaixo de 45 quadros a cena é desenhada com 85% e depois 70% dos pontos de cada lado. Se não ajudar, volta.
+- **A conta do empurra-empurra** (`separar`, combate.js) varria o mapa inteiro a cada quadro. Agora só onde há gente: de 3,7 pra 0,3 ms no Castelão, com o mesmo resultado (66 mil posições comparadas, nenhuma diferente).
+
+**O modo sem placa** (`processador`): entra sozinho quando o navegador diz que desenha por programa. A luz é calculada nos cantos das paredes (`deProcessador`), a sombra do cenário é guardada enquanto a câmera não anda 14 m, os
+bonecos têm a mancha no pé no lugar da sombra, o cenário é cortado em pedaços de 60 m, o mato some a mais de 45 m, e a nitidez vai de 36% a 100% de cada lado, conforme a máquina. Se nem assim passar de 7 quadros, a próxima briga abre na vista de cima.
+
+**Medido**, numa máquina sem placa:
+
+| cena | antes | modo sem placa |
+|---|---|---|
+| Rua, 60 pessoas | 1,3 quadro por segundo | 19 |
+| Castelão, 60 pessoas | 1,7 | 16,5 |
+| Maracanã, 160 pessoas | 1,4 | 15 |
+
+Na qualidade alta, o trabalho por quadro caiu 41% no Castelão e 38% no Maracanã. A diferença de cor entre o material antigo e o novo é de 1 a 3 níveis em 255.
+
+**Consertado no caminho:** a função da câmera punha a luz no lugar errado a cada quadro, um resto do visual antigo.
+
+**O que falta.** Os números no PC do dono e num celular. Uma briga nos arredores empaca e não acaba em umas 4 de cada 52 vezes (o teste "arredores do estádio"): foi pros pedidos do motor.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

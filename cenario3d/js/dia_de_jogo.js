@@ -175,8 +175,8 @@
    planta) pro sul. O relógio do jogo em segundos do dia.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { ROTAS_ESTADIOS } from './rotas_estadios.js?v=7c8bc6c6da';
-import { planejarArquibancada, criarArquibancada } from './arquibancada.js?v=7c8bc6c6da';
+import { ROTAS_ESTADIOS } from './rotas_estadios.js?v=bb0966ea4a';
+import { planejarArquibancada, criarArquibancada } from './arquibancada.js?v=bb0966ea4a';
 
 const ARREDOR = 110;        // m de rua a partir dos portões: os arredores (encolhe se uma sede fica perto)
 const CORREDOR = 8;         // m de rua (andando, sem atravessar parede) em volta da rota do visitante: o corredor dele nos arredores
