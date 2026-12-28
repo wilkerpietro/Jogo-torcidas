@@ -240,7 +240,9 @@ export default {
   /* OS ARREDORES (as marcas do dono e o mapa do OpenStreetMap): o levantamento foi centrado no meio do contorno do gramado do
      mapa, 6,3 m fora do meio do campo; o mapa de perto (arredores/estadio-barradao.perto.mjs) é o mesmo mapa andado inteiro
      até o estádio cair no lugar dele, e as marcas do dono andam junto (os `PEDACOS` dele). O quadro do dono anda igual */
-  ajusteArredores: { perto: true, quadro: { u0: -313.3, u1: 251.4, v0: -263.6, v1: 230.2 },
+  /* (o mapa no padrão novo, 28/12/2026: a avenida, a única rua que encosta no estádio, com a beira da mata do outro lado, o trevo do oeste e o terreno do clube) */
+  ajusteArredores: { perto: true, quadro: { u0: -226, u1: 219, v0: -254, v1: 143 }, lotesSo: [[[0, 0], [1, 0], [1, 1]]],
+    limite: [[-223, -182], [-223, 22], [-176, 62], [-176, 140], [-98, 140], [-96, 113], [108, 113], [166, 78], [174, 44], [150, -40], [128, -118], [106, -140], [101, -168], [150, -190], [211, -218], [216, -222], [216, -248], [180, -238], [120, -211], [65, -185], [30, -174], [-10, -171], [-50, -178], [-85, -191], [-110, -207], [-128, -226], [-140, -229], [-139, -204], [-146, -188], [-160, -180]],
     /* a grama do lado da tribuna (o terreno do estádio do mapa, a esplanada, ia por cima dela) */
     pisos: [{ pts: [[-64.25, 50.5], [64.25, 50.5], [64.25, 76.5], [-64.25, 76.5]], cor: '#4f9a55' }],
     reservas: RESERVAS_DA_MATA,
