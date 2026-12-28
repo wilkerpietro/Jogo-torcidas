@@ -2,7 +2,7 @@
 
 **O pedido.** A sessão dos estádios pediu, em nome do dono, o cardápio novo de artefatos pra aplicar nas frentes das fachadas, e listou o que faltava.
 
-**Resposta curta.** As 127 peças eram o cardápio mais novo. Agora são 176: entraram 49, todas em `ferramentas/modelos/fachada.py`. Estão em `cenario3d/dados/pecas3d/` e se usam como as outras.
+**Resposta curta.** As 127 peças eram o cardápio mais novo. Agora são 176 (mais as da festa e as árvores, nas seções delas): entraram 49, todas em `ferramentas/modelos/fachada.py`. Estão em `cenario3d/dados/pecas3d/` e se usam como as outras.
 
 **Pra trazer:** `cenario3d/img/texturas/pecas.webp`, `cenario3d/js/pecas3d.js` e a pasta `cenario3d/dados/pecas3d/` **inteira, juntos**. A folha de texturas foi rearrumada: peça velha com folha nova (ou o contrário) sai com a textura trocada.
 

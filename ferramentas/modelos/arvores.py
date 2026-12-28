@@ -41,6 +41,7 @@ ESPECIES = {
     'ipe_rosa':      dict(h=8.2, fuste=3.0, r=2.6, tr=(.20, .12), galhos=6, ramos=3, zc=.72, alt=1.7, rc=.82, por=5, tam=.72, cels=[('flor_rosa', 1)], casca='casca_cl', s=33, sobe=.10),
     'flamboyant':    dict(h=6.6, fuste=1.9, r=4.4, tr=(.32, .22), galhos=7, ramos=4, zc=.80, alt=.75, rc=1.05, por=6, tam=1.05, cels=[('flor_flamb', 3), ('folhas_copa', 2)], casca='casca_cl', s=17, sobe=.16, deitado=.35),
     'arvore_magra':  dict(h=5.2, fuste=2.1, r=1.5, tr=(.10, .06), galhos=4, ramos=2, zc=.74, alt=1.0, rc=.75, por=5, tam=.66, cels=[('folhas_copa', 1)], casca='casca', s=41),
+    'arvore_quintal': dict(h=5.0, fuste=1.8, r=1.6, tr=(.12, .07), galhos=4, ramos=1, zc=.70, alt=1.0, rc=.95, por=6, tam=.92, cels=[('folhas_copa', 1)], casca='casca', s=52),   # (a leve, pros fundos)
 }
 def arvore(nome):
     e = ESPECIES[nome]; p = Peca(nome); R = random.Random(e['s']); h, F, r = e['h'], e['fuste'], e['r']; c = Vector((R.uniform(-.1, .1) * r, R.uniform(-.1, .1) * r, h * e['zc'])); topo = Vector((R.uniform(-.12, .12), R.uniform(-.12, .12), F)); ramo(p, [(0, 0, -.05), (0, 0, .28)] + curvo((0, 0, .5), topo, R, .05, 3), *e['tr'], e['casca'], 10, pe=.55); pontas = []; ng = e['galhos']; an = e.get('andares', 0); r1 = e['tr'][1]
