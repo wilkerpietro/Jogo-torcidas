@@ -16,6 +16,8 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 10. **O degrau pintado sem cadeira**: a pintura ficou, porque ali a cor é do degrau.
 11. **As imagens "RWT · mobiliário aprovado"** são de um projeto dele? Com os arquivos dos modelos dá pra usar direto.
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
+13. **A câmera da briga no PC sem placa**: longe, com o bonde inteiro na tela (hoje), ou mais perto, que roda mais leve?
+14. **A torcida visitante no Zama Maciel** (URT): hoje a primeira fica atrás do gol da esquerda e a segunda na ponta da arquibancada de cima. É isso?
 
 ## 2. Por sessão
 
@@ -23,6 +25,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~A junção da `claude/luta-dinamica` em cea2fc50, que contém as camisas~~: **no jogo desde 28/12/2026**.
 - Da luta, ainda por ver: um assalto jogado até o fim; o equilíbrio dos seis botes (o time do teste era mais forte); o empate e o ataque em jogo da praça, na tela; medir no PC do dono e num celular de verdade.
 - Serra Dourada: 1 pessoa em 670 fica presa na chegada (nenhum clube joga lá hoje).
+- O escudo do São Raimundo (AM) não existe em `img/escudos/`: a camisa sai sem ele. É o único dos 108 clubes com torcida.
 - A hora do jogo pra cena assistida (hoje o estádio por dentro abre sempre de dia). O público previsto da partida também.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.
@@ -45,6 +48,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - As ladeiras de nove estádios, com a altitude das fotos.
 
 **Estádios**
+- O levantamento completo da sessão está em `secoes/feito-estadios.md` (estádio por estádio) e `secoes/soltas-estadios.md`.
 - **O quarteirão de verdade dentro dos arredores realistas**: a correção está pronta (`secoes/pedido-quarteirao-na-cena-de-fora.md`) e passa pra sessão dos **arredores** aplicar, junto da regravação.
 - ~~O espaço da pirotecnia marcado nas fichas.~~ Feito nos 102, encostado na arquibancada (no diário, `DECISOES.md`).
 - ~~As cadeiras ruidosas.~~ Feito em todas as fotos de dentro, e o Castelão ficou liso (no diário, `DECISOES.md`).

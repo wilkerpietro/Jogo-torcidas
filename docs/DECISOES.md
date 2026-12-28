@@ -24070,6 +24070,31 @@ A praça e a rua ficam um pouco abaixo da meta. **Perguntado ao dono em 28/12, s
 - A bateria inteira, 27 de 27, depois do conserto. Antes dele, 12 estádios nas duas cenas e as brigas com mais 5 sementes, sem falha.
 - Quadros por segundo sem placa de vídeo, 30 de cada lado, com a nitidez automática: rua 18,6 · bar 21,7 · arredores do Castelão 18,1. A meta é 15.
 
+## A cena de fora com o estádio de agora: gramado, cadeiras e beira do campo (28/12/2026)
+
+**O que era.** As 102 cenas da chegada mostravam o estádio no desenho antigo: campo liso, assento em quadradinho, sem banco nem trave.
+
+**O que mudou**
+- A `assarArredores` (`bancada.html`) monta o estádio como a cena de dentro: `carregarPecas`, `prepararGramado` com o sol de cada um, e a ficha com a fachada da rua. Ficam de fora a cerca, o portão, os ônibus e as palmeiras que a fachada
+  põe no pátio: nesta cena o chão de andar é o do mapa, e a torcida passaria por dentro deles.
+- **As 102 cenas regravadas.** Em 32 do arredor padrão a planta mudou junto, porque a ficha do estádio tinha mudado desde a última gravação: entre elas Romeirão, Albertão, Bernardo Rubinger, Lacerdão e Zama Maciel.
+- **No assador**: dois lotes podem gravar juntos (relê o arquivo e usa uma trava). A variação do mandante leva o carimbo da imagem gravada; antes levava outro, e o navegador podia mostrar a imagem velha guardada. O navegador acumula
+  memória: **rode no máximo uns 8 estádios por vez**.
+- A casa sem parede pra janela derrubava a montagem em vez de só avisar (o Mineirinho): corrigido em `casas/casa.mjs`.
+
+**Conferido**: 0 falha e "caminho até o portão: todos" nas 102. Jogados: os 32 que mudaram de planta, mais Fonte Nova, Mineirão e o Castelão com o Ceará, todos com 0 falha. Nos outros só a imagem mudou.
+
+**Falta**: na Arena Pantanal, a pista vermelha da ficha ainda aparece por cima das casas do padrão (já era assim). O modelo 3D do Castelão e do Maracanã não mudou: da rua não se vê o campo.
+
+## Estádio em 3D: a vista junto da torcida (28/12/2026)
+
+**O pedido.** O dono: "o jogo vai ser no 3d". É o quarto item da lista que a sessão principal pôs pra esta.
+
+**A vista junto da torcida.** Por trás dela, a fumaça enchia a tela e travava o PC sem placa; e com mosaico, bandeirão ou trapos a câmera ficava no meio do pano, com a tela branca. Nesses casos ela passa a ser de frente e de perto, por
+cima do alambrado, com a fumaça atrás da câmera. Com placa e sem festa, segue por trás. Sem placa: Barradão 16 quadros por segundo (eram uns 10 nos três estádios grandes); Castelão com mosaico 3D, papel, fumaça e fogos juntos, 9.
+
+**Falta.** Girar a câmera sem placa: 9 a 10, só enquanto gira. No Castelão a frase do mosaico fica meio coberta pela bandeira do mosaico 3D. O papel picado no gol foi conferido só no código.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

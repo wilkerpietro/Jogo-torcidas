@@ -1237,13 +1237,15 @@ TO.diaJogo.camisas = (function(){
   /* O UNIFORME DO CLUBE (dono, 22/12/2026: "alguns bonecos da torcida
      podem usar o uniforme do time pra não ficar uma padronização chata").
      A arte vem pronta de dados/uniformes.js, já no recorte de 108 × 54. */
+  /* (só pede o escudo que existe: o São Raimundo do Amazonas não tem o arquivo — 28/12/2026) */
+  const escudoDe = (grupo, id, aoChegar) => { const m = ((TO.dados && TO.dados.escudos) || {})[grupo+'s']; return id && (!m || m[id]) ? imagem(`img/escudos/${grupo}-${id}.png`, aoChegar) : null; };
   const uniforme = t => ((TO.dados && TO.dados.uniformes) || {})[t.clubeId] || null;
   function pintarUniforme(ctx, x, y, lado, t, cores, aoChegar){
     const u = uniforme(t);
     const im = imagem('uniforme:'+t.clubeId, aoChegar, 'data:image/svg+xml,'+encodeURIComponent(u.svg));
     /* o escudo do clube no peito, do lado do coração (dono, 22/12/2026: "os
        bonecos que vestem camisa do time deve ter o escudo do time no peito") */
-    const esc = imagem(`img/escudos/clube-${t.clubeId}.png`, aoChegar);
+    const esc = escudoDe('clube', t.clubeId, aoChegar);
     const pano = document.createElement('canvas'); pano.width = lado*2; pano.height = lado;
     const c = pano.getContext('2d');
     c.fillStyle = cores.cor || '#888888'; c.fillRect(0, 0, lado*2, lado);
@@ -1275,8 +1277,8 @@ TO.diaJogo.camisas = (function(){
     const modo = opc.modo;
     const o = {c1, c2, c3, nome:t.nome, ano:t.fundacao || '', clube:t.clube || '', sigla:String(t.siglaTorcida || t.sigla || '').toUpperCase(),
                ...(FIXOS[t.id] || {}), modelo: opc.modelo || modeloDe(t.id),
-               brasao: modo === 'cores' ? null : imagem(`img/escudos/torcida-${t.id}.png`, aoChegar),
-               escudo: modo === 'cores' ? null : imagem(`img/escudos/clube-${t.clubeId}.png`, aoChegar)};
+               brasao: modo === 'cores' ? null : escudoDe('torcida', t.id, aoChegar),
+               escudo: modo === 'cores' ? null : escudoDe('clube', t.clubeId, aoChegar)};
     /* branco no amarelo só se lê com o fio preto da camisa da foto */
     if(o.tintaSoNaFoto && o.modelo !== FIXOS[t.id].modelo) delete o.tinta;
     /* a peça da coleção escolhe o desenho */
@@ -1367,7 +1369,7 @@ TO.diaJogo.camisas = (function(){
   function pintarBaixo(ctx, x, y, lado, t, cores, base, aoChegar){
     const fx = CALCAO_FIXO[t.id] || {}, modelo = fx.modelo || calcaoDaTorcida(t.id); aCasa(t.id, cores);
     if(fx.base && base === cores.cor) base = fx.base;
-    const brasao = imagem(`img/escudos/torcida-${t.id}.png`, aoChegar);
+    const brasao = escudoDe('torcida', t.id, aoChegar);
     /* as cores da casa que se veem em cima do fundo */
     const cand = [cores.cor, cores.cor2, cores.cor3].filter((c, i, a) => c && a.indexOf(c) === i && Math.abs(luz(c)-luz(base)) > 0.14);
     const a = cand[0] || legivel(base), escuro = tintaEscura(base),
