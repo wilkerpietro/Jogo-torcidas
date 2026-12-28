@@ -12,7 +12,14 @@ Juntei o ramo dos modelos (um commit à frente) e apliquei. O que ele faz está 
   no jogo, de onde ela é tomada, não mudou.
 - `cenaDaPirotecnia`: a fila de fumaça e de fogos usa o mesmo trecho contínuo e não passa mais da quina.
 
-**Conferido.** Na tela, de perto: Castelão, Barradão, Allianz Parque, Mineirão e Beira-Rio. Por conta, em 93 estádios: nenhuma faixa por cima da outra.
+**O espaço da pirotecnia em todos os estádios** (dono, no mesmo dia: "em todos os estádios o espaço de pirotecnia está colocado?"). Não estava:
+- Os três estádios genéricos (`estadio-10`, `-20`, `-40`), onde jogam os 248 clubes de fora do Brasil, não tinham as pontas do setor, e nada acendia. Agora valem as pontas da própria faixa.
+- O Castelão com mando do Ceará e o do clássico (três variações `estadio-castelao@...`) têm a linha do muro velha, por dentro do gramado. A foto é a mesma da base, e o jogo passa a usar a linha da base (`linhaDaCena`).
+- No Mineirão a faixa e a fila subiam pelo vão da escada, onde o muro entra na arquibancada. Esse pedaço não conta mais como frente.
+- A fila é reta: na curva, ela para antes de cortar por dentro do campo.
+
+**Conferido.** As 105 cenas de estádio têm o espaço nos 628 setores. Faixa da casa contra a foto, uma a uma, em 93 estádios: certas em 92; a Vila Belmiro é o caso abaixo. Na tela, com a pirotecnia acesa: Castelão e duas variações, Mineirão, Maracanã,
+Vila Belmiro e o genérico de 40 mil. A fumaça fica entre o muro e o campo e não tapa as faixas.
 
 ## A festa em 3D voltou
 
@@ -42,6 +49,9 @@ Apareceu na bateria. Não veio deste remendo.
 
 ## O que falta
 
-- **Pra sessão dos modelos** (`pirotecnia3d.js`): a fumaça tapa as faixas enquanto dura.
+- **Pra sessão dos estádios:**
+  - Vila Belmiro: a linha `frente` da cena passa no meio das cadeiras, uns 30 px pra trás do muro da foto, e a faixa sai em cima delas.
+  - Castelão: refazer as três variações (`@ceara`, `@fortaleza@ceara`, `@ceara@fortaleza`), que ficaram com a linha e os pontos das faixas de antes da base nova.
+- O espaço é curto (menos de 80 px) em setores da Arena do Grêmio, do Allianz Parque, da Vila Belmiro e na visitante do Mineirão: a pirotecnia acende, mais apertada.
 - A velocidade num celular de verdade, com a festa cheia.
 - Uma briga no estádio até tomarem a faixa, vista na tela.

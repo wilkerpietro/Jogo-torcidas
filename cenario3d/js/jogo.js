@@ -49010,8 +49010,20 @@ TO.diaJogo.combate = (function(){
      corre ao longo do alambrado e `d` é a distância dele pra trás, pro
      fundo. Uma fileira é uma curva de `d` constante. */
   let _frente = null;
+  /* A VARIAÇÃO COM A LINHA VELHA (28/12/2026): `estadio-x@clube` é o mesmo estádio com os lados trocados. Quando a base é refeita e a variação
+     não (o Castelão do Ceará e o do clássico), a linha dela passa por dentro do gramado; a foto é a mesma, e vale a linha da base */
+  let _linha = null;
+  function linhaDaCena(){
+    const id = String(D.id || '');
+    /* (a cena seguinte pode vir no mesmo objeto `D`: a chave é o nome e a linha dela) */
+    if(_linha && _linha.id === id && _linha.crua === D.frente) return _linha;
+    _linha = {id, crua:D.frente, F:D.frente, velha:false};
+    const b = id.includes('@') && (TO.dados.estadiosLowPoly || {})[id.split('@')[0]], B = b && b.cena && b.cena.frente;
+    if(Array.isArray(B) && Array.isArray(D.frente) && (B.length !== D.frente.length || B.some((v, i) => Math.abs(v - D.frente[i]) > 24))) _linha = {id, crua:D.frente, F:B, sem:b.cena.frenteSem, velha:true};
+    return _linha;
+  }
   function frenteDaCena(){
-    const F = D.frente;
+    const Li = linhaDaCena(), F = Li.F;
     if(!Array.isArray(F) || F.length < 12) return null;
     if(_frente && _frente.fonte === F) return _frente;
     const n = F.length / 2, P = [];
@@ -49056,9 +49068,9 @@ TO.diaJogo.combate = (function(){
     };
     /* os trechos sem arquibancada (`frenteSem`, os pontos da linha em
        que a bancada não achou degrau): ali ninguém senta */
-    const sem = new Set(D.frenteSem || []);
+    const sem = new Set((Li.velha ? Li.sem : D.frenteSem) || []);
     const temArquibancada = s => { const i = trecho(s)[0]; return !sem.has(i) && !sem.has((i+1)%n); };
-    _frente = {fonte:F, L, em, proj, temArquibancada};
+    _frente = {fonte:F, L, em, proj, temArquibancada, cx, cy};
     return _frente;
   }
   /* OS LUGARES DO BONDE NAS FILEIRAS. As fileiras são as curvas
@@ -54128,42 +54140,69 @@ TO.diaJogo.combate = (function(){
     });
     return true;
   }
-  /* O PEDAÇO DO SETOR EM QUE O ALAMBRADO É CONTÍNUO, a partir do ponto da torcida: na quina de alguns estádios (o Castelão) a linha da frente
-     faz um degrau, e a faixa emendada ali saía atravessada na escada. Para onde ela quebra, vira pro lado de fora ou não tem arquibancada */
+  /* O PEDAÇO DO SETOR EM QUE O ALAMBRADO É CONTÍNUO: na quina de alguns estádios (o Castelão) a linha da frente faz um degrau, e a faixa
+     emendada ali saía atravessada na escada. O setor se parte onde a linha quebra, vira pro lado de fora ou não tem arquibancada; vale o
+     pedaço da torcida ou, se ele for curto demais, o mais comprido perto dela */
   function trechoLiso(Fr, g){
-    const PASSO = 12, meio = g.pecas.reduce((q, p) => q + p.u, 0) / g.pecas.length;
-    const ate = sinal => {
-      let u = meio, fora = 0, ant = Fr.em(g.ini + u, 0);
-      while(sinal > 0 ? u < g.comp : u > 0){
-        const v = Math.max(0, Math.min(g.comp, u + sinal*PASSO)), q = Fr.em(g.ini + v, 0);
-        const giro = Math.asin(Math.max(-1, Math.min(1, ant.nx*q.ny - ant.ny*q.nx)));
-        /* (no anel, andando, o campo fica do lado de dentro da curva: a normal gira no mesmo sentido do passo) */
-        const praFora = (q.x - ant.x)*(q.nx - ant.nx) + (q.y - ant.y)*(q.ny - ant.ny) < 0;
-        fora = praFora ? fora + Math.abs(giro) : Math.max(0, fora - Math.abs(giro));
-        if(Math.abs(giro) > 0.35 || fora > 0.12 || !Fr.temArquibancada(g.ini + v)) break;
-        u = v; ant = q;
-      }
-      return u;
-    };
-    const a = ate(-1), b = ate(1);
-    return b - a >= 80 ? {ini:g.ini + a, comp:b - a} : g;
-  }
-  /* A CENA PRA PIROTECNIA (28/12/2026): a mesma, com as pontas de cada setor no trecho contínuo do alambrado. A fila de fumaça e de fogos ia de
-     ponta a ponta do setor e, no Castelão, passava da quina */
-  function cenaDaPirotecnia(J){
-    if(J._cenaPiro && J._cenaPiro.de === D) return J._cenaPiro.cena;
-    const Fr = frenteDaCena(), faixas = Object.assign({}, D.faixas);
-    if(Fr) for(const k of Object.keys(faixas)){
-      const f = faixas[k];
-      if(!f || !f.de || !f.ate) continue;
-      const mod = v => ((v % Fr.L) + Fr.L) % Fr.L, o = Fr.proj(f.x, f.y), a = Fr.proj(f.de[0], f.de[1]).s, b = Fr.proj(f.ate[0], f.ate[1]).s;
-      let ini = a, comp = mod(b - a);
-      if(mod(o.s - a) > comp){ ini = b; comp = mod(a - b); }
-      const T = trechoLiso(Fr, {ini, comp, pecas:[{u:mod(o.s - ini)}]}), p = Fr.em(T.ini, 0), q = Fr.em(T.ini + T.comp, 0);
-      faixas[k] = Object.assign({}, f, {de:[p.x, p.y], ate:[q.x, q.y]});
+    const PASSO = 12, meio = U.limitar(g.pecas.reduce((q, p) => q + p.u, 0) / g.pecas.length, 0, g.comp), partes = [];
+    let ini = 0, fora = 0, u = 0, ant = Fr.em(g.ini, 0);
+    while(u < g.comp){
+      const v = Math.min(g.comp, u + PASSO), q = Fr.em(g.ini + v, 0), andou = Math.hypot(q.x - ant.x, q.y - ant.y);
+      const giro = Math.abs(Math.atan2(ant.nx*q.ny - ant.ny*q.nx, ant.nx*q.nx + ant.ny*q.ny));
+      /* (no anel, andando, o campo fica do lado de dentro da curva: a normal abre junto com o passo) */
+      const praFora = (q.x - ant.x)*(q.nx - ant.nx) + (q.y - ant.y)*(q.ny - ant.ny) < 0;
+      fora = praFora ? fora + giro : Math.max(0, fora - giro);
+      /* (o muro que entra pelo vão da escada corre de dentro pra fora do estádio: não é frente de arquibancada) */
+      const rx = q.x - Fr.cx, ry = q.y - Fr.cy, radial = Math.abs((q.x - ant.x)*rx + (q.y - ant.y)*ry) / ((andou * hyp(rx, ry)) || 1) > 0.94;
+      if(radial || giro > 0.35 || fora > 0.25 || andou < (v - u)*0.8 || !Fr.temArquibancada(g.ini + v)){ if(u > ini) partes.push([ini, u]); ini = v; fora = 0; }
+      u = v; ant = q;
     }
-    J._cenaPiro = {de:D, cena:Object.assign({}, D, {faixas})};
+    if(g.comp > ini) partes.push([ini, g.comp]);
+    let bons = partes.filter(p => p[1] - p[0] >= 80);
+    if(!bons.length) bons = partes.filter(p => p[1] - p[0] >= 36).sort((a, b) => (b[1]-b[0]) - (a[1]-a[0])).slice(0, 1);
+    if(!bons.length) return g;
+    const longe = p => meio < p[0] ? p[0] - meio : meio > p[1] ? meio - p[1] : 0;
+    const m = bons.sort((a, b) => (longe(a) - (a[1]-a[0])*0.5*(longe(a) > 0)) - (longe(b) - (b[1]-b[0])*0.5*(longe(b) > 0)))[0];
+    return {ini:g.ini + m[0], comp:m[1] - m[0]};
+  }
+  /* A CENA PRA PIROTECNIA (28/12/2026): a mesma, com as pontas de cada setor no trecho contínuo do alambrado e o rumo do campo medido ali. A fila
+     de fumaça e de fogos ia de ponta a ponta do setor e, no Castelão, passava da quina. Nos três estádios genéricos, dos clubes de fora do
+     Brasil, não há linha nem pontas: valem as da própria faixa */
+  function cenaDaPirotecnia(J){
+    if(J._cenaPiro && J._cenaPiro.de === D && J._cenaPiro.id === D.id) return J._cenaPiro.cena;
+    const Fr = frenteDaCena(), faixas = Object.assign({}, D.faixas);
+    for(const k of Object.keys(faixas)){
+      const f = faixas[k];
+      if(!f || !f.dir) continue;
+      if(Fr && f.de && f.ate){
+        const g = setorNaLinha(Fr, f), T = trechoLiso(Fr, {ini:g.ini, comp:g.comp, pecas:[{u:g.u}]});
+        /* a fila é reta: abre do ponto da torcida pros lados enquanto a curva não passa de uns 45 graus */
+        let u = U.limitar(g.ini + g.u - T.ini, 0, T.comp), a = u, b = u;
+        const giro = (x, y) => { const p = Fr.em(T.ini + x, 0), q = Fr.em(T.ini + y, 0); return Math.abs(Math.atan2(p.nx*q.ny - p.ny*q.nx, p.nx*q.nx + p.ny*q.ny)); };
+        for(let andou = true; andou;){ andou = false;
+          if(a > 0 && giro(Math.max(0, a - 10), b) < 0.8){ a = Math.max(0, a - 10); andou = true; }
+          if(b < T.comp && giro(a, Math.min(T.comp, b + 10)) < 0.8){ b = Math.min(T.comp, b + 10); andou = true; } }
+        const p = Fr.em(T.ini + a, 0), q = Fr.em(T.ini + b, 0), m = Fr.em(T.ini + (a + b)/2, 0);
+        faixas[k] = Object.assign({}, f, {de:[p.x, p.y], ate:[q.x, q.y], dir:[-m.nx, -m.ny]});
+      } else if(!f.de || !f.ate){
+        const l = (f.len || 150)/2, n = hyp(f.dir[0], f.dir[1]) || 1, tx = -f.dir[1]/n*l, ty = f.dir[0]/n*l;
+        faixas[k] = Object.assign({}, f, {de:[f.x - tx, f.y - ty], ate:[f.x + tx, f.y + ty]});
+      }
+    }
+    J._cenaPiro = {de:D, id:D.id, cena:Object.assign({}, D, {faixas})};
     return J._cenaPiro.cena;
+  }
+  /* o trecho do setor na linha do alambrado, no sentido que contém o ponto da torcida (`u`, a distância dele até o começo) */
+  function setorNaLinha(Fr, lug){
+    const mod = v => ((v % Fr.L) + Fr.L) % Fr.L;
+    const o = Fr.proj(lug.x, lug.y), a = Fr.proj(lug.de[0], lug.de[1]).s, b = Fr.proj(lug.ate[0], lug.ate[1]).s;
+    let ini = a, comp = mod(b - a);
+    if(mod(o.s - a) > comp){ ini = b; comp = mod(a - b); }
+    /* (torcida no anel de cima: o ponto dela pode cair fora das pontas, e o sentido que o contém é a volta inteira no campo) */
+    let u = mod(o.s - ini);
+    if(comp > Fr.L*0.6){ ini = ini === a ? b : a; comp = Fr.L - comp; const e = mod(o.s - ini); u = e - comp < Fr.L - e ? comp : 0; }
+    /* (com a linha velha, o ponto da faixa também é velho: ela vai pro muro) */
+    return {ini, comp, u, d:linhaDaCena().velha ? 7 : o.d};
   }
   /* o ponto `s` da frente da arquibancada, a direção do campo e a curva do alambrado ali: o centro do círculo por três pontos dele; reta (raio
      enorme) fica sem `arco` */
@@ -54192,18 +54231,15 @@ TO.diaJogo.combate = (function(){
   function estenderNoAlambrado(pecas){
     const Fr = frenteDaCena();
     if(!Fr || !pecas.length) return;
-    const L = Fr.L, mod = v => ((v % L) + L) % L, VAO = 10;
+    const VAO = 10;
     const grupos = new Map();
     for(const F of pecas){
       const lug = F.spawn && D.faixas && D.faixas[F.spawn];
       if(!lug || !lug.de || !lug.ate) continue;
-      const o = Fr.proj(lug.x, lug.y), a = Fr.proj(lug.de[0], lug.de[1]).s, b = Fr.proj(lug.ate[0], lug.ate[1]).s;
-      /* o trecho do setor no sentido que contém a âncora */
-      let ini = a, comp = mod(b - a);
-      if(mod(o.s - a) > comp){ ini = b; comp = mod(a - b); }
+      const {ini, comp, u, d} = setorNaLinha(Fr, lug);
       const k = Math.round(ini) + '|' + Math.round(comp);
       if(!grupos.has(k)) grupos.set(k, {ini, comp, pecas:[]});
-      grupos.get(k).pecas.push({F, u:mod(o.s - ini) + (F.tipo === 'bandeira' ? 0.5 : 0), d:o.d});
+      grupos.get(k).pecas.push({F, u:u + (F.tipo === 'bandeira' ? 0.5 : 0), d});
     }
     for(const g of grupos.values()){
       if(encherOSetor(g, Fr)) continue;
