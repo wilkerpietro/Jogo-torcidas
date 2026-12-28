@@ -22,25 +22,33 @@ const AQUI = new URL(import.meta.url), VERSAO = AQUI.search;
 let THREE = null, leve = false, folha = null;
 const geos = new Map(), mats = new Map(), pedidas = new Map(), esperas = [];
 /* `leve`: o Lambert no lugar do PBR (o celular sem folga) */
-export function usar(t, opc = {}) { if (THREE !== t || leve !== !!opc.leve) { THREE = t; leve = !!opc.leve; mats.clear(); geos.clear(); estampas.clear(); folha = null; } }
+export function usar(t, opc = {}) { if (THREE !== t || leve !== !!opc.leve) { THREE = t; leve = !!opc.leve; mats.clear(); geos.clear(); estampas.clear(); gastas.clear(); folha = null; } }
 export const temCor = m => (MATERIAIS[m] || {}).tinta || 0;
 function daFolha() {
   if (folha) return folha;
   esperas.push(new Promise(ok => { folha = new THREE.TextureLoader().load(new URL('../' + MATERIAIS.pecas.folha.replace('cenario3d/', ''), AQUI).href + VERSAO, ok, undefined, () => { console.error('a folha das peças não veio'); ok(); }); }));
   folha.colorSpace = THREE.SRGBColorSpace; folha.anisotropy = 8; return folha;
 }
+/* o DESGASTE (ferramentas/modelos/desgaste.py): seis texturas pequenas divididas por todas as peças; a cor do material se corrige pela média delas */
+const gastas = new Map();
+function gasta(nome) {
+  if (gastas.has(nome)) return gastas.get(nome); let t;
+  esperas.push(new Promise(ok => { t = new THREE.TextureLoader().load(new URL('../img/texturas/pecas/' + nome + '.webp', AQUI).href + VERSAO, ok, undefined, () => { console.error('a textura de desgaste não veio: ' + nome); ok(); }); }));
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; gastas.set(nome, t); return t;
+}
 export function material(nome, cor) {
   const chave = nome + (cor || ''); if (mats.has(chave)) return mats.get(chave);
-  const s = MATERIAIS[nome] || MATERIAIS.plastico, op = { color: cor || s.cor };
+  const s = MATERIAIS[nome] || MATERIAIS.plastico, op = { color: cor || s.cor, vertexColors: true };
   if (s.folha) { op.map = daFolha(); op.alphaTest = 0.5; op.polygonOffset = true; op.polygonOffsetFactor = -1; }
+  if (s.tex) { op.map = gasta(s.tex); op.color = s.propria ? new THREE.Color('#ffffff') : new THREE.Color(op.color); if (!s.propria) op.color.setRGB(op.color.r / s.media[0], op.color.g / s.media[1], op.color.b / s.media[2], THREE.LinearSRGBColorSpace); }
   if (s.transp) { op.transparent = true; op.opacity = s.transp; op.depthWrite = false; op.side = THREE.DoubleSide; }
-  if (s.luz) { op.emissive = s.luz; op.emissiveIntensity = s.forca || 1; }
+  if (s.luz) { op.emissive = s.luz; op.emissiveIntensity = s.forca || 1; if (s.luzfolha) op.emissiveMap = op.map; }
   const m = leve ? new THREE.MeshLambertMaterial(op) : new THREE.MeshStandardMaterial(Object.assign(op, { roughness: s.asp, metalness: (s.met || 0) * (s.met > 0.8 ? 0.8 : 1) }));
   if (!leve) m.envMapIntensity = /^(vidro|cromo|espelho|lataria)/.test(nome) ? 0.9 : 0.4;
   if (s.dupla || nome === 'fresta' || /_dupla$/.test(nome)) m.side = THREE.DoubleSide;
   /* (a folha vista por trás não inverte a normal: a copa clareia como um volume, sem cartão preto no meio) */
-  if (nome === 'copa') m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
-  m.name = 'peca_' + nome; mats.set(chave, m); return m;
+  if (nome === 'copa' || nome === 'malha') m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
+  m.userData.cor = cor || s.cor; m.name = 'peca_' + nome; mats.set(chave, m); return m;
 }
 /* a estampa (a faixa, a bandeira): `imagem` é uma textura do three ou o endereço de um arquivo */
 const estampas = new Map();
@@ -64,11 +72,13 @@ function montar(nome, d) {
   if (geos.has(nome)) return;
   const t = atob(d.dados), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
   let o = 0; const le = n => { const q = b.slice(o, o + n).buffer; o += n; return q; }, partes = [];
-  for (const [mat, nv, nt] of d.partes) {
+  for (const [mat, nv, nt, tex] of d.partes) {
     const g = new THREE.BufferGeometry(), p = new Int16Array(le(nv * 6)), f = new Float32Array(p.length); for (let i = 0; i < p.length; i++) f[i] = p[i] * (d.mm || 1) / 1000;
     g.setAttribute('position', new THREE.BufferAttribute(f, 3)); const n = new Int8Array(le(nv * 3)), nn = new Int8Array(nv * 4); for (let i = 0; i < nv; i++) { nn[i * 4] = n[i * 3]; nn[i * 4 + 1] = n[i * 3 + 1]; nn[i * 4 + 2] = n[i * 3 + 2]; }
     g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(nn, 4), 3, 0, true));
     if (MATERIAIS[mat].folha || MATERIAIS[mat].imagem) g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(le(nv * 4)), 2, true));
+    else if (tex) { const u = new Int16Array(le(nv * 4)), v = new Float32Array(u.length); for (let i = 0; i < u.length; i++) v[i] = u[i] / 700; g.setAttribute('uv', new THREE.BufferAttribute(v, 2)); }
+    const so = new Uint8Array(nv * 4).fill(255); if (d.sombra) { const s = new Uint8Array(le(nv)); for (let i = 0; i < nv; i++) so[i * 4] = so[i * 4 + 1] = so[i * 4 + 2] = s[i]; } g.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(so, 4), 3, 0, true));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(le(nt * 6)), 1)); g.computeBoundingSphere(); partes.push([mat, g]);
   }
   geos.set(nome, partes);

@@ -84,7 +84,7 @@ def jangada():
             q = []
             for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)): t, u = a / n, b / 6; v = mast(t).lerp(ponta.lerp(mast(1), t), u); q.append(v + Vector((0, .42 * math.sin(math.pi * u) * math.sin(math.pi * min(1, t * .9 + .1)), 0)))
             q = [v for k, v in enumerate(q) if all((v - w).length > 1e-3 for w in q[:k])]
-            if len(q) > 2: m = 'lona' if i in (2, 3) else 'lona2'; p.face(q, m, liso=True); p.face([v - Vector((0, .006, 0)) for v in q[::-1]], m, liso=True)
+            if len(q) > 2: m = 'lona' if i in (2, 3) else 'lona2'; p.face(q, m, liso=True); p.face([v - Vector((0, .03, 0)) for v in q[::-1]], m, liso=True)
     p.altura = .9; p.pegadas = [ret(-2.9, -.8, 2.9, .8)]; return p
 def pranchas():
     """as pranchas de surfe em pé no suporte de madeira"""

@@ -1,0 +1,29 @@
+diff --git a/cenario3d/js/briga3d.js b/cenario3d/js/briga3d.js
+index fe38e5af..8955ea57 100644
+--- a/cenario3d/js/briga3d.js
++++ b/cenario3d/js/briga3d.js
+@@ -51,6 +51,7 @@ import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+ import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=58a3af20fe';
+ import { criarMotor } from './movimentos3d.js?v=58a3af20fe';
+ import { GLTFLoader } from './GLTFLoader.js?v=58a3af20fe';
++import { ondasDe } from './ondas3d.js?v=58a3af20fe';
+ import { DRACOLoader } from './DRACOLoader.js?v=58a3af20fe';
+ import { CENAS } from '../dados/cenas_blender.js?v=58a3af20fe';
+ 
+@@ -461,7 +462,7 @@ async function montarCenarioBlender(F, anisotropia) {
+   };
+   const postes = (F.postes || []).map(([x, z, lx, lz]) => ({ x, z, lx, lz, ly: 7.25 * M }));
+   return {
+-    grupo, postes, acesas,
++    grupo, postes, acesas, ondas: ondasDe(raiz, M),
+     alturaEm: (x, z) => cel(alt, x, z) / 10 * M,
+     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
+     liberar() { for (const x of liberar) x.dispose(); }
+@@ -893,6 +894,7 @@ void main() {
+       const dt = Math.min(0.1, (o && o.dt) || 0.016);
+       ajustarTela();
+       trocarCenario();
++      if (cenario && cenario.ondas) cenario.ondas(performance.now() / 1000);
+       if (j) {
+         seguir(j, dt);
+         luzesDosPostes();

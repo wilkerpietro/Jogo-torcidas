@@ -3,6 +3,8 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # a fachada (`dupla`: a face vale dos dois lados)
+    # dentro do estádio (`led`: a folha com luz própria)
+    'malha': dict(cor='#ffffff', asp=0.8, folha=FOLHA, alfa=1, dupla=1), 'acrilico': dict(cor='#cfe2ea', asp=0.08, transp=0.26), 'aluminio_p': dict(cor='#b9bec2', asp=0.35, met=0.6), 'led': dict(cor='#ffffff', asp=0.5, folha=FOLHA, alfa=1, luz='#ffffff', forca=0.85, luzfolha=1),
     # a praia e o metrô
     'palha_p': dict(cor='#b39a62', asp=1.0), 'palha_p2': dict(cor='#94794a', asp=1.0), 'corda': dict(cor='#c9ba93', asp=0.95), 'pedra_p': dict(cor='#77736c', asp=0.95), 'pedra_p2': dict(cor='#66625c', asp=0.95), 'brita': dict(cor='#6d6a66', asp=1.0),
     # a festa e as árvores
@@ -27,3 +29,11 @@ MATERIAIS = {
     'giro_vm': dict(cor='#c0110f', asp=0.15, luz='#ff0a04', forca=0.6), 'giro_az': dict(cor='#0f35c4', asp=0.15, luz='#0a3cff', forca=0.7), 'luz_br': dict(cor='#f4f6f7', asp=0.2, luz='#fff4dc', forca=0.5),
     'madeira': dict(cor='#8a6844', asp=0.8), 'branco': dict(cor='#eceae4', asp=0.55), 'preto': dict(cor='#161617', asp=0.6), 'vermelho': dict(cor='#b3201b', asp=0.5), 'azul': dict(cor='#1d4e9e', asp=0.5), 'amarelo': dict(cor='#e8b21a', asp=0.5), 'laranja': dict(cor='#e2611b', asp=0.55), 'verde': dict(cor='#1f6a3c', asp=0.55),
 }
+
+# O DESGASTE (28/12/2026, desgaste.py): a textura de cada material e quantos metros ela cobre. `propria`: a textura já traz a cor (a do material não multiplica)
+import json as _j, os as _o
+_f = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'desgaste.json'); _M = _j.load(open(_f)) if _o.path.exists(_f) else {}
+TEXTURAS = {'tinta': (1.6, 'chapa tubo_t amarelo_g branco vermelho azul amarelo laranja verde lata_vm lata_am lata_az piso_palco piso_palco2 fibra_az'), 'galva': (1.3, 'galvanizado aluminio_p'), 'ferro': (1.1, 'ferro'), 'madeira': (1.3, 'madeira madeira_esc compensado compensado_n casca casca_cl bambu palha_p palha_p2'),
+            'concreto': (2.4, 'concreto granito tijolo telha telha2 pedra_p pedra_p2 terra_p brita ceramica ferrugem entulho'), 'lona': (1.7, 'lona lona2 lona3 pano_velho saco saco_ci')}
+for _t, (_m, _l) in TEXTURAS.items():
+    for _n in _l.split(): MATERIAIS[_n].update(tex=_t, metros=_m, media=_M.get(_t, [1, 1, 1]), **({'propria': 1} if _t == 'ferro' else {}), **({'desce': 1} if _n.startswith('palha') else {}))

@@ -86,7 +86,7 @@ function por(g, nome, o, x = 0, y = 0, z = 0, giro = 0, esc = null, frente = tru
   const q = oficina.peca(nome, { cor: o.cor1, cor2: o.cor2 }), c = new THREE.Group();
   for (const m of [...q.children]) {
     if (!geoLisa.has(m.geometry)) { const n = new THREE.BufferGeometry(), v = m.geometry; for (const a of ['position', 'normal', 'uv']) if (v.attributes[a]) n.setAttribute(a, flutua(v.attributes[a])); n.setIndex(v.index); geoLisa.set(v, n); }
-    const s = oficina.MATERIAIS[m.name] || {}, cor = '#' + m.material.color.getHexString();
+    const s = oficina.MATERIAIS[m.name] || {}, cor = new THREE.Color(m.material.userData.cor || m.material.color).getStyle().replace(/ /g, '');
     let mt;
     if (s.folha) { const k = 'folhaDaFesta' + (s.dupla ? '2' : ''); mt = folhas[k] || (folhas[k] = new THREE.MeshLambertMaterial({ map: m.material.map, alphaTest: 0.5, side: s.dupla ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -1 })); }
     else if (s.luz) mt = K.luz(cor);

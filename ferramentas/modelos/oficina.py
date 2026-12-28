@@ -287,3 +287,47 @@ class Peca:
         xs = [p[0] for p in v]; ys = [p[1] for p in v]
         return dict(nome=self.nome, v=v, f=f, m=m, mats=mats, uv=uv, n=nn, tri=sum(len(q) - 2 for q in f),
                     pegada=self.pegadas or [[(min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)), (min(xs), max(ys))]], altura=self.altura, caixa=[min(xs), min(ys), min(p[2] for p in v), max(xs), max(ys), max(p[2] for p in v)])
+
+
+def cobrir(d, MAT):
+    """a coordenada da textura de desgaste em cada face que usa uma: projetada pela face, em voltas da textura; na madeira, o veio corre no comprido da tábua"""
+    pai = list(range(len(d['v'])))
+    def raiz(i):
+        while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
+        return i
+    com = [MAT[m].get('tex') for m in d['mats']]
+    if not any(com): return d
+    for f in d['f']:
+        a = raiz(f[0])
+        for i in f[1:]: pai[raiz(i)] = a
+    cx = {}
+    for i, p in enumerate(d['v']): r = raiz(i); c = cx.setdefault(r, [list(p), list(p)]); c[0] = [min(a, b) for a, b in zip(c[0], p)]; c[1] = [max(a, b) for a, b in zip(c[1], p)]
+    ordem = {r: k for k, r in enumerate(sorted(cx, key=lambda r: tuple(round(v, 3) for v in cx[r][0] + cx[r][1])))}; uv = list(d['uv'])
+    for k, (f, m) in enumerate(zip(d['f'], d['m'])):
+        if not com[m]: continue
+        P = [Vector(d['v'][i]) for i in f]; n = Vector()
+        for a, b in zip(P, P[1:] + P[:1]): n += a.cross(b)
+        e = max(range(3), key=lambda j: abs(n[j])); r = raiz(f[0]); M_ = MAT[d['mats'][m]]['metros']; h = ordem[r] * .381966; ax = {0: (1, 2), 1: (0, 2), 2: (0, 1)}[e]
+        if com[m] == 'madeira': g = max(range(3), key=lambda j: cx[r][1][j] - cx[r][0][j]); ax = (g, next(j for j in range(3) if j not in (g, e))) if g != e else ax; ax = ax[::-1] if MAT[d['mats'][m]].get('desce') else ax
+        q = [(p[ax[0]] / M_ + h * 1.7 % 1, p[ax[1]] / M_ + h % 1) for p in P]; o = (math.floor(min(a for a, _ in q)), math.floor(min(b for _, b in q))); uv[k] = [(a - o[0], b - o[1]) for a, b in q]
+    d['uv'] = uv; return d
+def sombra_de_canto(d, raio=.42, forca=.80):
+    """quanto cada canto de face está encoberto (1: livre): raios curtos em volta da normal, e o chão embaixo de quem pisa nele"""
+    from mathutils.bvhtree import BVHTree
+    A = BVHTree.FromPolygons([Vector(p) for p in d['v']], d['f']); chao = -.06 < d['caixa'][2] < .06; D = []; N_ = 18
+    for i in range(N_): z = math.sqrt(1 - (i + .5) / N_); r = math.sqrt(1 - z * z); D.append((r * math.cos(i * 2.39996), r * math.sin(i * 2.39996), z))
+    ja = {}; saida = []
+    for f, nn in zip(d['f'], d['n']):
+        L = []
+        for i, n in zip(f, nn):
+            k = (tuple(round(c, 3) for c in d['v'][i]), tuple(round(c, 1) for c in n))
+            if k not in ja:
+                n_ = Vector(n); x = n_.orthogonal().normalized(); y = n_.cross(x); p = Vector(d['v'][i]) + n_ * .006; s = 0
+                for a, b, c in D:
+                    w = x * a + y * b + n_ * c; h, hn, _, t = A.ray_cast(p, w, raio)
+                    if h is not None and hn.dot(w) < 0: s += 1 - t / raio
+                    elif chao and w.z < -.01 and h is None and p.z / -w.z < raio: s += .75 * (1 - max(0, p.z) / -w.z / raio)
+                ja[k] = max(.36, 1 - forca * s / N_ * 1.35)
+            L.append(ja[k])
+        saida.append(L)
+    return saida

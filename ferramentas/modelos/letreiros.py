@@ -273,17 +273,73 @@ def mapa_linha():                                           # o mapa de linhas: 
     return im
 cel('mapa_linha', 224, 112, mapa_linha)
 
+# ---- dentro do estádio (28/12/2026): a publicidade é do nosso jogo, com a cara da abertura (branco e vermelho no preto, três estrelas) ----
+VJ, PJ = (222, 54, 46, 255), (17, 17, 19, 255)
+def estrela(d, x, y, r, c): d.polygon([((x + (r if k % 2 == 0 else r * .42) * math.sin(k * math.pi / 5)) * S, (y - (r if k % 2 == 0 else r * .42) * math.cos(k * math.pi / 5)) * S) for k in range(10)], fill=c)
+def anuncio(l1, l2=None, fundo=PJ, c1=BR, c2=VJ, selo=True, W=480, H=86):
+    """a placa de 5 × 0,9 m: a frase; com `selo`, o nome do jogo no canto"""
+    def fn():
+        im, d = nova(W, H, fundo); d.rectangle((0, (H - 6) * S, W * S, H * S), fill=c2); x1 = W - 12
+        if selo: x1 = W - 150; d.line((x1 * S, 14 * S, x1 * S, (H - 20) * S), fill=c1, width=2 * S); escreve(d, 'TORCIDA', (x1 + 12) * S, 24 * S, (W - 12) * S, 44 * S, c1); escreve(d, 'ORGANIZADA', (x1 + 12) * S, 48 * S, (W - 12) * S, 68 * S, c2 if fundo == PJ else c1); [estrela(d, x1 + 66 + k * 14, 14, 5, c1) for k in (-1, 0, 1)]
+        if l2: escreve(d, l1, 14 * S, 10 * S, (x1 - 12) * S, 40 * S, c1); escreve(d, l2, 14 * S, 43 * S, (x1 - 12) * S, 73 * S, c2 if fundo == PJ else c1)
+        else: escreve(d, l1, 14 * S, 14 * S, (x1 - 12) * S, 70 * S, c1)
+        return im
+    return fn
+def anuncio_nome():
+    im, d = nova(480, 86, PJ); d.rectangle((0, 80 * S, 480 * S, 86 * S), fill=VJ); f, b = caber(d, 'TORCIDA ORGANIZADA', 'n', 410 * S, 50 * S); w = d.textlength('TORCIDA ', font=f); T_ = d.textlength('TORCIDA ORGANIZADA', font=f); x = 240 * S - T_ / 2; y = 46 * S - (b[1] + b[3]) / 2; d.text((x, y), 'TORCIDA ', font=f, fill=BR); d.text((x + w, y), 'ORGANIZADA', font=f, fill=VJ); [estrela(d, 240 + k * 20, 13, 7, BR) for k in (-1, 0, 1)]; return im
+cel('jogo_nome', 480, 86, anuncio_nome); cel('jogo_monte', 480, 86, anuncio('MONTE A SUA', 'TORCIDA')); cel('jogo_arq', 480, 86, anuncio('A ARQUIBANCADA', 'É SUA', (186, 28, 26, 255), BR, (17, 17, 19, 255)))
+cel('jogo_presid', 480, 86, anuncio('DE TORCEDOR', 'A PRESIDENTE', (240, 238, 232, 255), (20, 20, 22, 255), VJ)); cel('jogo_canta', 480, 86, anuncio('BATERIA, FAIXA', 'E CARAVANA')); cel('jogo_agora', 480, 86, anuncio('JOGUE AGORA', None, (186, 28, 26, 255), BR, (17, 17, 19, 255)))
+texto('jogo_curto', 'TORCIDA ORGANIZADA', 330, 33, BR, PJ, 'n', .10)
+def selo_jogo():
+    im, d = nova(96, 96, PJ); d.ellipse((3 * S, 3 * S, 93 * S, 93 * S), outline=VJ, width=5 * S); [estrela(d, 48 + k * 16, 24, 7, BR) for k in (-1, 0, 1)]; escreve(d, 'TO', 20 * S, 36 * S, 76 * S, 74 * S, BR); return im
+cel('jogo_estrela', 96, 96, selo_jogo)
+def rede():                                                 # 1 m de rede: a malha de 12 cm, sobre fundo vazado
+    im, d = nova(128, 128, (240, 240, 238, 0)); n = 7
+    for k in range(n + 1): v = k * 128 * S / n; d.line((v, 0, v, 128 * S), fill=(240, 240, 238, 255), width=int(2.6 * S)); d.line((0, v, 128 * S, v), fill=(240, 240, 238, 255), width=int(2.6 * S))
+    return im
+cel('rede', 128, 128, rede)
+def tela_l():                                               # a tela de losango do alambrado
+    im, d = nova(128, 128, (170, 176, 180, 0)); n = 9
+    for k in range(-n, n + 1): v = k * 128 * S / n; d.line((v, 0, v + 128 * S, 128 * S), fill=(172, 178, 182, 255), width=int(2.4 * S)); d.line((v + 128 * S, 0, v, 128 * S), fill=(172, 178, 182, 255), width=int(2.4 * S))
+    return im
+cel('tela_l', 128, 128, tela_l)
+def subst():
+    im, d = nova(112, 64, PT); escreve(d, '10', 6 * S, 8 * S, 52 * S, 56 * S, (240, 50, 40, 255)); escreve(d, '18', 60 * S, 8 * S, 106 * S, 56 * S, (70, 220, 90, 255)); return im
+cel('subst', 112, 64, subst)
+def placar():
+    im, d = nova(256, 96, (10, 10, 11, 255)); o = (255, 176, 46, 255); escreve(d, 'CASA', 8 * S, 8 * S, 84 * S, 28 * S, BR); escreve(d, 'VISITANTE', 172 * S, 8 * S, 248 * S, 28 * S, BR); escreve(d, '0', 22 * S, 34 * S, 72 * S, 90 * S, o); escreve(d, '0', 186 * S, 34 * S, 236 * S, 90 * S, o); escreve(d, '12:00', 92 * S, 42 * S, 164 * S, 68 * S, (110, 226, 120, 255)); escreve(d, '1º TEMPO', 96 * S, 74 * S, 160 * S, 88 * S, BR); return im
+cel('placar', 256, 96, placar)
+
+# ---- a calçada, a parede e a praia (28/12/2026) ----
+texto('linha', '101  CENTRO', 256, 52, BR, None); texto('rua1', 'RUA DAS PALMEIRAS', 256, 60, BR, None); texto('rua2', 'RUA DO CAMPO', 256, 60, BR, None); texto('elas', 'ELAS', 112, 44, BR, None); texto('eles', 'ELES', 112, 44, BR, None)
+def poster():
+    im, d = nova(184, 292, PJ); d.rectangle((0, 214 * S, 184 * S, 292 * S), fill=VJ); [estrela(d, 92 + k * 34, 34, 13, BR) for k in (-1, 0, 1)]; escreve(d, 'TORCIDA', 14 * S, 62 * S, 170 * S, 104 * S, BR); escreve(d, 'ORGANIZADA', 14 * S, 108 * S, 170 * S, 142 * S, VJ); escreve(d, 'A RUA É NOSSA', 14 * S, 160 * S, 170 * S, 196 * S, BR, 'e'); escreve(d, 'JOGUE AGORA', 14 * S, 228 * S, 170 * S, 278 * S, BR); return im
+cel('poster', 184, 292, poster)
+def posto5():
+    im, d = nova(124, 168, (214, 84, 58, 255)); d.rectangle((6 * S, 6 * S, 118 * S, 162 * S), outline=BR, width=3 * S); escreve(d, 'POSTO', 16 * S, 16 * S, 108 * S, 46 * S, BR); escreve(d, '5', 24 * S, 52 * S, 100 * S, 154 * S, BR); return im
+cel('posto5', 124, 168, posto5)
+def azulejo():                                              # quatro azulejos de flor azul, sem desenho de ninguém
+    im, d = nova(96, 120, (236, 238, 236, 255)); az = (44, 92, 150, 255); cl = (120, 160, 200, 255)
+    for i in range(2):
+        for j in range(2):
+            x, y = (24 + 48 * i) * S, (30 + 60 * j) * S; [d.ellipse((x + 15 * S * math.cos(k * math.pi / 2) - 7 * S, y + 15 * S * math.sin(k * math.pi / 2) - 7 * S, x + 15 * S * math.cos(k * math.pi / 2) + 7 * S, y + 15 * S * math.sin(k * math.pi / 2) + 7 * S), fill=az) for k in range(4)]; d.ellipse((x - 6 * S, y - 6 * S, x + 6 * S, y + 6 * S), fill=cl); [d.arc((x + a * 24 * S - 12 * S, y + b * 30 * S - 12 * S, x + a * 24 * S + 12 * S, y + b * 30 * S + 12 * S), 0, 360, fill=cl, width=3 * S) for a in (-1, 1) for b in (-1, 1)]
+    [d.line(q, fill=(196, 200, 200, 255), width=S) for q in ((48 * S, 0, 48 * S, 120 * S), (0, 60 * S, 96 * S, 60 * S))]; return im
+cel('azulejo', 96, 120, azulejo)
+def mate():
+    im, d = nova(224, 108, (176, 60, 34, 255)); d.polygon([(0, 108 * S), (0, 84 * S)] + [(x * S, (84 + 7 * math.sin(x / 14)) * S) for x in range(0, 225, 4)] + [(224 * S, 108 * S)], fill=(238, 176, 52, 255)); escreve(d, 'MATE E LIMÃO', 10 * S, 10 * S, 214 * S, 50 * S, (250, 236, 200, 255)); escreve(d, 'GELADO NA AREIA', 26 * S, 54 * S, 198 * S, 76 * S, (250, 236, 200, 255), 'e'); return im
+cel('mate', 224, 108, mate)
+
 def pacote():
-    ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
+    ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N * 2), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:
         if x + w + g > N: x = 8; y += alt + g; alt = 0
-        assert y + h + g < N, 'a folha encheu em ' + nome
+        assert y + h + g < N * 2, 'a folha encheu em ' + nome
         im = fn().resize((w, h), Image.LANCZOS)
         # (a borda se estende 3 px pra fora: o mipmap não puxa a cor do vizinho)
         for k in (3, 2, 1): folha.paste(im.resize((w + 2 * k, h + 2 * k)), (x - k, y - k))
         folha.paste(im, (x, y)); mapa[nome] = (x, y, w, h); x += w + g; alt = max(alt, h)
     H = 512
-    while H < y + alt + g: H *= 2                           # (a folha termina na potência de dois que coube)
+    while H < y + alt + g: H = H * 2 if H < 2048 else H + 256   # (potência de dois até 2048; daí em diante cresce de 256 em 256)
     print('altura usada', y + alt, 'de', H, '|', len(ordem), 'células')
     return folha.crop((0, 0, N, H)), {n: [round(q, 5) for q in (x / N, 1 - (y + h) / H, (x + w) / N, 1 - y / H)] for n, (x, y, w, h) in mapa.items()}
 if __name__ == '__main__':

@@ -62,6 +62,10 @@ def _img(nome, rgb, alfa=None):
     im.pack()
     return im
 
+def textura_gasta(nome):
+    """a textura de desgaste das peças (ferramentas/modelos/desgaste.py), a mesma do jogo"""
+    raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); o = bpy.data.images.load(os.path.join(raiz, 'cenario3d', 'img', 'texturas', 'pecas', nome + '.webp')); w, h = o.size; px = np.empty(w * h * 4, dtype=np.float32); o.pixels.foreach_get(px); bpy.data.images.remove(o); return _img('gasta_' + nome, px.reshape(h, w, 4)[..., :3])
+
 def folha_de_pecas(larg=1024):
     """a folha dos letreiros (ferramentas/modelos/letreiros.py), na metade do tamanho: vai dentro do modelo da cena"""
     raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -477,7 +481,7 @@ class Construtor:
     def peca(self, d, x, y, rumo, z=0.0, mapa=None):
         """a peça pronta da oficina (ferramentas/modelos) no lugar dela; `mapa(nome do material)` → o índice na cena"""
         c, s = math.cos(rumo), math.sin(rumo); vs = [self.bm.verts.new((x + a * c - b * s, y + a * s + b * c, z + h)) for a, b, h in d['v']]
-        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa')]
+        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa', 'malha', 'led') or n in d.get('gastas', ())]
         for q, m, uv, nn in zip(d['f'], d['m'], d['uv'], d['n']):
             try: f = self.bm.faces.new([vs[i] for i in q])
             except ValueError: continue                      # (a mesma face duas vezes)
