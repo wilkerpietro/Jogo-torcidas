@@ -118,7 +118,7 @@ window.assar = async function (id, opc) {
   /* ---- as fotos de conferência ---- */
   tela(960, 540);
   const persp = new THREE.PerspectiveCamera(38, 960 / 540, 1, 3000);
-  const olhar = (px, py, pz, ax, ay, az) => { persp.position.set(px, py, pz); persp.up.set(0, 1, 0); persp.lookAt(ax, ay, az); renderer.setClearColor(0xbcd7f0, 1); renderer.render(scene, persp); return pegar('image/jpeg', 0.85); };
+  const olhar = (px, py, pz, ax, ay, az) => { if (window.SO_CIMA) return null; persp.position.set(px, py, pz); persp.up.set(0, 1, 0); persp.lookAt(ax, ay, az); renderer.setClearColor(0xbcd7f0, 1); renderer.render(scene, persp); return pegar('image/jpeg', 0.85); };
   const fora = limites(ficha).fora;
   const aerea = olhar(-fora.a * 1.9, fora.a * 1.55, fora.b * 2.6, 0, 0, 0);
   /* (e a aérea do lado oposto, pra conferir a volta inteira) */

@@ -469,7 +469,14 @@ const COPA = { mangueira: 11.2, castanhola: 9.1, flamboyant: 11.4, oiti: 6, ipe_
 const arvoreDe = (u, v, r) => { const h = Math.abs(Math.sin(u * 3.17 + v * 5.71) * 9301.7), L = MATO.find(q => r >= q[0])[1], nome = L[Math.floor(h) % L.length]; return { nome, x: u, z: -v, rumo: h % 6.28, escala: Math.min(1.9, 2 * r / COPA[nome]) }; };
 const FROTA = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua'];
 /* (e o quarteirão: com `ficha.quarteirao`, elas são as do dia de jogo, `dia_de_jogo.mjs`, e a calçada do quarteirão sai junto) */
-export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : [])))]; if (!nomes.length) return;
+/* A CADEIRA de cada estádio: a recolhível nas arenas (escolha minha, pelo tipo do estádio), a concha nos demais; `cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho manda mais.
+   E O DEGRAU É SEMPRE CONCRETO onde há cadeira (dono, 28/12/2026: "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores"): `pisoPintado`, o
+   `corDegrau` colorido ou escuro e o `corEspelho` não valem mais debaixo de cadeira; só o `corDegrau` de tom de concreto (claro e sem cor) continua valendo */
+const RECOLHIVEIS = new Set(['neo-quimica-arena', 'arena-do-gremio', 'arena-da-baixada', 'allianz-parque', 'arena-mrv', 'arena-pantanal', 'arena-fonte-nova', 'arena-das-dunas', 'maracana', 'mineirao', 'beira-rio', 'castelao', 'independencia'].map(i => 'estadio-' + i));
+const tipoDaCadeira = (f, t) => t.cadeiras || f.cadeiras || (RECOLHIVEIS.has(String(f.id).split('@')[0]) ? 'recolhivel' : 'concha'), PECA_CADEIRA = { concha: 'cadeira_concha_leve', recolhivel: 'cadeira_recolhivel_aberta_leve' };   /* (aberta: fechada, vista de cima ela some e a arena fica sem cor) */
+const CADEIRAS_DE = f => [...new Set([f, ...(f.retas || []), ...(f.aneis || []).flatMap(a => a.trechos || [])].map(t => PECA_CADEIRA[tipoDaCadeira(f, t)]))];
+const deConcreto = c => { if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return false; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.min(...v) >= 120 && Math.max(...v) - Math.min(...v) <= 28; };
+export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => CADEIRAS_DE(f).concat(DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : []))))]; if (!nomes.length) return;
   const P = await import('../../cenario3d/js/pecas3d.js'); P.usar(THREE); await P.carregar(nomes.filter(n => P.PECAS[n]), true); PECAS3D = P; const faltam = nomes.filter(n => !P.PECAS[n]); if (faltam.length) console.warn('peças que não existem: ' + faltam.join(', ')); }
 export function construir(THREE, ficha) {
   if (DIA && ficha.quarteirao) ficha = Object.assign({}, ficha, { lonas: [...(ficha.lonas || []), ...DIA.calcadaDoQuarteirao(ficha.quarteirao, 3, (ficha.chao || {}).nivel || 0)] });
@@ -768,6 +775,7 @@ export function construir(THREE, ficha) {
     /* (onde não há escada por cima, o espelho até a fileira de trás) */
     if (!G.escada(i, pg.K)) A.quad(Q(i, fP, hL), Q(i, fP, hL + sobe), Q(i + 1, fP, hL + sobe), Q(i + 1, fP, hL), CONCRETO_ESC);
   }
+  const CADEIRAS = [];
   function desenharLance(t, G, h0, h1, Q, corDe) {
     const { n, N, fc } = G, piso = t.corPiso || ficha.corPiso || '#c1bfb6', ferro = t.corAlambrado || ficha.corAlambrado || '#8b9297';
     const fr = fc > 0 ? Math.min(fc * 0.3, 0.32 / G.prof) : 0;
@@ -806,27 +814,27 @@ export function construir(THREE, ficha) {
           /* (no patamar terracota o degrau de trás sai bem mais escuro: no satélite ele é listrado, um degrau claro e um escuro) */
           q4(i, i + 1, f0, f0 + df / 2, hk - sobe / 2, ce); q4(i, i + 1, f0 + df / 2, f1, hk, tomL(ce, cpt ? 0.78 : 0.92)); }
         else {
-          /* `pisoPintado: true` (a lateral do Barradão): cadeira em cima de degrau PINTADO — o piso leva a cor da cadeira, um tom
-             abaixo, em vez do concreto (a listra pintada no degrau continua onde há cadeira). A cor é sorteada aqui e a cadeira,
-             mais abaixo, usa a mesma. */
-          const cad = !t.semCadeiras && t.pisoPintado && !G.sobreVomitorio(i, k) ? corDe(i, k) : null;
-          const liso = (G.semAssento && G.semAssento(i, k)) || (rc && rc.tipo === 'plano');
+                    const liso = (G.semAssento && G.semAssento(i, k)) || (rc && rc.tipo === 'plano');
           /* (`corDegrau`: o piso debaixo das cadeiras — o Presidente Vargas, 23/12/2026: no satélite, entre uma fileira e outra de
              encostos claros, o que aparece é o vão escuro, não o concreto claro) */
-          const base = liso ? ((rc && rc.cor) || t.corEscada || CONCRETO) : t.semCadeiras ? corDe(i, k) : (cad ? tomL(cad, 0.8) : (t.corDegrau || CONCRETO)), degrau = liso ? base : tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
+          const base = liso ? ((rc && rc.cor) || t.corEscada || CONCRETO) : t.semCadeiras ? corDe(i, k) : (deConcreto(t.corDegrau) ? t.corDegrau : CONCRETO), degrau = liso ? base : tomL(base, (k % 2 ? 0.95 : 1) * (0.92 + 0.08 * k / N));
           q4(i, i + 1, f0, f1, hk, degrau);
           /* `espelhoPintado: true` (o tobogã do Souza): arquibancada de cimento pintada por inteiro, o espelho leva a cor do
              degrau em vez do concreto — sem isso o desenho pintado nos degraus sai desbotado visto de frente */
           if (t.semCadeiras && t.espelhoPintado) corCad = base;
           if (G.sobreVomitorio(i, k)) q4(i, i + 1, f0, f0 + df * 0.42, hk + 1, G.vomParapeito);   /* o parapeito em cima da boca */
-          else if (!t.semCadeiras && !liso) { const c = cad || corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
+          else if (!t.semCadeiras && !liso) { const c = corDe(i, k), luz = 0.9 + 0.1 * k / N; corCad = c;
+            /* A CADEIRA DE VERDADE (`cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho; as peças da sessão dos modelos, 28/12/2026): uma por célula, virada pra frente do
+               lance, na cor sorteada. Só pesa na hora de assar: o jogo mostra a imagem pronta */
+            if (PECAS3D) { const V = q => q.isVector3 ? [q.x, q.y, q.z] : q, a = V(Q(i + 0.5, f0 + df * 0.62, hk)), b = V(Q(i + 0.5, f0, hk)), d = V(Q(i + 1.5, f0 + df * 0.62, hk));
+              const esc = Math.min(1.7, Math.hypot(d[0] - a[0], d[2] - a[2]) * 0.86 / 0.5); CADEIRAS.push({ nome: PECA_CADEIRA[tipoDaCadeira(ficha, t)], x: a[0], y: a[1], z: a[2], rumo: Math.atan2(-(b[2] - a[2]), b[0] - a[0]), escala: esc, cor: tomL(c, luz) }); } else {
             q4(i + 0.12, i + 0.88, f0 + df * 0.10, f0 + df * 0.58, hk + 0.45, tomL(c, luz * 0.94));     /* o assento */
             q4(i + 0.12, i + 0.88, f0 + df * 0.58, f0 + df * 0.80, hk + 0.9, tomL(c, Math.min(1.25, luz * 1.1)));  /* o encosto */
             /* (`encostoEmPe: true`: o encosto ganha a face de pé, virada pro campo, do assento até o alto dele — os camarotes do
                Castelão; dono, 22/12/2026: "Os camarotes ainda são diferentes da realidade". Visto do gramado, de baixo pra cima,
                o assento e o encosto deitados somem de lado e as fileiras saíam escuras; no print do meio do campo cada uma das
                três fileiras do primeiro nível é uma faixa branca de encostos de uns 8 px) */
-            if (t.encostoEmPe) A.quad(Q(i + 0.12, f0 + df * 0.58, hk + 0.45), Q(i + 0.12, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.45), tomL(c, Math.min(1.25, luz * 1.05))); }
+            if (!t.semCadeiras) A.quad(Q(i + 0.12, f0 + df * 0.58, hk + 0.45), Q(i + 0.12, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.9), Q(i + 0.88, f0 + df * 0.58, hk + 0.45), tomL(c, Math.min(1.25, luz * 1.05))); } }
         }
         /* AS ALÇAS (`alcas: true` ou `{ cor }` no trecho; o Presidente Vargas, 23/12/2026, a foto da noite do dono): na ponta de
            cada fileira, colada na escada, a alça branca em Π, de uns 0,85 m — as fileiras de montantes brancos dos dois lados de
@@ -846,14 +854,12 @@ export function construir(THREE, ficha) {
             if (k === 0 && fc > 0) { A.quad(Q(c, 0, h0 - 0.05), Q(c, fc, h0 - 0.05), Q(c, fc, h0 + alt), Q(c, 0, h0 + alt), cm); q4(c - e, c + e, 0, fc, h0 + alt + 0.01, ct); } } }
         /* o espelho do degrau (a face de pé entre uma fileira e a outra): concreto; com `corEspelho` (o Independência), a cor
            do encosto das cadeiras, que é o que se vê de frente nas fotos — de cima ele não aparece */
-        /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
-           fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
-           da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
+        /* (debaixo de cadeira o espelho é concreto; quem dá a cor vista de frente é o encosto da cadeira. Antes o espelho saía no tom dela) */
         /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo — e da cor do degrau, com `espelhoPintado`, pra letra
            pintada passar pro espelho (a Boca do Lobo): a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
            o espelho pintado em faixas e o piso no cimento gasto: de frente ela é listrada, de cima é bege) */
         /* (`corEspelhoEscada`: a escada pintada por inteiro, com a face de pé também na cor — as amarelas da Ilha do Retiro, 25/12/2026) */
-        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N, corCad) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
+        const espelho = !escada && !t.semCadeiras ? CONCRETO_ESC : escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N, corCad) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
         if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
         if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }
@@ -2111,6 +2117,7 @@ export function construir(THREE, ficha) {
      ir aplicando nas frentes das fachadas"): as da sessão dos modelos (`cenario3d/js/pecas3d.js`). Rumo 0 olha pro +u e cresce no anti-horário. Só saem se quem monta
      a cena chamou antes o `carregarPecas`; sem isso, a ficha monta igual, sem elas */
   const naRua = g => { g.position.y += NIVEL; cena.add(g); };   /* (com o campo enterrado, no chão de fora) */
+  if (CADEIRAS.length) cena.add(PECAS3D.espalhar(CADEIRAS));
   if (carros.length) naRua(PECAS3D.espalhar(carros));
   if (PECAS3D && (ficha.pecas || ficha.quarteirao)) { const P = DIA.diaDeJogo(ficha, ficha.quarteirao, (ficha.quarteirao || {}).cores).filter(q => PECAS3D.pronta(q[0])); if (P.length) naRua(PECAS3D.espalhar(P.map(([nome, u, v, g, o]) => ({ nome, x: u, z: -v, rumo: (g || 0) * RAD, ...(o || {}) })))); }
   return { cena, coberturas };
