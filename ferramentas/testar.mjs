@@ -26,6 +26,7 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { cdnLocal } from './cdn_local.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -67,6 +68,7 @@ async function abrir(caminho, o = {}) {
   const ctx = await nav.newContext({ viewport: o.tela || { width: 1280, height: 800 } });
   /* a fonte da web não faz parte do teste, e sem rede ela vira erro no console */
   await ctx.route(/fonts\.g(oogleapis|static)\.com/, r => r.abort());
+  await cdnLocal(ctx);
   const pg = await ctx.newPage(), erros = [];
   pg.on('pageerror', e => erros.push('exceção: ' + String(e.stack || e.message).split('\n').slice(0, 3).join(' ')));
   pg.on('console', m => { if (m.type() === 'error' && !RUIDO.test(m.text() + ' ' + ((m.location() || {}).url || ''))) erros.push('console: ' + m.text().slice(0, 400)); });
