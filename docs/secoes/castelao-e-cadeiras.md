@@ -21,3 +21,5 @@
 
 **Pros arredores.** As cenas de fora do Castelão e do Mineirão precisam ser regravadas: o contorno mudou. A espera da textura e o dobro do tamanho estão só na foto de dentro (`window.assar`); a de fora (`window.assarArredores`)
 tem o mesmo risco das peças pretas, e a função `texturasProntas` serve pra ela.
+
+**Conferido.** As 102 imagens foram assadas de novo e comparadas com as antigas, pra achar peça preta: nenhuma. Castelão e Mineirão passaram nas duas cenas (a de fora ainda com a imagem antiga).
