@@ -50839,7 +50839,7 @@ TO.diaJogo.combate = (function(){
           campo = rota.campo; usarCampo=true;
         } else {
           const s=D.spawns.find(x=>x.id===d.spawn)||D.spawns[0];
-          campo = campoDoSpawn(s); usarCampo=true;
+          campo = campoDoSpawn(s, J, d); usarCampo=true;
         }
       } else if(d.entrando){
         /* ORDEM DE ENTRAR: cada um pro SEU portão.
@@ -50918,7 +50918,7 @@ TO.diaJogo.combate = (function(){
         const s=D.spawns.find(x=>x.id===d.spawn)||D.spawns[0];
         const lg=lugarNoRecuo(J, d, s);
         if(U.dist(d.x,d.y,lg.x,lg.y) < 170 && A.livre(d.x,d.y,lg.x,lg.y)){ ax=lg.x; ay=lg.y; ramo='recuo'; }
-        else { campo = campoDoSpawn(s); usarCampo=true; }
+        else { campo = campoDoSpawn(s, J, d); usarCampo=true; }
       } else if(d.cacaFaixa && J.postura==='faixa' && (cf = alvoDaFaixa(J, d))){
         /* TOMAR A FAIXA (16/10/2026): passa pela briga do meio sem parar
            e vai em quem segura a peça; de perto, direto nele, de longe
@@ -51022,7 +51022,7 @@ TO.diaJogo.combate = (function(){
            próprio portão e a hostilidade não encontrava ninguém. */
         else if(agressivo(J,d) && meuBonde && meuBonde.alvo && !separado(J,d)){
           const s=D.spawns.find(x=>x.id===meuBonde.alvo);
-          if(s){ campo=campoDoSpawn(s); usarCampo=true; }
+          if(s){ campo=campoDoSpawn(s, J, d); usarCampo=true; }
         }
         /* o seu bonde te segue sempre, com ou sem briga no ar: ele não
            tem programação própria, ele tem você */
@@ -51404,7 +51404,14 @@ TO.diaJogo.combate = (function(){
     d._recuoLugar = {sid:s.id, t:J.t, x, y};
     return d._recuoLugar;
   }
-  function campoDoSpawn(s){
+  /* A ROTA CONTA COM AS GRADES DE PÉ (28/12/2026, a sessão dos arredores, no Maracanã): sem elas, o bonde que vinha brigar passava rente à
+     fachada, dava na grade da fila do portão e ficava ali empurrando. Onde a grade fecha tudo e não há volta, vale a rota sem elas,
+     como antes: o bonde vai na grade e quebra */
+  function campoDoSpawn(s, J, d){
+    if(J && J.grades && J.grades.length){
+      const c = A.campoDoPonto('spawn:'+s.id, s.x, s.y, J.grades, J.versaoGrades);
+      if(!c.passo(d.x, d.y).semRota) return c;
+    }
     if(!camposSpawn[s.id]) camposSpawn[s.id]=A.criarCampo(s.x,s.y);
     return camposSpawn[s.id];
   }

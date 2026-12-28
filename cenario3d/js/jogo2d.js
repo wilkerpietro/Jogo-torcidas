@@ -106,7 +106,7 @@ function medirQuadros() {
       if (J && cena !== J) { cena = J; seg = []; }
       if (J) seg.push(fps);
       const s = seg.slice(3), media = s.length ? s.reduce((a, b) => a + b, 0) / s.length : 0;
-      e.textContent = fps.toFixed(0) + ' q/s' + (J ? '  ' + (A.D.id || 'arredores') + (P.tres ? ' 3D' : ' 2D') + ', ' + J.discos.length + ' pessoas' : '') +
+      e.textContent = fps.toFixed(0) + ' q/s' + (J ? '  ' + (A.D.id || 'arredores') + (P.tres ? ' 3D ' + ((TO.jogo3d.briga3d.palco || {}).qualidade || '') : ' 2D') + ', ' + J.discos.length + ' pessoas' : '') +
         (s.length ? '\nmédia ' + media.toFixed(0) + ', pior ' + Math.min(...s).toFixed(0) + ' em ' + s.length + ' s' : '');
       n = 0; de = agora;
     }
