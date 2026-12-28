@@ -2832,6 +2832,8 @@
            escolta: it.escolta ? {aliado:it.escolta.aliado, nome:it.escolta.nome,
                                   n:it.escolta.n} : null};
 
+    /* o estádio em 3D já vai sendo montado, enquanto o dia passa: a partida abre sem espera (estadio3d.js) */
+    try{ const E3 = TO.jogo3d && TO.jogo3d.estadio3d; if(E3 && E3.adiantar) E3.adiantar(cenaDoEstadio(e, msg && msg.dados)); }catch(_){}
     /* A LINHA MORA NA MENSAGEM (correção do dono, 20/08/2026): a tela
        cheia saiu. O nó é montado UMA vez e guardado em `ITN.raiz`; o
        cartão do feed só o adota a cada repintura, então o estado, os

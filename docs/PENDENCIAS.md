@@ -1,6 +1,6 @@
 # O que está pendente no jogo
 
-Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no jogo já junto. Quem resolver, risca. A sessão dos estádios ainda não tinha respondido quando isto foi escrito.
+Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no jogo já junto. Quem resolver, risca. 
 
 ## 1. Espera o dono
 
@@ -44,9 +44,9 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 
 **Estádios**
 - **O quarteirão de verdade dentro dos 23 arredores realistas**: ali o piso é liso. A sessão dos arredores espera por ele.
-- O espaço da pirotecnia marcado nas fichas (`pedido-espaco-da-pirotecnia.md`). Hoje é calculado, e fica curto na Arena do Grêmio, no Allianz Parque, na Vila Belmiro e na visitante do Mineirão.
-- As cadeiras ruidosas (`pedido-cadeiras-sem-ruido.md`).
-- A linha `frente` da Vila Belmiro, que passa no meio das cadeiras; as três variações do Castelão (`@ceara` e os clássicos), que ficaram velhas.
+- ~~O espaço da pirotecnia nas fichas~~: feito nas 102 cenas.
+- ~~As cadeiras ruidosas~~: feito em todos.
+- ~~A linha `frente` da Vila Belmiro; as três variações do Castelão~~: feito.
 - A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão pro Mineirinho (a rua é dos arredores).
 
 ## 3. Ninguém tinha pegado
