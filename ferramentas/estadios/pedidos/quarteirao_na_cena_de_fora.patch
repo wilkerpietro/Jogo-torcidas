@@ -1,0 +1,18 @@
+diff --git a/ferramentas/estadios/bancada.html b/ferramentas/estadios/bancada.html
+index fa23256b..bf443e30 100644
+--- a/ferramentas/estadios/bancada.html
++++ b/ferramentas/estadios/bancada.html
+@@ -202,8 +202,11 @@ window.assarArredores = async function (id) {
+   const prep = preparar(ficha); window.LOTES = prep.lotes.map(l => ({ u: +l.u.toFixed(2), v: +l.v.toFixed(2), w: +l.w.toFixed(2), d: +l.d.toFixed(2), nx: +l.nx.toFixed(3), ny: +l.ny.toFixed(3), tipo: l.tipo }));
+   /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
+      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
+-  const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+-    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
++  const nua = Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
++    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) });
++  /* (o QUARTEIRÃO de verdade, da sessão dos estádios: o muro, a grade, as barracas, a polícia, a beira do campo, o gramado e as cadeiras; no arredor padrão e nos dois quarteirões feitos aqui — Vila Belmiro e Presidente Vargas — fica a ficha) */
++  const { comQ } = ar.padrao ? {} : await completaDe(ficha), cheia = comQ ? Object.assign({}, comQ, { entorno: nua.entorno, telhados: nua.telhados }) : nua; await carregarPecas(THREE, [cheia]); await prepararGramado(THREE, cheia, solDe(ficha));
++  const { scene, cena, coberturas } = montar(cheia); await texturasProntas(scene); scene.traverse(o => { if (o.isInstancedMesh && /^cadeira/.test(o.name)) o.castShadow = false; });
+   const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo);
+   /* (a trincheira do túnel: o plano de baixo de tudo também se abre nela) */
+   if (prep.chao && prep.chao.ch.trincheira) { const l = []; cena.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 1400) l.push(o); }); for (const o of l) { o.parent.add(chaoAberto(THREE, bocaDaTrincheira(prep.chao.ch.trincheira), [-700, -700, 700, 700], o.material, o.position.y)); o.parent.remove(o); } } await texturasDasCasas();

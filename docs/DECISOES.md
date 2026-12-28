@@ -23965,9 +23965,12 @@ meio das cadeiras. O gerador agora começa a procurar na beira do lance daquele 
 
 **Pra quem mexer na ficha depois.** `MARCAS=1` refaz os marcadores sem a imagem; se o espaço mudar de lugar, o `assar.js` avisa que a imagem precisa ser assada de novo, porque o tapete é desenhado nela.
 
-**Conferido.** `conferir_espacos.mjs`: 102 de 102. No jogo, 18 estádios passaram no teste da cena de dentro, com os cinco piores entre eles; as telas de doze foram olhadas uma a uma.
+**Conferido.** `conferir_espacos.mjs`: 102 de 102. No jogo, 93 estádios passaram no teste da cena de dentro (todos menos o Serra Dourada, que nenhum clube usa como casa); as telas de doze foram olhadas uma a uma.
 
-**Falta.** Ver o fogo aceso em cima do tapete: a pirotecnia ainda não está ligada no ramo do jogo.
+**Visto aceso.** Com a pirotecnia já no ramo do jogo, no Arruda e no Morumbi a fumaça sai no pé da arquibancada, na frente da torcida.
+
+**Falta (sessão dos modelos).** O tapete com as caixas de areia aparece na vista de cima, mas não no estádio por dentro em 3D (`cenario3d/js/estadio3d.js`), que monta a ficha sem ele. Pra mostrar lá:
+`comPirotecnia(ficha, saem, usados)` ou `chaoDaPirotecnia(usados)`, de `ferramentas/estadios/pirotecnia.mjs`.
 
 ## As festas dentro do estádio em 3D, a faixa inteira e a partida sem espera (28/12/2026)
 

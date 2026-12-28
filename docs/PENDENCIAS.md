@@ -45,11 +45,11 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - As ladeiras de nove estádios, com a altitude das fotos.
 
 **Estádios**
-- **O quarteirão de verdade dentro dos 23 arredores realistas**: ali o piso é liso. A sessão dos arredores espera por ele.
-- ~~O espaço da pirotecnia nas fichas~~: feito nas 102 cenas.
-- ~~As cadeiras ruidosas~~: feito em todos.
-- ~~A linha `frente` da Vila Belmiro; as três variações do Castelão~~: feito.
-- A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão pro Mineirinho (a rua é dos arredores).
+- **O quarteirão de verdade dentro dos arredores realistas**: a correção está pronta (`secoes/pedido-quarteirao-na-cena-de-fora.md`) e passa pra sessão dos **arredores** aplicar, junto da regravação.
+- ~~O espaço da pirotecnia marcado nas fichas.~~ Feito nos 102, encostado na arquibancada (no diário, `DECISOES.md`).
+- ~~As cadeiras ruidosas.~~ Feito em todas as fotos de dentro, e o Castelão ficou liso (no diário, `DECISOES.md`).
+- ~~A linha `frente` da Vila Belmiro; as três variações do Castelão.~~ Feito; o Couto Pereira, o Allianz Parque e Joinville tinham o mesmo defeito na linha (8ebed574).
+- ~~A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão.~~ Medidas, no fim de `secoes/soltas-estadios.md`; falta a sessão dos arredores desenhar.
 
 ## 3. Ninguém tinha pegado
 
