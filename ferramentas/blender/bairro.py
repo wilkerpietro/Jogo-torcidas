@@ -12,6 +12,8 @@ O dono: "pelo menos três variações de cada cena"; "o ambiente deve ser urbano
   m2  A PRAÇA DO LAGO      a: o lago e os canteiros                      b: o chafariz e o caramanchão    c: a igrejinha
   m3  O QUIOSQUE           a: o calçadão com as mesas                    b: a feira livre          c: os trailers de lanche
   rm  A RUA DE CLASSE MÉDIA   a: casas de muro e jardim                  b: os predinhos           c: a rua do canteiro arborizado
+  pr  A PRAIA             a: a orla do calçadão                          b: a praia de pescador    c: a praia do espigão
+  mt  O METRÔ             a: a praça da estação subterrânea              b: a estação de superfície   c: a estação elevada
   f4  A PRACINHA       a: o triângulo de cimento quebrado                b: a pracinha arborizada, com o coreto   c: o terreiro de terra com campinho
 """
 import sys, os, json, math, random
@@ -449,16 +451,116 @@ def cp():
     postes([(x, 52.2) for x in range(8, 118, 25)], -math.pi / 2); VAR != 'c' and [em(0, P.palmeira, K, M, x, Y(65.4), rnd) for x in (14, 48, 84, 108)]; carro(100, 63.4, 0); carro(24, 54.3, math.pi, True)
     return [(1152, 760), (860, 237)], [(40, 770), (998, 463)], [(20, 750), (1516, 750)], [(80, 780), (1470, 780)]
 
-NOMES = {'f2': ('Bar da lagoa', 'Bar do açude', 'Bar do canal'), 'f3': ('O largo dos becos', 'O beco em S', 'A escadaria'), 'f4': ('Pracinha', 'Pracinha do coreto', 'Terreirão'), 'm1': ('Quadra do parque', 'Pista de skate', 'Campinho do parque'), 'm2': ('Praça do lago', 'Praça do chafariz', 'Praça da matriz'), 'm3': ('Quiosque da praça', 'Feira livre', 'Praça dos trailers'), 'rm': ('Rua de casas', 'Rua dos predinhos', 'Avenida arborizada'), 'n1': ('Praça do espelho', 'Praça do café', 'Praça da palmeira'), 'n2': ('Calçadão', 'Camelódromo', 'Rua dos bares'), 'n3': ('Campo society', 'Arena de areia', 'Quadras do society'), 'rn': ('Rua dos condomínios', 'Rua das torres', 'Rua dos casarões'), 'cp': ('Casa de piscina', 'Chácara', 'Resenha na laje'), 'ct': ('Porta do CT', 'Portão do CT', 'Entrada do CT')}
-BASE = {'rm': 'rua-media', 'rn': 'rua-nobre', 'ct': 'ct', 'cp': 'casa-piscina'}.get(FAM, 'bairro-' + FAM); ARQ = (BASE + '-' + VAR).replace('-', '_')
-(nosso, deles), (se, so), fug, pmp = {'f2': f2, 'f3': f3, 'f4': f4, 'm1': m1, 'm2': m2, 'm3': m3, 'rm': rm, 'rn': rn, 'n1': n1, 'n2': n2, 'n3': n3, 'ct': ct, 'cp': cp}[FAM]()
+# =====================================================================
+# PR: A PRAIA (28/12/2026) — só nas cidades de praia
+#   a: a orla do calçadão de pedra em onda     b: a praia de pescador, na beira da favela     c: a praia do espigão, com o mar no leste
+# =====================================================================
+if FAM == 'pr':
+    import numpy as _np
+    _n = 512; _yy, _xx = _np.mgrid[0:_n, 0:_n] / _n * 2 * math.pi; _r = _np.random.default_rng(3); _g = _np.kron(_r.random((128, 128)), _np.ones((4, 4))) * .16 + .90; _on = (_np.sin(_yy * 2 + 1.35 * _np.sin(_xx)) > 0)[..., None]
+    T['pedra_onda'] = B._img('pedra_onda', _np.where(_on, _np.array([.74, .72, .66]), _np.array([.15, .15, .16])) * _g[..., None]); M['pedra_onda'] = MAT('pedra_onda', 'pedra_onda', (1, 1, 1), 4.0, rug=.75)
+    M['mar'] = MAT('mar', None, (.012, .075, .095), rug=.10, metal=.1); M['mar_raso'] = MAT('mar_raso', None, (.045, .19, .19), rug=.12); M['espuma'] = MAT('espuma', None, (.80, .84, .84), rug=.7); M['areia_mol'] = MAT('areia_mol', 'reboco', (.36, .29, .20), 3.0, rug=.5); M['praia'] = MAT('praia', 'reboco', (.74, .62, .43), 3.0); M['praia2'] = MAT('praia2', 'reboco', (.64, .52, .35), 3.0); M['ciclovia'] = MAT('concreto.905', 'concreto', (.62, .20, .14), 3.0)
+CORES_SOL = [('plastico_vm', 'plastico_br'), ('lona_az', 'plastico_br'), ('plastico_am', 'lona_vd'), ('laranja', 'plastico_br'), ('lona_vd', 'plastico_br')]
+def mar(borda, para):
+    """o mar: `borda` é a linha da areia (pontos), `para` leva o ponto da borda `d` metros mar adentro; a água funda, a rasa, a espuma e a areia molhada"""
+    fx = lambda a, b: [(para(p, a), para(q, a), para(q, b), para(p, b)) for p, q in zip(borda, borda[1:])]
+    [poli(q, .010, 'areia_mol') for q in fx(-4.2, .6)]; [poli(q, .016, 'mar_raso') for q in fx(0, 15)]; [poli(q, .013, 'mar') for q in fx(14.9, 190)]; fecha(borda + [para(p, 60) for p in borda[::-1]], .3)
+    for k, (d, l, z) in enumerate(((0, .55, .022), (1.7, .22, .024), (5.2, .75, .028), (5.9, .18, .030), (10.5, .60, .032), (17, .45, .034), (26, .35, .036))):   # (a espuma: a beira e as ondas quebrando, cortadas aqui e ali)
+        for i, (p, q) in enumerate(zip(borda, borda[1:])):
+            if k and math.sin(i * .31 + k * 5) + math.sin(i * .083 + k) < -.75: continue
+            a, b = (d + .5 * math.sin(j * .45 + k * 2) + .25 * math.sin(j * 1.15 + k) for j in (i, i + 1)); u, v = (l * (.55 + .45 * math.sin(j * .65 + k)) for j in (i, i + 1)); poli([para(p, a), para(q, b), para(q, b + v), para(p, a + u)], z, 'espuma')
+def sois(pts, rumo):
+    for i, (x, y) in enumerate(pts): c = CORES_SOL[rnd.randrange(5)]; peca('guarda_sol_praia', x, y, rumo + rnd.uniform(-.35, .35), M[c[0]], M[c[1]])
+def calcadao(x0, x1, y0, y1, mat='pedra_onda'):
+    q = [(x, Y(y)) for x, y in quad(x0, x1, y0, y1)]; K.prisma(q[::-1], 0, HC, M['meiofio_br'], mat_topo=M[mat]); K.piso(q, HC)
+def coqueiros(pts, h=None): [em(P.piso_em(K, x, Y(y)), P.palmeira, K, M, x, Y(y), rnd, h and h * rnd.uniform(.9, 1.12)) for x, y in pts]
+ORLA = {'comercio': .42, 'sobrado': .30, 'terrea': .16, 'muro': .12}
+def pr():
+    ret(*TUDO, 0.0, 'praia'); N = math.pi / 2
+    if VAR == 'a':
+        sy = lambda x: 15.5 + 1.5 * math.sin(x * .06) + .5 * math.sin(x * .21); mar([(x, sy(x)) for x in [-90 + 1.5 * i for i in range(202)]], lambda p, d: (p[0], p[1] - d)); manchas(34, (0, W, 21, 43), 'praia2', (1.2, 4), .004)
+        calcadao(-F, W + F, 45, 51.6); ret(-F, W + F, 51.6, 54, .012, 'ciclovia'); ret(-F, W + F, 54, 64, .02, 'asfalto'); [ret(x, x + 2.2, 58.94, 59.06, .026, 'faixa_am') for x in range(-40, 160, 5)]; [ret(x, x + .5, 54.6, 63.4, .027, 'faixa') for x in (56, 57, 58, 59, 60)]; [ret(x, x + 1, 52.76, 52.84, .018, 'faixa') for x in range(-40, 160, 3)]
+        BA = bairro(ORLA, nomes=('PEIXARIA', 'SORVETERIA', 'BAR DA ORLA', 'SURF', 'PADARIA', 'MERCADINHO', 'POUSADA', 'AÇAÍ')); BA.bloco(quad(-F, 38, 65.2, H + F), 1.8); BA.bloco(quad(44, 84, 65.2, H + F), 1.8); BA.bloco(quad(90, W + F, 65.2, H + F), 1.8)
+        [peca('barraca_palha', x, 39.5, N) for x in (22, 58, 96)]; peca('posto_salva', 44, 27.5, N); K.vetados.append((71, 91, 22, 36)); peca('rede_volei', 81, 29, 0); peca('pranchas', 48.5, 41.6, N, M['laranja'], M['lona_vd']); peca('chuveirao', 36, 43.6, 0); peca('chuveirao', 104, 43.6, 0); peca('carrinho_picole', 66, 42.5, 2.2, M['lona_az'], M['plastico_br'])
+        sois([(x + rnd.uniform(-1.2, 1.2), y + rnd.uniform(-.8, .8)) for x, y in ((8, 25), (16, 24), (25, 25.5), (33, 24.5), (12, 32), (21, 31.5), (31, 32), (54, 24), (62, 25), (55, 32), (64, 33), (98, 25), (106, 24), (111, 31), (101, 33))], N); [peca('mesa_sol', x, y, rnd.random() * 6, M['plastico_am'], M['lona_vd']) for x, y in ((28, 38), (64, 38.4), (102, 38), (16, 38.5))]
+        coqueiros([(x, 46.2) for x in (6, 19, 32, 45, 71, 84, 97, 110)]); coqueiros([(15, 42.6), (52, 43), (88, 42), (108, 40)], 9.5); [peca('banco_concreto', x, 50.4, -N) for x in (12, 26, 39, 77, 90, 103)]; [peca('quiosque', x, 48.4, N) for x in (52, 65)]; postes([(x, 51.2) for x in range(3, 120, 23)], -N)
+        carro(14, 62.8, 0); carro(30, 62.8, 0, True); carro(76, 55.3, math.pi); carro(98, 62.8, 0); moto(70, 63.3, 1.4); moto(71.2, 63.3, 1.5)
+        return [(154, 624), (780, 455)], [(1505, 630), (31, 630)], [(20, 630), (1516, 630), (20, 770), (1516, 770)], [(461, 640), (1229, 770)]
+    if VAR == 'b':
+        sy = lambda x: 14.5 + 3.2 * math.sin(x * .045 + .8) + .6 * math.sin(x * .25); mar([(x, sy(x)) for x in [-90 + 1.5 * i for i in range(202)]], lambda p, d: (p[0], p[1] - d)); manchas(40, (0, W, 22, 54), 'praia2', (1.2, 4.5), .004); manchas(16, (0, W, 40, 54), 'grama', (.8, 2.4), .012)
+        ret(-F, W + F, 56, 64, .02, 'paralelepipedo'); [K.caixa(W / 2, Y(y), 0, W + 2 * F, .18, .12, M['meiofio_br']) for y in (56, 64)]; BA = bairro({**POPULAR, 'terrea': .42}, nomes=('PEIXARIA', 'BAR DO PESCADOR', 'MERCADINHO', 'GELO', 'ISCAS', 'IGREJA')); BA.bloco(quad(-F, 30, 65.4, H + F), 1.4); BA.bloco(quad(33, 72, 65.4, H + F), 1.4); BA.bloco(quad(75.5, W + F, 65.4, H + F), 1.4)
+        [peca('barco_pesca', x, y, r, M[a], M['plastico_br'], ) for x, y, r, a in ((20, 26, 1.75, 'lona_az'), (31, 25, 1.45, 'lona_vd'), (92, 25.5, 1.7, 'lona_vm'))]; [peca('jangada', x, y, r, M[a], M['plastico_br']) for x, y, r, a in ((48, 26.5, 1.9, 'lona_vm'), (56.5, 25.5, 1.6, 'lona_az'), (104, 27, 1.8, 'laranja'))]; peca('canoa', 40, 27, 1.2, M['lona_vm']); peca('canoa', 75, 24.5, 1.9, M['verde'])
+        peca('rede_pesca', 38, 36, .5); peca('rede_pesca', 84, 33, 1.3); peca('rede_pesca', 13, 37, 1.9); [peca('barraca_palha', x, y, r) for x, y, r in ((26, 43, N), (68, 44, N), (100, 42, N))]; bar(46.0, 44.0, 12.0, 7.0, 'PEIXE FRITO', 4); [peca('mesa_sol' if i % 2 else 'mesa_bar', x, y, i * 1.3, M['plastico_am'], M['plastico_vm']) for i, (x, y) in enumerate(((62, 53), (42, 48), (74, 40), (32, 39), (94, 37.5)))]; peca('caixa_som', 59.6, 46, .3); P.engradados(K, M, 44.8, Y(49.4), 4)
+        coqueiros([(x, y) for x, y in ((7, 45), (17, 49), (35, 51.5), (80, 48), (87, 51), (107, 48), (113, 38), (4, 31))], 11.5); coqueiros([(64, 36), (22, 52.5), (96, 50.5)]); P.varal(Quadro(K, 80, Y(54.4), 0, 0), M, 0, 9, 0, 2.3); [peca('pneus', 90, 53, .4), peca('cachorro', 70, 50, 1.0)]; postes([(x, 55.4) for x in range(5, 118, 26)], -N); carro(22, 62.7, 0, True); carro(100, 57.4, math.pi, True); moto(63.5, 58, 1.2); moto(64.8, 58.1, 1.3)
+        return [(154, 780), (780, 470)], [(1505, 780), (31, 780)], [(20, 780), (1516, 780), (20, 560), (1516, 560)], [(461, 780), (1229, 640)]
+    sx = lambda y: 85 + 1.8 * math.sin(y * .07) + .6 * math.sin(y * .23); mar([(sx(y), y) for y in [-90 + 1.5 * i for i in range(176)]], lambda p, d: (p[0] + d, p[1])); manchas(34, (37, 78, 0, H), 'praia2', (1.2, 4), .004)
+    ret(12, 23, -F, H + F, .02, 'asfalto'); [ret(17.44, 17.56, y, y + 2.2, .026, 'faixa_am') for y in range(-40, 120, 5)]; ret(23, 25.4, -F, H + F, .012, 'ciclovia'); calcadao(25.4, 33.4, -F, H + F); BA = bairro(ORLA, nomes=('SORVETERIA', 'SURF', 'BAR DO ESPIGÃO', 'POUSADA', 'AÇAÍ', 'PEIXARIA')); BA.bloco(quad(-F, 10.8, -F, 34), 1.8); BA.bloco(quad(-F, 10.8, 40, H + F), 1.8)
+    for i, x in enumerate(range(80, 150, 3)): peca(('pedras', 'pedras2')[i % 2], x, 17.6 + rnd.uniform(-.5, .5), rnd.random() * 6, z=-.1); peca(('pedras2', 'pedras')[i % 2], x + 1.4, 21.0 + rnd.uniform(-.4, .4), rnd.random() * 6, z=-.15)
+    K.vetados.append((46, 58, 46, 66)); peca('rede_volei', 52, 56, N); peca('posto_salva', 66, 36, 0); [peca('barraca_palha', x, y, 0) for x, y in ((40, 14), (40, 36), (39.5, 68))]; peca('pranchas', 41, 45, 0, M['laranja'], M['lona_vd']); peca('chuveirao', 36, 26, 0); peca('chuveirao', 36, 56, 0); peca('jangada', 74, 9, 2.7, M['lona_az'], M['plastico_br']); peca('barco_pesca', 73, 27.5, .15, M['lona_vm'], M['plastico_br']); peca('carrinho_picole', 48, 28, 1.0, M['lona_az'], M['plastico_br'])
+    sois([(x + rnd.uniform(-.8, .8), y + rnd.uniform(-1, 1)) for x, y in ((70, 44), (69, 51), (70, 58), (70, 65), (69, 72), (63, 47), (62, 62), (62, 70), (62, 14), (70, 17), (54, 12), (56, 22), (54, 34))], 0); [peca('mesa_sol', x, y, rnd.random() * 6, M['plastico_vm'], M['plastico_am']) for x, y in ((45, 12), (45.5, 18), (45, 37), (45, 70))]
+    coqueiros([(26.4, y) for y in (4, 15, 27, 50, 62, 74)]); coqueiros([(37, 8), (36.5, 31), (37, 49), (37, 62)], 9.5); [peca('banco_concreto', 32.2, y, 0) for y in (10, 21, 45, 57, 69)]; [peca('quiosque', 29.6, y, 0) for y in (33, 40)]; postes([(25.9, y) for y in range(-2, 84, 21)], 0.0); carro(13.4, 14, N); carro(13.4, 26, N, True); carro(21.6, 60, -N); carro(13.4, 70, N); moto(22, 44, .1)
+    return [(380, 860), (720, 390)], [(380, 30), (380, 990)], [(380, 20), (380, 1004), (230, 20), (230, 1004)], [(230, 300), (400, 640)]
+
+# =====================================================================
+# MT: O METRÔ (28/12/2026) — só nas cidades que têm
+#   a: a praça da estação subterrânea     b: a estação de superfície, com a plataforma     c: a praça debaixo da estação elevada
+# =====================================================================
+def furado(x0, x1, y0, y1, z, mat, furos, piso=None):
+    """o chão com buraco (o fosso da escada do metrô)"""
+    xs = sorted({x0, x1} | {v for f in furos for v in f[:2] if x0 < v < x1}); ys = sorted({y0, y1} | {v for f in furos for v in f[2:] if y0 < v < y1})
+    for a, b_ in zip(xs, xs[1:]):
+        for c, d in zip(ys, ys[1:]):
+            if not any(f[0] <= a and b_ <= f[1] and f[2] <= c and d <= f[3] for f in furos): ret(a, b_, c, d, z, mat)
+    if piso is not None: K.piso([(x, Y(y)) for x, y in quad(x0, x1, y0, y1)], piso)
+def beirada(x0, x1, y0, y1, h=HC, mat='meiofio'): [K.caixa((a + b) / 2, Y((c + d) / 2), 0, max(.16, b - a), max(.16, d - c), h, M[mat]) for a, b, c, d in ((x0, x1, y0, y0), (x0, x1, y1, y1), (x0, x0, y0, y1), (x1, x1, y0, y1))]
+def trens(x0, y, z, n=3, frente=0):
+    """o trem de `n` carros parado; as pontas olham pra fora"""
+    for i in range(n): peca('trem_ponta' if i in (0, n - 1) else 'trem_meio', x0 + i * 18.15, y, math.pi if i == 0 else 0.0, z=z)
+def mt():
+    N = math.pi / 2; nomes = ('LANCHONETE', 'FARMÁCIA', 'CELULAR', 'PADARIA', 'ÓTICA', 'SALÃO', 'BAR DA ESTAÇÃO', 'BAZAR')
+    if VAR == 'a':
+        fu = [(33.5, 42.5, 33.7, 38.3), (75.5, 84.5, 33.7, 38.3)]; furado(-F, W + F, -F, H + F, 0.0, 'viela', fu); ret(-F, W + F, 5.5, 15.5, .02, 'asfalto'); ret(-F, W + F, 57.5, 67.5, .02, 'asfalto'); [ret(x, x + 2.2, y - .06, y + .06, .026, 'faixa_am') for x in range(-40, 160, 5) for y in (10.5, 62.5)]
+        P0 = (3, 115, 17, 56); beirada(*P0); furado(*P0, HC, 'intertravado', fu, HC); [ret(x, x + 2.6, 17.4, 55.6, HC + .004, 'calcada') for x in (22, 57.8, 93.6)]; ret(3.4, 21.98, 35, 37.6, HC + .004, 'calcada')
+        peca('entrada_metro', 38, 36, 0.0); peca('entrada_metro', 80, 36, math.pi); [peca('totem_metro', x, y, r) for x, y, r in ((46, 40.2, 0), (72, 31.8, math.pi))]; BA = bairro({'comercio': .5, 'sobrado': .3, 'terrea': .1, 'muro': .1}, nomes=nomes); BA.bloco(quad(-F, 52, -F, 4.2), 1.8); BA.bloco(quad(58, W + F, -F, 4.2), 1.8); BA.bloco(quad(-F, 40, 68.8, H + F), 1.8); BA.bloco(quad(46, W + F, 68.8, H + F), 1.8)
+        K.vetados.append((47, 71, 27, 45)); [arvorao(x, y) for x, y in ((14, 24), (32, 24), (86, 24), (104, 24), (14, 49), (32, 50), (86, 50), (105, 49))]; [arvore(x, 19) for x in (46, 72)]; [peca('banco_concreto', x, y, r) for x, y, r in ((51, 24, N), (67, 24, N), (51, 49, -N), (67, 49, -N), (26.5, 30, 0), (90, 42, math.pi))]; [em(HC, P.poste_praca, K, M, x, Y(y)) for x, y in ((28, 36), (90, 36), (59, 21), (59, 52))]
+        [peca(n, x, y, r, M[c], M['plastico_br']) for n, x, y, r, c in (('camelo', 24, 52, N, 'lona_az'), ('camelo', 96, 52, N, 'lona_vm'), ('camelo', 50, 53, N, 'lona_vd'), ('camelo', 24, 21, -N, 'laranja'))]; peca('banca_jornal', 100, 36, math.pi); peca('bicicletario', 10, 36, 0); postes([(x, 56.6) for x in range(6, 118, 26)], -N); postes([(x, 16.4) for x in range(12, 118, 26)], N, False)
+        [K.caixa(x, Y(56.4), HC, .12, .12, 2.6, M['ferro']) for x in (70, 80)]; K.caixa(75, Y(55.9), HC + 2.6, 11, 1.8, .10, M['lona_az']); [fecha(quad(x - .15, x + .15, 56.2, 56.55), 2.4) for x in (70, 80)]; peca('onibus_urbano', 74, 59.4, 0, z=0); carro(22, 59, 0); carro(100, 66, math.pi); carro(36, 7, 0); carro(88, 14, math.pi); moto(44, 55.2, 1.4)
+        return [(156, 610), (767, 470)], [(1500, 280), (40, 720)], [(20, 830), (1516, 830), (20, 130), (1516, 130)], [(400, 830), (1130, 300)]
+    if VAR == 'b':
+        PZ = 1.05; ret(-F, W + F, -F, 7.4, 0.0, 'viela'); ret(-F, W + F, 7.4, 17.3, .0, 'terra'); ret(-F, W + F, 17.3, H + F, 0.0, 'viela'); [peca('trilho', x, y, 0.0, bloqueia=False) for x in range(-39, 160, 6) for y in (10.4, 15.55)]; fecha(quad(-F, W + F, 7.3, 17.25), 1.0); [muro((a, 7.2), (a + 20, 7.2), 2.6, 'bloco', piche=.75) for a in range(-40, 160, 20)]
+        # (a plataforma: a laje a 1,05 m, a faixa amarela, a beira branca, três escadas largas)
+        esc = ((14, 30), (50, 68), (88, 104)); K.caixa(W / 2, Y(24.1), 0, W + 2 * F, 13.7, PZ, M['cru'], mats={'topo': M['cimento']}); K.piso([(x, Y(y)) for x, y in quad(-F, W + F, 17.3, 30.95)], PZ); ret(-F, W + F, 17.3, 17.62, PZ + .004, 'branco'); ret(-F, W + F, 18.0, 18.4, PZ + .004, 'amarelo'); [ret(x, x + 1.2, 17.75, 17.9, PZ + .004, 'faixa') for x in range(0, 118, 6)]
+        for a, b_ in esc:
+            for i in range(6): y0 = 30.95 + i * .34; h = PZ - .15 * (i + 1); K.caixa((a + b_) / 2, Y(y0 + .17), 0, b_ - a, .34, h, M['cimento']); ret(a, b_, y0 + .29, y0 + .335, h + .003, 'amarelo'); K.piso([(x, Y(y)) for x, y in quad(a, b_, y0, y0 + .36)], h)
+            [K.tubo((x, Y(30.95), PZ + .95), (x, Y(33.0), .15 + .95), .03, M['aluminio'], 6) for x in (a + .1, (a + b_) / 2, b_ - .1)]; [K.tubo((x, Y(y), z), (x, Y(y), z + .95), .03, M['aluminio'], 6) for x in (a + .1, (a + b_) / 2, b_ - .1) for y, z in ((30.95, PZ), (33.0, .15))]
+        for a, b_ in zip([-F] + [e[1] for e in esc], [e[0] for e in esc] + [W + F]): n = max(1, round((b_ - a) / 3)); [em(PZ, P.por_peca, K, M, 'cerca_tubo', a + (i + .5) * (b_ - a) / n, Y(30.8), N, M['lona_az'], bloqueia=False) for i in range(n)]; fecha(quad(a, b_, 30.6, 31.0), 2.6)
+        [peca('cobertura_plataforma', x, 22.2, 0.0) for x in list(range(9, 46, 6)) + list(range(75, 112, 6))]; trens(27, 15.55, .45, 4); [peca('placa_estacao', x, 27.6, N) for x in (36, 80)]; [peca('painel_trem', x, 20.2, 0.0) for x in (50, 70)]; [peca('banco_estacao', x, 22.2, -N) for x in (12, 18, 30, 42, 78, 90, 102)]; [em(PZ, P.poste_praca, K, M, x, Y(26.5)) for x in (54, 66)]
+        # (o saguão aberto: o piso, a bilheteria, as máquinas, as catracas abertas no pé das escadas)
+        calcadao(-F, W + F, 33.0, 54.5, 'intertravado'); [ret(a + .5, b_ - .5, 33.2, 54.3, HC + .004, 'calcada') for a, b_ in esc]; [peca('catraca', x, 35.2, N, bloqueia=True) for a, b_ in esc for x in (a + 1.2, a + 4.4, (a + b_) / 2 + .6, b_ - 4.4, b_ - 1.2)]; peca('cabine_bilhete', 40, 36.4, -N); peca('cabine_bilhete', 78, 36.4, -N); [peca('maquina_bilhete', x, 34.2, -N) for x in (33, 46, 72, 84.5)]; [peca('totem_metro', x, 52, r) for x, r in ((36, N), (82, N))]
+        K.vetados.append((47, 71, 36, 50)); [arvore(x, 52.6) for x in (8, 24, 58, 96, 110)]; [arvorao(x, y) for x, y in ((9, 42), (109, 42))]; [peca('camelo', x, 46, r, M[c], M['plastico_br']) for x, r, c in ((28, -N, 'lona_vm'), (90, -N, 'lona_vd'))]; [peca('banco_concreto', x, 50.6, -N) for x in (18, 46, 71, 102)]; ret(-F, W + F, 55.5, 65.5, .02, 'asfalto'); [ret(x, x + 2.2, 60.44, 60.56, .026, 'faixa_am') for x in range(-40, 160, 5)]; [ret(x, x + .5, 56, 65, .027, 'faixa') for x in (56, 57, 58, 59, 60)]
+        BA = bairro({**POPULAR, 'comercio': .4}, nomes=nomes); BA.bloco(quad(-F, 38, 66.8, H + F), 1.6); BA.bloco(quad(43, W + F, 66.8, H + F), 1.6); BA.bloco(quad(-F, W + F, -F, 6.6), .5, (6, 8)); postes([(x, 54.0) for x in range(4, 118, 27)], -N); peca('onibus_urbano', 84, 57.4, 0, z=0); carro(20, 57, 0); carro(36, 64, math.pi, True); moto(50, 57, 1.4)
+        return [(156, 590), (767, 345)], [(1500, 620), (36, 620)], [(20, 620), (1516, 620), (20, 790), (1516, 790)], [(420, 790), (1130, 590)]
+    ret(*TUDO, 0.0, 'viela'); V = 17.0; ret(-F, W + F, 7.4, 26.6, .02, 'asfalto'); calcadao(-F, W + F, 14.6, 19.4, 'concreto.902'); [peca('viaduto', x, V, 0.0, z=0) for x in range(-39, 160, 12)]; trens(30, V + 2.1, 8.65, 4)
+    # (a estação lá em cima: as duas plataformas, a cobertura, os pilares e as torres das escadas)
+    for s in (-1, 1):
+        y = V + s * 6.6; K.caixa(59, Y(y), 7.5, 52, 3.6, .9, M['cimento']); K.caixa(59, Y(y + s * 1.85), 7.2, 52, .14, 2.4, M['meiofio_br']); [K.cilindro(x, Y(y + s * .4), 0, .38, 7.5, M['cimento'], lados=12) for x in (39, 51, 63, 75)]; [fecha(quad(x - .4, x + .4, y + s * .4 - .4, y + s * .4 + .4), 7) for x in (39, 51, 63, 75)]; [em(8.4, P.por_peca, K, M, 'cobertura_plataforma', x, Y(y), 0.0, bloqueia=False) for x in range(37, 83, 6)]
+    for x in (31, 87): K.caixa(x, Y(25.2), 0, 5.0, 5.4, 11.2, M['meiofio_br']); K.caixa(x, Y(25.2), 11.2, 5.5, 5.9, .25, M['lona_az']); K.caixa(x, Y(27.95), .15, 3.4, .12, 2.7, M['enrolar']); K.caixa(x, Y(28.1), 2.95, 5.02, .4, .8, M['lona_az']); fecha(quad(x - 2.5, x + 2.5, 22.5, 28.3), 11); [K.caixa(x + k, Y(27.93), 4.6, .9, .06, 5.4, M['vidro']) for k in (-1.4, 0, 1.4)]; P.por_peca(K, M, 'totem_metro', x + 4.6, Y(30.4), N, oz=HC)
+    calcadao(-F, W + F, 27.6, 53, 'intertravado'); [ret(x - 1.6, x + 1.6, 28.6, 52.8, HC + .004, 'calcada') for x in (31, 59, 87)]; K.vetados.append((46, 72, 33, 47)); [peca('camelo', x, y, r, M[c], M['plastico_br']) for x, y, r, c in ((40, 30.4, -N, 'lona_vm'), (46, 30.4, -N, 'lona_az'), (72, 30.4, -N, 'lona_vd'), (78, 30.4, -N, 'laranja'), (20, 31, -N, 'lona_vd'), (100, 31, -N, 'lona_vm'))]
+    [peca(('barraca_celular', 'barraca_frutas', 'barraca_pastel', 'barraca_milho')[i % 4], x, 17, (N, -N)[i % 2]) for i, x in enumerate((9, 21, 45, 57, 69, 93, 105))]; [arvore(x, 51) for x in (10, 24, 44, 74, 94, 108)]; [arvorao(x, y) for x, y in ((12, 40), (106, 40))]; [peca('banco_concreto', x, 48.6, -N) for x in (30, 50, 68, 88)]; [em(HC, P.poste_praca, K, M, x, Y(y)) for x, y in ((38, 44), (80, 44), (59, 50))]; peca('bicicletario', 96, 47, 0)
+    ret(-F, W + F, 54, 64, .02, 'asfalto'); [ret(x, x + 2.2, 58.94, 59.06, .026, 'faixa_am') for x in range(-40, 160, 5)]; [ret(x, x + .5, 54.6, 63.4, .027, 'faixa') for x in (56, 57, 58, 59, 60)]; BA = bairro({'comercio': .5, 'sobrado': .25, 'tijolo': .15, 'muro': .1}, nomes=nomes); BA.bloco(quad(-F, 46, 65.2, H + F), 1.8); BA.bloco(quad(51, W + F, 65.2, H + F), 1.8); BA.bloco(quad(-F, 36, -F, 6.2), 1.6); BA.bloco(quad(41, W + F, -F, 6.2), 1.6); postes([(x, 52.6) for x in range(5, 118, 26)], -N)
+    peca('onibus_urbano', 36, 56, 0, z=0); carro(82, 56, 0); carro(98, 62.6, math.pi); carro(16, 62.6, math.pi, True); carro(52, 9, 0); carro(70, 12.6, math.pi); moto(64, 55.4, 1.4)
+    return [(156, 600), (767, 440)], [(1500, 560), (36, 560)], [(20, 560), (1516, 560), (20, 770), (1516, 770)], [(420, 770), (1130, 470)]
+
+NOMES = {'f2': ('Bar da lagoa', 'Bar do açude', 'Bar do canal'), 'f3': ('O largo dos becos', 'O beco em S', 'A escadaria'), 'f4': ('Pracinha', 'Pracinha do coreto', 'Terreirão'), 'm1': ('Quadra do parque', 'Pista de skate', 'Campinho do parque'), 'm2': ('Praça do lago', 'Praça do chafariz', 'Praça da matriz'), 'm3': ('Quiosque da praça', 'Feira livre', 'Praça dos trailers'), 'rm': ('Rua de casas', 'Rua dos predinhos', 'Avenida arborizada'), 'n1': ('Praça do espelho', 'Praça do café', 'Praça da palmeira'), 'n2': ('Calçadão', 'Camelódromo', 'Rua dos bares'), 'n3': ('Campo society', 'Arena de areia', 'Quadras do society'), 'rn': ('Rua dos condomínios', 'Rua das torres', 'Rua dos casarões'), 'cp': ('Casa de piscina', 'Chácara', 'Resenha na laje'), 'ct': ('Porta do CT', 'Portão do CT', 'Entrada do CT'), 'pr': ('Orla do calçadão', 'Praia de pescador', 'Praia do espigão'), 'mt': ('Praça da estação', 'Estação de superfície', 'Estação elevada')}
+BASE = {'rm': 'rua-media', 'rn': 'rua-nobre', 'ct': 'ct', 'cp': 'casa-piscina', 'pr': 'bairro-praia', 'mt': 'bairro-metro'}.get(FAM, 'bairro-' + FAM); ARQ = (BASE + '-' + VAR).replace('-', '_')
+(nosso, deles), (se, so), fug, pmp = {'f2': f2, 'f3': f3, 'f4': f4, 'm1': m1, 'm2': m2, 'm3': m3, 'rm': rm, 'rn': rn, 'n1': n1, 'n2': n2, 'n3': n3, 'ct': ct, 'cp': cp, 'pr': pr, 'mt': mt}[FAM]()
 
 # ---------------------------------------------------------------------
 # a ficha: os pontos do jogo no chão livre mais perto, e ligados entre si
 # ---------------------------------------------------------------------
 ambiente.fechar_bordas(K, M, rnd)
-TEMA = {'f2': ('popular', 7, 2), 'f3': ('popular', 12, 0), 'f4': ('popular', 13, 3), 'm1': ('medio', 5, 7), 'm2': ('medio', 11, 5), 'm3': ('medio', 5, 5), 'rm': ('medio', 15, 0), 'rn': ('medio', 11, 0), 'n1': ('medio', 5, 6), 'n2': ('comercio', 13, 4), 'n3': ('medio', 7, 2), 'ct': ('comercio', 7, 6), 'cp': ('popular', 4, 0)}[FAM]
-ambiente.mobiliar(K, M, rnd, *TEMA, livres=[(*p, 60) for p in [nosso, deles, se, so] + list(fug) + list(pmp)] + ([(960, 600, 150), (960, 420, 130)] if FAM == 'cp' else []), so_calcada=FAM not in ('f3', 'f2', 'cp'))
+TEMA = {'f2': ('popular', 7, 2), 'f3': ('popular', 12, 0), 'f4': ('popular', 13, 3), 'm1': ('medio', 5, 7), 'm2': ('medio', 11, 5), 'm3': ('medio', 5, 5), 'rm': ('medio', 15, 0), 'rn': ('medio', 11, 0), 'n1': ('medio', 5, 6), 'n2': ('comercio', 13, 4), 'n3': ('medio', 7, 2), 'ct': ('comercio', 7, 6), 'cp': ('popular', 4, 0), 'pr': ('praia', 6, 4), 'mt': ('estacao', 8, 3)}[FAM]
+ambiente.mobiliar(K, M, rnd, *TEMA, livres=[(*p, 60) for p in [nosso, deles, se, so] + list(fug) + list(pmp)] + ([(960, 600, 150), (960, 420, 130)] if FAM == 'cp' else []), so_calcada=FAM not in ('f3', 'f2', 'cp', 'pr'))
 ob = K.terminar(ARQ); anda, alt, piso = B.grades(K)
 import numpy as np
 corpo = anda.copy(); corpo[1:] &= anda[:-1]; corpo[:-1] &= anda[1:]; corpo[:, 1:] &= anda[:, :-1]; corpo[:, :-1] &= anda[:, 1:]

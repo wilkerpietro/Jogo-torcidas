@@ -33,6 +33,6 @@ assalto, com o ônibus, o caminhão e a bomba de `pesadas.py`, os panos de `pano
 | 6 | Porta do CT (`ct`) | pressão no clube | foto gerada | **prontas** |
 | 7 | Casa de piscina (`casa-piscina`) e a festa da praia | assalto à casa, festa | foto gerada; `veraneio3d.js` | **prontas** |
 | 8 | Festa de aniversário | uma vez por ano | `festa3d.js`, em 3D | **pronta**: peças modeladas |
-| 9 | Praia e metrô | só na cidade 3D de teste, fora do jogo oficial | `praia3d.js`, `metro3d.js` | por último: hoje o jogador não vê |
+| 9 | Praia e metrô | só na cidade 3D de teste, fora do jogo oficial | `praia3d.js`, `metro3d.js` | **prontas** como cena de briga; falta o motor pôr no sorteio |
 
 **A ordem de trabalho**: veículos e polícia (peças 1, 2, 5, 6, 8), a porta do estádio (3, 4), os adereços (7), as cenas de bairro (2 a 7) e, no fim, praia e metrô.

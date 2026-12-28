@@ -13402,6 +13402,48 @@ TO.dados.cenas = (function(){
     ],
     pmPostos:[{x:384, y:512}, {x:1152, y:512}]
   });
+  /* A PRAIA E O METRÔ (28/12/2026): só o 3D (as três variações de cada saem do Blender, cenas_blender.js); a praia é das cidades com
+     `temPraia`, o metrô das com `temMetro` (quem sorteia é o feed) */
+  BAIRRO_CENAS['bairro-praia'] = cenaDeFoto({
+    id:'bairro-praia', nome:'Praia', local:'Na beira da praia',
+    saida:{perto:'Furar pra fora', longe:'Ponta da orla (leve o líder)',
+           feito:'sua torcida saiu da praia por cima',
+           dica:'Leve o líder até a ponta da orla.'},
+    spawns:[
+      {id:'mandante1', rot:'NOSSO BONDE', lado:'mandante', x:154, y:624,
+       jogador:true, entrada:'boca_leste'},
+      {id:'visitante1',rot:'BONDE DELES', lado:'visitante', x:780, y:455,
+       guarda:true, entrada:'boca_oeste'}
+    ],
+    gatilho:{lado:'mandante', perto:280, rot:'DE OLHO',
+             espera:'eles ainda não se mexeram',
+             aviso:'eles viram o bonde e vieram'},
+    entradas:[
+      {id:'boca_oeste', rot:'SAÍDA DELES', lado:'visitante', x:1505, y:630, raio:46, dir:[1,0]},
+      {id:'boca_leste', rot:'NOSSA SAÍDA', lado:'mandante',  x:31, y:630, raio:46, dir:[-1,0]}
+    ],
+    pmPostos:[{x:461, y:640}, {x:1229, y:770}]
+  });
+  BAIRRO_CENAS['bairro-metro'] = cenaDeFoto({
+    id:'bairro-metro', nome:'Estação do metrô', local:'Na estação do metrô',
+    saida:{perto:'Furar pra fora', longe:'Ponta da rua (leve o líder)',
+           feito:'sua torcida saiu da estação por cima',
+           dica:'Leve o líder até a ponta de uma das ruas.'},
+    spawns:[
+      {id:'mandante1', rot:'NOSSO BONDE', lado:'mandante', x:156, y:600,
+       jogador:true, entrada:'boca_leste'},
+      {id:'visitante1',rot:'BONDE DELES', lado:'visitante', x:767, y:440,
+       guarda:true, entrada:'boca_oeste'}
+    ],
+    gatilho:{lado:'mandante', perto:280, rot:'DE OLHO',
+             espera:'eles ainda não se mexeram',
+             aviso:'eles viram o bonde e vieram'},
+    entradas:[
+      {id:'boca_oeste', rot:'SAÍDA DELES', lado:'visitante', x:1500, y:560, raio:46, dir:[1,0]},
+      {id:'boca_leste', rot:'NOSSA SAÍDA', lado:'mandante',  x:36, y:560, raio:46, dir:[-1,0]}
+    ],
+    pmPostos:[{x:420, y:770}, {x:1130, y:470}]
+  });
   BAIRRO_CENAS['bairro-n2'] = cenaDeFoto({
     id:'bairro-n2', nome:'Corredor comercial', local:'No corredor comercial',
     saida:{perto:'Furar pra fora', longe:'Esquina (leve o líder)',
@@ -13680,7 +13722,9 @@ TO.dados.cenas = (function(){
     'bairro-n1':     [[20,246],[1516,246],[20,790],[1516,790],[384,90],[1152,90],[384,935],[1152,935]],
     'bairro-n2':     [[46,90],[46,935],[1490,90],[1490,935]],
     'bairro-n3':     [[20,889],[1516,889]],
-    'bairro-n3-bar': [[20,889],[1516,889]]
+    'bairro-n3-bar': [[20,889],[1516,889]],
+    'bairro-praia':  [[20,630],[1516,630]],
+    'bairro-metro':  [[20,560],[1516,560]]
   };
   for(const id in RUA){
     const c = id === 'arredores'

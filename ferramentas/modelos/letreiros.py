@@ -257,6 +257,22 @@ def banana():                                               # a folha da bananei
     d.line((0, m * S, 250 * S, m * S), fill=(176, 190, 110, 255), width=4 * S); return im
 cel('folha_bana', 256, 96, banana)
 
+# ---- a praia e o metrô (28/12/2026) ----
+texto('metro', 'METRÔ', 256, 52, BR, None); texto('bilhetes', 'BILHETES', 224, 44, BR, None); texto('est_central', 'ESTAÇÃO CENTRAL', 420, 60, BR, None); texto('terminal', 'CENTRO', 200, 26, (255, 170, 40, 255), PT)
+texto('salva', 'GUARDA-VIDAS', 330, 46, BR, None); texto('barraca', 'BARRACA DO MAR', 420, 60, (250, 236, 200, 255), (24, 92, 112, 255)); texto('picole', 'PICOLÉ', 224, 68, VM, None)
+cel('card_praia', 224, 160, cardapio('NA AREIA', [('Coco', '8'), ('Peixe frito', '45'), ('Caldinho', '10'), ('Cadeira', '15')], (24, 92, 112, 255), (250, 236, 200, 255)))
+def proximo():
+    im, d = nova(256, 56, (12, 12, 13, 255)); escreve(d, 'PRÓXIMO TREM', 8 * S, 4 * S, 170 * S, 27 * S, (255, 170, 40, 255), 'e'); escreve(d, '3 MIN', 8 * S, 29 * S, 100 * S, 53 * S, (255, 170, 40, 255), 'e'); escreve(d, 'CENTRO', 150 * S, 29 * S, 248 * S, 53 * S, (120, 220, 110, 255), 'e'); return im
+cel('proximo', 256, 56, proximo)
+def mapa_linha():                                           # o mapa de linhas: três cores e os pontos, sem nome nenhum
+    im, d = nova(224, 112, BR); L = (((16, 70), (90, 70), (130, 40), (208, 40)), ((40, 16), (110, 54), (110, 98)), ((150, 14), (150, 60), (200, 96)))
+    for pts, c in zip(L, ((22, 82, 160, 255), (196, 40, 34, 255), (34, 130, 74, 255))):
+        d.line([(x * S, y * S) for x, y in pts], fill=c, width=6 * S, joint='curve')
+        for (a, b), (e, f) in zip(pts, pts[1:]):
+            for t in (0, .5, 1): x, y = (a + (e - a) * t) * S, (b + (f - b) * t) * S; d.ellipse((x - 5 * S, y - 5 * S, x + 5 * S, y + 5 * S), fill=c); d.ellipse((x - 3 * S, y - 3 * S, x + 3 * S, y + 3 * S), fill=BR)
+    return im
+cel('mapa_linha', 224, 112, mapa_linha)
+
 def pacote():
     ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:

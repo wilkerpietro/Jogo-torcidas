@@ -3,6 +3,8 @@
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
     # a fachada (`dupla`: a face vale dos dois lados)
+    # a praia e o metrô
+    'palha_p': dict(cor='#b39a62', asp=1.0), 'palha_p2': dict(cor='#94794a', asp=1.0), 'corda': dict(cor='#c9ba93', asp=0.95), 'pedra_p': dict(cor='#77736c', asp=0.95), 'pedra_p2': dict(cor='#66625c', asp=0.95), 'brita': dict(cor='#6d6a66', asp=1.0),
     # a festa e as árvores
     'piso_palco': dict(cor='#514b45', asp=0.8), 'piso_palco2': dict(cor='#48433d', asp=0.8), 'compensado_n': dict(cor='#a37a4e', asp=0.8), 'madeira_esc': dict(cor='#6b4a2e', asp=0.8), 'folhas_bn': dict(cor='#7d8a45', asp=0.8),
     'copa': dict(cor='#ffffff', asp=0.85, folha=FOLHA, alfa=1, dupla=1), 'chapa': dict(cor='#3f6f9a', asp=0.5, met=0.25, tinta=1), 'tubo_t': dict(cor='#2f6b45', asp=0.45, met=0.3, tinta=1), 'arame': dict(cor='#b4b8ba', asp=0.35, met=0.8), 'casca': dict(cor='#6b5744', asp=1.0), 'casca_cl': dict(cor='#a59d8e', asp=0.95), 'ceramica': dict(cor='#6b4a3a', asp=0.4), 'fibra_az': dict(cor='#2f74b5', asp=0.4), 'compensado': dict(cor='#b98a5a', asp=0.9, tinta=1),
