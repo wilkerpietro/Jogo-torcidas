@@ -1483,6 +1483,8 @@ TO.dados.cenas = (function(){
     pc('telao', 220, 150, 96, 90, {frente:'s'});
     pc('telao', 836, 150, 96, 90, {frente:'s'});
     pc('gradil', 360, 286, 432, 8);
+    /* a mesa do bolo (3,4 × 1,6 m), no canto entre os bares e o telão */
+    pc('bolo', 72, 176, 98, 46, {frente:'s'});
     /* a torre de som no meio da pista */
     pc('torre-som', 546, 490, 60, 60, {frente:'n'});
     /* as tendas dos bares, à esquerda, viradas pra pista */

@@ -45,7 +45,7 @@ VISTAS = {'esq': (0, 2, (0, 1, 0)), 'dir': (0, 2, (0, -1, 0)), 'frente': (1, 2, 
 class Peca:
     def __init__(self, nome):
         self.nome = nome; self.bm = bmesh.new(); self.mats = []; self.casco = None; self.molde = None
-        self.uv = self.bm.loops.layers.uv.new('uv'); self.duro = []; self.pegadas = []; self.altura = 1.4
+        self.uv = self.bm.loops.layers.uv.new('uv'); self.duro = []; self.normais = {}; self.pegadas = []; self.altura = 1.4
     def mat(self, nome):
         if nome not in self.mats: self.mats.append(nome)
         return self.mats.index(nome)
@@ -275,13 +275,14 @@ class Peca:
         for i, q in enumerate(bm.verts): q.index = i; v.append(tuple(q.co))
         for x in bm.faces:
             f.append([q.index + o for q in x.verts]); m.append(x.material_index); uv.append([tuple(l[self.uv].uv) for l in x.loops]); ns = []
-            for q in x.verts:
+            dadas = self.normais.get(x)          # (a folha da copa: a normal vem de quem fez, a do volume)
+            for q in (() if dadas else x.verts):
                 if not x.smooth: ns.append(tuple(x.normal)); continue
                 s = Vector()
                 for g in q.link_faces:
                     if g.normal.dot(x.normal) > 0.6: s += g.normal * g.calc_area()
                 ns.append(tuple(s.normalized() if s.length > 1e-9 else x.normal))
-            nn.append(ns)
+            nn.append([tuple(q) for q in dadas] if dadas else ns)
         us = sorted(set(m)); mats = [self.mats[i] for i in us]; m = [us.index(i) for i in m]
         xs = [p[0] for p in v]; ys = [p[1] for p in v]
         return dict(nome=self.nome, v=v, f=f, m=m, mats=mats, uv=uv, n=nn, tri=sum(len(q) - 2 for q in f),
