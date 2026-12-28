@@ -90,4 +90,29 @@ function ligar() {
   conferirTela();
 }
 
-montarJogo().catch(err => console.error('o jogo não montou:', err));
+/* O MEDIDOR DE QUADROS (28/12/2026): só com `?quadros=1` no endereço, pra medir a briga num celular de verdade. No canto de cima: os
+   quadros por segundo do último segundo e, da cena que está aberta, a média e o pior segundo (sem os 3 primeiros, que são da carga) */
+function medirQuadros() {
+  const e = document.createElement('div');
+  e.id = 'medidorDeQuadros';
+  e.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none;background:rgba(0,0,0,.75);color:#7dff9a;font:12px/1.3 monospace;padding:3px 6px;white-space:pre';
+  document.body.appendChild(e);
+  let n = 0, de = performance.now(), cena = null, seg = [];
+  const passo = agora => {
+    n++;
+    if (agora - de >= 1000) {
+      const fps = n * 1000 / (agora - de), aberta = document.body.classList.contains('em-cena'), A = TO.diaJogo && TO.diaJogo.arredores, P = TO.diaJogo && TO.diaJogo.ponte;
+      const J = aberta && P && P.J;
+      if (J && cena !== J) { cena = J; seg = []; }
+      if (J) seg.push(fps);
+      const s = seg.slice(3), media = s.length ? s.reduce((a, b) => a + b, 0) / s.length : 0;
+      e.textContent = fps.toFixed(0) + ' q/s' + (J ? '  ' + (A.D.id || 'arredores') + (P.tres ? ' 3D' : ' 2D') + ', ' + J.discos.length + ' pessoas' : '') +
+        (s.length ? '\nmédia ' + media.toFixed(0) + ', pior ' + Math.min(...s).toFixed(0) + ' em ' + s.length + ' s' : '');
+      n = 0; de = agora;
+    }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
+montarJogo().then(() => { if (/[?&]quadros=1/.test(location.search)) medirQuadros(); }).catch(err => console.error('o jogo não montou:', err));

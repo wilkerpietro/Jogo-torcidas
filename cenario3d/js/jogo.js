@@ -4575,6 +4575,18 @@ TO.i18n.registrar({
   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
+  "na praia": {es:"en la playa", en:"on the beach"},
+  "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
+  "praia": {es:"playa", en:"beach"},
+  "estação do metrô": {es:"estación del metro", en:"metro station"},
+  "Praia": {es:"Playa", en:"Beach"},
+  "Estação do metrô": {es:"Estación del metro", en:"Metro station"},
+  "Na beira da praia": {es:"A la orilla de la playa", en:"By the beach"},
+  "Na estação do metrô": {es:"En la estación del metro", en:"At the metro station"},
+  "sua torcida saiu da praia por cima": {es:"tu barra salió de la playa por arriba", en:"your crew left the beach on top"},
+  "sua torcida saiu da estação por cima": {es:"tu barra salió de la estación por arriba", en:"your crew left the station on top"},
+  "Ponta da orla (leve o líder)": {es:"Punta de la costanera (lleva al líder)", en:"End of the seafront (bring the leader)"},
+  "Leve o líder até a ponta da orla.": {es:"Lleva al líder hasta la punta de la costanera.", en:"Take the leader to the end of the seafront."},
   "No bar da lagoa": {es:"En el bar de la laguna", en:"At the lagoon bar"},
   "Nos becos da favela": {es:"En los callejones de la favela", en:"In the favela alleys"},
   "Na quadra do parque": {es:"En la cancha del parque", en:"On the park court"},
@@ -36273,6 +36285,8 @@ TO.porrada = (function(){
     'bairro-n2':'no corredor comercial',
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
+    'bairro-praia':'na praia',
+    'bairro-metro':'na estação do metrô',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };
@@ -36289,6 +36303,7 @@ TO.porrada = (function(){
     rua:'rua', 'rua-media':'rua', 'rua-nobre':'rua',
     arredores:'arredores',
     'treta-beco':'treta', 'treta-galpao':'treta', 'treta-campo':'treta',
+    'bairro-praia':'treta', 'bairro-metro':'treta',
     'bairro-f4':'treta', 'bairro-f2':'treta', 'bairro-f3':'treta', 'bairro-m1':'treta', 'bairro-m1-rua':'treta', 'bairro-m2':'treta', 'bairro-m3':'treta', 'bairro-n1':'treta', 'bairro-n2':'treta', 'bairro-n3':'treta', 'bairro-n3-bar':'treta'
   };
   /* o mesmo lugar sem a preposição, pra tarja ("praça", "bar") — era
@@ -36314,6 +36329,8 @@ TO.porrada = (function(){
     'bairro-n2':'corredor comercial',
     'bairro-n3':'campo society',
     'bairro-n3-bar':'barzinho do society',
+    'bairro-praia':'praia',
+    'bairro-metro':'estação do metrô',
     'emb-posto':'posto', 'emb-onibus':'estrada',
     'casa-piscina':'casa de piscina', 'praca-reuniao':'praça'
   };
@@ -43811,6 +43828,11 @@ TO.feed = (function(){
     const c = String((b && b.classe) || '');
     const grupo = c === 'Nobre' ? 'nobre' : c === 'Classe Média' ? 'media' : c ? 'popular' : null;
     const C = (TO.dados && TO.dados.cenas) || {};
+    /* A PRAIA E O METRÔ (28/12/2026): numa cidade de praia, um bairro em cada três faz a reunião na areia; numa que tem metrô, outro terço
+       junta a turma na estação. As duas só existem em 3D (as variações entram com o palco): sem ele, a cena de sempre */
+    const cd = M().cidade(cid) || {}, terco = TO.mapa.hash(`cenaPraiaMetro|${cid}|${bid}`) % 3;
+    if(terco === 0 && tipo === 'praca' && cd.temPraia && C['bairro-praia-a']) return 'bairro-praia';
+    if(terco === 1 && tipo !== 'jogo' && cd.temMetro && C['bairro-metro-a']) return 'bairro-metro';
     const lista = grupo ? CENAS_POR_CLASSE[grupo][tipo].filter(id => C[id]) : [];
     if(!lista.length) return CENA_BAIRRO[tipo];
     return lista[TO.mapa.hash(`cenaBairro|${cid}|${bid}`) % lista.length];
@@ -44634,6 +44656,8 @@ TO.feed = (function(){
     'bairro-n2':'no corredor comercial',
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
+    'bairro-praia':'na praia',
+    'bairro-metro':'na estação do metrô',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };
@@ -77447,6 +77471,10 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       m.config.local = local; m.tres = false; m.renderizador = null;
       if(P3.falhou) P3.falhou();
     }
+    /* A CENA QUE SÓ EXISTE EM 3D (a praia e o metrô, 28/12/2026): sem o palco, a de cima não tem foto dela mesma e abria num
+       fundo cinza; vale a primeira variação do Blender, que tem a foto e o chão */
+    { const D0 = (TO.dados.cenas || {})[local], Da = (TO.dados.cenas || {})[local + '-a'];
+      if(D0 && Da && Da.blender && !(TO.dados.cenasFoto || {})[local] && /^bairro-/.test(local)) m.config.local = local + '-a'; }
     /* (a briga da rua livre que não montou na cidade cai na rua da foto) */
     if(local === 'rua-livre'){ m.config.local = 'rua'; return montarCena(m); }
     const em3d = !!o.briga3d && /^rua(-media|-nobre)?$/.test(local)

@@ -455,6 +455,8 @@ TO.porrada = (function(){
     'bairro-n2':'no corredor comercial',
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
+    'bairro-praia':'na praia',
+    'bairro-metro':'na estação do metrô',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };
@@ -471,6 +473,7 @@ TO.porrada = (function(){
     rua:'rua', 'rua-media':'rua', 'rua-nobre':'rua',
     arredores:'arredores',
     'treta-beco':'treta', 'treta-galpao':'treta', 'treta-campo':'treta',
+    'bairro-praia':'treta', 'bairro-metro':'treta',
     'bairro-f4':'treta', 'bairro-f2':'treta', 'bairro-f3':'treta', 'bairro-m1':'treta', 'bairro-m1-rua':'treta', 'bairro-m2':'treta', 'bairro-m3':'treta', 'bairro-n1':'treta', 'bairro-n2':'treta', 'bairro-n3':'treta', 'bairro-n3-bar':'treta'
   };
   /* o mesmo lugar sem a preposição, pra tarja ("praça", "bar") — era
@@ -496,6 +499,8 @@ TO.porrada = (function(){
     'bairro-n2':'corredor comercial',
     'bairro-n3':'campo society',
     'bairro-n3-bar':'barzinho do society',
+    'bairro-praia':'praia',
+    'bairro-metro':'estação do metrô',
     'emb-posto':'posto', 'emb-onibus':'estrada',
     'casa-piscina':'casa de piscina', 'praca-reuniao':'praça'
   };
