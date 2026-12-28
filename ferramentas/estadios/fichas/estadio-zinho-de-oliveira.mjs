@@ -94,6 +94,6 @@ export default {
      visitante, o canto da direita, pela mesma rua (o resto do estádio é cercado de quintal). Pra sessão dos arredores */
   entradas: { rumo: 70, centro: [-5.3521134, -49.1384378], meioDoCampo: [0, -4], pontos: [{ k: 'entrada', de: 'aguia-de-maraba', u: 0, v: 51 }, { k: 'entrada', de: 'aguia-de-maraba', u: -54, v: 45 }, { k: 'entrada', de: 'visitante', u: 62, v: 52 }] },
   jogo: { mandante1: [160, 200], mandante2: [66, 114], mandante3: [245, 295], visitante: [-22, 22], tunelMandante: 84, tunelVisitante: 62, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.74, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { jovem_aguia: 'mandante1' } }
 };

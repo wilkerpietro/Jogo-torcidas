@@ -114,6 +114,6 @@ export default {
      visitante, a rua da esquerda, atrás do fundo dela. Pra sessão dos arredores */
   entradas: { rumo: 17.6, centro: [-9.747621, -36.666815], meioDoCampo: [0, 0], pontos: [{ k: 'entrada', de: 'asa', u: 0, v: 76 }, { k: 'entrada', de: 'asa', u: 80, v: 40 }, { k: 'entrada', de: 'visitante', u: -84, v: 6 }] },
   jogo: { mandante1: [256, 286], mandante2: [-16, 16], mandante3: [72, 100], visitante: [168, 196], tunelMandante: 88, tunelVisitante: 100, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.72, mandante2: 0.62, mandante3: 0.85, visitante1: 0.62, visitante2: 0.64, visitante3: 0.6 },
           torcidas: { mancha_negra_do_asa: 'mandante1' } }
 };

@@ -32,3 +32,8 @@ Joaquim Portugal, o letreiro da torre passou a dizer ATHLETIC CLUB. O nome do de
 **Conferido.** Assados sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
 
 **O que falta.** O satélite do Aryzão é de antes da pintura azul; vale a foto do dono.
+
+**Os bondes longe da mureta (28/12/2026).** Em dez destes estádios o assado avisava que um ou mais bondes nasciam a menos de 1,5 m da beira do lance, onde a faixa pendura
+e as fileiras saem tortas. A altura de cada um foi medida e corrigida na `jogo.fracao`: Dutrinha, Nogueirão, Zinho de Oliveira, Cornélio de Barros, Godofredo Cruz, Fumeirão,
+Junco, Lacerdão, Marizão e Joia da Princesa. No Junco o chão de passagem corria por baixo da arquibancada das cabines e o jogo tomava o fundo dela pela frente; agora ele para
+no pé dela. As vinte cenas testadas de novo, com 0 falha.

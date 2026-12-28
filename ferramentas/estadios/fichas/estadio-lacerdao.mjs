@@ -138,6 +138,6 @@ export default {
      ponta da coberta; a visitante, a avenida da direita. Pra sessão dos arredores */
   entradas: { rumo: 66.3, centro: [-8.278611, -35.972996], meioDoCampo: [1.5, 0], pontos: [{ k: 'entrada', de: 'central', u: 0, v: -80 }, { k: 'entrada', de: 'central', u: -58, v: 54 }, { k: 'entrada', de: 'visitante', u: 78, v: -6 }] },
   jogo: { mandante1: [72, 102], mandante2: [255, 285], mandante3: [-18, 18], visitante: [164, 196], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.2, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.4, mandante2: 0.5, mandante3: 0.5, visitante1: 0.66, visitante2: 0.68, visitante3: 0.66 },
           torcidas: { comando_alvinegro: 'mandante1' } }
 };

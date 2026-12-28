@@ -98,6 +98,6 @@ export default {
      visitante, o estacionamento de baixo, atrás da arquibancada menor. Pra sessão dos arredores */
   entradas: { rumo: 43.1, centro: [-15.607454, -56.104735], meioDoCampo: [0, 0], pontos: [{ k: 'entrada', de: 'mixto', u: 0, v: 74 }, { k: 'entrada', de: 'mixto', u: -66, v: 44 }, { k: 'entrada', de: 'visitante', u: 8, v: -62 }] },
   jogo: { mandante1: [232, 282], mandante2: [288, 324], mandante3: [40, 100], visitante: [118, 145], tunelMandante: 180, tunelVisitante: 0, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.5, visitante3: 0.5 },
+          fracao: { mandante1: 0.7, mandante2: 0.68, mandante3: 0.5, visitante1: 0.5, visitante2: 0.5, visitante3: 0.5 },
           torcidas: { boca_suja: 'mandante1' } }
 };

@@ -67,7 +67,9 @@ export default {
       trechos: [{ de: 0, ate: 360, cor: BRANCO, cor2: BRANCO, padrao: 'mosaico', mistura: 0, semCadeiras: true, espelhoPintado: true, corredor: 0, vomitorios: false, paredeAtras: false, corMureta: BRANCO }] },
     /* a pista de terra e o chão até o pé das arquibancadas */
     { dentro: { a: 55.5, b: 37, r: 0.5 }, fora: E(88, 50), h: [0.06, 0.06], fileiras: 2, corredorFrente: 0, trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: TERRA }] },
-    { dentro: E(88.4, 50.4), fora: F, h: [0.07, 0.07], fileiras: 2, corredorFrente: 0, trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#b5a88c' }] },
+    { dentro: E(88.4, 50.4), fora: F, h: [0.07, 0.07], fileiras: 2, corredorFrente: 0, trechos: [{ de: A(37, -57) - 360, ate: A(-36, -57), tipo: 'passagem', cor: '#b5a88c' },
+        /* (na tribuna o chão para no pé dela: por baixo dela, o jogo tomava o fundo pela frente e pendurava a faixa atrás) */
+        { de: A(-36, -57), ate: A(37, -57), tipo: 'passagem', cor: '#b5a88c', fora: TI, reto: true }] },
     /* AS ARQUIBANCADAS, por último (é a beira de fora delas que fecha a área) */
     { dentro: I, fora: F, h: [0.9, 4.6], fileiras: 11, corredorFrente: 1.2, passoFileira: 1.2,
       trechos: [
@@ -116,6 +118,6 @@ export default {
      terra da esquerda, no vão da curva; a visitante, a rua da direita, no vão da curva de cima. Pra sessão dos arredores */
   entradas: { rumo: 161, centro: [-3.674155, -40.363509], meioDoCampo: [2, 0], pontos: [{ k: 'entrada', de: 'guarany-de-sobral', u: 4, v: -98 }, { k: 'entrada', de: 'guarany-de-sobral', u: -78, v: -58 }, { k: 'entrada', de: 'visitante', u: 74, v: 66 }] },
   jogo: { mandante1: [258, 284], mandante2: [78, 104], mandante3: [160, 192], visitante: [-14, 18], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.62, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { forca_jovem_guarany: 'mandante1' } }
 };

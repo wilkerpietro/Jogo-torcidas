@@ -96,6 +96,6 @@ export default {
      visitante, a rua de cima, pelo canto. Pra sessão dos arredores */
   entradas: { rumo: 180.5, centro: [-6.755995, -38.223241], meioDoCampo: [0.5, 3.5], pontos: [{ k: 'entrada', de: 'sousa', u: 0, v: -84 }, { k: 'entrada', de: 'sousa', u: -66, v: -10 }, { k: 'entrada', de: 'visitante', u: 62, v: 62 }] },
   jogo: { mandante1: [76, 104], mandante2: [296, 318], mandante3: [224, 244], visitante: [-20, 20], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.68, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { forca_alviverde: 'mandante1' } }
 };

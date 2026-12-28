@@ -114,6 +114,6 @@ export default {
      visitante, a rua de baixo, no canto da arquibancada do gol. Pra sessão dos arredores */
   entradas: { rumo: 147.5, centro: [-8.0760372, -39.119397], meioDoCampo: [-10, -2], pontos: [{ k: 'entrada', de: 'salgueiro', u: -66, v: 0 }, { k: 'entrada', de: 'salgueiro', u: -30, v: 68 }, { k: 'entrada', de: 'visitante', u: 60, v: -50 }] },
   jogo: { mandante1: [92, 118], mandante2: [224, 254], mandante3: [48, 72], visitante: [-20, 20], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.5, mandante2: 0.8, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { jovem_do_salgueiro: 'mandante1', furia_jovem_ypiranga: 'mandante1' } }
 };

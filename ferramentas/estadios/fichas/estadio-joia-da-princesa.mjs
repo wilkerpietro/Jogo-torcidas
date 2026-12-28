@@ -108,6 +108,6 @@ export default {
      visitante, a rua da direita. Pra sessão dos arredores */
   entradas: { rumo: 141.8, centro: [-12.24405, -38.972742], meioDoCampo: [2.5, -2], pontos: [{ k: 'entrada', de: 'fluminense-de-feira', u: 0, v: -86 }, { k: 'entrada', de: 'fluminense-de-feira', u: -50, v: 72 }, { k: 'entrada', de: 'visitante', u: 106, v: -10 }] },
   jogo: { mandante1: [75, 105], mandante2: [112, 140], mandante3: [40, 68], visitante: [160, 200], tunelMandante: 270, tunelVisitante: 180, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.8, visitante2: 0.8, visitante3: 0.8 },
           torcidas: { falange_tricolor: 'mandante1' } }
 };

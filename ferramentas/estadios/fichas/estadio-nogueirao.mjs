@@ -123,6 +123,6 @@ export default {
      a avenida; a visitante, a rua da direita. Pra sessão dos arredores */
   entradas: { rumo: 126.4, centro: [-5.1854405, -37.3570911], meioDoCampo: [0, 0], pontos: [{ k: 'entrada', de: 'potiguar', u: 2, v: -76 }, { k: 'entrada', de: 'potiguar', u: 0, v: 72 }, { k: 'entrada', de: 'visitante', u: 98, v: 0 }] },
   jogo: { mandante1: [76, 104], mandante2: [166, 194], mandante3: [226, 244], visitante: [-16, 16], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.85, mandante2: 0.87, mandante3: 0.85, visitante1: 0.87, visitante2: 0.88, visitante3: 0.87 },
           torcidas: { furia_jovem_baraunas: 'mandante1', imperio_vermelho: 'mandante1' } }
 };
