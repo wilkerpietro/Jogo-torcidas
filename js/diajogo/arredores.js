@@ -610,6 +610,23 @@ TO.diaJogo.arredores = (function(){
      portão — com o custo das grades DE PÉ —, então enquanto houver
      volta ele manda dar a volta, e só quando não houver é que `semRota`
      acende e a grade vira alvo. */
+  /* DE ONDE DÁ PRA SAIR (28/12/2026): a partir de um ponto, até onde o corpo de alguém chega, em até `raio` px. Serve pro nascimento: num mapa de rua de
+     verdade sobram vãos fechados entre os prédios e recantos mais estreitos que uma pessoa, e quem nascia ali segurava a cena até o prazo */
+  function alcancaveis(x, y, raio){
+    const q0 = pontoLivreMaisProximo(x, y, 7), c0 = U.limitar(Math.floor(q0.x/CEL), 0, COLS-1), l0 = U.limitar(Math.floor(q0.y/CEL), 0, ROWS-1), R = Math.ceil(raio/CEL);
+    const visto = new Uint8Array(COLS*ROWS), fila = [l0*COLS+c0]; visto[fila[0]] = 1;
+    for(let i=0;i<fila.length;i++){
+      const c = fila[i]%COLS, l = fila[i]/COLS|0;
+      for(const [dc,dl] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const c2=c+dc, l2=l+dl;
+        if(c2<0||l2<0||c2>=COLS||l2>=ROWS||Math.abs(c2-c0)>R||Math.abs(l2-l0)>R) continue;
+        const k=l2*COLS+c2;
+        if(visto[k]||!cabeCorpo(c2,l2)) continue;
+        visto[k]=1; fila.push(k);
+      }
+    }
+    return q => { const c=Math.floor(q.x/CEL), l=Math.floor(q.y/CEL); return c>=0&&l>=0&&c<COLS&&l<ROWS&&visto[l*COLS+c]===1; };
+  }
   function campoDoPonto(id, x, y, mods, versao){
     if(versao!==undefined && versao!==versaoGrades){
       versaoGrades=versao; custoAtual=celulasDeGrades(mods);
@@ -995,7 +1012,7 @@ TO.diaJogo.arredores = (function(){
        cena inteira ali jogaria fora o que o pincel acabou de pintar */
     recarregarFugas(){ fugas = fugasDaMao() || soNaBorda(acharFugas()); return fugas; },
     cenaDaEmboscada, mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
-    criarCampo, campoDaEntrada, campoDoPonto, limparCampos, celulasDeGrades,
+    criarCampo, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
     celulasDeDiscos,
     montarGrades, barrarGrades,
     desenharFundo, desenharSobreposicoes,

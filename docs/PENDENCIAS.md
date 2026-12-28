@@ -20,7 +20,9 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 ## 2. Por sessão
 
 **Motor**
-- A junção da `claude/luta-dinamica` em cea2fc50, que contém as camisas (o dono disse sim em 28/12). Em andamento.
+- ~~A junção da `claude/luta-dinamica` em cea2fc50, que contém as camisas~~: **no jogo desde 28/12/2026**.
+- Da luta, ainda por ver: um assalto jogado até o fim; o equilíbrio dos seis botes (o time do teste era mais forte); o empate e o ataque em jogo da praça, na tela; medir no PC do dono e num celular de verdade.
+- Serra Dourada: 1 pessoa em 670 fica presa na chegada (nenhum clube joga lá hoje).
 - A hora do jogo pra cena assistida (hoje o estádio por dentro abre sempre de dia). O público previsto da partida também.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.

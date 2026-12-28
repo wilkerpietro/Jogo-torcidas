@@ -1262,6 +1262,8 @@ TO.diaJogo.combate = (function(){
     let Aq = arquibancadaDaCena();
     if(Aq && !Aq.ok(s.x, s.y)){ const q = Aq.perto(s.x, s.y, 150); if(q) s = Object.assign({}, s, {x:q.x, y:q.y}); else Aq = null; }
     const origem = A.caminhavel(s.x, s.y) ? {x:s.x, y:s.y} : A.pontoLivreMaisProximo(s.x, s.y, 7);
+    /* (na rua, o passo de 18 px pula fresta em que o corpo não passa: só vale lugar de onde se volta andando — 28/12/2026) */
+    const sai = !Aq && !(D.id && /^estadio-/.test(D.id)) && A.alcancaveis ? A.alcancaveis(origem.x, origem.y, 1400) : null;
     let melhor = null;
     for(const passo of (passos || [18, 16, 14, 12, 10])){
       const vistos = new Set(), fila = [origem], fora = [];
@@ -1279,7 +1281,7 @@ TO.diaJogo.combate = (function(){
           if(vistos.has(kr)) continue;
           vistos.add(kr);
           if(r.x < 4 || r.y < 4 || r.x > A.W-4 || r.y > A.H-4) continue;
-          if(!A.caminhavel(r.x, r.y) || (Aq && !Aq.ok(r.x, r.y))) continue;
+          if(!A.caminhavel(r.x, r.y) || (Aq && !Aq.ok(r.x, r.y)) || (sai && !sai(r))) continue;
           if(A.atravessaGrade(q.x, q.y, r.x, r.y, J.grades)) continue;
           /* a grade nem sempre fecha o setor de ponta a ponta (sobra vão
              no pé da escada, na mureta): sem esta régua a enchente
@@ -1384,6 +1386,9 @@ TO.diaJogo.combate = (function(){
     const lugares = lugaresNaArquibancada(J, s, qtd, ocupados, chave)
       || ((J.grades && J.grades.some(m => m.hp > 0) && A.atravessaGrade)
       ? lugaresNoSetor(J, s, qtd, ocupados, chave) : null);
+    /* (bonde grande na rua se espalha pelos quintais em volta: só vale lugar de onde se sai andando até o ponto dele) */
+    const sai = !lugares && qtd >= 30 && A.alcancaveis ? A.alcancaveis(s.x, s.y, 1400) : null;
+    const serve = q => vago(q) && (!sai || sai(q));
     for(let i=0;i<qtd;i++){
       let p = lugares && lugares[i] ? lugares[i] : A.pontoLivreMaisProximo(x0 + (i%cols)*PASSO,
                                     y0 + Math.floor(i/cols)*PASSO, 7);
@@ -1397,13 +1402,13 @@ TO.diaJogo.combate = (function(){
         const q = A.pontoLivreMaisProximo(s.x, s.y, 7);
         p = A.caminhavel(q.x, q.y) ? q : {x:s.x, y:s.y};
       }
-      if(!vago(p)){
-        busca: for(let anel=1; anel<=14; anel++)
+      if(!serve(p)){
+        busca: for(let anel=1; anel<=(sai ? 30 : 14); anel++)
           for(let dy=-anel; dy<=anel; dy++)
             for(let dx=-anel; dx<=anel; dx++){
               if(Math.max(Math.abs(dx), Math.abs(dy)) !== anel) continue;
               const q = {x:p.x + dx*CEL, y:p.y + dy*CEL};
-              if(vago(q)){ p = q; break busca; }
+              if(serve(q)){ p = q; break busca; }
             }
       }
       }

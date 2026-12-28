@@ -47581,6 +47581,23 @@ TO.diaJogo.arredores = (function(){
      portão — com o custo das grades DE PÉ —, então enquanto houver
      volta ele manda dar a volta, e só quando não houver é que `semRota`
      acende e a grade vira alvo. */
+  /* DE ONDE DÁ PRA SAIR (28/12/2026): a partir de um ponto, até onde o corpo de alguém chega, em até `raio` px. Serve pro nascimento: num mapa de rua de
+     verdade sobram vãos fechados entre os prédios e recantos mais estreitos que uma pessoa, e quem nascia ali segurava a cena até o prazo */
+  function alcancaveis(x, y, raio){
+    const q0 = pontoLivreMaisProximo(x, y, 7), c0 = U.limitar(Math.floor(q0.x/CEL), 0, COLS-1), l0 = U.limitar(Math.floor(q0.y/CEL), 0, ROWS-1), R = Math.ceil(raio/CEL);
+    const visto = new Uint8Array(COLS*ROWS), fila = [l0*COLS+c0]; visto[fila[0]] = 1;
+    for(let i=0;i<fila.length;i++){
+      const c = fila[i]%COLS, l = fila[i]/COLS|0;
+      for(const [dc,dl] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const c2=c+dc, l2=l+dl;
+        if(c2<0||l2<0||c2>=COLS||l2>=ROWS||Math.abs(c2-c0)>R||Math.abs(l2-l0)>R) continue;
+        const k=l2*COLS+c2;
+        if(visto[k]||!cabeCorpo(c2,l2)) continue;
+        visto[k]=1; fila.push(k);
+      }
+    }
+    return q => { const c=Math.floor(q.x/CEL), l=Math.floor(q.y/CEL); return c>=0&&l>=0&&c<COLS&&l<ROWS&&visto[l*COLS+c]===1; };
+  }
   function campoDoPonto(id, x, y, mods, versao){
     if(versao!==undefined && versao!==versaoGrades){
       versaoGrades=versao; custoAtual=celulasDeGrades(mods);
@@ -47966,7 +47983,7 @@ TO.diaJogo.arredores = (function(){
        cena inteira ali jogaria fora o que o pincel acabou de pintar */
     recarregarFugas(){ fugas = fugasDaMao() || soNaBorda(acharFugas()); return fugas; },
     cenaDaEmboscada, mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
-    criarCampo, campoDaEntrada, campoDoPonto, limparCampos, celulasDeGrades,
+    criarCampo, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
     celulasDeDiscos,
     montarGrades, barrarGrades,
     desenharFundo, desenharSobreposicoes,
@@ -49344,6 +49361,8 @@ TO.diaJogo.combate = (function(){
     let Aq = arquibancadaDaCena();
     if(Aq && !Aq.ok(s.x, s.y)){ const q = Aq.perto(s.x, s.y, 150); if(q) s = Object.assign({}, s, {x:q.x, y:q.y}); else Aq = null; }
     const origem = A.caminhavel(s.x, s.y) ? {x:s.x, y:s.y} : A.pontoLivreMaisProximo(s.x, s.y, 7);
+    /* (na rua, o passo de 18 px pula fresta em que o corpo não passa: só vale lugar de onde se volta andando — 28/12/2026) */
+    const sai = !Aq && !(D.id && /^estadio-/.test(D.id)) && A.alcancaveis ? A.alcancaveis(origem.x, origem.y, 1400) : null;
     let melhor = null;
     for(const passo of (passos || [18, 16, 14, 12, 10])){
       const vistos = new Set(), fila = [origem], fora = [];
@@ -49361,7 +49380,7 @@ TO.diaJogo.combate = (function(){
           if(vistos.has(kr)) continue;
           vistos.add(kr);
           if(r.x < 4 || r.y < 4 || r.x > A.W-4 || r.y > A.H-4) continue;
-          if(!A.caminhavel(r.x, r.y) || (Aq && !Aq.ok(r.x, r.y))) continue;
+          if(!A.caminhavel(r.x, r.y) || (Aq && !Aq.ok(r.x, r.y)) || (sai && !sai(r))) continue;
           if(A.atravessaGrade(q.x, q.y, r.x, r.y, J.grades)) continue;
           /* a grade nem sempre fecha o setor de ponta a ponta (sobra vão
              no pé da escada, na mureta): sem esta régua a enchente
@@ -49466,6 +49485,9 @@ TO.diaJogo.combate = (function(){
     const lugares = lugaresNaArquibancada(J, s, qtd, ocupados, chave)
       || ((J.grades && J.grades.some(m => m.hp > 0) && A.atravessaGrade)
       ? lugaresNoSetor(J, s, qtd, ocupados, chave) : null);
+    /* (bonde grande na rua se espalha pelos quintais em volta: só vale lugar de onde se sai andando até o ponto dele) */
+    const sai = !lugares && qtd >= 30 && A.alcancaveis ? A.alcancaveis(s.x, s.y, 1400) : null;
+    const serve = q => vago(q) && (!sai || sai(q));
     for(let i=0;i<qtd;i++){
       let p = lugares && lugares[i] ? lugares[i] : A.pontoLivreMaisProximo(x0 + (i%cols)*PASSO,
                                     y0 + Math.floor(i/cols)*PASSO, 7);
@@ -49479,13 +49501,13 @@ TO.diaJogo.combate = (function(){
         const q = A.pontoLivreMaisProximo(s.x, s.y, 7);
         p = A.caminhavel(q.x, q.y) ? q : {x:s.x, y:s.y};
       }
-      if(!vago(p)){
-        busca: for(let anel=1; anel<=14; anel++)
+      if(!serve(p)){
+        busca: for(let anel=1; anel<=(sai ? 30 : 14); anel++)
           for(let dy=-anel; dy<=anel; dy++)
             for(let dx=-anel; dx<=anel; dx++){
               if(Math.max(Math.abs(dx), Math.abs(dy)) !== anel) continue;
               const q = {x:p.x + dx*CEL, y:p.y + dy*CEL};
-              if(vago(q)){ p = q; break busca; }
+              if(serve(q)){ p = q; break busca; }
             }
       }
       }
