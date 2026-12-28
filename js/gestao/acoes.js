@@ -178,6 +178,25 @@ TO.acoes = (function(){
     return TO.feed.previaDaBriga(E, {torcidaId:alvo.torcidaId, atacamos:true, alvoTipo:alvo.tipo,
       local:{cena:alvo.tipo === 'sede' ? 'sede' : 'bar', bairro:alvo.bairro || '', cidade:E.torcida.mapa}}).linha;
   }
+  /* QUEM NÃO TEM BAR NÃO TEM BAR PRA ATACAR (o dono, 29/09/2026:
+     "Torcidas que ainda não tem bar não dá pra atacar assim"). O pino de
+     bar das outras torcidas é sorteado no mapa pra todas (mapa.js), mas o
+     bote no bar só existe contra quem tem um de verdade: o do jogador no
+     patrimônio, o da IA no mundo vivo dela — e, com o jogo em 3D, o bar no
+     mapa da praça, que é onde a cena acontece (jogo3d.js, `temBar`). */
+  function temBar(E, id){
+    if(!id) return false;
+    if(id === E.torcida.id){
+      const p = TO.financeiro && TO.financeiro.patrimonio ? TO.financeiro.patrimonio(E) : E.patrimonio;
+      if(!p || !(p.bares||[]).length) return false;
+    } else {
+      const m = TO.relacoes && TO.relacoes.mundo ? TO.relacoes.mundo(E)[id] : null;
+      if(m && Array.isArray(m.bares) && !m.bares.length) return false;
+    }
+    const no3d = TO.jogo3d && TO.jogo3d.temBar ? TO.jogo3d.temBar(id) : null;
+    return no3d !== false;
+  }
+
   function alvosDeAtaque(E){
     const mo = TO.mapa && TO.mapa.modelo(E);
     if(!mo) return [];
@@ -200,6 +219,7 @@ TO.acoes = (function(){
       if(p.tipo !== 'sede' && p.tipo !== 'bar') continue;
       const o = TO.mundo.torcida(p.torcida);
       if(!o) continue;
+      if(p.tipo === 'bar' && !temBar(E, o.id)) continue;
       const rel = TO.relacoes.nivel(E, o.id);
       fora.push({
         id: `${o.id}|${p.tipo}`, torcidaId:o.id, tipo:p.tipo, deQuem:o.nome,
@@ -234,7 +254,7 @@ TO.acoes = (function(){
                    ? !!res.ganhamos : !!(res && res.venceu);
     /* briga derruba a relação dos dois lados — é a deterioração que o
        esqueleto do jogo exige depois de todo confronto */
-    if(deles.torcida) TO.relacoes.hostilidade(E, deles.torcida, REL().briga);
+    const dRel = deles.torcida ? TO.relacoes.hostilidade(E, deles.torcida, REL().briga) : 0;
     /* o prestígio DELES também se move com a briga (decisão do dono) */
     const dpDeles = deles.torcida
       ? TO.relacoes.mover(E, deles.torcida, 'prestigio', ganhamos ? -0.4 : 0.4)
@@ -251,7 +271,7 @@ TO.acoes = (function(){
     const dmNossa = res && res.moralAplicada != null
       ? r1(res.moralAplicada) : r1(res && res.moralTorcida || 0);
     const efeitos = [
-      {ind:'relacao', delta:-22, dono:_t('com a {nome}', {nome:deles.nome})},
+      {ind:'relacao', delta: r1(dRel), dono:_t('com a {nome}', {nome:deles.nome})},
       {ind:'prestigio', delta: dpNosso, dono:_t('nosso')},
       {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:deles.nome})},
       {ind:'moral', delta: dmNossa, dono:_t('nossa')}
@@ -313,7 +333,7 @@ TO.acoes = (function(){
       if(daSubsede) perdeAFaixaDaSubsede();
       else if(t) t[contaIA(t)] = Math.max(0, t[contaIA(t)] - 1);
       /* (`variante`: qual das faixas dela era — a arte de verdade que
-         aparece no Patrimônio) */
+         aparece no Patrimônio e no armário do almoxarifado) */
       listaNossa().tomadas.push({de:fx.torcidaId, nome:fx.nome,
         quando:{ano:E.data.ano, semana:E.data.semana}, variante:fx.variante || 0});
       const motivoT = bandeira ? _t('Tomamos a bandeira da {nome}', {nome:fx.nome})
@@ -369,12 +389,100 @@ TO.acoes = (function(){
 
   function fecharCena(E, ctx, res){
     if(!ctx || !ctx.acao) return null;
+    if(ctx.acao === 'livre')      return fecharLivre(E, ctx.alvo, res);
     if(ctx.acao === 'atacar')     return fecharAtaque(E, ctx.alvo, res);
     if(ctx.acao === 'pressionar') return fecharPressao(E, res);
     if(ctx.acao === 'defender')   return fecharDefesa(E, ctx.alvo, res);
     if(ctx.acao === 'bairro')     return fecharBairro(E, ctx.alvo, res);
     if(ctx.acao === 'estadio')    return fecharEstadio(E, ctx.alvo, res);
     return null;
+  }
+
+  /* A BRIGA DA RUA LIVRE (o jogo 3D, 07/10/2026; o dono: "explorar o mapa
+     do jogo e executar ações de maneira livre como bater em rivais"): o
+     presidente e o bonde dele contra a roda da rival, os três que
+     panfletam ou quem veio atrapalhar. É briga pequena: a relação azeda
+     menos que no dia de jogo (REL.brigaLivre; desfazer panfletagem,
+     REL.panfleto), o prestígio é o da noite (fecharDiaDeJogo) e o bairro
+     é onde foi (GANHO.livre; a panfletagem, GANHO.panfleto; a roda da
+     dona, a dela ou a nossa atacada, GANHO.roda). A panfletagem que a
+     gente desfez sai do dia dela; a nossa que eles desfizeram, também */
+  function fecharLivre(E, alvo, res){
+    const R = TO.relacoes, D = TO.dominio;
+    const ganhou = res.ganhamos !== undefined ? !!res.ganhamos : !!res.venceu;
+    const antesR = R.nivel(E, alvo.torcidaId);
+    R.hostilidade(E, alvo.torcidaId, alvo.panfleto || alvo.contraNos ? REL().panfleto : REL().brigaLivre);
+    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : 0.2);
+    if(D && alvo.panfleto && ganhou && D.marcarPanfletoDesfeito) D.marcarPanfletoDesfeito(E, alvo.torcidaId, E.torcida.id, alvo.bid);
+    if(D && alvo.contraNos){
+      alvo.contraNos.resolvido = true;
+      if(!ganhou && D.marcarPanfletoDesfeito) D.marcarPanfletoDesfeito(E, E.torcida.id, alvo.torcidaId, alvo.bid);
+    }
+    /* A RODA (07/10/2026): a da rival derrotada sai da rua no resto do dia;
+       a nossa atacada, perdendo, também (a barra mexe pela briga, abaixo) */
+    if(D && alvo.roda && ganhou && D.marcarRodaDesfeita) D.marcarRodaDesfeita(E, alvo.roda, E.torcida.id);
+    if(D && alvo.contraRoda && D.resolverRodaContraNos) D.resolverRodaContraNos(E, alvo.contraRoda, ganhou, true);
+    const membros = (res && res.membros) || [];
+    const outro = ((res && res.nossoLado) || 'mandante') === 'mandante' ? 'visitante' : 'mandante';
+    const efeitos = [
+      {ind:'relacao', delta: r1(R.nivel(E, alvo.torcidaId) - antesR), dono:_t('com a {nome}', {nome:alvo.nome})},
+      {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:alvo.nome})}
+    ].filter(x=>x.delta);
+    const cena = alvo.panfleto || alvo.contraNos ? 'panfleto' : alvo.roda || alvo.contraRoda ? 'roda' : 'rua-livre';
+    if(TO.feed) TO.feed.registrarConfronto(E, {
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: alvo.nosAtacamos !== false,
+      local:{cena, bairro: alvo.bairro || '', cidade: alvo.cidade || E.torcida.mapa},
+      a: {torcidaId:E.torcida.id, nome:E.torcida.nome, n:alvo.nossos || 0,
+          caidos: membros.filter(m=>!m.preso && m.caido).length,
+          presos: membros.filter(m=>m.preso).length, venceu:ganhou},
+      b: {torcidaId:alvo.torcidaId, nome:alvo.nome, n:alvo.deles || 0,
+          caidos: (res && (outro==='mandante' ? res.caidosMandante : res.caidosVisitante)) || 0,
+          presos: (res && (outro==='mandante' ? res.presosMandante : res.presosVisitante)) || 0,
+          venceu:!ganhou},
+      efeitos});
+    const titulo = alvo.contraNos
+      ? (ganhou ? _t('A PANFLETAGEM FICOU DE PÉ') : _t('DESFIZERAM A NOSSA PANFLETAGEM'))
+      : alvo.contraRoda
+        ? (ganhou ? _t('A NOSSA RODA FICOU DE PÉ') : _t('CORRERAM COM A NOSSA RODA'))
+      : alvo.roda
+        ? (ganhou ? _t('A RODA DELES CORREU') : _t('A RODA DELES SEGUROU A ESQUINA'))
+      : alvo.panfleto
+        ? (ganhou ? _t('A PANFLETAGEM DELES ACABOU') : _t('A PANFLETAGEM DELES FICOU'))
+        : (ganhou ? _t('A RUA FICOU NOSSA') : _t('CORRERAM COM A GENTE NA RUA'));
+    return {ganhou, dinheiro:0, efeitos, titulo,
+            linhas:[_t('{a} contra {b}, em {bairro}', {a:alvo.nossos || 0, b:alvo.deles || 0, bairro:alvo.bairro || _t('na rua')})]};
+  }
+
+  /* A PANFLETAGEM DO PRESIDENTE (a rua livre, 07/10/2026): o presidente e
+     o bonde dele na calçada de um bairro, uma vez por bairro e por dia. É o
+     recrutamento do expediente com a diretoria na rua: o mesmo dado, com o
+     peso da torcida do clube NAQUELE bairro e uma vez e meia a chance; e
+     soma no domínio do bairro (GANHO.panfletar) */
+  function panfletar(E, bid){
+    const D = TO.dominio, cid = E.torcida.mapa;
+    const b = D && D.bairro ? D.bairro(cid, bid) : null;
+    if(!b) return {ok:false, msg:_t('Esse bairro não existe.')};
+    E.panfletagens = (E.panfletagens && E.panfletagens.abs === E.data.absoluto) ? E.panfletagens : {abs:E.data.absoluto, feitas:[]};
+    if(E.panfletagens.feitas.includes(b.id)) return {ok:false, msg:_t('A gente já panfletou em {bairro} hoje.', {bairro:b.nome})};
+    E.panfletagens.feitas.push(b.id);
+    const p = previsaoRecrutamento(E);
+    /* quem entra na rua entra na sede: a vaga da subsede de fora não conta */
+    const vaga = Math.min(p.vaga, TO.membros.capacidadeMatriz(E) - E.membros.filter(m=>!m.filial).length);
+    const pres = D.presencaDa ? D.presencaDa(E.torcida.id, cid, b.id) : 1;
+    const peso = (0.7 + 0.3 * Math.min(pres, 2)) / (p.peso || 1) * 1.5;
+    const um = Math.min(0.9, p.um * peso), dois = Math.min(0.5, p.dois * peso);
+    const dom = D.mexer ? D.mexer(E, cid, b.id, E.torcida.id, D.GANHO.panfletar, {motivo:'panfletar', semTorcida:true}) : null;
+    let n = 0;
+    if(vaga > 0 && p.base > 0){
+      const r = U.rng();
+      n = Math.min(vaga, r < dois ? 2 : r < dois + um ? 1 : 0);
+      for(let i = 0; i < n; i++) E.membros.push(TO.membros.criar(E, {cargo:'novato'}));
+      if(n) TO.estado.lancar(E, _tn(n, 'Recrutamento de {n} novato', 'Recrutamento de {n} novatos'), -5*n);
+    }
+    const msg = n ? _tn(n, 'Panfletagem em {bairro}: {n} novato entrou.', 'Panfletagem em {bairro}: {n} novatos entraram.', {bairro:b.nome})
+                  : vaga <= 0 ? _t('Panfletagem em {bairro}: a sede está cheia, ninguém pode entrar.', {bairro:b.nome})
+                  : _t('Panfletagem em {bairro}: ninguém quis entrar hoje.', {bairro:b.nome});
+    return {ok:true, n, msg, bairro:b.nome, dominio:dom};
   }
 
   /* A BRIGA NA ARQUIBANCADA fecha com a tabela do dono (19/08/2026),
@@ -528,7 +636,7 @@ TO.acoes = (function(){
         const F = TO.financeiro;
         const meu = F.barMaisVisado((E.patrimonio||{}).bares);
         if(meu){
-          F.danificarBar(meu, (E.data && E.data.absoluto) || 0);
+          F.danificarBar(meu, (E.data && E.data.absoluto) || 0, (alvo && alvo.torcidaId) || null);
           linhas.push(_t('o bar ficou em cacos: metade da receita por {n} dias', {n:F.DANO_BAR.dias}));
           /* a cidade toma conhecimento (dono, 19/09/2026): o cartão do
              feed pergunta se a gente responde na porta deles */
@@ -675,7 +783,7 @@ TO.acoes = (function(){
         const dele = m && F.barMaisVisado(m.bares);
         quebrou = !!dele;
         if(dele){
-          F.danificarBar(dele, (E.data && E.data.absoluto) || 0);
+          F.danificarBar(dele, (E.data && E.data.absoluto) || 0, E.torcida.id);
           linhas.push(_t('o bar deles ficou em cacos: metade da receita por {n} dias', {n:F.DANO_BAR.dias}));
         }
       }
@@ -1004,7 +1112,7 @@ TO.acoes = (function(){
     },
     /* --- as duas manuais que abrem cena: não entram no expediente --- */
     {id:'atacar', nome:_t('Atacar bar ou sede rival'), icone:'tijolo', cena:_t('Bar'),
-     efeito:_t('a briga vale até ±10 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
+     efeito:_t('a briga vale até ±20 de prestígio; no bar, saque de R$ 60 por defensor + 22% do caixa deles — 1 ataque por semana'), alvos:alvosDeAtaque, manual:true,
      disponivel(E){
        const aptos = TO.membros.aptosParaOEstadio(E).length;
        if(aptos < MINIMO_SAIDA)
@@ -1425,7 +1533,7 @@ TO.acoes = (function(){
           fichaDoAssalto, riscoDoAssalto, rotuloDoRisco, diasParaAssalto, planejarAssalto,
           equipeDoAssalto, simularAssalto, fecharAssalto, qualidadeDe,
           calorDe, esfriarCalor, nivelDoCalor,
-          alvosDeAtaque, efetivoDaZona, bondeDaZona, zonaDoMembro,
-          clube, fecharCena, fecharBrigaDeRua,
+          alvosDeAtaque, temBar, efetivoDaZona, bondeDaZona, zonaDoMembro,
+          clube, fecharCena, fecharBrigaDeRua, panfletar,
           COBRANCA, MINIMO_SAIDA, CAP_RECRUTA};
 })();

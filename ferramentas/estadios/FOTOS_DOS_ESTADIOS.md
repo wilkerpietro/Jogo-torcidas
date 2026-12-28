@@ -1,4 +1,4 @@
-# As fotos de referência dos 31 estádios: só os endereços
+# As fotos de referência dos estádios: só os endereços
 
 A foto NÃO entra no repositório (direito de quem tirou): baixe pro rascunho, numa pasta por estádio, e olhe. `IMG` é a imagem direta; `PAG`, a página
 onde ela está. O dono mandou descartar a que não faz sentido (estádio antigo, obra, maquete), "como a externa 2 do barradão, externa 2 da arena mrv e
@@ -410,3 +410,187 @@ externa 1 do amigão que é modelo antigo".
 - interna_4 PAG <https://www.tripadvisor.com.br/Attraction_Review-g303625-d10235212-Reviews-Ulrico_Mursa_Stadium-Santos_State_of_Sao_Paulo.html>
 - interna_5 PAG <https://www.gazetasp.com.br/esportes/conheca-o-estadio-ulrico-mursa-o-berco-da-paixao-rubro-verde-em/>
 - interna_6 PAG <https://commons.wikimedia.org/wiki/File:Arquibancadas_do_Est%C3%A1dio_Ulrico_Mursa_(33168858230).jpg>
+
+# As fotos dos estádios seguintes (26/12/2026)
+
+A lista que o dono trouxe com o prompt de `docs/prompt-fotos-dos-estadios.md`: 126 endereços de 18 estádios (32 a 46 e 70 a 72). Depois do endereço, o ano e o
+lado que aparece, como vieram. Os outros 38 (47 a 69 e 73 a 87) vieram sem foto.
+
+## 32 Nilton Santos
+- externa_1 IMG <https://s2-ge.glbimg.com/9F3yu_GsvVEUarf-dC0C3aO70cU=/4000x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/L/5/afIcazTTyEJXrP2nz01g/gettyimages-1322585575.jpg> publicada pelo ge em 2024 (a foto deve ser mais antiga); drone na diagonal, estádio inteiro, cobertura branca e arcos
+- externa_3 IMG <https://upload.wikimedia.org/wikipedia/commons/6/66/Engenh%C3%A3o_-_Est%C3%A1dio_Nilton_Santos_10.jpg> 2025, da rua, fachada do Setor Oeste de frente, com as estátuas
+- externa_4 IMG <https://upload.wikimedia.org/wikipedia/commons/e/ef/Engenh%C3%A3o_-_Est%C3%A1dio_Nilton_Santos_15.jpg> 2025, da rua, lado Sul
+- externa_5 IMG <https://upload.wikimedia.org/wikipedia/commons/e/e0/Engenh%C3%A3o_-_Est%C3%A1dio_Nilton_Santos_13.jpg> 2025, em pé; torres de concreto, encaixe dos arcos e beirada da cobertura, vistos de baixo (não é de cima)
+- externa_6 IMG <https://upload.wikimedia.org/wikipedia/commons/a/a8/Engenh%C3%A3o_-_Est%C3%A1dio_Nilton_Santos_08.jpg> 2025; portão, marquise e catracas do Setor Oeste
+- interna_3 IMG <https://i.fogaonet.com/81czZGKx5bB4sAgV9pmRsA7yfKe1aDHRSSMeh2h8pp0/rs:fill:1200:1200:0/g:ce/f:webp/q:90/plain/static/uploads/2025/04/54440716553-f15fbdb821-k.jpg> publicada em 2025, vazio; por trás da rede do gol, vê o gol oposto. A lente entorta as linhas, e não confirmei se é Norte ou Sul
+- Faltou: externa_2 (não achei aérea do lado oposto), interna_1 e interna_2 (não achei Oeste e Leste inteiras e vazias), interna_4 (a outra ponta vazia), interna_5 (por baixo da cobertura), interna_6 (de canto)
+
+## 33 Morumbi
+- externa_1 IMG <https://lncimg.lance.com.br/uploads/2025/03/morumbi-scaled-aspect-ratio-512-320.jpg> publicada em 2025, mas com o letreiro antigo "São Paulo Futebol Clube"; drone na diagonal, estádio inteiro, vazio
+- externa_2 IMG <https://images.pexels.com/photos/34304582/pexels-photo-34304582/free-photo-of-vista-aerea-do-estadio-do-morumbi-em-sao-paulo-brasil.jpeg> ano não informado; drone bem de cima, estádio inteiro, vazio. Cores exageradas, use para a planta e não para as cores
+- externa_3 IMG <https://conteudo.imguol.com.br/c/esporte/30/2025/03/18/novo-letreiro-na-fachada-do-morumbis-estadio-do-sao-paulo-1742349196314_v2_3x4.jpg> 2025, à noite, 958 px, em pé; portão principal de frente com o letreiro novo
+- externa_6 IMG <https://lncimg.lance.com.br/uploads/2025/03/Morumbis-fachada.png> 2025, de dia, só 594 px; letreiro novo e vigas de concreto, para tirar as cores
+- interna_3 IMG <https://newr7-r7-prod.web.arc-cdn.net/resizer/v2/4JPHZGMQLZN63BTWYMV76HK5QU.jpg?auth=889ff7f995ff36b823cc1bf721a72a94e81adcbee57cbe62728ea55ad0f72c7b&width=1500&height=987> publicada em 2023, vazio, de dia; do alto de trás de um gol, mostra o anel inteiro, as duas laterais e os telões
+- Faltou: externa_4 (outro lado ou entrada visitante), externa_5 (parte de trás de perto), interna_1 e interna_2 (laterais inteiras de frente), interna_4 (atrás do outro gol), interna_5 (não achei os camarotes e as cabines de perto), interna_6 (de canto)
+
+## 34 Arena Condá
+- externa_1 IMG <https://s01.jetimgs.com/tnkWTy8vLclupQtNjH3WQuAK3nSnhZ8F3nouOd4WKZWp25MNPb5-l0WAwZ4tE8JSlv3o8d707ej-TyDTMIO8irKgcHBDARv0jbxtnvWG5w/arenacondahistoriaestruturaecuriosidadesdoestadiodachapecoensejpg.webp> ano não informado, já com a cobertura verde nova; drone na diagonal, estádio inteiro, mostra o prédio verde atrás do gol e a cobertura cinza da principal
+- externa_4 IMG <https://s2-g1.glbimg.com/b6YfMLkxXRptfiwgorpt1ULxpS0=/0x0:720x1280/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2020/1/Q/0xvJa4SXOkItckQxURkA/atrio-davi-barela-davi.jpg> 2020 ou antes, 984 px de largura, em pé; esquina do átrio visto do alto. ATENÇÃO: é antes da cobertura verde nova, use só para o átrio, a rua e o mural
+- externa_6 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/80/97/80/caption.jpg?w=1100&h=1100&s=1> ano não informado, já com a cobertura verde nova; mural da Sul-Americana 2016, lateral e treliça da cobertura
+- interna_1 IMG <https://images.boca.com.br/upload/imagens-resizes/2dc737e4d7c7c1373b3e1a42029d9614_858x483.jpg> ano não informado; principal coberta quase inteira, de frente, vazia, cadeiras verdes e brancas com a estrela
+- interna_2 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/80/97/83/caption.jpg?w=1200&h=1200&s=1> ano não informado; lado oposto à principal, vazio, só metade aparece, mais um pedaço de trás do gol
+- interna_3 IMG <https://img.nsctotal.com.br/wp-content/uploads/2025/03/Troca-do-gramado-da-Arena-Conda-7.jpg> 2025, vazia; arquibancada descoberta atrás do gol, saídas 1 e 2. O gramado estava em troca, a arquibancada está pronta
+- interna_5 IMG <https://s2-ge.glbimg.com/Eo2SIFbS52BJRtk80P57B5FO4FM=/1280x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2025/s/I/9eCCiDTumYI3ztyAXlug/whatsapp-image-2025-08-17-at-16.01.21.jpeg> 2025, com público; por baixo da cobertura da principal, mostra também o lado oposto inteiro e os dois gols
+- interna_6 IMG <https://upload.wikimedia.org/wikipedia/commons/b/b2/Arena_Cond%C3%A1_-_Chapec%C3%B3.jpg> publicada em 2026; vista alta da principal inteira e pedaços dos dois gols, vazia (é do meio do campo, não do canto)
+- Faltou: externa_2 (não achei aérea do lado oposto), externa_3 (não achei a fachada de frente, da rua), externa_5 (cobertura de perto; a externa_1 ajuda), interna_4 (o setor sob a cobertura verde só aparece de lado, na interna_5 e na interna_6)
+
+## 35 Nabi Abi Chedid
+- externa_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9034.jpg> 2019, da rua, entrada principal com o leão
+- externa_4 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9023.jpg> 2019, da rua, portão do visitante
+- externa_6 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9021.jpg> 2019, da rua; muro de pedra e arquibancada metálica por trás
+- interna_1 IMG <https://img.nsctotal.com.br/wp-content/uploads/2025/08/Estadio-Nabi-Abi-Chedid.jpg> publicada em 2025, foto sem ano, com público; principal coberta vista por trás da rede do gol
+- interna_2 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9028.jpg> 2019, vazio; lado oposto à principal, arquibancada metálica
+- interna_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9027.jpg> 2019, vazio; atrás do gol da esquerda de quem está na principal, arquibancada metálica
+- interna_4 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9029.jpg> 2019, vazio; atrás do gol da direita, cadeiras verdes
+- interna_5 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9043.jpg> 2019, vazio; sob a cobertura da principal, com treliças e cabines
+- interna_6 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2019/03/DSCN9038.jpg> 2019, vazio; ponta da principal, o gol da esquerda e a torre de luz
+- Faltou: externa_1, externa_2 e externa_5 (as aéreas que achei são da obra ou do projeto novo). ATENÇÃO: as fotos de 2019 são do começo da parceria com a Red Bull e têm cores reforçadas; pinturas e cadeiras podem ter mudado até a demolição
+
+## 36 Serrinha
+- externa_6 IMG <https://upload.wikimedia.org/wikipedia/commons/9/96/Est%C3%A1dio_Hail%C3%A9_Pinheiro-_Goi%C3%A1s_4_vs_1_CRAC.jpg> 2026; placar eletrônico e a sala de vidro com o nome do estádio
+- interna_1 IMG <https://upload.wikimedia.org/wikipedia/commons/b/b3/Est%C3%A1dio_Hail%C3%A9_Pinheiro.jpg> ano não informado, à noite, com público; a tribuna inteira vista do outro lado do campo, com as arquibancadas dos lados
+- interna_2 IMG <https://uploads.maisgoias.com.br/2025/12/01205522/estadio-haile-pinheiro-scaled.webp> publicada em 2025, 3000 px, quase vazio, de dia; o lado coberto de dois andares, com as cadeiras verdes
+- interna_3 IMG <https://upload.wikimedia.org/wikipedia/commons/6/61/Est%C3%A1dio_Haile_Pinheiro_%28Serrinha%29_em_2020.jpg> 2020, à noite, quase vazio; panorâmica com a arquibancada alta atrás do gol à esquerda, a tribuna ao fundo e o placar
+- interna_4 IMG <https://upload.wikimedia.org/wikipedia/commons/e/e0/Est%C3%A1dio_Hail%C3%A9_Pinheiro_%2841785%29.jpg> 2026, quase vazio; o outro gol, sem arquibancada alta atrás, e o degrau verde ao lado da tribuna
+- interna_6 IMG <https://p2.trrsf.com/image/fget/cf/1200/1200/middle/images.terra.com/2023/07/18/690546783-whatsapp-image-2023-07-18-at-134512.jpeg> 2023, vazio, de dia; do canto, mostra o lado coberto e a arquibancada alta atrás do gol
+- Faltou: externa_1 (achei uma aérea atual muito boa no Estadão, mas o site é bloqueado para mim e não pude abrir para conferir), externa_2, externa_3 e externa_4 (a fachada da rua atrás das cadeiras não apareceu), externa_5, interna_5 (por baixo da cobertura). O tobogã visto de fora também não achei
+
+## 37 Alfredo Jaconi
+- externa_1 IMG <https://admin.itatiaia.com.br/wp-content/uploads/sites/27/2026/02/gk9xdqhxmaavblw.jpg> publicada em 2026; drone na diagonal, estádio inteiro, lado da principal (teto com placas solares)
+- externa_2 IMG <https://www.rbsdirect.com.br/filestore/9/4/7/1/9/1/5_171bacb36eea614/5191749_d01cec7bd82a9ad.jpg> publicada em 2025; drone de trás do gol da rua, estádio inteiro (não é o lado oposto exato)
+- externa_3 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/14/b1/eb/92/ja-com-a-jaqueta-verde.jpg?w=1200&h=1200&s=1> ano não informado, parece antiga; fachada da sede, da rua, com um torcedor no canto. Compare com a externa_6 antes de copiar as cores
+- externa_5 PAG <https://s2-ge.glbimg.com/6HxwZ_6lHVdqOb0XRJJ4O_B09kQ=/2048x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/B/G/NIUMVrTOuThj64K9EJAg/alfredo-jaconi.jfif> 2024, foto escura; as duas coberturas por cima, placas solares e a torre verde do escudo
+- externa_6 IMG <https://www.rbsdirect.com.br/filestore/2/8/5/0/7/8/4_5e84751fb1beb65/4870582_0a6acf3bc6e24e0.jpg> publicada em 2023, 1024 px; drone baixo, entrada da esquina, muro curvo da rua e a curva atrás do gol
+- interna_2 PAG <https://s2-ge.glbimg.com/KEC2EENjuJCNUV8HQwl7LXPwIkU=/4000x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2026/p/E/p30Z8gS6SA6So7leDkBg/hou0pobwkaakjgk.jfif> 2026, 4000 px, vazio; lado oposto inteiro, visto da principal, com as cadeiras verdes e as vigas da cobertura na frente
+- interna_3 IMG <https://upload.wikimedia.org/wikipedia/commons/9/98/Alfredo_Jaconi_-_Ferradura_Sul.jpg> 2023, vazio, fim de tarde com neblina; atrás do gol do lado do morro ao fundo, e as duas laterais
+- interna_4 IMG <https://upload.wikimedia.org/wikipedia/commons/9/98/Ferradura_Norte.jpg> ano não informado, quase vazio; atrás do gol do lado da rua ao fundo, e as duas laterais
+- Faltou: externa_4 (não achei a entrada visitante nem outro lado da rua), interna_1 (não achei a principal inteira de frente; aparece de lado na interna_3 e na interna_4), interna_5 (só a interna_2 mostra as vigas), interna_6 (de canto, só achei com o estádio cheio)
+
+## 38 Independência
+- externa_1 IMG <https://static.wikia.nocookie.net/futebol/images/9/9e/Indepa.jpg/revision/latest?cb=20161227171607> 2016 ou antes, 4000 px; drone na diagonal, estádio inteiro, com público
+- externa_2 IMG <https://i.superesportes.com.br/o8kekPYc-6Ns6WeBjmVwPU46WiY=/1200x675/smart/imgsapp.mg.superesportes.com.br/app/noticia_126420360808/2023/01/27/3986896/estadio-independencia-em-belo-horizonte_1_63474.jpg> publicada em 2023 (parece mais antiga); aérea do outro lado, vazio, mostra a cobertura e a ponta aberta
+- externa_3 IMG <https://upload.wikimedia.org/wikipedia/commons/5/58/Arena_Independ%C3%AAncia_-_BH_-_panoramio.jpg> 2012, da rua; parede com o letreiro do América e o portão 4
+- interna_1 IMG <https://s2-ge.glbimg.com/7LXCc82cT0vnfJrIsiMCOvWGZKU=/1280x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2025/E/3/zw7ocARpWmlnm3FeqaBg/whatsapp-image-2025-02-22-at-13.33.52.jpeg> 2025, vazio, de dia; uma das duas laterais inteira, de frente. As duas laterais são parecidas e não confirmei qual é a principal
+- interna_3 IMG <https://upload.wikimedia.org/wikipedia/commons/9/96/Est%C3%A1dio_Independ%C3%AAncia_-_BH_-_panoramio.jpg> 2012, com público; panorâmica com a lateral ao fundo, a arquibancada atrás do gol à direita e a ponta aberta à esquerda
+- interna_4 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/6a/a9/f8/photo0jpg.jpg?w=1200&h=-1&s=1> 2018, quase vazio; a ponta aberta, sem arquibancada, com o prédio do América e o telão
+- interna_5 IMG <https://upload.wikimedia.org/wikipedia/commons/f/f6/Cabines_-_18-11-12.JPG> 2012, com público; cabines e camarotes de perto, por trás de uma rede
+- interna_6 IMG <https://upload.wikimedia.org/wikipedia/commons/9/9e/Arena_Independ%C3%AAncia_-_indoors_-_panoramio.jpg> 2013, à noite, quase vazio, 6000 px; do canto, mostra a arquibancada do gol, a torre de vidro e a lateral
+- Faltou: externa_4 (outro lado ou entrada visitante), externa_5 (cobertura de perto; as aéreas ajudam), externa_6 (torre ou detalhe), interna_2 (a lateral oposta inteira)
+
+## 39 Arena Pantanal
+- externa_1 IMG <https://upload.wikimedia.org/wikipedia/commons/1/1c/Arena_Pantanal.jpg> ano não informado, 4508 px; drone na diagonal, estádio inteiro, vazio
+- externa_2 IMG <https://upload.wikimedia.org/wikipedia/commons/7/7b/FlavioAndre_ArenaPantanal_Cuiaba_MT_%2840958039571%29.jpg> 2018, 5301 px; aérea mais de longe, com o ginásio ao lado
+- externa_3 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/c6/70/22/caption.jpg?w=1200&h=1200&s=1> ano não informado; do chão, canto da fachada de frente
+- externa_4 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/c6/70/23/caption.jpg?w=1200&h=1200&s=1> ano não informado; do chão, outro ângulo da fachada, mostra a estrutura metálica por baixo da tela (tem um carro na frente)
+- externa_5 IMG <https://upload.wikimedia.org/wikipedia/commons/7/7b/FlavioAndre_ArenaPantanal_Cuiaba_MT_%2827086711998%29.jpg> 2018, 5221 px; drone mais baixo, mostra as quatro coberturas e as torres dos cantos
+- externa_6 IMG <https://upload.wikimedia.org/wikipedia/commons/6/6e/Arena_Pantanal_%28Cuiab%C3%A1%2C_MT%2C_Brasil%29_%2814493821809%29.jpg> 2014, à noite; torres dos cantos e a pele da fachada de perto
+- interna_1 IMG <https://admin.itatiaia.com.br/wp-content/uploads/sites/27/2026/02/arena-pantanal-sera-741c1d10-7690-4b74-96b1-784ca0e964bc.jpg?resize=1200%2C675&w=1200&h=675&quality=75&crop=1> ano não informado, pouco público; uma lateral inteira, vista da linha do meio de campo
+- interna_2 IMG <https://s2-ge.glbimg.com/J2zoQ36784EsxLQVlQfEugCSKSs=/1280x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2023/H/O/QNIPYXQuS2qxGJ07iYGQ/whatsapp-image-2023-07-22-at-17.13.48-1-.jpeg> 2023, vazio; um setor inteiro de frente com as torres dos cantos. ATENÇÃO: pode ser a mesma lateral da interna_1, os quatro setores são parecidos
+- interna_3 IMG <https://media.reportermt.com.br/cdn-cgi/image/width=1200%2Cquality=75%2Cformat=auto/storage/webdisco/2023/08/04/1200x900/95d3561d5331c979c93043cb47bed841.jpg?v=1691171864000> 2023, vazio, do alto; setor atrás do gol e parte de duas laterais
+- interna_6 IMG <https://s2-ge.glbimg.com/GdJbPK4gbEH8WZMDTENRBwpzzPg=/0x0:1080x946/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/N/m/Aa5f3WSTyBpeDnl11IOA/arena-gramado.jpeg> 2024, 984 px, vazio; dois setores e o canto aberto com o telão
+- Faltou: interna_4 (o outro gol; o setor é parecido com o da interna_3), interna_5 (por baixo da cobertura, de perto)
+
+## 40 Estádio do Café
+- externa_1 IMG <https://i1.wp.com/blog.londrina.pr.gov.br/wp-content/uploads/aniversario-50-anos-Estadio-do-Cafe-drone-Emerson-Dias-1.jpg?fit=4032%2C2268&ssl=1> publicada em 2026, 4032 px; drone, estádio inteiro, vazio, com a cobertura em primeiro plano
+- externa_2 IMG <https://i0.wp.com/blog.londrina.pr.gov.br/wp-content/uploads/2022/03-marco/08.03.22/Estadio-do-Caf%C3%A9-RODOLFO-GAION_CMTU-1.jpg?resize=1220%2C792&ssl=1> 2022; aérea do lado oposto, vazio, com o autódromo em volta
+- externa_5 IMG <https://blog.londrina.pr.gov.br/wp-content/uploads/20.08.26/fotos-drone-preparativos-Estadio-do-Cafe-Emerson-Dias-10.jpg> publicada em 2026, 4032 px; drone, cobertura por cima e a curva inteira da arquibancada, vazio
+- interna_1 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/e3/4a/d9/caption.jpg?w=1200&h=1200&s=1> ano não informado, pouco público; principal coberta inteira, vista do outro lado
+- interna_2 IMG <https://cbnlondrina.com.br/uploads/materia/20260107_184357_kK0hyuFGTRrRWaU.jpg> 2026, 4080 px, pouco público; lado oposto inteiro, visto da principal, com os bancos de reservas
+- interna_3 IMG <https://i0.wp.com/blog.londrina.pr.gov.br/wp-content/uploads/2026/03/05.03.26/preparativos-Estadio-do-Cafe-Paranaense-2026-drone-Emerson-Dias-5.jpg?resize=1220%2C813&ssl=1> 2026, vazio, drone baixo; atrás do gol da curva e ponta da principal
+- interna_4 IMG <https://i2.wp.com/blog.londrina.pr.gov.br/wp-content/uploads/2022/12-dezembro/08.12.22/acessibilidade-do-est%C3%A1dio-do-caf%C3%A9-VH-1.jpg?resize=1220%2C792&ssl=1> 2022, vazio; visto da curva, mostra o outro gol, que não tem arquibancada, com o placar
+- interna_5 IMG <https://i1.wp.com/blog.londrina.pr.gov.br/wp-content/uploads/2023/01-janeiro/12.01.23/Estadio-do-Cafe-cadeiras-cativas-Emerson-Dias-1.jpg?resize=1220%2C813&ssl=1> 2023, vazio; por baixo da cobertura, treliças, cabines e cadeiras azuis e vermelhas
+- interna_6 IMG <https://cbnlondrina.com.br/uploads/materia/image67_XXRoUU5ZaqyEzIV.png> ano não informado, vazio; da ponta da principal, mostra as cadeiras e a curva
+- Faltou: externa_3 e externa_4 (não achei a fachada da rua), externa_6 (as torres de luz aparecem bem na externa_1)
+
+## 41 Rei Pelé
+- externa_1 IMG <https://s2-ge.glbimg.com/JBEgh3SgXWwifKMtKcOdu6Jy82g=/0x522:1200x1562/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/k/l/j26uehTCS87iMt6onNlw/whatsapp-image-2024-05-12-at-15.59.39.jpeg> 2024, 984 px; drone na diagonal, estádio inteiro, vazio, com a bola gigante na entrada e a rampa
+- externa_2 IMG <https://s2-g1.glbimg.com/5RFKSuu2nnwm9YE1BVZ3yHGErHc=/1200x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2026/E/i/oFNlI1Q9G1ba5uAKtqhA/estadio-rei-pele-o-trapichao.jpeg> publicada em 2026; aérea de outro ângulo, estádio inteiro, vazio
+- interna_1 IMG <https://upload.wikimedia.org/wikipedia/commons/5/54/Est%C3%A1dio_Rei_Pel%C3%A9%2C_em_Macei%C3%B3%2C_Alagoas%2C_Brasil.jpg> ano não informado, antiga, cheio; lado da ferradura coberta visto do outro lado, com as cabines. Use para a forma, as cores mudaram
+- interna_2 IMG <https://s2-ge.glbimg.com/ea4jJAMYGeIBGldYleMwmc17DM4=/1080x1920/top/smart/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2023/x/I/gCu5oKRM2IcRfQ9IFm5g/whatsapp-image-2023-09-23-at-16.32.45.jpeg> 2023, em pé, pouco público; o lado reto, visto de dentro da ferradura
+- interna_3 IMG <https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/d6/a1/0f/caption.jpg?w=1200&h=1200&s=1> ano não informado, vazio, foto inclinada; curva atrás de um gol, com o telão, vista das cadeiras azuis
+- interna_5 IMG <https://upload.wikimedia.org/wikipedia/commons/c/c0/Est%C3%A1dio_Rei_Pel%C3%A9%2C_Macei%C3%B3%2C_Alagoas%2C_Brasil.jpg> ano não informado, antiga, cheio; por baixo da laje da cobertura
+- Faltou: externa_3 e externa_4 (não achei a fachada da rua), externa_5 (a externa_1 mostra a cobertura bem), externa_6 (a bola gigante aparece na externa_1), interna_4 (o outro gol), interna_6 (de canto). Havia outra aérea boa no Threads, que deixei de fora por ser rede social
+
+## 42 Joaquim Portugal
+- interna_1 IMG <https://admin.itatiaia.com.br/wp-content/uploads/sites/27/2026/02/whatsapp-image-2024-02-08-at-11-36-35.jpeg> 2024, vazio, de dia; lateral coberta inteira, de frente
+- interna_3 IMG <https://s2-ge.glbimg.com/SZfywwFjsxT8t4hdzfDMcq9rtQc=/1638x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2025/7/U/3kJlALSVO7BXADfn49ew/g1ozy0lwuaaumze.jpg> 2025, em pé, vazio; de trás de um gol, mostra a arquibancada metálica atrás do outro gol
+- interna_6 IMG <https://upload.wikimedia.org/wikipedia/commons/5/54/Est%C3%A1dio_Joaquim_Portugal.jpg> ano não informado, à noite, com público; do canto, mostra a arquibancada do gol e a lateral coberta
+- Faltou: externa_1 a externa_6 (não achei nenhuma foto de fora), interna_2, interna_4, interna_5. ATENÇÃO: o estádio passou por obra em 2025, e em janeiro de 2026 uma parte da arquibancada estava interditada, então o tamanho atual pode ser outro. Deixei de fora uma "aérea" da SpaceMoney que não bate com as fotos reais e parece feita por IA
+
+## 43 Santa Cruz
+- externa_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto7.jpeg> 2025, da rua, portão 3 de frente
+- externa_6 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto23.jpeg> 2025, em pé; bilheteria 5 e a estátua do elefante
+- interna_1 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto13.jpeg> 2025, vazio; setor de cadeiras novas visto de dentro dele, de lado (não é de frente)
+- interna_2 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto16.jpeg> 2025, vazio; o lado do teto ondulado inteiro, visto do setor de cadeiras
+- interna_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto22.jpeg> 2025, vazio; atrás do gol da esquerda de quem está nas cadeiras
+- interna_4 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto10.jpeg> 2025, vazio; atrás do gol da direita, com a torre de luz
+- interna_5 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto11.jpeg> 2025, vazio; sob a cobertura nova, treliça metálica e mesas do bar
+- interna_6 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2025/12/Estadio-Santa-Cruz-Botafogo-ribeirao-Preto4.jpeg> 2025, vazio; do alto das cadeiras, mostra a curva da esquerda e o lado do teto ondulado
+- Faltou: externa_1, externa_2 e externa_5 (ainda não procurei aérea), externa_4 (entrada visitante). Considerei principal o setor de cadeiras; se para você for o do teto ondulado, troque interna_1 por interna_2
+
+## 44 Germano Krüger
+- externa_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Estadio-Ponta-Grossa0.jpeg> 2021, da rua, portão da esquina de frente
+- externa_4 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Estadio-Ponta-Grossa14.jpeg> 2021, da rua; arquibancada coberta vista de fora, de lado
+- externa_6 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Estadio-Ponta-Grossa8.jpeg> 2021, da rua; muro listrado e torre de luz, ao lado do portão da esquina
+- interna_1 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Estadio-Ponta-Grossa1.jpeg> 2021, vazio; principal coberta de frente com OFEC nas cadeiras, vista de um prédio (tem um posto na frente)
+- interna_2 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Ponta-Grossa-PR109.jpg> 2021, vazio; lado oposto, visto da principal
+- interna_3 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Ponta-Grossa-PR110.jpg> 2021, vazio; gol da esquerda de quem está na principal
+- interna_4 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Ponta-Grossa-PR111.jpg> 2021, vazio; gol da direita
+- interna_5 IMG <https://www.asmilcamisas.com.br/wp-content/uploads/2022/02/Estadio-Ponta-Grossa10.jpeg> 2021; sob a cobertura, vigas e cabines, mas com uma pessoa tapando o lado esquerdo
+- Faltou: externa_1, externa_2 e externa_5 (ainda não procurei aérea), interna_6 (de canto)
+
+## 45 Primeiro de Maio
+- externa_1 IMG <https://upload.wikimedia.org/wikipedia/commons/4/45/PrimeiroDeMaio2018.jpg> 2018, vista de um prédio alto, não de drone; tem um edifício na frente
+- externa_3 IMG <https://upload.wikimedia.org/wikipedia/commons/6/63/Fachada_do_Est%C3%A1dio_1%C2%BA_de_Maio_SBC.jpg> ano não informado; da rua, vigas de concreto da arquibancada por fora
+- externa_4 IMG <https://upload.wikimedia.org/wikipedia/commons/5/53/Fachada_do_Est%C3%A1dio_1%C2%BA_de_Maio_%282%29.jpg> ano não informado; portão de entrada
+- externa_6 IMG <https://upload.wikimedia.org/wikipedia/commons/2/26/Poste_de_ilumina%C3%A7%C3%A3o_Est%C3%A1dio_1%C2%BA_de_Maio_SBC.jpg> ano não informado; torre de luz de perto, com fios na frente
+- interna_2 IMG <https://upload.wikimedia.org/wikipedia/commons/2/2b/Est%C3%A1dio1%C2%BAMaio_Panorama.jpg> 2018, vazio; panorâmica de 11887 px com quase todo o estádio. Ela entorta as retas
+- interna_4 IMG <https://upload.wikimedia.org/wikipedia/commons/3/39/Treino_no_Est._Primeiro_de_Maio.jpg> 2018, vazio, com treino no campo; de trás de um gol
+- interna_6 IMG <https://upload.wikimedia.org/wikipedia/commons/a/a5/Est%C3%A1dio_Primeiro_de_Maio_%2816_de_abril_de_2022%29.jpg> 2022, vazio; mostra dois lados e a curva entre eles, em amarelo e preto
+- Faltou: externa_2 e externa_5 (ainda não procurei aérea), interna_1 (a parte coberta de frente), interna_3 (o outro gol), interna_5 (sob a cobertura)
+
+## 46 Vila Capanema
+- externa_1 IMG <https://media.gazetadopovo.com.br/2019/12/05170146/TREINO-PARANA-3JC.jpg> publicada em 2019, 5184 px; aérea na diagonal, estádio inteiro, vazio, com treino; mostra o muro azul e branco e a social coberta à direita
+- externa_2 IMG <https://imagens.bandab.com.br/file/bandab/2022/04/vila-capanema.jpg> publicada em 2022; drone de outro ângulo, estádio inteiro, vazio, mostra a Reta do Relógio de frente
+- externa_6 IMG <https://imagens.bandab.com.br/file/bandab/2022/03/vila-reta-relogio.jpg> publicada em 2022, mas com a pintura antiga em cinza; o relógio e o escudo de perto. Hoje há um telão nesse ponto
+- interna_1 IMG <https://media.gazetadopovo.com.br/2009/06/95a9019c79ea14ac274b134824316fff-full.JPG> 2009, vazio; social coberta inteira, de frente. ATENÇÃO: o telhado foi trocado em 2016, use para a forma da arquibancada
+- interna_2 IMG <https://www.umdoisesportes.com.br/thumbor/kdgXs1oor69RnWH34cLajTLnoHM=/1200x800/smart/filters:format(webp)/https%3A%2F%2Fmedia.umdoisesportes.com.br%2Fmain%2F2025%2F01%2F15151057%2Fandraus-vila-capanema-disputa-bastidores-parana-clube.jpg> publicada em 2025, vazio; Reta do Relógio inteira com a pintura atual em azul e vermelho
+- interna_4 IMG <https://mid-noticias.curitiba.pr.gov.br/2023/00418646.jpg> 2023, 5311 px, pouco público; ponta da Reta do Relógio e o gol sem arquibancada, com o muro de concreto e vermelho
+- interna_5 IMG <https://mid-noticias.curitiba.pr.gov.br/2023/00418648.jpg> 2023, 5348 px, com público; por baixo da cobertura da social, com as vigas
+- Faltou: externa_3 e externa_4 (não achei a fachada nem o portão visitante do nível da rua), externa_5, interna_3 (a curva atrás do outro gol; aparece de lado na interna_5 e inteira nas aéreas), interna_6
+
+## 70 Bernardo Rubinger
+- externa_1 IMG <https://admin.itatiaia.com.br/wp-content/uploads/sites/27/2026/02/3572.jpg?resize=1200%2C1200&w=1200&h=1200&quality=75&crop=1> aérea com o estádio lotado; publicada em 2026, foto mais antiga
+- interna_1 IMG <https://s2-ge.glbimg.com/lbKP6M2jqIHvadoFRsKEOjLUJQ4=/0x0:899x899/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2020/q/L/JWCK4tTBm0uObUh9AR1w/81696467-1497020503788957-1345168741901533184-n.jpg> 2020 ou antes; tribuna e cadeiras de frente, vazio
+- interna_2 IMG <https://patoshoje.com.br/media/imagem/53_iHGoenB.jpg> sem data; arquibancada vista do escanteio, vazia, pintura gasta
+- interna_3 IMG <https://img.patosja.com.br/1784548876233.webp> 2026; vista do alto da tribuna, dia de jogo, pintura atual
+- Faltou: fachada da rua e outra aérea
+
+## 71 Zama Maciel
+- externa_1 IMG <https://s2-ge.glbimg.com/nfQiOyQjYv0nOu3FXO2uTt7zPRg=/0x0:1080x1169/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/q/F/lehwl1R5Ai8w5qSGHIGg/whatsapp-image-2024-05-15-at-19.57.54.jpeg> 2024; drone à noite, estádio quase inteiro
+- externa_2 IMG <https://patosnoticias.com.br/wp-content/uploads/2024/04/Arena-DB.jpeg> publicada em 2024; fachada da rua
+- interna_1 IMG <https://s2-ge.glbimg.com/abp3cNM1RDArF1RNbcpkuWk_E6A=/1320x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2026/p/T/m7Ab20QwepibkEXdTvog/whatsapp-image-2026-01-28-at-14.06.10-1-.jpeg> 2026; tribuna coberta de frente, pintura atual
+- interna_2 IMG <https://s2-ge.glbimg.com/vgweIbW2wPpdqXlxOPhxz_DOcM4=/1280x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2021/B/1/jj0IcOTk6PxrReUoPvtw/whatsapp-image-2021-05-03-at-20.27.56.jpeg> 2021; arquibancada oposta de frente
+- interna_3 IMG <https://patoshoje.com.br/media/imagem/50_5PMfduG.jpg> sem data; pintura antiga (azul claro e laranja)
+- interna_4 IMG <https://img.patosja.com.br/1796644584731.webp> dez/2026; tribuna e lateral na diagonal, pintura atual
+- Faltou: aérea de dia
+
+## 72 Jonas Duarte
+- externa_1 IMG <https://diariodaredacao.com.br/wp-content/uploads/2025/03/Estadio-Jonas-Duarte-Novo-1.jpg> 2025; drone, anel completo. É a melhor para modelar
+- externa_2 IMG <https://www.anapolis.go.gov.br/wp-content/uploads/2023/02/WhatsApp-Image-2023-02-15-at-17.44.44.jpeg> 2023; drone. ANTES de fechar o anel e com pintura antiga
+- externa_3 IMG <https://esportegoiano.com.br/wp-content/uploads/2024/02/jonas-duarte-obras-scaled.jpg> 2024; drone baixo, bom para a parede de fora. Curva do fundo em obra
+- externa_4 IMG <https://www.revistaplanetaagua.com/wp-content/uploads/2024/01/Estadio-Jonas-Duarte-3.jpeg> antiga, lotado, com uma curva ainda sem arquibancada
+- interna_1 IMG <https://www.anapolis.go.gov.br/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-21-at-12.10.11.jpeg> 2025; arquibancada nova da curva, vazia
+- interna_2 IMG <https://www.anapolis.go.gov.br/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-23-at-08.23.22.jpeg> dez/2026; curva atrás do gol, vazia, pintura atual
+- interna_3 IMG <https://www.anapolis.go.gov.br/wp-content/uploads/2023/08/WhatsApp-Image-2023-08-07-at-16.25.08.jpeg> 2023; lateral descoberta, pintura antiga
+- interna_4 IMG <https://www.anapolis.go.gov.br/wp-content/uploads/2024/02/WhatsApp-Image-2024-02-20-at-12.14.47.jpeg> fev/2024; de canto, tribuna coberta; curva em obra

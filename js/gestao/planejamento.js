@@ -767,7 +767,10 @@ TO.planejamento = (function(){
   const recepcaoDe = id => RECEPCAO.find(r=>r.id===id) || RECEPCAO[0];
   /* o que o jogador pode escolher: "não receber" saiu (dono, 13/11/2026:
      "Sempre um aliado vai hospedar o outro na sede") */
-  const RECEPCAO_ESCOLHAS = RECEPCAO.filter(r=>r.id !== 'nada');
+  /* (e a escolha acabou — 13/11/2026: "pare de condicionar, na mensagem de
+     planejamento, como iremos hospedar um aliado se estiver predefinido que
+     iremos hospedar na sede": é sempre a hospedagem na sede) */
+  const RECEPCAO_ESCOLHAS = RECEPCAO.filter(r=>r.id === 'hospedar');
 
   /* nível padrão de recepção: quem não quer decidir toda semana escolhe
      uma vez e o aliado é recebido assim sempre */
@@ -777,10 +780,7 @@ TO.planejamento = (function(){
     return E.padraoRecepcao || null;
   }
   /* o que vale pra este aliado agora: escolha da semana ou o padrão */
-  const nivelDe = (E, idAliado) => {
-    const n = (plano(E).recepcao[idAliado]) || recepcaoPadrao(E) || 'hospedar';
-    return n === 'nada' ? 'hospedar' : n;
-  };
+  const nivelDe = (E, idAliado) => 'hospedar';
   const custoRecepcao = (nivel, gente) => recepcaoDe(nivel).porCabeca * gente;
 
   /* a escolha do bloco de recepção da mensagem do olheiro (dono,
@@ -818,6 +818,9 @@ TO.planejamento = (function(){
             : relRec), -100, 100);
       if(nivel !== 'nada') TO.relacoes.marcarAjuda(E, a.id);
       p.pago = p.pago || {}; p.pago[a.id] = true;
+      /* o nível que VALEU (sem caixa, virou 'nada'): o jogo 3D põe o
+         aliado recebido na nossa sede no dia, e ele sai de lá pro estádio */
+      p.recebido = p.recebido || {}; p.recebido[a.id] = nivel;
       /* o aliado agradece — ou cobra — em post público no dia seguinte
          (feed de rede social, pedido do dono, 30/09/2026: "A Motofolia
          vem agradecer publicamente a receptividade da Leões da TUF no
@@ -838,6 +841,19 @@ TO.planejamento = (function(){
                            {em:(E.data.absoluto||0) + 1});
       }
     }
+  }
+
+  /* QUEM A GENTE RECEBE HOJE (o jogo 3D, 28/09/2026; o dono: "Quando o
+     jogador opta por hospedar na sede um aliado, eles aparecem na sede no
+     dia do jogo e partem da sede pro estádio"): o aliado que joga hoje na
+     nossa praça e o nível da recepção — o que valeu na cobrança do dia,
+     ou, antes dela, o combinado. Quem não é recebido fica de fora */
+  function hospedesDeHoje(E){
+    const p = plano(E);
+    return aliadosNaCidade(E, E.data.semana)
+      .filter(a => a.dia === E.data.dia)
+      .map(a => Object.assign({}, a, {nivel: (p.recebido||{})[a.id] || nivelDe(E, a.id)}))
+      .filter(a => a.nivel && a.nivel !== 'nada');
   }
 
   /* =======================================================
@@ -1015,8 +1031,10 @@ TO.planejamento = (function(){
   /* Passagem, pedágio e comida de estrada: cobra por cabeça e por
      trecho. Setenta pessoas e dois trechos dão os R$ 3.000 do GDD §7.3,
      e levar menos gente pra economizar vira decisão legítima. */
-  function estimativaCaravana(E, jogo){
-    const r = rotaEscolhida(E, jogo);
+  function estimativaCaravana(E, jogo, rotaId){
+    /* (com `rotaId`, a conta pela estrada pedida — o popup do planejamento
+       põe no cartão de cada estrada o que ela custaria à torcida) */
+    const r = (rotaId && rotas(E, jogo).find(x=>x.id === rotaId)) || rotaEscolhida(E, jogo);
     if(!r) return null;
     const aptos = TO.membros.aptosParaOEstadio(E);
     const moral = E.indicadores.moral/20;
@@ -1107,8 +1125,9 @@ TO.planejamento = (function(){
     }
     const al = aliadosNaCidade(E, E.data.semana);
     if(al.length){
-      const decididos = al.filter(a=>plano(E).recepcao[a.id] || recepcaoPadrao(E)).length;
-      põe('aliados', _t('Aliados na cidade'), decididos === al.length,
+      /* (o aliado fica sempre na sede: não há o que decidir, e o passo já nasce feito — 13/11/2026) */
+      const decididos = al.length;
+      põe('aliados', _t('Aliados na cidade'), true,
           _tn(al.length, '{n} torcida · {d} resolvidas', '{n} torcidas · {d} resolvidas', {d:decididos}));
     }
     const ou = outrosJogosNaCidade(E, E.data.semana);
@@ -1158,11 +1177,12 @@ TO.planejamento = (function(){
                  tipo:tipo||'dinheiro'});
 
     /* 1. a estrada */
-    if(TO.financeiro.temCaravana(E) && E.proximoJogo){
-      const j = E.proximoJogo, est = estimativaCaravana(E);
-      const pago = !!((E.caravanasPagas||{})[j.chave]);
+    for(const j of TO.financeiro.viagensDaSemana(E)){
+      const est = estimativaCaravana(E, j);
+      /* paga, vale o que saiu do caixa (com a ajuda do clube, ou de graça); save antigo guarda só `true` */
+      const pago = (E.caravanasPagas||{})[j.chave];
       põe('caravana', _t('Caravana para {destino}', {destino:j.cidadeAdv || _t('fora')}),
-          est ? est.custo : TO.financeiro.CARAVANA, pago,
+          pago && pago.v != null ? pago.v : est ? est.custo : TO.financeiro.CARAVANA, pago,
           est ? (est.custo <= 0 && est.onibus
                   ? _t('{n} pessoas na frota da torcida — o rateio de {valor} entra como receita',
                        {n:est.vao, valor:U.dinheiro(est.rateio)})
@@ -1684,9 +1704,9 @@ TO.planejamento = (function(){
      Determinístico por semana, cidade e perna: reabrir o dia dá a
      mesma estrada. Na VOLTA a chance é METADE da ida (régua do dono):
      a estrada de madrugada é mais calma, mas não é segura. */
-  function emboscadaNaPraca(E, cidadeId, ida){
+  function emboscadaNaPraca(E, cidadeId, ida, jogo){
     const H = TO.mapa.hash;
-    const est = estimativaCaravana(E);
+    const est = estimativaCaravana(E, jogo);
     /* sem a estimativa, a turma de pé inteira: o 20 fixo deixava uma
        subsede de 20 "passar na régua" contra uma caravana de 300 (11/10/2026) */
     const crew = (est && est.vao) || TO.membros.aptosParaOEstadio(E).length || 20;
@@ -1767,7 +1787,7 @@ TO.planejamento = (function(){
           ehRival, alvosDaPolitica, aplicarPolitica,
           alvosDoJogo, soAliados, ruaCrua, intencoes, outrosJogosNaCidade,
           recepcaoPadrao, definirRecepcaoPadrao, nivelDe,
-          definirRecepcao, cobrarRecepcoes,
+          definirRecepcao, cobrarRecepcoes, hospedesDeHoje,
           COMO, definirIntencao, definirComo, definirOlheiro, alvoDe,
           ONDE_ATAQUE, ondeDoPlano, alvosNaRua, alvosDaViagem, alvosDoAtaque,
           definirAtaque,

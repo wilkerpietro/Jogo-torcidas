@@ -282,7 +282,7 @@
       `<div><small>${esc(T('Feridos'))}</small><b class="${c.feridos ? 'ruim' : ''}">${num(c.feridos)}</b></div>` +
       `<div><small>${esc(T('Presos'))}</small><b class="${c.presos ? 'ruim' : ''}">${num(c.presos)}</b></div></div>` +
       `<h4>${esc(T('Os mais fortes'))}</h4><table class="pt-tabela elenco"><tbody>` +
-      fortes.map(m => `<tr><td class="clube"><span><b>${esc(Mb.nomeDe(m))}</b><small>${esc(tentar(() => Mb.cargoNome(m.cargo), ''))}${m.ferido ? ' · ' + esc(T('ferido')) : m.preso ? ' · ' + esc(T('preso')) : ''}</small></span></td>` +
+      fortes.map(m => `<tr><td class="clube"><span><b>${esc(Mb.nomeDe(m))}</b><small>${esc(tentar(() => Mb.cargoNome(m), ''))}${m.ferido ? ' · ' + esc(T('ferido')) : m.preso ? ' · ' + esc(T('preso')) : ''}</small></span></td>` +
         `<td title="${esc(T('Força'))}">${Math.round(m.forca)}</td><td title="${esc(T('Defesa'))}">${Math.round(m.defesa)}</td></tr>`).join('') +
       `</tbody></table>`;
     return bloco(T('Elenco da torcida'), corpo, 'torcida');

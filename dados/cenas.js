@@ -1432,13 +1432,152 @@ TO.dados.cenas = (function(){
     pmPostos:[{x:614, y:700}, {x:1229, y:889}]
   });
 
+  /* =======================================================
+     A FESTA DE ANIVERSÁRIO, O SHOW (23/11/2026). As voltas do dono no
+     mesmo dia, com fotos de show: "precisa ter um visual mais de festa,
+     com palco com grid, iluminação, camarote elevado ao lado direito,
+     bares do lado esquerdo"; "retire o jogo de luz, retire essas
+     lâmpadas pequenas no meio. O cenário precisa ser similar ao cenário
+     antigo do mapa 3d" (as peças saem do kit do mapa, festa3d.js); e
+     "deixe o tamanho da cena da festa menor [...] tire a área vip, pra
+     poder dar maior densidade. diminua o palco, deixe o tamanho em
+     torno de 2:1".
+     A arena tem 48 × 32 m (a cena é de 1152 × 768 px, não a de sempre),
+     a céu aberto, à noite, cercada de muro pré-moldado: o palco de
+     16 × 8 m no fundo (norte), com o grid de treliça e os telões dos
+     dois lados; a torre de som no meio da pista; as tendas dos bares à
+     esquerda, com as aliadas daquele lado em pé na frente delas; à
+     direita o camarote elevado (3 m), com duas escadas; os banheiros
+     químicos, os espetinhos, as mesas, os postes e o pórtico.
+     A lista `pecas` é a planta: o chão (pintura `festa`) e as peças em
+     3D (festa3d.js, com os bonecos) saem dela; as que ocupam chão viram
+     bloqueio. `alturas` é o chão que sobe: o palco (a banda), o tablado
+     da bateria, o deque do camarote e as escadas (bonecos3_cena.js,
+     `porCenario`). 24 px por metro.
+     ======================================================= */
+  const festa = (()=>{
+    /* A ARENA ENCOLHE PELA ESCALA (dono, 23/11/2026: "ajustar o tamanho do
+       espaço da festa pra ficar menor pra dar ainda mais sensação de casa
+       cheia"): a planta abaixo é desenhada em 1152 × 768 e sai multiplicada
+       por K — 960 × 640 px, 40 × 26,7 m. O boneco, a mesa e o poste seguem
+       no tamanho de verdade; o palco, as tendas e o camarote encolhem junto
+       (o palco fica com 13,3 × 6,7 m, ainda 2:1). A vida da festa lê o
+       mesmo K (`escala`). */
+    const K = 5 / 6;
+    const FW = Math.round(1152 * K), FH = Math.round(768 * K);
+    const pecas = [];
+    const pc = (tipo, x, y, w, h, extra) => pecas.push(Object.assign({tipo, x, y, w, h}, extra || {}));
+    /* só bloqueio (o desenho é de outra peça) */
+    const trava = (x, y, w, h) => pc('trava', x, y, w, h, {sem3d:true});
+    /* o muro em volta, com o vão da entrada embaixo */
+    pc('tapume', 16, 16, 1120, 14);
+    pc('tapume', 16, 16, 14, 740);
+    pc('tapume', 1122, 16, 14, 740);
+    pc('tapume', 16, 742, 490, 14);
+    pc('tapume', 646, 742, 490, 14);
+    /* o palco (16 × 8 m) com o grid, os dois telões e a grade da frente.
+       Não é bloqueio: a banda fica em cima dele; quem segura o povo é a
+       trava em volta e a grade */
+    pc('palco', 384, 70, 384, 192, {frente:'s', chao:true});
+    trava(384, 64, 384, 8); trava(378, 70, 8, 192); trava(768, 70, 8, 192); trava(384, 260, 384, 8);
+    pc('telao', 220, 150, 96, 90, {frente:'s'});
+    pc('telao', 836, 150, 96, 90, {frente:'s'});
+    pc('gradil', 360, 286, 432, 8);
+    /* a torre de som no meio da pista */
+    pc('torre-som', 546, 490, 60, 60, {frente:'n'});
+    /* as tendas dos bares, à esquerda, viradas pra pista */
+    for(const y of [300, 430, 560]) pc('tenda-bar', 30, y, 130, 110, {frente:'e'});
+    /* o camarote elevado, à direita: o deque a 3 m, as escadas do lado
+       da pista e o guarda-corpo (o bloqueio dele é a `trava`) */
+    pc('camarote-alto', 900, 300, 230, 380, {frente:'w', chao:true, vaos:[[-4.58 * K, -2.92 * K], [2.92 * K, 4.58 * K]]});
+    pc('escada', 852, 380, 48, 40, {frente:'w', chao:true});
+    pc('escada', 852, 560, 48, 40, {frente:'w', chao:true});
+    trava(900, 300, 8, 80); trava(900, 420, 8, 140); trava(900, 600, 8, 80);
+    trava(1122, 300, 8, 380); trava(900, 300, 230, 8); trava(900, 672, 230, 8);
+    trava(908, 486, 214, 8);
+    trava(852, 372, 48, 8); trava(852, 420, 48, 8);
+    trava(852, 552, 48, 8); trava(852, 600, 48, 8);
+    /* os banheiros químicos, os espetinhos, a portaria */
+    pc('banheiro-quimico', 930, 704, 200, 40, {frente:'n'});
+    pc('espetinho', 200, 660, 96, 44, {frente:'n'});
+    pc('espetinho', 700, 660, 96, 44, {frente:'n'});
+    pc('catraca', 530, 700, 28, 36, {frente:'n'});
+    pc('catraca', 594, 700, 28, 36, {frente:'n'});
+    pc('portico', 506, 736, 140, 10, {frente:'s', chao:true});
+    /* os postes, as mesas de plástico e as lixeiras */
+    for(const [x, y, giro] of [[40, 40, -0.8], [1100, 40, -2.4], [40, 716, 0.8], [860, 716, 2.4]])
+      pc('poste', x, y, 12, 12, {giro});
+    for(const [x, y] of [[330, 680], [430, 690], [812, 600]]) pc('mesa', x, y, 30, 30);
+    for(const [x, y] of [[176, 690], [500, 712], [652, 712], [840, 470]]) pc('lixeira', x, y, 16, 16);
+    /* a escala: tudo vezes K; o que é parede fina não fica mais fino que
+       a célula da malha (8 px), senão o povo vaza por ela */
+    const ek = v => Math.round(v * K);
+    for(const p of pecas){
+      p.x = ek(p.x); p.y = ek(p.y); p.w = ek(p.w); p.h = ek(p.h);
+      if(/^(trava|gradil|tapume)$/.test(p.tipo)){ p.w = Math.max(8, p.w); p.h = Math.max(8, p.h); }
+    }
+    const blocos = pecas.filter(p => !p.chao).map(p => ({x:p.x, y:p.y, w:p.w, h:p.h, tipo:p.tipo}));
+    /* o tablado da bateria é a peça do palco (4 × 3 m, em metros: não
+       encolhe), no meio dele e 1,2 m pra trás */
+    const PX = ek(384), PY = ek(70), PW = ek(384), PH = ek(192);
+    const alturas = [
+      {x:PX + PW / 2 - 48, y:PY + PH / 2 - 29 - 36, w:96, h:72, alt:2.2},   // o tablado da bateria
+      {x:PX, y:PY, w:PW, h:PH, alt:1.8},                                     // o palco
+      {x:ek(900), y:ek(300), w:ek(230), h:ek(380), alt:3},                   // o camarote
+      {x:ek(852), y:ek(380), w:ek(48), h:ek(40), alt:3, rampa:'x'},
+      {x:ek(852), y:ek(560), w:ek(48), h:ek(40), alt:3, rampa:'x'}
+    ];
+    const lugar = o => Object.assign({}, o, {x:ek(o.x), y:ek(o.y)});
+    const retangulo = b => ({rot:b.tipo, pontos:[[b.x, b.y], [b.x+b.w, b.y], [b.x+b.w, b.y+b.h], [b.x, b.y+b.h]]});
+    return montar({
+      id:'festa', nome:'Festa de aniversário', pintura:'festa', local:'Na festa de aniversário',
+      largura:FW, altura:FH, escala:K,
+      poligonos:{caminhavel:[{rot:'chão', pontos:[[0,0],[FW,0],[FW,FH],[0,FH]]}], bloqueio:blocos.map(retangulo)},
+      blocos, pecas, alturas, enfeites:[], varais:[], grades:[],
+      saida:{perto:'Sair da festa', longe:'Portaria (leve o líder)', feito:'a festa acabou',
+             dica:'Curta a festa. O discurso e o fim da festa ficam na faixa de cima.'},
+      pmPostos:[],
+      spawns:[
+        {id:'entrada', rot:'A DIRETORIA', lado:'mandante', x:576, y:690, jogador:true, entrada:'portaria'},
+        {id:'palco', rot:'A BANDA', lado:'mandante', x:576, y:220, guarda:true, entrada:'portaria'},
+        {id:'staff', rot:'QUEM TRABALHA', lado:'mandante', x:576, y:720, guarda:true, entrada:'portaria'},
+        {id:'pista1', rot:'NA PISTA', lado:'mandante', x:480, y:330, guarda:true, entrada:'portaria'},
+        {id:'pista2', rot:'NA PISTA', lado:'mandante', x:672, y:330, guarda:true, entrada:'portaria'},
+        {id:'pista3', rot:'NA PISTA', lado:'mandante', x:440, y:440, guarda:true, entrada:'portaria'},
+        {id:'pista4', rot:'NA PISTA', lado:'mandante', x:712, y:440, guarda:true, entrada:'portaria'},
+        {id:'pista5', rot:'NA PISTA', lado:'mandante', x:470, y:590, guarda:true, entrada:'portaria'},
+        {id:'pista6', rot:'NA PISTA', lado:'mandante', x:690, y:590, guarda:true, entrada:'portaria'},
+        {id:'bar1', rot:'NO BAR', lado:'mandante', x:180, y:350, guarda:true, entrada:'portaria'},
+        {id:'bar2', rot:'NO BAR', lado:'mandante', x:180, y:610, guarda:true, entrada:'portaria'},
+        {id:'cam-no', rot:'ALIADAS', lado:'mandante', x:265, y:380, guarda:true, entrada:'portaria'},
+        {id:'cam-so', rot:'ALIADAS', lado:'mandante', x:265, y:580, guarda:true, entrada:'portaria'},
+        {id:'cam-ne', rot:'CAMAROTE', lado:'mandante', x:1015, y:390, guarda:true, entrada:'portaria'},
+        {id:'cam-se', rot:'CAMAROTE', lado:'mandante', x:1015, y:590, guarda:true, entrada:'portaria'}
+      ].map(lugar),
+      entradas:[
+        {id:'portaria', rot:'PORTARIA', lado:'mandante', x:576, y:762, raio:40, dir:[0,1]}
+      ].map(lugar)
+    });
+  })();
+
   const cenas = {praca, rua, 'rua-media':ruaMedia, 'rua-nobre':ruaNobre, ...lojas,
                  bar, comercio, ct, 'casa-piscina':casaPiscina, subsede, ...sedes,
                  'treta-beco':tretaBeco, 'treta-galpao':tretaGalpao,
                  'treta-campo':tretaCampo,
                  'emb-posto':embPosto, 'emb-onibus':embOnibus,
                  'estadio-10':estadio10, 'estadio-20':estadio20,
-                 'estadio-40':estadio40, ...BAIRRO_CENAS};
+                 'estadio-40':estadio40, festa, ...BAIRRO_CENAS};
+  /* OS ESTÁDIOS LOW-POLY (dono, 14/11/2026: "cada estádio do jogo [...] as
+     cenas continuam ocorrendo vistas de cima, mas agora não mais numa
+     imagem e sim nesses estádios lowpoly"): cada estádio modelado é uma
+     cena de arquibancada própria — os bondes, os túneis, as divisórias da
+     visitante, os postos da PM e as faixas saem da ficha dele
+     (ferramentas/estadios/fichas.mjs); a foto e a máscara entram logo
+     abaixo, como em qualquer cena de foto. */
+  {
+    const LP = (typeof TO !== 'undefined' && TO.dados && TO.dados.estadiosLowPoly) || {};
+    for(const id in LP) cenas[id] = fazEstadio(Object.assign({id, largura: LP[id].largura || W, altura: LP[id].altura || H}, JSON.parse(JSON.stringify(LP[id].cena))));
+  }
 
   /* =======================================================
      AS RUAS EM 3D
@@ -1556,6 +1695,168 @@ TO.dados.cenas = (function(){
 
   return cenas;
 })();
+
+/* =========================================================
+   A SEDE COMO CENA (a invasão de sede, 23/11/2026)
+   O dono: "importe as sedes do antigo mapa 3d pra virar cenário de
+   briga" e, perguntado se a cena seria uma foto, "prefiro que seja o
+   modelo 3d vivo mesmo". A cena sai da planta da sede (js/sede3d.js,
+   `TO.diaJogo.plantaDaSede`): as paredes (com o vão das portas) e os
+   móveis que bloqueiam viram o bloqueio; os cômodos dão onde quem está
+   dentro fica; o armário das TOMADAS (o material dos rivais) é o alvo
+   de quem invade; o portão dá pra calçada e pra rua, que é por onde se
+   chega e por onde se foge. O desenho é o modelo vivo
+   (js/sede3d_cena.js), na cena dos bonecos.
+   `o`: {nivel, torcida (a dona da sede, no formato da sede3d), guardados,
+   noite}. Devolve a cena (e guarda em TO.dados.cenas['sede-cena']).
+   ========================================================= */
+TO.dados.cenaDaSede = function(o){
+  const P = TO.diaJogo && TO.diaJogo.plantaDaSede;
+  if(!P) return null;
+  const MUNDO = 34 / 1.75, K = 24 / MUNDO, CEL = 8;
+  /* O TAMANHO DE VERDADE (o dono, 23/11/2026: "voce ta distorcendo o
+     tamanho das sedes pra caber na cena. tem que preservar o tamanho de
+     cada uma"): o terreno que o mapa 3D (planta.html) dá pra cada nível,
+     medido lá — o nível 1 é o barracão de 250 × 180 do canto da quadra
+     (12,9 × 9,3 m), o 2 a fatia de 16,2 m, o 3 e o 4 o terreno de 22,1 m
+     e o 5 o quarteirão inteiro (30,6 m); o fundo é o da quadra, 12,8 m */
+  const TAM = {1:[250 / MUNDO, 180 / MUNDO], 2:[16.2, 12.8], 3:[22.1, 12.8], 4:[22.1, 12.8], 5:[30.6, 12.8]};
+  const nivel = Math.max(1, Math.min(5, Math.round(o.nivel || 1)));
+  const [Lm, Am] = TAM[nivel];
+  const sede = {area:{x0:0, x1:Lm * MUNDO, y0:0, y1:Am * MUNDO}, frente:'s', nivel, lado:'mandante',
+                torcida:o.torcida || null, guardados:o.guardados || null};
+  let r;
+  try{ r = P(sede); }catch(err){ console.error('a planta da sede:', err); return null; }
+  const pl = r.planta2d || [];
+  const bx1 = Math.max(...pl.map(p=>p.x1)), by1 = Math.max(...pl.map(p=>p.y1));
+  /* A CENA TEM TAMANHO FIXO (40 × 26,7 m, a régua da festa): a sede fica
+     no meio da quadra, do tamanho dela, com as casas dos vizinhos dos
+     lados e a calçada e a rua na frente — a de nível 1 aparece pequena e a
+     de nível 5 grande, como são. Nada estica pra encher a tela */
+  const W = 960, H = 640, RUA = 250;
+  const T = {w:bx1 * K, h:by1 * K};
+  const ML = Math.round((W - T.w) / 2), MT = Math.round(H - RUA - T.h);
+  T.x = ML; T.y = MT;
+  const tb = (x, z) => [ML + x * K, MT + z * K];
+  /* o bloqueio: parede (a de dentro, de 15 cm, engorda até a célula da
+     malha, senão o povo passa por ela) e móvel */
+  const blocos = [];
+  for(const p of pl){
+    if(p.tipo !== 'parede' && p.tipo !== 'movel') continue;
+    let x = ML + p.x0 * K, y = MT + p.y0 * K, w = (p.x1 - p.x0) * K, h = (p.y1 - p.y0) * K;
+    if(p.tipo === 'parede'){
+      if(w < CEL){ x -= (CEL - w) / 2; w = CEL; }
+      if(h < CEL){ y -= (CEL - h) / 2; h = CEL; }
+    }
+    blocos.push({x, y, w, h, tipo:p.tipo});
+  }
+  /* os vizinhos: dos lados e no fundo do terreno ninguém passa */
+  blocos.push({x:0, y:0, w:W, h:MT - 2, tipo:'vizinho'});
+  blocos.push({x:0, y:0, w:ML - 2, h:MT + T.h, tipo:'vizinho'});
+  blocos.push({x:ML + T.w + 2, y:0, w:W - ML - T.w - 2, h:MT + T.h, tipo:'vizinho'});
+  /* as casas dos vizinhos (o desenho): lotes de 8 a 10 m de frente dos
+     dois lados, do fundo da quadra até a calçada */
+  const vizinhos = [];
+  for(const [a, b, rumo] of [[0, ML - 2, -1], [ML + T.w + 2, W, 1]]){
+    let x = rumo < 0 ? b : a, i = 0;
+    while(rumo < 0 ? x > a + 40 : x < b - 40){
+      const larg = (8 + ((i * 7 + nivel * 3) % 5) * 0.5) * 24;
+      const x0 = rumo < 0 ? Math.max(a, x - larg) : x, x1 = rumo < 0 ? x : Math.min(b, x + larg);
+      vizinhos.push({x0, x1, y0:Math.max(0, MT - 120), y1:MT + T.h, i:i + (rumo > 0 ? 10 : 0)});
+      x = rumo < 0 ? x0 : x1; i++;
+    }
+  }
+  /* onde fica cada coisa */
+  const com = r.comodos || [];
+  const centro = c => tb((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2);
+  const patio = com.find(c=>c.tipo === 'patio' && !c.andar) || com[0];
+  /* (as salas de porta fechada ficam de fora: quem defende não nasce trancado) */
+  const outro = com.find(c=>!c.andar && c.tipo === 'bar') || patio;
+  const fundo = com.find(c=>!c.andar && c.tipo === 'presidencia') || outro;
+  const portao = (r.entradas && r.entradas.portao) ? tb(r.entradas.portao.x, r.entradas.portao.z) : [W / 2, MT + T.h];
+  /* o armário do alvo: o das tomadas (o material dos outros) ou, no furto,
+     o do patrimônio (o material da própria dona) */
+  const arm = (r.armarios || []).find(a=>a.tipo === (o.armario || 'tomadas')) || (r.armarios || []).find(a=>a.tipo === 'tomadas') || (r.armarios || [])[0];
+  const alvo = arm ? tb(arm.boca.x, arm.boca.z) : centro(outro);
+  /* quem chega nasce na calçada, longe da saída (a borda de baixo da rua) */
+  const yRua = MT + T.h + RUA * 0.3;
+  const [pcx, pcy] = centro(patio), [ocx, ocy] = centro(outro), [fcx, fcy] = centro(fundo);
+  /* os lugares de quem está dentro (sentado, no balcão, no churrasco): a vida da sede */
+  const lugares = (r.lugares || []).filter(l=>!l.andar).map(l=>{ const [x, y] = tb(l.x, l.z); return {x, y, gesto:l.gesto, sentado:l.sentado, rumo:l.rumo, comodo:l.comodo}; });
+  const retangulo = b => ({rot:b.tipo, pontos:[[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]]});
+  /* AS PORTAS DAS SALAS (o dono, 23/11/2026: "as portas dos compartimentos
+     da sede ficam fechadas e tem que ficar batendo até quebrar, igual
+     ocorre nas grades das arquibancadas, ou então pode jogar bomba que a
+     porta vai quebrar"): cada porta com nome (patrimônio, presidência,
+     academia...) é uma grade de um módulo só, fechando o vão. Na mão ela
+     aguenta uns segundos de pancada; a bomba que cai perto derruba
+     (`porta:true`, no combate) */
+  const grades = (r.portasSalas || []).map((p, i)=>{
+    const [ax, ay] = tb(p.de.x, p.de.z), [bx, by] = tb(p.ate.x, p.ate.z);
+    /* (a grade passa um pouco do vão dos dois lados, pra não sobrar fresta na parede engordada) */
+    const ux = bx - ax, uy = by - ay, n = Math.hypot(ux, uy) || 1, f = 3;
+    return {id:'porta:' + i, nome:p.nome, porta:true, modulos:1, vida:0.55,
+            de:{x:ax - ux / n * f, y:ay - uy / n * f}, ate:{x:bx + ux / n * f, y:by + uy / n * f},
+            espessura:Math.max(CEL, (p.esp || 0) * K)};
+  });
+  const D = {
+    id:'sede-cena', nome:'Sede', pintura:'sede-cena', local:'Na sede',
+    largura:W, altura:H, celula:CEL, imagem:null,
+    poligonos:{caminhavel:[{rot:'chão', pontos:[[0, 0], [W, 0], [W, H], [0, H]]}], bloqueio:blocos.map(retangulo)},
+    blocos, enfeites:[], varais:[], grades, pmPostos:[], portasQuebram:grades.length > 0,
+    sede, sedeNoTabuleiro:T, vizinhos, noite:!!o.noite, nivelSede:nivel, lugares,
+    /* o armário das tomadas: é a ele que quem invade vai */
+    armario:{x:alvo[0], y:alvo[1]},
+    /* a saída com o material: a rua. Quem chega nela com a peça na mão levou */
+    faixaAbrigo:{x:portao[0], y:H - 40, raio:36, encerra:true},
+    saida:{perto:'Sair pela rua', longe:'Rua (leve o líder)', feito:'saíram da sede', dica:'O material está no armário do patrimônio.'},
+    /* não tem "sair": quem defende ganharia escondido no fundo; quem invade sai com a peça */
+    semSaida:true, semRecuoPM:true,
+    /* a bomba de quem invade é pra arrombar porta, não pra jogar no povo
+       (sem isso, três bombas no pátio cheio decidiam a invasão sozinhas) */
+    bombaSoNaPorta:true,
+    /* QUEM INVADE NÃO FICA NA CALÇADA (dono, 23/11/2026): quem não vai no
+       armário marcha pra onde estão os de dentro (`marchaAoInimigo` só do
+       lado de quem invade); sem isto, na sede grande, ficavam parados na rua */
+    marchaAoInimigo:'visitante',
+    spawns:[
+      {id:'casa1', rot:'NO PÁTIO', lado:'mandante', x:Math.round(pcx), y:Math.round(pcy), guarda:true, entrada:'fundo'},
+      {id:'casa2', rot:'LÁ DENTRO', lado:'mandante', x:Math.round(ocx), y:Math.round(ocy), guarda:true, entrada:'fundo'},
+      {id:'rua1', rot:'NA RUA', lado:'visitante', x:Math.round(portao[0]), y:Math.round(yRua), jogador:true, entrada:'rua'}
+    ],
+    entradas:[
+      {id:'rua', rot:'A RUA', lado:'visitante', x:Math.round(portao[0]), y:H - 6, raio:30, dir:[0, 1]},
+      {id:'fundo', rot:'OS FUNDOS', lado:'mandante', x:Math.round(fcx), y:Math.round(fcy), raio:30, dir:[0, -1]}
+    ],
+    /* quem está dentro só levanta quando alguém passa pelo portão */
+    gatilho:{x:Math.round(portao[0]), y:Math.round(portao[1] - 20), raio:70, lado:'visitante', rot:'O PORTÃO',
+             espera:'a sede ainda não viu ninguém', aviso:'invadiram a sede!'}
+  };
+  /* A FURTIVA (a nossa invasão de madrugada, 23/11/2026): a sede escura,
+     ninguém de pé. O vigia cochila sentado perto do portão e os outros
+     dois dormem lá dentro; quem acorda a casa é o BARULHO (no combate,
+     `conferirBarulho`), não o portão. O cofre fica na presidência (sem
+     ela, no bar). A saída é a rua: o líder no portão encerra */
+  if(o.furtiva){
+    delete D.gatilho;
+    D.semSaida = false;
+    D.saida = {perto:'Sair pela rua', longe:'Rua (leve o líder)', feito:'saímos da sede', dica:'Pra sair, leve o líder até a rua.'};
+    const sentados = lugares.filter(l=>l.sentado);
+    const dist = (l, x, y) => Math.hypot(l.x - x, l.y - y);
+    const vig = sentados.slice().sort((a, b)=>dist(a, portao[0], portao[1]) - dist(b, portao[0], portao[1]))[0];
+    /* os outros dois dormem longe do portão, mas fora da presidência (o
+       cofre) e do patrimônio (o armário): na hospedagem, quando tem */
+    const fora = l => l !== vig && !['presidencia', 'patrimonio'].includes(l.comodo);
+    const longe = sentados.filter(fora).sort((a, b)=>(b.comodo === 'hospedagem') - (a.comodo === 'hospedagem') || dist(b, portao[0], portao[1]) - dist(a, portao[0], portao[1]));
+    const hosp = com.find(c=>!c.andar && c.tipo === 'hospedagem');
+    const sp = (l, dx) => l ? {x:l.x, y:l.y, rumo:l.rumo} : hosp ? (([x, y])=>({x:x + dx, y, rumo:0}))(centro(hosp)) : {x:pcx + dx, y:pcy - 40, rumo:0};
+    D.dormir = [sp(vig, 0), sp(longe[0], -18), sp(longe[1], 18)];
+    const pres = com.find(c=>!c.andar && c.tipo === 'presidencia') || com.find(c=>!c.andar && c.tipo === 'bar');
+    if(pres){ const [x, y] = centro(pres); D.cofre = {x, y}; }
+  }
+  TO.dados.cenas['sede-cena'] = D;
+  return D;
+};
 
 /* A cena da sede pelo NÍVEL (22/09/2026): `sede-1` a `sede-5`, e o
    nível 6 (o Complexo) usa a foto do 5 — decisão do dono, 10/09/2026.

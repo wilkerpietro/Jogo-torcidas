@@ -21252,6 +21252,1319 @@ listar como os próximos".
 seção em `docs/secoes/`. A sessão principal junta os ramos no do jogo, põe as seções aqui (`ferramentas/secao.py`), gera a página e carimba
 (`ferramentas/carimbo.sh`). Assim ninguém atropela ninguém nos arquivos que todos tocam.
 
+## Vila Belmiro: a segunda rodada das casas da cauda e das pontas (25/12/2026)
+
+**O pedido.** "Os arredores vão ser feitos agora na sessão que você criou de arredores": a Vila passou pra cá com a lista do que a foto mostrava e a cena ainda
+não tinha, em `CORRECOES.md` (apagado, porque foi todo feito).
+
+**O que mudou**, em umas 45 casas:
+- **O pé de pedra** de junta branca, os arcos largos abatidos e as árvores de folha miúda e copa rala.
+- **A cauda**: a árvore pendente da ponta, as palmeiras de 10 m, o portão preto da quina da Antônio Bento, os vazados de verdade no muro chapiscado, o canteiro baixo com a
+  árvore grande da casa amarela.
+- **Prédios com andar a mais**: o sobrado dos bares tem três andares e duas sacadas; o edifício creme da Delphin, quatro.
+- **A treliça de madeira** correndo em cima das duas casinhas da Antônio Carlos, e a lanchonete da esquina (203) com o térreo recuado atrás da mureta vermelha.
+- **Na calçada**: postes, árvores e canteiros que faltavam.
+
+**No cardápio**: `vazados` no muro (o vão de cobogó no muro liso) e `barra` (a grossura da barra do portão).
+
+**Conferido**
+- As fichas montam todas. Fora as duas fachadas do próprio estádio, que se encontram no canto, sobram só encostos de menos de 5 m² entre telhados vizinhos.
+- As vistas da rua foram olhadas casa por casa contra a lista. As fotos não estão nesta máquina: a comparação lado a lado com elas não foi refeita.
+- A cena de dentro foi assada de novo depois que a ficha andou, e o estádio está no lugar.
+- No jogo, 0 com falha: 124 de 124 da Torcida Jovem, 30 de 30 da Sangue Jovem e 10 de 11 da visitante.
+
+## Almeidão pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 24º da lista dos 31 estádios das fotos do dono.
+
+**O que estava errado.** A lateral da cobertura era um lance só. São dois: o de baixo, de concreto, e o de cima, das cadeiras, que acaba em dois cortes
+retos. A cobertura cobria um pedaço grande demais, e a fachada era lisa.
+
+**O que mudou.**
+- O contorno foi medido ponto a ponto no satélite de 8 px/m, com o meio do campo em (1,2; -1,85) do contorno do mapa. As divisas, as bocas, a vala do
+  meio, a faixa rebaixada e as passarelas por cima do fosso estão nos lugares do satélite.
+- As cadeiras de cima são em blocos amarelos e verdes separados por concreto (internas 3, 4 e 6). A ponta da direita é só degrau.
+- A cobertura escura tem 14 gomos com uma lâmina clara entre um e outro.
+- A fachada da cobertura: os pilares curvos que abrem pra fora, os quebra-sóis cortados em arco e a placa com o nome do estádio (externa 4).
+- Os fundos de grama, com a trilha escura, os tocos dos pilares e os contrafortes do muro. As três torres de concreto com os pratos redondos.
+- O concreto continua igual nas duas laterais, como o dono corrigiu.
+
+**As três entradas** (leitura minha): casa 1 em (-14; 118), na frente da fachada; casa 2 em (98; 78); visitante em (-86; -82), pelo estacionamento.
+
+**Fotos descartadas.** A externa 2 é uma imagem gerada por computador, de outro estádio. A externa 3 mostra uma pintura antiga e a interna 5 tem cadeiras
+azuis antigas: só a estrutura foi usada. A externa 1 é de um dia de show. A interna 2 não tinha foto na página.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas saem da sombra no satélite e das fotos: são estimadas. O lance de cima, debaixo da laje, é estimado na fundura.
+
+## Amigão pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 25º da lista dos 31 estádios das fotos do dono.
+
+**Como foi medido.** Satélite de 8 px/m, com o meio do campo em (3,3; 5,2) do contorno do mapa. O pé e o alto das quatro torres de luz mostraram a
+inclinação da imagem (0,27 m pra esquerda e 0,2 m pra baixo por metro de altura); desfeita, os dois muros dos fundos ficam à mesma distância do campo.
+
+**O que mudou.**
+- A lateral da cobertura tem dois lances, como no Almeidão. O de cima vai de u -67 a 72: a metade da direita debaixo da laje escura de 9 gomos, com
+  cadeiras em blocos de cor, e a da esquerda descoberta. A lateral de cima continua um lance só, como o dono explicou.
+- As escadas brancas largas, uma boca no meio de cada vão, a meia escada branca por cima dela, a vala do meio e as passarelas do fosso, nos lugares.
+- A fachada da cobertura: os pilares curvos, os quebra-sóis, os arcos de baixo e a parede grande que fecha a ponta (externa 2).
+- Os fundos de terra e mato, com o caminho claro, os tocos, a casa branca e o muro. As quatro torres brancas com o anel de refletores.
+
+**As três entradas** (leitura minha): casa 1 em (34; -122), na frente da fachada; casa 2 em (-84; -84); visitante em (-72; 90).
+
+**Fotos descartadas.** A externa 1 é o estádio antigo (o dono avisou). A externa 5 é o Almeidão: a placa da foto diz "José Américo de Almeida Filho".
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. As cores dos blocos de cadeira vêm da interna 1 (amarelo, verde, azul e vermelho); nas internas 2 e 3 só dá pra
+ver as azuis. Os losangos do muro ficaram, pela foto que o dono mandou em 17/11; na externa 3 o muro aparece branco.
+
+## Arena das Dunas com o rumo certo e as pétalas pelas fotos (25/12/2026)
+
+**O pedido.** O 23º da lista dos 31 estádios das fotos do dono.
+
+**O rumo estava errado.** No quadro da ficha antiga (174,4 graus), as linhas do gramado aparecem tortas 4,3 graus no satélite de 8 px/m. O rumo do campo
+é 170,1, e o meio dele, -5,8268089, -35,2124078. No quadro novo as linhas ficam retas, e o círculo, no meio.
+
+**O que mudou.**
+- O anel de baixo tem frentes diferentes: 71 m do meio no norte, 64,7 no sul, 47,5 nas laterais, com o canto chanfrado. Ganhou os dois túneis grandes
+  das quinas do sul e as plataformas brancas ao pé das escadas. As bocas no meio do lance saíram: as fotos não mostram nenhuma.
+- As pétalas subiam pouco e faziam um arco redondo. Nas fotos a parede sobe quase em pé do pódio e a casca vai subindo até a boca. As duas do norte
+  passaram de 17 pra 22 m. As fendas saíram do raio: começam num ângulo na boca e acabam noutro no pódio (`angulosFora`, chave nova e opcional).
+- As escadas das fendas, as rampas largas do pódio pro chão e as guaritas brancas saíram do satélite, uma a uma.
+- Os telões foram pros cantos do sul, debaixo das pétalas. Em volta, as avenidas, a passarela amarela e as palmeiras.
+
+**As três entradas** (`entradas`, na ficha; leitura minha): casa 1 em (-147; 40), atrás do gol do norte; casa 2 em (0; 130), no meio do leste; visitante
+em (153; 0), atrás do gol do sul.
+
+**Fotos.** A externa 4 é uma maquete: serviu só pra ver a forma das pétalas. As internas 1 e 6 não abriram. A interna 5 é da obra (sem o forro).
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas, e o anel de cima, debaixo das pétalas, o satélite não mostra. O forro das pétalas sai mais escuro que nas fotos.
+Pra sessão dos arredores: a cena de fora usa o rumo antigo e precisa ser regravada.
+
+## Arruda pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** "voce vai iniciar sem parar os trabalhos em cada um desses estádios [...] modelar a parte interna, fachada e arredores com a máxima
+precisão". É o 20º da lista. A ficha saiu de dentro do `fichas.mjs` e virou `fichas/estadio-arruda.mjs`.
+
+**Como foi medido.** Satélite de 8 px/m no quadro da ficha, lado por lado com grade de 5 m. As quatro torres de luz mostraram quanto a imagem é
+oblíqua: o que é alto aparece 0,24 m mais pra baixo e 0,11 m mais pra direita por metro de altura. Cada ponto da ficha leva a altura dele e é corrigido.
+
+**O que mudou.**
+- O andar de baixo tem 9 a 11 m de fundura e abre pra 21 m na social, com o fosso largo na frente dela.
+- O andar de cima tem os dois degraus nos lugares do satélite (no leste, em u -15, e no norte, em v 16). Antes eram cinco degraus iguais. Do lado do
+  canal ele chega a uns 28 m, e acaba em corte reto dos dois lados da social.
+- A pintura tricolor é a do satélite, polígono por polígono, nos dois andares. As escadas, as bocas e as passagens pro gramado foram medidas uma a uma.
+- A social: o banco vermelho em trechos vivos e desbotados, a circulação, as cadeiras e a laje de concreto com as vigas claras.
+- Em volta do campo, o gramado de quinas cortadas, a faixa de terra, o piso verde-água e os bancos vermelhos.
+- A fachada: os pórticos de concreto com a perna inclinada do lado do canal, a social com as faixas brancas entre os pilares e as caixas das
+  entradas, os letreiros "SANTA CRUZ" e "ESTÁDIO JOSÉ DO REGO MACIEL" e as quatro torres de treliça.
+
+**Fotos descartadas.** Externa 2, externa 6 e interna 6: servem pra estrutura, mas a pintura de losangos é antiga. A interna 3 é montagem. A interna 5
+é um pedaço quebrado da social, sem vista do estádio. Os patrocínios das fotos não entram.
+
+**No gerador** (chaves opcionais): `pintaEm` (pinta pelo ponto em metros), `fundoLaje` (a laje inclinada por baixo do lance), `laminas` (pórticos e
+mãos-francesas), `galerias` em lista e `normal` da cobertura com beira medida em pontos. As réguas ficam em `ferramentas/estadios/medir.mjs`.
+O Mangueirão e a Fonte Nova, assados antes e depois, saíram iguais byte por byte.
+
+**Conferido.** Assado: chão um só, marcadores na ilha maior, túnel ao alcance dos dois, nenhum bonde na beira. Teste das cenas com 0 falha, dentro e nos
+arredores.
+
+**O que falta.** As alturas são estimadas pelas fotos. O fundo das cadeiras debaixo da laje e a cor de cada bloco de cadeiras da social de cima também.
+O escudo do leste sai simplificado. A fachada foi feita só pelas fotos aéreas, sem o Street View (a cota do dia tinha acabado).
+Pra sessão dos arredores: a cena de fora ainda é a imagem assada com a ficha velha; vale regravar.
+
+## Canindé medido no satélite de perto (25/12/2026)
+
+**O pedido.** O 30º da lista dos 31 estádios das fotos do dono.
+
+**O que estava errado.** O campo estava 1,1 grau torto e fora do centro. O anel de baixo era um desenho em cada lado; no satélite, é um corredor amarelo só,
+que dá a volta inteira, com uma meia-lua de cadeiras na frente de cada lateral e a faixa pintada atrás.
+
+**O que mudou.**
+- O rumo é 334,8 e o meio do campo, -23,5205222, -46,6187044. Todos os contornos foram medidos de novo, ponto a ponto, a 8 px/m.
+- As duas meias-luas, os panos verdes e vermelhos da faixa com as escadas amarelas nas divisas e as oito bocas nos lugares.
+- O lance alto com o LUSA, que passa do telhado nas duas pontas, e a faixa das cabines atrás.
+- O telhado em 14 panos, com a viga entre um e outro. Eram 13.
+- As quatro torres em L, com o braço virado pro campo e as listras da Portuguesa. Eram caixas retas.
+- Por fora, as costelas de concreto debaixo da arquibancada e o muro vermelho das salas do lado da Marginal.
+
+**As três entradas** (leitura minha): casa 1 em (-92; -16), o pátio da esquerda; casa 2 em (40; -74), o pátio da Marginal; visitante em (93; 16).
+
+**Fotos.** A interna 1 é a maquete do estádio novo: descartada. A externa 4 repete a 3. A externa 1 é de antes da pintura de hoje. As externas 2 e 6 e as
+internas 2 e 3 não abriram. As propagandas e a faixa da torcida não entram.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Só as divisas do U, do S e do A aparecem em foto; a do L é estimada, porque o telhado a esconde.
+
+## Castelão de São Luís pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 26º da lista dos 31 estádios das fotos do dono. A ficha antiga tinha sido feita sem foto nenhuma.
+
+**O que estava errado.** A lateral de cima era concreto liso: no satélite ela estava coberta por lonas de um evento, com um palco no gramado. Nas fotos é
+arquibancada de cadeiras creme, com escadas azuis. A marquise era um anel único da mesma altura.
+
+**O que mudou.**
+- O contorno foi medido no satélite de 8 px/m, com a inclinação da imagem desfeita (0,25 m pra esquerda por metro de altura).
+- As curvas azuis e a lateral creme num lance só, até o muro de trás. A lateral de baixo em dois lances: o vermelho, de escadas amarelas, e o creme, com
+  as cabines de vidro atrás.
+- As duas entradas largas e a vala do meio da lateral de cima, e as passarelas por cima do fosso.
+- A marquise em quatro peças: estreita em cima, larga nas curvas e, embaixo, mais larga e mais alta, com as nervuras claras.
+- Por fora, os pilares inclinados e as duas torres de luz de dois fustes. A pista é azul, como nas fotos mais novas.
+
+**As três entradas** (leitura minha): casa 1 em (-148; 0); casa 2 em (0; -136), na entrada principal; visitante em (148; 0).
+
+**Fotos.** A externa 1 e as internas 1, 2, 3 e 6 são de antes da pista azul: serviram pra estrutura e pras cores das cadeiras. A externa 2, da
+Wikimedia, recusou o pedido (429). O palco, as tendas e as lonas do satélite não entram.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas, a fundura dos lances debaixo da marquise e o lugar das bocas da lateral de cima são estimados.
+
+## Curuzu, a casa do Paysandu (25/12/2026)
+
+**O pedido.** O 28º da lista dos 31 estádios das fotos do dono. Não tinha ficha: a de agora é nova (`fichas/estadio-curuzu.mjs`).
+
+**O clube na casa dele.** O Paysandu é o primeiro dos `clubes` da ficha, então o jogo já abre a Curuzu quando ele manda. O Re-Pa continua no Mangueirão,
+que tem cena própria. O estádio escrito nos dados do clube ainda é "Mangueirao", com 53 mil lugares.
+
+**Como foi medido.** Satélite de 8 px/m, nítido e quase a prumo. Meio do campo em -1,4440586, -48,4628971, rumo 33,3.
+
+**O que foi modelado.**
+- A coberta da avenida: 18 blocos de cadeira brancos e azuis com PAYSANDU S C, uma letra por bloco, as escadas amarelas, o andar de salas embaixo e o
+  telhado de zinco com os pilares passando.
+- A arquibancada maior, de 20 m de degrau azul, com o prédio das cabines por cima da parte de trás, as duas bocas e o nome no muro.
+- As duas de trás dos gols, com o portão no meio e as listras brancas; na da direita, os dois escudos brancos.
+- O vidro em cima da mureta azul em volta do gramado, os bancos, o pátio do canto e as torres de luz.
+
+**As três entradas** (leitura minha): casa 1 em (72; -42), o portão do pátio; casa 2 em (68; 52), a esquina da avenida; visitante em (-71; 0).
+
+**Fotos.** A externa 4 (403) e a externa 3 não abriram. A interna 1 é mais velha (sem o PAYSANDU nas cadeiras).
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores. Os arredores são os padrão, provisórios, pra chegada funcionar.
+
+**O que falta.** A parede de fora é estimada: não há foto da rua, fica pro Street View. As alturas e os lugares das torcidas também são estimados. Os dois
+blocos sem letra entre o U, o S e o C saíram das internas 4 e 6, meio tapadas.
+
+**Pedidos.** À sessão do motor: decidir o nome do estádio e a capacidade do Paysandu nos dados. À dos arredores: a Curuzu entra na fila.
+
+## Estádio da Colina pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 29º da lista dos 31 estádios das fotos do dono.
+
+**O que mudou.**
+- O meio do campo e cada lado foram medidos de novo no satélite de 8 px/m: as escadas azuis, as duas bocas, os fundos de 15 m, a lateral da avenida.
+- A lateral da avenida fica em cima de um muro de mais de 3 m, com as quatro escadas em pirâmide e o painel branco no meio (internas 2 e 4). Antes eram
+  três caixas brancas.
+- A do oeste ganhou as quatro escadinhas pro gramado, os bancos, a tribuna fechada por grades e o anexo azul de teto curvo atrás.
+- A fachada: a faixa azul em cima do vidro escuro entre pilares brancos nos dois fundos; na avenida, os pilares inclinados, as telas pretas e o painel
+  ESTÁDIO ISMAEL BENIGNO em cima da entrada; as torres azuis das pontas.
+- As torres de luz são quadros largos de treliça azul.
+- O lado sul é mesmo arquibancada: as externas 2 e 3 confirmam a leitura que eu tinha feito.
+
+**As três entradas** (leitura minha): casa 1 em (-5; -54), a entrada do painel; casa 2 em (-80; -46), a torre do estacionamento; visitante em (80; 0).
+
+**Fotos.** As seis externas e três internas valem. A interna 1, da Wikimedia, recusou o pedido (429). O emblema de evento da externa 4 não entra.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas, os cantos de cima e o tamanho do anexo são estimados.
+
+## Frasqueirão pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 22º da lista dos 31 estádios das fotos do dono. E, no meio do trabalho: "Você já faz as marcações das 3 entradas e avisa a sessão dos
+arredores que esse estádio tá pronto pros arredores serem modelados". Vale pra este e pros próximos.
+
+**Como foi medido.** Satélite de 8 px/m. O meio do campo fica em (1,3; 1,1) do contorno do mapa. A imagem é bem oblíqua: o que é alto anda 0,42 m pra
+direita por metro, e por isso as duas arquibancadas dos gols pareciam ter 13 e 24 m de fundura. Desfeito isso, têm 18 e 20 m.
+
+**O que mudou.**
+- A pintura é a de 2025 e 2026: degraus pretos, escadas listradas, muro branco no alto. Antes eram brancos com uma faixa preta.
+- O escudo na lateral, o "ABC F.C." na mancha branca atrás do gol da direita e a cabeça do elefante atrás do da esquerda, traçados nas fotos.
+- A principal: as cadeiras brancas até a ponta da direita, a ponta da esquerda preta, as duas bocas, o prédio dos camarotes com "O MAIOR CAMPEÃO DO
+  MUNDO" e a cobertura inclinada com os braços de treliça. O prédio fica fora do meio (de u -30 a 36).
+- A fachada: a torre preta com o escudo, os painéis lisos, sem marca, e as lâminas curvas pretas e brancas.
+- As quatro torres de luz de poste duplo.
+
+**As três entradas** (`entradas`, na ficha): casa 1, a lateral do escudo, em (-44; 66); casa 2, o portão A com a bilheteria, em (-72; -56);
+visitante, o portão do outro canto da avenida, em (78; -56). São leitura do satélite e das fotos: nenhuma fonte diz qual portão é da visitante.
+
+**Fotos.** A externa 1 não abriu (404); a externa 2 e a interna 1, da Wikimedia, recusaram o pedido (429). O elefante é de 2023, e não tenho foto mais
+nova daquele lado. As placas saem lisas.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas; o elefante é uma aproximação; a fachada foi feita sem o Street View.
+
+## Ilha do Retiro pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 21º da lista dos 31 estádios das fotos do dono. A ficha saiu de dentro do `fichas.mjs` e virou `fichas/estadio-ilha-do-retiro.mjs`.
+
+**Como foi medido.** Satélite de 8 px/m, lado por lado, com grade de 5 m. O meio do campo de verdade fica 2,8 m pra baixo e 0,4 m pra esquerda do ponto
+do mapa, e a ficha é centrada nele.
+
+**O que mudou.**
+- Cada lado tem o contorno, as escadas, as bocas e as valas pro gramado medidos: a Sede e a visitante com 26 m de fundura e as listras na largura certa,
+  as duas curvas baixas (a da direita toda preta) e a descoberta com o pedaço fundo de u -43 a 44,5.
+- A coberta: o andar de baixo vermelho, a mureta preta com a frase, o S P O R T de cadeiras com uma letra por bloco, os dois andares de camarotes com a
+  cabine amarela, e a laje de concreto com as vigas nos lugares do satélite, a testeira vermelha e os refletores.
+- O canto da visitante ganhou a telha clara pendurada nas sete treliças brancas, que não existia.
+- O tapete rubro-negro atrás do gol da Sede, o piso verde em volta do campo e a grama no recorte certo.
+- A fachada: os pisos de concreto com pilares na coberta, o muro cinza com a faixa vermelha na descoberta e as listras na visitante.
+- As escadas são amarelas por inteiro (`corEspelhoEscada`, chave nova e opcional do gerador).
+
+**Fotos.** As externas 2, 3 e 5 têm o quadriculado antigo: serviram pra estrutura. A interna 2 não abriu. A pintura segue o satélite, a interna 3 e a
+externa 6. Os patrocínios não entram.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha. Mangueirão e Maracanã, assados com o gerador de antes e o de agora, saíram iguais.
+
+**O que falta.** As alturas são estimadas. Pilares das letras: a posição de cada bloco do S P O R T foi centrada no campo (a laje tapa no satélite).
+A fachada foi feita sem o Street View. Os escudos do gramado saem simplificados.
+
+**Pedido à sessão dos arredores.** No `ajusteArredores` da Ilha, pôr `meioDoCampo: [-0.4, 2.8]` (como nos Aflitos) e regravar a cena de fora.
+
+## Mangueirão com as laterais no lugar e as aletas de verdade (25/12/2026)
+
+**O pedido.** O 27º da lista dos 31 estádios das fotos do dono.
+
+**O que estava errado.** O satélite que a ficha antiga usou era escuro, e as medidas das laterais saíram das fileiras contadas. No satélite novo (8 px/m,
+quase a prumo) a arquibancada e a cobertura das laterais ficam de 8 a 10 m mais longe do campo.
+
+**O que mudou.**
+- O meio do campo fica 3,8 m acima do contorno do mapa, e o estádio é simétrico em volta dele.
+- A mureta passou de 52 pra 60,5 m do meio nas laterais; a laje de concreto começa a 72,5 m, com a faixa branca de 11 m na frente dela; a beira de fora
+  fica a 119 m nas laterais e 118,5 nas pontas (eu tinha 112 e 128).
+- As aletas brancas passam uns 12 m da beira, com a coluna fina descendo da ponta (externas 3 e 6). São quatro treliças em cada lateral, não três.
+- As placas solares são uma tira em cada gomo, não uma faixa corrida em volta.
+- As duas rampas curvas de fora do anel, a pista e os bancos no lugar.
+- Ficou como o dono aprovou em novembro: a bandeira do Pará, a estrela, os blocos do lance de cima e as galerias da fachada.
+
+**As entradas** são as que o dono marcou na prancheta: duas do Remo, duas do Paysandu e a da visitante de cada um.
+
+**Fotos descartadas.** A externa 4 é o estádio de antes da reforma (pista azul). A externa 6 é da obra: serviu pras aletas e colunas. A externa 2 mostra
+mais o ginásio vizinho.
+
+**Conferido.** Assado sem alerta, teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A malha de tubos que liga a primeira treliça às aletas vizinhas não foi feita.
+
+**Pedido à sessão dos arredores.** No `ajusteArredores` do Mangueirão, `meioDoCampo: [0, 3.8]`, e regravar a cena de fora.
+
+## Nilton Santos pelo satélite de perto e pelas fotos (25/12/2026)
+
+**O pedido.** Os estádios de ficha genérica, começando pelos clubes das Séries A e B. Este é o do Botafogo.
+
+**O que mudou.**
+- **O pátio entre a pista e os degraus.** Nas laterais são 23 m (a ficha tinha as arquibancadas coladas na pista). O satélite com a sombra clareada mostra a
+  primeira fileira. Embaixo fica o retângulo azul dos saltos; em cima, os bancos.
+- **A pista** com as nove raias na medida, os bolsos azuis, a grama sintética e o escudo de 15 m atrás de cada gol (era um quadrado preto).
+- **Os escudos das cadeiras** são escudos com a estrela dentro (eram estrelas soltas), nos dois laterais de cima.
+- **Os fundos** acabam baixos, como nas fotos: por cima deles se vê a cidade.
+- **Os quatro arcos** são retos em planta e soltam as escoras em V pra dentro e pra fora do telhado (estavam tombados pra dentro).
+- **A fachada**, que era uma parede lisa: as galerias abertas de concreto, seis andares nos laterais e quatro nas pontas, as costelas e o térreo de janelinhas. As
+  duas rampas redondas do oeste com o prédio no meio e as duas compridas das pontas, em anéis empilhados.
+
+**No gerador**, uma chave nova e opcional: `arcos.escoras` (as pernas em V). Sem ela nada muda: o Barradão e a Arena MRV, assados com o gerador de antes e com o
+de agora, saem iguais byte a byte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga.
+
+**Pra sessão dos arredores.** O meio do campo cai em (2,3; -14,1) do contorno do mapa, bem mais que nos outros: o `ajusteArredores` precisa de
+`meioDoCampo: [2.3, -14.1]`. As entradas são as que o dono marcou.
+
+## São Januário pelas fotos do dono e pelo satélite de perto (25/12/2026)
+
+**O pedido.** Depois dos 31 da lista, os de ficha genérica, começando pelos clubes das Séries A e B. O primeiro é o do Vasco. No meio do trabalho o dono mandou
+quatro fotos: a fachada de cima e de frente, a "arquibancada atrás do gol" e a "arquibancada social".
+
+**O que mudou.**
+- O rumo do campo é 168,8 (a ficha tinha 168,2) e o meio dele cai em (0,6; -2,8) do contorno do mapa.
+- **A reta**: o VASCO letra por letra, medido no satélite (65 m), o triângulo branco que vem da curva, as quatro bocas, a vala da saída no meio, a grade da
+  visitante na diagonal, as cabines, a fila de placas e o pórtico de luz de três pernas, que não existia.
+- **A curva**: preta do lado da social, branca no meio, a Cruz de Malta em cima do portão e a faixa preta do alto, da cruz até a vala. O satélite é de antes
+  dessa faixa: valeu a foto do dono. Atrás, os camarotes de arco com o cobogó e a laje que sobe pro campo.
+- **A social**: ✠ C ✠ R, a tribuna, V ✠ G ✠, com a cruz vermelha no quadro branco e o fundo escuro; em cima, o xadrez, os pilares creme e a testeira vermelha.
+  O letreiro que a ficha tinha na testeira saiu: na foto do dono ela é lisa.
+- **A fachada de 1927**, que era uma caixa: o corpo do meio com o arco, a sacada, o azulejo com o escudo e as volutas, os dois flancos, as alas de janela em
+  arco com o azulejo embaixo e a galeria de telha vermelha.
+- Os fundos da reta são pórticos abertos em dois andares; a curva tem a barra branca no alto e o vão escuro.
+
+**Fotos.** As do dono valem primeiro. De imprensa, no rascunho: a reta de frente, a curva e a social do gramado, duas aéreas e a fachada. Uma "fachada" branca
+de arcos, achada num site, é imagem inventada e foi descartada. As propagandas não entram.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas saíram da perspectiva das fotos; as pontas da fachada ficam atrás das árvores. A cena de fora ainda é a da ficha antiga.
+
+**Pra sessão dos arredores.** O `ajusteArredores` precisa de `meioDoCampo: [0.6, -2.8]`. As entradas são as que o dono marcou.
+
+## Serrinha, a casa do Goiás, nova (25/12/2026)
+
+**O pedido.** "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora". O Goiás era o único sem ficha própria.
+
+**O que entrou.** `ferramentas/estadios/fichas/estadio-serrinha.mjs`, medida no satélite de 8 px/m e em cinco fotos de imprensa (uma de drone).
+- As cadeiras em dois andares, salpicadas de três verdes; o de cima dobra a quina em 45 graus e acaba virado pro tobogã. A cobertura em balanço com 16
+  pilares, a passarela dos refletores e as placas solares em cima.
+- O tobogã verde de 27 por 78 m, com as quatro escadas, a grade do meio, as duas bocas e o letreiro do muro.
+- A geral verde de baixo, com o prédio da tribuna no meio e a tenda.
+- O telão, os painéis pretos e a sede de testeira verde.
+- Em volta, os prédios altos do bairro.
+
+**O Serra Dourada** ficou com `clubes: []`: a ficha e a cena continuam, mas nenhum clube abre mais ele. O jogo agora abre a Serrinha pro Goiás, o OBA pro Vila
+Nova e o Antônio Accioly pro Atlético (conferido com a mesma regra do jogo).
+
+**As três entradas** (leitura minha, pelos portões que a imprensa lista): casa 1 em (92; -47), o tobogã; casa 2 em (84; 52), as cadeiras; visitante em
+(-104; -43), a avenida. Os setores das torcidas também são escolha minha: a Força Jovem no tobogã, a visitante na ponta da geral.
+
+**Conferido.** Assado sem nenhum alerta, dentro e fora ("caminho até o portão: todos"); teste das cenas com 0 falha, 123 de 123 da casa entraram.
+
+**O que falta.** As alturas, a frente da tribuna e a parede de fora do leste são estimadas. Os arredores são os padrão, à espera da sessão dos arredores.
+
+## Ulrico Mursa pelas fotos e pelo satélite de perto (25/12/2026)
+
+**O pedido.** O 31º e último da lista dos estádios das fotos do dono.
+
+**O que mudou.**
+- O rumo do campo é 55,3 (a ficha tinha 56,7), e cada lado foi medido de novo no satélite de 8 px/m.
+- A arquibancada da avenida tem listras deitadas, verdes e vermelhas, uma por grupo de fileiras (satélite e interna 3). A ficha tinha blocos lado a lado,
+  que são a pintura velha (interna 6). Ganhou a cabine vermelha do meio, que não existia, e o muro alto com o nome do clube.
+- A baixinha de trás do gol da esquerda: listras vermelha, verde e vermelha, as escadas brancas e o placar no muro verde do canto.
+- A social: a laje de testeira vermelha em onze vãos, a fila de pilares no meio das cadeiras, a parede vermelha com os cobogós e o andar branco das salas.
+- Atrás do gol da direita não há degrau: é um piso plano, cheio de gente em pé na foto de drone.
+- O prédio da entrada, vermelho em cima e verde embaixo, e as quatro torres verdes.
+
+**As três entradas** (leitura minha): casa 1 em (60; -48), o prédio da entrada; casa 2 em (66; 38), o estacionamento; visitante em (40; -52). Os setores
+das torcidas são os que o dono disse em 15/11/2026.
+
+**Fotos.** A interna 6 e a interna 2 são mais velhas: valem pra estrutura. Na externa 3 aparece uma pessoa: só o prédio foi usado. A externa 1, as internas
+1, 4 e 5 não abriram. As propagandas não entram.
+
+**Conferido.** Chão um só, marcadores todos dentro, os dois túneis ao alcance, teste das cenas com 0 falha, dentro e nos arredores.
+
+**Um alerta que ficou:** "bonde na beira do lance: mandante1 (1,0 m)"; o assador pede 1,5 m. A arquibancada de trás do gol tem só 3,9 m de fundo, e com
+14 alturas testadas (de 0,4 a 1) o melhor é 1,0 m. Na cena de antes era -0,2 m. Pra calar o alerta seria preciso alargar o lance além do medido ou tirar
+a Força Rubro Verde do lugar que o dono disse; não fiz nenhum dos dois. O teste da cena do estádio passou com os 20 da Força no setor, sem falha nem alerta.
+
+**O que falta.** As alturas, as divisas dos blocos da social e o que há atrás dela são estimados.
+
+## Goiânia: cada clube no seu estádio (25/12/2026)
+
+**O pedido.** "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora".
+
+**Como fica nas fichas.** O Serra Dourada saiu da fila e não vai ser refeito. O Vila Nova já tem o OBA e o Atlético o Antônio Accioly. A do Goiás é a
+Serrinha, feita no mesmo dia (`estadio-serrinha.md`). O Serra Dourada ficou sem clube nenhum: a cena continua no jogo, mas ninguém a abre.
+
+**Pra sessão do motor.** Em `dados/estadios.js` e `dados/times.js` (e no que o jogo da cena copia deles), Goiás e Vila Nova ainda mandam no Serra Dourada. Falta
+passar o Vila Nova pro OBA e o Goiás pra Serrinha, com o nome e a capacidade de cada um (a imprensa dá 14.525 lugares à Serrinha).
+
+## A borda fechada com cavaletes e grades, e a rua mais cheia (dono, 25/12/2026)
+
+**O pedido.** "Avise a sessão principal que todas as cenas terão cavaletes e grades que limitarão as cenas nas respectivas bordas pro jogador entender que dali não passa. Crie mais
+variedade de ambientes na rua como mais barracas, mais artefatos de praça, mais artefatos urbanos no geral."
+
+**A borda** (`ferramentas/blender/ambiente.py`, `fechar_bordas`). O programa lê onde se anda e fecha cada trecho que chega na beira do tabuleiro. Na boca de rua: barreira laranja e branca,
+cavalete, gradil e a placa RUA FECHADA no meio. Na beira comprida (praça, parque): gradil com um cavalete de placa a cada cinco módulos. A fila fica a 85 cm da beira, pra aparecer também
+na foto de cima, e bloqueia. O ponto de fuga continua na frente dela: quem corre some na ponta da rua, como antes.
+
+**Sem parede invisível no meio.** A briga pequena na rua do parque (`bairro-m1-rua`) e no barzinho do society (`bairro-n3-bar`) usava um pedaço fechado da cena, sem nada mostrando o limite. Agora
+usa a cena inteira.
+
+**46 peças novas** (`ferramentas/modelos/urbano.py`; o catálogo passou de 81 pra 127):
+- barracas de frutas, pastel, churros, coco, milho, açaí, flores, capinha de celular e brinquedos; banca de jornal, chaveiro, bicicleta de café;
+- praça: banco de madeira, mesa de xadrez, mesa de pingue-pongue, busto, relógio, bebedouro, bicicletário, canteiro, vaso, lixeiras de reciclagem, pergolado, palquinho;
+- rua: contêiner de lixo, hidrante, caixa de correio, armário de telefonia com cartaz, placas, semáforo, ponto de táxi, carroça de papelão, carrinho de mão, obra na calçada, sofá e
+  geladeira largados, pneus, cachorro caramelo, cadeiras na calçada, frades, placa de vende-se, capelinha.
+
+**Quem distribui** (`mobiliar`): encosta cada peça numa parede ou muro, de frente pra rua, com 2,6 m livres na frente e 5 m entre uma e outra; no aberto da praça, 7 m. Longe de onde os
+bondes nascem. O tema muda com o lugar (popular, médio, comércio) e a mesma cena sai sempre igual.
+
+**Onde nada entra** (`K.vetados`): a quadra, o campo e o parquinho. Na primeira rodada um pergolado caiu dentro da quadra; as 13 cenas afetadas foram refeitas.
+
+**Detalhe pequeno que ficou.** Na praça dos trailers (`m3-c`) o guarda-sol das flores encosta num trailer.
+
+**A precisão do modelo** subiu de 14 pra 17 bits: em 14 a posição arredondava em 1,2 cm e a placa afundava na chapa.
+
+## As cenas de bairro refeitas no Blender, três variações de cada (25/12/2026)
+
+**O pedido.** "Pelo menos três variações de cada cena, exceto os arredores"; "o ambiente deve ser urbano de favela, classe baixa ou média"; as imagens antigas "só como modelo
+pra se inspirar em refazer a cena do zero".
+
+**O que mudou** (`ferramentas/blender/bairro.py`):
+
+| cena do jogo | a | b | c |
+|---|---|---|---|
+| Bar da lagoa (`bairro-f2`) | a lagoa atrás do bar, estrada de terra | o açude do lado, deque e canoa | o canal de concreto na favela |
+| Becos (`bairro-f3`) | o largo onde os becos se cruzam | o beco em S, com o tanque | a escadaria e a vala |
+| Pracinha (`bairro-f4`) | o triângulo de cimento quebrado | arborizada, com coreto | o terreiro de terra com traves |
+| Quadra do parque (`bairro-m1`, e `m1-rua` só na rua) | a quadra poliesportiva | a pista de skate | o campinho cercado |
+| Praça do lago (`bairro-m2`) | o lago e os canteiros | o chafariz e o caramanchão | a igrejinha |
+| Quiosque (`bairro-m3`) | o calçadão com as mesas | a feira livre | os trailers de lanche |
+| Rua de classe média (`rua-media`) | casas de muro e jardim | os predinhos com estacionamento | a avenida de canteiro arborizado |
+| Praça nobre (`bairro-n1`) | o espelho d'água | o café e o parquinho | os caminhos em cruz |
+| Corredor comercial (`bairro-n2`) | o calçadão | o camelódromo | a rua dos bares |
+| Society (`bairro-n3`, e `n3-bar` só no pátio) | o campo de grama | a arena de areia | duas quadras |
+| Rua nobre (`rua-nobre`) | os condomínios | as torres | os casarões de muro |
+| Porta do CT (`ct`) | o muro branco | a grade verde | o muro pichado |
+| Casa de piscina (`casa-piscina`) | a casa de praia | a chácara | a resenha na laje |
+
+- **Os quarteirões fecham.** As casas nascem de frente pra cada beira, mesmo a inclinada, sem uma entrar na outra, e o lote que não cabe se divide até caber.
+- **O miolo visto de cima** deixou de ser um tapete de laje cinza-escura: tem telha, fibrocimento, laje clara, laje de manta vermelha, varal e quintal com árvore. Vale também
+  pra rua a/b/c e praça a/b/c, que foram refeitas.
+- **A laje** clareou: o concreto da foto saía quase preto.
+- **O chão na foto de cima** mistura a mesma textura em dois tamanhos, e o quadriculado repetido sumiu. No palco 3D já existia o shader do jogo.
+- **As texturas saíram de dentro dos modelos** (`publicar.py`): eram três quartos do peso, repetidas em cada cena. Ficam uma vez só em `cenario3d/img/texturas/cenas/`, e o navegador
+  reaproveita de uma cena pra outra. As sete cenas antigas passaram de 22 MB pra 5,6 MB de modelo, mais 4,4 MB de texturas comuns.
+- **No jogo não mudou código**: a cena sorteia uma variação sozinha, porque a ficha diz qual é a base. `?cena3d=bairro-f3-b` escolhe.
+
+- **O mobiliário** é novo (`ferramentas/modelos/mobilia.py`): lixeira, sacos de lixo, engradado, orelhão, trailer, quiosque, academia e parquinho. Entram também a mesa com guarda-sol,
+  a canoa, a tabela de basquete, a espreguiçadeira e a churrasqueira.
+
+**Pedido ao motor.** A porta do CT e a casa de piscina só abrem na cena nova com uma linha a mais em `briga3d.js`: `git apply ferramentas/modelos/pedidos/cenas_com_variante.patch`. Sem ela, as duas
+seguem na foto antiga. Na casa de piscina ninguém entra mais na casa: a briga é no quintal, e o esconderijo da faixa passou pro fundo dele.
+
+**Os pontos do combate** são os das cenas antigas, postos no chão livre mais perto e só onde dá pra chegar andando do nosso bonde.
+
+**Conferido.** As 52 cenas abertas no jogo, sem erro no console. A porta do CT e a casa de piscina foram abertas com o remendo do motor. A noite foi vista em `f4-a` e `f2-a`, antes de ganharem mais postes. Uma briga simulada em cada uma de 48 cenas (20 contra 20, sem jogador): todas
+terminam e ninguém fica preso.
+
+**Não medido.** O tempo de quadro no celular. O equilíbrio também não: sem jogador, um lado quase sempre leva tudo, e uma briga por cena não diz nada. No bar da lagoa o lado que vence mudou da foto
+antiga pra cena nova (duas brigas de cada).
+
+**Quando o `luta-dinamica` entrar.** Os modelos dele ainda levam as texturas dentro. Basta publicar de novo com este `publicar.py`.
+
+## A porta do estádio, os adereços de torcida e a cavalaria (25/12/2026)
+
+**O pedido.** Seguindo a fila do inventário: depois dos veículos, o que fica em volta do portão e o que a torcida carrega.
+
+**O que mudou** (tudo na oficina `ferramentas/modelos/`, no mesmo formato dos veículos):
+- **Porta do estádio** (`porta.py`): barraca de espetinho com a brasa, cerveja no isopor com guarda-sol, isopor de alça, carrinho de pipoca, carrinho de lanche, barraca e
+  varal de camisas, banca de caldo de cana; tenda de revista com o pórtico, gradil de 2 m, catraca, entrada de quatro catracas, bilheteria, cone, cavalete, barreira plástica,
+  banheiro químico (um ou quatro), caçamba de entulho de 5 m³, mesa de bar, caixa de som, torre de luz.
+- **Adereços** (`torcida.py`): surdo, caixa, repique, a bateria no chão, bandeira listrada, bandeira e bandeirão de bambu com estampa, feixe de bambus, faixa de 6 m, faixa
+  amarrada no gradil, sinalizador, guarda-chuva, megafone, troféu.
+- **Cavalaria** (`cavalo.py`): o cavalo com sela, manta e viseira, e o mesmo com o PM montado.
+- **Nas cenas**: a mesa de plástico da rua, da praça e da pista e os ambulantes da pista já são os novos, e ficam em cima da calçada (antes nasciam na altura da rua).
+
+**As cores.** `cor` e `cor2` pintam a lona, a camisa do varal, o casco do surdo. A faixa e a bandeira com estampa recebem a imagem de verdade da torcida:
+`Pecas.peca('faixa_gradil', { imagem: 'img/faixas/cearamor.webp' })`.
+
+**Conferido.** Cada peça vista no Blender ou no three.js; as sete cenas abertas no jogo (`ferramentas/modelos/testar.mjs`), sem erro no console. A noite foi vista só na
+vitrine, não dentro de uma cena do jogo.
+
+**Falta.** As peças ainda não aparecem nos arredores dos estádios (depende da sessão dos arredores), nem os instrumentos na mão dos bonecos (motor).
+
+**Pedido aos arredores.** O `decor` `ambulante` do `estadio_lowpoly.mjs` pode virar `Pecas.peca` com `espetinho`, `cerveja`, `lanche`, `pipoca` e `camelo` (este com as duas cores
+do clube). A frente de cada peça olha pro +x. No portão: `catracas`, `tenda_revista`, `faixa_gradil`, `banheiros`; na rua fechada, `barreira`, `cone` e `cavalaria`.
+
+**Pedido ao motor.** O surdo, a caixa e o repique de `bonecos3_cena.js` podem usar `surdo`, `caixa` e `repique` daqui (o centro do fundo está na origem, a pele em cima).
+
+## Os veículos e a polícia, modelados do zero (25/12/2026)
+
+**O pedido.** O dono abriu esta sessão pra "modelar as demais coisas". O primeiro da fila do inventário: o que aparece em toda rua e em toda briga.
+
+**O que mudou.**
+- **A oficina** (`ferramentas/modelos/`). O carro nasce de um casco contínuo; os arcos das rodas são cavados nele, e o vidro, o farol e a pintura são recortados na
+  própria chapa, então nada pisca. O letreiro, a placa, a roda e a lanterna vêm de uma folha desenhada aqui (`letreiros.py`), com texto genérico e nenhuma marca.
+- **30 veículos**, com 1,5 a 4,9 mil triângulos cada:
+  - 13 de rua: hatch velho, popular e novo, sedã popular e médio, SUV, perua, picape pequena e média, minivan, o besouro, a kombi e o furgão;
+  - van, micro-ônibus, ônibus urbano, ônibus da caravana (a faixa sai na cor da torcida, `cor2`), caminhão-baú e caminhão de carroceria;
+  - moto, moto de entrega e motoneta;
+  - polícia: viatura (SUV), viatura picape com a gaiola, viatura hatch, moto da PM, van do choque, ônibus do choque, base móvel com toldo; e a ambulância.
+- **As sete cenas do Blender** (rua a/b/c, praça a/b/c, pista) têm os carros e motos novos. O traçado, a máscara e os pontos do combate ficaram; a pegada de cada
+  carro é a dele de verdade.
+
+**As medidas.** O hatch novo (4,16 × 1,73 × 1,475 m, 2,55 m entre eixos) e a moto (1,31 m entre eixos) foram conferidos em ficha técnica na web. As dos outros são de
+memória dos modelos brasileiros de cada tipo: a busca não trouxe ficha da kombi, da van nem dos ônibus. A moto saiu com 1,94 m de comprimento, contra 2,03 m da ficha.
+
+**Como usar.**
+- *No three.js* (briga, bancada dos estádios): `cenario3d/js/pecas3d.js`. Baixa só a peça pedida (50 a 110 KB).
+  `Pecas.usar(THREE); await Pecas.carregar(['viatura', 'onibus'], true); cena.add(Pecas.peca('onibus', { cor2: '#1f8a3c', x, z, rumo }))`. Pra muitas,
+  `Pecas.espalhar([{ nome, x, z, rumo, cor }])`. `PECAS[nome].pegada` é o contorno no chão, pra máscara; `sortearCarro(R)` dá um carro de rua com o peso de cada um.
+- *No Blender*: `P.por_peca(K, M, 'viatura', x, y, rumo)`; `P.carro` e `P.moto` continuam com a mesma assinatura e já usam os novos.
+- *Pra ver*: `ferramentas/modelos/vitrine.html` (com o servidor da raiz).
+
+**Pedido à sessão dos arredores.** Na bancada, com `P(u, v, z)` do quadro da ficha: X = u, Z = −v, `rumo` = o ângulo em radianos a partir do leste, anti-horário. Sugestão por
+estádio: 2 ou 3 viaturas e a base móvel nas bocas, a van ou o ônibus do choque na chegada da visitante, os ônibus da caravana parados na rua dela, a ambulância perto do
+portão, e `sortearCarro` nas ruas de casa. É preciso esperar o `carregar` antes de fotografar.
+
+**Pedido ao motor.** A viatura que chega na briga ainda é a de cinco caixas de `bonecos3_cena.js`. O remendo está pronto e testado:
+`git apply ferramentas/modelos/pedidos/viatura_na_briga.patch`.
+
+**Quando o `luta-dinamica` entrar.** As cenas dele usam `P.carro` e `P.moto`: basta rodar de novo os scripts (bar, subsede, sede, tretas, lojas) pra ganharem os carros novos. O
+ônibus de `pesadas.py` pode virar `P.por_peca(K, M, 'onibus', ...)`.
+
+## O motor nos mapas dos arredores (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". O quarto e o sexto itens: conferir a cena dos arredores com torcida grande, no padrão novo (a Vila Belmiro, com a cauda da
+visitante), e a briga dos arredores no palco 3D.
+
+**A chegada com 670 pessoas** (350 nossas, 120 da outra torcida da casa, 200 visitantes), nos 100 mapas de arredores, contando as variações dos estádios de dois clubes:
+- Ninguém nasce fora do chão e nenhum portão sai selado, em nenhum.
+- **Gente presa.** Em 7 dos primeiros 28 estádios medidos, de 1 a 5 pessoas nossas não chegavam ao portão e seguravam a cena até o prazo de 150 s. Eram duas causas. Numa quina, o desvio lateral
+  de cada um (a "raia") mandava pra um lado e o caminho pro outro, e a pessoa ia e vinha. E o aperto empurrava alguém através do gradil, de onde ela ficava empurrando a grade. Agora quem
+  não ganha caminho por 2 s larga a raia, e quem ficou do lado errado do gradil acha a saída ou volta. Depois da correção, 99 dos 100 entram inteiros antes do prazo, quase todos em cerca
+  de um minuto. Sobra uma pessoa no Serra Dourada.
+- O prazo da entrada cresce com o tamanho da rua, por causa dos mapas em 13 px por metro do palco 3D.
+
+**A briga nos arredores**, 100 contra 100 em 12 estádios: todas começaram e terminaram, e a viatura veio pela rua e parou em cima do chão em todas em que foi chamada. Um defeito: no Ary de Oliveira e Souza, o PRA CIMA fazia o líder pisar no nosso
+próprio portão a caminho do rival, e o bonde inteiro entrava no estádio sem brigar. Agora isso só vale quando é o jogador que leva o líder.
+
+**No celular** (390 × 844 e deitado), na Vila Belmiro: a câmera segue o líder e o zoom abre em 3,4×. O botão "ENTRAR PELO PORTÃO" saía por cima da pausa com o celular em pé; agora cabe.
+
+**O palco 3D.** O código que abre a briga dos arredores em 3D já existia. O que falta é o modelo: a cena do Castelão feita no Blender não está no repositório (não há `cena3d_*` de estádio), e ela é do mapa
+antigo, de 770 × 670 m, que o padrão novo manda recortar. Por isso ela não foi publicada. O motor foi ensaiado com um modelo emprestado (o da pista) sobre os mapas da Vila e do Castelão:
+- Achou-se uma quebra: o lugar da arquibancada mudou de formato, e a primeira cena de estádio publicada derrubaria **todas** as brigas em 3D, não só a dela. Consertado. O ramo da luta tem a mesma linha quebrada.
+- Com o conserto, a cena abriu em 3D nos dois, com todo mundo no chão, e os 60 nossos entraram andando: 55 s na Vila e 141 s no Castelão inteiro. Mais um motivo pra recortar o mapa.
+
+**Pedido à sessão dos arredores:** quando o Castelão recortado estiver pronto, rodar `ferramentas/blender/publicar.py` e subir `cena3d_*.js`, a foto e o `cenas_blender.js`. A briga passa a abrir nela sem mudança no motor.
+
+**O que não foi conferido:** a aparência no 3D com o modelo de verdade e a velocidade num celular de verdade.
+
+## A auditoria do código, terminada (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". A leitura em busca de defeitos, que tinha parado no meio, foi feita nos arquivos de gestão, mundo, feed e telas. Todo
+defeito abaixo foi reproduzido no jogo ou conferido no código antes da correção.
+
+**Dinheiro e gente**
+- A caravana do segundo jogo fora da semana saía de graça: 11 de 27 viagens num ano simulado, de R$ 2.400 a R$ 3.500 cada. A tela já mostrava o custo; agora o caixa paga.
+- O fechamento da semana punha professor de MMA, advogado e ônibus como "imprevisto" com o sinal trocado, e o caixa do relatório não era o do jogo.
+- A caravana com ajuda do clube, ou bancada por ele, aparecia no relatório pelo valor cheio.
+- A festa de aniversário marcada no próprio dia do aniversário cobrava e nunca acontecia. Agora acontece no dia seguinte.
+- Abrir subsede em outra cidade podia mandar o presidente embora: o boneco do jogador sumia das cenas. Num save em que isso já aconteceu, ele volta.
+- A panfletagem enchia a sede além do teto, contando a vaga das subsedes de fora.
+- Quem já estava no teto continuava tomando vaga na fila de treino.
+
+**O botão e o resultado**
+- Atacar o bar anunciava relação −26 (−18 perdendo); o jogo tira 20 (17). A briga de bairro anunciava −2; tira 10, e mexe 4 na moral. A de rua escrevia −22; tira 18. O texto agora diz o que o jogo faz.
+- "A briga vale até ±10 de prestígio" virou ±20, o teto desde 10/10/2026. "Vira sede: 50 membros" virou 60.
+- Duas investidas no mesmo dia: a segunda batia na torcida da primeira.
+- O clube oferecia bancar caravana em clássico na mesma cidade, onde não há estrada.
+- Briga no jogo dos outros tirava ponto com o nosso clube como se fosse dia de jogo nosso.
+- A janela de invadir a sede não tinha como voltar; com um membro só, travava o jogo.
+- No portal, o cargo dos mais fortes não aparecia. A tabela do Patrimônio mostrava a loja rendendo menos do que rende.
+
+**O futebol e as outras torcidas**
+- Vencer a fase prévia da Sul-Americana valia "Título" pra quem joga com clube de fora. O campeão agora é o do torneio de verdade.
+- Na fase final das ligas de fora, a tabela lia o placar da fase regular quando o confronto se repetia.
+- Nas ligas de fora em turno único, um clube jogava as 19 rodadas em casa (vale a partir da próxima temporada do save).
+- A força na virada do ano premiava os quatro primeiros só do Grupo A da Série D.
+- Torcida do computador sem bar tinha o bar atacado (233 de 416 ataques em 140 dias), e o ataque à casa de piscina virava ataque ao bar.
+- A final da Copa do Brasil podia ser em Buenos Aires; a da Conmebol saía na casa de um dos dois.
+- "A treta do ano" contra nós saía com os nomes trocados. A Gazeta dizia "elimina" em jogo de ida e de grupo, e "o placar mais largo" quando não era.
+- "Campeões do ano" punha liga de fora dentro do Brasil. A aliada feita durante o jogo nunca hospedava. O nosso eixo ignorava o limite de 3 membros em comum.
+- Importar save por arquivo não trocava o clube que saiu do jogo.
+
+**Na briga**: o líder ficava preso na quina do quiosque da praça C, e o 5 contra 5 dali nunca acabava (31 de 31 tentativas). Medido depois: 104 brigas em 13 cenas, todas terminaram.
+
+### Pro dono escolher
+1. **Promoção:** quem perde força pra sempre (sequela, ou o primeiro ano depois dos 35) nunca mais é promovido, porque a promoção pede o teto cheio do cargo. Manter, ou pedir o teto daquela pessoa?
+2. **Invadir na marra sem material no armário deles:** a tela diz "só o cofre", mas na marra o cofre nunca vem, e a invasão sempre dá errado. Tirar a opção, ou deixar a vitória pegar o cofre?
+3. **Equador:** o campeão é o líder da 1ª fase, e o documento de formatos diz que é o do hexagonal final. Qual vale?
+4. **Clube de fora com dois jogos na mesma hora:** acontece em algumas semanas (a copa do país cai na semana da Conmebol). Corrigir pede novas datas pra copa do país.
+
+### O que foi conferido
+`node ferramentas/testar.mjs`: cada um dos dois primeiros defeitos de dinheiro e o do presidente ganhou um teste, que falhava antes. Os textos trocados foram conferidos pela leitura. A força da virada, o mando em turno
+único, a Gazeta e o almanaque foram corrigidos pela leitura, com o ano simulado sem erro. Falta ler `combate.js`, `ponte.js` e `bonecos3*.js` linha a linha: a luta mexe neles, e é melhor depois da junção.
+
+## Os defeitos conhecidos do livro (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". Os defeitos da lista do livro (parte V, capítulo 5) ainda existiam, todos.
+
+| Defeito | Antes | Agora |
+|---|---|---|
+| Loja vendida por 30 dias no vermelho | entravam R$ 180 mil no caixa | entram os R$ 90 mil que a mensagem anuncia |
+| Caixa de 5 bombas, com galpão | R$ 2.000, sem desconto | R$ 1.700, os 15% que o galpão promete |
+| Botão de fugir da defesa | anunciava Moral −3, Relação −6 e "R$ 60 por invasor + 10% do caixa" | anuncia o que o jogo já fazia: Moral −15, Prestígio −3,5, Relação −13 e, no bar, até R$ 2.400 da gaveta + 22% do caixa |
+| Chaves repetidas | doze, em sete arquivos, mais dois `case` repetidos em `feed.js` e uma função escrita duas vezes em `main.js` | nenhuma; ficou sempre a que já valia |
+| Bloco morto `if(false && …)` do `feed.js` | nunca rodava | saiu |
+
+**Pro dono saber:** fugir continua custando o mesmo que custava; o que mudou foi o texto, em português, espanhol e inglês, no cartão do feed e na linha do dia
+de jogo. Se a ideia era fugir sair mais barato que descer e perder, é o número que tem de mudar, e isso é decisão dele: hoje os dois cartões
+anunciam a mesma perda de moral e de prestígio, e quem foge só poupa os feridos e os presos.
+
+**O que foi conferido.** `node ferramentas/testar.mjs regras`: as contas da loja e das bombas falhavam antes da correção e passam depois; a do botão compara os números
+do texto com o que o jogo cobra. O grupo `pacote` acusava 16 problemas e hoje acusa nenhum.
+
+## O ramo da luta: a junção de teste (25/12/2026)
+
+O pedido do dono: que a sessão do motor cuidasse do motor do jogo. Este item é olhar o ramo `claude/luta-dinamica` (54 commits, 21 a 23/12) sem juntar:
+a junção foi feita numa cópia local, com o ramo do jogo e o do motor de 25/12, e não subiu.
+
+**O que conflita.** Sem preparo, o git acusa 43 arquivos. Quase tudo é o carimbo `?v=`, que mudou nos dois lados. Com o carimbo igualado, sobram 12 trechos em 10
+arquivos, e nenhum é briga de regra:
+
+| Arquivo | O que fazer |
+|---|---|
+| `cidade3d.html`, `planta.html`, `estrada3d.js` | ficar com a linha da luta (importa `quantosOnibus`) |
+| `jogo.html`, `jogo2d.js`, `briga3d.js` (3 trechos) | ficar com a luta (carregam os arquivos novos: roupas, barras de vida, modo leve, horizonte) |
+| os três `bonecos3*.js` | ficar com a farda nova da luta, sem o `corBone` e o `barba` repetidos |
+| `jogo.js` | ficar com o do motor (é o bloco morto que saiu) |
+
+**A receita.** (1) no ramo da luta, trocar o carimbo pelo do ramo do jogo; (2) juntar e resolver como na tabela; (3) `node ferramentas/montar.mjs --desmontar` e
+`node ferramentas/montar.mjs`, porque a luta editou o pacote e a fonte hoje é `js/`; (4) `node ferramentas/testar.mjs`.
+
+**Depois desta junção** o motor mudou mais em `combate.js`, `briga3d.js` e `jogo2d.js` (a chegada nos arredores, o peso): podem aparecer mais dois ou três trechos, resolvidos do mesmo jeito. No
+`briga3d.js`, a linha `assentos` certa é a do motor; no `jogo2d.js`, as roupas da luta entram na lista que baixa junto.
+
+**O que quebra.** Nada do que os testes veem: na cópia junta passaram o pacote, as regras, as páginas, o ano simulado, as cenas e os 20 tipos de briga. A única diferença é que a
+briga agora abre perguntando como vai ser o bote e fica parada até a resposta; o teste aprendeu a apertar "Começar". O grupo `estadios` não foi rodado na cópia.
+
+**O que falta pra ele entrar no jogo.**
+- **A resposta do dono** sobre a dificuldade da emboscada no posto. O diário do ramo deixa outra pergunta aberta: a bomba primeiro venceu 21 de 24 brigas de teste e as duas pontas, 6 de 24.
+- **O peso.** O ramo traz 88 MB de arquivos novos, quase tudo cenário do Blender (26 cenas de 2 a 4 MB). Cada briga baixa só a cena dela, mas as roupas (`uniformes.js`, 0,6 MB,
+  e mais três arquivos) entram na abertura do jogo pra todo mundo. Dá pra adiar as roupas pra primeira cena.
+- **O celular de verdade**: a sessão da luta mediu 69 ms por quadro no modo leve numa máquina sem placa de vídeo; falta jogar num celular.
+
+**Conselho:** juntar logo. É trabalho pronto e testado, e cada semana que o ramo fica fora o `jogo.js` dos dois se afasta mais.
+
+## A fonte do jogo e o gerador do pacote (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". O primeiro item: `cenario3d/js/jogo.js` e `jogo_casca.js` eram gerados por um
+`montar.sh` que não está no repositório.
+
+**O que se achou.** O pacote é a lista de `<script>` do `index.html`, na ordem, com um cabeçalho `/* ===== arquivo ===== */` por arquivo;
+`css/jogo.css` é a mesma coisa com as folhas de estilo. Desde 13/11/2026 as mudanças do jogo vinham sendo feitas direto no pacote, e a fonte (`js/`,
+`dados/`, `css/`) ficou pra trás: 32 arquivos de código e 5 de estilo diferentes. Remontar a partir dela apagaria a briga em três comandos, a invasão
+da sede, a reunião com o clube, o tutorial e o resto de novembro e dezembro.
+
+**O que mudou.**
+- `ferramentas/montar.mjs`: monta os três arquivos; `--conferir` só diz se estão em dia; `--desmontar` faz o caminho de volta (o que foi editado no
+  pacote vai pra fonte).
+- A fonte recebeu o que estava no pacote. Quatro arquivos só existiam dentro dele e viraram arquivo: `dados/i18n/assalto.js`, `rua.js`,
+  `graficos.js` e `js/ui/graficos.js`.
+- **Daqui pra frente se edita `js/`, `dados/`, `css/` e `index.html`, e se roda `node ferramentas/montar.mjs`.** O pacote não se edita.
+- O script do `index.html` com `data-fora-do-pacote` não entra no pacote (o Three.js e o boneco antigos, da página `index.html?2d`).
+
+**A prova.** O pacote remontado contra o que estava no ar: `jogo.js` muda no cabeçalho, ganha 36 linhas em branco e dois `;` entre arquivos (a emenda
+agora é uma só pra todos); `jogo.css` perde 2 linhas em branco; a casca é igual, fora o cabeçalho. Nenhuma linha de código mudou. Abertas sem erro no
+console: `cenario3d/jogo.html`, `index.html?2d`, `arredores.html`, `briga3d.html`, `bonecos.html` e `vitrine-torcidas.html`.
+
+**Pra quem junta os ramos.** Ramo que mexeu no `jogo.js` (é o caso do `claude/luta-dinamica`): junte, resolva o que houver no `jogo.js`, rode
+`node ferramentas/montar.mjs --desmontar` e depois `node ferramentas/montar.mjs`.
+
+**O que falta.** `dados/imagens_jogo.js`, `dados/boneco_glb.js` e `dados/escudos_embutidos.js`, em `cenario3d/`, também vinham do `montar.sh` e ainda não têm gerador.
+O capítulo 4.1 da parte V do livro ainda fala do `montar.sh` que falta.
+
+## O peso do jogo até o menu (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". O quinto item: quanto o jogo baixa, no celular, e o que cortar.
+
+| Baixado (comprimido, como o GitHub Pages entrega) | Antes | Depois |
+|---|---|---|
+| Aberto no menu | 8,9 MB | 3,4 MB |
+| Começando uma partida | 9,0 MB | 3,5 MB |
+| Até a primeira briga em 3D | 11,4 MB | 5,4 MB |
+
+A cena sorteada na primeira briga muda (de 1,6 a 2,1 MB nas duas medidas), e isso responde por meio megabyte da última linha.
+
+**O que mudou.** Os 277 escudos, as fotos das cidades, as bandeiras e as logos iam num arquivo só, baixado inteiro antes do menu. São cópias exatas do que já está em `img/`, e agora cada imagem é buscada
+quando aparece (`TO.imagem`, em `js/nucleo.js`). Os scripts passaram a baixar juntos, em vez de um esperar o outro, e o boneco e o palco 3D continuam descendo depois do menu, sem segurar a tela.
+O arquivo grande (`dados/imagens_jogo.js`) fica no repositório porque a página de teste da cidade 3D ainda usa.
+
+**O custo da briga por quadro** (só a conta, sem o desenho, nesta máquina): 100 contra 100 na rua, 2,8 ms; 670 pessoas chegando na Vila Belmiro, 3,2 ms; 300 contra 300 lá, 6,4 ms, com picos de 15. Não há laço que valha mexer agora:
+o maior gasto é decidir quem bate em quem, e essa parte já foi enxugada em setembro.
+
+**Conferido:** o jogo aberto, a troca de sete painéis e a ficha de São Paulo, sem imagem quebrada e sem pedido que falhe.
+
+**Dá pra cortar mais, depois de juntar o ramo da luta:** tirar os comentários do pacote (de 1,5 para 1,1 MB) e baixar o espanhol e o inglês só pra quem usa (0,2 MB). Hoje os comentários precisam ficar, porque é o pacote que
+devolve à fonte as mudanças da luta. **Medida que falta:** o tempo até o menu num celular de verdade.
+
+## Um comando só pra testar o jogo (25/12/2026)
+
+O pedido do dono: "outra pra ir trabalhando no motor do jogo". O segundo item: o repositório quase não tinha teste.
+
+`node ferramentas/testar.mjs` sobe o servidor dele, roda tudo em paralelo e sai com erro se algo falhar. Leva uns 3 minutos nesta máquina (4 núcleos, sem
+placa de vídeo). `node ferramentas/testar.mjs regras brigas` roda só esses grupos; `--lista` mostra os testes.
+
+| Grupo | O que confere |
+|---|---|
+| `pacote` | o `jogo.js`, a casca e o `jogo.css` são o que a fonte dá; nenhuma chave repetida, `case` repetido ou nome que não existe |
+| `regras` | as contas que já quebraram uma vez: cada defeito corrigido ganha uma aqui |
+| `paginas` | o jogo e as cinco páginas de teste abrem sem erro no console |
+| `ano` | um ano inteiro, quieto e respondendo com botão sorteado, com três torcidas: sem erro, e o caixa entre −400 mil e 6 milhões |
+| `cenas` | as cenas de briga de rua e uma amostra dos estádios, 30 contra 30, sem desenho: ninguém nasce fora do chão, a briga termina; e a chegada de 670 pessoas em 4 ou 5 estádios (`--todas` faz todos) |
+| `brigas` | 20 tipos de briga pela porta que o jogo usa: abre, anda, termina, o relatório fecha e o relógio volta |
+| `estadios` | a chegada nos arredores e a arquibancada em dois estádios (`ferramentas/estadios/testar_cena.mjs`) |
+
+**Defeito achado no caminho.** `TO.tela.escolherTorcida`, a porta que os testes usam pra escolher a torcida, apontava pra tela da liga desde que a seleção
+virou uma tela por passo (13/11/2026). `simular_mundo.js`, `qualidade/numeros.js` e `qualidade/colher.js` estavam quebrados por isso. O `simular_mundo.js`
+foi rodado de novo: 90 dias em 3 segundos. Os outros dois usam a mesma porta e não foram rodados.
+
+**O que o teste não vê:** se a briga é boa de jogar, se a imagem está bonita e o celular de verdade.
+
+## AVISO À SESSÃO PRINCIPAL: toda cena fecha a borda com cavaletes e grades (dono, 25/12/2026)
+
+**O pedido, nas palavras dele.** "Avise a sessão principal que todas as cenas terão cavaletes e grades que limitarão as cenas nas respectivas bordas pro jogador entender que dali
+não passa."
+
+(O recado direto entre as sessões foi recusado pelo sistema, por isso ele está aqui.)
+
+- **Já cuidadas neste ramo**: rua, praça, pista, bairros, CT e casa de piscina.
+- **Faltam, com as outras sessões**: os arredores e os estádios; e, no `claude/luta-dinamica`, o bar, a subsede, a sede, as tretas, as emboscadas e as lojas do assalto.
+- **As peças estão prontas**: `gradil_leve`, `gradil`, `cavalete`, `cavalete_placa`, `barreira` e `cone`, no three.js (`cenario3d/js/pecas3d.js`) e no Blender.
+- **No Blender a borda sai sozinha**: `P.fechar_bordas(K, M)` antes do `K.terminar(...)` lê onde se anda e fecha cada boca. A barreira fica rente à beira do tabuleiro, atrás
+  do ponto de fuga, então quem corre continua sumindo na ponta da rua.
+
+## Alfredo Jaconi pelas fotos da lista e pelos satélites (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe.
+
+**De onde saíram as medidas.** O estádio fica numa encosta, e cada satélite o mostra girado de um jeito (2 graus pra um lado no do Google, 1 pro outro no do
+Bing). Ficou o rumo do mapa, 0,2, e as medidas foram passadas pro eixo do próprio campo. As linhas do gramado e a pintura de hoje saíram da imagem mais nova da
+Esri.
+
+**O que mudou.**
+- **As sociais**: as cadeiras verdes salpicadas no degrau claro do lance de baixo, as escadas amarelas, a vala do túnel no meio e a da direita; a cobertura com
+  as placas solares; atrás, o prédio do clube com as janelas e a torre verde do escudo.
+- **A coberta de baixo**: metade branca, metade verde, as duas bocas, a faixa preta, as cabines, o CAMPEÃO DO BRASIL e a fila de postes dos refletores.
+- **As ferraduras** são curvas (a ficha tinha retas com quinas de leque), com a escada branca no meio e as quinas de concreto cru.
+- **O barranco** de grama em seis patamares, as lajes brancas, a grade que parte o setor, o muro das placas e o placar.
+- **A rua**: a mureta bege com os painéis pretos, os pilares, o muro verde e a loja da esquina.
+
+**As três entradas** (leitura minha): casa 1 em (-80; 50), a esquina da loja; casa 2 em (-80; -34), o canto de baixo da rua; visitante em (76; 56), o portão 5.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga.
+
+## Arena Condá pelas fotos da lista e pelo satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe.
+
+**O que mudou.**
+- **O rumo e o centro.** O campo corre a 346,1 graus (a ficha dizia 0) e o meio dele cai em (1,7; -2,15) do contorno do mapa.
+- **O telhado verde novo**, à direita: uma caixa de chapa com frisos em cima do prédio de quatro andares, com os pilares, as janelas em fita, o painel do meio e
+  a treliça em balanço pro campo. Na empena, o mural verde, sem rosto nenhum.
+- **A coberta**: a estrela verde no pano branco, os panos brancos das pontas, as escadas amarelas de cada andar, as cabines, os três bancos e, por trás, a
+  parede inclinada pintada em doze panos.
+- **A de baixo**: as faixas amarelas medidas, as duas valas largas, as bocas em cima delas e o túnel com o escudo.
+- **A da esquerda**: o muro verde de salas, as três saídas, a escada branca do telão e os painéis do alto, sem marca.
+- A praça do chafariz, os postes de luz de tubo e a vizinhança.
+
+**As três entradas** (leitura minha): casa 1 em (95; 5), o prédio da rua; casa 2 em (66; 80), o vão ao lado da praça; visitante em (-90; -52), o canto oposto. Os
+setores das torcidas são os de antes, escolha minha.
+
+**Fotos.** As oito abriram. A externa 4 é de antes do telhado novo: só a praça foi usada.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas, e os degraus debaixo do telhado verde só aparecem de lado. A cena de fora ainda é a da ficha antiga: o rumo mudou 14
+graus. Pra regravar, o `ajusteArredores` precisa de `meioDoCampo: [1.7, -2.15]`.
+
+## Arena Joinville: a planta pelo satélite de perto (26/12/2026)
+
+**O pedido.** "Depois deles, os que ainda têm ficha genérica." As Séries A e B estão completas; começa a Série C. Da lista de fotos este veio sem nenhuma.
+
+**O que mudou.**
+- **A planta** é um octógono, com os quatro cantos em chanfro reto e cadeira até o canto. A ficha fazia cantos redondos de degrau liso.
+- **Dois lances emendados**: o de baixo só nos lados retos, com um poço de concreto em cada canto; o de cima contínuo. As bocas dos dois, uma a uma.
+- **O meio do campo** em (1,5; -3,5) do contorno do mapa, tirado das quatro frentes, e o rumo 356,5 (a ficha tinha 0).
+- **A parede de tijolo** com os pilares claros, e o telhado da coberta com os remendos no lugar.
+
+**O que ficou da ficha antiga**, das fotos de 14/11/2026: a coberta de dois lances com a faixa das cabines, as cores das cadeiras e o tijolo.
+
+**As três entradas** (leitura minha): casa 1 em (0; -76), o pátio de terra; casa 2 em (78; 74), o acesso do oeste; visitante em (106; 4), a avenida do norte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** Fotos: as alturas e o desenho das janelas da fachada são estimados.
+
+## Arena Pantanal pelas fotos da lista e pelo satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe.
+
+**O que ficou.** A planta dos lances segue o mapa de assentos que o dono aprovou em 16/11/2026, e continua sem briga dentro (`soFora`).
+
+**O que mudou.**
+- **A fachada**, que era um muro dourado em pé: agora é a tela em tons de areia e marrom, dobrada no meio e deitada pra dentro. Em cada canto ela vira uma faixa
+  baixa, solta do chão, em cima de escoras escuras; a faixa sobe até a tela alta do lado seguinte, e essa acaba num corte com a armação à mostra. Os quatro lados
+  giram como um cata-vento, como na foto de drone.
+- **As coberturas**: a laje branca com a cunha nas pontas, a viga-caixão com os braços de ferro, os pilares grossos de painel e, na frente, o balanço de treliça
+  espacial com a telha translúcida e os refletores.
+- **As bocas do lance de baixo** são valas. Atrás dos gols, cinco blocos nas medidas do satélite (três de 24 m e dois curtos).
+- Os telões atravessados entre os pilares, a cerca, os remendos amarelos da esplanada e o passeio coberto dos cantos.
+
+**No gerador**, duas opções novas: `lonas` aceita `cor` como função, e `laminas` aceita `cobertura: true`. Sem elas nada muda: o Barradão e a Arena MRV saem
+iguais byte a byte.
+
+**As entradas** são os dez portões do mapa do clube, que já estavam na ficha.
+
+**Conferido.** Assado sem nenhum alerta (o do túnel da casa, que já vinha da ficha antiga, saiu subindo o bonde pro lance de cima); teste das cenas com 0 falha,
+dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Em quais dois cantos ficam os telões não dá pra confirmar. A cena de fora ainda é a da ficha antiga.
+
+## Batistão medido no satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios da Série C, depois das Séries A e B. Da lista de fotos este veio sem nenhuma; valem as três que o dono mandou em 16/11/2026.
+
+**O que ficou.** O oval de um lance só, vermelho no norte, azul no sul e branco no oeste, e o muro amarelo, das fotos do dono.
+
+**O que mudou.**
+- **O contorno**, ponto a ponto (era uma elipse). O alto aparece no satélite 0,42 m fora do lugar por metro de altura; está descontado.
+- **As coberturas** são menores e mais altas que as da ficha: cascas brancas em gomos estreitos, 34 no leste e 21 no oeste, com as telhas translúcidas em
+  fileira, e a ponta de lona em cinco abóbadas.
+- **As 36 escadas e as 16 bocas**, uma a uma, e o túnel largo do sudeste, que sai do gramado.
+- **Seis torres de luz**, três de cada lado (a ficha tinha quatro, nos cantos), no lugar que a sombra delas dá.
+- **Em volta**: o ginásio redondo, as duas piscinas com a arquibancada, o canal, a rampa clara, o estacionamento e os prédios vizinhos.
+
+**As três entradas** (leitura minha): casa 1 em (0; -100), o estacionamento do oeste; casa 2 em (88; -68), o pátio do sul; visitante em (-30; 95), a avenida do
+leste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas e o que há debaixo das coberturas são estimados.
+
+## Bento Freitas: a planta por dois satélites (26/12/2026)
+
+**O pedido.** Os estádios da Série C. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das treze fotos de 14/11/2026: as faixas vermelhas e pretas, o letreiro A MAIOR E MAIS FIEL, o GEB, a social de dois lances. No satélite o piso dos
+degraus aparece no cimento; valeram as fotos.
+
+**O que mudou.**
+- **Os quatro cantos** são chanfros retos (eram redondos), e o do sudoeste e o do noroeste existem: fecham o U até perto da social e do pátio.
+- **O leste** com as seis bocas e duas escadas em cada uma.
+- **A social** com os três blocos e o telhado em dentes de serra (era uma laje lisa); ao lado, o prédio das cabines e o pátio de terra no lugar.
+- **O rumo**: 199,6 (a ficha tinha 199). **Em volta**: os dois prédios altos do norte, o canal, a avenida e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (60; -60), a rua da social; casa 2 em (-40; -60), o portão do pátio; visitante em (-76; 56), a avenida do canal.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Uma foto recente diria se as faixas continuam pintadas.
+
+## Bernardo Rubinger de Queiroz pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram as quatro, uma delas de 2026.
+
+**O que ficou.** A ferradura aberta pro sul e as cabines, das quatro fotos de drone que o dono mandou em 15/11/2026.
+
+**O que mudou.**
+- **O contorno e o rumo** (359,6), ponto a ponto pelas linhas do campo e pelas arquibancadas.
+- **As cores dos setores**, que o satélite mostra com nitidez: vermelho nas pontas da lateral e no canto; verde no meio, com as três primeiras fileiras vermelhas;
+  degrau verde no fundo norte; amarelo no canto de baixo; verde-escuro no leste, com o perovita em letra minúscula.
+- **A lateral perde o fundo** à esquerda, cortada pelo barranco de terra em patamares. A ficha a fazia inteira.
+- **A tribuna**: o balcão de cadeiras verdes entre as paredes de concreto, o telhado e o pórtico acima dele.
+- **Atrás**: a laje larga sobre pilares no norte, a calçada e o talude no leste, as cabines de telhado escuro no sul, com o muro verde e a tela alta na frente.
+
+**As três entradas** (leitura minha): casa 1 em (18; 78), a rua ao lado da tribuna; casa 2 em (47; -76), a rampa do leste; visitante em (-66; -40), a volta do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas e o lugar das torres de luz são estimados.
+
+## Centenário no rumo certo (26/12/2026)
+
+**O pedido.** Os estádios da Série C. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das quinze fotos de 14/11/2026: o lance de cima (azul nas pontas, marrom no meio), a cobertura de telha marrom, o esqueleto de concreto da rua e a
+visitante na ponta noroeste (portão 10, fonte pública).
+
+**O que mudou.**
+- **O rumo**: 11 (a ficha tinha 0). O estádio estava torto em relação às ruas. O meio do campo fica em (-1,4; -1,5) do contorno do mapa.
+- **As cores do lance de baixo das sociais**: grená, azul, grená, azul, como no satélite. A ficha tinha um bloco branco e dois salpicados, das fotos de
+  referência; a pintura muda de uma foto pra outra, e segui o satélite. A data dele eu não sei.
+- **A ferradura** ponto a ponto: tem 12 m de fundo na volta toda (a ficha dava 15 ao leste), com as seis bocas e as asas brancas, e os vãos dos cantos do norte.
+- **A engrenagem** do escudo atrás do gol do sul, os bancos amarelos e a mesa do clube, o telhado em ondas, os prédios da calçada do leste.
+
+**As três entradas**: casa 1 em (0; -62), a avenida do leste, e casa 2 em (-66; 70), o pátio do sudoeste (leitura minha); visitante em (66; 84), o portão 10 (fonte
+pública; o ponto exato na rua é leitura minha).
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga, com o rumo velho.
+
+## Estádio do Café pelas fotos da lista e pelo satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe.
+
+**O que ficou.** A ferradura de um lance só, sem boca, com a entrada por cima (as correções do dono de 15/11/2026).
+
+**O que mudou.**
+- **O rumo e o centro**: 356,7 (a ficha tinha 355,6), com o meio do campo em (-3,5; 4,9) do contorno do mapa.
+- **O muro azul** em volta do campo, medido ponto a ponto, e o passeio de 4,6 m entre ele e o primeiro degrau. A ficha começava o degrau no muro.
+- **As dezoito escadas**, uma a uma, amarelas e brancas alternadas, a larga atrás do gol, e a grade azul que separa a ponta sudeste.
+- **A coberta**: as duas filas de blocos nas cores e nas larguras das fotos (dois são azul-claros), a telha curva que sobe pro campo com as treliças, o letreiro da
+  prefeitura, a parede azul do fundo e os pilares. A ficha tinha uma laje reta.
+- **O corredor do alto**: os bares de beira azul, as vagas de cadeirante pintadas e o muro de fora, azul no leste e de concreto no norte.
+- **Por fora**: o barranco de grama em declive, a arquibancada velha virada pro autódromo, as quatro torres de treliça e os dois postes.
+
+**As três entradas** (leitura minha): casa 1 em (4; -118), o pátio do leste; casa 2 em (-112; -28), a rua do sul; visitante em (-52; -112), a ponta sudeste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga; pra regravar, o `ajusteArredores` precisa de `meioDoCampo: [-3.5, 4.9]`.
+
+## Germano Krüger pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram as oito, de 2021.
+
+**O que mudou.**
+- **O rumo**: 348,8 (a ficha tinha 0), tirado dos dois gols. O estádio estava 11 graus torto em relação às ruas.
+- **O contorno** do gramado e do fundo dos lances, ponto a ponto: o leste afina pra direita e o norte tem só quatro degraus.
+- **Os degraus** escuros com uma listra branca a cada três fileiras; as escadas amarelas uma a uma.
+- **O lance baixo do oeste** com as letras brancas do satélite: um 1 na ponta, O F E C no meio. Entre o 1 e o O há outra marca, que não dá pra ler; ficou lisa.
+- **A arquibancada do OFEC** sobre pórticos de concreto, com as cabines no alto e o telhado que sobe pro campo.
+- **Os painéis altos** atrás do leste e do norte, lisos, sem propaganda.
+- **Na rua**: o muro preto de pilaretes brancos e a portaria branca de arcos da esquina, com as bandeiras.
+- **Em volta**: o prédio cinza de faixa vermelha, o estacionamento, a piscina, os galpões e a mata.
+
+**As três entradas** (leitura minha): casa 1 em (80; -40), a portaria da esquina; casa 2 em (83; 60), o portão da avenida; visitante em (-44; -88), a rua de
+baixo.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Nos arredores sai o aviso "o assento não bate com o setor": a cena
+de fora foi gravada com o rumo velho, e some quando ela for regravada.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga, com o rumo velho.
+
+## Independência pelas fotos da lista e pelo satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. No meio do trabalho ele avisou, com uma foto do nível de cima: "A arquibancada superior tá
+muito íngreme e ela é cheia de ferros".
+
+**O que mudou.**
+- **A planta.** O satélite mostra o alto deslocado uns 5 m; descontado isso, as duas laterais são iguais, de u -58,4 a 64,6, com 30 m de fundo. A ficha tinha
+  uma 8 m mais comprida que a outra.
+- **O nível de cima** passou de uns 40 graus pra 28, em onze fileiras largas, com o guarda-corpo de ferro em cada uma, as escadas em zigue-zague de painel
+  branco e corrimão, as vigas aparecendo embaixo da beira e a parede de pilares no fundo.
+- **O nível do meio** são cinco fileiras de cadeira em blocos curtos na frente do corredor dos bares (nas laterais a ficha tinha camarote de vidro).
+- **O telhado** ganhou a treliça em arco, a beira translúcida, as tesouras e a passarela dos refletores.
+- **A fachada**, que era lisa: os painéis brancos na grade de concreto e, por cima, os panos de tela cinza em trapézio, de borda branca, que passam do telhado,
+  com o escudo, as estrelas e o letreiro verde, NAS DUAS RUAS. O dono disse primeiro que era só na Ismênia e depois corrigiu: "Na verdade é nas duas ruas viu".
+  As duas fotos de drone da lista mostram um lado cada uma. Na Pitangui, os bicos da tela seguem o satélite.
+- **As pontas abertas**, com os painéis em escada e o pilar alto; as torres de vidro escuro das quinas.
+- **Atrás do gol aberto**, a tenda de lona de três picos em cima do prédio do clube, com o telão embaixo dela, o AMÉRICA-MG, o DECACAMPEÃO e o coelho. O dono:
+  "Atrás do gol do independência tem esse detalhe". No satélite de hoje a tenda não aparece; valeu a foto dele.
+
+**No gerador**, uma chave nova e opcional: `lonas`, a superfície curva por uma malha de pontos. Sem ela nada muda: o Barradão e a Arena MRV, assados com o gerador de
+antes e com o de agora, saem iguais byte a byte.
+
+**Os arredores** desta ficha (a chave `arredores`) não foram mexidos. A cena de fora ainda é a da ficha antiga.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**Pra sessão dos arredores.** Na foto 3 da lista, o portão 4 fica embaixo da ponta do letreiro da Pitangui, em u de uns -20; a chave `arredores` o tem em 45, sem
+fonte do lugar na fachada. A placa desenhada segue a chave, pra não desencontrar da cena.
+
+**O que falta.** As alturas são estimadas. O lance de baixo do fundo oeste ficou de degrau verde sem cadeira, como o dono mostrou em 15/11/2026; nas fotos de 2012
+ele tinha cadeira vermelha e branca.
+
+## Joaquim Portugal acertado pelos satélites e por duas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram só duas.
+
+**O que ficou.** A planta das nove fotos de drone que o dono mandou em 15/11/2026: a tubular grande, a tubular cinza, a de degrau preto e a lateral com a tribuna, a
+torre da imprensa e o pavilhão.
+
+**O que mudou.**
+- **O rumo**: 57,2 (a ficha tinha 63), tirado dos dois gols. Tudo foi medido de novo nesse eixo.
+- **A tubular grande** tem 62 m (eram 50) e fica a 60 m do meio; de frente ela é prateada, com as quatro escadas cor de vinho, a faixa em oito painéis, os panos
+  da Esquadrão no pé e o andaime à mostra.
+- **O alambrado** é preto; as quatro torres de luz são de treliça; o muro de chapa cinza com os painéis fica atrás do lance baixo.
+- **Em volta**: os galpões tortos em relação ao campo, o terreno de terra, a rua e as casas, no lugar.
+
+**Um conflito de datas.** A foto interna 1, de 2024, mostra a lateral de baixo coberta de ponta a ponta. A interna 3, de 2025, já não a mostra, e o satélite da obra
+também não. Ficou a planta das fotos do dono. As marcas dos galpões e dos painéis não entram.
+
+**As três entradas** (leitura minha): casa 1 em (-60; 44), a rua de cima; casa 2 em (-57; -37), o canto de baixo; visitante em (52; 42), o canto de cima à direita.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** Foto aérea de 2026: parte da arquibancada estava interditada em janeiro. A cena de fora ainda é a da ficha antiga, com o rumo velho.
+
+## Jonas Duarte com o anel fechado, pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram as oito, de várias épocas; valeram a aérea de 2025 e as de março de 2025 e
+dezembro de 2026.
+
+**O que ficou.** As correções do dono de 16/11/2026: a parte de baixo é uma geral de degraus baixos, e não há cerca nem placa no lado do leste e atrás do gol.
+
+**O que mudou.**
+- **O meio do campo** saiu dos dois gols. A ficha centrava o gramado no oval; ele fica uns 6 m mais perto da curva do norte.
+- **O contorno** de cada peça, ponto a ponto. As duas laterais são soltas das curvas, com um vão em cada canto.
+- **A curva do norte** é outra: recuada e suspensa sobre um prédio azul, com o terreno batido na frente. A geral acaba antes dela, dos dois lados, e a ficha a
+  fazia dar a volta inteira.
+- **A social** com os blocos de cadeira branca e azul e a cobertura de seis chapas claras com as translúcidas entre elas.
+- **As bocas** (três no sul, uma no leste, duas no norte), as escadas uma a uma e as duas fitas de corrimões vermelhos e brancos.
+- **A fachada** azul de painéis brancos, o gradil do alto e os seis postes de luz.
+
+**As três entradas** (leitura minha): casa 1 em (-100; 4), o portão da curva do sul; casa 2 em (0; 78), a calçada da social; visitante em (96; -24), o portão do
+norte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Não há mapa de setores.
+
+## Morumbi pelo satélite de perto e pelas fotos do dono (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos da lista que o dono trouxe. No meio do trabalho ele avisou: "Perceba que o Morumbi tem 3 anéis de
+arquibancada", com duas fotos de dentro.
+
+**O que mudou.** A ficha saiu de dentro do `fichas.mjs` e virou arquivo.
+- **A forma.** O estádio é um ovo; a ficha era um oval de lados retos.
+- **Os três anéis**, no corte do recorte antigo que o dono mandou ("Esse recorte antigo mostra o formato dos anéis", a tigela em obra, cortada): degraus
+  recuados. O de baixo é fundo, com seis fileiras no sol e o resto por debaixo do meio; o do meio, que não existia, fica na sombra, com a frente um pouco
+  além da do de cima; o de cima tem doze bocas grandes, a
+  escada clara do lado de cada uma e as divisas escuras.
+- **O fosso** de concreto entre o anel de baixo e a pista, com as dez escadinhas brancas; as coberturas claras das tribunas atrás dos gols; as lonas em
+  painéis rosa e pretos no meio das laterais.
+- **A pista** com oito raias embaixo e quatro no resto, e as ondas tricolores, faixa por faixa.
+- **Os pórticos de luz são dois**, um em cada lateral, curvos, com 104 m, e o telão embaixo. A ficha tinha quatro, nos cantos, e os telões atrás dos gols.
+- **A fachada**, que era lisa: a testeira com o letreiro e os escudos, as costelas do balanço, as duas galerias e o muro de baixo.
+
+**As torcidas** foram pros setores do mapa que o dono mandou ("Um mapa do estádio que pode ser util"). Ele é desenhado do lado do letreiro, que no quadro fica
+à esquerda. A 1ª torcida da casa fica na laranja, atrás do gol da direita; as outras duas, na azul; a visitante, na ponta da vermelha encostada na laranja
+(323 a 347 graus). Antes ela estava na lateral do oeste. A entrada dela, marcada pelo dono, continua a mesma.
+
+**O letreiro** diz só MORUMBI: o "bis" de hoje é marca de patrocinador.
+
+**Uma régua nova** em `medir.mjs`: `OFFSET`, `foraDe` e `pontosDe`, o contorno deslocado em esquadro.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Um alerta do teste dos arredores fica até a cena de fora ser
+regravada: "o assento nos arredores não bate com o setor no estádio", porque ela ainda tem os setores antigos.
+
+**Pra sessão dos arredores.** Regravar a cena de fora do Morumbi com esta ficha; os setores mudaram (o mapa do dono).
+
+**O que falta.** As alturas saíram da perspectiva da foto de trás do gol. As costas do leste não aparecem em nenhuma foto. A cena de fora ainda é a da ficha
+antiga. As entradas são as que o dono marcou.
+
+## Nabi Abi Chedid, o antigo, pelas fotos de 2019 e pelo satélite de arquivo (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. O do Bragantino foi demolido, e o jogo fica com o antigo (decisão de 15/11/2026).
+
+**De onde saíram as medidas.** O satélite de hoje mostra a obra. O arquivo da Esri (Wayback, versão de junho de 2023) mostra o estádio de pé, com as mesmas cores
+das fotos. É uma imagem de uns 4 px por metro, inclinada 0,3 m por metro de altura, já descontados.
+
+**O que mudou.**
+- **A principal** é toda coberta e tem três cores: vermelho, preto e branco no meio, amarelo; o azul é o pedaço sem telhado da direita. A ficha tinha tudo claro
+  e um leque azul que não existe.
+- **A metálica listrada**: dez panos brancos e os escuros no meio, em cima do muro amarelo, com a faixa vermelha no alto.
+- **A verde**: as escadas amarelas, a mureta que a parte em duas, a quina que vira até a principal, e nas costas o prédio de tijolo com o portão da visitante.
+- **A de baixo** é metálica, em cima do muro de pedra da rua (a ficha tinha um degrau com lonas vermelhas).
+- **A rua de cima**: a entrada do leão com o toldo, a parede branca, a faixa laranja e o prédio das cabines.
+- As torres de treliça.
+
+**As três entradas** (leitura minha pelas fotos): casa 1 em (55; 58), a do leão; casa 2 em (72; -44), o canto da listrada; visitante em (-96; 4), o portão que diz
+VISITANTE.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga; pra regravar, o `ajusteArredores` precisa de `meioDoCampo: [8.2, -0.3]`. O mapa
+do OpenStreetMap de hoje já é o da obra: a sessão dos arredores vai precisar do arquivo também (as ruas são as mesmas).
+
+## Nilton Santos: retoque com as fotos da lista (26/12/2026)
+
+As fotos da rua mostram a entrada do Setor Oeste, que faltava. O satélite a põe a 222 m do meio do campo: a marquise branca abaulada sobre treliça, com a faixa e
+as catracas, os degraus, as duas estátuas nos pedestais e, dentro, a praça de tijolo listrada que desce até o prédio entre as rampas. A ficha tinha um galpão
+nesse lugar; ele fica à esquerda e foi pra lá. As três entradas marcadas pelo dono não mudaram.
+
+## Novelli Júnior: retoque pelo satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** A planta da ficha bateu com o satélite, com as pontas dobradas que o dono corrigiu em 15/11/2026. O rumo dela (338,3) é o certo: o mapa aponta pro
+campo de treino vizinho.
+
+**O que mudou.**
+- **O escudo** das cadeiras, nos dois fundos, no desenho dele (era um retângulo escuro).
+- **As escadas** dos dois fundos no lugar, com a do meio cortando o escudo.
+- **O placar** no alto da arquibancada do norte.
+- **Em volta**: as duas piscinas, os campos, o prédio de telha, a rotatória, as árvores, o ginásio redondo e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (72; -68), a rotatória; casa 2 em (88; 62), o pátio de trás da coberta; visitante em (-72; -66), a rua do leste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas.
+
+## Primeiro de Maio pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste a lista tem sete, todas de um site que limita os pedidos: abriram quatro, duas
+de dentro e duas da rua.
+
+**O que mudou.**
+- **As arquibancadas são suspensas**: a primeira fileira fica uns 3 m acima do chão, sobre a galeria aberta e escura, com a viga amarela na frente. A ficha as
+  punha no chão.
+- **Os blocos pretos têm cadeira**; os amarelos são degrau pintado. As escadas são brancas, uma a uma, e quatro saem de bocas de moldura branca.
+- **O muro amarelo do alto** com o CAMPEÃO PAULISTA 2012 SÉRIE A2, e o muro da direita com as letras da prefeitura.
+- **A coberta** com os dois blocos de cadeira do meio, o telhado em dois panos, o teto dos bancos, o tapete verde e os dois tanques vazios dos lados.
+- **A fachada**, de concreto aparente: as vigas inclinadas em balanço sobre a calçada, a barriga da arquibancada à mostra, a parede amarela recuada e o muro baixo
+  com grade. Na esquina da direita, a portaria de marquise preta.
+- **O rumo**: 47,2 (a ficha tinha 45). A cerca fica no muro do campo, longe da linha.
+
+**As três entradas** (leitura minha): casa 1 em (22; -62), a rua de baixo; casa 2 em (94; -62), a portaria da esquina; visitante em (-96; 34), a esquina atrás
+do gol.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas.
+
+**Junto:** no Zama Maciel e no Bernardo Rubinger a cerca também estava colada na linha do campo; foi pro pé das arquibancadas.
+
+## Rei Pelé pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe.
+
+**O que ficou.** As correções do dono de 16/11/2026: metade vermelha e metade azul, dois lances atrás dos gols e três no arco, a laje em declive nos cantos, as
+escadas pintadas da arquibancada reta.
+
+**O que mudou.**
+- **O U.** O satélite mostra o alto fora do lugar (0,18 m pra esquerda e 0,32 pra baixo por metro de altura, medido nas torres de luz). Descontado isso, os
+  cantos são uma curva larga, a frente da lateral é quase reta e o fundo dela é o arco. A ficha tinha um D de quinas, com a lateral funda demais na frente.
+- **Os dois lances de baixo** acabam na altura da pista, como no satélite; a ficha os levava até o fim da laje.
+- **A laje** com a viga em pé entre um gomo e outro.
+- **A fachada**: os cintos de concreto, a faixa vermelha e a azul, os pilares.
+- **As duas rampas** até o pátio, a bola gigante do museu, os seis postes de luz atrás da reta, a antena, as cobertas de telha laranja, a portaria e o ginásio
+  no lugar e no tamanho certos.
+
+**Uma escolha.** O satélite mostra dois pedaços da laje refeitos em chapa clara, nos cantos. As duas fotos de drone mostram a laje toda escura: valeram as fotos.
+
+**Fotos.** Abriram as externas 1 e 2 e as internas 2 e 3. As propagandas não entram.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. A cena de fora ainda é a da ficha antiga. As três entradas não estão marcadas pelo dono: a sessão dos arredores usa os
+portões padrão desta ficha, e a leitura do satélite dá casa 1 em (120; -124), a rampa da direita; casa 2 em (-115; -123), a rampa da esquerda; visitante em
+(96; 86), a ponta da arquibancada reta.
+
+## Santa Cruz de Ribeirão pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram oito, todas de 2025.
+
+**O que mudou.**
+- **As faixas pintadas.** A ficha dizia que a bacia "hoje está no cimento", porque o satélite mostra cimento. As fotos mostram o contrário: os espelhos dos
+  degraus são pintados em faixas (branca, preta, branca, vermelha desbotada, branca) e só o piso está gasto. Agora ela é listrada de frente e bege de cima.
+- **A bacia** medida ponto a ponto (eram duas elipses), com as escadas uma a uma. O alto aparece no satélite 0,19 m fora do lugar por metro; está descontado.
+- **A coberta velha**: o telhado em sanfona de treze dobras, a faixa branca, a galeria de vigas vermelhas, os dois blocos de cadeira do meio e as duas saídas que
+  cortam o lance, com a cabine em cima.
+- **A nova**: cadeiras pretas, brancas e vermelhas misturadas, mais escuras embaixo; o telhado em leque sobre treliça vermelha; o terraço e o andar de cima.
+- **Em volta do campo**: o muro cor-de-rosa de topo branco, as casamatas de laje vermelha, o palco escuro e a plataforma de concreto.
+- **No alto**: o corredor na altura da rua, com os bares brancos de barra vermelha e os portões. O estádio é enterrado; só o oeste tem fachada.
+
+**No gerador.** `corEspelho` do trecho aceita também uma função da altura (0 na frente, 1 no fundo). Sem ela, nada muda: dois outros estádios saíram iguais.
+
+**As três entradas** (leitura minha): casa 1 em (60; -112), a praça de tijolo da nova; casa 2 em (-20; 108), o pátio do oeste; visitante em (140; 6), a avenida do
+norte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas, o lugar das torres de luz e a frente da nova são estimados. As propagandas viraram painéis lisos. Não há mapa de setores.
+
+## Serrinha: retoque com as fotos da lista (26/12/2026)
+
+Seis fotos novas, uma da tribuna inteira de frente. A tribuna era uma caixa cinza; agora tem a mureta branca, as quatro fileiras de cadeira verde, a sacada com a
+faixa, as salas de vidro, a testeira com o nome do estádio, a plataforma da TV e a torre da escada. O telão ganhou a moldura verde e a sala de vidro com o nome
+embaixo. Entraram a tenda larga do outro lado da tribuna e a faixa pendurada na cobertura. Os patrocínios não entram.
+
+## Vila Capanema pelo satélite de perto e pelas fotos da lista (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram seis.
+
+**O que mudou.**
+- **O contorno** de cada lado, ponto a ponto. A imagem atual tem metade do gramado coberta por um piso de evento; o meio do campo saiu de duas imagens de arquivo.
+  O alto aparece 0,46 m fora do lugar por metro; está descontado.
+- **A reta do leste** está pintada de azul, com escadas vermelhas (a ficha tinha degrau escuro). Atrás, o prédio de dois andares de vidro com a cinta azul, os
+  painéis e a faixa vermelha, e a **torre do relógio** no meio, com o telão, que faltava.
+- **A curva norte** com as cinco bocas a um terço da subida, azul na metade do leste, e a **fachada** branca de painéis azuis em pares, com os quatro pilares
+  vermelhos.
+- **A social** com os blocos de cadeira vermelha e azul, a tribuna, a cobertura sobre mãos-francesas e as cabines.
+- **O sul**: o lance baixo do sudoeste, a grama e o paredão atrás dele, e o muro alto de concreto, azul e depois vermelho embaixo.
+
+**As três entradas** (leitura minha): casa 1 em (122; -14), o pátio da curva norte; casa 2 em (-40; -100), o pátio da reta do relógio; visitante em (-110; 42), a
+avenida do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas, e não dá pra ver nas fotos até onde vai o azul da curva. As propagandas viraram painéis lisos. A cena de fora ainda é a
+da ficha antiga.
+
+## Willie Davids medido no satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios da Série D, depois das outras séries. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 15/11/2026: a arquibancada é uma só, entra-se por cima, e debaixo do telhado as cadeiras são amarelas no meio e vinho dos lados.
+
+**O que mudou.**
+- **O anel**, ponto a ponto: o lado leste se alarga em arco, de 7 m nas curvas a 23 m no meio (a ficha o fazia reto). As dezoito escadas, uma a uma.
+- **A frente da coberta**, que o sol pega: a faixa vermelha no meio e a amarela nas pontas dela, como no satélite.
+- **O telhado** tem oito panos (eram nove), cada um um pouco abaulado, com a viga em cada dobra e o pilar atrás.
+- **O meio do campo** em (-0,5; 3,3) do contorno do mapa e o rumo 0,8.
+- **O prédio do leste** com as caixas-d'água nas duas pontas e a escadaria; o portal do sul, a rampa do norte, as árvores e os prédios em volta.
+
+**As três entradas** (leitura minha): casa 1 em (0; -108), a escadaria do leste; casa 2 em (-118; 24), o portal do sul; visitante em (116; -40), a rampa do norte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Nos arredores sai o aviso "o assento não
+bate com o setor": o terceiro bonde da casa mudou de lugar, e o aviso some quando a cena de fora for regravada.
+
+**O que falta.** As alturas e a fundura da coberta são estimadas. As fotos antigas discordam entre si na cor das cadeiras.
+
+## Zama Maciel refeito: a planta estava trocada (26/12/2026)
+
+**O pedido.** Os estádios seguintes, com as fotos que o dono trouxe. Deste abriram seis, duas de 2026.
+
+**O erro.** A ficha punha a tribuna no canto do leste e dizia que o oeste não tinha arquibancada, só prédios. O satélite de perto mostra o contrário, e as fotos de
+2021 a 2026 batem com ele.
+
+**O que ficou agora.**
+- **Oeste**: a tribuna no meio, com as cinco fileiras de cadeira branca, a parede dos escudos, o balcão das cabines e o telhado que sobe pro campo. Dos dois lados,
+  a arquibancada descoberta de 11 m, azul, com os corrimãos brancos e a frase do clube no muro.
+- **Leste**: a arquibancada coberta de ponta a ponta, baixa, de telha velha, colada na rua. É a da Poeira Azul na foto de 2021, e o setor dela foi pra lá.
+- **Sul**: o lance estreito de trás do gol, onde fica a visitante (a foto de jogo que o dono mandou em 15/11/2026).
+- **Norte**: a tela alta, a árvore grande e, na avenida, a portaria branca e azul da foto da rua.
+- **O rumo**: 351,8 (a ficha tinha 354).
+
+**Patrocínio.** A testeira da tribuna leva hoje o nome de um patrocinador; no jogo diz ZAMA MACIEL. Os painéis da coberta são lisos.
+
+**As três entradas** (leitura minha): casa 1 em (76; 46), a portaria da avenida do norte; casa 2 em (20; -50), a rua do leste; visitante em (-80; 34), a avenida do
+sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Nos arredores sai o aviso "o assento não bate com o
+setor": a cena de fora foi gravada com a planta antiga, e some quando ela for regravada.
+
+**O que falta.** As alturas e o lugar da portaria são estimados. A cena de fora é a da ficha antiga, com a planta trocada: precisa ser regravada.
+
+## Cada clube de Goiânia no seu estádio (25/12/2026)
+
+O pedido do dono, na sessão dos estádios: "Deixe o serra dourada pra lá, cada um dos times de Goiânia tem seu estádio agora". As cenas já tinham mudado; os dados do jogo, não.
+
+**O que mudou.**
+- O **Goiás** manda na **Serrinha** (14.525 lugares, no Setor Marista do mapa do jogo) e o **Vila Nova** no **OBA** (11.788 lugares, na Vila Nova). Os números e os bairros são os levantados em 16/11/2026,
+  quando essa separação foi feita e desfeita no mesmo dia.
+- O **Serra Dourada** saiu da lista de estádios, da praça de Goiânia e do rótulo do mapa. A ficha e a cena dele ficam guardadas.
+- As fontes e os importadores (`importar_planilha.py`, `importar_estadios.py`) dizem o mesmo, pra próxima importação não desfazer.
+
+**O que a capacidade faz.** Cai de 50 mil pra 14,5 e 11,8 mil. No jogo ela não mexe em público nem em renda: só escolhe a cena genérica de quem não tem estádio modelado (os dois têm) e o maior estádio neutro pra final.
+Quem joga com os dois não perde dinheiro com a mudança.
+
+**O que ficou.** No desenho da planta de Goiânia, o estádio pintado no Jardim Goiás continua lá, agora sem nome, e a Serrinha e o OBA não aparecem desenhados: a planta é uma imagem assada.
+
+## O Paysandu em casa na Curuzu (26/12/2026)
+
+O jogo abria a Curuzu nos jogos do Paysandu em casa e escrevia "Mangueirão". Perguntado se o texto passava a dizer Curuzu, o dono: "Sim". Vale no lugar do "Remo e Paysandu com o mangueirão mesmo" de 16/11/2026.
+
+- O Paysandu manda na **Curuzu**: 16.200 lugares (o número mais repetido na imprensa; uma matéria diz 16.700), no bairro do Marco.
+- O **Re-Pa continua no Mangueirão**, com o mando de qualquer um dos dois. A regra é um dado novo, `classicos`, em `dados/estadios.js`, e quem escreve o nome (`TO.mundo.estadioDoJogo`) é um só pra todas as telas: a agenda,
+  o planejamento, a partida e a Gazeta. Serve pra outro clássico com estádio próprio.
+- O texto diz "na Curuzu", e não "no Curuzu".
+- As fontes e os importadores acompanham.
+
+**Conferido:** um teste novo compara, em todos os clubes, o estádio que o jogo escreve com o da cena que abre. Era só o Paysandu que falhava, e agora nenhum falha.
+
+## A bateria com os instrumentos modelados (25/12/2026)
+
+O surdo, a caixa e o repique que a sessão dos modelos fez no Blender entraram na mão da bateria da arquibancada, com o casco na cor da torcida, as tarraxas e as baquetas. Antes eram cilindros lisos. Baixam só quando a primeira
+bateria aparece (47 KB), e se não vierem fica o cilindro. Conferido na Serrinha, com 9 instrumentos, sem erro no console.
+
+O capítulo 4.1 da parte V do livro agora fala do `ferramentas/montar.mjs`.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

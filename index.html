@@ -179,9 +179,10 @@
           <button class="acao-btn" id="djBtBater" title="O golpe vira sozinho pro rival mais perto e sempre entra">Bater <b>Q</b> · Agarrar <b>F</b> · Chamar <b>C</b></button>
           <button class="acao-btn" id="djBtPedra">Pedra <b>2</b></button>
           <button class="acao-btn" id="djBtBomba">Bomba <b>3</b> · <span id="djQtdBomba">0</span></button>
-          <button class="acao-btn" id="djBtPostura" title="O que o bonde faz sozinho: massacrar, tomar a faixa deles ou proteger o nosso material">Massacrar <b>V</b></button>
+          <button class="acao-btn" id="djBtPostura" title="O que o bonde faz sozinho: massacrar, tomar a faixa deles ou proteger o nosso material">Massacrar <b>B</b></button>
           <button class="acao-btn" id="djBtRecuar">Recuar <b>R</b></button>
           <button class="acao-btn fugir" id="djBtFugir">Fugir <b>X</b></button>
+          <button class="acao-btn" id="djBtCamera" style="display:none" title="Perto do líder ou a cena inteira do alto">Câmera <b>V</b></button>
           <button class="acao-btn entrar" id="djBtEntrar">Entrar pelo portão <b>ENTER</b></button>
         </div>
       </div>
@@ -236,6 +237,9 @@
 <script src="dados/i18n/mundo.js"></script>
 <script src="dados/i18n/dados.js"></script>
 <script src="dados/i18n/dominio.js"></script>
+<script src="dados/i18n/assalto.js"></script>
+<script src="dados/i18n/rua.js"></script>
+<script src="dados/i18n/graficos.js"></script>
 
 <!-- dados -->
 <script src="dados/nomes.js"></script>
@@ -302,22 +306,23 @@
 <!-- os bonecos: Three.js e o modelo leve do Blender por cima da cena 2D;
      tres.js é a rua vista de perto (opção briga3d) -->
 <script src="js/diajogo/tres.js"></script>
-<script src="js/lib/three.min.js"></script>
-<script src="js/lib/GLTFLoader.js"></script>
-<script src="js/lib/SkeletonUtils.js"></script>
-<script src="dados/boneco_leve_glb.js"></script>
-<script src="js/diajogo/bonecos3.js"></script>
+<script data-fora-do-pacote src="js/lib/three.min.js"></script>
+<script data-fora-do-pacote src="js/lib/GLTFLoader.js"></script>
+<script data-fora-do-pacote src="js/lib/SkeletonUtils.js"></script>
+<script data-fora-do-pacote src="dados/boneco_leve_glb.js"></script>
+<script data-fora-do-pacote src="js/diajogo/bonecos3.js"></script>
 <script src="js/diajogo/ponte.js"></script>
 <script src="js/diajogo/simular.js"></script>
-<!-- o assalto: o motor do jogo 3D; a loja é cena sobre foto (dados/assaltos.js) -->
-<script src="js/diajogo/assalto_motor.js"></script>
 
 <!-- interface -->
 <script src="js/ui/icones.js"></script>
 <script src="js/ui/cartaz.js"></script>
 <script src="js/ui/mapa_brasil.js"></script>
 <script src="js/ui/mapa_planta.js"></script>
+<script src="js/ui/graficos.js"></script>
 <script src="js/ui/mapa_caravana.js"></script>
+<!-- o assalto: o motor do jogo 3D; a loja é cena sobre foto (dados/assaltos.js) -->
+<script src="js/diajogo/assalto_motor.js"></script>
 <script src="js/ui/assalto2d.js"></script>
 <script src="js/main.js"></script>
 </body>

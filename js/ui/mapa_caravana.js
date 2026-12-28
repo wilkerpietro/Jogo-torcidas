@@ -64,6 +64,8 @@ TO.mapaCaravana = (function(){
       const sobra = abaixo ? h - (H - py) : h - py;
       caixa.style.marginBottom = abaixo && sobra > 0 ? (sobra + 8) + 'px' : '';
       caixa.style.marginTop = !abaixo && sobra > 0 ? (sobra + 8) + 'px' : '';
+      /* o cartão inteiro à vista: a coluna do dia rola até ele (os botões ficavam abaixo da dobra) */
+      requestAnimationFrame(()=>{ if(b.isConnected && b.scrollIntoView) b.scrollIntoView({block:'nearest', behavior:'smooth'}); });
     });
     return b;
   }
@@ -218,7 +220,7 @@ TO.mapaCaravana = (function(){
      ======================================================= */
   const PARTES = 100;                      // a linha em cem passos iguais
   const PONTO_NA_LINHA = {concentracao:20, pista:50, arredores:80};
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
 
   /* =======================================================
      AS RUAS DA PLANTA (pedido do dono, 10/10/2026: "faça o traçado da

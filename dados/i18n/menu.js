@@ -102,6 +102,7 @@ TO.i18n.registrar({
 
   /* ---------- a coluna de navegação ---------- */
   'Feed':           {es:'Feed',            en:'Feed'},
+  'Sala do presidente': {es:'Despacho del presidente', en:"President's office"},
   'Financeiro':     {es:'Finanzas',        en:'Finances'},
   'Calendário':     {es:'Calendario',      en:'Calendar'},
   'Competições':    {es:'Competiciones',   en:'Competitions'},
@@ -110,6 +111,7 @@ TO.i18n.registrar({
   'Notícias':       {es:'Noticias',        en:'News'},
   'Jogo':           {es:'Partida',         en:'Game'},
   'Menu principal': {es:'Menú principal',  en:'Main menu'},
+  'Mapa da cidade': {es:'Mapa de la ciudad', en:'City map'},
 
   /* ---------- o dia de jogo e o relatório (index.html) ---------- */
   'Velocidade da cena': {es:'Velocidad de la escena', en:'Scene speed'},
@@ -124,6 +126,9 @@ TO.i18n.registrar({
   'Bomba':    {es:'Bomba',    en:'Bomb'},
   'Recuar':   {es:'Retroceder', en:'Fall back'},
   'Fugir':    {es:'Huir',     en:'Flee'},
+  'Câmera':   {es:'Cámara',   en:'Camera'},
+  'Perto do líder ou a cena inteira do alto':
+    {es:'Cerca del líder o la escena entera desde arriba', en:'Close to the leader or the whole scene from above'},
   'Entrar pelo portão': {es:'Entrar por el portón', en:'Go in through the gate'},
   'Fim da noite':       {es:'Fin de la noche',     en:'End of the night'},
   'Voltar pra sede':    {es:'Volver a la sede',    en:'Back to HQ'},

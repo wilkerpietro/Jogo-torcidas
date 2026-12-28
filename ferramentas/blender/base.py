@@ -62,6 +62,13 @@ def _img(nome, rgb, alfa=None):
     im.pack()
     return im
 
+def folha_de_pecas(larg=1024):
+    """a folha dos letreiros (ferramentas/modelos/letreiros.py), na metade do tamanho: vai dentro do modelo da cena"""
+    raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    o = bpy.data.images.load(os.path.join(raiz, 'cenario3d', 'img', 'texturas', 'pecas.webp')); w, h = o.size; px = np.empty(w * h * 4, dtype=np.float32); o.pixels.foreach_get(px)
+    q = w // larg; px = px.reshape(h // q, q, larg, q, 4).mean(axis=(1, 3)); im = bpy.data.images.new('pecas', larg, h // q, alpha=True)
+    im.pixels.foreach_set(px.ravel()); im.file_format = 'PNG'; im.pack(); return im
+
 def _cinza(v): return np.repeat(v[..., None], 3, axis=2)
 
 def _linha(arr, x0, y0, x1, y1, esp, valor=1.0):
@@ -422,6 +429,8 @@ class Construtor:
     def __init__(self, MAT):
         self.bm = bmesh.new(); self.MAT = MAT
         self.uvpronta = {}               # face → [(u,v)...] (a pichação, o letreiro)
+        self.vetados = []                # (x0, x1, y0, y1) no tabuleiro, em m: onde o recheio não põe nada (a quadra, o campo, o parquinho)
+        self.normais = {}                # face → a normal de cada canto (as peças de ferramentas/modelos)
         self.extras = []                 # objetos que entram no fim (o texto 3D)
         self.pegadas = []                # (polígono xy, altura, bloqueia) — a máscara e a câmera
         self.pisos = []                  # (polígono xy, altura do piso) — a calçada
@@ -465,6 +474,16 @@ class Construtor:
             self.face([(x0, y0, z0), (x1, y1, z0), (x1, y1, z0 + h), (x0, y0, z0 + h)], mat)
         if topo: self.face([(x, y, z0 + h) for x, y in pts_base], mat if mat_topo is None else mat_topo)
 
+    def peca(self, d, x, y, rumo, z=0.0, mapa=None):
+        """a peça pronta da oficina (ferramentas/modelos) no lugar dela; `mapa(nome do material)` → o índice na cena"""
+        c, s = math.cos(rumo), math.sin(rumo); vs = [self.bm.verts.new((x + a * c - b * s, y + a * s + b * c, z + h)) for a, b, h in d['v']]
+        ms = [mapa(n) for n in d['mats']]; folha = d['mats'].index('pecas') if 'pecas' in d['mats'] else -1
+        for q, m, uv, nn in zip(d['f'], d['m'], d['uv'], d['n']):
+            try: f = self.bm.faces.new([vs[i] for i in q])
+            except ValueError: continue                      # (a mesma face duas vezes)
+            f.material_index = ms[m]; f.smooth = True; self.normais[f] = [(a * c - b * s, a * s + b * c, h) for a, b, h in nn]
+            if m == folha: self.uvpronta[f] = uv
+
     def quad(self, p0, p1, p2, p3, mat, uv=None): return self.face([p0, p1, p2, p3], mat, uv)
 
     def tubo(self, p0, p1, r, mat, lados=4):
@@ -499,6 +518,7 @@ class Construtor:
     def terminar(self, nome='cena'):
         """vira objeto; as UVs do mundo; o texto junta"""
         bm = self.bm
+        bm.normal_update()          # (sem isto a cena que não tem árvore ficava com a direção das faces zerada, e a textura do chão virava listra)
         uvl = bm.loops.layers.uv.new('UVMap')
         for f in bm.faces:
             if f in self.uvpronta:
@@ -514,8 +534,14 @@ class Construtor:
                 elif ax == 0: u, v = p.y * (1 if n.x > 0 else -1), p.z
                 else: u, v = p.x * (-1 if n.y > 0 else 1), p.z
                 l[uvl].uv = (u / mu, v / mv)
+        # (as peças da oficina, ferramentas/modelos: a chapa do carro é lisa; a normal de cada canto vem pronta)
+        nn = [(0.0, 0.0, 0.0)] * sum(len(f.loops) for f in bm.faces) if self.normais else None; k = 0
+        for f in bm.faces if nn else ():
+            for i, n in enumerate(self.normais.get(f, ())): nn[k + i] = n
+            k += len(f.loops)
         me = bpy.data.meshes.new(nome)
         bm.to_mesh(me); bm.free()
+        if nn: me.normals_split_custom_set(nn)
         for m in self.MAT.lista: me.materials.append(m)
         ob = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(ob)
         if self.extras:
@@ -599,7 +625,8 @@ def exportar_glb(caminho, ob):
                               export_apply=True, export_yup=True, export_texcoords=True,
                               export_normals=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
-                              export_draco_position_quantization=14, export_draco_normal_quantization=8,
+                              export_draco_position_quantization=17,      # (com 14, a posição arredondava em 1,2 cm: o letreiro afundava na chapa)
+                              export_draco_normal_quantization=8,
                               export_draco_texcoord_quantization=10)
 
 CHAO = ('asfalto', 'calcada', 'intertravado', 'terra', 'grama', 'paralelepipedo', 'viela', 'quadra', 'quadra_az', 'concreto')
@@ -613,6 +640,17 @@ def variar_chao():
         if not b or not b.inputs['Base Color'].links: continue
         orig = b.inputs['Base Color'].links[0].from_socket
         geo = nt.nodes.new('ShaderNodeNewGeometry')
+        # (a mesma foto de novo, girada e 2,7 vezes maior, misturada em manchas: de cima, o ladrilho repetido some)
+        ti = next((n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.outputs['Color'].links and n.image and n.image.colorspace_settings.name != 'Non-Color'), None)
+        if ti and m.name.split('.')[0] in ('terra', 'grama', 'asfalto', 'concreto', 'viela'):
+            uvn = nt.nodes.new('ShaderNodeUVMap'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, 0.65); mp.inputs['Scale'].default_value = (0.37, 0.37, 0.37)
+            t2 = nt.nodes.new('ShaderNodeTexImage'); t2.image = ti.image; nt.links.new(uvn.outputs['UV'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], t2.inputs['Vector'])
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.45; nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+            f = nt.nodes.new('ShaderNodeMapRange'); f.inputs['From Min'].default_value = 0.35; f.inputs['From Max'].default_value = 0.65; nt.links.new(nz.outputs['Fac'], f.inputs['Value'])
+            mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(f.outputs['Result'], mx.inputs['Factor'])
+            for l in [l for l in ti.outputs['Color'].links]: alvo = l.to_socket; nt.links.new(mx.outputs['Result'], alvo)
+            nt.links.new(ti.outputs['Color'], mx.inputs['A']); nt.links.new(t2.outputs['Color'], mx.inputs['B'])
+            if orig.node == ti: orig = mx.outputs['Result']
         ruidos = []
         for esc, peso in ((1 / 23.0, 0.65), (1 / 7.0, 0.35)):
             nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = esc

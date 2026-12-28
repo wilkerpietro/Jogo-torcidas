@@ -1283,8 +1283,51 @@ TO.diaJogo.cenario = (function(){
     c.beginPath(); c.arc(k.x - sx*6, k.y - sy*6, 9, 0, Math.PI*2); c.fill();
   }
 
+  /* A ARENA DA FESTA (a festa de aniversário, 23/11/2026): o chão — a
+     terra batida da arena à noite, a luz do palco derramada na pista, o
+     carpete das áreas VIP — fica pronto num canvas guardado; por cima,
+     a cada quadro, as manchas de luz andando. O que tem altura é 3D
+     (festa3d.js, com os bonecos); aqui só a pegada, que é o que aparece
+     quando não há placa de vídeo. */
+  let festaCache = null, festaChave = '';
+  function festaFundo(D, W, H){
+    const chave = `${W}x${H}`;
+    if(festaCache && festaChave === chave) return festaCache;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    /* fora do muro: a rua escura */
+    c.fillStyle = '#0b0b0e'; c.fillRect(0, 0, W, H);
+    /* a arena: a placa de concreto, com a junta */
+    c.fillStyle = '#6f6a62'; c.fillRect(30, 30, W - 60, H - 52);
+    c.strokeStyle = 'rgba(40,38,34,.5)'; c.lineWidth = 2;
+    for(let x = 30; x < W - 30; x += 72){ c.beginPath(); c.moveTo(x, 30); c.lineTo(x, H - 22); c.stroke(); }
+    for(let y = 30; y < H - 22; y += 72){ c.beginPath(); c.moveTo(30, y); c.lineTo(W - 30, y); c.stroke(); }
+    /* a pegada das peças (sem placa de vídeo é o que fica) */
+    const COR = {tapume:'#2a2a30', palco:'#141418', telao:'#0e0e12', gradil:'#9aa0a6', 'torre-som':'#3a3a40',
+                 'tenda-bar':'#b52c2c', 'camarote-alto':'#2e2a2c', escada:'#55555c',
+                 'banheiro-quimico':'#2a64b8', espetinho:'#a8a8ac', catraca:'#7d8186'};
+    for(const p of D.pecas || []){
+      const k = COR[p.tipo]; if(!k) continue;
+      c.fillStyle = k; c.fillRect(p.x, p.y, p.w, p.h);
+    }
+    festaCache = cv; festaChave = chave;
+    return cv;
+  }
+  function festa(c, D, W, H){
+    /* (o chão de verdade é o 3D, festa3d.js; este é o de quem não tem placa) */
+    c.drawImage(festaFundo(D, W, H), 0, 0);
+  }
+
+  /* a sede (a invasão): o chão de quem não tem placa — o 3D é o modelo vivo */
+  function sedeCena(c, D, W, H){
+    c.fillStyle = '#3a3a3e'; c.fillRect(0, 0, W, H);
+    const T = D.sedeNoTabuleiro;
+    if(T){ c.fillStyle = '#8a8478'; c.fillRect(T.x, T.y, T.w, T.h); }
+    c.fillStyle = '#2a2824';
+    for(const b of D.blocos || []) if(b.tipo !== 'vizinho') c.fillRect(b.x, b.y, b.w, b.h);
+  }
   const CENAS = {praca, rua, 'rua-media':ruaMedia, 'rua-nobre':ruaNobre,
-                 bar, comercio, ct};
+                 bar, comercio, ct, festa, 'sede-cena':sedeCena};
   const pintar = (c, D, W, H) => {
     const f = CENAS[D && D.pintura];
     if(!f) return false;
@@ -1294,5 +1337,10 @@ TO.diaJogo.cenario = (function(){
 
   return {pintar, CENAS, ENFEITE, PINTOR, arvore, varal, cadeira,
           asfalto, calcadaPortuguesa, calcadaComum, paralelepipedo,
-          bloquete, pedraClara, terreno, meioFio, faixaPedestre};
+          bloquete, pedraClara, terreno, meioFio, faixaPedestre,
+          /* a paleta e o sorteio com semente saem daqui pra fora
+             porque a cena 3D pinta fachada com o MESMO vocabulário:
+             duas paletas diferentes pro mesmo bairro seriam dois
+             bairros. Ver `js/diajogo/cena3d.js`. */
+          TELHADO, LAJE, PAREDE, PICHACAO, hash, dado, frac};
 })();

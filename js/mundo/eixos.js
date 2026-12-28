@@ -934,6 +934,11 @@ TO.eixos = (function(){
       return {ok:false, motivo:_t('um eixo nasce com {n}: chame pelo menos {m}', {n:MIN_FUNDADORES, m:MIN_FUNDADORES-1})};
     const briga = brigaNoGrupo(E, ids);
     if(briga) return {ok:false, motivo:briga};
+    /* o teto de membros em comum vale pro nosso também (dono, 11/09/2026) */
+    for(const y of lista(E)){
+      const comum = [nos, ...ids].filter(id=>y.membros.includes(id)).length;
+      if(comum > MAX_EM_COMUM) return {ok:false, motivo:_t('o {eixo} ficaria com {n} em comum com o {outro}', {eixo:nm.nome, n:comum, outro:y.nome})};
+    }
     /* gasta a mesa do trimestre, tenha dado certo ou não */
     X.nossos.mesa = sa;
     const H = TO.mapa.hash;

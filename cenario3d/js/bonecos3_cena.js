@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=ff3968804e';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=c27b6fe806';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2503,7 +2503,7 @@ let escalaDoTabuleiro = () => 1;
     const s = 'pm|'+i;
     pm._b3 = {sem:s, fase:frac(s+'f')*6.28, yaw:frac(s+'y')*6.28,
       pele:PELE[dado(s+'p',PELE.length)], calca:'#1b2620', cabelo:'#111', tenis:'#111',
-      bermuda:false, listras:0, tipoCabeca:'bone', corBone:'#1c2a22', barba:frac(s+'bb')<0.3,
+      bermuda:false, listras:0, tipoCabeca:'bone',
       camisa:'#233a2c', faixa:'#2d4a38', escala:1.06, largo:1.08, corBone:'#1c2a22', varianteForcada:null,
       estilo: estiloDe(s, false),
       ladoSoco:1, ataque:null, pausa:0.3, combo:0, impacto:null, olhaTras:0, tGesto:0, gesto:0,
@@ -3158,6 +3158,13 @@ let escalaDoTabuleiro = () => 1;
   const MED_INST = { surdo:{r:0.25, h:0.46, y:0.92, frente:0.36, lado:0, deita:0.45},
                      caixa:{r:0.17, h:0.15, y:1.0, frente:0.3, lado:0, deita:0.55},
                      repique:{r:0.14, h:0.32, y:1.02, frente:0.2, lado:-0.2, deita:1.0} };
+  const PECAS_INST = ['surdo', 'caixa', 'repique'];
+  let semBateria = false;
+  /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
+     o cilindro) */
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=c27b6fe806')
+    .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
+    .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
                          && !(d.fugindo || d._cacando || d.fugaBomba) && !d.preso;
   const _bT = new THREE.Vector3(), _bB = new THREE.Vector3(), _bL = new THREE.Vector3(), _bO = new THREE.Vector3();
@@ -3177,6 +3184,16 @@ let escalaDoTabuleiro = () => 1;
       const pele = new THREE.Mesh(new THREE.CylinderGeometry(md.r*m*1.03, md.r*m*1.03, md.h*m*0.12, 14), mp);
       pele.position.y = md.h*m*0.5;
       g.add(casco, pele);
+      /* o instrumento modelado (pecas3d.js: o surdo, a caixa e o repique) no lugar do cilindro liso, assim que baixa. Na peça o fundo
+         está na origem e a pele em cima; aqui o centro do casco é o do grupo */
+      if(PECAS_INST.includes(ins.tipo)) pecasDaBateria().then(P=>{
+        if(!P || c.inst !== g) return;
+        const novo = P.peca(ins.tipo, {cor: ins.cor || '#c0392b', escala: m});
+        novo.position.y = -(P.PECAS[ins.tipo].altura || md.h)*m*0.5;
+        novo.traverse(o=>{ o.castShadow = false; });
+        g.remove(casco, pele); mc.dispose(); mp.dispose(); casco.geometry.dispose(); pele.geometry.dispose();
+        g.add(novo);
+      });
       g.position.set(md.lado*m, md.y*m, md.frente*m);
       g.rotation.x = -md.deita;
       g.userData.tipo = ins.tipo;
@@ -4000,24 +4017,18 @@ void main() {`)
     }
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
     if(tem && !carroPM){
-      const g = G(), grupo = new THREE.Group();
-      const peca = (cor, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(g.caixa, mat(cor)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); grupo.add(m); return m; };
-      peca('#e8e4dc', 24, 9, 50, 0, 8.5, 0);       // a carroceria
-      peca('#1e3a2c', 24.4, 4, 50.4, 0, 8, 0);      // a faixa verde
-      peca('#e8e4dc', 22, 8, 26, 0, 17, -2);        // a cabine
-      peca('#10161a', 22.4, 5, 22, 0, 17.5, -2);    // os vidros
-      for(const [x, z] of [[-11, 15], [11, 15], [-11, -15], [11, -15]]) peca('#141414', 3, 7, 7, x, 3.5, z);
-      const luzes = [peca('#dc463c', 8, 2.4, 4, -5, 22.2, -2), peca('#508ceb', 8, 2.4, 4, 5, 22.2, -2)];
-      luzes[0].material = new THREE.MeshBasicMaterial({color:'#dc463c'}); luzes[1].material = new THREE.MeshBasicMaterial({color:'#508ceb'});
-      scene.add(grupo); carroPM = {grupo, luzes};
+      const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
+      import('./pecas3d.js?v=c27b6fe806').then(async P => {
+        P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
+        const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
+      }).catch(e => console.error('a viatura não veio:', e));
     }
     if(carroPM){
-      if(!tem){ scene.remove(carroPM.grupo); carroPM.luzes.forEach(l => l.material.dispose()); carroPM = null; }
+      if(!tem){ scene.remove(carroPM.grupo); carroPM = null; }
       else {
         const q = pos(v.x, v.y), e = escalaDeCima/1.25;
         carroPM.grupo.position.set(q.x, q.y, q.z); carroPM.grupo.rotation.y = rumoDoTabuleiro(Math.sin(v.rumo), Math.cos(v.rumo)); carroPM.grupo.scale.setScalar(e);
-        const pisca = Math.sin(J.t*9) > 0;
-        carroPM.luzes[0].material.color.set(pisca ? '#ff4a3c' : '#3a1512'); carroPM.luzes[1].material.color.set(pisca ? '#12233a' : '#5a9cff');
+        if(carroPM.pecas) carroPM.pecas.giroflex(carroPM.carro, J.t);
       }
     }
   }

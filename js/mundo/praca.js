@@ -346,6 +346,34 @@ TO.praca = (function(){
     return Math.max(1, Math.min(PL().tetoDaEscolta(E, anfitriao.id), vivos));
   }
 
+  /* O QUE O ALIADO DA IA DECIDE (régua do dono, 27/09/2026): o anfitrião
+     que não é a nossa torcida não recebe sempre, nem escolta sempre — ele
+     sorteia, e a irmandade tende a escoltar, o aliado a só hospedar:
+     [não recebe, hospeda, hospeda e escolta], em %. Da irmandade, 10/30/60;
+     do aliado, 35/45/20. O dono conferiu no dia de jogo em 3D ("está
+     correto, inclusive registre isso pra ir pro outro html do jogo
+     também").
+     E O ALIADO DO MANDANTE SÓ HOSPEDA ("Em jogo Fortaleza x CSA, o aliado
+     só hospeda a TOMA, e ela sai da sede sozinha pro estádio"): no dia
+     ele vai pro estádio pelo clube dele, contra o visitante — a fatia da
+     escolta vira hospedagem.
+     O sorteio é fixo pro par e pro dia: a pergunta da véspera (o
+     assistente de ataque) e a rua do dia dão a mesma resposta. */
+  const HOSPEDA = {2:[10, 30, 60], 1:[35, 45, 20]};
+  function decisaoDoAnfitriao(E, anfitriao, visitante, jogo){
+    /* pela relação VIVA, a mesma conta que escolhe a anfitriã (`anfitriaoDe`): com a lista da fonte, a aliada feita durante o
+       jogo era escolhida e nunca recebia */
+    const v = TO.relacoes.relacaoDelas(E, visitante.id, anfitriao.id);
+    const g = (M().saoIrmas && M().saoIrmas(visitante.id, anfitriao.id)) || v >= 60 ? 2
+            : v >= PL().RELACAO_ALIADO ? 1 : 0;
+    if(!g) return 'nada';
+    const pct = HOSPEDA[g];
+    const x = MP().hash(`hospeda|${anfitriao.id}|${visitante.id}|${E.data.ano}|${E.data.semana}|${jogo && jogo.dia}`) % 100;
+    let d = x < pct[0] ? 'nada' : x < pct[0] + pct[1] ? 'hospedar' : 'escolta';
+    if(d === 'escolta' && jogo && jogo.casa && anfitriao.clubeId === jogo.casa.id) d = 'hospedar';
+    return d;
+  }
+
   /* toda organizada pisa na rua no dia do jogo dela */
   const podeSair = () => true;
 
@@ -377,6 +405,10 @@ TO.praca = (function(){
         if(PL().caravanaDe(o, (E.relacoes||{})[o.id], E, E.torcida.mapa) < 5) continue;
         const casa = anfitriaoDe(E, mo, o);
         if(!casa) continue;
+        /* o anfitrião da IA decide (o nosso é o nível que o jogador
+           escolheu na recepção, dentro de escoltaDe) */
+        if(casa.torcida.id !== E.torcida.id &&
+           decisaoDoAnfitriao(E, casa.torcida, o, jogo) !== 'escolta') continue;
         const n = escoltaDe(E, casa.torcida, o);
         if(!n) continue;
         escoltas[o.id] = {casa, n};
@@ -495,7 +527,10 @@ TO.praca = (function(){
      base era 88/72/20. O maior rival cai 30% (62), o rival comum e o
      hostil caem 50% (36/10) — na média a rua briga 40% menos, e quando
      briga é quase sempre com quem importa. */
-  const BASE_PROCURA = {maior:62, rival:36, hostil:10};
+  /* E MENOS AINDA (régua do dono, 27/09/2026, no dia de jogo em 3D):
+     "Baixe a base_procura pra 55% maior rival e 25% rival". O hostil
+     fica nos 10. */
+  const BASE_PROCURA = {maior:55, rival:25, hostil:10};
   /* o agravante que era da tensão agora é a MÁGOA: quanto a relação
      está abaixo de −45 — briga recente derruba a relação além do
      natural, e é isso que esquenta a semana seguinte */
@@ -770,13 +805,14 @@ TO.praca = (function(){
      efetivo deles é o que `naRuaEm` diz — não é conta nova, é a mesma
      rua —, o nosso é o do seletor, e o mando é NOSSO: a praça é nossa.
      ======================================================= */
-  function encontroDaPraca(E, dia){
+  /* (`chaveJogo`: o jogo do cartão — com dois jogos marcados no mesmo dia, o segundo cartão abria a briga do primeiro) */
+  function encontroDaPraca(E, dia, chaveJogo){
     dia = dia != null ? dia : E.data.dia;
     /* o alvo E O LUGAR são da INVESTIDA marcada num jogo daquele dia —
        o plano do nosso jogo não manda aqui */
     let alvoId = null, invDoDia = null;
     for(const o of PL().outrosJogosNaCidade(E, E.data.semana)){
-      if((o.dia || 6) !== dia) continue;
+      if((o.dia || 6) !== dia || (chaveJogo && o.chave !== chaveJogo)) continue;
       const inv = PL().investidaDe(E, o.chave);
       if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; break; }
     }
@@ -834,7 +870,7 @@ TO.praca = (function(){
           pontoDaSede, pontoDoBar,
           RUA_DA_CLASSE, ruaDaClasse, localDe, larguraEm, pontoNoBairro, LARGO,
           hexParaRgb, tonalizar, tomVizinho, siglaUnica, elencoDaNoite,
-          anfitriaoDe, escoltaDe, naRuaHoje, naRuaEm,
+          anfitriaoDe, escoltaDe, decisaoDoAnfitriao, HOSPEDA, naRuaHoje, naRuaEm,
           hostis, chanceDeProcurar, chanceDeAcaso, corredor,
           grauDeRivalidade, fatorParidade, BASE_PROCURA, PISO_PARIDADE,
           efetivoDeTorcida:efetivoDe,

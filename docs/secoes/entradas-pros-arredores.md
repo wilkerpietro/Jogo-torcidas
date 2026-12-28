@@ -1,0 +1,48 @@
+## As três entradas de cada estádio, pra sessão dos arredores (25/12/2026)
+
+**O pedido.** "Você já faz as marcações das 3 entradas e avisa a sessão dos arredores que esse estádio tá pronto pros arredores serem modelados".
+
+**Como fica.** Duas entradas da casa e uma da visitante, em metros do meio do campo, no quadro da ficha nova.
+- Onde o dono marcou na prancheta (`marcas_do_dono.mjs`), valem as marcas dele. Aqui só estão passadas pro quadro da ficha.
+- Onde ele não marcou, a ficha traz a chave `entradas`, no formato das `marcas`. Ela não liga nada sozinha: a sessão dos arredores a passa pra
+  `marcas` quando tiver o mapa (`arredores/<id>.osm.mjs`), as chegadas e o corte.
+
+| estádio | casa 1 | casa 2 | visitante | de onde veio |
+|---|---|---|---|---|
+| Arruda | (106; -5), sul, o túnel do canal | (0; 101), leste | (-103; -32), norte | marcas do dono |
+| Ilha do Retiro | (114; -14), a Sede | (63; -108), a descoberta | (-126; 18), a visitante | marcas do dono, giradas 180° e no meio do campo novo |
+| Frasqueirão | (-44; 66), a lateral do escudo | (-72; -56), o portão A | (78; -56), o outro canto da avenida | leitura minha |
+| Arena das Dunas | (-147; 40), o gol do norte | (0; 130), o meio do leste | (153; 0), o gol do sul | leitura minha |
+| Almeidão | (-14; 118), a fachada da cobertura | (98; 78), a ponta direita | (-86; -82), o estacionamento | leitura minha |
+| Amigão | (34; -122), a fachada da cobertura | (-84; -84), a ponta esquerda | (-72; 90), a lateral de cima | leitura minha |
+| Castelão de São Luís | (-148; 0), a curva da esquerda | (0; -136), a entrada principal | (148; 0), a curva da direita | leitura minha |
+| Mangueirão | Remo: (-165; 81) e (-33; 156). Paysandu: (187; -31) e (46; -153) | (a mesma coluna) | jogo do Remo: (68; -149); do Paysandu: (-54; 151) | marcas do dono, 3,8 m a menos em v (o meio do campo novo) |
+| Curuzu | (72; -42), o portão do pátio | (68; 52), a esquina da avenida | (-71; 0), o portão da rua da esquerda | leitura minha |
+| Colina | (-5; -54), a entrada do painel | (-80; -46), a torre do estacionamento | (80; 0), a rua do norte | leitura minha |
+| Canindé | (-92; -16), o pátio da esquerda | (40; -74), o pátio da Marginal | (93; 16), o estacionamento da direita | leitura minha |
+| Ulrico Mursa | (60; -48), o prédio da entrada | (66; 38), o estacionamento | (40; -52), a avenida | leitura minha |
+| São Januário | (0; -78), o arco da fachada | (-139; -47) e (-154; 4), a rua de trás da curva | (53; 79), a ponta da reta | marcas do dono, no meio do campo novo |
+| Serrinha | (92; -47), o portão do tobogã | (84; 52), a quina das cadeiras | (-104; -43), a ponta da geral, na avenida | leitura minha |
+| Nilton Santos | (-155; -5), a rampa da esquerda | (17; 127), o prédio do oeste | (143; 67), a quina do estacionamento | marcas do dono, no meio do campo novo |
+| Morumbi | (118; 72), o estacionamento do leste | (-43; 113) e (-155; -2), a avenida | (-37; -119), a esplanada do oeste | marcas do dono |
+| Arena Condá | (95; 5), o prédio da rua | (66; 80), o vão da praça | (-90; -52), o canto oposto | leitura minha |
+| Nabi Abi Chedid | (55; 58), a entrada do leão | (72; -44), o canto da listrada | (-96; 4), o portão VISITANTE | leitura minha, pelas fotos |
+| Alfredo Jaconi | (-80; 50), a esquina da loja | (-80; -34), o canto de baixo da rua | (76; 56), o portão 5 | leitura minha |
+| Independência | os portões 1 a 6 | (os mesmos) | o portão 8, na Rua Ismênia Tunes | já estavam na chave `arredores` da ficha |
+| Arena Pantanal | o portão D, no sul | o B e o F, nas laterais | o portão I, no norte | já estavam na ficha, pelo mapa do clube |
+| Estádio do Café | (4; -118), o pátio do leste | (-112; -28), a rua do sul | (-52; -112), a ponta sudeste | leitura minha |
+| Rei Pelé | (120; -124), a rampa da direita | (-115; -123), a rampa da esquerda | (96; 86), a ponta da reta | leitura minha |
+| Joaquim Portugal | (-60; 44), a rua de cima | (-57; -37), o canto de baixo | (52; 42), o canto de cima à direita | leitura minha |
+| Santa Cruz (Ribeirão) | (60; -112), a praça da nova | (-20; 108), o pátio do oeste | (140; 6), a avenida do norte | leitura minha |
+| Germano Krüger | (80; -40), a portaria da esquina | (83; 60), o portão da avenida | (-44; -88), a rua de baixo | leitura minha |
+| Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
+| Bernardo Rubinger | (18; 78), a rua ao lado da tribuna | (47; -76), a rampa do leste | (-66; -40), a volta do sul | leitura minha |
+| Zama Maciel | (76; 46), a portaria da avenida do norte | (20; -50), a rua do leste | (-80; 34), a avenida do sul | leitura minha |
+| Jonas Duarte | (-100; 4), o portão da curva do sul | (0; 78), a calçada da social | (96; -24), o portão do norte | leitura minha |
+| Primeiro de Maio | (22; -62), a rua de baixo | (94; -62), a portaria da esquina | (-96; 34), a esquina atrás do gol | leitura minha |
+| Arena Joinville | (0; -76), o pátio de terra | (78; 74), o acesso do oeste | (106; 4), a avenida do norte | leitura minha |
+| Batistão | (0; -100), o estacionamento do oeste | (88; -68), o pátio do sul | (-30; 95), a avenida do leste | leitura minha |
+| Bento Freitas | (60; -60), a rua da social | (-40; -60), o portão do pátio | (-76; 56), a avenida do canal | leitura minha |
+| Centenário | (0; -62), a avenida do leste | (-66; 70), o pátio do sudoeste | (66; 84), o portão 10, na rua das sociais | visitante: fonte pública; o resto, leitura minha |
+| Willie Davids | (0; -108), a escadaria do leste | (-118; 24), o portal do sul | (116; -40), a rampa do norte | leitura minha |
+| Novelli Júnior | (72; -68), a rotatória | (88; 62), o pátio de trás da coberta | (-72; -66), a rua do leste | leitura minha |

@@ -39,7 +39,7 @@ TO.diaJogo.festas = (function(){
       const im = new Image();
       im.onload = ()=>{ im._ok = true; };
       im.onerror = ()=>{ im._erro = true; };
-      im.src = url;
+      im.src = TO.imagem(url);
       imgs[url] = im;
     }
     return imgs[url];

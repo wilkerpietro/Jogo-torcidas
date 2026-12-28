@@ -1,97 +1,68 @@
-/* WILLIE DAVIDS (Estádio Regional — Maringá Futebol Clube, Maringá) — pelo
-   satélite e pelas fotos de referência (15/11/2026); o meio do campo foi
-   tirado do círculo central. O campo é norte-sul; no quadro o NORTE fica à
-   DIREITA e o OESTE (a coberta) em cima. O estádio fica em cima de um
-   aterro gramado, com a pista de atletismo vermelha de oito raias.
-   A ARQUIBANCADA É UMA SÓ, de um lance (a lição do Estádio do Café): um
-   anel oval contínuo de degrau de cimento em volta da pista, raso nas duas
-   curvas (9 m) e fundo no meio do lado leste (24 m). A COBERTA é o trecho
-   oeste desse mesmo anel, mais fundo (34 m), com cadeira e com o telhado.
-   OS ACESSOS: não há boca de vomitório. Entra-se POR CIMA, pela rua de
-   asfalto que dá a volta no alto do anel (o estádio é sobre aterro), e
-   desce-se pelas escadas.
-   · EM CIMA (oeste), a COBERTA: cadeira vinho nas pontas e amarela no meio,
-     azul-marinho na ponta norte; as fileiras da frente descobertas; por
-     cima, o telhado em leque de nove panos claros, que passa do fundo da
-     arquibancada e cobre o corredor de trás.
-   · O RESTO do anel (a curva sul à esquerda, o lado leste embaixo, a curva
-     norte à direita): degrau de cimento cinza com as escadas claras.
-   · EMBAIXO, atrás do lado leste, o prédio das cabines e a escadaria da
-     entrada. Em volta, o aterro gramado e os pátios de terra. */
-const CIM = '#9a9c9c', CIM2 = '#8e9090', ESCADA = '#ddd69a';
-const VIN = '#8e3b34', VIN2 = '#7e332d', AM = '#d9b23a', AZE = '#2a3558';
-const RAD = Math.PI / 180;
-const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
-/* a beira de dentro, o fundo do anel e a rua do alto (8 m); o fundo da coberta */
-const I = { a: 94, b: 50, r: 50 }, F = { a: 103, b: 74, r: 74 }, RUA = { a: 111, b: 82, r: 82 };
-const F_COB = { a: 103, b: 84, r: 84 };
-/* o trecho coberto, pela beira de dentro: de u = 68 (ponta norte) a u = -60 (ponta sul) */
-const N0 = A(68, 43.9), S0 = A(-60, 47.4);
-/* AS ESCADAS do degrau de cimento, uma a uma, onde o satélite mostra (dono, 15/11/2026: as listras tinham ficado grossas,
-   poucas e tortas): finas (1 m), amarelo-claras, de 16,5 em 16,5 m no lado leste e mais espaçadas nas curvas; saem
-   perpendiculares à beira de dentro e abrem pra fora. Cada vão entre duas escadas é um trecho com a escada na divisa. */
-const noLado = u => A(u, -(Math.abs(u) <= 44 ? 50 : Math.sqrt(2500 - (Math.abs(u) - 44) ** 2)));       /* escada do lado leste, pelo u */
-const naCurva = (lado, v) => A(lado * (44 + Math.sqrt(2500 - v * v)), v);                              /* escada de uma curva, pelo v */
-const ESCADAS = [naCurva(-1, 38), naCurva(-1, 15), naCurva(-1, -21), naCurva(-1, -32.5),
-  ...[-67.5, -50.8, -35, -18.3, -1.7, 15, 31.7, 48.3, 64.2, 78.3].map(noLado),
-  naCurva(1, -25), naCurva(1, -6), naCurva(1, 13), naCurva(1, 30)].map(a => (a > S0 ? a - 360 : a));
-const DEGRAU = { cor: CIM, cor2: CIM2, padrao: 'mosaico', mistura: 0.4, semCadeiras: true, celula: 1, corredor: 0, escadaNaBorda: true, corEscada: ESCADA, vomitorios: false };
-const VAOS = [S0 - 360, ...ESCADAS, N0].map((de, i, l) => i < l.length - 1 ? { de, ate: l[i + 1], ...DEGRAU } : null).filter(Boolean);
-const COB = (de, ate, cor, cor2, mistura) => ({ de, ate, fora: F_COB, cor, cor2, padrao: 'mosaico', mistura, corredor: 13, corEscada: '#d9d6cc', vomitorios: false, paredeAtras: true, corFachada: '#d9d6cc' });
-/* o telhado em leque: nove panos entre o arco de fora (um círculo de 118 m com o centro em (2, -10)) e o de dentro */
-const fora = t => { const a = (136 - t * 94.2) * RAD; return [2 + 118 * Math.cos(a), -10 + 118 * Math.sin(a)]; };
-const dentro = t => { const u = -60 + t * 127; return [u, 62 - 0.00278 * u * u]; };
-const PANOS = Array.from({ length: 9 }, (_, i) => ({ y: 24 + (i % 2) * 0.25, h: 0.5, cor: i % 2 ? '#c2baa7' : '#d3cbb8',
-  pontos: [dentro(i / 9), dentro((i + 0.5) / 9), dentro((i + 1) / 9), fora((i + 1) / 9), fora((i + 0.5) / 9), fora(i / 9)] }));
+/* WILLIE DAVIDS (Estádio Regional — Maringá Futebol Clube, Maringá) — a coberta por dentro vem das fotos de referência de 15/11/2026; o resto foi
+   medido de novo em 26/12/2026 no satélite de perto (8 px/m). O rumo é 0,8 e o meio do campo fica em (-0,5; 3,3) do contorno do mapa. No quadro
+   o NORTE fica à DIREITA e o OESTE (a coberta) em cima. O estádio fica em cima de um aterro gramado, com a pista vermelha em volta do campo.
+   A ARQUIBANCADA É UMA SÓ, de um lance: um anel contínuo de degrau de cimento, raso nas curvas (6 a 7 m) e que se alarga em arco no lado leste
+   (23 m no meio). A COBERTA é o trecho oeste desse anel, mais fundo. Não há boca: entra-se POR CIMA, pela rua de asfalto do alto do anel.
+   · EM CIMA, a coberta: na frente, que o sol pega, a faixa vermelha no meio e a amarela nas pontas dela; pra dentro, amarelo no meio e vinho dos
+     lados (as fotos; o satélite não mostra debaixo do telhado); o telhado em leque de oito panos claros;
+   · O RESTO, cimento cinza com dezoito escadas amarelo-claras;
+   · atrás do leste, o prédio baixo com as caixas-d'água nas duas pontas e a escadaria da entrada.
+   ESTIMADO: as alturas e a fundura da coberta. AS TORCIDAS são escolha minha: não achei mapa de setores. */
+import { CURVA, PE, OFFSET, TORRE } from '../medir.mjs';
+const DU = 0.5, DV = -3.3, S = l => l.map(([u, v]) => [u + DU, v + DV]), CIM = '#a3a39f', CIM2 = '#96969a', ESCADA = '#e0d9a4', VIN = '#8e3b34', VIN2 = '#7e332d', AM = '#d9b23a', AM2 = '#c9a233', VERM = '#a94a3e', AZE = '#2a3558';
+const PE0 = CURVA(S([[97.5, 0], [95.5, 19], [90, 35.6], [83, 45.4], [75.5, 53.6], [66, 56.6], [50, 55.6], [30, 55], [0, 55], [-30, 55], [-50, 55.6], [-66, 57], [-76, 54.6], [-82, 47], [-88.5, 39], [-93, 28], [-96.4, 16.6], [-97, 0], [-96.4, -9], [-94.6, -18.2], [-88.6, -30.4], [-78, -41.4], [-65, -47.8], [-50, -49], [-25, -49], [0, -49], [25, -49], [49, -49], [64, -48], [77.6, -41.4], [88, -30.4], [93.6, -19], [96.6, -9]]), 97, 55);
+const FIM = CURVA(S([[102.4, 0], [100.6, 19.4], [95.6, 37.4], [91, 48], [84.4, 60.6], [74, 71], [58, 80], [38, 86.6], [18, 89.4], [0, 90], [-18, 89.4], [-38, 86.6], [-58, 80], [-73, 71.4], [-84, 60.6], [-90, 50], [-95.4, 40.6], [-99.6, 28], [-102.4, 16.6], [-103.6, 0], [-103, -9], [-100.4, -20.8], [-93.6, -33.6], [-83.4, -46.2], [-70.4, -56.6], [-54, -64], [-36.6, -68.6], [-18.4, -71.2], [0, -72], [18.6, -71.2], [36.6, -68.4], [53.4, -64], [69.4, -57], [81.6, -47], [93.4, -34], [99.6, -20.6], [102, -9]]), 102, 72);
+const RUA = OFFSET(FIM, a => a > 45 && a < 135 ? 6 : 8.6, 111, 80), af = (u, v) => PE(PE0, [u + DU, v + DV]), volta = a => a > 130 ? a - 360 : a;
+const N0 = af(71, 55.4), S0 = af(-71, 56.4) - 360;
+/* as escadas, uma a uma, pela beira de dentro */
+const ESC = [[-76, 54.6], [-88.5, 39], [-96.4, 16.6], [-94.6, -18.2], [-88.6, -30.4], [-78, -41.4], [-65, -47.8], [-50, -49], [-33.4, -49], [-17, -49], [-0.4, -49], [16, -49], [32.6, -49], [49, -49], [64, -48], [77.6, -41.4], [88, -30.4], [93.6, -19], [97.4, 0.4], [95.5, 19], [90, 35.6], [75.5, 53.6]].map(p => volta(af(...p))).sort((a, b) => a - b);
+const BASE = { normal: true, inclinacao: 0.42, corredor: 0, vomitorios: false, corLado: '#c9c6bc', corMureta: '#c9c4b6', muretaAlt: 0.9 };
+const DEG = { ...BASE, cor: CIM, cor2: CIM2, padrao: 'mosaico', mistura: 0.35, semCadeiras: true, corEspelho: '#bdbdb9', escadaNaBorda: true, larguraEscada: 1.3, corEscada: ESCADA, corEspelhoEscada: '#c9c28f' };
+const VAOS = [S0, ...ESC, N0].map((de, i, l) => i < l.length - 1 ? { de, ate: l[i + 1], ...DEG, ...(i ? {} : { escadaNaBorda: false, larguraEscada: 0 }) } : null).filter(Boolean);
+/* a coberta, em sete blocos: a cor da frente é a do satélite, a de dentro a das fotos */
+const CB = [71, 52, 42, 32.6, 11, -11, -33, -42, -52, -71], COB = CB.slice(0, -1).map((u, i) => { const x = Math.abs((u + CB[i + 1]) / 2), dentro = x < 34 ? [AM, AM2] : i === 0 ? [AZE, '#232c4a'] : [VIN, VIN2], frente = x < 33 ? VERM : x < 43 ? '#cfa04a' : '#a5a39c';
+  return { ...BASE, de: af(u, 55.4), ate: af(CB[i + 1], 55.4), cor: dentro[0], cor2: dentro[1], padrao: 'mosaico', mistura: 0.3, celula: 0.8, pisoPintado: true, pintaEm: (p, q, f) => f < 0.27 ? frente : null, escadaNaBorda: i > 0, larguraEscada: i ? 1.4 : 0, corEscada: '#d9d6cc', corredorFrente: 3, paredeAtras: true, corFachada: '#d0ccc0' }; });
+/* O TELHADO: oito panos, cada um um pouco abaulado, com a viga em cada dobra */
+const FT = S([[-63, 53.8], [-46.6, 61], [-30, 65], [-14.6, 66.6], [0.6, 67], [15.6, 66.6], [31.6, 65.4], [48.4, 61.2], [64.4, 53]]), BT = S([[-85, 74.4], [-67, 90], [-47, 101], [-24, 109], [0, 111.4], [24, 109], [47, 101], [68.4, 89.4], [86.4, 73]]), mix = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+const PANOS = [0, -0.25].flatMap(d => Array.from({ length: 8 }, (_, k) => ({ cobertura: true, cor: d ? '#9b9484' : (i, j) => (i + j) % 3 ? '#cbbd9f' : '#d6c9ad', malha: Array.from({ length: 9 }, (_, i) => { const t = i / 8, a = mix(FT[k], FT[k + 1], t), b = mix(BT[k], BT[k + 1], t); return Array.from({ length: 7 }, (_, j) => { const f = j / 6; return [...mix(a, b, f), 24.6 - 3.4 * f + 1.1 * Math.sin(Math.PI * t) + d]; }); }) })));
+const VIGAS = FT.map((p, i) => { const q = BT[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]); return { de: p, ate: mix(p, q, 1 / L), esp: 0.5, cor: '#8f897c', cobertura: true, perfil: [[0, 24.2], [L - 6, 20], [L - 6, 0], [L - 4.6, 0], [L - 4.6, 20.4], [L, 21], [L, 21.5], [0, 24.9]] }; });
+const banco = (u, v, w, cor) => [{ u, v, w, d: 2, h: 0.2, y: 2, cor }, { u, v: v + 0.9, w, d: 0.12, h: 2, cor }];
 
 export default {
-  id: 'estadio-willie-davids', nome: 'Willie Davids', clubes: ['maringa'], norte: 0, vazado: 0.38, folga: 32,
-  corEscada: ESCADA,
-  chao: { cor: '#8f7f70', esplanada: { a: 150, b: 120, forma: 'elipse' }, corEsplanada: '#6f9a55' },
-  campo: { corMargem: '#b9b6ac', pista: { dentro: { a: 72, b: 36.5, r: 36.5 }, fora: { a: 93, b: 47.5, r: 47.5 }, cor: '#b5533c', raias: 8 } },
-  corMureta: '#d9d6cc',
+  id: 'estadio-willie-davids', nome: 'Willie Davids', clubes: ['maringa'], norte: 0.8, vazado: 0.38, folga: 30,
+  corEscada: ESCADA, chao: { cor: '#8d776a', esplanada: { a: 136, b: 106, forma: 'elipse' }, corEsplanada: '#6b8f4e' },
+  campo: { corMargem: '#a9584c', pista: { dentro: { a: 70.6, b: 36, r: 36 }, fora: { a: 90, b: 46, r: 46 }, cor: '#a9584c', raias: 8 } }, corMureta: '#c9c4b6', muro: { cor: '#c9c4b6' },
   aneis: [
-    /* O ANEL, um só; a altura acompanha a fundura */
-    { dentro: I, fora: F, reto: true, normal: true, h: [1.5, 11], inclinacao: 0.42, fileiras: 26,
-      trechos: [
-        /* da ponta sul da coberta, pela curva sul, pelo lado leste e pela curva norte, até a ponta norte da coberta */
-        ...VAOS,
-        /* a coberta (do norte pro sul): azul-marinho, vinho, amarelo, vinho */
-        COB(N0, 46, AZE, '#232c4a', 0.3), COB(46, 62, VIN, VIN2, 0.3), COB(62, 120, AM, VIN, 0.14), COB(120, S0, VIN, VIN2, 0.3)
-      ] },
+    /* entre a pista e o pé da arquibancada: a grama, e o piso claro na frente da coberta */
+    { dentro: { a: 90, b: 46, r: 46 }, fora: PE0, h: [0.1, 0.1], trechos: [{ de: 28, ate: 150, tipo: 'passagem', cor: '#a8a196', semParede: true }, { de: 150, ate: 388, tipo: 'passagem', cor: '#5f8a4c', semParede: true }] },
+    { dentro: PE0, fora: FIM, h: [1.8, 11], fileiras: 26, trechos: [...VAOS, ...COB] },
     /* A RUA DO ALTO, em cima do aterro: é por ela que se entra */
-    { dentro: F, fora: RUA, reto: true, h: [6, 6], fileiras: 2, corredorFrente: 0,
-      trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 6, cor: '#5f5d5b' }] }
+    { dentro: FIM, fora: RUA, h: [6, 6], trechos: [{ de: 0, ate: 360, tipo: 'passagem', alt: 6, cor: '#66605f', corFachada: '#6b8f4e' }] }
   ],
-  telhados: PANOS,
-  /* por fora é o aterro gramado */
-  fachada: { cor: '#6f9a55' },
-  refletores: [[-90, -64, 40], [90, -64, 40], [-100, 52, 40], [102, 50, 40]],
+  fachada: { cor: '#6b8f4e' }, lonas: PANOS, laminas: VIGAS,
   blocos: [
-    /* o prédio das cabines atrás do lado leste, as caixas-d'água em cima dele e a escadaria da entrada */
-    { u: -2.5, v: -88.5, w: 75, d: 11, h: 8, cor: '#8f9498' },
-    { u: -32, v: -88.5, w: 7, d: 7, h: 2, y: 8, cor: '#e6e6e2' }, { u: 28, v: -88.5, w: 7, d: 7, h: 2, y: 8, cor: '#e6e6e2' },
-    { u: -3, v: -101, w: 11, d: 14, h: 3, cor: '#b9b6ac' },
-    /* o placar no alto da curva norte e o portal do nome na ponta sul */
-    { u: 104, v: 10, w: 1, d: 12, h: 5, y: 7, cor: '#17181b' },
-    { u: -127, v: 24, w: 5, d: 16, h: 5, cor: '#e9e9e4' },
-    /* os bancos de reserva, do lado da coberta */
-    { u: -10, v: 48.4, w: 8, d: 1.6, h: 1.8, cor: '#eeeeea' }, { u: 10, v: 48.4, w: 8, d: 1.6, h: 1.8, cor: '#eeeeea' }
+    /* o gramado de dentro da pista do lado norte, as caixas de salto e o tablado azul */
+    { u: 62, v: 8, w: 15, d: 40, h: 0.05, y: 0.08, cor: '#5b8a4a' }, { u: 60, v: 25, w: 6, d: 9, h: 0.5, cor: '#7f86ad' }, { u: -65, v: -7, w: 6, d: 4, h: 0.5, cor: '#6a6fa8' }, { u: 80, v: 33.4, w: 3.4, d: 7, h: 0.08, y: 0.12, giro: 40, cor: '#c9c4b8' },
+    ...banco(-10, 48.6, 8, '#eeeeea'), ...banco(12, 48.6, 8, '#eeeeea'),
+    /* o prédio do leste, com as caixas-d'água nas pontas, as pontes pra rua do alto e a escadaria */
+    { u: 0.4, v: -87, w: 56, d: 7, h: 6.6, cor: '#a08c72' }, { u: 0.4, v: -83.4, w: 56, d: 0.3, h: 1.4, y: 4, cor: '#4b4742' }, { u: 0.4, v: -90.6, w: 56, d: 0.3, h: 1.6, y: 3.4, cor: '#4b4742' }, { u: 0, v: -87, w: 11, d: 8, h: 7.6, cor: '#c9b89a' }, ...[-32, 33.4].flatMap(u => [{ u, v: -84.4, w: 11, d: 9, h: 8.4, cor: '#6f7174' }, ...[-3, 3].flatMap(x => [-2.2, 2.2].map(y => ({ u: u + x, v: -84.4 + y, w: 3, d: 3, h: 1.6, y: 8.4, redondo: true, cor: '#b9bdbf' })))]),
+    ...Array.from({ length: 11 }, (_, i) => ({ u: 0, v: -91.4 - i * 1.4, w: 11, d: 1.4, h: 5 - i * 0.46, cor: i % 2 ? '#b9b0a2' : '#aaa194' })), ...[-0.2, 0.2].map(k => ({ u: k * 28, v: -99, w: 0.4, d: 16, h: 3.4, cor: '#8f877a' })),
+    { u: -43.6, v: -76.6, w: 6.6, d: 4, h: 3, y: 5, giro: -12, cor: '#d9d6cc' }, { u: 58.6, v: -74, w: 6, d: 3, h: 2.6, y: 5, giro: 18, cor: '#c98f6b' }, { u: 109, v: -30, w: 5, d: 12, h: 8, giro: -24, cor: '#8f9396' },
+    /* o placar no alto da curva norte e o portal do nome na entrada do sul */
+    { u: 104.6, v: 8, w: 1, d: 12, h: 5, y: 7.4, cor: '#17181b' }, { u: -125, v: 25, w: 5, d: 18, h: 5, giro: -12, cor: '#d9c9a8' }, { u: -121.9, v: 25.6, w: 0.2, d: 15, h: 1.6, y: 3, giro: -12, cor: '#d9c9a8', texto: 'WILLIE DAVIDS', textoFace: true, corTexto: '#6f3b2c', textoAltura: 0.8, textoLargura: 0.9 },
+    ...[[-96, -62], [96, -62], [-97, 66], [100, 66]].flatMap(([u, v]) => TORRE(u, v, { h: 42, base: 3, topo: 2, painel: [7, 5.6], cores: ['#b5b2a9', '#c3c0b8'] }))
   ],
+  vista: [-30, 14, -60, 6, 8, 60, 72],
   entorno: [
-    /* à esquerda (sul): o estacionamento e as árvores */
-    { tipo: 'estacionamento', u: -150, v: 96, w: 40, d: 44, cheio: 0.5 }, { tipo: 'arvores', u: -168, v: 20, w: 24, d: 90, n: 20 },
-    /* à direita (norte): o ginásio, as piscinas e os ônibus */
-    { tipo: 'predio', u: 168, v: 96, w: 34, d: 30, h: 12, cor: '#dcdad3' }, { tipo: 'piscina', u: 172, v: 30, w: 24, d: 50 },
-    { tipo: 'estacionamento', u: 148, v: -20, w: 14, d: 60, cheio: 0.3 },
-    /* embaixo (leste): o pátio de terra, a avenida e as palmeiras */
-    { tipo: 'rua', de: [-260, -150], ate: [260, -150], larg: 16 }, { tipo: 'arvores', u: 0, v: -138, w: 300, d: 5, n: 26 },
-    { tipo: 'cupula', u: -134, v: -84, r: 6, h: 2.5, cor: '#d9d3c4', cor2: '#cfc9bb' },
-    /* em cima (oeste): as árvores atrás da coberta */
-    { tipo: 'arvores', u: -40, v: 146, w: 220, d: 16, n: 40 }
+    { tipo: 'piso', pts: [[-114, 40], [-124, 34], [-120, 10], [-112, 4]], padrao: 'liso', cor: '#66605f' }, { tipo: 'piso', pts: [[110, -20], [126, -24], [124, -60], [112, -60]], padrao: 'liso', cor: '#66605f' }, { tipo: 'estacionamento', u: -130, v: 78, w: 34, d: 60, cheio: 0.6, cor: '#7f6a60' }, { tipo: 'estacionamento', u: -148, v: -40, w: 14, d: 110, cheio: 0.1, cor: '#7f6a60' }, { tipo: 'estacionamento', u: 120, v: 4, w: 16, d: 50, cheio: 0.6, cor: '#7f7a74' },
+    { tipo: 'ruas', cor: '#7a726c', lista: [[16, [[-240, -148], [240, -148]]], [12, [[-168, -200], [-168, 200]]]] }, { tipo: 'cupula', u: -131, v: -89, r: 8, h: 3, cor: '#d9d3c4', cor2: '#cfc9bb' },
+    { tipo: 'predio', u: 172, v: -108, w: 78, d: 46, h: 12, cor: '#d5cdba', cor2: '#c9c4b8' }, { tipo: 'piscina', u: 176, v: -37, w: 40, d: 26 }, { tipo: 'predio', u: 150, v: 104, w: 60, d: 18, h: 6, cor: '#b9b5aa', cor2: '#dcd9cf' }, { tipo: 'predio', u: 150, v: 78, w: 11, d: 28, h: 5, cor: '#f0efea' }, { tipo: 'predio', u: 155, v: 33, w: 20, d: 10, h: 5, cor: '#f0efea' },
+    { tipo: 'arvores', u: 0, v: -136, w: 300, d: 8, n: 46 }, { tipo: 'arvores', u: -168, v: 0, w: 14, d: 220, n: 40 }, { tipo: 'arvores', pts: [[-146, 56, 12], [-132, 48, 9], [108, 116, 13], [-34, 128, 7], [-107, 100, 6], [130, 30, 9], [128, 44, 7], [86, 76, 5], [36, -124, 8], [-22, -99, 5], [-94, -58, 6], [106, 48, 5]] }
   ],
-  /* a Força Maringaense no meio da coberta e a visitante na metade norte do lado leste (escolhas minhas, sem fonte); os
-     outros bondes da casa na metade sul do lado leste e na curva sul */
-  jogo: { mandante1: [76, 104], mandante2: [228, 256], mandante3: [168, 192], visitante: [288, 316], tunelMandante: 90, tunelVisitante: 302, folgaPM: 5,
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a escadaria do leste; a casa 2, o portal do sul; a visitante, a rampa do
+     norte, no canto de baixo. Pra sessão dos arredores */
+  entradas: { rumo: 0.8, centro: [-23.414152, -51.938035], meioDoCampo: [-0.5, 3.3], pontos: [{ k: 'entrada', de: 'maringa', u: 0, v: -108 }, { k: 'entrada', de: 'maringa', u: -118, v: 24 }, { k: 'entrada', de: 'visitante', u: 116, v: -40 }] },
+  jogo: { mandante1: [76, 104], mandante2: [232, 254], mandante3: [260, 282], visitante: [288, 316], tunelMandante: 90, tunelVisitante: 302, folgaPM: 5,
+          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.6, visitante1: 0.5, visitante2: 0.5, visitante3: 0.5 },
           torcidas: { forca_maringaense: 'mandante1' } }
 };

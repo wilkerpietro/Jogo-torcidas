@@ -48,11 +48,11 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=ff3968804e';
-import { criarMotor } from './movimentos3d.js?v=ff3968804e';
-import { GLTFLoader } from './GLTFLoader.js?v=ff3968804e';
-import { DRACOLoader } from './DRACOLoader.js?v=ff3968804e';
-import { CENAS } from '../dados/cenas_blender.js?v=ff3968804e';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=c27b6fe806';
+import { criarMotor } from './movimentos3d.js?v=c27b6fe806';
+import { GLTFLoader } from './GLTFLoader.js?v=c27b6fe806';
+import { DRACOLoader } from './DRACOLoader.js?v=c27b6fe806';
+import { CENAS } from '../dados/cenas_blender.js?v=c27b6fe806';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -419,7 +419,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=ff3968804e');
+  const mod = await import('../dados/' + F.modelo + '?v=c27b6fe806');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -520,7 +520,8 @@ function registrarArredores(id, f, T) {
       blender: id, largura: f.largura, altura: f.altura, celula: C, escala: M, imagem: f.imagem, mascara: f.mascara,
       spawns: (R.spawns || []).map(p => livre(ponto(p))), entradas: (R.entradas || []).map(p => livre(ponto(p))),
       fugas: (R.fugas || []).map(p => livre(ponto(p))), pmPostos: (R.pmPostos || []).map(p => livre(ponto(p))),
-      assentos: R.assentos ? R.assentos.map(ponto) : R.assentos,
+      /* (um lugar da arquibancada por bonde, pelo nome do spawn; `raio` e `dir` ali são rumos, não medidas) */
+      assentos: R.assentos && Object.fromEntries(Object.entries(R.assentos).map(([s, q]) => [s, Object.assign({}, q, { x: xy(q.x), y: xy(q.y), prof: xy(q.prof || 0) })])),
       filas: (R.filas || []).map(q => Object.assign({}, q, { pontos: (q.pontos || []).map(([x, y]) => [xy(x), xy(y)]), espessura: xy(q.espessura || 8) })),
       grades: (R.grades || []).map(g => Object.assign({}, g, { de: ponto(g.de), ate: ponto(g.ate), espessura: xy(g.espessura || 8) })),
       poligonos: { caminhavel: [], bloqueio: [] }, blocos: [], foto: true
@@ -863,7 +864,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=ff3968804e', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=c27b6fe806', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -962,7 +963,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=ff3968804e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=c27b6fe806&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -986,7 +987,7 @@ TO.jogo3d.palcoDe = (local, config) => {
       return { renderizador: palco, local: nome, falhou() { console.warn('os arredores em 3D não montaram: a cena de cima'); } };
     }
   }
-  if (!CENAS_3D.test(id) && !CENAS[id]) return null;
+  if (!CENAS_3D.test(id) && !CENAS[id] && !VARIANTES[id]) return null;
   /* a cena que tem variação feita no Blender sorteia uma (sem repetir a última); `?cena3d=rua-b` escolhe */
   registrarCenas();
   const vs = (VARIANTES[id] || []).filter(v => TO.dados.cenas[v]);

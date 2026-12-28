@@ -13,13 +13,55 @@ from pecas import Quadro
 
 Y = lambda yb: -yb
 
+def separados(A, C, folga=.05):
+    """dois retângulos (de qualquer giro) que não se tocam"""
+    for R in (A, C):
+        for k in range(2):
+            n = (R[k + 1][1] - R[k][1], R[k][0] - R[k + 1][0]); l = math.hypot(*n) or 1; a = [(p[0] * n[0] + p[1] * n[1]) / l for p in A]; c = [(p[0] * n[0] + p[1] * n[1]) / l for p in C]
+            if max(a) < min(c) + folga or max(c) < min(a) + folga: return True
+    return False
+
+def miolo_variado(K, M, rnd, x0, x1, y0, y1, HC, cores, favela=False, dentro=None):
+    """O MIOLO DO QUARTEIRÃO COMO SE VÊ DE CIMA (25/12/2026; antes era um tapete de laje cinza-escura): telhado de barro, fibrocimento, laje
+    clara, laje com a manta vermelha, laje de varal, e o quintal de terra com árvore"""
+    MAT = K.MAT; laje = [M['laje'], MAT('laje_clara', 'reboco', (0.62, 0.60, 0.56), 3.0), MAT('laje_clara', 'reboco', (0.62, 0.60, 0.56), 3.0), MAT('laje_manta', 'reboco', (0.50, 0.22, 0.15), 3.0)]
+    paredes = [M['tijolo'], M['cru']] + ([M['tijolo']] * 2 if favela else [M['reboco7']]); lotes = []; x = x0
+    def por(a, b, w, d, n=0):
+        """o lote inteiro se couber; senão, em quatro, até 2,4 m: o quarteirão não fica com buraco"""
+        if not dentro or dentro(a, b, w, d): lotes.append((a, b, w, d)); return
+        if min(w, d) < 4.8 and n or n > 1: return
+        for p, q in ((0, 0), (1, 0), (0, 1), (1, 1)): por(a + p * w / 2, b + q * d / 2, w / 2, d / 2, n + 1)
+    while x < x1 - 2:
+        w = min(rnd.uniform(5, 9), x1 - x); y = y0
+        while y < y1 - 2: d = min(rnd.uniform(5, 9), y1 - y); por(x, y, w, d); y += d
+        x += w
+    for a, b, w, d in lotes:
+        if True:
+            r = rnd.random(); Q = Quadro(K, a, Y(b + d), 0.0, HC); mat = rnd.choice(paredes + [rnd.choice(cores)]); cx, cy = a + w / 2, Y(b + d / 2)
+            if r < (0.22 if favela else 0.42):               # o telhado de barro
+                h = rnd.choice([2.9, 2.9, 5.7]); K.caixa(cx, cy, HC, w - 0.1, d - 0.1, h, mat); P.telhado_duas_aguas(Q, M, w, d, h, beiral=0.2)
+            elif r < (0.44 if favela else 0.56):             # o fibrocimento, de uma água
+                h = rnd.choice([2.7, 2.9, 5.5]); K.caixa(cx, cy, HC, w - 0.1, d - 0.1, h, mat); K.quad((a - .1, Y(b + d + .1), HC + h + .05), (a + w + .1, Y(b + d + .1), HC + h + .05), (a + w + .1, Y(b - .1), HC + h + .05 + d * .13), (a - .1, Y(b - .1), HC + h + .05 + d * .13), M['fibro']); K.caixa(cx, Y(b + .06), HC + h, w - .1, .12, d * .13 - .05, mat)
+            elif r < (0.56 if favela else 0.72):             # o quintal
+                K.quad((a, Y(b + d), HC + .02), (a + w, Y(b + d), HC + .02), (a + w, Y(b), HC + .02), (a, Y(b), HC + .02), M['terra'])
+                for sx, sy, lx, ly in ((w / 2, .07, w, .14), (.07, d / 2, .14, d)): K.caixa(a + sx, Y(b + sy), HC, lx, ly, 2.1, mat)
+                if rnd.random() < .6: P.arvore(K, M, a + w * .5, Y(b + d * .5), rnd.uniform(3.8, 5.2), rnd.uniform(1.3, 2.0))
+                else: K.caixa(a + w * .3, Y(b + d * .3), HC, w * .5, d * .45, 2.4, mat); K.caixa(a + w * .3, Y(b + d * .3), HC + 2.4, w * .54, d * .5, .06, M['fibro'])
+            else:                                            # a laje
+                h = 2.8 * (rnd.choice([1, 1, 2, 2, 3]) + (1 if favela else 0)); l = rnd.choice(laje); K.caixa(cx, cy, HC, w - 0.1, d - 0.1, h, mat); K.caixa(cx, cy, HC + h - 0.14, w, d, 0.16, l)
+                if rnd.random() < 0.45:
+                    for sx, sy, lx, ly in ((w / 2, .06, w, .12), (w / 2, d - .06, w, .12), (.06, d / 2, .12, d), (w - .06, d / 2, .12, d)): K.caixa(a + sx, Y(b + sy), HC + h, lx, ly, .8, mat)
+                if rnd.random() < 0.5: P.caixa_dagua(Q, M, w * 0.35, d * 0.7, h + 0.02)
+                if rnd.random() < 0.25: P.varal(Q, M, w * .15, w * .85, d * .35, h + 1.9)
+                if rnd.random() < 0.3: K.caixa(a + w * .7, Y(b + d * .7), HC + h, w * .45, d * .45, 2.3, M['tijolo']); K.caixa(a + w * .7, Y(b + d * .7), HC + h + 2.3, w * .52, d * .52, .06, M['fibro'])
+
 class Bairro:
     def __init__(self, K, M, rnd, tipos, favela=False, HC=0.15, nomes=None, lim=(-45.0, 163.0, -45.0, 124.0), branco=0.0):
         self.K, self.M, self.rnd, self.tipos, self.favela, self.HC = K, M, rnd, tipos, favela, HC
         self.nomes = list(nomes or []); rnd.shuffle(self.nomes)
         self.lim = lim; self.branco = branco
         self.cores = [M['reboco%d' % i] for i in range(10)]
-        self.frentes = []; self.bares = []
+        self.frentes = []; self.bares = []; self.casas = []
 
     def tipo(self):
         r = self.rnd.random(); acc = 0
@@ -75,31 +117,46 @@ class Bairro:
             d = rnd.uniform(dmin, dmax)
             rec = rnd.uniform(-0.1, 0.3) if self.favela else 0.0
             Q = Quadro(self.K, pa[0] + u[0] * s - n[0] * rec, pa[1] + u[1] * s - n[1] * rec, ang, self.HC)
-            self.casa(Q, w, d, tipo)
+            pe = [Q.p(a, c)[:2] for a, c in ((0, 0), (w, 0), (w, d), (0, d))]
+            if any(not separados(pe, o) for o in self.casas): s += 0.8; continue
+            self.casas.append(pe); self.casa(Q, w, d, tipo)
             self.frentes.append((Q, w))
             s += w
 
-    def miolo(self, x0, x1, y0, y1):
-        K, M, rnd = self.K, self.M, self.rnd
+    def miolo(self, x0, x1, y0, y1, dentro=None):
         x0, x1 = max(x0, self.lim[0]), min(x1, self.lim[1]); y0, y1 = max(y0, self.lim[2]), min(y1, self.lim[3])
-        x = x0
-        while x < x1 - 2:
-            w = min(rnd.uniform(5, 9), x1 - x); y = y0
-            while y < y1 - 2:
-                d = min(rnd.uniform(5, 9), y1 - y)
-                andares = rnd.choice([1, 1, 2, 2, 3]) + (1 if self.favela else 0)
-                h = 2.8 * andares
-                if rnd.random() < 0.35 and not self.favela:
-                    # o telhado de barro de duas águas que aparece por cima
-                    K.caixa(x + w / 2, Y(y + d / 2), self.HC, w - 0.1, d - 0.1, 2.9, rnd.choice(self.cores))
-                    P.telhado_duas_aguas(Quadro(K, x, Y(y + d), 0.0, self.HC), M, w, d, 2.9, beiral=0.2)
-                else:
-                    mat = rnd.choice([M['tijolo'], M['cru'], rnd.choice(self.cores)] + ([M['tijolo']] * 2 if self.favela else [M['reboco7']]))
-                    K.caixa(x + w / 2, Y(y + d / 2), self.HC, w - 0.1, d - 0.1, h, mat)
-                    K.caixa(x + w / 2, Y(y + d / 2), self.HC + h - 0.14, w, d, 0.16, M['laje'])
-                    if rnd.random() < 0.5: P.caixa_dagua(Quadro(K, x, Y(y), 0, self.HC), M, w * 0.4, -d * 0.4, h + 0.02)
-                y += d
-            x += w
+        miolo_variado(self.K, self.M, self.rnd, x0, x1, y0, y1, self.HC, self.cores, self.favela, dentro)
+
+    def bloco(self, pts, s=2.0, prof=(8.0, 11.0), piso='calcada', sem=()):
+        """o quarteirão de qualquer forma (convexo, em m do tabuleiro): a calçada em volta, as casas de frente pra cada beira
+        (menos as de índice em `sem`) e o miolo. O muro do fundo fecha o vão da esquina que não é reta"""
+        K, M = self.K, self.M; P_ = [(x, Y(y)) for x, y in pts]; ar = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P_, P_[1:] + P_[:1]))
+        if ar < 0: P_.reverse(); sem = tuple((len(pts) - 2 - i) % len(pts) for i in sem)
+        N = len(P_); K.prisma(P_, 0, self.HC, M['meiofio'], mat_topo=M[piso]); K.piso(P_, self.HC)
+        def encolhe(pol, d):
+            L = []
+            for i in range(N):
+                a, b = pol[i], pol[(i + 1) % N]; c = math.dist(a, b); n = ((b[1] - a[1]) / c, -(b[0] - a[0]) / c); L.append((a[0] - n[0] * d, a[1] - n[1] * d, (b[0] - a[0]) / c, (b[1] - a[1]) / c))
+            out = []
+            for i in range(N):
+                a, b = L[i - 1], L[i]; den = a[2] * b[3] - a[3] * b[2]; t = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / den; out.append((a[0] + a[2] * t, a[1] + a[3] * t))
+            return out
+        I = encolhe(P_, s); K.bloqueia(I, 3.0); K.face([(x, y, self.HC + 0.01) for x, y in I], M['terra']); D = prof[1]; lx0, lx1, ly0, ly1 = self.lim
+        def fora(i): a, b = I[i], I[(i + 1) % N]; mx, my = (a[0] + b[0]) / 2, -(a[1] + b[1]) / 2; return not (-14 < mx < 132 and -14 < my < 93)
+        feitas = set()
+        for i in sorted(range(N), key=lambda i: -math.dist(I[i], I[(i + 1) % N])):
+            a, b = I[i], I[(i + 1) % N]; c = math.dist(a, b); u = ((b[0] - a[0]) / c, (b[1] - a[1]) / c); n = (u[1], -u[0]); q = (a[0] - n[0] * .3, a[1] - n[1] * .3), (b[0] - n[0] * .3, b[1] - n[1] * .3)
+            if fora(i): continue
+            K.caixa((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2, self.HC, c - .5, .15, 2.3, M['cru'], rot=math.atan2(u[1], u[0]))
+            if i in sem: continue
+            corta = []
+            for v, w in ((I[i - 1], (i - 1) % N), (I[(i + 2) % N], (i + 1) % N)):
+                o = a if not corta else b; d = (v[0] - o[0], v[1] - o[1]); e = u if not corta else (-u[0], -u[1]); an = math.acos(max(-1, min(1, (d[0] * e[0] + d[1] * e[1]) / math.hypot(*d)))); corta.append((D / math.sin(an) if w in feitas else 0) + (D / math.tan(an) if an < 1.5 else 0))
+            if c - corta[0] - corta[1] > 4: self.fileira((a[0] + u[0] * corta[0], a[1] + u[1] * corta[0]), (b[0] - u[0] * corta[1], b[1] - u[1] * corta[1]), n, *prof); feitas.add(i)
+        import base as B
+        def cabe(x, y, w, d):
+            R = [(x, Y(y)), (x + w, Y(y)), (x + w, Y(y + d)), (x, Y(y + d))]; return all(B._dentro(*p, I) for p in R) and all(separados(R, o) for o in self.casas)
+        self.miolo(min(p[0] for p in I), max(p[0] for p in I), -max(p[1] for p in I), -min(p[1] for p in I), cabe)
 
     def quadra(self, x0, x1, y0, y1, lados, s=2.5, prof=(9.0, 12.0), miolo=True):
         """o quarteirão (m do tabuleiro): `lados` ⊂ 'nswe' são os que dão pra rua"""

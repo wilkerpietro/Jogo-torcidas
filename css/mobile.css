@@ -54,8 +54,9 @@
   .subabas, .abas-grandes{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
   #ticker, #tickerCaixa{ min-width:0; max-width:100vw; overflow:hidden; }
 
-  /* O painel no celular é a caixa do planejamento na tela inteira:
-     mora em css/telas.css desde 10/10/2026. */
+  /* O painel no celular é a caixa do planejamento na tela inteira (o
+     cabeçalho com a seção e os números em cima, a página embaixo,
+     rolando por dentro): mora em css/telas.css desde 07/10/2026. */
 
   /* ---------- tabela larga arrasta pro lado, o resto empilha ---------- */
   .tabela-rolante, .tabela-larga{
