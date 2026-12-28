@@ -62,7 +62,7 @@ function pecas(g, mw) {
 const maiorLado = b => Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
 
 /* O modelo em poucas malhas: { malhas: [[geometria, material, nome]], chao, limpar }. Sem `inteiro`, a versão leve do bairro em
-   volta; com ele, a da própria cena no modo leve (leve3d.js): só saem o ferro curto da janela (de longe é serrilha) e a face
+   volta; com ele, a da própria cena: só saem o ferro curto da janela (de longe é serrilha) e a face
    de baixo, e o fio fica numa malha à parte */
 export function juntar(raiz, inteiro) {
   const lotes = new Map(), limpar = [], medias = new Map();
@@ -157,6 +157,9 @@ export function vizinhanca(raiz, postes) {
   const feito = juntar(raiz, false); if (!feito) return null;
   const { malhas, chao, limpar } = feito, grupo = new THREE.Group();
   const W = chao.max.x - chao.min.x, H = chao.max.z - chao.min.z, luz = [];
+  /* (o chão tem que ser do tamanho da cena, senão o quarteirão repetido cai em cima dela: na praia as casas saíam na areia) */
+  const cx = new THREE.Box3().setFromObject(raiz);
+  if (W < (cx.max.x - cx.min.x) * 0.9 || H < (cx.max.z - cx.min.z) * 0.9) { for (const x of limpar) x.dispose(); return null; }
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     if (!i && !j) continue;
     for (const [g, mat] of malhas) {

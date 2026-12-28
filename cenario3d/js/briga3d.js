@@ -569,7 +569,7 @@ float rGrao(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 /* A COPA QUE ABRE (22/12/2026): com a câmera longe, a árvore da praça tapava o líder. A folha que está entre a câmera e o
    bonde some numa roda em volta dele, aos tufos. `janela`: o centro na tela (px), o raio (px) e a profundidade do líder */
 const janela = { value: new THREE.Vector4(0, 0, 0, 0) };
-const FOLHA = /^folh/;
+const FOLHA = /^(folh|copa)/;      // (as cenas do gerador novo chamam a folha de `copa`)
 /* (a copa abre aos tufos: a folha colada na câmera some inteira) */
 const JANELA_GLSL = `
 bool naJanela(vec3 lugar, float fundo) {
@@ -1165,7 +1165,8 @@ void main() {
     if (cenario && cenario.acesas) for (const m of cenario.acesas) m.emissiveIntensity = noite ? 1.6 : 0;
     for (const b of brilhos) b.visible = noite;
     fundoLonge.clima(cena.fog.color, noite); fundoLonge.grupo.visible = !!(cenario && cenario.volta);
-    if (cenario && cenario.volta) cenario.volta.noite(noite);
+    /* (o bairro repetido são até um milhão de triângulos: sai junto com a sombra quando o aparelho não anda) */
+    if (cenario && cenario.volta) { cenario.volta.noite(noite); cenario.volta.grupo.visible = comSombra(); }
   }
   /* à noite, as cinco lâmpadas mais perto do que a câmera olha acendem */
   const _lp = [];
@@ -1433,7 +1434,7 @@ void main() {
     QUALIDADE = q;
     if (!comSombra()) { sol.castShadow = false; if (renderer) renderer.shadowMap.enabled = false; }
     else { sol.shadow.mapSize.set(1024, 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
-    bonecosDoNivel();
+    bonecosDoNivel(); if (cenario && cenario.volta) cenario.volta.grupo.visible = comSombra();
     cena.traverse(o => { if (o.isMesh && o.receiveShadow && o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     try { localStorage.setItem(GUARDADO, JSON.stringify({ n: q, em: Date.now() })); } catch (e) {}
   }

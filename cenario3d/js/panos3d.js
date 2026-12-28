@@ -34,7 +34,7 @@ export function folhaDosPanos(o, lugar) {
   if (esc && o.id && esc[o.id]) {
     const c = `img/escudos/torcida-${o.id}.png`, im = new Image();
     im.onload = () => { escudo = im; versao = ''; };
-    im.src = (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+    im.src = TO.imagem(c);
   }
   const texto = (t, cx, cy, larg, px, cor, borda) => {
     x.textAlign = 'center'; x.textBaseline = 'middle';
