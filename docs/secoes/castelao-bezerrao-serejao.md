@@ -19,7 +19,7 @@
 
 **Quarteirões:** os do Bezerrão (117.494 m²) e do Serejão (52.744 m²) entraram à mão em `quarteiroes.mjs`. O do Serejão é o muro com a calçada, porque as ruas em volta não fecham quarteirão. **Se `quarteiroes.py` for rodado de novo, os dois se perdem.**
 
-**As entradas (metros do meio do campo; leitura minha, sem marca do dono):** Bezerrão: casa 1 (-108; 20), o portão do sul; casa 2 (11; 123), a escadaria; visitante (126; -2), o portão do norte. Serejão: casa 1 (137; -6), as bilheterias do nordeste; casa 2 (0; 94), atrás da tribuna; visitante (-134; 32), o sudoeste. No Castelão valem as marcas do dono.
+**As entradas (metros do meio do campo; leitura minha, confirmada pelo dono em 28/12/2026):** Bezerrão: casa 1 (-108; 20), o portão do sul; casa 2 (11; 123), a escadaria; visitante (126; -2), o portão do norte. Serejão: casa 1 (137; -6), as bilheterias do nordeste; casa 2 (0; 94), atrás da tribuna; visitante (-134; 32), o sudoeste. No Castelão valem as marcas do dono.
 
 **Conferido:** assados sem alerta (fora o chão do Castelão, acima); os três passaram nas duas cenas. As outras 99 cenas têm a máscara e os marcadores idênticos.
 

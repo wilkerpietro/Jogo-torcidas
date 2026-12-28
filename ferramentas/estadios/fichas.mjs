@@ -302,7 +302,7 @@ const CAST_ESC_NORTE = castLeque(180, 5, 9.6, 5), CAST_ESC_SUL = castLeque(0, 5,
 const CAST_BOCAS = [5.8, 17.4, 28.2, 38.1, 49.8, 60.5, 74.8, 90].flatMap(a => [a, 180 - a, 180 + a, -a]).filter((a, i, l) => l.indexOf(a) === i);
 /* o fundo do lance de baixo: atrás dos gols os painéis BRANCOS entre postes escuros (o fundo claro na foto de trás do gol e
    na da lateral); nas laterais, escuro */
-const CAST_BAIXO = { cor: '#dfe2dc', cor2: '#c3cbc6', padrao: 'mosaico', mistura: 0.3, vomitorios: false, paredeAtras: true, parapeito: 0.95, corEscada: '#8c6650' };
+const CAST_BAIXO = { cor: '#dfe2dc', cor2: '#c3cbc6', padrao: 'mosaico', mistura: 0.3, vomitorios: false, paredeAtras: true, parapeito: 0.95, corEscada: '#a29d93' };   /* (as escadas são de concreto, não avermelhadas — dono, 28/12/2026) */
 const CAST_FUNDO_BRANCO = { corFachada: '#e8e9e5', montantes: { cada: 2.6, cor: '#3d4043' } }, CAST_FUNDO_ESCURO = { corFachada: '#3a3d40' };
 const CAST_FORRO = { larg: 12, cor: '#3b3d3f', fundo: '#232527' };
 

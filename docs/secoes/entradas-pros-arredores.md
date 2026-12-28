@@ -36,7 +36,7 @@
 | Santa Cruz (Ribeirão) | (60; -112), a praça da nova | (-20; 108), o pátio do oeste | (140; 6), a avenida do norte | leitura minha |
 | Germano Krüger | (80; -40), a portaria da esquina | (83; 60), o portão da avenida | (-44; -88), a rua de baixo | leitura minha |
 | Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
-| Bernardo Rubinger | (18; 78), a rua ao lado da tribuna | (47; -76), a rampa do leste | (-66; -40), a volta do sul | leitura minha |
+| Bernardo Rubinger de Queiroz | (20; 81), a escadaria do prédio principal | (82; 37), os portões do pórtico perto da curva | (83; -15), os portões do pórtico junto da bilheteria visitante | fotos do dono, 28/12/2026 |
 | Zama Maciel | (76; 46), a portaria da avenida do norte | (20; -50), a rua do leste | (-80; 34), a avenida do sul | leitura minha |
 | Jonas Duarte | (-100; 4), o portão da curva do sul | (0; 78), a calçada da social | (96; -24), o portão do norte | leitura minha |
 | Primeiro de Maio | (22; -62), a rua de baixo | (94; -62), a portaria da esquina | (-96; 34), a esquina atrás do gol | leitura minha |
@@ -79,5 +79,5 @@
 | Arena Pantanal | (-124; 0), a esplanada de trás do gol da esquerda | (0; -108), a de baixo | (124; 0), a de trás do gol da direita | leitura minha |
 | Rei Pelé | (0; -108), o pátio de baixo | (108; -30), o lado da avenida | (98; 92), a passagem do canto de cima à direita | leitura minha |
 | Independência | (-89; 0), o portão 6 | (0; 75), o portão 3, na Pitangui | (47; -71), o portão 8, na Ismênia Tunes | os portões da cena de fora |
-| Bezerrão | (-108; 20), o portão do sul | (11; 123), a escadaria da concha | (126; -2), o portão do norte | leitura minha |
-| Serejão | (137; -6), as bilheterias do nordeste | (0; 94), o portão de trás da tribuna | (-134; 32), o lado do sudoeste | leitura minha |
+| Bezerrão | (-108; 20), o portão do sul | (11; 123), a escadaria da concha | (126; -2), o portão do norte | confirmado pelo dono, 28/12/2026 |
+| Serejão | (137; -6), as bilheterias do nordeste | (0; 94), o portão de trás da tribuna | (-134; 32), o lado do sudoeste | confirmado pelo dono, 28/12/2026 |
