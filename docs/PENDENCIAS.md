@@ -42,7 +42,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - As ladeiras de nove estádios, com a altitude das fotos.
 
 **Estádios**
-- **O quarteirão de verdade dentro dos 23 arredores realistas**: ali o piso é liso. A sessão dos arredores espera por ele.
+- **O quarteirão de verdade dentro dos arredores realistas**: a correção está pronta (`secoes/pedido-quarteirao-na-cena-de-fora.md`) e passa pra sessão dos **arredores** aplicar, junto da regravação.
 - ~~O espaço da pirotecnia marcado nas fichas.~~ Feito nos 102, encostado na arquibancada (`secoes/espaco-da-pirotecnia.md`, 8ebed574, no ramo dos estádios).
 - ~~As cadeiras ruidosas.~~ Feito em todas as fotos de dentro, e o Castelão ficou liso (`secoes/castelao-e-cadeiras.md`, 8ebed574).
 - ~~A linha `frente` da Vila Belmiro; as três variações do Castelão.~~ Feito; o Couto Pereira, o Allianz Parque e Joinville tinham o mesmo defeito na linha (8ebed574).

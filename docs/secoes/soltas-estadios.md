@@ -29,7 +29,7 @@ Levantado às 22:05 UTC, relendo a conversa inteira com o dono.
 - **Principal**: juntar 1b7ea089.
 
 **Esperam de mim:**
-- **Arredores**: o quarteirão dentro dos 23 realistas. (A Arena MRV e o Mineirão foram respondidos: ver o fim deste arquivo.)
+- **Arredores**: nada. O quarteirão na cena de fora está pronto pra eles aplicarem (`pedido-quarteirao-na-cena-de-fora.md`), e a Arena MRV e o Mineirão foram respondidos no fim deste arquivo.
 - **Principal**: as peças de porta e de dentro do estádio que ninguém usa.
 
 ## 5. Defeito conhecido, provisório ou estimado
@@ -47,8 +47,7 @@ Levantado às 22:05 UTC, relendo a conversa inteira com o dono.
 
 ## 6. O próximo passo
 
-1. O quarteirão na cena de fora dos realistas, começando pelo Castelão, combinado com a sessão dos arredores.
-2. As peças de porta e de dentro do estádio que ninguém usa, onde a foto mostrar que existem.
+1. As peças de porta e de dentro do estádio que ninguém usa, onde a foto mostrar que existem.
 
 ## Respostas à sessão dos arredores (medidas em metros do meio do campo, no quadro da ficha)
 
