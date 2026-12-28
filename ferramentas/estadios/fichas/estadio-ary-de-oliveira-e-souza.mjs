@@ -91,16 +91,18 @@ export default {
   entorno: [
     /* o terreiro de terra do canto sudoeste */
     { tipo: 'grama', u: 42.5, v: -51.5, w: 31, d: 19, cor: '#b9a98c' },
-    /* à esquerda (norte): a rua larga e as casas do outro lado */
-    { tipo: 'rua', de: [-77.5, -130], ate: [-77.5, 130], larg: 11 }, { tipo: 'casas', u: -96, v: 0, nu: 1, nv: 12, passo: 15 },
-    /* em cima (leste): as casas coladas no muro */
-    { tipo: 'casas', u: -2, v: 58, nu: 11, nv: 1, passo: 13 }, { tipo: 'casas', u: 4, v: 74, nu: 12, nv: 1, passo: 14 }, { tipo: 'arvores', u: 16, v: 53, w: 12, d: 6, n: 2 },
-    /* à direita (sul): as casas atrás da arquibancada grande */
-    { tipo: 'casas', u: 86, v: 4, nu: 1, nv: 9, passo: 14 }, { tipo: 'casas', u: 102, v: 0, nu: 1, nv: 10, passo: 14 },
-    /* embaixo (oeste): a rua, as casas e o prédio rosa e azul */
-    { tipo: 'rua', de: [-71, -70.5], ate: [140, -70.5], larg: 9 }, { tipo: 'casas', u: -30, v: -86, nu: 7, nv: 1, passo: 15 }, { tipo: 'casas', u: 70, v: -86, nu: 5, nv: 1, passo: 15 },
-    { tipo: 'predio', u: 30, v: -88, w: 20, d: 14, h: 20, cor: '#c98a92', cor2: '#3f63b5' }
+    /* as quatro ruas em volta, pelo satélite de perto (26/12/2026): a do norte (à esquerda), a do oeste (embaixo), a do leste e a avenida do sul */
+    { tipo: 'ruas', cor: '#75716b', lista: [[9, [[-77, -200], [-77, 200]]], [11, [[-220, -73], [220, -73]]], [9, [[-220, 98], [-76, 95], [0, 88], [150, 77]]], [10, [[140, 160], [150, 70], [160, 20], [178, -80]]], [7, [[43, 88], [40, 170]]], [7, [[-138, 40], [-140, -73]]], [7, [[70, -73], [73, -170]]]] },
+    { tipo: 'casas', u: -2, v: 58, nu: 9, nv: 1, passo: 13 }, { tipo: 'casas', u: 2, v: 74, nu: 9, nv: 1, passo: 13 }, { tipo: 'casas', u: 104, v: 58, nu: 6, nv: 2, passo: 13 }, { tipo: 'casas', u: -16, v: 114, nu: 7, nv: 2, passo: 14 }, { tipo: 'casas', u: 90, v: 108, nu: 6, nv: 2, passo: 14 }, { tipo: 'casas', u: -128, v: 118, nu: 6, nv: 2, passo: 14 },
+    { tipo: 'casas', u: -96, v: -6, nu: 2, nv: 8, passo: 14 }, { tipo: 'casas', u: -124, v: -8, nu: 1, nv: 8, passo: 14 }, { tipo: 'casas', u: -156, v: -34, nu: 1, nv: 5, passo: 14 }, { tipo: 'casas', u: 82, v: -8, nu: 1, nv: 8, passo: 13 }, { tipo: 'casas', u: 100, v: -8, nu: 2, nv: 8, passo: 13 }, { tipo: 'casas', u: 130, v: -8, nu: 2, nv: 8, passo: 13 },
+    { tipo: 'casas', u: -20, v: -96, nu: 4, nv: 2, passo: 14 }, { tipo: 'casas', u: 110, v: -98, nu: 5, nv: 3, passo: 14 }, { tipo: 'casas', u: -122, v: -98, nu: 4, nv: 2, passo: 14 }, { tipo: 'predio', u: -60, v: -96, w: 15, d: 30, h: 22, cor: '#39404f', cor2: '#e3dfd3' }, { tipo: 'predio', u: -134, v: 66, w: 12, d: 32, h: 30, cor: '#ddd6c6', cor2: '#b9b2a2' }, { tipo: 'predio', u: 48, v: -126, w: 30, d: 34, h: 9, cor: '#e9e9e6', cor2: '#d5d1c6' }, { tipo: 'predio', u: 52, v: -87, w: 18, d: 9, h: 6, cor: '#dfe2dc', cor2: '#c9c5ba' },
+    /* o prédio rosa e azul */
+    { tipo: 'predio', u: 18, v: -92, w: 20, d: 20, h: 20, cor: '#c98a92', cor2: '#3f63b5' },
+    { tipo: 'arvores', u: -106, v: 76, w: 44, d: 20, n: 26 }, { tipo: 'arvores', u: -66, v: 80, w: 14, d: 16, n: 7 }, { tipo: 'arvores', u: -158, v: 34, w: 26, d: 40, n: 24 }, { tipo: 'arvores', u: -50, v: -72, w: 26, d: 14, n: 10 }, { tipo: 'arvores', u: -14, v: -71, w: 12, d: 10, n: 4 }, { tipo: 'arvores', u: 16, v: 53, w: 15, d: 12, n: 4 }, { tipo: 'arvores', u: -56, v: -122, w: 24, d: 22, n: 12 }, { tipo: 'arvores', pts: [[71, -37, 5], [-72, -18, 4], [-72, -32, 4], [156, -72, 6], [66, -112, 6]] }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a rua do oeste, atrás da arquibancada coberta; a casa 2, a rua do norte; a
+     visitante, o terreiro do canto sudoeste, que dá no fundo sul. Pra sessão dos arredores */
+  entradas: { rumo: 199.4, centro: [-21.762325, -41.31634], meioDoCampo: [-1.5, 0.5], pontos: [{ k: 'entrada', de: 'goytacaz', u: -10, v: -69 }, { k: 'entrada', de: 'goytacaz', u: -72, v: 0 }, { k: 'entrada', de: 'visitante', u: 56, v: -68 }] },
   jogo: { mandante1: [225, 252], mandante2: [264, 298], mandante3: [185, 210], visitante: [-24, 28], tunelMandante: 270, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { jovem_goyta: 'mandante1' } }

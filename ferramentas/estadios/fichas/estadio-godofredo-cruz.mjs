@@ -91,6 +91,9 @@ export default {
     /* à direita (sul): o prédio do clube e a piscina */
     { tipo: 'predio', u: 116, v: 38, w: 26, d: 26, h: 9, cor: '#5d5651' }, { tipo: 'piscina', u: 116, v: 0, w: 18, d: 36 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha, do desenho antigo: o estádio foi demolido em 2014): a casa 1, a avenida de baixo; a casa 2, a rua
+     da esquerda; a visitante, o canto da curva da avenida. Pra sessão dos arredores */
+  entradas: { rumo: 200.2, centro: [-21.760784, -41.339337], meioDoCampo: [0, 0], pontos: [{ k: 'entrada', de: 'americano', u: 0, v: -73 }, { k: 'entrada', de: 'americano', u: -101, v: 0 }, { k: 'entrada', de: 'visitante', u: 66, v: -70 }] },
   jogo: { mandante1: [-22, 22], mandante2: [62, 118], mandante3: [240, 300], visitante: [199, 221], tunelMandante: 270, tunelVisitante: 210, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { imperio_americano: 'mandante1' } }

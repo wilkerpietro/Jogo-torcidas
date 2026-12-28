@@ -60,3 +60,18 @@
 | Conselheiro Galvão | (-40; -58), o clube do lado oeste | (-26; 54), a rua estreita do leste | (34; 54), a ponta sul do leste | leitura minha |
 | Carlos Zamith | (76; -16), o prédio da entrada | (0; -62), o estacionamento de baixo | (0; 62), a rua de cima | leitura minha |
 | Ary de Oliveira e Souza | (-10; -69), a rua do oeste | (-72; 0), a rua do norte | (56; -68), o terreiro do sudoeste | leitura minha |
+| Fumeirão | (0; 76), o terreno de trás das cabines | (80; 40), a rua da direita | (-84; 6), a rua da esquerda | leitura minha |
+| Junco | (4; -98), o portal da rua de baixo | (-78; -58), a estrada de terra | (74; 66), a rua da direita | leitura minha |
+| Lacerdão | (0; -80), a rua de baixo | (-58; 54), a rua em diagonal de cima | (78; -6), a avenida da direita | leitura minha |
+| Marizão | (0; -84), o pátio de baixo | (-66; -10), a rua larga da esquerda | (62; 62), a rua de cima | leitura minha |
+| Joia da Princesa | (0; -86), a frente das cabines | (-50; 72), a rua em diagonal de cima | (106; -10), a rua da direita | leitura minha |
+| Dutrinha | (0; 74), o estacionamento de cima | (-66; 44), a rua da esquerda | (8; -62), o estacionamento de baixo | leitura minha |
+| Etelvino Mendonça | (0; -62), a avenida | (-98; 0), o pátio dos ônibus | (0; 60), o pátio da feira | leitura minha |
+| Frei Epifânio | (-78; 0), a fachada da entrada | (-4; 68), a rua de cima | (76; -40), a rua da direita | leitura minha |
+| Giulite Coutinho | (-106; 20), a rua da esquerda | (-84; -64), a rampa do canto de baixo | (72; -62), a passagem do canto da direita | leitura minha |
+| Nogueirão | (2; -76), o prédio da entrada | (0; 72), o terreno de cima | (98; 0), a rua da direita | leitura minha |
+| Zinho de Oliveira | (0; 51), a rua de cima, atrás da coberta | (-54; 45), o canto da esquerda | (62; 52), o canto da direita | leitura minha |
+| Souza (Tuna) | (-10; 57), a rua de dentro do clube | (-70; 10), o pátio da avenida | (66; 42), o canto da direita | leitura minha |
+| Cornélio de Barros | (-66; 0), a praça | (-30; 68), a rua de cima | (60; -50), a rua de baixo | leitura minha |
+| Moça Bonita | (-80; 76), o pátio dos carros | (0; -64), a rua de baixo | (-92; -52), o canto de baixo à esquerda | leitura minha |
+| Godofredo Cruz | (0; -73), a avenida de baixo | (-101; 0), a rua da esquerda | (66; -70), a curva da avenida | leitura minha |

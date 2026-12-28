@@ -98,13 +98,15 @@ export default {
   /* a câmera da primeira foto de drone do dono: do alto, por trás do gol da direita, com a tribuna à esquerda */
   vista: [138, 56, 0, -20, 0, 0],
   entorno: [
-    { tipo: 'rua', de: [-170, 84], ate: [170, 84], larg: 11 }, { tipo: 'rua', de: [122, -170], ate: [122, 170], larg: 11 },
-    { tipo: 'rua', de: [-170, -104], ate: [170, -104], larg: 9 }, { tipo: 'rua', de: [-122, -170], ate: [-122, 170], larg: 8 },
-    { tipo: 'arvores', u: -10, v: 74, w: 80, d: 6, n: 8 }, { tipo: 'arvores', u: -50, v: -86, w: 60, d: 20, n: 9 },
-    { tipo: 'casas', u: 0, v: 104, nu: 14, nv: 2, passo: 15 }, { tipo: 'casas', u: -144, v: 0, nu: 2, nv: 10, passo: 15 },
-    { tipo: 'casas', u: 0, v: -124, nu: 12, nv: 1, passo: 15 }, { tipo: 'casas', u: 144, v: 0, nu: 2, nv: 10, passo: 15 },
-    { tipo: 'estacionamento', u: 62, v: -86, w: 60, d: 22 }
+    /* o bairro pelo satélite de perto (26/12/2026): as ruas em diagonal, o asfalto do kartódromo, o campo de areia, as árvores e as casas de telha */
+    { tipo: 'ruas', cor: '#76726e', lista: [[10, [[-220, -6], [-122, 54], [-62, 74], [18, 94], [58, 110], [220, 132]]], [8, [[-190, 140], [-128, 52]]], [11, [[106, 170], [112, 62], [115, -18], [122, -68], [152, -160]]], [8, [[52, 102], [82, 62], [102, 22], [110, -18]]], [8, [[-142, 38], [-107, -28], [-88, -88], [-72, -122], [-40, -170]]], [8, [[-220, -138], [-72, -120], [-4, -90], [36, -112], [40, -170]]], [6, [[-107, -72], [-190, -60]]], [6, [[118, 40], [190, 34]]], [6, [[122, -52], [190, -46]]]] },
+    { tipo: 'piso', pts: [[38, -78], [92, -54], [112, -62], [120, -92], [52, -108], [38, -98]], padrao: 'liso', cor: '#6e6c70' }, { tipo: 'piso', pts: [[44, -112], [128, -100], [138, -146], [40, -146]], padrao: 'liso', cor: '#bb9670' }, { tipo: 'piso', pts: [[68, 112], [102, 108], [104, 92], [74, 92]], padrao: 'liso', cor: '#b0946e' }, { tipo: 'piso', pts: [[-60, 70], [46, 90], [70, 66], [-56, 64]], padrao: 'liso', cor: '#8b846e' }, { tipo: 'piso', pts: [[-66, -70], [36, -70], [34, -88], [0, -90], [-60, -108]], padrao: 'liso', cor: '#7d7866' },
+    { tipo: 'casas', u: -132, v: 96, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -80, v: 96, nu: 3, nv: 2, passo: 13 }, { tipo: 'predio', u: -76, v: 128, w: 46, d: 26, h: 9, cor: '#a7a39c', cor2: '#d9d5ca', giro: -40 }, { tipo: 'casas', u: 6, v: 122, nu: 4, nv: 2, passo: 14 }, { tipo: 'casas', u: 78, v: 134, nu: 3, nv: 1, passo: 14 }, { tipo: 'casas', u: 140, v: 84, nu: 3, nv: 5, passo: 13 }, { tipo: 'casas', u: 142, v: -4, nu: 3, nv: 6, passo: 13 }, { tipo: 'casas', u: 152, v: -88, nu: 3, nv: 5, passo: 13 }, { tipo: 'casas', u: -146, v: 4, nu: 3, nv: 4, passo: 13 }, { tipo: 'casas', u: -128, v: -48, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -124, v: -98, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: -12, v: -122, nu: 3, nv: 3, passo: 13 },
+    { tipo: 'arvores', u: -10, v: 77, w: 40, d: 12, n: 15 }, { tipo: 'arvores', u: 26, v: 76, w: 20, d: 10, n: 6 }, { tipo: 'arvores', u: -84, v: -80, w: 24, d: 48, n: 26 }, { tipo: 'arvores', u: -52, v: -82, w: 30, d: 16, n: 11 }, { tipo: 'arvores', u: -44, v: -104, w: 40, d: 20, n: 18 }, { tipo: 'arvores', u: -122, v: 18, w: 14, d: 34, n: 11 }, { tipo: 'arvores', u: -112, v: -12, w: 8, d: 20, n: 5 }, { tipo: 'arvores', u: 40, v: -98, w: 18, d: 16, n: 7 }, { tipo: 'arvores', u: 96, v: -98, w: 40, d: 12, n: 12 }, { tipo: 'arvores', u: 124, v: -112, w: 18, d: 30, n: 13 }, { tipo: 'arvores', u: 88, v: 84, w: 16, d: 14, n: 6 }, { tipo: 'arvores', u: -50, v: 90, w: 12, d: 12, n: 4 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a frente das cabines, no lado de baixo; a casa 2, a rua em diagonal de cima; a
+     visitante, a rua da direita. Pra sessão dos arredores */
+  entradas: { rumo: 141.8, centro: [-12.24405, -38.972742], meioDoCampo: [2.5, -2], pontos: [{ k: 'entrada', de: 'fluminense-de-feira', u: 0, v: -86 }, { k: 'entrada', de: 'fluminense-de-feira', u: -50, v: 72 }, { k: 'entrada', de: 'visitante', u: 106, v: -10 }] },
   jogo: { mandante1: [75, 105], mandante2: [112, 140], mandante3: [40, 68], visitante: [160, 200], tunelMandante: 270, tunelVisitante: 180, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { falange_tricolor: 'mandante1' } }

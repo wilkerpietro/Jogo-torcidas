@@ -2152,9 +2152,12 @@ export function marcadores(ficha, paraPx, pxPorMetro) {
   if (j.mandante2) bonde('mandante2', 'MANDANTE 2º ESCALÃO', 'mandante', meio(j.mandante2), 'portao_mandante', false, j.mandante2);
   if (j.mandante3) bonde('mandante3', 'MANDANTE 3º ESCALÃO', 'mandante', meio(j.mandante3), 'portao_mandante', false, j.mandante3);
   const [vd, va] = j.visitante, sv = [vd + 1, va - 1];
-  bonde('visitante1', 'VISITANTE 1º ESCALÃO', 'visitante', vd + (va - vd) * 0.5, 'portao_visitante', false, sv);
-  bonde('visitante2', 'VISITANTE 2º ESCALÃO', 'visitante', vd + (va - vd) * 0.22, 'portao_visitante', false, sv);
-  bonde('visitante3', 'VISITANTE 3º ESCALÃO', 'visitante', vd + (va - vd) * 0.78, 'portao_visitante', false, sv);
+  /* (`jogo.lugar`: em que ponto do setor da visitante cada escalão fica, de 0 a 1 — o Zama Maciel, 26/12/2026: no lance raso de trás do gol a torcida
+     grande tomava o meio inteiro e a segunda nascia fora do setor. Sem ela, o de sempre: 0,5, 0,22 e 0,78) */
+  const lugar = (id, padrao) => j.lugar && j.lugar[id] != null ? j.lugar[id] : padrao;
+  bonde('visitante1', 'VISITANTE 1º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante1', 0.5), 'portao_visitante', false, sv);
+  bonde('visitante2', 'VISITANTE 2º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante2', 0.22), 'portao_visitante', false, sv);
+  bonde('visitante3', 'VISITANTE 3º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante3', 0.78), 'portao_visitante', false, sv);
   /* O TÚNEL DENTRO DO SETOR E NO NÍVEL DO BONDE (24/12/2026, o teste das cenas no jogo: "PORTÃO SELADO" nos cinco estádios já
      feitos). O túnel é a saída do bonde do jogador na briga da arquibancada — o botão de sair só acende com o líder nele —, e
      as grades dos escanteios e as divisórias da visitante partem a arquibancada em pedaços: o túnel pedido do outro lado do

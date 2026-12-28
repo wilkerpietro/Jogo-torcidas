@@ -80,17 +80,17 @@ export default {
   /* a câmera da primeira foto do dono: do alto, por trás do gol da esquerda, olhando o tobogã */
   vista: [-98, 36, 4, 60, 3, 0],
   entorno: [
-    { tipo: 'rua', de: [-138, -170], ate: [-138, 170], larg: 42 },
-    { tipo: 'estacionamento', u: -88, v: 12, w: 44, d: 64 },
-    { tipo: 'predio', u: -92, v: -56, w: 32, d: 48, h: 10, cor: '#8d8f8c' },
-    { tipo: 'piscina', u: -10, v: 96, w: 56, d: 24 }, { tipo: 'piscina', u: -62, v: 90, w: 18, d: 14 },
-    { tipo: 'predio', u: -28, v: 70, w: 9, d: 9, h: 4, cor: '#b5563a' }, { tipo: 'predio', u: 14, v: 70, w: 9, d: 9, h: 4, cor: '#b5563a' },
-    { tipo: 'predio', u: 82, v: 84, w: 30, d: 22, h: 7, cor: '#b5563a' },
-    { tipo: 'quadra', u: -36, v: -62, w: 44, d: 24, cor: '#2f6b45' }, { tipo: 'quadra', u: 14, v: -62, w: 50, d: 24, cor: '#3f8a4c' },
-    { tipo: 'predio', u: -20, v: -90, w: 116, d: 20, h: 8, cor: '#a9aba6' },
-    { tipo: 'quadra', u: 118, v: 44, w: 44, d: 72, cor: '#4f9a55' }, { tipo: 'grama', u: 122, v: -40, w: 56, d: 70 },
-    { tipo: 'arvores', u: 20, v: 122, w: 120, d: 16, n: 14 }
+    /* o clube da Tuna em volta, pelo satélite de perto (26/12/2026): as três piscinas, os quiosques, a quadra, os dois campos da direita, as quadras de grama e os galpões */
+    { tipo: 'ruas', cor: '#7b7a7d', lista: [[22, [[-148, 180], [-134, 34], [-112, -120], [-104, -180]]], [6, [[-122, 58], [62, 58]]], [6, [[-20, 142], [90, 156], [158, 158], [186, -60]]]] },
+    { tipo: 'piso', pts: [[-116, 50], [-68, 50], [-66, -20], [-112, -20]], padrao: 'liso', cor: '#8d8883' }, { tipo: 'piso', pts: [[-38, 114], [26, 116], [26, 64], [-38, 64]], padrao: 'liso', cor: '#b5aa9d' }, { tipo: 'grama', u: -60, v: 86, w: 38, d: 50, cor: '#5d7f4c' }, { tipo: 'grama', u: -114, v: 92, w: 28, d: 60, cor: '#557646' }, { tipo: 'piscina', u: -7, v: 96, w: 50, d: 24 }, { tipo: 'piscina', u: -31, v: 121, w: 25, d: 13 }, { tipo: 'piscina', u: -58, v: 84, w: 18, d: 14 }, { tipo: 'cupula', u: -25, v: 73, r: 7, h: 5, cor: '#c0583a', cor2: '#d9d3c6' }, { tipo: 'cupula', u: 18, v: 74, r: 6.4, h: 5, cor: '#c0583a', cor2: '#d9d3c6' }, { tipo: 'cupula', u: -89, v: 72, r: 11.6, h: 6, cor: '#8f7a6c', cor2: '#cfc6b8' }, { tipo: 'predio', u: -12, v: 71, w: 10, d: 9, h: 4, cor: '#4f9a95', cor2: '#d9d3c6' },
+    { tipo: 'predio', u: -114, v: 44, w: 17, d: 17, h: 5, cor: '#cf4a44', cor2: '#d9d3c6' }, { tipo: 'predio', u: -86, v: 104, w: 14, d: 26, h: 6, cor: '#c9c2bb', cor2: '#d9d3c6' }, { tipo: 'predio', u: 4, v: 124, w: 26, d: 11, h: 6, cor: '#a7a09a', cor2: '#d9d3c6' }, { tipo: 'quadra', u: 60, v: 122, w: 19, d: 36, cor: '#b8483f' }, { tipo: 'predio', u: 80, v: 91, w: 26, d: 32, h: 9, cor: '#c06a48', cor2: '#d9d3c6', giro: 5 }, { tipo: 'predio', u: 98, v: 91, w: 6, d: 38, h: 8, cor: '#e6e4df', cor2: '#d9d3c6', giro: 5 }, { tipo: 'predio', u: 83, v: 60, w: 34, d: 24, h: 9, cor: '#dedad2', cor2: '#c9c5ba', giro: 5 },
+    { tipo: 'grama', u: 130, v: 106, w: 60, d: 88, cor: '#4f8048' }, { tipo: 'grama', u: 140, v: -10, w: 90, d: 96, cor: '#637a4c' }, { tipo: 'grama', u: 112, v: 44, w: 80, d: 22, cor: '#5f8050' }, { tipo: 'piso', pts: [[52, -46], [96, -40], [94, -68], [48, -70]], padrao: 'liso', cor: '#9a6a55' }, { tipo: 'quadra', u: -31, v: -63, w: 44, d: 22, cor: '#2f5f4c' }, { tipo: 'quadra', u: 18, v: -60, w: 48, d: 24, cor: '#3f7a56' },
+    { tipo: 'predio', u: -84, v: -54, w: 36, d: 32, h: 10, cor: '#aeb0b5', cor2: '#c9c5ba' }, { tipo: 'predio', u: -86, v: -28, w: 26, d: 18, h: 7, cor: '#c9c3bd', cor2: '#c9c5ba' }, { tipo: 'predio', u: -2, v: -96, w: 96, d: 26, h: 9, cor: '#c2beb8', cor2: '#d9d5ca', giro: 4 }, { tipo: 'predio', u: -72, v: -98, w: 36, d: 20, h: 7, cor: '#8f7a70', cor2: '#d9d5ca', giro: 4 }, { tipo: 'predio', u: 82, v: -82, w: 32, d: 24, h: 9, cor: '#dedbd6', cor2: '#c9c5ba' }, { tipo: 'predio', u: 108, v: -79, w: 17, d: 24, h: 8, cor: '#a9bccb', cor2: '#c9c5ba' }, { tipo: 'casas', u: 176, v: 96, nu: 1, nv: 9, passo: 13 }, { tipo: 'casas', u: 190, v: -14, nu: 1, nv: 6, passo: 13 }, { tipo: 'casas', u: 70, v: 170, nu: 6, nv: 1, passo: 13 },
+    { tipo: 'arvores', u: -50, v: 152, w: 110, d: 26, n: 74 }, { tipo: 'arvores', u: -124, v: 118, w: 14, d: 50, n: 12 }, { tipo: 'arvores', u: 34, v: 92, w: 10, d: 52, n: 14 }, { tipo: 'arvores', u: 48, v: 74, w: 10, d: 16, n: 4 }, { tipo: 'arvores', u: 66, v: 146, w: 14, d: 12, n: 5 }, { tipo: 'arvores', u: -44, v: 106, w: 10, d: 20, n: 5 }, { tipo: 'arvores', u: 150, v: 52, w: 10, d: 14, n: 4 }, { tipo: 'arvores', u: -80, v: 124, w: 22, d: 12, n: 6 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a rua de dentro do clube, atrás da lateral coberta; a casa 2, o pátio da avenida, à
+     esquerda; a visitante, o canto da direita, ao lado da arquibancada do gol. Pra sessão dos arredores */
+  entradas: { rumo: 131, centro: [-1.4186312, -48.4450994], meioDoCampo: [-23, -34], pontos: [{ k: 'entrada', de: 'tuna-luso', u: -10, v: 57 }, { k: 'entrada', de: 'tuna-luso', u: -70, v: 10 }, { k: 'entrada', de: 'visitante', u: 66, v: 42 }] },
   jogo: { mandante1: [76, 104], mandante2: [108, 140], mandante3: [43, 72], visitante: [-27, 25], tunelMandante: 90, tunelVisitante: 5, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { movimento_uniformizado_cruzmaltino: 'mandante1' } }
