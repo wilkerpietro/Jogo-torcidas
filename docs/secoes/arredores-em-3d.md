@@ -19,8 +19,36 @@
 - **A casa fora do contorno** sai sem jardim e sem muro trabalhado (`simples`): dali ninguém passa.
 - **A loja inventada** fica de porta fechada: aberta, ela era oca.
 
-**O que falta, nesta ordem**
-1. Juntar os materiais iguais do entorno e do estádio: no Maracanã são 1.011 materiais em 1.050 malhas, uma chamada de desenho cada.
-2. Dividir em pedaços, pra desenhar só o que a câmera vê, com uma versão simples pra longe.
-3. Publicar a primeira cena no palco 3D (`cena3d_*.js`, o pedido da sessão do motor) e medir num celular de verdade. **Nada disso foi testado no 3D do jogo ainda.**
+**A cena leve pro palco 3D** (`ferramentas/estadios/leve3d.mjs`, `publicar3d.js` e `publica3d.sh`)
+1. **Junta** as malhas por material. A cor chapada vai no vértice: 912 das 1.050 malhas do Maracanã eram só cor.
+2. **Tira o que ninguém vê da rua**: olha em volta de um ponto a cada 24 m, a 2 m e a 9 m de altura, e o que não aparece de lugar nenhum sai (a arquibancada por dentro, os fundos das casas).
+3. **Divide em quadras** de 120 m o que é grande, pra placa só desenhar o que a câmera vê.
+4. **Encolhe as texturas** pra 512, em arquivo à parte, como nas outras cenas do palco. A malha vai com Draco.
+5. **Fecha o caminho na parede**: na cena de cima dá pra pisar até o limite do mapa, e de perto o bonde atravessava o muro. O portão continua aberto, e o exportador avisa se algum ficar sem caminho.
+
+| estádio | triângulos | modelo |
+|---|---|---|
+| Castelão | 1,09 milhão → 0,51 | 3,4 MB |
+| Maracanã | 1,24 milhão → 0,56 | 4,2 MB |
+
+As texturas são à parte e se repetem entre os estádios.
+
+**Como refazer** um estádio depois de mudar o arredor: `publicar3d.js <pasta> <id>` e `publica3d.sh <pasta>`. **O modelo não se atualiza sozinho**: quem regravar a cena de cima do Castelão ou do Maracanã refaz também este.
+
+**O jogo.** Com o modelo publicado, a briga nos arredores do estádio abre no palco 3D sem mudança no motor (`registrarArredores`, briga3d.js). O testador ganhou `--palco3d`: o mesmo teste, dentro da cena 3D.
+
+**Conferido**, o teste inteiro dentro do 3D, 0 falha nos dois:
+- Castelão: 153 de 153, 78 de 78 e 37 de 38. Ninguém fora do muro nas fotos.
+- Maracanã: 250 de 250, 220 de 220 e 14 de 15. Aqui o teste desenha só até as fotos e depois segue sem desenhar: no processador, os 480 bonecos estouravam o relógio.
+- Só os jogos de Fortaleza e Flamengo em casa. As variações (Ceará, Fluminense, clássicos) usam o mesmo modelo, mas não foram testadas em 3D.
+
+**O peso com a torcida em cena**, por quadro (a sombra entra na conta): Castelão, umas 470 chamadas e 1,2 milhão de triângulos; Maracanã, de 770 a 1.230 chamadas e até 2,2 milhões. **É
+muito pra celular**, e boa parte são os bonecos.
+
+**Pedido à sessão do motor:** medir os dois num celular e, se não der, deixar o arredor em 3D só no computador até lá (hoje a cena abre em 3D em todo aparelho assim que o modelo entra).
+
+**O que falta**
+1. **Medir num celular de verdade.** Aqui só há processador, sem placa de vídeo: nada se sabe da velocidade.
+2. O nome do portão só se lê de cima: falta o letreiro virado pra rua.
+3. Os outros estádios de arredor realista (só Castelão e Maracanã têm o modelo).
 4. O desnível entre a rua e o estádio, onde ele existe (Mineirão, Barradão).
