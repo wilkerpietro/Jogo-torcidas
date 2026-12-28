@@ -58,7 +58,9 @@ As texturas são à parte e se repetem entre os estádios.
 - **Provado** forçando o ataque aos 72 s: com o código de hoje, os 15 travam na grade; com a rota calculada com as grades, os 15 dão a volta e vão pra cima da casa.
 - Vale pra qualquer estádio com grade no caminho, na cena de cima também.
 
-**Pedido à sessão do motor**: em `campoDoSpawn(s)`, trocar `A.criarCampo(s.x,s.y)` por `A.campoDoPonto('spawn:'+s.id, s.x, s.y, J.grades, J.versaoGrades)`, com o `J` da cena (são três chamadas).
+**Corrigido** (o dono: "pode aplicar você mesmo a correção do campoDoSpawn"), em `js/diajogo/combate.js`, com o `jogo.js` montado de novo: a rota até o ponto de um bonde usa o mesmo campo dos portões, com as
+grades de pé no caminho, e se refaz quando uma cai. Serve pro ataque, pro recuo e pra fuga. Conferido: `testar.mjs` (pacote, regras, páginas, cenas e brigas) 18 de 18; Maracanã, Castelão, Vila Belmiro e Arruda com
+0 falha; e no Maracanã em 3D, com o ataque forçado aos 72 s, a visitante passa pela grade e segue até a torcida da casa. O testador agora separa o bonde que foi brigar do que ficou preso.
 
 **A página de teste no celular**: `ferramentas/estadios/teste3d.html` abre o jogo direto na chegada ao Castelão ou ao Maracanã em 3D, com os quadros por segundo na tela.
 
