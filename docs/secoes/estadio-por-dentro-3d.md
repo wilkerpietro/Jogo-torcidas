@@ -15,8 +15,8 @@ texto não havia resposta. Sem ela, o caminho foi o que não mexe em arquivo de 
 - **Alívio sozinho**: abaixo de 24 quadros por segundo, tira nitidez e metade do público; se não bastar, mais. Sem placa de vídeo, segue a foto de cima.
 - `?estadio3d=0` desliga; `?noite=1` mostra de noite.
 
-**Pra ligar (sessão do motor).** O mesmo pedido da pirotecnia, atualizado: `git apply ferramentas/modelos/pedidos/pirotecnia_e_faixas.patch` e `node ferramentas/montar.mjs`. **Quem já aplicou a versão anterior** precisa só da
-parte do `cenario3d/js/jogo2d.js` (a importação do `estadio3d.js` depois do `briga3d.js`).
+**Pra ligar (sessão do motor).** `git apply ferramentas/modelos/pedidos/estadio_por_dentro_3d.patch` (uma importação no `cenario3d/js/jogo2d.js`), depois do `pirotecnia_e_faixas.patch`, que não mudou. Sem o
+segundo, o 3D abre, mas sem a fila de faixas, sem os itens da loja e sem os fogos no gol.
 
 **Conferido**
 - Os 94 estádios (sem as variações de mandante) montam sem erro. Metade em até 1 s nesta máquina; Castelão, Morumbi e Maracanã levam de 5 a 10 s, com vários rodando juntos e sem placa de vídeo.
