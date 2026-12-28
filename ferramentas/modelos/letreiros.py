@@ -209,6 +209,26 @@ def capas():                                                # as capas da banca:
     return im
 cel('capas', 256, 128, capas)
 
+# ---- a fachada do estádio (28/12/2026) ----
+for k in range(1, 9): texto('portao%d' % k, 'PORTÃO %d' % k, 256, 64, BR, AZ, 'n', .12)
+texto('saida', 'SAÍDA', 256, 64, BR, VD, 'n', .12); texto('socios', 'SÓCIOS', 256, 64, BR, AZ, 'n', .12); texto('imprensa', 'IMPRENSA', 256, 64, PT, BR, 'n', .12); texto('arquibancada', 'ARQUIBANCADA', 330, 56, BR, AZ)
+def folhas():                                               # o ramo de folhas da copa, recortado
+    im, d = nova(256, 256, (60, 96, 44, 0)); R = random.Random(11)
+    for _ in range(330):
+        a, r = R.random() * 6.283, abs(R.gauss(0, .24)) * 256; x, y = 128 + r * math.cos(a), 128 + r * math.sin(a)
+        if not (12 < x < 244 and 12 < y < 244): continue
+        g, L, W = R.random() * 6.283, R.uniform(7, 12), R.uniform(3, 4.6); t = R.uniform(.72, 1.2) * (1.12 - .4 * y / 256); c = tuple(min(255, int(k * t)) for k in (74, 118, 50)); q = lambda u, v: ((x + u * math.cos(g) - v * math.sin(g)) * S, (y + u * math.sin(g) + v * math.cos(g)) * S)
+        d.polygon([q(-L, 0), q(-L * .3, W), q(L * .5, W * .7), q(L, 0), q(L * .5, -W * .7), q(-L * .3, -W)], fill=(*c, 255)); d.line([q(-L, 0), q(L, 0)], fill=(*[int(k * .8) for k in c], 255), width=S)
+    return im
+cel('folhas_copa', 256, 256, folhas)
+def palma():                                                # a folha da palmeira: a nervura e as lâminas pros dois lados
+    im, d = nova(256, 96, (70, 110, 50, 0)); R = random.Random(3); d.line((0, 48 * S, 252 * S, 48 * S), fill=(132, 128, 70, 255), width=3 * S)
+    for k in range(46):
+        x = 8 + k * 5.2; L = 42 * math.sin(math.pi * min(1, .18 + k / 52)) ** .6
+        for s in (-1, 1): t = R.uniform(.8, 1.15); d.polygon([(x * S, 46 * S), ((x + 5) * S, 50 * S), ((x + 15) * S, (48 + s * L) * S)], fill=(int(78 * t), int(122 * t), int(54 * t), 255))
+    return im
+cel('folha_palma', 256, 96, palma)
+
 def pacote():
     ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:

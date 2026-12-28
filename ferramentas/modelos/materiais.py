@@ -2,6 +2,8 @@
 `tinta` 1 e 2: as cores que quem usa a peça escolhe (`lataria` e `lataria2` no carro, `lona` e `lona2` no pano)."""
 FOLHA = 'cenario3d/img/texturas/pecas.webp'
 MATERIAIS = {
+    # a fachada (`dupla`: a face vale dos dois lados)
+    'copa': dict(cor='#ffffff', asp=0.85, folha=FOLHA, alfa=1, dupla=1), 'chapa': dict(cor='#3f6f9a', asp=0.5, met=0.25, tinta=1), 'tubo_t': dict(cor='#2f6b45', asp=0.45, met=0.3, tinta=1), 'arame': dict(cor='#b4b8ba', asp=0.35, met=0.8), 'casca': dict(cor='#6b5744', asp=1.0), 'casca_cl': dict(cor='#a59d8e', asp=0.95), 'ceramica': dict(cor='#6b4a3a', asp=0.4), 'fibra_az': dict(cor='#2f74b5', asp=0.4), 'compensado': dict(cor='#b98a5a', asp=0.9, tinta=1),
     # (`tinta`: 1 ou 2, a cor que quem usa a peça escolhe)
     'luz_am': dict(cor='#d98a10', asp=0.3, luz='#ff9a10', forca=1.0), 'fruta_vd': dict(cor='#6f9a35', asp=0.5), 'fruta_vm': dict(cor='#b3241c', asp=0.4), 'fruta_mg': dict(cor='#4b1f4a', asp=0.45), 'coco': dict(cor='#5f8f3a', asp=0.5), 'milho': dict(cor='#e4b92f', asp=0.6), 'oleo': dict(cor='#8a6420', asp=0.1), 'folhas': dict(cor='#3f7034', asp=0.8), 'flor_rs': dict(cor='#d9447c', asp=0.7), 'flor_lx': dict(cor='#8a4fb0', asp=0.7),
     'balde': dict(cor='#7f9aa8', asp=0.5), 'terra_p': dict(cor='#4b3526', asp=1.0), 'bronze': dict(cor='#5d4a2c', asp=0.4, met=0.8), 'saco_ci': dict(cor='#b9b2a2', asp=0.95), 'pano_velho': dict(cor='#6d4a3d', asp=1.0), 'azulejo_p': dict(cor='#9fb9c9', asp=0.3),

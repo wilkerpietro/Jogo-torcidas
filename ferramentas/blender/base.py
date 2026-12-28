@@ -477,12 +477,12 @@ class Construtor:
     def peca(self, d, x, y, rumo, z=0.0, mapa=None):
         """a peça pronta da oficina (ferramentas/modelos) no lugar dela; `mapa(nome do material)` → o índice na cena"""
         c, s = math.cos(rumo), math.sin(rumo); vs = [self.bm.verts.new((x + a * c - b * s, y + a * s + b * c, z + h)) for a, b, h in d['v']]
-        ms = [mapa(n) for n in d['mats']]; folha = d['mats'].index('pecas') if 'pecas' in d['mats'] else -1
+        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa')]
         for q, m, uv, nn in zip(d['f'], d['m'], d['uv'], d['n']):
             try: f = self.bm.faces.new([vs[i] for i in q])
             except ValueError: continue                      # (a mesma face duas vezes)
             f.material_index = ms[m]; f.smooth = True; self.normais[f] = [(a * c - b * s, a * s + b * c, h) for a, b, h in nn]
-            if m == folha: self.uvpronta[f] = uv
+            if m in folha: self.uvpronta[f] = uv
 
     def quad(self, p0, p1, p2, p3, mat, uv=None): return self.face([p0, p1, p2, p3], mat, uv)
 
