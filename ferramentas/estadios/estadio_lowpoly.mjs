@@ -470,16 +470,18 @@ const arvoreDe = (u, v, r) => { const h = Math.abs(Math.sin(u * 3.17 + v * 5.71)
 const FROTA = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua'];
 /* (e o quarteirão: com `ficha.quarteirao`, elas são as do dia de jogo, `dia_de_jogo.mjs`, e a calçada do quarteirão sai junto) */
 /* O GRAMADO da sessão dos modelos (cenario3d/js/gramado3d.js, docs/secoes/gramado.md; dono, 28/12/2026). A ficha pede em `campo.gramado`:
+     (o que falta vem da tabela de gramados.mjs)
      { corte, estado, faixas, angulo, linha, verde, forca, contorno, tipoMargem }
    `contorno` é até onde vai a grama da margem (um contorno da ficha; sem ele, até o pé da arquibancada) e `tipoMargem`, o chão dela. Carrega texturas, então quem monta a cena chama antes
    `await prepararGramado(THREE, ficha, solDe(ficha))`; sem isso o campo sai no desenho liso de antes. `solDe` é o lado de onde vem a luz da bancada: com o lado errado a faixa do corte enfraquece */
 export const solDe = (ficha, giro = 50) => { const a = ((ficha.norte == null ? 90 : ficha.norte) + giro) * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
 const GRAMADOS = new Map();
 export async function prepararGramado(THREE, ficha, sol) {
-  GRAMADOS.delete(ficha.id); const cp = ficha.campo || {}, g = cp.gramado; if (!g) return; const { gramado, chaoDoCampo } = await import('../../cenario3d/js/gramado3d.js'), C = cp.c || 105, L = cp.l || 68, so = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
-  const G = await gramado(THREE, so({ comp: C, larg: L, corte: g.corte || 'atravessado', estado: g.estado || 'comum', faixas: g.faixas, angulo: g.angulo, linha: g.linha || 0.22, verde: g.verde, forca: g.forca, bancos: g.bancos, semente: g.semente, margem: 0, sol, passo: 0.5 }));
-  const c = g.contorno || ficha.aneis[0].dentro, volta = Array.from({ length: 180 }, (_, i) => { const r = raioDe(i * 2, c), a = i * Math.PI / 90; return [Math.cos(a) * r, -Math.sin(a) * r]; }), x = C / 2, z = L / 2;
-  const M = await chaoDoCampo(THREE, so({ contorno: volta, furos: [[[-x, -z], [x, -z], [x, z], [-x, z]]], tipo: g.tipoMargem || 'grama', verde: g.verde, y: -0.02 })); G.add(M); GRAMADOS.set(ficha.id, G);
+  GRAMADOS.delete(ficha.id); const cp = ficha.campo || {}, g = (await import('./gramados.mjs')).gramadoDe(ficha); if (!g) return; const { gramado, chaoDoCampo } = await import('../../cenario3d/js/gramado3d.js'), C = cp.c || 105, L = cp.l || 68, so = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+  const G = await gramado(THREE, so({ comp: C, larg: L, corte: g.corte || 'atravessado', estado: g.estado || 'comum', faixas: g.faixas, angulo: g.angulo, linha: g.linha || 0.22, verde: g.verde, forca: g.forca, brilho: g.brilho, bancos: g.bancos, semente: g.semente, margem: 0, sol, passo: 0.5 }));
+  const c = g.contorno || ficha.aneis[0].dentro, volta = Array.from({ length: 180 }, (_, i) => { const a = i * Math.PI / 90, r = Math.max(raioDe(i * 2, c), Math.min(C / 2 / Math.max(1e-6, Math.abs(Math.cos(a))), L / 2 / Math.max(1e-6, Math.abs(Math.sin(a)))) + 0.25); return [Math.cos(a) * r, -Math.sin(a) * r]; }), x = C / 2, z = L / 2;
+  GRAMADOS.set(ficha.id, G); if (!g.tipoMargem) return;   /* (a margem que não é grama nem terra — a pista, o piso — fica a da ficha) */
+  const M = await chaoDoCampo(THREE, so({ contorno: volta, furos: [[[-x, -z], [x, -z], [x, z], [-x, z]]], tipo: g.tipoMargem, verde: g.verdeMargem || g.verde, y: -0.025 })); G.add(M);
 }
 /* A CADEIRA de cada estádio: a recolhível nas arenas (escolha minha, pelo tipo do estádio), a concha nos demais; `cadeiras: 'concha' | 'recolhivel'` na ficha ou no trecho manda mais.
    E O DEGRAU É SEMPRE CONCRETO onde há cadeira (dono, 28/12/2026: "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores"): `pisoPintado`, o
