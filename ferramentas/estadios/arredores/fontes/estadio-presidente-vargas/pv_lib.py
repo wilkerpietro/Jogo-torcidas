@@ -10,9 +10,9 @@ import regua
 _md = "40,-174 -14,-127 -25,-119 -43,-103 -47,-100 -65,-84 -106,-49 -130,-27 -165,2 -190,24"; _cs = "214,30 134,-26 121,-34 16,-107 -14,-127"; _pn = "-190,-7 -170,6 -158,14 -43,87 48,146"
 _vira = lambda t: ' '.join(reversed(t.split()))
 LINHAS.update(MD=P(_md), MN=P(_vira(_md)), CS=P(_cs), CN=P(_vira(_cs)), PN=P(_pn), PS=P(_vira(_pn)))
-MUROS = {'md': ('MD', "0:5.6 45:5.6 55:6 66:6.1 78:5.4 100:5.4 122:5.6 148:5.5 185:5.6 205:6 219:6.4 230:6.5 265:6.1 303:6.1"),
+MUROS = {'md': ('MD', "0:5.6 45:5.6 55:5.8 63:5.7 68:5.3 78:4.9 97:4.9 104:5.1 110:5.4 122:5.5 148:5.3 168:5.5 185:5.8 205:5.9 219:6.2 230:6.3 256:5.8 265:5.5 303:5.5"),
          'cs': ('CS', "0:6 90:5.9 115:6 130:6.2 155:6.1 175:6 215:5.9 250:5.9 276:5.9"), 'cn': ('CN', "0:6 100:5.6 160:6.4 180:6.7 200:7 210:6.6 230:6.4 276:6.2"),
-         'pn': ('PN', "0:6 28:5.6 57:5.4 75:5.6 95:5.9 120:5.9 140:6.1 194:6.1 282:6.1"), 'ps': ('PS', "0:5.2 50:5.1 76:5.1 86:5.2 120:6.7 190:5 236:5 282:5"), 'mn': ('MN', "0:6 85:6 218:5.8")}
+         'pn': ('PN', "0:6 28:5.2 57:4.8 75:4.9 95:5.1 112:5.1 118:5.6 126:5.6 132:5.2 145:5.5 194:5.5 282:5.6"), 'ps': ('PS', "0:5.2 50:5.1 76:5.1 86:5.2 120:6.7 190:5 236:5 282:5"), 'mn': ('MN', "0:6 85:6 218:5.8")}
 def _y(t, s):
     q = [tuple(map(float, x.split(':'))) for x in t.split()]
     for (a, ya), (b, yb) in zip(q, q[1:]):
@@ -36,3 +36,7 @@ def lote(n, l, nota, pts, telhado, cores=None, s=None, andares=1, h=None, mapa=F
     F = dict(contorno_xy=q, andares=andares, telhado=telhado); F.update({'niveis': N(*h)} if isinstance(h, (list, tuple)) else {'h': h or 3.3 * andares}); F.update(k.pop('formato', {}))
     casa(n, l, a, b, nota, F, cores or {}, **k)
 def vazio(n, l, s0, s1, nota, **k): casa(n, l, s0, s1, nota, dict(corpo=[[s0, s1, 0, 8]], vazio=True, telhado=laje(0)), {}, **k)
+# ---- os desenhos que se repetem ----
+PX = lambda x, w=2.4, z=.4, h=1.3, **k: NM('grafite', x, z, w=w, h=h, y=k.pop('y', -.03), **k)      # (a pichação no muro)
+PG = lambda x, w=4, z=.3, h=1.6, **k: NM('painel_grafite', x, z, w=w, h=h, y=k.pop('y', -.03), **k)  # (o muro pintado: desenho nosso)
+def fila(t, xs, w, z0, z1, **k): return [J(t, x, x + w, z0, z1, **k) for x in xs]
