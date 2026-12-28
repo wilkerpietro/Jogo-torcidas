@@ -45,3 +45,5 @@ Giulite Coutinho, Nogueirão, Zinho de Oliveira, Souza (Tuna), Cornélio de Barr
 - A cena de fora tem de ser regravada do Willie Davids ao Frei Epifânio, porque a planta mudou.
 - No satélite de hoje, o Nogueirão e o Godofredo Cruz estão demolidos: ficou o das fotos do dono.
 - As fachadas ainda vão ser refeitas pelo Street View, começando pelo Albertão.
+
+**Avisado às 13:02 UTC de 28/12**: o Romeirão foi refeito (rumo 358,9) e a Arena Pantanal, o Rei Pelé e o Independência ganharam as três entradas. Quando o ramo dos estádios entrar no do jogo, **gravar de novo as cenas do padrão** (o Romeirão com certeza; o aviso do assento some junto).
