@@ -33496,7 +33496,7 @@ window.__ARREDORES = {
  "estadio-presidente-vargas": {
   "nome": "Presidente Vargas",
   "escala": 6.821,
-  "imagem": "img/cenas/arredores_estadio_presidente_vargas.webp?v=c2a5acc5",
+  "imagem": "img/cenas/arredores_estadio_presidente_vargas.webp?v=4338578e",
   "largura": 2824,
   "altura": 2232,
   "celula": 8,
