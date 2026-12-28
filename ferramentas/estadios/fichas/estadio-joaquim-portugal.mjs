@@ -1,4 +1,4 @@
-/* JOAQUIM PORTUGAL (Arena Sicredi, Athletic, São João del-Rei) — pelas nove
+/* JOAQUIM PORTUGAL (Athletic, São João del-Rei) — pelas nove
    fotos de drone que o dono mandou (15/11/2026) e pelo satélite (o do Google é
    da obra de 2025, com a lateral de cima em terra e o gramado em troca; o do
    Bing, de antes da reforma; as medidas saíram dele, o desenho, das fotos).
@@ -11,7 +11,7 @@
    de grama sintética e o alambrado preto:
    · À ESQUERDA, atrás do gol, a TUBULAR grande: 62 m de largura e 20
      fileiras de tábua avermelhada na estrutura prateada, com quatro
-     escadas cor de vinho e, no alto, a faixa ARENA SICREDI · O ATHLETIC CLUB ·
+     escadas cor de vinho e, no alto, a faixa O ATHLETIC CLUB ·
      PODE CONTAR COM A GENTE. À esquerda dela (de quem olha do campo) o galpão
      do Miro Batatas; à direita, a casinha de telhado branco.
    · EM CIMA, a TUBULAR CINZA nova, em duas partes, com as escadas
@@ -85,7 +85,7 @@ export default {
     { u: 12, v: -42.5, w: 34, d: 6, h: 5.5, cor: '#26282b' },
     { u: 12, v: -41, w: 34, d: 8, h: 0.4, y: 6.6, cor: '#8f9396', cobertura: true },
     { u: 18, v: -39.4, w: 0.5, d: 22, h: 1.6, y: 3.4, cor: '#1c1d20', texto: 'O NOSSO CLUBE COM ARDOR DEFENDEREMOS!', corTexto: '#f1f2ee', textoFace: true, giro: 90, textoLargura: 0.9, textoAltura: 0.55 },
-    { u: -1, v: -43.5, w: 4.5, d: 4.5, h: 10.5, cor: '#1c1d20' }, { u: -1, v: -41.1, w: 0.3, d: 3, h: 1.6, y: 8.4, cor: '#f2f3f0', texto: 'Arena Sicredi', corTexto: '#2f8a4c', textoFace: true, giro: 90, textoLargura: 0.9, textoAltura: 0.42 },
+    { u: -1, v: -43.5, w: 4.5, d: 4.5, h: 10.5, cor: '#1c1d20' }, { u: -1, v: -41.1, w: 0.3, d: 3, h: 1.6, y: 8.4, cor: '#f2f3f0', texto: 'ATHLETIC CLUB', corTexto: '#2f8a4c', textoFace: true, giro: 90, textoLargura: 0.9, textoAltura: 0.42 },
     /* o pavilhão coberto de dois andares, perto do fundo da Akafloor */
     { u: 42, v: -43, w: 26, d: 1.2, h: 5.5, cor: '#3a3c40' }, { u: 42, v: -40, w: 26, d: 8, h: 0.4, y: 5.8, cor: '#2a2c30', cobertura: true },
     { u: 42, v: -40, w: 26, d: 8, h: 0.25, y: 2.8, cor: '#4a4c50', cobertura: true },

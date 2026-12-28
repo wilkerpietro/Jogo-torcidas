@@ -1,104 +1,79 @@
-/* ANACLETO CAMPANELLA (São Caetano, São Caetano do Sul) — pelo satélite
-   ampliado lado por lado e pelas fotos de referência (15/11/2026); o meio
-   do campo foi tirado do círculo central. O campo é quase norte-sul; no
-   quadro o OESTE (a coberta) fica em cima e o NORTE à direita. NÃO achei
-   mapa de setores do clube.
-   As fotos misturam épocas: as antigas mostram arquibancadas tubulares
-   (vermelha no sul, amarela no leste) e um prédio no lado leste que não
-   existem mais. Vale o satélite e a aérea recente:
-   · EM CIMA (oeste), a COBERTA: cadeira azul com as escadas amarelas e o
-     telhado de concreto em gomos claros, que acompanha o oval e dobra nas
-     duas pontas; as fileiras da frente ficam descobertas.
-   · À DIREITA (norte), a ARQUIBANCADA AZUL: funda e alta, descoberta, em
-     dois blocos de cadeira azul-escura, só na metade oeste do fundo; na
-     outra metade ficam os prédios do clube.
-   · À ESQUERDA (sul), TRÊS arquibancadas separadas, de chapa azul
-     desbotada: uma atrás do gol, uma na diagonal do canto sudeste e uma no
-     começo do lado leste; na frente delas, a calçada ao pé do alambrado;
-     por fora, o muro alto azul.
-   · EMBAIXO (leste), NÃO há arquibancada: só o alambrado, o banco de
-     reservas de teto azul, o pátio e o terreno de grama.
-   OS ACESSOS: nenhuma boca de vomitório aparece; ficou sem. */
-const AZ = '#2c4a8a', AZ2 = '#27427c';                  /* a cadeira azul da coberta */
-const AZE = '#263a72', AZE2 = '#2f4683';                /* a cadeira azul-escura do norte */
-const CIM = '#93938d', CIM2 = '#878782', AM = '#d8c46a';
-const RAD = Math.PI / 180;
-const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
-/* a beira do gramado oval; o fundo da coberta e do fundo sul; o fundo da arquibancada azul; a calçada do lado leste */
-const I = { a: 83, b: 46.7, r: 38 }, F = { a: 102, b: 65.7, r: 57 }, F_NORTE = { a: 107, b: 70.7, r: 62 };
-/* as pontas: a coberta vai de 29 a 151 graus; o fundo sul segue até o canto sudeste; a azul fica de -1 a 29 */
-const COB_N = 29, COB_S = 151;
-/* a coberta: cada vão entre duas escadas amarelas (pelo u de cada escada) */
-const ESCADAS = [COB_N, ...[52, 13, -13, -50, -70].map(u => A(u, 46.7)), COB_S];
-const COBERTA = ESCADAS.slice(0, -1).map((de, i) => ({ de, ate: ESCADAS[i + 1], cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.3, corredor: 0, escadaNaBorda: i > 0, corEscada: AM, vomitorios: false, paredeAtras: true, corFachada: '#2b4d9b' }));
-/* O TELHADO da coberta: 30 gomos de concreto claro, um ao lado do outro, acompanhando o oval (a beira de dentro tem a reta de
-   u = -45 a 45 e os cantos de raio 38); cada gomo vai de 6 m da beira até passar do fundo */
-const naBeira = (s, d) => { if (s < 25.9) { const f = (51 + s / 38 / RAD) * RAD; return [45 + (38 + d) * Math.cos(f), 8.7 + (38 + d) * Math.sin(f)]; }
-  if (s < 115.9) return [45 - (s - 25.9), 46.7 + d];
-  const f = (90 + (s - 115.9) / 38 / RAD) * RAD; return [-45 + (38 + d) * Math.cos(f), 8.7 + (38 + d) * Math.sin(f)]; };
-const GOMOS = Array.from({ length: 30 }, (_, i) => { const s0 = i * 141.8 / 30 + 0.35, s1 = (i + 1) * 141.8 / 30 - 0.35;
-  return { y: 14 + (i % 2) * 0.2, h: 0.6, cor: i % 2 ? '#cbc4b4' : '#d9d2c2', pontos: [naBeira(s0, 6.2), naBeira(s1, 6.2), naBeira(s1, 20), naBeira(s0, 20)] }; });
-/* AS TRÊS ARQUIBANCADAS DO SUL (dono, 15/11/2026: "você interpretou errado, são 3 arquibancadas diferentes mesmo, atrás do
-   gol"; "veja bem o formato"): três lances separados, de chapa azul desbotada e enferrujada, cada um um plano inclinado.
-   A primeira, atrás do gol (em leque, acompanhando a curva); a segunda, reta, na diagonal do canto sudeste; a terceira,
-   reta, no começo do lado leste. Eu tinha lido as três como telhados em cima de uma arquibancada só. */
-const ZINCO = { cor: '#86a3b8', cor2: '#b59f86', padrao: 'mosaico', mistura: 0.22, semCadeiras: true, corEscada: '#9fb4c4', vomitorios: false, corMureta: '#6f8798' };
-const D_SUL = { a: 87.5, b: 51.2, r: 42.5 }, F_SUL = { a: 100.5, b: 64.2, r: 55.5 };
+/* ANACLETO CAMPANELLA (São Caetano, São Caetano do Sul) — as cores e a coberta vêm das fotos de referência de 15/11/2026; a planta foi medida de novo
+   em 26/12/2026 no satélite de perto (8 px/m). O rumo é 346,7. O gramado oval NÃO é centrado no campo: a grade fica a 44 m do meio no lado da coberta
+   e a 51 m no outro. No quadro o OESTE (a coberta) fica em cima e o NORTE à direita. NÃO achei mapa de setores.
+   · EM CIMA (oeste), a COBERTA: cadeira azul com as escadas amarelas e o telhado de concreto em 26 gomos, cada um com a viga em pé de um lado, que
+     acompanha o oval e abre em leque nas duas pontas; as fileiras da frente ficam descobertas;
+   · À DIREITA (norte), a ARQUIBANCADA AZUL: funda e alta, em dois blocos, só na metade oeste do fundo; na outra, o prédio em L do clube;
+   · À ESQUERDA (sul), TRÊS arquibancadas separadas (dono, 15/11/2026: "são 3 arquibancadas diferentes mesmo, atrás do gol"; "veja bem o formato"), de
+     chapa azul desbotada e enferrujada: uma atrás do gol, uma na diagonal do canto e uma no começo do lado leste;
+   · EMBAIXO (leste), NÃO há arquibancada: a grade, o banco de teto azul, o terreno de grama e o pátio.
+   ESTIMADO: as alturas. As torcidas são escolha minha. */
+import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
+const RAD = Math.PI / 180, GI = 1.1 * RAD, T = ([u, v]) => { const x = u - 0.7, y = v - 1.5; return [x * Math.cos(GI) + y * Math.sin(GI), -x * Math.sin(GI) + y * Math.cos(GI)]; }, TT = l => l.map(T);
+const AZ = '#2c4a8a', AZ2 = '#27427c', AZE = '#263a72', AZE2 = '#2f4683', AM = '#d8c46a', AM2 = '#b8a552', PAREDE = '#2b4d9b', CONC = '#c9c0ae';
+/* a grade em volta do gramado: tudo o mais é medido dela pra fora */
+const MURO = CURVA(TT([[83.6, 0], [83, 10], [81, 22], [78, 34], [74, 41], [68, 46], [62, 47.2], [40, 46.6], [0, 45.3], [-40, 44.4], [-58, 43.6], [-66, 41.6], [-72, 37], [-76, 29], [-79, 18], [-81, 5], [-80.6, -6], [-78, -16], [-74, -26], [-68, -36], [-60, -42.6], [-50, -46.6], [-38, -49], [-28, -49.6], [0, -49], [40, -48.4], [50, -46], [60, -42.4], [70, -36], [77, -27], [81, -17], [83.4, -7]]), 83, 46);
+const FCOB = OFFSET(MURO, 18.4, 102, 62), FNOR = OFFSET(MURO, 20.4, 104, 64), DSUL = OFFSET(MURO, 5.6, 88, 50), FSUL = OFFSET(MURO, 17.6, 100, 62), am = (u, v) => PE(MURO, T([u, v])), volta = a => a > 330 ? a - 360 : a;
+const N0 = volta(am(83.4, 1.6)), N1 = am(75, 39.6), C1 = am(-72, 37.4), S0 = am(-74, 33), S1 = am(-81, -2);
+const CAD = { normal: true, dentro: MURO, fora: FCOB, h: [1.5, 10.5], fileiras: 21, cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.3, celula: 0.7, pisoPintado: true, corredor: 0, escadaNaBorda: true, larguraEscada: 1.6, corEscada: AM, corEspelhoEscada: AM2, vomitorios: false, paredeAtras: true, corFachada: PAREDE, corMureta: '#3a5aa6', corLado: '#8f8c84' };
+const ESC = [[52, 46.8], [13, 45.7], [-13, 45], [-45, 44.2], [-52.4, 44], [-66, 41.6]].map(p => am(...p)), DIV = [N1, ...ESC, C1];
+const COBERTA = DIV.slice(0, -1).map((de, i) => ({ ...CAD, de, ate: DIV[i + 1], ...(i ? {} : { escadaNaBorda: false, larguraEscada: 0 }) }));
+const NORTE = { ...CAD, fora: FNOR, h: [1.5, 13.5], fileiras: 26, cor: AZE, cor2: AZE2, mistura: 0.35, corredorFrente: 2.6 }, NM = am(81, 22);
+/* O TELHADO: os gomos, de seis em seis metros ao longo do oval; cada um sobe de um lado pro outro e tem a viga em pé na beira alta */
+const GOMO = (() => { const a = [N1 + 1.5], l = []; let g = a[0], p = foraDe(MURO, g, 12), s = 0; const tot = (() => { let t = 0, q = foraDe(MURO, g, 12); for (let x = g; x < C1 + 0.5; x += 0.2) { const r = foraDe(MURO, x, 12); t += Math.hypot(r[0] - q[0], r[1] - q[1]); q = r; } return t; })(), passo = tot / 26;
+  for (let x = g; x < C1 + 0.5; x += 0.2) { const r = foraDe(MURO, x, 12); s += Math.hypot(r[0] - p[0], r[1] - p[1]); p = r; if (s >= passo) { a.push(x); s = 0; } } if (a.length < 27) a.push(C1 + 0.5); return a; })();
+const TETO = [0, -0.4].map(d => GOMO.slice(0, -1).map((a, i) => ({ cobertura: true, cor: d ? '#8f897c' : (x, y) => (i * 3 + x + y * 2) % 5 < 2 ? '#bfb5a1' : CONC, malha: [0, 0.5, 0.97].map(t => { const b = a + (GOMO[i + 1] - a) * t; return [5.4, 11, 18.6].map((r, k) => [...foraDe(MURO, b, r), 14.6 - k * 0.5 - t * 0.9 + d]); }) }))).flat();
+const VIGA = GOMO.map(a => ({ de: foraDe(MURO, a, 5.2), ate: foraDe(MURO, a, 6.2), esp: 0.45, cor: '#e3ddd0', cobertura: true, perfil: [[0, 13.6], [10.4, 12.4], [12, 9.6], [13.2, 9.6], [13.2, 0], [14.6, 0], [14.6, 14.4], [0, 15.4]] }));
+/* a chapa azul das três do sul: desbotada, com a ferrugem na metade da frente */
+const ZINCO = { cor: '#86a3b8', cor2: '#7b97ac', padrao: 'mosaico', mistura: 0.3, semCadeiras: true, corEscada: '#9fb4c4', vomitorios: false, corMureta: '#6f8798', corEspelho: '#6d8aa1' };
+const ferrugem = (u, v, f) => (Math.sin(u * 0.9) + Math.sin(v * 0.7 + u * 0.3)) * 0.12 + f < 0.52 ? (Math.floor(u * 1.7 + v) % 3 ? '#bd9a76' : '#cbb395') : null;
+const [E0, E1] = [am(-81.4, -4), volta(am(83.6, -1.4)) + 360];
+const caixa = (u, v, w, d, h, cor, giro = 0, y = 0, mais) => { const [x, z] = T([u, v]); return { u: x, v: z, w, d, h, y, giro: giro - 1.1, cor, ...mais }; };
+const piso = (pts, cor) => ({ tipo: 'piso', pts: TT(pts), padrao: 'liso', cor }), pred = (u, v, w, d, h, cor, cor2) => { const [x, z] = T([u, v]); return { tipo: 'predio', u: x, v: z, w, d, h, cor, cor2 }; };
 
 export default {
   id: 'estadio-anacleto-campanella', nome: 'Anacleto Campanella', clubes: ['sao-caetano'], norte: 346.7, vazado: 0.42, folga: 22,
-  corEscada: AM,
-  chao: { cor: '#7d7a72' },
-  campo: { corMargem: '#55934f' },
-  corMureta: '#3a5aa6',
+  corEscada: AM, chao: { cor: '#7d7a72' }, campo: { corMargem: '#5b8f4d' }, corMureta: '#3a5aa6', muro: { cor: PAREDE },
   aneis: [
-    { dentro: I, fora: F, reto: true, h: [1.5, 10.5], fileiras: 20,
-      trechos: [
-        /* a ARQUIBANCADA AZUL (norte, à direita): dois blocos, com a escada no meio */
-        { de: -1, ate: 15, fora: F_NORTE, h: [1.5, 13.5], cor: AZE, cor2: AZE2, padrao: 'mosaico', mistura: 0.35, corredor: 0, corEscada: '#e3e1d6', vomitorios: false, paredeAtras: true, corFachada: '#2b4d9b' },
-        { de: 15, ate: COB_N, fora: F_NORTE, h: [1.5, 13.5], cor: AZE, cor2: AZE2, padrao: 'mosaico', mistura: 0.35, corredor: 0, escadaNaBorda: true, corEscada: '#e3e1d6', vomitorios: false, paredeAtras: true, corFachada: '#2b4d9b' },
-        /* a COBERTA (oeste, em cima) */
-        ...COBERTA,
-        /* do fim da coberta até o fundo norte, pelo sul e pelo leste: só a calçada ao pé do alambrado */
-        { de: COB_S, ate: 359, tipo: 'passagem', cor: '#9a978e', fora: D_SUL }
-      ] },
-    /* A ARQUIBANCADA DE TRÁS DO GOL DO SUL (a primeira das três): em leque, atrás da calçada */
-    { dentro: D_SUL, fora: F_SUL, reto: true, h: [2, 9.5], fileiras: 16, corredorFrente: 0,
-      trechos: [{ de: 154, ate: 180.7, ...ZINCO, corredor: 0, paredeAtras: true, corFachada: '#2b4d9b', parapeito: 2.5 }] }
+    { dentro: MURO, fora: FCOB, h: [1.5, 10.5], trechos: [
+      { ...NORTE, de: N0, ate: NM, escadaNaBorda: false, larguraEscada: 0, vomitorios: { angulos: [NM - 2.4], f: 0.1, larg: 3, fundo: 3.4, cor: '#2b2f38', corParapeito: '#e9e9e4' } }, { ...NORTE, de: NM, ate: N1 },
+      ...COBERTA,
+      /* do fim da coberta até o fundo norte, pelo sul e pelo leste: a calçada ao pé da grade */
+      { de: C1, ate: E1, tipo: 'passagem', normal: true, cor: '#9a978e', fora: DSUL }] },
+    /* A ARQUIBANCADA DE TRÁS DO GOL DO SUL (a primeira das três), em leque */
+    { dentro: DSUL, fora: FSUL, h: [2, 9.5], fileiras: 16, corredorFrente: 0, trechos: [{ ...ZINCO, normal: true, de: S0, ate: S1, pintaEm: ferrugem, corredor: 0, paredeAtras: true, corFachada: PAREDE, corLado: '#5f7486', parapeito: 2.5 }, { de: S1, ate: S0 + 360, tipo: 'vazio' }] }
   ],
-  /* os gomos da coberta */
-  telhados: GOMOS,
-  /* a segunda e a terceira arquibancadas do sul: retas, separadas, cada uma virada pro campo no seu ângulo */
+  /* a segunda e a terceira do sul: retas, separadas, cada uma virada pro campo no seu ângulo */
   retas: [
-    { u: -81.9, v: -26.1, ang: 209.1, comp: 36, prof: 11.8, h: [2, 8.5], fileiras: 14, ...ZINCO, corredor: 0, corredorFrente: 0, parapeito: 2.5, corFachada: '#2b4d9b', corLado: '#5f7486' },
-    { u: -52.3, v: -48.7, ang: 254.2, comp: 36.7, prof: 13.7, h: [2, 9.5], fileiras: 16, ...ZINCO, corredor: 0, corredorFrente: 0, parapeito: 2.5, corFachada: '#2b4d9b', corLado: '#5f7486' }
+    { u: -80.4, v: -27.6, ang: 209.6, comp: 38, prof: 11.6, h: [2, 8.5], fileiras: 14, ...ZINCO, corredor: 0, corredorFrente: 0, parapeito: 2.5, corFachada: PAREDE, corLado: '#5f7486' },
+    { u: -51.4, v: -49.8, ang: 253.4, comp: 35, prof: 14.6, h: [2, 9.5], fileiras: 16, ...ZINCO, cor2: '#b59f86', corredor: 0, corredorFrente: 0, parapeito: 2.5, corFachada: PAREDE, corLado: '#5f7486' }
   ],
-  fachada: { cor: '#2b4d9b' },
-  refletores: [[-42, 74, 32], [44, 74, 32], [-40, -58, 32], [40, -58, 32]],
+  fachada: { cor: PAREDE }, lonas: TETO, laminas: VIGA,
   blocos: [
-    /* as cabines na frente do telhado da coberta, no meio */
-    { u: 0, v: 53, w: 14, d: 2.6, h: 3, y: 9.6, cor: '#8f9498' },
-    /* o banco de reservas de teto azul, no lado leste, e os dois bancos brancos do lado da coberta */
-    { u: 1.2, v: -48.6, w: 24, d: 3, h: 2.3, cor: '#2f5fb0' },
-    { u: -16, v: 43.5, w: 9, d: 1.8, h: 1.8, cor: '#e9e9e4' }, { u: 9.5, v: 43.5, w: 9, d: 1.8, h: 1.8, cor: '#e9e9e4' },
-    /* os prédios do clube atrás da metade leste do gol do norte */
-    { u: 97, v: -28, w: 13, d: 40, h: 7, cor: '#8f9498', giro: 15 }, { u: 73, v: -57, w: 38, d: 7, h: 5, cor: '#e3e1da', giro: 14 },
-    /* a caixa-d'água atrás do fundo sul */
-    { u: -110, v: -10, w: 5, d: 5, h: 18, cor: '#c9c9c4' }
+    /* as cabines debaixo do telhado, no meio; os bancos de reserva */
+    caixa(-1, 53, 12, 2.6, 2.6, '#8f9498', 0, 10, { cobertura: true }), caixa(-1, 51.6, 11, 0.2, 1.2, '#30363d', 0, 11, { cobertura: true }), caixa(2.6, -47.4, 24, 3, 0.25, '#2f5fb0', 0, 2.2), caixa(2.6, -48.8, 24, 0.15, 2.2, '#4f79bd'), ...[-15.6, 9.6].flatMap(u => [caixa(u, 43.6, 9, 1.6, 0.2, '#8fb4d6', 0, 1.9), caixa(u, 44.3, 9, 0.12, 1.9, '#b9cfe2')]),
+    /* o placar atrás do gol e os dois barracos da beira do gramado */
+    caixa(65.6, 15.4, 5, 3.6, 2.4, '#e9e7dd', 12), caixa(66, -26, 4, 6, 2.6, '#dfe3e4', 20), caixa(-61, -38, 3, 5, 2.4, '#4a5a78', 26),
+    /* o prédio em L do clube, com as caixas-d'água e os bancos laranja; os telheiros do pátio */
+    caixa(90.6, -27, 9.4, 42, 6.4, '#a5988a', -27), caixa(86.4, -25, 0.3, 40, 1.4, '#3b3f45', -27, 3.4), caixa(70, -51.4, 26, 7.4, 5, '#b5aa9a', 16), ...[[98, -17], [87.4, -38.6], [72.6, -52.6]].map(([u, v]) => caixa(u, v, 2.4, 2.4, 1.8, '#8fb9c9', 0, v < -50 ? 5 : 6.4, { redondo: true })), ...[[92.4, -10], [88.6, -17.6], [82.4, -29.6]].map(([u, v]) => caixa(u, v, 1.6, 4.4, 0.8, '#c9674a', -25)), caixa(76, -41, 5, 6, 0.3, '#3f6fa8', -30, 3.6),
+    caixa(49, -68, 8, 4, 3, '#d9d3c6', 20), caixa(59.4, -65.6, 6, 5, 3, '#7f8a8f', 28), caixa(109, 62, 7, 9, 4, '#8f8c86', 24), caixa(110.6, 37.6, 14, 12, 5, '#b3a998', 4), caixa(110.4, 10, 8, 8, 4, '#c2b6a2', 6),
+    /* o muro do terreno do leste, a caixa-d'água de trás do sul e o muro alto do sudoeste */
+    caixa(6, -74.6, 54, 0.4, 3, '#cfcac0'), caixa(-19.6, -62, 0.4, 25, 3, '#8a9399'), caixa(33.6, -62, 0.4, 25, 2.2, '#8a9399'), caixa(-98, -7.6, 6, 3, 9, '#dcd3b4'), caixa(-90.6, 45.6, 0.4, 24, 5, '#8f8c84', 65),
+    ...[[-18.6, 67.4], [28, 67.4], [-99.4, 34.6], [-13, -71], [31, -71]].flatMap(p => { const [u, v] = T(p); return TORRE(u, v, { h: 33, base: 1.8, topo: 1.5, painel: [6, 4.6], cores: ['#a9a8a2', '#bab8b0'] }); })
   ],
+  vista: [-24, 10, -34, 14, 6, 50, 72],
   entorno: [
-    /* em cima (oeste): a rua e o ginásio de teto verde, com os galpões ao lado */
-    { tipo: 'rua', de: [-120, 73], ate: [125, 73], larg: 7 },
-    { tipo: 'predio', u: 23, v: 88, w: 58, d: 22, h: 12, cor: '#3f9a78' }, { tipo: 'predio', u: -42, v: 88, w: 68, d: 22, h: 10, cor: '#8a8d90' },
-    /* embaixo (leste): o terreno de grama, o pátio e a rua */
-    { tipo: 'grama', u: 5, v: -62, w: 52, d: 22, cor: '#7f8a55' }, { tipo: 'estacionamento', u: 46, v: -62, w: 22, d: 20, cheio: 0.15 },
-    { tipo: 'rua', de: [-60, -82], ate: [125, -76], larg: 9 }, { tipo: 'arvores', u: -62, v: -80, w: 50, d: 14, n: 14 },
-    /* à direita (norte): a rua em curva e as casas */
-    { tipo: 'rua', de: [118, 73], ate: [118, -76], larg: 9 }, { tipo: 'arvores', u: 112, v: 40, w: 6, d: 40, n: 6 }
+    { tipo: 'ruas', cor: '#66686b', lista: [[12, TT([[-220, -20], [-128, 18], [-112, 60], [-90, 120], [-60, 140], [40, 142], [86, 130], [112, 96], [124, 60], [122, 10], [106, -28], [82, -60], [40, -80], [-20, -86], [-84, -84], [-150, -60]])], [9, TT([[106, -20], [150, -30], [220, -60]])], [9, TT([[-88, -86], [-92, -200]])], [9, TT([[-108, 112], [-220, 116]])]] },
+    piso([[-108, 74], [106, 74], [112, 54], [100, 50], [80, 66], [-76, 64], [-96, 50], [-112, 50]], '#8f8d87'), piso([[34, -50], [60, -46], [84, -44], [80, -58], [58, -66], [34, -75]], '#a89f90'), piso([[-33, -51], [-20, -51], [-20, -74], [-33, -74]], '#a0978a'), { tipo: 'grama', u: 6, v: -63, w: 52, d: 23, cor: '#7d7f4a' }, piso([[-19, -62], [33, -61], [33, -68], [-19, -68]], '#a3774f'),
+    /* o ginásio de teto verde, os galpões e a piscina; a praça de árvores atrás */
+    pred(22.6, 92, 59, 45, 12, '#4a9a80', '#d9d5ca'), pred(-41.6, 91, 68, 40, 10, '#77777a', '#d2cec4'), { tipo: 'piscina', u: 59, v: 97, w: 13, d: 6 }, { tipo: 'piscina', u: 59, v: 77, w: 13, d: 6 }, piso([[53, 104], [76, 104], [76, 72], [53, 72]], '#c98f74'), { tipo: 'estacionamento', u: -98, v: 92, w: 18, d: 34, cheio: 0.05, cor: '#5f5f60' },
+    { tipo: 'arvores', u: 0, v: 126, w: 140, d: 18, n: 56 }, { tipo: 'arvores', u: -108, v: -14, w: 20, d: 60, n: 26 }, { tipo: 'arvores', u: -112, v: 36, w: 16, d: 30, n: 10 }, { tipo: 'arvores', u: -50, v: -76, w: 34, d: 18, n: 16 }, { tipo: 'arvores', pts: [[-88, -57, 7], [-60, -94, 7], [-46, -94, 7], [104, 52, 8], [112, 25, 6], [108, 10, 5], [104, -6, 7], [101, -40, 6], [90, -46, 6], [72, -60, 5], [84, -58, 7], [84, -72, 7], [94, -62, 6]] },
+    { tipo: 'casas', u: 0, v: -114, nu: 13, nv: 3, passo: 14 }, { tipo: 'casas', u: -150, v: -30, nu: 3, nv: 5, passo: 14 }, { tipo: 'casas', u: -150, v: 84, nu: 4, nv: 3, passo: 14 }, { tipo: 'casas', u: 152, v: 46, nu: 3, nv: 7, passo: 14 }, { tipo: 'casas', u: 128, v: -76, nu: 4, nv: 3, passo: 14 }
   ],
-  /* (escolhas minhas, sem fonte: não achei mapa de setores) a Comando Azul na arquibancada azul do norte e a visitante na
-     arquibancada de trás do gol do sul; os outros bondes da casa na coberta */
-  jogo: { mandante1: [2, 26], mandante2: [75, 105], mandante3: [112, 140], visitante: [160.5, 175], tunelMandante: 14, tunelVisitante: 168, folgaPM: 3.5,
-          fracao: { mandante1: 0.55, mandante2: 0.4, mandante3: 0.4, visitante1: 0.62, visitante2: 0.7, visitante3: 0.55 },
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o portão do norte, ao lado da arquibancada azul; a casa 2, o pátio do leste;
+     a visitante, o portão do sul, entre a primeira e a segunda arquibancadas. Pra sessão dos arredores */
+  entradas: { rumo: 346.7, centro: [-23.629925, -46.55983], meioDoCampo: [0.7, 1.5], pontos: [{ k: 'entrada', de: 'sao-caetano', u: 104, v: -4 }, { k: 'entrada', de: 'sao-caetano', u: 38, v: -76 }, { k: 'entrada', de: 'visitante', u: -104, v: -6 }] },
+  jogo: { mandante1: [4, 26], mandante2: [75, 105], mandante3: [112, 138], visitante: [160.5, 175], tunelMandante: 14, tunelVisitante: 168, folgaPM: 3.5,
+          fracao: { mandante1: 0.6, mandante2: 0.55, mandante3: 0.55, visitante1: 0.72, visitante2: 0.74, visitante3: 0.68 },
           torcidas: { comando_azul: 'mandante1' } }
 };

@@ -1,100 +1,69 @@
-/* BOCA DO LOBO (Esporte Clube Pelotas, Pelotas) — pelo satélite e pelas fotos
-   de referência (14/11/2026). O campo é quase norte-sul (o fundo da geral é o
-   do norte-nordeste); no quadro a GERAL fica à ESQUERDA, o fundo do 1908 à
-   direita, a arquibancada ECP e a avenida em cima (pro letreiro sair de pé)
-   e a COBERTA embaixo. Retangular, de quatro lados diferentes, tudo em
-   degrau de cimento pintado de azul com letra amarela.
-   · EM CIMA (lado da avenida), a arquibancada comprida com E C P em
-     amarelo, as escadas amarelas, a boca do túnel na frente e os dois
-     postes de refletor atrás.
-   · À DIREITA (fundo sul), a arquibancada do 1908 em amarelo, com a faixa
-     amarela LOBÃO A MAIOR PAIXÃO no alto e a boca azul do túnel na frente.
-     Não pega o fundo inteiro: fica deslocada pro lado da avenida. Atrás, os
-     prédios de tijolo.
-   · À ESQUERDA (fundo norte), a GERAL, a maior e mais funda, azul-escura,
-     com o círculo do escudo pintado, a boca do túnel na frente e as duas
-     torres de refletor atrás.
-   · EMBAIXO, o degrau baixo ao longo do campo e, no meio dele pro lado do
-     1908, a COBERTA de dois lances debaixo da marquise de concreto com as
-     nervuras; ao lado, a sede; na esquina, o quiosque redondo. */
-const AZ = '#2f61a6', AZ2 = '#28548f';                  /* o azul */
-const AZE = '#27457a', AZE2 = '#223d6c';                /* o azul-escuro da geral */
-const AM = '#e6c63c';                                   /* o amarelo */
-const CONC = '#b8b2a3';
-/* a beira do gramado e a de fora (ECP e 1908 com 16 m de fundura; a geral com 28 m; o degrau baixo com 7,5 m) */
-/* (o raio de fora deixa o lado reto de fora do tamanho do de dentro: assim cada arquibancada sai retangular, sem abrir em leque) */
-const D = { a: 62.5, b: 41.5, r: 2 }, F = { a: 78.5, b: 57.5, r: 18 };
-const GERAL = { a: 90.5, b: 57.5, r: 18 }, BAIXO = { a: 78.5, b: 49, r: 18 };
-/* a coberta: o fim do lance de baixo e o fim do lance de cima */
-const CO_1 = { a: 78.5, b: 60, r: 18 }, CO_2 = { a: 78.5, b: 70, r: 18 };
-const FINO = { passoFileira: 0.45, celula: 0.4 };
-const DEGRAU = { cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.35, semCadeiras: true, paredeAtras: true, corFachada: '#3c5f95' };
-const PISO = { tipo: 'passagem', cor: '#a9a59b' };
-/* as nervuras da marquise da coberta */
-const NERVURAS = Array.from({ length: 9 }, (_, i) => ({ u: -2.5 + i * 5.06, v: -63, w: 0.6, d: 19.6, h: 0.9, y: 19.5, cor: '#8d887c', cobertura: true }));
+/* BOCA DO LOBO (Esporte Clube Pelotas, Pelotas) — o azul, a coberta e a faixa LOBÃO A MAIOR PAIXÃO vêm das fotos de referência de 14/11/2026; a
+   planta e as letras foram medidas de novo em 26/12/2026 em quatro satélites. O rumo é 199,3 e o meio do campo fica em (2; 1,9) do contorno do
+   mapa. No quadro a GERAL fica à ESQUERDA (norte), o fundo do 1908 à direita, a arquibancada E C P e a avenida em cima e a COBERTA embaixo.
+   Quatro lados diferentes, de degrau de cimento: de cima o piso está gasto, cinza; de frente a face dos degraus é azul, como nas fotos. As letras
+   e as escadas são amarelas.
+   · EM CIMA, a comprida, 20 m de fundo, com E C P, seis escadas e duas bocas; nas pontas, a casa de telha e o prédio da esquina com a tenda;
+   · À DIREITA, a do 1908, 14 m, que não pega o fundo inteiro; atrás dela, o corredor e o muro com a faixa;
+   · À ESQUERDA, a GERAL, a mais funda (28 m), também com 1908 (o "círculo do escudo" da ficha antiga era o 9), com a boca grande do túnel;
+   · EMBAIXO, o lance baixo ao longo do campo; atrás dele, metade descoberta e metade a COBERTA, de cadeira azul, debaixo da marquise de nervuras;
+     na esquina, o quiosque redondo; no canto do norte, o terreno de demolição.
+   ESTIMADO: as alturas. As torcidas são escolha minha. */
+import { PATIO, TORRE } from '../medir.mjs';
+const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
+const CIM = '#7d7f84', CIM2 = '#737579', AZ = '#2f61a6', AM = '#dcc04a', CONC = '#a39e93', MURO = '#3c5f95';
+/* as frentes e os fundos (já no meio do campo) */
+const EV = 40.6, EF = 60.6, DU_ = 64, DF = 78, GU = -62, GF = -90, BV = -49.6, BF = -56, E0 = 49, E1 = -54, N0 = -23, N1 = 36, G0 = 36, G1 = -43, B0 = -37, B1 = 38;
+const TERRENO = PATIO([[A(DU_, N0) - 360, A(DU_, N1), 'u', DU_], [A(E0, EV), A(E1, EV), 'v', EV], [A(GU, G0), A(GU, G1), 'u', GU], [A(B0, BV), A(B1, BV), 'v', BV]], [-62, 64, -49.6, 40.6]);
+const FACE = (f, c) => c === AM ? AM : AZ;
+const DEG = { reto: true, cor: CIM, cor2: CIM2, padrao: 'mosaico', mistura: 0.4, semCadeiras: true, espelhoPintado: true, corEspelho: FACE, passoFileira: 0.5, celula: 0.45, corredor: 0, larguraEscada: 1.4, corEscada: '#b9ad72', corEspelhoEscada: AM, vomitorios: false, paredeAtras: true, parapeito: 1, corFachada: MURO, corLado: MURO, corMureta: '#2c4f8a', corTexto: AM };
+const NADA = { tipo: 'vazio' }, B = (l, larg, fundo, f) => ({ angulos: l, larg, fundo, f, cor: '#23262b', corParapeito: AZ });
+const teto = (u0, u1, v0, v1, y, cor, h = 0.35) => ({ pontos: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], y, h, cor, cobertura: true });
+const LAMINA = (u, cor, p, e = 0.4) => ({ de: [u, -55], ate: [u, -56], esp: e, cor, cobertura: true, perfil: p });
 
 export default {
-  id: 'estadio-boca-do-lobo', nome: 'Boca do Lobo', clubes: ['pelotas'], norte: 202, vazado: 0.4, folga: 24,
-  corEscada: AM,
-  chao: { cor: '#8d8981' },
-  campo: { corMargem: '#4b8f4d' },
-  corMureta: '#2c4f8a',
+  id: 'estadio-boca-do-lobo', nome: 'Boca do Lobo', clubes: ['pelotas'], norte: 199.3, vazado: 0.4, folga: 24,
+  corEscada: AM, chao: { cor: '#86827b' }, campo: { corMargem: '#4b8f4d' }, corMureta: '#2c4f8a', muro: { cor: MURO },
+  alambrado: { h: 2, cor: '#8f9aa8', corTela: '#8f9aa8', opacidade: 0.12, corBase: '#2c4f8a', limiar: 1 },
   aneis: [
-    /* O LANCE DE BAIXO: as quatro arquibancadas e os pisos das quinas */
-    { dentro: D, fora: F, reto: true, h: [1.6, 9], fileiras: 16,
-      trechos: [
-        /* o fundo do 1908 (à direita) */
-        { de: -20.4, ate: 30.4, ...DEGRAU, ...FINO, corredor: 15, faixaTopo: { n: 3, cor: AM }, texto: '1908', corTexto: AM, textoLargura: 0.8, textoAltura: 0.56, textoMeio: 0.46,
-          vomitorios: { f: 0, larg: 5, fundo: 5, em: [0.28] } },
-        { de: 30.4, ate: 39.7, ...PISO },
-        /* a arquibancada E C P (em cima) */
-        { de: 39.7, ate: 140.3, ...DEGRAU, ...FINO, corredor: 16.6, texto: 'E   C   P', corTexto: AM, textoLargura: 0.62, textoAltura: 0.6, vomitorios: { f: 0, larg: 5, fundo: 5, em: [0.67] } },
-        { de: 140.3, ate: 149.6, ...PISO },
-        /* a geral (à esquerda): o pedaço de cima e o do círculo do escudo, com a boca do túnel na divisa */
-        { de: 149.6, ate: 163.6, fora: GERAL, h: [1.6, 14.5], ...DEGRAU, cor: AZE, cor2: AZE2, corredor: 0, vomitorios: { f: 0, larg: 5, fundo: 5, em: [1] } },
-        { de: 163.6, ate: 212.3, fora: GERAL, h: [1.6, 14.5], ...DEGRAU, ...FINO, cor: AZE, cor2: AZE2, corredor: 19, corEscada: '#c9b24a', texto: 'O', corTexto: '#7f9ccb', textoLargura: 0.2, textoAltura: 0.5,
-          vomitorios: { f: 0, larg: 5, fundo: 5, em: [0] } },
-        { de: 212.3, ate: 216.1, ...PISO },
-        /* o degrau baixo ao longo do campo (embaixo): azul com a beira amarela */
-        { de: 216.1, ate: 323, fora: BAIXO, h: [1, 4.2], cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.35, semCadeiras: true, corredor: 18, faixaBase: { n: 2, cor: AM }, vomitorios: false },
-        { de: 323, ate: 339.6, ...PISO }
-      ] },
-    /* A COBERTA, lance de baixo e lance de cima, debaixo da marquise */
-    { dentro: BAIXO, fora: CO_1, reto: true, h: [4.8, 9.6], fileiras: 10, corredorFrente: 1.4,
-      trechos: [{ de: 266.5, ate: 307.8, cor: '#2a4d86', cor2: '#223f70', padrao: 'mosaico', mistura: 0.3, corredor: 13.6, corEscada: AM, vomitorios: false, paredeAtras: true, corFachada: '#2f61a6' }] },
-    { dentro: CO_1, fora: CO_2, reto: true, h: [11.2, 15.6], fileiras: 9, corredorFrente: 1.4,
-      trechos: [{ de: 267.1, ate: 302.3, cor: AZ, cor2: AZ2, padrao: 'mosaico', mistura: 0.3, corredor: 13.6, corEscada: AM, vomitorios: false }] }
+    { dentro: { a: 60, b: 39.4, r: 1 }, fora: TERRENO, h: [0.1, 0.1], trechos: [{ de: 0, ate: 180, tipo: 'passagem', cor: '#5b8a4e' }, { de: 180, ate: 360, tipo: 'passagem', cor: '#ab9d84' }] },
+    { dentro: R(80, EV), fora: R(80, EF), reto: true, h: [1.6, 9], trechos: [
+      { ...DEG, de: A(DU_, N0) - 360, ate: A(DU_, N1), dentro: R(DU_, 80), fora: R(DF, 80), h: [1.6, 8.4], texto: '1908', textoLargura: 0.94, textoAltura: 0.52, escadasEm: [-10.4, 6.6, 25].map(v => A(DU_, v)).map(x => x > 180 ? x - 360 : x) }, { de: A(DU_, N1), ate: A(E0, EV), ...NADA },
+      { ...DEG, de: A(E0, EV), ate: A(E1, EV), dentro: R(80, EV), fora: R(80, EF), h: [1.6, 9.4], texto: 'E   C   P', textoLargura: 0.36, textoAltura: 0.5, escadasEm: [39, 22, 5.6, -9, -23, -41].map(u => A(u, EV)), vomitorios: B([A(27, EV), A(-24.4, EV)], 4, 4.4, 0.38) }, { de: A(E1, EV), ate: A(GU, G0), ...NADA },
+      { ...DEG, de: A(GU, G0), ate: A(GU, G1), dentro: R(-GU, 80), fora: R(-GF, 80), h: [1.6, 14.5], texto: '1908', textoLargura: 0.92, textoAltura: 0.36, textoMeio: 0.52, escadasEm: [11.4, -6, -26].map(v => A(GU, v)), vomitorios: B([A(GU, 17.6)], 6.4, 8, 0) }, { de: A(GU, G1), ate: A(B0, BV), ...NADA },
+      { ...DEG, de: A(B0, BV), ate: A(B1, BV), dentro: R(80, -BV), fora: R(80, -BF), h: [1.2, 4], escadasEm: [-17, 2, 20].map(u => A(u, BV)), faixaBase: null }, { de: A(B1, BV), ate: A(DU_, N0), ...NADA }] },
+    /* atrás do lance baixo: a metade descoberta e a COBERTA, de cadeira azul */
+    { dentro: R(80, -BF), fora: R(80, 68.4), reto: true, h: [4.6, 9.6], corredorFrente: 1.2, trechos: [
+      { ...DEG, de: A(B0, BF), ate: A(-3, BF), h: [4.6, 8.4], escadasEm: [A(-17, BF)] }, { ...DEG, semCadeiras: false, espelhoPintado: false, corEspelho: undefined, passoFileira: undefined, celula: 0.6, cor: '#2f5c9e', cor2: '#27508c', de: A(-3, BF), ate: A(B1, BF), h: [4.8, 11.4], escadasEm: [6.4, 17, 27.6].map(u => A(u, BF)) }, { de: A(B1, BF), ate: A(B0, BF) + 360, ...NADA }] }
   ],
-  fachada: { cor: '#3c5f95' },
-  refletores: [[-30, 60, 28], [30, 60, 28], [-94, 24, 32], [-94, -24, 32], [-9, -74, 30], [44, -74, 30]],
+  fachada: { cor: MURO },
+  telhados: [teto(-3.4, 38.4, -55, -70.4, 17, '#8f8b81', 0.5)],
+  laminas: [
+    /* as nervuras da marquise e as duas empenas azuis */
+    ...Array.from({ length: 9 }, (_, i) => LAMINA(-3 + i * 5.1, '#b5b0a4', [[0, 17.4], [15.4, 17.4], [15.4, 19], [9, 18.9], [0, 17.9]], 0.6)), ...[-3.4, 38.4].map(u => LAMINA(u, AZ, [[5, 0], [15.2, 0], [15.2, 17], [11, 17], [5, 6]])),
+    ...[2, 12, 22, 32].map(u => LAMINA(u, '#a9a498', [[12.6, 10], [13.6, 10], [13.6, 17], [6, 17], [12.6, 14.6]], 0.6))],
   blocos: [
-    /* o 1908: a faixa amarela LOBÃO A MAIOR PAIXÃO no alto do muro */
-    { u: 79.6, v: 6.6, w: 58, d: 2.6, h: 0.4, y: 10.6, cor: AM, giro: -90, texto: 'LOBÃO A MAIOR PAIXÃO', corTexto: '#2f61a6', textoLargura: 0.9, textoAltura: 0.74 },
-    /* a coberta: a marquise de concreto com as nervuras, a fileira de refletores na beira, a parede amarela das cabines e as empenas azuis */
-    { u: 17.5, v: -63, w: 42.5, d: 20, h: 0.6, y: 19, cor: CONC, cobertura: true }, ...NERVURAS,
-    { u: 17.5, v: -52.8, w: 40, d: 0.5, h: 0.8, y: 19.6, cor: '#eef0f1', cobertura: true },
-    { u: 17.5, v: -71.6, w: 41.6, d: 2.2, h: 19, cor: '#3f66a3' }, { u: 17.5, v: -70.3, w: 40.4, d: 0.4, h: 3.4, y: 15.6, cor: '#e0c64a' },
-    { u: -3.9, v: -62, w: 0.6, d: 17, h: 19, cor: '#2f61a6' }, { u: 38.9, v: -62, w: 0.6, d: 17, h: 19, cor: '#2f61a6' },
-    /* os bancos de reserva, do lado da coberta */
-    { u: -10, v: -38.6, w: 7, d: 1.8, h: 1.8, cor: '#e9eef2' }, { u: 12, v: -38.6, w: 7, d: 1.8, h: 1.8, cor: '#e9eef2' }
+    /* o 1908: o corredor e o muro com a faixa amarela virada pro campo */
+    { u: 83.6, v: 6.6, w: 2.4, d: 60, h: 7, cor: '#b3ada0' }, { u: 79.4, v: 6.6, w: 0.3, d: 59, h: 2.2, y: 8.6, cor: AM }, ...[[21, 11, 'LOBÃO'], [7.4, 12.6, 'A MAIOR'], [-7, 12, 'PAIXÃO']].map(([v, d, texto]) => ({ u: 79.2, v, w: 0.12, d, h: 1.9, y: 8.75, giro: 180, cor: AM, texto, textoFace: true, corTexto: AZ, textoAltura: 0.76, textoLargura: 0.88 })),
+    /* a coberta: os refletores da beira, a parede das cabines */
+    { u: 17.5, v: -54.9, w: 41, d: 0.3, h: 0.9, y: 17, cor: '#dfe3e6', cobertura: true }, { u: 17.5, v: -68.6, w: 41, d: 0.4, h: 5, y: 11.6, cor: '#d9bd4c', cobertura: true }, { u: 17.5, v: -68.3, w: 38, d: 0.3, h: 1.6, y: 13.4, cor: '#33393f', cobertura: true }, { u: 0.6, v: -72.6, w: 75, d: 0.4, h: 3.4, cor: '#c9c2b2' }, { u: 0.6, v: -72.9, w: 75, d: 0.3, h: 1.2, cor: AZ },
+    ...[[-38, 6], [-27, 9], [-4, 11], [6, 12]].flatMap(([u, w]) => [{ u, v: -40.6, w, d: 1.8, h: 0.2, y: 1.9, cor: '#d5d8dc' }, { u, v: -41.5, w, d: 0.12, h: 1.9, cor: '#8fa3c2' }]), { u: -13, v: -45, w: 16, d: 3.6, h: 0.05, y: 0.15, cor: '#8f97ab' },
+    /* as casas dos cantos: a de telha, o prédio da esquina com a tenda branca, a sede e o quiosque redondo */
+    { u: -61.6, v: 54, w: 15.4, d: 15, h: 7, cor: '#dcd3c2' }, ...[0, 1, 2, 3].map(k => ({ u: -61.6, v: 54, w: 16 - k * 3.4, d: 15.6 - k * 3.4, h: 0.7, y: 7 + k * 0.7, cor: k === 3 ? '#cfd0cc' : k % 2 ? '#a95a3b' : '#b8664a' })), { u: -82, v: 55.4, w: 15, d: 12, h: 4, cor: '#b9b5a4' }, { u: -76, v: 43, w: 24, d: 10, h: 3, cor: '#77746e' },
+    { u: 73, v: 51.4, w: 30, d: 15, h: 7, cor: '#c2b9a9' }, { u: 68.4, v: 41, w: 17.6, d: 8, h: 0.3, y: 9, cor: '#f1f1ee' }, ...[60, 77].flatMap(u => [37.4, 44.6].map(v => ({ u, v, w: 0.25, d: 0.25, h: 9, cor: '#b9b5aa' }))), { u: 52.4, v: 52, w: 4, d: 9, h: 3, cor: '#e9ebec' },
+    { u: 71, v: -30, w: 19, d: 7, h: 4.4, cor: '#c9c1b2' }, { u: 48.6, v: -62, w: 19, d: 17, h: 6, cor: '#77736d' }, { u: 69, v: -59, w: 17, d: 17, h: 3.6, redondo: true, cor: '#c2b291' }, ...[0, 1, 2, 3, 4].map(k => ({ u: 69, v: -59, w: 18.6 - k * 4, d: 18.6 - k * 4, h: 0.8, y: 3.6 + k * 0.8, redondo: true, cor: k % 2 ? '#d5c293' : '#cbb786' })), { u: -46.6, v: -60, w: 5, d: 20, h: 4, cor: '#8f8c85' },
+    ...[[-29, 63], [28, 63], [-93, 22], [-93, -26], [-9, -71.4], [42, -71.4]].flatMap(([u, v]) => TORRE(u, v, { h: u < -80 ? 32 : 28, base: 1.1, topo: 0.9, painel: [4.6, 3.4], cores: ['#a9a69d', '#b9b6ad'] }))
   ],
+  vista: [-26, 7, 30, 14, 5, -56, 70],
   entorno: [
-    /* em cima: a avenida com os carros parados e as casas do outro lado */
-    { tipo: 'rua', de: [-220, 69], ate: [220, 69], larg: 15 },
-    { tipo: 'predio', u: 16, v: 92, w: 30, d: 16, h: 8, cor: '#d9d6cd' }, { tipo: 'casas', u: -62, v: 94, nu: 6, nv: 2, passo: 13 }, { tipo: 'casas', u: 86, v: 94, nu: 6, nv: 2, passo: 13 },
-    /* à direita: os prédios de tijolo atrás do 1908 */
-    { tipo: 'predio', u: 93, v: 22, w: 15, d: 22, h: 13, cor: '#b65c42', cor2: '#e8e2d8' }, { tipo: 'predio', u: 93, v: -6, w: 15, d: 20, h: 13, cor: '#b65c42', cor2: '#e8e2d8' },
-    { tipo: 'predio', u: 94, v: 46, w: 16, d: 16, h: 15, cor: '#e6e4de', cor2: '#9aa3ab' }, { tipo: 'casas', u: 126, v: 8, nu: 2, nv: 8, passo: 13 },
-    /* embaixo: a sede ao lado da coberta, o prédio do outro lado, o quiosque redondo, o terreno de obra, a rua e a praça */
-    { tipo: 'predio', u: -21, v: -62, w: 31, d: 15, h: 7, cor: '#8f8c85', cor2: '#6f6c66' }, { tipo: 'predio', u: 50, v: -61, w: 19, d: 20, h: 7, cor: '#77736d' },
-    { tipo: 'cupula', u: 71, v: -62, r: 8.5, h: 4, cor: '#d9caa4', cor2: '#cfcabd' },
-    { tipo: 'grama', u: -70, v: -60, w: 28, d: 26, cor: '#b6a88b' },
-    { tipo: 'rua', de: [-220, -84], ate: [220, -84], larg: 12 },
-    { tipo: 'arvores', u: 0, v: -110, w: 300, d: 30, n: 70 },
-    /* à esquerda: a rua e as casas atrás da geral */
-    { tipo: 'rua', de: [-100, -220], ate: [-100, 220], larg: 9 }, { tipo: 'casas', u: -124, v: 0, nu: 2, nv: 9, passo: 13 }
+    { tipo: 'ruas', cor: '#6d6b6c', lista: [[15, [[-220, 72], [220, 73]]], [12, [[-220, -82], [220, -84]]], [9, [[-99, 66], [-98, -76]]], [9, [[-101, 80], [-170, 130]]], [9, [[104, -200], [104, 200]]], [9, [[124, -200], [124, 200]]], [9, [[84, -30], [104, -30]]]] },
+    { tipo: 'piso', pts: [[-86, -46], [-50, -46], [-50, -72], [-86, -72]], padrao: 'liso', cor: '#b5a288' }, { tipo: 'arvores', u: 114, v: 10, w: 12, d: 200, n: 40 }, { tipo: 'arvores', u: 96, v: 6, w: 8, d: 56, n: 9 }, { tipo: 'grama', u: 0, v: -120, w: 196, d: 60, cor: '#5b7f42' }, { tipo: 'arvores', u: -70, v: -108, w: 60, d: 34, n: 32 }, { tipo: 'arvores', u: 46, v: -108, w: 90, d: 40, n: 50 }, { tipo: 'arvores', u: 64, v: 98, w: 44, d: 28, n: 22 }, { tipo: 'arvores', pts: [[-49, -58, 4], [-88, 42, 5]] },
+    { tipo: 'predio', u: 18, v: 108, w: 28, d: 56, h: 9, cor: '#8b8d91', cor2: '#d5d3cc' }, { tipo: 'predio', u: -98, v: 118, w: 30, d: 24, h: 7, cor: '#b9b5aa', cor2: '#d5d3cc' }, { tipo: 'casas', u: -32, v: 98, nu: 5, nv: 2, passo: 13 }, { tipo: 'casas', u: -124, v: 10, nu: 3, nv: 6, passo: 14 }, { tipo: 'casas', u: -124, v: -56, nu: 3, nv: 1, passo: 14 }, { tipo: 'casas', u: -128, v: -110, nu: 3, nv: 3, passo: 14 }, { tipo: 'casas', u: 146, v: 10, nu: 2, nv: 9, passo: 14 }, { tipo: 'casas', u: 146, v: -110, nu: 2, nv: 3, passo: 14 }
   ],
-  /* a Força Jovem na geral; a visitante no fundo do 1908; os outros bondes da casa na arquibancada ECP e no degrau da coberta */
-  jogo: { mandante1: [168, 204], mandante2: [72, 108], mandante3: [276, 300], visitante: [-12, 24], tunelMandante: 163.6, tunelVisitante: -6, folgaPM: 5,
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a avenida, no meio da arquibancada E C P; a casa 2, a rua da coberta; a
+     visitante, a rua da esquina do 1908. Pra sessão dos arredores */
+  entradas: { rumo: 199.3, centro: [-31.760997, -52.335998], meioDoCampo: [2, 1.9], pontos: [{ k: 'entrada', de: 'pelotas', u: 0, v: 63 }, { k: 'entrada', de: 'pelotas', u: -26, v: -75 }, { k: 'entrada', de: 'visitante', u: 90, v: -28 }] },
+  jogo: { mandante1: [164, 204], mandante2: [72, 108], mandante3: [276, 300], visitante: [-12, 24], tunelMandante: 186, tunelVisitante: 4, folgaPM: 5,
+          fracao: { mandante1: 0.6, mandante2: 0.6, mandante3: 0.7, visitante1: 0.65, visitante2: 0.65, visitante3: 0.65 },
           torcidas: { forca_jovem_pelotas: 'mandante1' } }
 };

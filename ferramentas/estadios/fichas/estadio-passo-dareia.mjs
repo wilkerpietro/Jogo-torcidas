@@ -1,100 +1,71 @@
-/* PASSO D'AREIA (Francisco Novelletto Neto — E.C. São José, Porto Alegre) —
-   pelo satélite e pelas fotos de referência (14/11/2026). O campo (sintético)
-   é norte-sul; no quadro o NORTE fica à DIREITA e o OESTE em cima. Um
-   estádio pequeno e fechado, à inglesa: três arquibancadas cobertas,
-   coladas nas linhas do campo, de cadeira azul com escadas amarelas, e um
-   fundo sem arquibancada.
-   · EM CIMA (oeste), a SOCIAL: as cadeiras azul-marinho e azuis, as
-     fileiras da frente descobertas, a laje de concreto por cima das de trás
-     e das cabines de vidro; os bancos de reserva na frente e as torres de
-     refletor atrás.
-   · EMBAIXO (leste), a arquibancada comprida debaixo do telhado claro de
-     zinco em pilares azuis, com as cadeiras brancas nas fileiras da frente;
-     colada nela, a avenida de duas pistas.
-   · À DIREITA (norte), o fundo do telhado largo NÃO TEM ARQUIBANCADA (dono,
-     14/11/2026: "o gol oeste do Passo d'Areia não tem arquibancada"): é o
-     prédio do clube, com o paredão claro das placas (Aspecir) no alto e as
-     portas escuras no térreo, logo atrás do gol.
-   · À ESQUERDA (sul), o fundo menor, coberto, com o estacionamento atrás.
-   · As quatro quinas são pisos de concreto debaixo das pontas dos telhados. */
-const PAREDAO = '#d8d2c5';
-const AZ = '#2f61b3', AZ2 = '#27539b';                  /* o azul */
-const MAR = '#1f3b70', MAR2 = '#1a3261';                /* o azul-marinho */
-const BR = '#e9ebec';
-const AM = '#e3c33a';
-const ZINCO = '#cfd2d3', LAJE = '#adafac';
-/* a beira do campo (as arquibancadas ficam a 3 m das linhas) e as de fora de cada lado
-   (o raio de fora deixa o lado reto do tamanho do de dentro, pra arquibancada sair retangular) */
-const D = { a: 55.5, b: 37, r: 2 };
-const LADO = { a: 71.5, b: 51, r: 18 }, NORTE = { a: 59, b: 53, r: 18 }, SUL = { a: 68.5, b: 53, r: 18 };
-const CADEIRA = { padrao: 'mosaico', mistura: 0.3, corredor: 9.2, corEscada: AM, vomitorios: false, paredeAtras: true, corFachada: '#dfe3e6' };
-const PISO = { tipo: 'passagem', cor: '#a8a59c' };
+/* PASSO D'AREIA (Francisco Novelletto Neto — E.C. São José, Porto Alegre) — as cores e o desenho de dentro vêm das fotos de referência de
+   14/11/2026; a planta foi medida de novo em 26/12/2026 no satélite de perto (8 px/m). O rumo é 355,7 (a ficha tinha 0) e o meio do campo fica em
+   (-3,4; -1,5) do contorno do mapa. O campo é sintético; no quadro o NORTE fica à DIREITA e o OESTE em cima.
+   Um estádio pequeno e fechado, à inglesa: três arquibancadas cobertas, de cadeira azul com escadas amarelas, e um fundo sem arquibancada.
+   · EM CIMA (oeste), a SOCIAL, a 9 m da linha: marinho embaixo, azul em cima, as fileiras da frente descobertas, a laje de concreto por cima das de
+     trás e das cabines de vidro, sobre pilares; a ponta do sul do telhado é de telha escura;
+   · EMBAIXO (leste), a comprida debaixo do telhado claro de zinco, em pilares azuis, com as cadeiras brancas na frente, colada na avenida;
+   · À DIREITA (norte) NÃO TEM ARQUIBANCADA (dono, 14/11/2026: "o gol oeste do Passo d'Areia não tem arquibancada"): é o prédio do clube, com o
+     paredão claro das placas e as portas escuras no térreo;
+   · À ESQUERDA (sul), o fundo menor, coberto, com as piscinas e o estacionamento atrás.
+   ESTIMADO: as alturas. As torcidas são escolha minha. */
+import { PATIO, TORRE } from '../medir.mjs';
+const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
+const PAREDAO = '#d8d2c5', AZ = '#2f61b3', AZ2 = '#27539b', MAR = '#1f3b70', MAR2 = '#1a3261', BR = '#e9ebec', AM = '#e3c33a', ZINCO = '#cfd0cf', LAJE = '#b3b2ac', PAREDE = '#dfe3e6';
+const OV = 43.6, OF = 57, SU = -54.6, SF = -66, LV = -37.4, LF = -48.6, O0 = 53.4, O1 = -53.6, S0 = 40.6, S1 = -35.6, L0 = -52.4, L1 = 53;
+const TERRENO = PATIO([[A(O0, OV), A(O1, OV), 'v', OV], [A(SU, S0), A(SU, S1), 'u', SU], [A(L0, LV), A(L1, LV), 'v', LV]], [-58, 56.4, -40, 46]);
+const CAD = { padrao: 'fracoes', mistura: 0.3, celula: 0.6, corredor: 0, larguraEscada: 1.4, corEscada: AM, corEspelhoEscada: '#c4a62c', corDegrau: '#8f9499', vomitorios: false, paredeAtras: true, corFachada: PAREDE, corLado: PAREDE, corMureta: AZ, reto: true };
+const PISO = { tipo: 'vazio' };
+const ESCO = [46, 35.4, 24.8, 14.2, 3.6, -7, -17.6, -28.2, -38.8, -49.4], ESCL = [-46, -35.4, -24.8, -14.2, -3.6, 7, 17.6, 28.2, 38.8, 49.4], ESCS = [34, 22, 10, -2, -14, -26];
+/* os pilares em T das três coberturas */
+const MAO = (p, q, h, av, cor) => ({ de: p, ate: q, esp: 0.35, cor, cobertura: true, perfil: [[0, 0], [0.5, 0], [0.5, h - 1.6], [av, h - 0.5], [av, h - 0.1], [-2, h - 0.1], [-2, h - 0.6], [0, h - 1]] });
+const teto = (u0, u1, v0, v1, y, cor, dh = 0) => ({ pontos: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], y, h: 0.35, cor, cobertura: true, ...(dh ? { inclina: dh } : {}) });
 
 export default {
-  id: 'estadio-passo-dareia', nome: "Passo d'Areia", clubes: ['sao-jose'], norte: 0, vazado: 0.36, folga: 24,
-  corEscada: AM,
-  chao: { cor: '#8d8981' },
-  campo: { corMargem: '#3f8a4a' },
-  corMureta: '#2f61b3',
+  id: 'estadio-passo-dareia', nome: "Passo d'Areia", clubes: ['sao-jose'], norte: 355.7, vazado: 0.36, folga: 24,
+  corEscada: AM, chao: { cor: '#86827a' }, campo: { corMargem: '#3f8a4a' }, corMureta: AZ, muro: { cor: PAREDE },
+  alambrado: { h: 1.6, cor: '#dfe3e6', corTela: '#cfd8e2', opacidade: 0.1, corBase: AZ, limiar: 1 },
   aneis: [
-    { dentro: D, fora: LADO, reto: true, h: [1.2, 8], fileiras: 15,
-      trechos: [
-        /* o norte (à direita): sem arquibancada, só a faixa de piso entre o gol e o paredão do prédio */
-        { de: -32.2, ate: 32.2, fora: NORTE, ...PISO },
-        { de: 32.2, ate: 34.7, ...PISO },
-        /* o oeste (em cima), a social: marinho embaixo, azul em cima */
-        { de: 34.7, ate: 145.3, ...CADEIRA, padrao: 'fracoes', fracoes: [[0.5, MAR], [1, AZ]], escadaNaBorda: true },
-        { de: 145.3, ate: 147.8, ...PISO },
-        /* o sul (à esquerda): o fundo menor, com as cadeiras brancas na frente */
-        { de: 147.8, ate: 212.2, fora: SUL, h: [1.2, 7.6], ...CADEIRA, padrao: 'fracoes', fracoes: [[0.22, BR], [1, AZ]] },
-        { de: 212.2, ate: 214.7, ...PISO },
-        /* o leste (embaixo): as cadeiras brancas na frente, o azul atrás */
-        { de: 214.7, ate: 325.3, h: [1.2, 8.6], ...CADEIRA, padrao: 'fracoes', fracoes: [[0.25, BR], [0.62, AZ], [1, MAR]], escadaNaBorda: true },
-        { de: 325.3, ate: 327.8, ...PISO }
-      ] }
+    { dentro: { a: 54.2, b: 42.6, forma: 'raios', raios: Array.from({ length: 720 }, (_, i) => { const g = i * Math.PI / 360, c = Math.cos(g), s = Math.sin(g); return Math.round(Math.min(54.2 / Math.max(1e-9, Math.abs(c)), (s > 0 ? 42.4 : 36.6) / Math.max(1e-9, Math.abs(s))) * 100) / 100; }) }, fora: TERRENO, h: [0.1, 0.1], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#a8a59c' }] },
+    { dentro: R(80, OV), fora: R(80, OF), reto: true, h: [1.2, 8], trechos: [
+      /* EM CIMA, a social; À ESQUERDA, o fundo do sul; EMBAIXO, a comprida */
+      { ...CAD, de: A(O0, OV), ate: A(O1, OV), dentro: R(80, OV), fora: R(80, OF), h: [1.4, 8], fileiras: 15, fracoes: [[0.5, MAR], [1, AZ]], escadasEm: ESCO.map(u => A(u, OV)) }, { de: A(O1, OV), ate: A(SU, S0), ...PISO },
+      { ...CAD, de: A(SU, S0), ate: A(SU, S1), dentro: R(-SU, 80), fora: R(-SF, 80), h: [1.2, 6.8], fileiras: 12, fracoes: [[0.22, BR], [1, AZ]], escadasEm: ESCS.map(v => A(SU, v)) }, { de: A(SU, S1), ate: A(L0, LV), ...PISO },
+      { ...CAD, de: A(L0, LV), ate: A(L1, LV), dentro: R(80, -LV), fora: R(80, -LF), h: [1.2, 7], fileiras: 12, fracoes: [[0.25, BR], [0.62, AZ], [1, MAR]], escadasEm: ESCL.map(u => A(u, LV)) }, { de: A(L1, LV), ate: A(O0, OV) + 360, ...PISO }] }
   ],
-  fachada: { cor: '#dfe3e6' },
-  refletores: [[-32, 69, 28], [28, 69, 28], [-30, -56, 26], [34, -56, 26]],
+  fachada: { cor: PAREDE },
+  telhados: [
+    /* a laje da social, com o pedaço de telha escura; o zinco do leste, em panos; o do sul */
+    teto(O1, O0, 46.4, 61.5, 12.6, LAJE), teto(O1, -23.4, 54, 61.4, 12.8, '#5f6166'), ...Array.from({ length: 14 }, (_, i) => teto(L0 - 1 + i * 7.6, L0 - 1 + (i + 1) * 7.6, -39.4, -49.2, 10.6, i % 2 ? ZINCO : '#c5c6c5', { de: [0, -39.4], ate: [0, -49.2], dh: -0.8 })), ...Array.from({ length: 10 }, (_, i) => teto(-66.4, -53.2, S1 - 1 + i * 7.8, S1 - 1 + (i + 1) * 7.8, 9.6, i % 2 ? '#c4c5c3' : '#bcbdbb', { de: [-53.2, 0], ate: [-66.4, 0], dh: -0.8 })),
+    /* o prédio do norte: o telhado largo em duas águas */
+    { pontos: [[55.6, -49.4], [67, -49.4], [67, 45], [55.6, 45]], y: 12.4, h: 0.4, cor: '#cfcdc7' }, { pontos: [[67, -49.4], [80, -49.4], [81.4, 45], [67, 45]], y: 12.6, h: 0.4, cor: '#c2bfb7' }],
+  laminas: [...ESCO.map(u => MAO([u - 5, 58], [u - 5, 57], 12.6, 11, '#9fa3a6')), ...ESCL.map(u => MAO([u - 5, -48.8], [u - 5, -47.8], 10.6, 8.6, AZ)), ...ESCS.map(v => MAO([-66, v + 5], [-65, v + 5], 9.6, 12, AZ))],
   blocos: [
-    /* OESTE: a laje de concreto por cima das fileiras de trás e das cabines, a testeira azul e o prédio das cabines */
-    { u: -4.5, v: 56, w: 115, d: 20, h: 0.6, y: 13.4, cor: LAJE, cobertura: true },
-    { u: -4.5, v: 46.2, w: 115, d: 0.5, h: 1.2, y: 12.4, cor: '#2f61b3', cobertura: true },
-    { u: -4.5, v: 58.6, w: 113, d: 14.6, h: 12.6, cor: '#dfe3e6' },
-    /* LESTE: o telhado claro de zinco e a testeira azul */
-    { u: 2.5, v: -43.4, w: 110, d: 18.4, h: 0.5, y: 12.6, cor: ZINCO, cobertura: true },
-    { u: 2.5, v: -34.4, w: 110, d: 0.5, h: 1.1, y: 11.7, cor: '#2f61b3', cobertura: true },
-    /* NORTE: o prédio do clube atrás do gol (o paredão claro), o telhado largo dele, a faixa escura das portas no térreo
-       e as placas no alto do paredão */
-    { u: 72.3, v: 4, w: 25.4, d: 90, h: 12.4, cor: PAREDAO },
-    { u: 72, v: 4, w: 27, d: 92, h: 0.5, y: 12.4, cor: '#d6d9da' },
-    { u: 59.3, v: 4, w: 0.5, d: 84, h: 3, cor: '#2a2f36' },
-    { u: 59.3, v: 2, w: 0.5, d: 20, h: 3.4, y: 7.6, cor: '#2e7a57' }, { u: 59.3, v: 26, w: 0.5, d: 8, h: 2.6, y: 8, cor: '#c8443f' },
-    { u: 59.3, v: 17, w: 0.5, d: 7, h: 2, y: 8.3, cor: '#b9b2a2' }, { u: 59.3, v: -15, w: 0.5, d: 12, h: 2, y: 8.3, cor: '#b9b2a2' }, { u: 59.3, v: -26, w: 0.5, d: 6, h: 2.6, y: 8, cor: '#2f4a8f' },
-    /* SUL: o telhado e a testeira */
-    { u: -63.2, v: -0.5, w: 19, d: 78, h: 0.5, y: 11.6, cor: '#c8cbcc', cobertura: true },
-    { u: -53.9, v: -0.5, w: 0.5, d: 78, h: 1.1, y: 10.7, cor: '#2f61b3', cobertura: true },
-    /* os bancos de reserva, do lado da social */
-    { u: -10, v: 35.2, w: 7, d: 1.6, h: 1.8, cor: '#d7e3ee' }, { u: 10, v: 35.2, w: 7, d: 1.6, h: 1.8, cor: '#d7e3ee' }
+    /* OESTE: as cabines de vidro no alto, a parede de trás, a testeira azul e os bancos de reserva */
+    { u: 0, v: 58.6, w: 105, d: 3, h: 4, y: 8, cor: '#4b5a68', cobertura: true }, { u: 0, v: 56.9, w: 105, d: 0.3, h: 0.8, y: 8, cor: BR, cobertura: true }, ...Array.from({ length: 18 }, (_, i) => ({ u: -52 + i * 6.1, v: 56.9, w: 0.4, d: 0.3, h: 4, y: 8, cor: BR, cobertura: true })), { u: 0, v: 61, w: 107, d: 0.5, h: 12.6, cor: '#d5d3cb' }, { u: 0, v: 46.2, w: 107, d: 0.3, h: 1, y: 11.8, cor: AZ, cobertura: true },
+    ...[[-1, 11], [10.4, 4], [21, 11]].flatMap(([u, w]) => [{ u, v: 41, w, d: 1.7, h: 0.2, y: 1.9, cor: '#dfe6ec' }, { u, v: 41.8, w, d: 0.12, h: 1.9, cor: '#c5d3e0' }]),
+    /* LESTE e SUL: as testeiras azuis e o muro da avenida, com os portões */
+    { u: 0.4, v: -39.2, w: 107, d: 0.3, h: 0.9, y: 10, cor: AZ, cobertura: true }, { u: -53, v: 2, w: 0.3, d: 78, h: 0.9, y: 9, cor: AZ, cobertura: true }, { u: 0.4, v: -49, w: 107, d: 0.4, h: 8, cor: PAREDE }, { u: 0.4, v: -49.25, w: 107, d: 0.2, h: 1.2, y: 0.1, cor: AZ }, ...[-46, -20, 6, 32].map((u, i) => ({ u, v: -49.3, w: 5, d: 0.2, h: 3, cor: i % 2 ? '#26406f' : AZ2 })), { u: 0, v: -49.3, w: 0.15, d: 44, h: 1.6, y: 5.4, giro: -90, cor: PAREDE, texto: "ESTÁDIO PASSO D'AREIA", textoFace: true, corTexto: AZ, textoAltura: 0.8, textoLargura: 0.9 },
+    /* NORTE: o prédio do clube atrás do gol, a faixa escura das portas e as placas lisas do alto */
+    { u: 68, v: -2.2, w: 24, d: 93, h: 12.4, cor: PAREDAO }, { u: 55.8, v: -2, w: 0.3, d: 84, h: 3, cor: '#2a2f36' }, ...Array.from({ length: 12 }, (_, i) => ({ u: 55.7, v: -44 + i * 7.7, w: 0.4, d: 0.6, h: 12, cor: '#c4bdae' })), ...[[2, 20, '#2e7a57'], [26, 8, '#c8443f'], [17, 7, '#b9b2a2'], [-15, 12, '#b9b2a2'], [-26, 6, '#2f4a8f']].map(([v, d, cor]) => ({ u: 55.7, v, w: 0.3, d, h: 2.6, y: 7.8, cor })),
+    { u: 80.4, v: -2, w: 0.3, d: 88, h: 2.6, y: 0.2, cor: '#8a8478' }, ...Array.from({ length: 9 }, (_, i) => ({ u: 80.5, v: -40 + i * 9.6, w: 0.3, d: 5, h: 1.6, y: 6.6, cor: '#5b6570' })),
+    /* o puxadinho do canto sudeste e as ligações dos cantos */
+    { u: -58, v: -43, w: 9, d: 9, h: 4, cor: '#dedbd2' }, { u: -58, v: 51, w: 8, d: 18, h: 6, cor: '#8f8c84' },
+    ...[[-17, 64], [30, 64], [-28, -52.4], [36, -52.4]].flatMap(([u, v]) => TORRE(u, v, { h: 27, base: 1, topo: 0.9, painel: [4.6, 3.4], cores: ['#a9adb0', '#b9bdbf'] }))
   ],
+  vista: [-30, 7, 30, 10, 5, -44, 72],
   entorno: [
-    /* o leste (embaixo): a avenida de duas pistas com o canteiro de árvores, as casas e o terreno de obra do outro lado */
-    { tipo: 'rua', de: [-220, -62], ate: [220, -62], larg: 11 }, { tipo: 'rua', de: [-220, -79], ate: [220, -79], larg: 9 },
-    { tipo: 'arvores', u: 20, v: -70.5, w: 150, d: 3, n: 12 },
-    { tipo: 'casas', u: 46, v: -104, nu: 9, nv: 2, passo: 13 }, { tipo: 'grama', u: -84, v: -112, w: 104, d: 46, cor: '#c2ad8f' },
-    /* o norte (à direita): a rua, o ginásio e a quadra do outro lado */
-    { tipo: 'rua', de: [95, -220], ate: [95, 220], larg: 10 },
-    { tipo: 'predio', u: 117, v: -17, w: 23, d: 36, h: 8, cor: '#d9d9d5', cor2: '#a34a45' }, { tipo: 'quadra', u: 119, v: 18, w: 30, d: 17 },
-    { tipo: 'casas', u: 118, v: 62, nu: 2, nv: 4, passo: 13 }, { tipo: 'casas', u: 118, v: -78, nu: 2, nv: 3, passo: 13 },
-    /* o oeste (em cima): o prédio de apartamentos, as casas e os galpões */
-    { tipo: 'predio', u: 1, v: 79, w: 44, d: 16, h: 14, cor: '#d8d6cf', cor2: '#9aa3ab' },
-    { tipo: 'casas', u: 58, v: 82, nu: 4, nv: 2, passo: 12.5 }, { tipo: 'casas', u: -52, v: 82, nu: 4, nv: 2, passo: 12.5 },
-    { tipo: 'casas', u: 0, v: 116, nu: 16, nv: 2, passo: 13 },
-    /* o sul (à esquerda): o estacionamento, as árvores e os prédios de telhado solar */
-    { tipo: 'estacionamento', u: -88, v: -40, w: 28, d: 28, cheio: 0.25 }, { tipo: 'arvores', u: -88, v: 24, w: 26, d: 30, n: 14 },
-    { tipo: 'predio', u: -86, v: -6, w: 22, d: 28, h: 6, cor: '#d5d5d2', cor2: '#3a4657' },
-    { tipo: 'predio', u: -122, v: 26, w: 30, d: 24, h: 8, cor: '#3a4657' }, { tipo: 'predio', u: -124, v: -22, w: 28, d: 40, h: 9, cor: '#cfd0cd', cor2: '#3a4657' }
+    { tipo: 'ruas', cor: '#6d6a67', lista: [[11, [[-220, -54], [220, -56]]], [10, [[-220, -73], [220, -75]]], [11, [[90, -200], [90, 200]]], [14, [[-148, 200], [-142, 60], [-150, -20], [-166, -90]]], [8, [[-28, 66], [-26, 200]]]] },
+    { tipo: 'grama', u: 0, v: -64, w: 180, d: 7, cor: '#7f8a5c' }, { tipo: 'arvores', pts: [[18, -65, 6], [26, -66, 5], [58, -65, 9], [64, -64, 6], [40, -76, 8], [96, -65, 5], [126, -66, 7], [-124, -64, 5], [-62, -64, 4], [-26, 80, 8], [-24, 70, 8], [38, 74, 9], [36, 86, 8], [78, 58, 7], [82, 78, 6]] },
+    { tipo: 'piso', pts: [[-152, -78], [-40, -78], [-40, -150], [-152, -150]], padrao: 'liso', cor: '#b39a7c' }, { tipo: 'casas', u: 40, v: -100, nu: 7, nv: 3, passo: 15 }, { tipo: 'casas', u: 132, v: -96, nu: 3, nv: 3, passo: 15 },
+    { tipo: 'predio', u: 112, v: -29, w: 17, d: 34, h: 8, cor: '#a5a8aa', cor2: '#d5d2c9' }, { tipo: 'predio', u: 134, v: -26, w: 20, d: 24, h: 6, cor: '#bdbbb4', cor2: '#d5d2c9' }, { tipo: 'quadra', u: 114, v: 11, w: 28, d: 15, cor: '#4a5a96' }, { tipo: 'predio', u: 158, v: 2, w: 14, d: 36, h: 14, cor: '#8f8c86', cor2: '#c9c5bb' }, { tipo: 'casas', u: 128, v: 52, nu: 3, nv: 2, passo: 15 }, { tipo: 'predio', u: 146, v: 116, w: 44, d: 50, h: 9, cor: '#a9abab', cor2: '#cfccc3' },
+    { tipo: 'predio', u: 8, v: 74, w: 45, d: 14, h: 15, cor: '#c9c6bd', cor2: '#c98f6b' }, { tipo: 'casas', u: 66, v: 84, nu: 3, nv: 3, passo: 14 }, { tipo: 'predio', u: 24, v: 110, w: 30, d: 34, h: 9, cor: '#b9b7b0', cor2: '#d5d2c9' }, { tipo: 'grama', u: -58, v: 76, w: 40, d: 18, cor: '#7d8f55' }, { tipo: 'predio', u: -58, v: 99, w: 46, d: 16, h: 11, cor: '#3a4657', cor2: '#d5d2c9' }, { tipo: 'casas', u: -112, v: 92, nu: 4, nv: 3, passo: 15 },
+    { tipo: 'predio', u: -97, v: 49, w: 30, d: 20, h: 9, cor: '#3a4657', cor2: '#cfccc3' }, { tipo: 'predio', u: -128, v: 40, w: 22, d: 36, h: 8, cor: '#8d8a84', cor2: '#cfccc3' }, { tipo: 'arvores', u: -82, v: 27, w: 24, d: 28, n: 16 }, { tipo: 'piscina', u: -92, v: -1, w: 8, d: 15 }, { tipo: 'piscina', u: -80, v: -1, w: 8, d: 15 }, { tipo: 'predio', u: -122, v: -9, w: 34, d: 26, h: 8, cor: '#3a4657', cor2: '#d5d2c9' }, { tipo: 'estacionamento', u: -110, v: -36, w: 70, d: 22, cheio: 0.1, cor: '#77736e' }
   ],
-  /* Os Farrapos na arquibancada do leste; a visitante no fundo do sul; os outros bondes da casa na social e na ponta norte do leste */
-  jogo: { mandante1: [238, 274], mandante2: [72, 108], mandante3: [296, 320], visitante: [164, 196], tunelMandante: 256, tunelVisitante: 180, folgaPM: 5,
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a avenida do leste; a casa 2, a esquina do norte; a visitante, o
+     estacionamento do sul. Pra sessão dos arredores */
+  entradas: { rumo: 355.7, centro: [-30.006605, -51.173578], meioDoCampo: [-3.4, -1.5], pontos: [{ k: 'entrada', de: 'sao-jose', u: 6, v: -52 }, { k: 'entrada', de: 'sao-jose', u: 84, v: -46 }, { k: 'entrada', de: 'visitante', u: -70, v: -42 }] },
+  jogo: { mandante1: [238, 274], mandante2: [72, 108], mandante3: [296, 316], visitante: [164, 196], tunelMandante: 256, tunelVisitante: 180, folgaPM: 5,
+          fracao: { mandante1: 0.65, mandante2: 0.5, mandante3: 0.65, visitante1: 0.65, visitante2: 0.65, visitante3: 0.65 },
           torcidas: { os_farrapos: 'mandante1' } }
 };

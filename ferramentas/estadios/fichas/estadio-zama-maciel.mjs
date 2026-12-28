@@ -82,5 +82,7 @@ export default {
   entradas: { rumo: 351.8, centro: [-18.5967302, -46.5214399], pontos: [{ k: 'entrada', de: 'urt', u: 76, v: 46 }, { k: 'entrada', de: 'urt', u: 20, v: -50 }, { k: 'entrada', de: 'visitante', u: -80, v: 34 }] },
   jogo: { mandante1: [256, 284], mandante2: [48, 66], mandante3: [112, 130], visitante: [166, 208], tunelMandante: 270, tunelVisitante: 187, folgaPM: 3,
           fracao: { mandante1: 0.84, mandante2: 0.65, mandante3: 0.65, visitante1: 0.8, visitante2: 0.8, visitante3: 0.8 },
+          /* (o lance é raso: a torcida grande fica do meio pra baixo e a segunda na outra ponta, pra caberem as duas no setor) */
+          lugar: { visitante1: 0.62, visitante2: 0.12, visitante3: 0.95 },
           torcidas: { poeira_azul: 'mandante1' } }
 };
