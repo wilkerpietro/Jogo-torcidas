@@ -1,6 +1,6 @@
 # O ramo da luta pronto pra entrar no jogo (28/12/2026)
 
-O pedido do dono: "Prepare o ramo da luta". A junção de `claude/luta-dinamica` (54 commits, 21 a 23/12) com o jogo de hoje (d6e4af52, já com o estádio por dentro em 3D) está feita e testada no ramo do motor. Quem junta o motor leva a luta.
+O pedido do dono: "Prepare o ramo da luta". A junção de `claude/luta-dinamica` (até cea2fc50, 57 commits, de 21 a 28/12, com as camisas) com o jogo de hoje (d6e4af52, já com o estádio por dentro em 3D) está feita e testada no ramo do motor. Quem junta o motor leva a luta.
 
 ## O que entra pra quem joga
 
@@ -30,9 +30,12 @@ As regras e os números da luta entraram como estavam. O detalhe de cada um est�
 
 ## O que foi conferido
 
-- A bateria inteira, 27 de 27, com o grupo dos estádios.
+- A bateria inteira, 27 de 27, com o grupo dos estádios, de novo depois de trazer o fim do ramo (cea2fc50).
 - As linhas dos dois lados, uma a uma: nada do jogo se perdeu.
-- 81 brigas nos arredores do Allianz Parque: nenhuma sem fim.
+- Brigas sem desenho, nenhuma sem fim: 81 nos arredores do Allianz Parque; 84 no Alfredo Jaconi, onde a PM entra no meio (valem as duas regras: a linha fechada separa, e quem é atacado por um que atravessou se defende); 69 nas 23 cenas novas de briga, com 6, 20 e 40 de cada lado, sem ninguém nascer fora do chão; 251 com os seis botes, 20 contra 20.
+  O equilíbrio dos botes não foi medido: o time do teste era mais forte e ganhou quase sempre.
+- As 18 lojas do assalto abrem e andam, sem erro no console.
+- O celular deitado, simulado: a rua e o bar, com os botões no lugar.
 - Na tela: ruas, praças, praia, metrô, bar, sede, treta, emboscada no posto e o Castelão por dentro.
 - A velocidade sem placa de vídeo, nesta máquina, com a mesma nitidez (quadros por segundo):
 
@@ -42,11 +45,22 @@ As regras e os números da luta entraram como estavam. O detalhe de cada um est�
 | Rua B | 12,1 | 10,3 |
 | Castelão por dentro | 28,1 | 22,1 |
 
-**A briga fica de 15% a 30% mais lenta no PC sem placa.** É o preço de mostrar o bonde inteiro: a câmera foi de 7 pra uns 19 m do líder. A nitidez automática compensa uma parte.
+**A briga fica de 15% a 30% mais lenta no PC sem placa.** É o preço de mostrar o bonde inteiro: a câmera foi de 7 pra uns 19 m do líder. Com a nitidez automática, contra a meta de 15:
+
+| cena | quadros | nitidez |
+|---|---|---|
+| Bar 3 | 17,1 | 36% |
+| Treta no campo B | 16,4 | 45% |
+| Sede 5 | 15,5 | 36% |
+| Praça A | 14,0 | 36% |
+| Rua B | 13,5 | 36% |
+
+A praça e a rua ficam um pouco abaixo da meta. **Perguntado ao dono em 28/12, sem resposta ainda:** no PC sem placa, a câmera fica longe, com o bonde inteiro, ou chega mais perto pra ganhar velocidade?
 
 ## O que falta
 
 - Medir no PC do dono e num celular de verdade.
 - As peças novas (carro, moto, viatura) nas cenas da luta: é rodar de novo os scripts do Blender (sessão dos modelos).
-- As lojas do assalto foram só somadas: não joguei um assalto inteiro.
+- Um assalto jogado até o fim. As lojas foram só abertas.
+- O empate e o ataque em jogo da praça, vistos na tela.
 - O ramo pesa uns 88 MB no repositório.
