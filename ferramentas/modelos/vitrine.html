@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#222;color:#eee;font:14px sans-serif}#n{position:fixed;left:8px;top:8px;max-width:90vw}#n a{color:#ffd76a;margin-right:8px;display:inline-block}</style><div id="n"></div>
 <script type="module">
 /* ?p=viatura,onibus  ?az=40&el=20&dist=1  ?noite=1  (sem p: tudo) */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import * as Pecas from '../../cenario3d/js/pecas3d.js';
 const q = new URLSearchParams(location.search), nomes = q.get('p') ? q.get('p').split(',') : Object.keys(Pecas.PECAS), noite = q.get('noite') === '1';
 document.getElementById('n').innerHTML = q.get('limpo') ? '' : ['', ...Object.keys(Pecas.PECAS)].map(n => `<a href="?p=${n}">${n || 'tudo'}</a>`).join('');

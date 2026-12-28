@@ -52664,6 +52664,12 @@ TO.diaJogo.combate = (function(){
     const ap = J.aparta, b = ap && ap.brecha;
     /* quem já passou pro lado de lá está na briga, com ou sem vão */
     if(ap && ap.meio && ladoDaLinha(J, d) < -14) return true;
+    /* e quem está com um desses em cima se defende: um só que atravessava ficava batendo no meio do bonde parado, ninguém o
+       derrubava, e cada soco dele zerava o relógio da PM — a briga não acabava (28/12/2026, 2 em 160 no Alfredo Jaconi) */
+    if(ap && ap.meio){
+      const o = d._vizinhos && d._vizinhos.perto;
+      if(o && o.vivo && ladoDaLinha(J, o) < -14 && U.dist2(d.x, d.y, o.x, o.y) < 70*70) return true;
+    }
     if(!b || !ap.pressiona) return false;
     const q = U.dist2(d.x, d.y, b.x, b.y);
     /* de quem pressiona, vão o presidente e a linha de frente (a

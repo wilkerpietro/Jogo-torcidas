@@ -15,20 +15,18 @@
 
    Uso (com o servidor da raiz no ar em 127.0.0.1:8799):
      git show origin/claude/stadium-3d-crowd-scene-rkgk8o:vendor/three/three.module.min.js > /tmp/three.module.min.js
-     THREE_JS=/tmp/three.module.min.js node ferramentas/assar_plantas.js
+     node ferramentas/assar_plantas.js
    (SO=fortaleza,recife assa só essas; o resto de dados/plantas.js fica.)
 */
 let chromium;
 try { ({chromium} = require('playwright')); } catch(e){ ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const fs = require('fs'), path = require('path');
 const RAIZ = path.resolve(__dirname, '..');
-const THREE_JS = process.env.THREE_JS || '/tmp/three.module.min.js';
 const LADO = +(process.env.LADO || 2200), QUAL = +(process.env.QUAL || 0.7);
 const SO = process.env.SO ? process.env.SO.split(',') : null;
 (async () => {
   const nav = await chromium.launch({executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
   const ctx = await nav.newContext({viewport:{width:1400,height:900}});
-  await ctx.route(/cdn\.jsdelivr\.net\/npm\/three/, r => r.fulfill({body: fs.readFileSync(THREE_JS), contentType:'application/javascript'}));
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({body:'', contentType:'text/css'}));
   // Os dados das praças vêm da raiz, não da cópia do 3D: o 2D pode mudar um
   // estádio antes do 3D (03/10/2026, o Felipe Santiago saiu do jogo).

@@ -1643,7 +1643,7 @@ export function criarVida(api) {
         /* (quem trazia o recado levanta: o balão espera a reunião acabar) */
         soltarRecado();
         document.body.classList.add('palco3d');
-        import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(m => { THREE = m; if (sala && sala.extras) porCadeirasExtras(sala.extras, THREE); }).catch(() => {});
+        import('../../js/lib/three-0.160.0/three.module.min.js').then(m => { THREE = m; if (sala && sala.extras) porCadeirasExtras(sala.extras, THREE); }).catch(() => {});
         /* quem é da diretoria sai do lugar da sede (vai estar na mesa) */
         C().vida.palco = { get J() { return TO.diaJogo.J || { discos: [], t: 0 }; }, pos: posDoPalco, rumo: rumoDoPalco, comVida: true, semAnel: true };
         return true;

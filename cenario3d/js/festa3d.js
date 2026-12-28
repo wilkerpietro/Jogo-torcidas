@@ -26,7 +26,7 @@
    chão, no centro, e a frente para +Z. Desde 28/12/2026 são as peças
    modeladas da oficina (pecas3d.js), no lugar dos blocos do kit.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import * as K from './detalhe3d.js?v=46e1e3a2be';
 
 const M = 24;                                   // px do tabuleiro por metro

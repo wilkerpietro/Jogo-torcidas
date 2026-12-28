@@ -23,7 +23,7 @@
    sem requadro nem recuo; e o torno perde lados. O que não está na
    paleta (o mural, a faixa de cerveja) continua com a textura.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { ATLAS } from './modelos_atlas.js?v=46e1e3a2be';
 
 export const METRO = 34 / 1.75;

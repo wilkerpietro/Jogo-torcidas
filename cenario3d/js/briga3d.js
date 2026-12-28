@@ -47,7 +47,7 @@
    Desliga: localStorage 'to.briga3d' = '0' (ou ?briga3d=0 na página) —
    a briga volta pra cena de cima.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=46e1e3a2be';
 import { criarMotor } from './movimentos3d.js?v=46e1e3a2be';
 import { GLTFLoader } from './GLTFLoader.js?v=46e1e3a2be';
@@ -363,7 +363,7 @@ function montarCenario(A, foto) {
    altura de cada célula, o piso e os postes. O modelo é um GLB com
    Draco num módulo à parte, importado só quando a briga abre ali.
    ========================================================= */
-const DECODER_DRACO = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
+const DECODER_DRACO = new URL('../../js/lib/three-0.160.0/draco/', import.meta.url).href;
 let _carregador = null;
 function carregador() {
   if (_carregador) return _carregador;

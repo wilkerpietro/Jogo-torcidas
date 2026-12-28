@@ -102,7 +102,7 @@
       andava a um terço e o pé patinava), e o passo de cada um começa
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=46e1e3a2be';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
@@ -3503,7 +3503,7 @@ let escalaDoTabuleiro = () => 1;
   function pedirSimplificador(){
     if(simplificadorPedido) return;
     simplificadorPedido = true;
-    import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_simplifier.module.js')
+    import('../../js/lib/meshoptimizer-0.20.0/meshopt_simplifier.module.js')
       .then(m => m.MeshoptSimplifier.ready.then(()=>{ simplificador = m.MeshoptSimplifier; }))
       .catch(err => console.warn('o simplificador do boneco não veio (fica a miniatura): '+(err && err.message)));
   }
