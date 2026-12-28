@@ -15752,71 +15752,71 @@ window.__ESTADIOS = {
      ]
     },
     "mandante3": {
-     "x": 1262,
+     "x": 1314,
      "y": 568,
      "len": 130,
      "dir": [
-      0.006,
+      0.001,
       1
      ],
      "de": [
-      1355,
-      576
+      1402,
+      612
      ],
      "ate": [
-      1160,
+      1234,
       576
      ]
     },
     "visitante1": {
-     "x": 909,
-     "y": 1158,
+     "x": 910,
+     "y": 1134,
      "len": 130,
      "dir": [
       1,
-      -0.004
+      0.001
      ],
      "de": [
-      919,
-      882
+      1186,
+      576
      ],
      "ate": [
       919,
-      1338
+      1380
      ]
     },
     "visitante2": {
-     "x": 910,
-     "y": 925,
+     "x": 1055,
+     "y": 570,
      "len": 130,
      "dir": [
-      1,
-      -0.001
+      0.002,
+      1
      ],
      "de": [
-      919,
-      882
+      1186,
+      576
      ],
      "ate": [
       919,
-      1338
+      1380
      ]
     },
     "visitante3": {
-     "x": 911,
-     "y": 1328,
+     "x": 1138,
+     "y": 569,
      "len": 130,
      "dir": [
-      1,
-      -0.001
+      0.004,
+      1
      ],
      "de": [
-      919,
-      882
+      1186,
+      576
      ],
      "ate": [
       919,
-      1338
+      1380
      ]
     }
    },
@@ -15845,7 +15845,7 @@ window.__ESTADIOS = {
      "rot": "MANDANTE 3º ESCALÃO",
      "lado": "mandante",
      "entrada": "portao_mandante",
-     "x": 1230,
+     "x": 1288,
      "y": 515
     },
     {
@@ -15854,23 +15854,23 @@ window.__ESTADIOS = {
      "lado": "visitante",
      "entrada": "portao_visitante",
      "x": 872,
-     "y": 1166
+     "y": 1141
     },
     {
      "id": "visitante2",
      "rot": "VISITANTE 2º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 872,
-     "y": 919
+     "x": 973,
+     "y": 493
     },
     {
      "id": "visitante3",
      "rot": "VISITANTE 3º ESCALÃO",
      "lado": "visitante",
      "entrada": "portao_visitante",
-     "x": 867,
-     "y": 1349
+     "x": 1071,
+     "y": 493
     }
    ],
    "entradas": [
@@ -15901,20 +15901,20 @@ window.__ESTADIOS = {
    ],
    "pmPostos": [
     {
-     "x": 903,
-     "y": 830
+     "x": 1223,
+     "y": 560
     },
     {
-     "x": 875,
-     "y": 822
+     "x": 1188,
+     "y": 508
     },
     {
-     "x": 903,
-     "y": 1405
+     "x": 929,
+     "y": 1433
     },
     {
-     "x": 911,
-     "y": 1399
+     "x": 926,
+     "y": 1435
     }
    ],
    "grades": [
@@ -15922,26 +15922,26 @@ window.__ESTADIOS = {
      "id": "div_v1",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 906,
-      "y": 867
+      "x": 1189,
+      "y": 564
      },
      "ate": {
-      "x": 875,
-      "y": 859
+      "x": 1124,
+      "y": 477
      },
-     "modulos": 3,
+     "modulos": 4,
      "espessura": 10
     },
     {
      "id": "div_v2",
      "rot": "DIVISÓRIA",
      "de": {
-      "x": 908,
-      "y": 1358
+      "x": 909,
+      "y": 1401
      },
      "ate": {
-      "x": 873,
-      "y": 1376
+      "x": 914,
+      "y": 1398
      },
      "modulos": 3,
      "espessura": 10
@@ -15956,20 +15956,6 @@ window.__ESTADIOS = {
      "ate": {
       "x": 2165,
       "y": 614
-     },
-     "modulos": 2,
-     "espessura": 10
-    },
-    {
-     "id": "canto_2",
-     "rot": "GRADE DO ESCANTEIO",
-     "de": {
-      "x": 951,
-      "y": 612
-     },
-     "ate": {
-      "x": 922,
-      "y": 592
      },
      "modulos": 2,
      "espessura": 10
