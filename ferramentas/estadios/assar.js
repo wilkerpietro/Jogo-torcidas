@@ -121,6 +121,8 @@ function tuneis(mascara, largura, cena) {
        novos (no setor e no nível do bonde) caem nos mesmos lances nos dois desenhos. Tirar daqui quando a imagem for refeita) */
     const SO_TUNEIS = [];   /* (era o Castelão, até o dono mandar refazer a imagem dele, em 28/12/2026) */
     for (const id of ids.filter(i => dados[i])) { const novo = await pg.evaluate(id => window.marcasDe(id), id);
+      /* (o teto dos fogos só se mede com a cena montada: vale o da imagem; e o espaço que mudou de lugar pede a imagem de novo, porque o tapete é desenhado nela) */
+      { const velha = (dados[id].cena || {}).pirotecnia || {}, mudou = Object.keys(novo.pirotecnia).filter(k => !velha[k] || String([velha[k].de, velha[k].ate]) !== String([novo.pirotecnia[k].de, novo.pirotecnia[k].ate])); for (const k in novo.pirotecnia) if (velha[k] && velha[k].teto) novo.pirotecnia[k].teto = velha[k].teto; if (mudou.length) console.log(id, '· a pirotecnia mudou de lugar (' + mudou.join(', ') + '): assar a imagem de novo'); }
       dados[id].cena = SO_TUNEIS.includes(id.split('@')[0]) ? Object.assign({}, dados[id].cena, { entradas: novo.entradas }) : novo;
       console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena));
       console.log(id, '· bonde na beira do lance:', beiraDoLance(dados[id].cena, dados[id].escala)); }
@@ -147,12 +149,15 @@ function tuneis(mascara, largura, cena) {
       const confere = (rot, p) => { const i = Math.floor(p.y / 8) * C + Math.floor(p.x / 8); if (ilha[i] !== maior) fora.push(rot); };
       r.cena.spawns.forEach(p => confere(p.id, p)); r.cena.entradas.forEach(p => confere(p.id, p)); r.cena.pmPostos.forEach((p, k) => confere('pm' + k, p));
       console.log(id, 'chão:', tam.length === 1 ? 'um só' : tam.length + ' ilhas ' + JSON.stringify(tam.sort((a, b) => b - a).slice(0, 6)), '· marcadores fora da ilha maior:', fora.length ? fora.join(', ') : 'nenhum'); }
+    if (r.faltaPirotecnia && r.faltaPirotecnia.length) console.log(id, 'pirotecnia: FALTA', r.faltaPirotecnia.join(', '));
     console.log(id, 'túnel ao alcance do 1º escalão:', tuneis(r.mascara, r.largura, r.cena));
     console.log(id, 'bonde na beira do lance:', beiraDoLance(r.cena, r.escala));
     console.log(id, 'escala', r.escala, 'px/m ·', Math.round(bin(r.imagem).length / 1024), 'KB ·', Date.now() - t0, 'ms');
   }
   /* (relê o arquivo na hora de gravar e troca só os estádios deste lote: assim dá pra correr vários lotes ao mesmo tempo) */
   if (!FICHA && fs.existsSync(saida)) { try { const agora = JSON.parse(fs.readFileSync(saida, 'utf8').match(/window\.__ESTADIOS = (\{[\s\S]*\});/)[1]); for (const id of ids) agora[id] = dados[id]; dados = Object.fromEntries([...Object.keys(dados), ...Object.keys(agora)].filter((k, j, l) => l.indexOf(k) === j && agora[k]).map(k => [k, agora[k]])); } catch (e) { } }
+  /* (a variante de dois clubes aponta pra mesma imagem do estádio, com o mesmo `?v=`: senão o navegador baixa a imagem duas vezes) */
+  for (const k in dados) { const b = dados[k.split('@')[0]]; if (k.includes('@') && b && b.foto && dados[k].foto) dados[k].foto.imagem = b.foto.imagem; }
   if (!FICHA) fs.writeFileSync(saida, '/* GERADO por ferramentas/estadios/assar.js — não editar à mão.\n   Os estádios low-poly das cenas: a foto de cima, a máscara de onde se anda\n   e os marcadores de cada um; `clubes` diz quem manda o jogo ali. */\nwindow.__ESTADIOS = ' + compacto(dados) + ';\n');
   await nav.close();
 })();
