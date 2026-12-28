@@ -7,6 +7,7 @@
                  a prumo): as casas medidas no telhado voltam pro lugar do chão
      ruas        { "Nome": [{ eixo: [[u, v]...], larg }, ...] }: o asfalto de verdade no lugar do eixo e da largura do mapa
      tirar       [[u, v], ...]: as ruas do mapa (sem nome, ou que não existem) que passam nesses pontos saem
+     so_medidas  true: a rua medida não ganha a calçada do mapa nos pedaços que a ficha não mede (as pistas de avenida, que têm a beira na trincheira)
      calcadas    [{ fio: [[u, v]...], muro: [[u, v]...] | larg, trechos: [{ ate: [u, v] | metros, piso, cor, cor2, mato, ... }],
                     rebaixos: [[[u, v], [u, v]]...], cor_fio, sarjeta, fundo }]
                  fio: a beira do asfalto; muro: a linha de dentro (o pé dos muros; sem ela, `larg`); cada trecho vai do fim do
@@ -16,6 +17,9 @@
      remendos    [{ pol, piso, cor }]: o pedaço de asfalto ou de cimento de outra cor
      pintura     [{ t, ... }] (PINTURAS; com `pedra: true`, o desenho é de pedra embutida na calçada: o nome do clube, a faixa, a estrela)
      itens       [{ t, u, v, ... }] (rua.mjs)
+     trincheira  { a: [[u, v, z]...], b: [[u, v, z]...], canteiro, faixas }: a via rebaixada do túnel: as duas paredes, ponto a ponto na mesma
+                 ordem, com o fundo na altura z (negativa) — onde z chega a 0 a rampa acaba. O chão se abre nela; a rua com `ponte: true` passa
+                 por cima, e só nela se anda
    ========================================================= */
 import { escurecer, clarear, misturar, variar, sorteador, dentro, cortar, area, RAD } from './nucleo.mjs';
 import { ler } from './cores.mjs';
@@ -179,9 +183,18 @@ export function pintura(B, p, o = {}) { const z = p.z != null ? p.z : p.pedra ? 
     case 'ciclofaixa': { const K = linha(p.pts), w = p.larg || 1.5; corre(p.pts, w, cor || '#8f3f34'); const k = { z: z + 0.003 }; pintura(B, Object.assign({ t: 'branca', pts: p.pts.map((x, i) => { const tt = K.t(K.S[i]); return soma(x, [-tt[1], tt[0]], w / 2); }) }, k)); pintura(B, Object.assign({ t: 'branca', pts: p.pts.map((x, i) => { const tt = K.t(K.S[i]); return soma(x, [-tt[1], tt[0]], -w / 2); }) }, k)); break; }
     default: o.aviso && o.aviso('pintura desconhecida: ' + p.t); } void clarear; }
 
+/* ---- A TRINCHEIRA DO TÚNEL (o Castelão, 28/12/2026) ---- */
+export const bocaDaTrincheira = t => t.a.concat(t.b.slice().reverse()).map(p => [p[0], p[1]]);
+export function trincheira(B, t) { const n = t.a.length, em = (i, f, dz = 0) => { const a = t.a[i], b = t.b[i]; return [a[0] + (b[0] - a[0]) * f, -0, a[1] + (b[1] - a[1]) * f, (a[2] + b[2]) / 2 + dz]; }, q2 = p => [p[0], p[2]], wc = t.canteiro != null ? t.canteiro : 3.6;
+  const faixa = (i, m, f0, f1, dz, cor) => { const P = [em(i, f0, dz), em(i, f1, dz), em(i + 1, f1, dz), em(i + 1, f0, dz)]; deitado(B, m, q2(P[0]), q2(P[1]), q2(P[2]), q2(P[3]), P.map(p => p[3]), cor); };
+  for (let i = 0; i < n - 1; i++) { faixa(i, 'asfalto', 0, 1, 0, '#605e5b');
+    for (const [l, sg] of [[t.a, 1], [t.b, -1]]) { const p = l[i], r = l[i + 1], L = dist(p, r), A = [p[0], p[2], -p[1]], C = [r[0], r[2], -r[1]], A1 = [p[0], RUA, -p[1]], C1 = [r[0], RUA, -r[1]], v = [[0, p[2]], [L, r[2]], [L, RUA], [0, RUA]]; B.quad('concreto_placas', A, C, C1, A1, '#a9a69d', ...v); B.quad('concreto_placas', C, A, A1, C1, '#a9a69d', v[1], v[0], v[3], v[2]); }
+    const L = dist(t.a[i], t.b[i]), h = wc / 2 / L; if (wc > 0) { faixa(i, 'concreto', 0.5 - h, 0.5 + h, 0.3, '#b3b0a6'); for (const f of [0.5 - h, 0.5 + h]) { const a = em(i, f), b = em(i + 1, f), W = (p, z) => [p[0], p[3] + z, -p[2]]; for (const [x, y] of [[a, b], [b, a]]) B.quad('concreto', W(x, 0), W(y, 0), W(y, 0.3), W(x, 0.3), '#c9c6bc'); } }
+    const passos = Math.max(1, Math.round(dist(t.a[i], t.a[i + 1]) / 4)); for (const f of t.faixas || [0.17, 0.31, 0.69, 0.83]) for (let k = 0; k < passos; k += 2) { const g = (j, w) => { const x = em(i, f + w / L), y = em(i + 1, f + w / L), r = j / passos; return [x[0] + (y[0] - x[0]) * r, x[2] + (y[2] - x[2]) * r, x[3] + (y[3] - x[3]) * r + 0.02]; }, P = [g(k, -0.07), g(k, 0.07), g(k + 1, 0.07), g(k + 1, -0.07)]; deitado(B, 'pintura', P[0], P[1], P[2], P[3], P.map(p => p[2]), '#dcdcd8'); } } }
+
 /* ---- TUDO ---- */
 /* os eixos das ruas com o que a ficha mede: `ruas` do mapa, trocando as que a ficha dá */
-export function ruasDoChao(ruas, ch) { if (!ch || !ch.ruas) return ruas; const passa = r => (ch.tirar || []).some(q => linha(r.pts).perto(q).d < 1.5), out = ruas.filter(r => !(r.nome in ch.ruas) && !passa(r)); for (const [nome, l] of Object.entries(ch.ruas)) { const m = ruas.find(r => r.nome === nome) || {}; for (const x of l) out.push(Object.assign({ tipo: 'residential' }, m, { nome, pts: x.eixo, larg: x.larg, medida: true }, x.tipo ? { tipo: x.tipo } : {}, x.cor ? { cor: x.cor } : {})); } return out.sort((a, b) => b.larg - a.larg); }
+export function ruasDoChao(ruas, ch) { if (!ch || !ch.ruas) return ruas; const passa = r => (ch.tirar || []).some(q => linha(r.pts).perto(q).d < 1.5), out = ruas.filter(r => !(r.nome in ch.ruas) && !passa(r)); for (const [nome, l] of Object.entries(ch.ruas)) { const m = ruas.find(r => r.nome === nome) || {}; for (const x of l) out.push(Object.assign({ tipo: 'residential' }, m, { nome, pts: x.eixo, larg: x.larg, medida: true }, x.tipo ? { tipo: x.tipo } : {}, x.cor ? { cor: x.cor } : {}, x.ponte ? { ponte: true } : {})); } return out.sort((a, b) => b.larg - a.larg); }
 /* A CASA MEDIDA NO LUGAR DO CHÃO: o telhado foi medido no satélite, que não olha a prumo — o alto sai deslocado `inclinacao` metros por
    metro de altura (menos a casa que a ficha diz `prumo`: medida no chão); e a ficha leva as linhas do pé dos muros que passam na
    frente dela */

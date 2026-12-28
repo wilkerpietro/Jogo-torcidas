@@ -94,6 +94,14 @@ const MAR_COMPLEXO = [[-223, -270], [-221, -213], [-219, -164], [-219, -147], [-
 const MAR_LIMITE = [[-312, -297.2], [-312, 117], [-298.5, 117.6], [-294.9, 130], [-289, 150], [-281.5, 175], [-272.4, 200], [-268.5, 210],
   [-266.5, 216.5], [-260, 216.4], [-250, 219.5], [-200, 226.4], [-150, 232.9], [-110, 238.1], [-103, 239], [-100, 252], [212, 252],
   [212, -345], [0, -338.6], [-50, -332.5], [-100, -326.8], [-150, -315.9], [-200, -307.6], [-250, -304.3]];
+/* O CASTELÃO NO MAPA CURTO (28/12/2026), no quadro do satélite: o contorno; o quarteirão do estádio (o que as ruas cercam); e os vazios de verdade, em que
+   não nasce casa: o quarteirão, o CFO, o terreno baldio e a rotatória */
+const CAST_LIMITE = [[-240, 172], [228, 172], [236, 198], [280, 198], [278, 150], [302, 145], [302, 102], [292, 96], [292, 36], [302, 32], [303, -14], [280, -32], [279, -62], [302, -68], [302, -82], [237, -84], [226, -108], [250, -124], [250, -144],
+  [240, -150], [222, -170], [234, -206], [226, -222], [190, -204], [148, -190], [120, -222], [112, -262], [122, -300], [132, -322], [124, -333], [-68, -333], [-76, -318], [-66, -300], [-62, -262], [-70, -236], [-112, -212], [-172, -178], [-302, -92], [-302, -2], [-240, -42]];
+const CAST_QUADRO = { u0: -310, u1: 311, v0: -341, v1: 206 };
+const CAST_QUARTEIRAO = [[-420, 47], [-330, -8], [-250, -55], [-170, -107], [-116, -145], [-78, -172], [-40, -191], [0, -199], [40, -193], [74, -173], [110, -135], [150, -91], [184, -49], [206, -11], [217, 32], [227, 96], [235, 146], [228, 150], [-290, 149], [-360, 60]];
+const CAST_VAZIOS = [CAST_QUARTEIRAO, [[-420, 20], [-306, -56], [-250, -92], [-130, -171], [-60, -224], [-46, -262], [-56, -300], [-80, -345], [-420, -345]], [[150, -177], [228, -221], [196, -283], [140, -330], [108, -292], [100, -255], [112, -214]], [[-420, 164], [240, 164], [240, 200], [-420, 330]],
+  [[262, 200], [306, 200], [306, 40], [258, 40]], [[-46, -346], [-80, -346], [-60, -312], [-40, -262], [-56, -226], [-90, -200], [-60, -184], [40, -200], [86, -166], [150, -96], [196, -36], [226, -56], [170, -130], [102, -206], [94, -262], [118, -316], [150, -346]]];
 export const AJUSTES = {
   /* "Arena Corinthians, Allianz Parque, Engenhão, Couto Pereira": só se briga do lado de fora */
   'estadio-neo-quimica-arena': { soFora: true }, 'estadio-allianz-parque': { soFora: true }, 'estadio-nilton-santos': { soFora: true },
@@ -109,7 +117,13 @@ export const AJUSTES = {
   /* Castelão: 0 entrada TUF (= Aliança, 4), 1 JGT (= MOFI, 3), 2 Cearamor (= a da visitante nos jogos do Fortaleza, 6), 5 a
      da visitante nos jogos do Ceará; chegadas 7 visitante (Ceará em casa), 8 visitante (Fortaleza em casa), 9 Cearamor,
      10 MOFI, 11 Aliança, 12 TUF, 13 JGT */
-  'estadio-castelao': { unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
+  /* (o mapa no padrão novo, 28/12/2026: a Paulino Rocha com a primeira fileira do outro lado, a rotatória com a trincheira, a rua do norte e a Alberto
+     Craveiro até -302, a cauda por onde chega a visitante do Fortaleza. As marcas do dono valem; as chegadas vieram pra dentro do contorno: a
+     visitante do Ceará na Regina de Fátima, a TUF na Trajano de Morais, a JGT na Amâncio Pereira, a Aliança na Paulino Rocha, a MOFI na rua do norte e
+     a Cearamor na cauda. O chão do quarteirão — o concreto que o dono pediu em 22/12 — é provisório: o quarteirão é da sessão dos estádios) */
+  'estadio-castelao': { perto: true, miolo: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], limite: CAST_LIMITE, quadro: CAST_QUADRO, reservas: CAST_VAZIOS, semMiolo: CAST_VAZIOS,
+    pisos: [{ pts: CAST_QUARTEIRAO, cor: '#aaa79c' }],
+    marcasEm: { 7: [238, -127.5], 8: [-272, -45.4], 9: [-286, -36.2], 10: [-225, 157], 11: [247, 182], 12: [276, -72], 13: [288, 130.2] }, unir: 30, sel: { chM: [12, 13], enM: [0, 1], chV: [8], enV: [6] },
     variantes: {
       'ceara': { sel: { chM: [9, 10, 11], enM: [2, 3, 3], chV: [7], enV: [5] }, torcidas: { cearamor: 'mandante1', mofi: 'mandante2', alianca: 'mandante3' } },
       'fortaleza@ceara': { sel: { chM: [12, 13], enM: [0, 1], chV: [9, 10, 11], enV: [2, 3, 3] }, torcidas: { leoes_da_tuf: 'mandante1', jovem_garra_tricolor: 'mandante2' } },
@@ -204,6 +218,8 @@ export function arredoresDasMarcas(ficha, osmLev, M, o = {}) {
   const anda = (u, v) => { const pc = doPedaco(u, v); return pc ? [r1(u + pc.d[0]), r1(v + pc.d[1])] : [u, v]; };
   const pontos = [...M.pontos, ...(o.extras || [])].map(p => { if (coberto(p.u, p.v)) console.warn(ficha.id + ': marca debaixo do pedaço que chegou', p);
     return Object.assign({}, p, (([u, v]) => ({ u, v }))(gira(anda(p.u, p.v)))); });
+  /* (`marcasEm: { n: [u, v] }`: a marca n da lista do dono num lugar novo, no quadro da ficha — a chegada que veio pra dentro do contorno curto; vale em todas as variantes) */
+  for (const [n, [u, v]] of Object.entries(o.marcasEm || {})) Object.assign(pontos[n], { u, v });
   const corte = M.corte.map(gira);
   let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of corte) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); }
   /* (`quadro`: o ajuste corta o quadro do dono — { u0, u1, v0, v1 }, cada um opcional — quando o bairro chegou mais perto) */
