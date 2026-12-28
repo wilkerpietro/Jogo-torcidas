@@ -187,7 +187,9 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
   }
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
   const fogo = L => { const v = L.cores.filter(c => claro(c) > .04); return v.length ? v : ['#ffd23c']; };
-  const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(n > 1 ? i / (n - 1) : .5), L.cores[i % L.cores.length], { dura, vento: O.dentro ? [L.lado[0] * .6 - L.dir[0] * .1, L.lado[1] * .6 - L.dir[1] * .1] : [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
+  /* (com o mosaico ou o bandeirão no alto, a nossa fumaça sai das pontas, pra não tapar a arte) */
+  const temArte = !!(J.festa && J.festa.janelas && ['mosaico', 'mosaico3d', 'bandeirao'].some(k => J.festa.janelas[k])), vao = (L, u) => !(L.nossa && temArte) ? u : u < .5 ? u * .3 : 1 - (1 - u) * .3;
+  const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(vao(L, n > 1 ? i / (n - 1) : .5)), L.cores[i % L.cores.length], { dura, vento: O.dentro ? [L.lado[0] * .6 - L.dir[0] * .1, L.lado[1] * .6 - L.dir[1] * .1] : [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
   const show = (L, s0, forte) => {
     const bomba = (...a) => { if (!L.teto || L.teto > 40) P.bomba(...a); }, leque = (x, y, z, o) => { if (!L.teto || L.teto > 8) P.leque(x, y, z, L.teto ? { ...o, alto: Math.min(1, L.teto / 24) } : o); };
     const n = Math.max(3, Math.min(7, Math.round(L.comp / 56))), q = i => L.p(i / (n - 1)), C = fogo(L), fora = q,
