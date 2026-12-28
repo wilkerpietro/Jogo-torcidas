@@ -19,7 +19,7 @@
       chamadas passam `SRGBColorSpace` e o parser escreve em
       `colorSpace` — sem isso a textura do rosto sai lavada.
    ========================================================= */
-import * as NS from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as NS from '../../js/lib/three-0.160.0/three.module.min.js';
 
 /* a cópia mutável: é nela que os dois avulsos se penduram */
 const THREE = Object.assign({}, NS);

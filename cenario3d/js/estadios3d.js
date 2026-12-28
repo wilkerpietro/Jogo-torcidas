@@ -86,7 +86,7 @@
    sai em metros; quem mostra escala. A textura é pintada aqui mesmo, em
    canvas (uma vez só, guardada), e o .glb leva tudo junto.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 const RAD = Math.PI / 180;
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;

@@ -33,7 +33,7 @@
    tira os pontos da briga (quem defende em cada canto, o portão que
    acorda a casa, a faixa e o depósito).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { Construtor, METRO } from './construtor3d.js?v=46e1e3a2be';
 import * as K from './detalhe3d.js?v=46e1e3a2be';
 

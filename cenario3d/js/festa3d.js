@@ -26,7 +26,7 @@
    chão, no centro, e a frente para +Z — o padrão combinado pras peças
    do Blender (cenario3d/modelos/festa/, a lista em `pecas.json`).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js?v=46e1e3a2be';
 import * as K from './detalhe3d.js?v=46e1e3a2be';
 

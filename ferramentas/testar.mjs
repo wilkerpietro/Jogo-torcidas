@@ -26,7 +26,6 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { cdnLocal } from './cdn_local.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -68,8 +67,10 @@ async function abrir(caminho, o = {}) {
   const ctx = await nav.newContext({ viewport: o.tela || { width: 1280, height: 800 } });
   /* a fonte da web não faz parte do teste, e sem rede ela vira erro no console */
   await ctx.route(/fonts\.g(oogleapis|static)\.com/, r => r.abort());
-  await cdnLocal(ctx);
-  const pg = await ctx.newPage(), erros = [];
+  /* o jogo não depende de site de fora (28/12/2026): o que a página pedir a outro endereço, fora a fonte, é barrado e reprova */
+  const erros = [];
+  await ctx.route(u => /^https?:$/.test(u.protocol) && !u.href.startsWith(URLB) && !/fonts\.g(oogleapis|static)\.com/.test(u.host), r => { erros.push('pediu a um site de fora: ' + r.request().url()); return r.abort(); });
+  const pg = await ctx.newPage();
   pg.on('pageerror', e => erros.push('exceção: ' + String(e.stack || e.message).split('\n').slice(0, 3).join(' ')));
   pg.on('console', m => { if (m.type() === 'error' && !RUIDO.test(m.text() + ' ' + ((m.location() || {}).url || ''))) erros.push('console: ' + m.text().slice(0, 400)); });
   pg.on('response', r => { if (r.status() >= 400 && r.url().startsWith(URLB)) erros.push('HTTP ' + r.status() + ' ' + r.url().slice(URLB.length)); });
