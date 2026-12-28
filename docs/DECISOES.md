@@ -22565,6 +22565,291 @@ bateria aparece (47 KB), e se não vierem fica o cilindro. Conferido na Serrinha
 
 O capítulo 4.1 da parte V do livro agora fala do `ferramentas/montar.mjs`.
 
+## Albertão com os blocos, as bocas e as torres no lugar (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Os dois andares na lateral da marquise, com o azul no meio do de cima (dono, 17/11/2026: "Albertão tem dois andares").
+
+**O que mudou.**
+- **A inclinação da foto.** As torres de luz mostram que o satélite está inclinado 0,40 m pra direita por metro de altura. Sem esse desconto, as torres
+  estavam a uns 25 m do lugar: elas ficam encostadas na bacia. O meio do campo fica em (0; -2,5) do contorno do mapa.
+- **A bacia** ponto a ponto, com 25 blocos entre escadas, cada um com a cor dele: amarelo no meio das laterais, azulado na curva da direita, o pedaço sem cadeira,
+  o bloco gasto. Eram faixas de cor sem escada no lugar.
+- **As 24 bocas**, uma a uma, as duas divisórias escuras e o passeio do alto com as vigas de concreto.
+- **A marquise** dá quase meia volta; na ficha parava antes das curvas.
+- **O chão**: o fosso, a volta de terra, os bancos de reserva com as trincheiras.
+
+**As três entradas** (leitura minha): casa 1 em (-20; -138), debaixo da marquise; casa 2 em (-126; 8), o pátio da curva da esquerda; visitante em (108; 60), a
+rua de trás das casas.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas e a fundura do andar de cima são estimadas. As duas rampas que descem ao campo nos cantos de baixo não entraram.
+
+## Alfredo de Castilho com a ferradura curva (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 15/11/2026: as cobertas de teto e cadeira vermelhos e o NORUSCA atrás dos gols.
+
+**O que mudou.**
+- **A ferradura** ponto a ponto: de 16 a 19 m de fundo nas pontas e 23 m no meio (a ficha tinha até 29), com as pontas de cima virando pra dentro. O meio do
+  campo fica em (-3; 6,7) do contorno do mapa.
+- **As onze escadas** e os doze acessos baixos da frente, cada um no lugar.
+- **O telhado do meio** é curvo e acompanha a arquibancada, com os pilares e as vigas; eram seis pontos retos.
+- **O chão**: o asfalto na frente das cobertas, a pista de terra, a faixa de asfalto com as placas e o escudo na grama.
+- **Em volta**: as tendas brancas, o portal da avenida, os muros, o ginásio de teto redondo, o terreno de terra, as ruas e as casas.
+- **O terceiro bonde da casa** saiu das cobertas, que têm só 8 m de fundo, e foi pra ferradura.
+
+**As três entradas** (leitura minha): casa 1 em (3; -94), o portal da avenida; casa 2 em (63; 55), a passagem do canto leste; visitante em (118; 6), a rua do
+sudeste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Uma foto de dentro resolve a cor do degrau (cinza de cima, avermelhado nas fotos).
+
+## Anacleto Campanella com o oval no lugar (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** As três arquibancadas separadas do sul (dono, 15/11/2026: "são 3 arquibancadas diferentes mesmo, atrás do gol"), as cores e o rumo, 346,7.
+
+**O que mudou.**
+- **O oval do gramado** não é centrado no campo: a grade fica a 44 m do meio no lado da coberta e a 51 m no outro. A ficha tinha 46,7 dos dois lados.
+- **O telhado da coberta**: 26 gomos de concreto, cada um inclinado, com a viga em pé na beira alta e o pilar atrás. Eram 30 placas lisas.
+- **A arquibancada azul do norte** com a escada do meio e a boca; a de trás do gol do sul com a ferrugem na metade da frente.
+- **O lado leste**: o prédio em L do clube com as caixas-d'água, o terreno de grama com o caminho de terra, o pátio e os muros.
+- **Em volta**: o ginásio de teto verde, os galpões, as piscinas, a rua que dá a volta, as árvores e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (104; -4), o portão do norte; casa 2 em (38; -76), o pátio do leste; visitante em (-104; -6), o portão do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas.
+
+## Barão de Serra Negra medido no satélite de perto (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** As correções do dono de 15/11/2026: atrás do gol do sul a arquibancada é rasa e baixa e sobe pros dois lados, com o muro de trás reto e o painel do
+canto. Também a caixa amarela do túnel e o XV DE PIRACICABA, das fotos.
+
+**O que mudou.**
+- **O contorno** e as escadas, ponto a ponto, no rumo 25,6 e com o meio do campo em (0,5; -1,3) do contorno do mapa.
+- **A pista** fica solta da arquibancada, com grama entre as duas nas pontas (a ficha as colava).
+- **O fundo do norte**: a cadeira preta acaba num túnel; dali segue uma tira de piso e um vão até o leste.
+- **O telhado** com as dobras das duas pontas e os pilares. As torres do leste são de treliça.
+- **O escudo** pintado no canto sudoeste. O letreiro ao lado dele não dá pra ler e ficou de fora.
+- **Em volta**: o cemitério do outro lado da avenida, os dois ginásios, a piscina, a ponte de concreto do norte, as árvores e as casas.
+
+**Uma dúvida.** O letreiro XV DE PIRACICABA está nas fotos e não aparece no satélite. Ficou, como o dono já tinha visto.
+
+**As três entradas** (leitura minha): casa 1 em (0; -72), a avenida; casa 2 em (-18; 84), a rua de trás da coberta; visitante em (88; 76), o canto do noroeste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas.
+
+## Boca do Lobo: a geral também tem 1908 (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 14/11/2026: o azul, a coberta e a faixa LOBÃO A MAIOR PAIXÃO.
+
+**O que mudou.**
+- **As letras.** O "círculo do escudo" da geral era o 9 de um 1908, igual ao do outro fundo. O satélite de arquivo de junho de 2023 mostra os dois inteiros.
+- **As cores dos degraus.** De cima o piso está no cimento gasto; de frente, a face é azul, como nas fotos. É a mesma lição do Santa Cruz de Ribeirão.
+- **A planta** no meio do campo certo, (2; 1,9) do contorno do mapa, e no rumo 199,3 (a ficha tinha 202). A geral tem 28 m de fundo, com a boca grande do túnel.
+- **Atrás do lance baixo**: metade descoberta, metade coberta, com a marquise de nervuras.
+- **Nos cantos**: a casa de telha, o prédio da esquina com a tenda branca, o quiosque redondo e o terreno de demolição. Em volta, a praça e as ruas arborizadas.
+
+**No gerador.** `corEspelho` como função recebe também a cor do degrau, pra letra pintada passar pra face. Sem ela nada muda: dois outros estádios saíram iguais.
+
+**As três entradas** (leitura minha): casa 1 em (0; 63), a avenida; casa 2 em (-26; -75), a rua da coberta; visitante em (90; -28), a esquina do 1908.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas.
+
+## Bruno Daniel com a pista pintada e o fosso (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 15/11/2026: o azul e branco dos degraus e a estrutura da marquise que foi demolida.
+
+**O que mudou.**
+- **O chão.** A pista é pintada em ondas de bege, azul-claro e branco, com a faixa preta do salto, e em volta dela corre um fosso. A ficha tinha uma pista bege
+  lisa com uma beira azul.
+- **A arquibancada grande**: uma fileira branca e uma azul, as sete escadas e as quatro bocas no lugar, o passeio com grade na frente e a galeria com os pilares
+  atrás. A metade de cima dos blocos do meio é de cadeira azul.
+- **A menor**: fileiras azuis e brancas, com as escadas que passam por cima do fosso. A ficha tinha cadeira azul.
+- **As curvas**: os barrancos, as rampas, os muros e os pátios de laje.
+- **Em volta**: a avenida dos dois lados do canal, o galpão, os prédios, as árvores e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (-36; 108), o pátio de trás da grande; casa 2 em (84; 80), o estacionamento do canto noroeste; visitante em
+(80; -78), a rua do leste.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas; o fosso sai como uma faixa escura no chão, sem profundidade.
+
+## Colosso da Lagoa com a pintura de hoje (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que mudou.**
+- **A pintura.** A ficha tinha as curvas amarelas com YFC e o SÓCIO CANARINHO. O satélite de arquivo de junho de 2023 mostra isso; os de novembro e dezembro de
+  2026 mostram o estádio todo verde, com as escadas amarelas. Vale o de hoje.
+- **O oval** ponto a ponto, com dezoito escadas, o bloco amarelo largo do norte e o túnel aberto do sul. O rumo é 157,4 e o meio do campo fica em (2,8; -1,4).
+- **A social**: o lance de baixo verde com os blocos de cadeira branca, o telhado de zinco com a ferrugem no lugar, os bancos de reserva de teto comprido.
+- **Por fora**: a fachada creme da avenida, a bola gigante, as palmeiras, os campos de treino, as árvores e os galpões.
+
+**Uma dúvida.** O lance de cima da social fica debaixo do telhado e as fotos são da pintura velha. Pus verde, como o resto.
+
+**As três entradas** (leitura minha): casa 1 em (0; -88), a fachada da avenida; casa 2 em (-96; -27), a rua do norte; visitante em (96; 0), a rua do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores. Nos arredores sai o aviso "o assento não
+bate com o setor": um bonde da casa mudou de lado, e o aviso some quando a cena de fora for regravada.
+
+**O que falta.** As alturas são estimadas.
+
+## Frei Epifânio medido de perto (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Este nunca teve foto do dono.
+
+**O que ficou.** Da aérea do acervo livre: a fachada da entrada com os painéis cor de vinho, a coberta e o bloco vermelho.
+
+**O que mudou.**
+- **A lateral descoberta** tem dois lances com um corredor no meio, sete escadas e a boca no centro. A ficha tinha um lance só.
+- **Os cantos** são uma curva mais baixa, separada da lateral.
+- **As fileiras** são brancas com o piso azulado. A ficha tinha cadeira azul-clara.
+- **A planta** em volta do meio do campo certo, (-3,2; 2,3) do contorno do mapa: a esquerda com 13 m e a boca no meio, a direita com 8,5 m.
+- **Em volta**: as seis ruas, o ginásio, a escola, a praça de árvores e as casas de telha.
+
+**As três entradas** (leitura minha): casa 1 em (-78; 0), a fachada da entrada; casa 2 em (-4; 68), a rua de cima; visitante em (76; -40), a rua da direita.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas, o bloco vermelho e as cabines são estimados. Uma foto de dentro resolve.
+
+## Jayme Cintra medido sem a inclinação da foto (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 15/11/2026: o vermelho, as escadas amarelas, a coberta na metade sul do lado oeste.
+
+**O que mudou.**
+- **A ferradura.** O satélite está inclinado 0,38 m por metro de altura: parecia que o fundo da esquerda tinha 16 m e o da direita 8. Descontado, os dois têm uns
+  12 m e o lado leste 19. A ficha tinha 20 m em toda a volta. O meio do campo fica em (4,3; 4,5) do contorno do mapa.
+- **A coberta**: as cadeiras em blocos de cor, um ao lado do outro (branco, preto, vermelho, branco), como o satélite mostra. A ficha tinha as cores por altura,
+  das fotos antigas. Entraram as quatro bocas, os pilares em T e o prédio de trás.
+- **As duas faixas pintadas** do alto do lado leste saem lisas: o anúncio não se copia.
+- **Por fora**: o muro branco que dá a volta, os bares de teto branco, o portão, o estacionamento, a rua em anel, os gramados e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (-4; -84), o portão do leste; casa 2 em (28; 60), o estacionamento do oeste; visitante em (110; 14), a curva do
+norte.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. Se a arquibancada do leste for cavada no barranco (a rua no alto dela), só uma foto mostra.
+
+## Limeirão com o anel medido e o INTER na face do degrau (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Das fotos de 15/11/2026: o degrau preto, o INTER branco, a coberta de cadeira branca na frente e o letreiro do clube no prédio.
+
+**O que mudou.**
+- **O degrau.** Os satélites de 2023 a 2026 mostram o piso de cimento escuro e gasto, sem letra. As fotos mostram preto e o INTER. As duas coisas valem: o preto e
+  a letra estão na face, que de cima não aparece. A ficha tinha tudo preto, também de cima.
+- **O anel**: 22 m de degrau em toda a volta e um passeio largo no alto. A ficha tinha 34 m no norte e 24 no sul.
+- **As vinte escadas**, no lugar e avermelhadas, como no satélite de 2026.
+- **A coberta** com os dois corredores largos que entram do nível do campo, o telhado, as nervuras do prédio.
+- **A viga dos refletores** em quatro postes (eram dois), com as lâmpadas; as três torres de escada de telha listrada; os bares em arco.
+- **Em volta**: o morro gramado, as duas ruas, os campos de terra, a quadra, o estacionamento.
+
+**As três entradas** (leitura minha): casa 1 em (3; -92), a torre do leste; casa 2 em (118; 1), a torre do norte; visitante em (-117; -1), a torre do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas; o morro em volta sai plano.
+
+## Passo d'Areia no rumo certo (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Atrás do gol do norte não tem arquibancada, é o prédio do clube (dono, 14/11/2026). As cores e o desenho de dentro, das fotos antigas.
+
+**O que mudou.**
+- **O rumo**: 355,7 (a ficha tinha 0). O meio do campo fica em (-3,4; -1,5) do contorno do mapa.
+- **A planta** de cada lado pelo satélite: a social fica a 9 m da linha (estava a 3), com os bancos de reserva no vão; o fundo do sul e o leste são mais rasos.
+- **As coberturas** sobre pilares em T, com os panos de telha e a ponta escura da social; as cabines de vidro no alto dela.
+- **Por fora**: o muro da avenida com a barra azul e os portões, o prédio do norte com o telhado em duas águas, as piscinas, a quadra e a avenida com o canteiro.
+
+**As três entradas** (leitura minha): casa 1 em (6; -52), a avenida; casa 2 em (84; -46), a esquina do norte; visitante em (-70; -42), o estacionamento do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas e o muro da avenida são estimados.
+
+## Raulino de Oliveira: a volta do estádio pelo satélite (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Da lista de fotos este veio sem nenhuma.
+
+**O que ficou.** Tudo por dentro, que o dono já corrigiu três vezes em 16/11/2026 (as coberturas, os blocos do meio e as cadeiras). A planta bateu com o satélite.
+
+**O que mudou, por fora.**
+- **As rampas dos quatro cantos**, de concreto com a mureta branca: redondas no leste, em ferradura no oeste. Eram cúpulas lisas.
+- **A marquise da entrada**, em leque (era uma caixa).
+- **Em volta**: a calçada larga e a praça comprida do norte, as árvores grandes, o pátio dos caminhões, as ruas e as casas.
+
+**As três entradas** (leitura minha): casa 1 em (2; -88), a marquise; casa 2 em (-104; 0), a praça do norte; visitante em (103; 0), a rua do sul.
+
+**Conferido.** Assado sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** As alturas são estimadas. O meio do campo fica em (-3,5; 1,5) do contorno do mapa.
+
+## Série D: os que já vinham das fotos do dono (26/12/2026)
+
+**O pedido.** Os estádios da Série D. Estes o dono já tinha corrigido com fotos dele em novembro. Comparei cada um com o satélite de perto: a arquibancada, as cores e
+o rumo batem. Por dentro não mexi. Refiz o que destoava, o quarteirão em volta, e marquei as três entradas.
+
+| Estádio | O que entrou em volta |
+|---|---|
+| Conselheiro Galvão (Madureira) | os galpões do norte, a fábrica de telhado em dentes, os galpões de placas solares, a avenida com a linha do trem, as ruas estreitas, o clube com a quadra e a piscina |
+| Carlos Zamith (Amazonas e Manaus) | a rua em diagonal, a avenida larga, os dois estacionamentos, os galpões, o pátio de carros, as árvores; a caixa-d'água é redonda |
+| Ary de Oliveira e Souza (Goytacaz) | as sete ruas, as casas quadra a quadra, os três prédios altos, a mata |
+| Fumeirão (ASA) | a avenida de canteiro verde, as ruas dos lados, o terreno de terra de cima, os galpões, as casas |
+| Junco (Guarany de Sobral) | a avenida em diagonal com a mata, o ginásio prateado, a estrada de terra, as casas de telha |
+| Lacerdão (Central) | a rua em diagonal, a avenida de canteiro, os galpões da rua de baixo, as casas coladas do centro |
+| Marizão (Sousa) | a rua larga, o ginásio de telhado redondo, a escola, os terrenos, as casas |
+| Joia da Princesa (Fluminense de Feira) | as ruas em diagonal, o asfalto do kartódromo, o campo de areia, as árvores, as casas |
+| Dutrinha (Mixto) | o mato da direita, o estacionamento, o terreno de terra, a escola com a quadra, as quatro ruas |
+| Etelvino Mendonça (Itabaiana) | a avenida de canteiro, o terminal com os ônibus, o pátio da feira com as barracas, as casas |
+| Giulite Coutinho (America) | a garagem de ônibus, os campos de treino, a mata, os prédios da rua larga, as casas de baixo |
+| Nogueirão (Potiguar e Baraúnas) | o terreno e a avenida de cima, as quatro ruas, as casas |
+| Zinho de Oliveira (Águia de Marabá) | a igreja, a árvore grande do quintal, as cinco ruas e as casas coladas da Velha Marabá |
+| Souza (Tuna Luso) | o clube: as três piscinas, os quiosques, a quadra, os dois campos, as quadras de grama e os galpões |
+| Cornélio de Barros (Salgueiro) | a praça, as ruas tortas, as casas de telha, o mato do vale |
+| Moça Bonita (Bangu) | a praça arborizada, o campo de grama sintética, as ruas com árvores, as casas coladas |
+| Godofredo Cruz (Americano) | só as entradas: foi demolido em 2014 e o dono escolheu o antigo |
+
+**O Nogueirão foi demolido.** O satélite de hoje mostra só o entulho no formato da arquibancada. Ficou o das fotos do dono, como o Godofredo Cruz.
+
+**Marcas que saíram.** Regra do dono: anúncio não se copia. No Nogueirão, os dois anúncios do degrau viraram MOSSORO e RN, nas mesmas cores. No
+Joaquim Portugal, o letreiro da torre passou a dizer ATHLETIC CLUB. O nome do degrau do Bernardo Rubinger de Queiroz não foi mexido: espera a resposta do dono.
+
+
+**Conferido.** Assados sem nenhum alerta; teste das cenas com 0 falha, dentro e nos arredores.
+
+**O que falta.** O satélite do Aryzão é de antes da pintura azul; vale a foto do dono.
+
+**Os bondes longe da mureta (28/12/2026).** Em dez destes estádios o assado avisava que um ou mais bondes nasciam a menos de 1,5 m da beira do lance, onde a faixa pendura
+e as fileiras saem tortas. A altura de cada um foi medida e corrigida na `jogo.fracao`: Dutrinha, Nogueirão, Zinho de Oliveira, Cornélio de Barros, Godofredo Cruz, Fumeirão,
+Junco, Lacerdão, Marizão e Joia da Princesa. No Junco o chão de passagem corria por baixo da arquibancada das cabines e o jogo tomava o fundo dela pela frente; agora ele para
+no pé dela. As vinte cenas testadas de novo, com 0 falha.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

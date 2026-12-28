@@ -94,14 +94,15 @@ export default {
   /* a câmera de uma foto do dono: do campo, de frente pra tribuna */
   vista: [0, 5, 6, 0, 7, 62],
   entorno: [
-    /* à direita (norte): o gramado de fora e a quadra de grama sintética; em cima à esquerda (sudoeste), o estacionamento */
-    { tipo: 'grama', u: 118, v: -10, w: 36, d: 110, cor: '#6f9a5c' }, { tipo: 'quadra', u: 108, v: 52, w: 22, d: 40, cor: '#3f8a52' },
-    { tipo: 'estacionamento', u: -76, v: 58, w: 30, d: 20, cheio: 0.3 },
-    /* embaixo (leste): a rua arborizada e as casas; em cima (oeste): a rua e as casas; à esquerda (sul): as casas */
-    { tipo: 'rua', de: [-140, -70], ate: [140, -70], larg: 9 }, { tipo: 'arvores', u: 0, v: -66, w: 180, d: 3, n: 14 }, { tipo: 'casas', u: 0, v: -86, nu: 16, nv: 1, passo: 15 },
-    { tipo: 'rua', de: [-140, 80], ate: [90, 80], larg: 8 }, { tipo: 'casas', u: -20, v: 96, nu: 14, nv: 1, passo: 15 },
-    { tipo: 'casas', u: -116, v: 0, nu: 1, nv: 8, passo: 15 }, { tipo: 'rua', de: [142, 120], ate: [142, -120], larg: 10 }
+    /* o quarteirão pelo satélite de perto (26/12/2026): as quatro ruas arborizadas, a praça da esquerda, o campo de grama sintética e as casas coladas */
+    { tipo: 'ruas', cor: '#74716f', lista: [[11, [[-220, 86], [70, 84], [112, 78]]], [11, [[-220, -72], [116, -72], [220, -76]]], [10, [[-100, 200], [-100, -200]]], [10, [[92, 170], [122, 80], [120, 20], [113, -76], [108, -200]]], [9, [[122, 74], [152, 40], [190, 10]]]] },
+    { tipo: 'quadra', u: 101, v: 51, w: 22, d: 42, cor: '#2f6b58' }, { tipo: 'grama', u: 100, v: -8, w: 14, d: 70, cor: '#66804a' }, { tipo: 'piso', pts: [[-94, 74], [-54, 74], [-58, 48], [-94, 48]], padrao: 'liso', cor: '#77736f' }, { tipo: 'piso', pts: [[-92, -42], [-66, -40], [-54, -58], [-88, -60]], padrao: 'liso', cor: '#a39782' }, { tipo: 'piso', pts: [[-176, 78], [-108, 78], [-108, -64], [-176, -64]], padrao: 'liso', cor: '#a08a6c' }, { tipo: 'grama', u: -140, v: 30, w: 50, d: 60, cor: '#637a45' }, { tipo: 'predio', u: -160, v: -10, w: 36, d: 16, h: 7, cor: '#bdb9b1', cor2: '#d9d5ca' }, { tipo: 'piso', pts: [[130, -90], [150, -80], [152, -92], [134, -106]], padrao: 'liso', cor: '#a7a199' },
+    { tipo: 'casas', u: -8, v: 108, nu: 11, nv: 2, passo: 14 }, { tipo: 'casas', u: 0, v: 136, nu: 12, nv: 1, passo: 14 }, { tipo: 'predio', u: -138, v: 114, w: 60, d: 40, h: 7, cor: '#97938c', cor2: '#d9d5ca' }, { tipo: 'casas', u: -8, v: -98, nu: 13, nv: 3, passo: 13 }, { tipo: 'casas', u: -142, v: -98, nu: 4, nv: 3, passo: 14 }, { tipo: 'predio', u: 148, v: 14, w: 30, d: 60, h: 9, cor: '#c6c2ba', cor2: '#d9d5ca' }, { tipo: 'predio', u: 134, v: -36, w: 14, d: 30, h: 8, cor: '#5f6580', cor2: '#d9d5ca' }, { tipo: 'predio', u: 162, v: -46, w: 22, d: 28, h: 8, cor: '#b9c0c4', cor2: '#d9d5ca' }, { tipo: 'predio', u: 150, v: -122, w: 70, d: 12, h: 12, cor: '#c98a5c', cor2: '#e3dccd', giro: 32 },
+    { tipo: 'arvores', u: -20, v: 78, w: 170, d: 6, n: 26 }, { tipo: 'arvores', u: 10, v: -66, w: 180, d: 6, n: 26 }, { tipo: 'arvores', u: -106, v: 6, w: 8, d: 130, n: 24 }, { tipo: 'arvores', u: -140, v: 20, w: 56, d: 100, n: 56 }, { tipo: 'arvores', u: -76, v: -68, w: 24, d: 14, n: 9 }, { tipo: 'arvores', u: 84, v: 122, w: 26, d: 34, n: 17 }, { tipo: 'arvores', u: 156, v: 96, w: 34, d: 70, n: 40 }, { tipo: 'arvores', u: 101, v: 24, w: 14, d: 8, n: 4 }, { tipo: 'arvores', u: 140, v: -96, w: 44, d: 36, n: 24 }, { tipo: 'arvores', u: 159, v: -20, w: 14, d: 12, n: 4 }, { tipo: 'arvores', u: -100, v: 124, w: 12, d: 30, n: 7 }, { tipo: 'arvores', u: 112, v: 62, w: 6, d: 40, n: 6 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o portão do canto de cima à esquerda, no pátio dos carros; a casa 2, a rua de baixo,
+     atrás da arquibancada do leste; a visitante, o portão do canto de baixo à esquerda, que dá na curva do sul. Pra sessão dos arredores */
+  entradas: { rumo: 358.6, centro: [-22.8725, -43.45656], meioDoCampo: [1.5, 3], pontos: [{ k: 'entrada', de: 'bangu', u: -80, v: 76 }, { k: 'entrada', de: 'bangu', u: 0, v: -64 }, { k: 'entrada', de: 'visitante', u: -92, v: -52 }] },
   jogo: { mandante1: [258, 282], mandante2: [100, 125], mandante3: [-20, 20], visitante: [166, 194], tunelMandante: 270, tunelVisitante: 180, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { super_bangu: 'mandante1' } }

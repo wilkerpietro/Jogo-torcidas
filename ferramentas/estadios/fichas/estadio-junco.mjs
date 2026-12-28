@@ -67,7 +67,9 @@ export default {
       trechos: [{ de: 0, ate: 360, cor: BRANCO, cor2: BRANCO, padrao: 'mosaico', mistura: 0, semCadeiras: true, espelhoPintado: true, corredor: 0, vomitorios: false, paredeAtras: false, corMureta: BRANCO }] },
     /* a pista de terra e o chão até o pé das arquibancadas */
     { dentro: { a: 55.5, b: 37, r: 0.5 }, fora: E(88, 50), h: [0.06, 0.06], fileiras: 2, corredorFrente: 0, trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: TERRA }] },
-    { dentro: E(88.4, 50.4), fora: F, h: [0.07, 0.07], fileiras: 2, corredorFrente: 0, trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#b5a88c' }] },
+    { dentro: E(88.4, 50.4), fora: F, h: [0.07, 0.07], fileiras: 2, corredorFrente: 0, trechos: [{ de: A(37, -57) - 360, ate: A(-36, -57), tipo: 'passagem', cor: '#b5a88c' },
+        /* (na tribuna o chão para no pé dela: por baixo dela, o jogo tomava o fundo pela frente e pendurava a faixa atrás) */
+        { de: A(-36, -57), ate: A(37, -57), tipo: 'passagem', cor: '#b5a88c', fora: TI, reto: true }] },
     /* AS ARQUIBANCADAS, por último (é a beira de fora delas que fecha a área) */
     { dentro: I, fora: F, h: [0.9, 4.6], fileiras: 11, corredorFrente: 1.2, passoFileira: 1.2,
       trechos: [
@@ -106,12 +108,16 @@ export default {
   /* a câmera da aérea antiga do dono: do alto, por trás do arco de cima, olhando a tribuna */
   vista: [30, 95, 185, 0, 0, -10],
   entorno: [
-    { tipo: 'rua', de: [-200, 96], ate: [0, 150], larg: 16 }, { tipo: 'rua', de: [-110, -200], ate: [-90, 40], larg: 9 },
-    { tipo: 'rua', de: [60, -110], ate: [200, -60], larg: 10 }, { tipo: 'predio', u: 36, v: 100, w: 46, d: 40, h: 11, cor: '#c9cdd0' },
-    { tipo: 'casas', u: 140, v: 40, nu: 3, nv: 6, passo: 16 }, { tipo: 'casas', u: 30, v: 150, nu: 8, nv: 1, passo: 15 },
-    { tipo: 'arvores', u: -120, v: 40, w: 20, d: 80, n: 8 }
+    /* em volta, pelo satélite de perto (26/12/2026): a avenida em diagonal, o ginásio prateado, a estrada de terra, as ruas e as casas de telha */
+    { tipo: 'ruas', cor: '#77736e', lista: [[17, [[-220, 40], [-62, 125], [0, 160]]], [7, [[70, 116], [88, 60], [113, 0], [123, -46]]], [12, [[-40, -124], [28, -106], [88, -70], [220, -18]]], [9, [[62, -84], [96, -160]]], [7, [[124, 20], [180, 34]]]] }, { tipo: 'ruas', cor: '#a08a70', lista: [[7, [[-146, 58], [-110, -10], [-72, -80], [-58, -160]]], [6, [[-146, 58], [-72, 92]]]] },
+    { tipo: 'piso', pts: [[-168, 46], [-140, 46], [-104, -20], [-90, -66], [-150, -92], [-168, -60]], padrao: 'liso', cor: '#7f6c54' }, { tipo: 'piso', pts: [[-60, -96], [-4, -100], [-6, -120], [-56, -126]], padrao: 'liso', cor: '#a39d95' }, { tipo: 'piso', pts: [[0, -112], [56, -96], [70, -140], [-4, -140]], padrao: 'liso', cor: '#c0a27c' }, { tipo: 'piso', pts: [[-120, 60], [-40, 90], [6, 86], [10, 72], [-60, 66], [-100, 40]], padrao: 'liso', cor: '#94805f' }, { tipo: 'piso', pts: [[96, -10], [122, -40], [96, -58], [82, -48]], padrao: 'liso', cor: '#b98f72' },
+    { tipo: 'predio', u: 34, v: 97, w: 44, d: 34, h: 10, cor: '#c6cace', cor2: '#aeb3b9', giro: 22 }, { tipo: 'casas', u: -14, v: 128, nu: 4, nv: 2, passo: 14 }, { tipo: 'casas', u: 110, v: 122, nu: 7, nv: 2, passo: 13 }, { tipo: 'casas', u: 118, v: 60, nu: 3, nv: 4, passo: 13 }, { tipo: 'casas', u: 158, v: 78, nu: 2, nv: 3, passo: 13 }, { tipo: 'casas', u: 146, v: -8, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: 128, v: -94, nu: 5, nv: 4, passo: 13 }, { tipo: 'casas', u: 160, v: -58, nu: 2, nv: 1, passo: 13 }, { tipo: 'casas', u: -86, v: -122, nu: 2, nv: 2, passo: 15 }, { tipo: 'casas', u: -128, v: -120, nu: 2, nv: 2, passo: 15 },
+    { tipo: 'arvores', u: -130, v: 124, w: 70, d: 34, n: 60 }, { tipo: 'arvores', u: -16, v: 104, w: 34, d: 16, n: 12 }, { tipo: 'arvores', u: 72, v: 92, w: 14, d: 44, n: 12 }, { tipo: 'arvores', u: -110, v: 52, w: 34, d: 14, n: 9 }, { tipo: 'arvores', u: -122, v: 26, w: 10, d: 24, n: 4 }, { tipo: 'arvores', u: -88, v: -62, w: 14, d: 22, n: 7 }, { tipo: 'arvores', u: 96, v: 52, w: 8, d: 24, n: 6 }, { tipo: 'arvores', u: 107, v: 8, w: 3, d: 30, n: 5 }, { tipo: 'arvores', u: 96, v: -54, w: 20, d: 12, n: 5 }, { tipo: 'arvores', u: 126, v: 74, w: 12, d: 20, n: 5 }, { tipo: 'arvores', u: -110, v: -100, w: 30, d: 14, n: 9 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o portal da rua de baixo, atrás da arquibancada das cabines; a casa 2, a estrada de
+     terra da esquerda, no vão da curva; a visitante, a rua da direita, no vão da curva de cima. Pra sessão dos arredores */
+  entradas: { rumo: 161, centro: [-3.674155, -40.363509], meioDoCampo: [2, 0], pontos: [{ k: 'entrada', de: 'guarany-de-sobral', u: 4, v: -98 }, { k: 'entrada', de: 'guarany-de-sobral', u: -78, v: -58 }, { k: 'entrada', de: 'visitante', u: 74, v: 66 }] },
   jogo: { mandante1: [258, 284], mandante2: [78, 104], mandante3: [160, 192], visitante: [-14, 18], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.62, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { forca_jovem_guarany: 'mandante1' } }
 };

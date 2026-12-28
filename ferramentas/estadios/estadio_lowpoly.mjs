@@ -824,10 +824,11 @@ export function construir(THREE, ficha) {
         /* (com cadeira e sem `corEspelho`, o espelho sai no tom da cadeira da fileira: visto de frente, o que aparece entre uma
            fileira e a outra são os encostos, não o concreto — dono, 15/11/2026, a social de São Januário: "você pintou o chão
            da social em vez das cadeiras". De cima o espelho não aparece: a imagem do jogo não muda) */
-        /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo: a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
+        /* (`corEspelho` também aceita uma função de `f`, de 0 na frente a 1 no fundo — e da cor do degrau, com `espelhoPintado`, pra letra
+           pintada passar pro espelho (a Boca do Lobo): a bacia do Santa Cruz de Ribeirão, 26/12/2026, tem
            o espelho pintado em faixas e o piso no cimento gasto: de frente ela é listrada, de cima é bege) */
         /* (`corEspelhoEscada`: a escada pintada por inteiro, com a face de pé também na cor — as amarelas da Ilha do Retiro, 25/12/2026) */
-        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
+        const espelho = escada ? (t.corEspelhoEscada || ficha.corEspelhoEscada || CONCRETO_ESC) : typeof t.corEspelho === 'function' ? t.corEspelho((k + 1.5) / N, corCad) : (t.corEspelho || (!t.semCadeiras && ficha.corEspelho) || (corCad ? tomL(corCad, 0.82) : CONCRETO_ESC));
         if (k < N - 1 && !G.noVomitorio(i, k + 1) && !ehVao(G, i, k + 1)) A.quad(Q(i, f1, hk), Q(i, f1, hk1), Q(i + 1, f1, hk1), Q(i + 1, f1, hk), espelho);
         if (k === N - 1 && G.fb) A.quad(Q(i, f1, hk), Q(i, f1, h1), Q(i + 1, f1, h1), Q(i + 1, f1, hk), espelho);
       }
@@ -2151,9 +2152,12 @@ export function marcadores(ficha, paraPx, pxPorMetro) {
   if (j.mandante2) bonde('mandante2', 'MANDANTE 2º ESCALÃO', 'mandante', meio(j.mandante2), 'portao_mandante', false, j.mandante2);
   if (j.mandante3) bonde('mandante3', 'MANDANTE 3º ESCALÃO', 'mandante', meio(j.mandante3), 'portao_mandante', false, j.mandante3);
   const [vd, va] = j.visitante, sv = [vd + 1, va - 1];
-  bonde('visitante1', 'VISITANTE 1º ESCALÃO', 'visitante', vd + (va - vd) * 0.5, 'portao_visitante', false, sv);
-  bonde('visitante2', 'VISITANTE 2º ESCALÃO', 'visitante', vd + (va - vd) * 0.22, 'portao_visitante', false, sv);
-  bonde('visitante3', 'VISITANTE 3º ESCALÃO', 'visitante', vd + (va - vd) * 0.78, 'portao_visitante', false, sv);
+  /* (`jogo.lugar`: em que ponto do setor da visitante cada escalão fica, de 0 a 1 — o Zama Maciel, 26/12/2026: no lance raso de trás do gol a torcida
+     grande tomava o meio inteiro e a segunda nascia fora do setor. Sem ela, o de sempre: 0,5, 0,22 e 0,78) */
+  const lugar = (id, padrao) => j.lugar && j.lugar[id] != null ? j.lugar[id] : padrao;
+  bonde('visitante1', 'VISITANTE 1º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante1', 0.5), 'portao_visitante', false, sv);
+  bonde('visitante2', 'VISITANTE 2º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante2', 0.22), 'portao_visitante', false, sv);
+  bonde('visitante3', 'VISITANTE 3º ESCALÃO', 'visitante', vd + (va - vd) * lugar('visitante3', 0.78), 'portao_visitante', false, sv);
   /* O TÚNEL DENTRO DO SETOR E NO NÍVEL DO BONDE (24/12/2026, o teste das cenas no jogo: "PORTÃO SELADO" nos cinco estádios já
      feitos). O túnel é a saída do bonde do jogador na briga da arquibancada — o botão de sair só acende com o líder nele —, e
      as grades dos escanteios e as divisórias da visitante partem a arquibancada em pedaços: o túnel pedido do outro lado do
