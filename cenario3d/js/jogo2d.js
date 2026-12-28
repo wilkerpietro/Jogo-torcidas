@@ -55,7 +55,9 @@ async function montarJogo() {
   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
      abre na cena de cima, como sempre */
-  import('./briga3d.js?v=42f7a56241').catch(err => console.error('a briga em 3D não carregou:', err));
+  import('./briga3d.js?v=42f7a56241').catch(err => console.error('a briga em 3D não carregou:', err))
+    /* e o jogo assistido abre dentro do estádio (estadio3d.js), que entra na mesma porta, depois da briga */
+    .then(() => import('./estadio3d.js?v=42f7a56241')).catch(err => console.error('o estádio em 3D não carregou:', err));
 }
 
 function ligar() {
