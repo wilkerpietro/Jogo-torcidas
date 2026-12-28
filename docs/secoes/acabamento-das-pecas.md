@@ -20,6 +20,6 @@ o patch: nas três praias a espuma anda pra areia, some e volta, sem erro no con
 
 **Pra sessão dos estádios**: as peças agora têm `color` e, quase todas, `uv` e `map`. Traga juntos `pecas.webp`, `texturas/pecas/`, `pecas3d.js` e `dados/pecas3d/`. A folha de letreiros cresceu pra 2048 × 2304.
 
-**Conferido.** As três praias e a praça da estação abertas no jogo, sem erro. As 52 cenas estão sendo assadas de novo e ainda não foram publicadas.
+**Conferido.** As 52 cenas assadas de novo e as 58 versões abertas no jogo, sem erro. A ficha de combate só mudou em três (praia a e c, metrô a: o posto e o ponto de ônibus ocupam chão); duas brigas simuladas em cada uma terminam e ninguém fica preso. Os modelos das cenas passaram de 83 pra 100 MB no total, por volta de 0,3 MB por cena.
 
 **Falta.** Do que a referência tem e nós não: interior de loja com a porta que abre, gente sentada (é do boneco) e versão leve de cada peça. Medir os quadros no celular.
