@@ -5,6 +5,7 @@
   Arena Castelão e Mangueirão.
 - **Ficam por já estarem feitos**: o Brinco de Ouro (o dono: "se voce ja tiver produzindo, pode deixar") e o Presidente Vargas.
 - **Todos os outros ficam no arredor padrão**, inclusive os das fotos de 24/12 e a Serrinha. Os que tinham as ruas do mapa voltam pro padrão: Heriberto Hülse, Ressacada, Orlando Scarpelli, Moisés Lucarelli, Maião, Jorge Ismael de Biasi, Antônio Accioly, OBA e Serra Dourada.
+- **A Serrinha e o OBA** o dono confirmou no padrão em 28/12, à noite: "o oba vai ser com arredores genéricos"; "a serrinha também".
 - **Casa por casa**: Vila Belmiro, Presidente Vargas e Brinco de Ouro. **Ruas medidas no satélite, faltam as fotos**: Castelão, Maracanã, Mineirão e Beira-Rio.
 - **A fila agora**: Barradão, Arena Fonte Nova, Aflitos, Nilton Santos, São Januário, Arena MRV, Independência, Morumbi, Allianz Parque, Neo Química Arena, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda e Mangueirão.
 - **Os avisos abaixo não põem ninguém na fila**: servem pra quem está nos 21 e pra regravar a cena padrão dos outros.
