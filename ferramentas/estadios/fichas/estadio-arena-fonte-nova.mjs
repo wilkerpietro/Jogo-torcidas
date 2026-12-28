@@ -36,14 +36,15 @@
    com o estacionamento em cima, a esplanada do sul com as tendas, as árvores das encostas.
    AS TORCIDAS (escolha minha, sem mapa de setores): a Bamor atrás do gol do norte, a Terror Tricolor ao lado dela; a
    visitante no canto do sudeste, embaixo, onde está a torcida de fora na foto de jogo do dono. */
+import { beiraDoCampo, guardaCorpo } from '../dentro.mjs';
 const RAD = Math.PI / 180;
 /* o azul claro (verde-água) dos níveis de baixo e de cima, e o azul mais fechado do anel do meio, o único de tom diferente
    (dono, 16/11/2026: "só o anel central da arena fonte nova tem arquibancada com tom diferente do azul claro predominante") */
-const AGUA = '#36c0bf', AGUA2 = '#2fb3c6', MEIO = '#2b84b0', MEIO2 = '#2677a3';
+/* (28/12/2026, dono, com duas fotos de dentro: "tem a cor das cadeiras toda azul, refaça": o mosaico branco, azul e vermelho de trás do gol do norte era de um dia de festa e saiu; o
+   azul-turquesa ficou mais azul, medido nas duas fotos) */
+const AGUA = '#2ba6c2', AGUA2 = '#2499b6', MEIO = '#2b84b0', MEIO2 = '#2677a3';
 /* o LED azul das testeiras, as cadeiras azul-marinho e o vidro dos camarotes, o concreto */
 const LED = '#3557b8', MARINHO = '#262c47', VIDRO = '#3e4f60', CONC = '#dfe0dc';
-/* o mosaico atrás do gol norte: branco, azul e as listras vermelhas */
-const BRANCO = '#eef1f4', AZUL = '#2d55b5', VERMELHO = '#c8343a';
 /* a beira de dentro e os fundos dos níveis (o contorno abre `d` metros pra fora; a − r e b − r ficam iguais, pro anel `reto`) */
 const C = d => ({ a: 64.5 + d, b: 41 + d, r: 18 + d });
 /* a cobertura: a boca nos cabos e a beira de fora (elipses medidas no satélite); a linha das lâminas da fachada, 5 m pra dentro
@@ -106,18 +107,15 @@ const arco = (E, a0, a1, passo, dr0, dr1, y, h, cor) => { const pecas = [];
 export default {
   id: 'estadio-arena-fonte-nova', nome: 'Arena Fonte Nova', clubes: ['bahia'], norte: 178.8, vazado: 0.3, folga: 37,
   chao: { cor: '#9a988f' },
-  campo: { corMargem: '#4f9a55' },
+  /* (o gramado novo, dono, 28/12/2026: nas duas fotos de dentro o corte é em faixas atravessadas, suaves; a grama para uns 2,3 m antes da arquibancada e dali é um passeio claro de concreto) */
+  campo: { corMargem: '#c6c3b8', gramado: { corte: 'atravessado', estado: 'arena', contorno: { a: 62.2, b: 38.7, r: 15.7 } } },
   corMureta: '#cfd1d2', alambrado: false, muro: false,
   aneis: [
-    /* EMBAIXO: o anel verde-água, sem vomitório; atrás do gol norte, o mosaico; na boca da ferradura, o piso atrás do gol */
+    /* EMBAIXO: o anel verde-água, sem vomitório; na boca da ferradura, o piso atrás do gol */
     { dentro: C(0), fora: C(19), h: [1.6, 9.4], fileiras: 22, reto: true,
       trechos: [
         { de: -AB1, ate: AB1, tipo: 'passagem', cor: '#b9b6ac' },
-        { de: AB1, ate: 150, ...CADEIRA(AGUA, AGUA2, { vomitorios: false }) },
-        /* (as duas listras vermelhas atravessadas e, no resto, metade azul e metade branco — as letras não deu pra ler) */
-        { de: 150, ate: 220, ...CADEIRA(BRANCO, AZUL, { vomitorios: false,
-          pinta: (x, y, rnd) => (y > 0.3 && y < 0.37) || (y > 0.5 && y < 0.57) ? (rnd() < 0.85 ? VERMELHO : BRANCO) : (rnd() < 0.5 ? AZUL : BRANCO) }) },
-        { de: 220, ate: 360 - AB1, ...CADEIRA(AGUA, AGUA2, { vomitorios: false }) }] },
+        { de: AB1, ate: 360 - AB1, ...CADEIRA(AGUA, AGUA2, { vomitorios: false }) }] },
     /* NO MEIO: o nível estreito, o único de outro tom: azul mais fechado, atrás do LED; as caixas dos vomitórios na frente */
     { dentro: C(19), fora: C(27), h: [10.9, 14.9], fileiras: 8, reto: true, corredorFrente: 1.2, corMureta: LED,
       trechos: [
@@ -176,11 +174,13 @@ export default {
     /* os telões pendurados perto da passarela: o grande no norte e o do sul */
     { u: -66, v: 0, w: 1.4, d: 14.5, h: 10, y: 22, cor: '#17181c', cobertura: true }, { u: -65.2, v: 0, w: 0.2, d: 13.3, h: 8.8, y: 22.6, cor: '#2b3550', cobertura: true },
     { u: 66, v: 0, w: 1.2, d: 10.5, h: 6.5, y: 25, cor: '#17181c', cobertura: true },
-    /* os bancos de reserva, do lado oeste, encostados no degrau da frente */
-    { u: -13, v: -39.8, w: 15, d: 2.2, h: 2.2, cor: '#e9eaf0' }, { u: 13, v: -39.8, w: 15, d: 2.2, h: 2.2, cor: '#e9eaf0' },
     /* a fileira de tendas brancas na beira da esplanada do sul (o satélite e as fotos de fora) */
     ...Array.from({ length: 11 }, (_, i) => ({ u: 131.5, v: -27 + i * 7, w: 5.6, d: 5.6, h: 3.4, cor: '#f2f2ee', casco: false }))
   ],
+  /* A BEIRA DO CAMPO com as peças da sessão dos modelos (dono, 28/12/2026, o primeiro estádio a receber): os dois bancos do lado oeste, as traves com rede, as placas de LED do nosso jogo, o
+     guarda-corpo de vidro na frente dos dois anéis de cima e o corrimão das escadas */
+  pecas: [...beiraDoCampo({ muro: [64.5, 41, 18], bancos: { lado: -1, u: [-13, 13] }, cores: ['#1f4fa3', '#c8302a'] }), ...guardaCorpo(C(19), AB2, 360 - AB2, 11.5), ...guardaCorpo(C(30.3), AB2, 360 - AB2, 20.4)],
+  corrimaos: true,
   /* a câmera da foto de dentro de 2013: do gramado, olhando o lado aberto */
   vista: [-12, 1.7, 0, 100, 20, 0, 50],
   /* em volta, na cena de dentro: o que o satélite mostra no quadro (as ruas e as áreas do OpenStreetMap) */

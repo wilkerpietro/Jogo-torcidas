@@ -31,7 +31,7 @@
 
 **Conferido:** os 88 estádios com quarteirão (mais as variantes) assados: chão único, marcadores na ilha maior e túneis ao alcance em todos. Bonde perto da beira do lance em dois: Ulrico Mursa (1,0 m, a arquibancada tem cinco degraus) e Mineirão (1,3 m). Testados nas duas cenas, sem falha. O último assado, o das árvores, postes e casas, não mudou a máscara nem os marcadores de nenhum dos já testados (comparados um a um); o Romeirão, que mudou, foi testado de novo. O aviso de assento nos arredores aparece em cinco (Albertão, Colosso da Lagoa, Alfredo de Castilho, Willie Davids e Romeirão) até a cena de fora ser refeita. O gerador, sem quarteirão, dá as mesmas imagens de antes (Barradão e Arena MRV, 8 de 8).
 
-**Falta:** olhar de perto as fachadas dos estádios das séries A e B pelas fotos da rua; o Castelão de Fortaleza, que espera a decisão do dono sobre a imagem de dentro.
+**Falta:** nada nesta lista: o Castelão, o Bezerrão e o Serejão entraram em 28/12/2026 (`castelao-bezerrao-serejao.md`).
 
 **Pra sessão dos arredores**
 

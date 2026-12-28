@@ -72,8 +72,6 @@ function tuneis(mascara, largura, cena) {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
   pg.on('pageerror', e => console.log('ERRO', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
-  /* (`THREE_LOCAL=pasta`: o three.module.min.js de uma cópia na máquina, em vez da CDN, que às vezes recusa e deixa a página esperando à toa) */
-  if (process.env.THREE_LOCAL) await pg.route('**/npm/three@0.160.0/**', r => { const f = path.join(process.env.THREE_LOCAL, r.request().url().split('three@0.160.0/')[1].split('?')[0]); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }) : r.continue(); });
   await pg.goto('http://127.0.0.1:' + PORTA + '/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
   /* (a bancada carrega o mapa de todos os estádios antes de ficar pronta: com o swiftshader, passa de um minuto) */
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
@@ -121,7 +119,7 @@ function tuneis(mascara, largura, cena) {
        cairiam fora do desenho dela. O Castelão: a imagem é a de 18/11/2026, e a ficha mudou muito depois — lances, escadas,
        camarotes, pelas 12 fotos de dentro —; refazer a imagem com a ficha de agora é decisão do dono, em aberto. Os túneis
        novos (no setor e no nível do bonde) caem nos mesmos lances nos dois desenhos. Tirar daqui quando a imagem for refeita) */
-    const SO_TUNEIS = ['estadio-castelao'];
+    const SO_TUNEIS = [];   /* (era o Castelão, até o dono mandar refazer a imagem dele, em 28/12/2026) */
     for (const id of ids.filter(i => dados[i])) { const novo = await pg.evaluate(id => window.marcasDe(id), id);
       dados[id].cena = SO_TUNEIS.includes(id.split('@')[0]) ? Object.assign({}, dados[id].cena, { entradas: novo.entradas }) : novo;
       console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena));
@@ -131,13 +129,13 @@ function tuneis(mascara, largura, cena) {
   }
   for (const id of ids) {
     const t0 = Date.now();
-    const r = await pg.evaluate(id => window.assar(id), id);
+    const r = await pg.evaluate(([id, so]) => { window.SO_CIMA = so; return window.assar(id); }, [id, !!process.env.SO_CIMA]);   /* (`SO_CIMA=1`: sem as fotos de conferência, só a imagem do jogo) */
     const arq = id.split('@')[0].replace(/-/g, '_') + '.webp';
     if (!FICHA && !id.includes('@')) fs.writeFileSync(path.join(RAIZ, 'cenario3d', 'img', 'cenas', arq), bin(r.imagem));
     /* (`soFora`: a ficha do estádio em que os setores não se ligam por dentro; a briga da arquibancada abre nos arredores) */
     dados[id] = { nome: r.nome, clubes: r.clubes, ...(r.soFora ? { soFora: true } : {}), escala: r.escala, largura: r.largura, altura: r.altura, setores: { mandante: r.cena.spawns.filter(s => s.lado === 'mandante').length, visitante: r.cena.spawns.filter(s => s.lado === 'visitante').length },
                   foto: { imagem: 'img/cenas/' + arq + '?v=' + require('crypto').createHash('sha1').update(bin(r.imagem)).digest('hex').slice(0, 8), mascara: r.mascara }, cena: r.cena };
-    if (CONF) { fs.mkdirSync(CONF, { recursive: true }); for (const k of ['satelite', 'aerea', 'aerea2', 'tv']) fs.writeFileSync(path.join(CONF, id + '_' + k + '.jpg'), bin(r[k])); fs.writeFileSync(path.join(CONF, id + '_cima.webp'), bin(r.imagem)); if (r.perto) fs.writeFileSync(path.join(CONF, id + '_perto.jpg'), bin(r.perto)); }
+    if (CONF) { fs.mkdirSync(CONF, { recursive: true }); for (const k of ['satelite', 'aerea', 'aerea2', 'tv']) if (r[k]) fs.writeFileSync(path.join(CONF, id + '_' + k + '.jpg'), bin(r[k])); fs.writeFileSync(path.join(CONF, id + '_cima.webp'), bin(r.imagem)); if (r.perto) fs.writeFileSync(path.join(CONF, id + '_perto.jpg'), bin(r.perto)); }
     /* O CHÃO É UM SÓ? As ilhas de chão andável da máscara, e se os marcadores (bondes, túneis, PM) caem na maior. */
     { const linhas = r.mascara.split(';'), C = 384, R = linhas.length, m = new Uint8Array(C * R);
       linhas.forEach((l, y) => { let c = 0, v = 0; for (const n of l.split(',')) { for (let k = 0; k < +n && c < C; k++, c++) m[y * C + c] = v; v ^= 1; } });
@@ -153,6 +151,8 @@ function tuneis(mascara, largura, cena) {
     console.log(id, 'bonde na beira do lance:', beiraDoLance(r.cena, r.escala));
     console.log(id, 'escala', r.escala, 'px/m ·', Math.round(bin(r.imagem).length / 1024), 'KB ·', Date.now() - t0, 'ms');
   }
+  /* (relê o arquivo na hora de gravar e troca só os estádios deste lote: assim dá pra correr vários lotes ao mesmo tempo) */
+  if (!FICHA && fs.existsSync(saida)) { try { const agora = JSON.parse(fs.readFileSync(saida, 'utf8').match(/window\.__ESTADIOS = (\{[\s\S]*\});/)[1]); for (const id of ids) agora[id] = dados[id]; dados = Object.fromEntries([...Object.keys(dados), ...Object.keys(agora)].filter((k, j, l) => l.indexOf(k) === j && agora[k]).map(k => [k, agora[k]])); } catch (e) { } }
   if (!FICHA) fs.writeFileSync(saida, '/* GERADO por ferramentas/estadios/assar.js — não editar à mão.\n   Os estádios low-poly das cenas: a foto de cima, a máscara de onde se anda\n   e os marcadores de cada um; `clubes` diz quem manda o jogo ali. */\nwindow.__ESTADIOS = ' + compacto(dados) + ';\n');
   await nav.close();
 })();

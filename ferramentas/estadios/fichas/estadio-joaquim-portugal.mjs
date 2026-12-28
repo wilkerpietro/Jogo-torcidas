@@ -107,9 +107,9 @@ export default {
     { tipo: 'casas', u: -14, v: -52, nu: 7, nv: 1, passo: 11 }, { tipo: 'casas', u: 10, v: 92, nu: 9, nv: 2, passo: 14 }, { tipo: 'casas', u: 20, v: -86, nu: 11, nv: 2, passo: 14 }, { tipo: 'casas', u: 84, v: 50, nu: 2, nv: 2, passo: 14 },
     { tipo: 'arvores', pts: [[-86, 40, 6], [-88, 20, 6], [-88, -6, 6], [-86, -22, 6], [-96, 10, 7], [52, 56, 9], [60, 60, 7], [46, 49, 6]] }
   ],
-  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a rua de cima, no canto da tubular; a casa 2, o vão do canto de baixo; a
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o portal da Rua João Hallack, de onde a viela desce até o canto da tubular (fotos do dono, 28/12/2026); a casa 2, o vão do canto de baixo; a
      visitante, o canto de cima à direita. Pra sessão dos arredores */
-  entradas: { rumo: 57.2, centro: [-21.1275744, -44.2434437], pontos: [{ k: 'entrada', de: 'athletic', u: -60, v: 44 }, { k: 'entrada', de: 'athletic', u: -57, v: -37 }, { k: 'entrada', de: 'visitante', u: 52, v: 42 }] },
+  entradas: { rumo: 57.2, centro: [-21.1275744, -44.2434437], pontos: [{ k: 'entrada', de: 'athletic', u: -113, v: 88 }, { k: 'entrada', de: 'athletic', u: -57, v: -37 }, { k: 'entrada', de: 'visitante', u: 52, v: 42 }] },
   jogo: { mandante1: [167, 196], mandante2: [70, 96], mandante3: [228, 252], visitante: [-16, 16], tunelMandante: 181, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.6, visitante1: 0.65, visitante2: 0.7, visitante3: 0.65 },
           torcidas: { esquadrao_alvinegro: 'mandante1' } }

@@ -15,7 +15,7 @@ A conta é da sessão dos estádios; o contorno exato, em metros, está em `ferr
 | Amigão (`amigao`) | 177.982 m² | -260 a 179; -223 a 243 | Rua Satumino de Brito, Rua Vigário Calixto, Rua Saulo Correira Meneses, Rua Doutor Romero Borborema de Sousa, Rua Doutor Romero Borborema de Souza | sim |
 | Anacleto Campanella (`anacleto-campanella`) | 42.868 m² | -118 a 119; -90 a 133 | Avenida Walter Thomé | sim |
 | Antonio Accyoly (`antonio-accyoly`) | 42.784 m² | -110 a 110; -84 a 172 | Rua P-25, Rua D-6, Avenida Perimetral, Rua 500A, Rua 500 | sim, pelos portões da prancheta |
-| Arena Castelão (`castelao`) | 221.937 m² | -376 a 246; -197 a 376 | Avenida do Contorno, Avenida Deputado Paulino Rocha, Avenida Alberto Craveiro, Rotatória do Castelão, Túnel Jornalista Demócrito Dummar | não ainda |
+| Arena Castelão (`castelao`) | 221.937 m² | -376 a 246; -197 a 376 | Avenida do Contorno, Avenida Deputado Paulino Rocha, Avenida Alberto Craveiro, Rotatória do Castelão, Túnel Jornalista Demócrito Dummar | sim |
 | Arena Condá (`arena-conda`) | 53.610 m² | -97 a 98; -197 a 82 | Rua Marechal Floriano Peixoto - L, Rua Clevelândia - E, Rua Assis Brasil, Rua Condá - D | sim |
 | Arena Fonte Nova (`arena-fonte-nova`) | 127.992 m² | -188 a 477; -270 a 201 | Avenida Presidente Costa e Silva, Ladeira da Fonte das Pedras, Acesso Avenida Presidente Costa e Silva, Rua Anfrisia Santiago, Rua José Leonidio de Sena | sim, pelos portões da prancheta |
 | Arena Joinville (`arena-joinville`) | 94.513 m² | -181 a 109; -99 a 293 | Rua Inácio Bastos, Rua Curitibanos, Rua Coronel Francisco Gomes, Rua Nacar | sim |
@@ -63,7 +63,7 @@ A conta é da sessão dos estádios; o contorno exato, em metros, está em `ferr
 | Jonas Duarte (`jonas-duarte`) | 46.527 m² | -218 a 101; -104 a 86 | Rua 13, Rua Joel, Avenida Brasil, Rua José Ribeiro Guimarãres | sim |
 | Jorge Ismael de Biasi (`jorge-ismael-de-biasi`) | 34.993 m² | -131 a 129; -74 a 96 | aberto: Rua Francisco Alves do Vale, Avenida Domingos Baraldo, Avenida Cônego Alfredo Reith | sim, pelos portões da prancheta |
 | Junco (`junco`) | 40.495 m² | -135 a 134; -133 a 132 | Rua Antônio Aguiar Carneiro, Rua Monsenhor Domingos Arruda, Rua Doutor Raimundo Lima Neto, Rua Raimundo Parente Albuquerque | sim |
-| Lacerdão (`lacerdao`) | 22.437 m² | -67 a 73; -80 a 106 | Avenida Agamenon Magalhães, Avenida Campos Sales, Rua São Paulo, Avenida Professor José Leão | sim |
+| Lacerdão (`lacerdao`) | 24.690 m² | -71 a 82; -80 a 108 | Avenida Agamenon Magalhães, Avenida Campos Sales, Rua São Paulo, Avenida Professor José Leão | sim |
 | Limeirão (`limeirao`) | 66.851 m² | -178 a 129; -104 a 132 | Rua Belmiro Fanelli | sim |
 | Maião (`maiao`) | 53.881 m² | -88 a 98; -98 a 228 | Avenida Doutor Lauro Lucchesi, Rua Jeremias Alves da Costa, Avenida Professor Luís Carlos Donega, Rua São Vicente de Paula, Rua Floriano Peixoto | sim, pelos portões da prancheta |
 | Mangueirão (`mangueirao`) | 107.730 m² | -184 a 186; -182 a 188 | Via Transmangueirão | sim, pelos portões da prancheta |
@@ -97,5 +97,7 @@ A conta é da sessão dos estádios; o contorno exato, em metros, está em `ferr
 | Arena Pantanal (`arena-pantanal`) | 56.114 m² | -133 a 140; -112 a 108 | rua de serviço | sim |
 | Rei Pelé (`rei-pele`) | 103.080 m² | -124 a 136; -142 a 263 | Rua Coronel Vieira, Avenida Siqueira Campos, Travessa Conselheiro José Franciso Viera, Rua Cabo Reis | sim |
 | Romeirão (`romeirao`) | 46.060 m² | -113 a 102; -74 a 161 | Avenida Castelo Branco, Rua Farias Brito, Avenida Salgueiro, Rua das Flores, Rua Beata Maria de Araújo | sim |
+| Bezerrão (`bezerrao`) | 117.494 m² | -199 a 239; -179 a 222 | Via SCLN, Avenida JK | sim |
+| Serejão (`serejao`) | 52.744 m² | -148 a 146; -117 a 105 | aberto: Via Elmo Serejo | sim |
 
-**O que falta:** o Presidente Vargas e a Vila Belmiro são da sessão dos arredores (já feitos); o Castelão de Fortaleza espera a decisão sobre a imagem de dentro.
+**O que falta:** o Presidente Vargas e a Vila Belmiro são da sessão dos arredores (já feitos).

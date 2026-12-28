@@ -119,9 +119,9 @@ export default {
     { tipo: 'estacionamento', u: -39, v: -48, w: 24, d: 13, cheio: 0.35, cor: '#7b7873' }, { tipo: 'predio', u: 14, v: -66, w: 14, d: 18, h: 5, cor: '#7f786f', cor2: '#d9d5ca' }, { tipo: 'arvores', u: 36, v: -48, w: 28, d: 10, n: 9 }, { tipo: 'piso', pts: [[-50, -55], [22, -55], [22, -59], [-50, -59]], padrao: 'liso', cor: '#84807a' },
     { tipo: 'quadra', u: -19, v: -69, w: 36, d: 20, cor: '#2c6b4c' }, { tipo: 'piscina', u: 5, v: -62, w: 6, d: 4 }, { tipo: 'predio', u: 3, v: -84, w: 24, d: 11, h: 6, cor: '#37425c', cor2: '#d9d5ca', giro: 58 }, { tipo: 'arvores', u: -20, v: -88, w: 30, d: 14, n: 14 }, { tipo: 'arvores', u: -50, v: -42, w: 8, d: 6, n: 2 }, { tipo: 'arvores', u: 166, v: -100, w: 50, d: 60, n: 34 }
   ],
-  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o clube do lado oeste, pelo estacionamento; a casa 2, a rua estreita do leste, no
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a sede do clube, na Rua Conselheiro Galvão (fotos do dono e da rua, 28/12/2026); a casa 2, a rua estreita do leste, no
      meio da arquibancada; a visitante, a ponta sul do leste. Pra sessão dos arredores */
-  entradas: { rumo: 198.1, centro: [-22.869693, -43.337259], meioDoCampo: [-1, 0], pontos: [{ k: 'entrada', de: 'madureira', u: -40, v: -58 }, { k: 'entrada', de: 'madureira', u: -26, v: 54 }, { k: 'entrada', de: 'visitante', u: 34, v: 54 }] },
+  entradas: { rumo: 198.1, centro: [-22.869693, -43.337259], meioDoCampo: [-1, 0], pontos: [{ k: 'entrada', de: 'madureira', u: 76, v: -66 }, { k: 'entrada', de: 'madureira', u: -26, v: 54 }, { k: 'entrada', de: 'visitante', u: 34, v: 54 }] },
   jogo: { mandante1: [78, 103], mandante2: [113, 132], mandante3: [245, 290], visitante: [13, 38], tunelMandante: 270, tunelVisitante: 30, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { ultras_madureira: 'mandante1' } }
