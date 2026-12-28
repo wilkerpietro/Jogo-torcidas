@@ -273,6 +273,12 @@ export default {
     /* o mapa de perto (aproximar_arredores.py, sem pedaços): o mesmo do levantamento, com as casas da 1ª fileira pelo Street
        View — as do mapa e as desenhadas em arredores/estadio-brinco-de-ouro.contornos.json */
     perto: true,
+    /* o mapa no padrão novo (28/12/2026): as quatro ruas coladas no quarteirão, a primeira fileira e a cauda da visitante na
+       Avenida Guarani, pro leste; as duas chegadas dela vieram um pouco pra dentro */
+    limite: [[-176, -168], [-176, 92], [-130, 92], [-112, 108], [-101, 134], [-102, 147], [-60, 145], [96, 145], [116, 146], [138, 150], [156, 146], [180, 128], [192, 94], [222, 90], [226, 50], [206, 36], [166, 32], [152, 20], [150, -84], [238, -88], [238, -150], [180, -166], [150, -168]],
+    quadro: { u0: -178, u1: 240, v0: -170, v1: 156 },
+    marcasEm: { 3: [206, -110], 4: [217, -114] },
+    lotesSo: [[[0, 0], [1, 0], [1, 1]]],
     reservas: [TERRENO_DO_CLUBE, QUADRA_DO_POSTO],
     pisos: [
       /* a praça do gol sul, da Av. Imperatriz até o calçadão */
