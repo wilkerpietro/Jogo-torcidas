@@ -12,6 +12,8 @@
 - Na câmera de cima, o que sobe reto na arquibancada lateral vira um risco só: por isso os fogos saem inclinados pro campo, e o vento leva a fumaça pro gramado, sem tapar a torcida nem a faixa.
 - Bancada pra ver e mexer: `ferramentas/pirotecnia/bancada.html` (`?noite=0`, `?vista=cima`).
 
+- **Encostada na arquibancada** (o dono: "deixe a pirotecnia mais próxima à arquibancada"): 40 px do alambrado na cena de cima (eram 60) e 1,3 m da parede no estádio em 3D (`estadio-por-dentro-3d.md`).
+
 **As faixas**: nenhuma arte mudou. Em volta da faixa principal vão as outras artes da mesma torcida, emendadas e da mesma altura, com a bandeira no meio, até encher a parte dela do setor. As emendadas são só desenho: a
 que se toma continua sendo a principal, e as outras saem do alambrado junto com ela.
 
