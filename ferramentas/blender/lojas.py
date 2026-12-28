@@ -54,6 +54,42 @@ M['ladrilho'] = MAT('ladrilho', 'ladrilho', CLARO, 0.6 if LOJA != 'banco' else 0
 M['parede_l'] = MAT('parede_l', 'reboco', PAREDE, 2.5); M['topo_l'] = MAT('topo_l', None, tuple(min(1, c * 0.55 + 0.4) for c in PAREDE)); M['vitrine'] = MAT('vitrine', None, (0.42, 0.62, 0.70), rug=0.1)
 M['prod'] = [MAT('prod%d' % i, None, c, rug=0.6) for i, c in enumerate([(0.80, 0.12, 0.10), (0.95, 0.72, 0.10), (0.12, 0.42, 0.22), (0.14, 0.28, 0.62), (0.92, 0.90, 0.86), (0.90, 0.42, 0.10), (0.42, 0.20, 0.42), (0.55, 0.34, 0.18)])]
 M['caixote'] = MAT('caixote', None, (0.55, 0.40, 0.25), rug=1.0); M['aco'] = MAT('aco', None, (0.42, 0.44, 0.47), rug=0.4, metal=0.5); M['joia'] = MAT('joia', None, (0.85, 0.66, 0.25), rug=0.2, metal=0.6); M['veludo'] = MAT('veludo', None, (0.10, 0.10, 0.22))
+
+# a joalheria e o banco (dono, 28/12/2026: as três versões estavam parecidas demais): cada versão é outra loja, no mesmo lugar dos mesmos móveis
+def ladrilhos(nome, cores, n=2, junta=2, lado=64):
+    """o piso de n × n peças, cada uma com a sua cor, e a junta escura"""
+    a = B.np.zeros((n * lado, n * lado, 3), B.np.float32)
+    for i in range(n):
+        for j in range(n): a[i * lado:(i + 1) * lado, j * lado:(j + 1) * lado] = cores[(i + j) % len(cores)]
+    for k in range(n): a[k * lado:k * lado + junta] *= 0.7; a[:, k * lado:k * lado + junta] *= 0.7
+    T[nome] = B._img(nome, a)
+def tabuas(nome, tom):
+    a = B.np.zeros((256, 256, 3), B.np.float32); g = B.np.random.default_rng(SEM)
+    for i in range(8):
+        v = 0.8 + 0.2 * g.random(); fio = g.random((32, 1)) * 0.12; a[i * 32:i * 32 + 32] = (v - fio)[..., None] * B.np.array(tom); a[i * 32:i * 32 + 2] *= 0.5; q = int(g.integers(0, 250)); a[i * 32:i * 32 + 32, q:q + 2] *= 0.5
+    T[nome] = B._img(nome, a)
+ESTILO = None
+if LOJA == 'joalheria':
+    # a: a joalheria antiga, de madeira e tapete vermelho · b: a de shopping, preto e branco · c: a do "compro ouro" do bairro, amarela e verde
+    ESTILO = [dict(par=(0.36, 0.16, 0.12), topo=(0.50, 0.30, 0.20), tapete=(0.55, 0.06, 0.08), movel=(0.40, 0.20, 0.10), fundo=(0.10, 0.09, 0.22), peca=(0.92, 0.90, 0.86), toldo=[(0.45, 0.05, 0.08)]),
+              dict(par=(0.10, 0.10, 0.11), topo=(0.12, 0.12, 0.13), tapete=(0.10, 0.42, 0.46), movel=(0.90, 0.90, 0.92), fundo=(0.10, 0.42, 0.46), peca=(0.06, 0.06, 0.07), toldo=[(0.05, 0.05, 0.06)]),
+              dict(par=(0.90, 0.66, 0.12), topo=(0.92, 0.66, 0.10), tapete=(0.10, 0.36, 0.20), movel=(0.10, 0.36, 0.22), fundo=(0.88, 0.84, 0.72), peca=(0.60, 0.08, 0.08), toldo=[(0.92, 0.68, 0.08), (0.92, 0.92, 0.90)])][N]
+    if N == 0: tabuas('piso_l', (0.80, 0.55, 0.34)); PISO = 1.6
+    elif N == 1: ladrilhos('piso_l', [(0.88, 0.88, 0.88), (0.42, 0.43, 0.46)]); PISO = 1.5
+    else: ladrilhos('piso_l', [(0.72, 0.36, 0.22), (0.80, 0.46, 0.30)]); PISO = 0.8
+elif LOJA == 'banco':
+    # a: a agência antiga, de mármore e azul · b: a agência nova, cinza-escura e laranja, com sofás · c: o posto de atendimento do bairro, verde, com bancos de madeira
+    ESTILO = [dict(par=(0.62, 0.66, 0.72), topo=(0.72, 0.74, 0.78), tapete=(0.10, 0.22, 0.50), movel=(0.40, 0.24, 0.14), fundo=(0.10, 0.22, 0.50), peca=(0.9, 0.9, 0.9), toldo=[(0.08, 0.20, 0.50)]),
+              dict(par=(0.90, 0.36, 0.06), topo=(0.92, 0.38, 0.06), tapete=(0.90, 0.36, 0.06), movel=(0.92, 0.92, 0.92), fundo=(0.90, 0.36, 0.06), peca=(0.9, 0.9, 0.9), toldo=[(0.12, 0.12, 0.13)]),
+              dict(par=(0.16, 0.40, 0.24), topo=(0.18, 0.42, 0.26), tapete=(0.55, 0.12, 0.10), movel=(0.62, 0.42, 0.24), fundo=(0.12, 0.38, 0.22), peca=(0.9, 0.9, 0.9), toldo=[(0.12, 0.42, 0.24), (0.92, 0.92, 0.90)])][N]
+    if N == 0: ladrilhos('piso_l', [(0.88, 0.83, 0.73), (0.78, 0.70, 0.58)]); PISO = 2.0
+    elif N == 1: ladrilhos('piso_l', [(0.30, 0.31, 0.34), (0.34, 0.35, 0.38)]); PISO = 2.4
+    else: ladrilhos('piso_l', [(0.86, 0.82, 0.66), (0.44, 0.62, 0.50)]); PISO = 0.9
+if ESTILO:
+    M['ladrilho'] = MAT('piso_cl', 'piso_l', (1, 1, 1), PISO); M['ladrilho_f'] = MAT('piso_fundo', 'ladrilho', [(0.62, 0.56, 0.48), (0.56, 0.58, 0.62), (0.66, 0.60, 0.46)][N], 0.4)
+    M['parede_l'] = MAT('parede_e', 'reboco', ESTILO['par'], 2.5)
+    for k in ('topo', 'tapete', 'movel', 'fundo', 'peca'): M[{'topo': 'topo_l'}.get(k, 'e_' + k)] = MAT('e_' + k, None, ESTILO[k])
+    M['toldos'] = [MAT('toldo%d' % i, None, c) for i, c in enumerate(ESTILO['toldo'])]
 ESP = 12
 def parede(x0, y0, x1, y1, h=HP): movel(x0, y0, x1, y1, h, 'parede_l', 'topo_l')
 def par_x(y, x0, x1, vaos=(), vidro=False, esp=ESP):
@@ -129,7 +165,9 @@ def van(x, y, cor):
 X0, Y0, X1, Y1 = FICHA['predio']; G = FICHA['guia']; TA, TB = FICHA['trans']; OUT = 14 * PX
 G2 = G + 8.6 * PX                                            # a guia do outro lado
 ret(-OUT, -OUT, 1536 + OUT, 1024 + OUT, 0.0, 'asfalto')
-def calcada(x0, y0, x1, y1): cx(x0, y0, x1, y1, 0, HC, 'meiofio', mats={'topo': M['calcada']}); K.piso([(m(x0), Y(m(y0))), (m(x1), Y(m(y0))), (m(x1), Y(m(y1))), (m(x0), Y(m(y1)))], HC)
+CALCADA = ['calcada', 'intertravado', 'mosaico_c'][N] if ESTILO else 'calcada'          # (cada versão num bairro: cimento, bloquete, pedra em xadrez)
+if CALCADA == 'mosaico_c': ladrilhos('mosaico_c', [(0.74, 0.72, 0.68), (0.50, 0.49, 0.47)], 4, 3); M['mosaico_c'] = MAT('mosaico_c', 'mosaico_c', (1, 1, 1), 1.6)
+def calcada(x0, y0, x1, y1): cx(x0, y0, x1, y1, 0, HC, 'meiofio', mats={'topo': M[CALCADA]}); K.piso([(m(x0), Y(m(y0))), (m(x1), Y(m(y0))), (m(x1), Y(m(y1))), (m(x0), Y(m(y1)))], HC)
 calcada(-OUT, -OUT, TA, G); calcada(TB, -OUT, 1536 + OUT, G); calcada(-OUT, G2, 1536 + OUT, 1024 + OUT)
 meio = (G + G2) / 2
 for i in range(-10, 60):
@@ -167,7 +205,10 @@ def casca(porta, vidro=True, vaos_leste=()):
     par_x(Y0 + e, X0, X1); par_y(X0 + e, Y0, Y1); par_y(X1 - e, Y0, Y1, vaos_leste); par_x(Y1 - e, dx0, dx1, [porta], vidro)
     ret(porta[0], Y1 - ESP, porta[1], Y1 + 0.5 * PX, HC + 0.012, 'ferro')                                      # o capacho
     for x, r in ((porta[0], PI / 2 - 0.15), (porta[1], PI / 2 + 0.15)): folha(x, Y1 - ESP, r, m(porta[1] - porta[0]) / 2, 'vitrine')
-    cx(X0 - 4, Y1, X1 + 4, Y1 + 0.35 * PX, HC + HP - 0.1, HC + HP, ['lona_az', 'lona_vm', 'lona_vd'][N]) if LOJA not in ('joalheria',) else None      # o toldo recolhido
+    if not ESTILO: cx(X0 - 4, Y1, X1 + 4, Y1 + 0.35 * PX, HC + HP - 0.1, HC + HP, ['lona_az', 'lona_vm', 'lona_vd'][N])      # o toldo recolhido
+    else:
+        n = 1 if len(M['toldos']) == 1 else 2 * int((X1 - X0) / (0.9 * PX)) // 2 + 1; w = (X1 - X0 + 8) / n
+        for i in range(n): cx(X0 - 4 + i * w, Y1, X0 - 4 + (i + 1) * w, Y1 + 0.5 * PX, HC + HP - 0.1, HC + HP, 'preto', mats={'topo': M['toldos'][i % len(M['toldos'])]})
 
 if LOJA == 'roupas':
     casca((885, 965))
@@ -227,31 +268,57 @@ elif LOJA == 'joalheria':
     casca((745, 797))
     ret(dx0, dy0, dx1, 384, HC + 0.014, 'ladrilho_f'); par_x(390, dx0, dx1, [(816, 866)]); par_y(766, dy0, 390, [(328, 374)], esp=9)
     cofre(dx0 + 3, dy0 + 2, dx0 + 38, dy0 + 40); mesa(dx0 + 6, 354, dx0 + 60, 380); mesa(796, dy0 + 2, 850, dy0 + 26); movel(dx1 - 14, 300, dx1, 372, 1.3, 'madeira'); folha(816, 390, PI / 2); cadeira(822, dy0 + 40, PI)
-    movel(dx0, 447, 822, 471, 1.0, 'veludo', 'vidro_cl'); computador(730, 458, PI, 1.0); movel(dx0, 398, 790, 408, 1.4, 'madeira', 'balcao')
+    movel(dx0, 447, 822, 471, 1.0, 'e_movel'); cx(dx0 + 4, 455, 716, 468, HC + 1.0, HC + 1.02, 'e_fundo'); [K.cilindro(m(670 + k * 9), Y(m(461.5)), HC + 1.02, 0.06, 0.04, M['joia'], lados=8) for k in range(5)]; computador(730, 458, PI, 1.0); movel(dx0, 398, 790, 408, 1.4, 'e_movel'); [cx(dx0 + 4 + k * 16, 400, dx0 + 14 + k * 16, 406, HC + 1.4, HC + 1.44, 'joia' if k % 2 else 'e_fundo') for k in range(7)]
     def joias(x0, y0, x1, y1):
         """a vitrine: a caixa de madeira, o veludo e as peças"""
-        movel(x0, y0, x1, y1, 0.95, 'balcao'); cx(x0 + 3, y0 + 3, x1 - 3, y1 - 3, HC + 0.95, HC + 0.97, 'veludo'); deitado = x1 - x0 > y1 - y0; n = int(max(x1 - x0, y1 - y0) / 13)
+        movel(x0, y0, x1, y1, 0.95, 'e_movel'); cx(x0 + 3, y0 + 3, x1 - 3, y1 - 3, HC + 0.95, HC + 0.97, 'e_fundo'); deitado = x1 - x0 > y1 - y0; n = int(max(x1 - x0, y1 - y0) / 13)
         for i in range(n):
             for j in range(2):
-                a, b = (x0 + 8 + i * 13, y0 + 7 + j * 10) if deitado else (x0 + 8 + j * 11, y0 + 8 + i * 13); cx(a - 3.4, b - 3.4, a + 3.4, b + 3.4, HC + 0.97, HC + 1.0, rnd.choice(['branco', 'branco', 'lona_vm'])); K.cilindro(m(a), Y(m(b)), HC + 1.0, 0.055, 0.04, M[rnd.choice(['joia', 'joia', 'aluminio'])], lados=8)
+                a, b = (x0 + 8 + i * 13, y0 + 7 + j * 10) if deitado else (x0 + 8 + j * 11, y0 + 8 + i * 13); cx(a - 3.4, b - 3.4, a + 3.4, b + 3.4, HC + 0.97, HC + 1.0, 'e_peca'); K.cilindro(m(a), Y(m(b)), HC + 1.0, 0.055, 0.04, M[rnd.choice(['joia', 'joia', 'aluminio'])], lados=8)
     joias(700, 500, 729, 627); joias(812, 500, 841, 627); joias(674, 652, 737, 674); joias(806, 652, 868, 674)
-    for x in (dx0, dx1 - 8): movel(x, 500, x + 8, 627, 1.4, 'madeira', 'joia')
-    ret(752, 480, 790, 660, HC + 0.014, 'lona_vm'); planta(860, 484)
+    for x in (dx0, dx1 - 8): movel(x, 500, x + 8, 627, 1.4, 'e_movel', ['joia', 'aluminio', 'joia'][N])
+    if N == 0:                                                         # a passadeira vermelha, com a barra dourada
+        ret(750, 478, 792, 668, HC + 0.013, 'joia'); ret(753, 481, 789, 665, HC + 0.015, 'e_tapete'); planta(860, 484)
+    elif N == 1:                                                       # o tapete redondo e o vidro do balcão
+        for r, mat in ((0.68, 'aluminio'), (0.62, 'e_tapete'), (0.34, 'branco'), (0.28, 'e_tapete')): K.cilindro(m(770), Y(m(565)), HC + 0.012 + (0.68 - r) * 0.02, r, 0.004, M[mat], lados=28)
+        for x in (668, 866): K.cilindro(m(x), Y(m(486)), HC, 0.16, 0.9, M['branco'], lados=14); K.cilindro(m(x), Y(m(486)), HC + 0.9, 0.1, 0.05, M['joia'], lados=10)
+    else:                                                              # o capacho verde, a grade no balcão e a balança do "compro ouro"
+        ret(748, 634, 794, 668, HC + 0.015, 'e_tapete'); [cx(dx0 + 6 + k * 12, 468, dx0 + 8 + k * 12, 471, HC + 1.0, HC + 1.5, 'ferro') for k in range(13)]; cx(dx0, 468, 822, 471, HC + 1.46, HC + 1.5, 'ferro')
+        cx(772, 452, 792, 466, HC + 1.0, HC + 1.08, 'aluminio'); K.cilindro(m(782), Y(m(459)), HC + 1.08, 0.13, 0.03, M['joia'], lados=12); planta(860, 484); planta(672, 486)
 else:
     casca((715, 790))
     ret(dx0, dy0, dx1, 480, HC + 0.014, 'ladrilho_f'); par_x(425, dx0, dx1, [(706, 744), (760, 796), (884, 928)], esp=10); par_y(751, dy0, 430, esp=10); par_y(803, dy0, 430, esp=10)
     movel(dx0, 318, dx0 + 20, 392, 1.4, 'madeira'); mesa(622, 354, 696, 388); cadeira(660, 338, PI); cadeira(645, 404); cadeira(676, 404); planta(735, 318); folha(706, 425, PI / 2)
     cofre(820, 320, 876, 394, 1.5); movel(930, dy0, dx1, dy0 + 24, 1.2, 'aco'); [cx(934 + k * 9, dy0 + 3, 941 + k * 9, dy0 + 20, HC + 1.2, HC + 1.24, 'joia') for k in range(3)]; folha(884, 425, PI / 2 + 0.6, 1.2, 'aco'); movel(762, dy0, 794, dy0 + 14, 1.4, 'aco')
-    par_x(483, dx0, 917, esp=10); par_y(912, 483, 553, [(490, 530)], esp=10); movel(dx0, 538, 907, 552, 1.05, 'balcao', 'granito')
+    par_x(483, dx0, 917, esp=10); par_y(912, 483, 553, [(490, 530)], esp=10); movel(dx0, 538, 907, 552, 1.05, 'e_movel', ['granito', 'branco', 'e_movel'][N])
     for x in (610, 688, 766, 843): computador(x, 540, PI, 1.05); cadeira(x, 512, PI); cx(x + 38, 526, x + 41, 556, HC, HC + 1.5, 'vitrine')
     cx(dx0, 550, 907, 553, HC + 1.05, HC + 1.5, 'vitrine')
-    for y in (593, 637, 681): movel(dx0, y, dx0 + 23, y + 31, 1.45, ['lona_az', 'lona_vm', 'laranja'][N], 'branco'); cx(dx0 + 12, y + 6, dx0 + 20, y + 25, HC + 1.45, HC + 1.47, 'preto')
+    for y in (593, 637, 681): movel(dx0, y, dx0 + 23, y + 31, 1.45, 'e_fundo', ['branco', 'preto', 'e_fundo'][N]); cx(dx0 + 12, y + 6, dx0 + 20, y + 25, HC + 1.45, HC + 1.47, ['preto', 'vitrine', 'branco'][N])
     for i, x in enumerate((672, 717, 762, 806)):
         K.cilindro(m(x), Y(m(607)), HC, 0.16, 0.04, M['ferro'], lados=10); K.cilindro(m(x), Y(m(607)), HC, 0.035, 0.95, M['aluminio'], lados=6)
-        if i: K.tubo((m(x - 45), Y(m(607)), HC + 0.9), (m(x), Y(m(607)), HC + 0.9), 0.02, M['lona_az'], 4)
+        if i: K.tubo((m(x - 45), Y(m(607)), HC + 0.9), (m(x), Y(m(607)), HC + 0.9), 0.02, M['e_tapete'], 5)
     def longarina(x, y, n, rumo):
-        for k in range(n): Q = Quadro(K, m(x), Y(m(y)), rumo, HC).sub(k * 0.52, 0); Q.caixa(0.24, 0, 0.4, 0.46, 0.42, 0.07, M[['lona_az', 'preto', 'lona_vd'][N]]); Q.caixa(0.24, -0.2, 0.45, 0.46, 0.06, 0.4, M[['lona_az', 'preto', 'lona_vd'][N]])
-    longarina(845, 668, 5, 0.0); bloq(843, 656, 934, 680, 0.8); longarina(845, 720, 5, 0.0); bloq(843, 712, 934, 728, 0.8); longarina(958, 686, 5, PI / 2); bloq(948, 593, dx1, 686, 0.8); planta(585, 575); planta(955, 712)
+        for k in range(n): Q = Quadro(K, m(x), Y(m(y)), rumo, HC).sub(k * 0.52, 0); Q.caixa(0.24, 0, 0.4, 0.46, 0.42, 0.07, M['e_fundo']); Q.caixa(0.24, -0.2, 0.45, 0.46, 0.06, 0.4, M['e_fundo'])
+    for x0, y0, x1, y1 in ((843, 656, 934, 680), (843, 712, 934, 728), (948, 593, dx1, 686)): bloq(x0, y0, x1, y1, 0.8)
+    if N == 0:                                                         # as cadeiras em fila, o tapete azul e as colunas de mármore
+        longarina(845, 668, 5, 0.0); longarina(845, 720, 5, 0.0); longarina(958, 686, 5, PI / 2); planta(585, 575); planta(955, 712)
+        ret(716, 622, 789, 722, HC + 0.013, 'joia'); ret(719, 625, 786, 722, HC + 0.015, 'e_tapete')
+    elif N == 1:                                                       # os sofás brancos de encosto laranja, a mesa de vidro e a faixa no piso
+        def sofa(x0, y0, x1, y1, enc, n):
+            cx(x0, y0, x1, y1, HC, HC + 0.42, 'branco'); e = 5; q = {'n': (x0, y0, x1, y0 + e), 's': (x0, y1 - e, x1, y1), 'l': (x1 - e, y0, x1, y1)}[enc]; cx(*q, HC, HC + 0.8, 'e_fundo')
+            for i in range(1, n):
+                if enc == 'l': y = y0 + (y1 - y0) * i / n; cx(x0, y - 0.6, x1 - e, y + 0.6, HC + 0.42, HC + 0.43, 'ferro')
+                else: x = x0 + (x1 - x0) * i / n; cx(x - 0.6, y0, x + 0.6, y1, HC + 0.42, HC + 0.43, 'ferro')
+        sofa(845, 657, 933, 679, 'n', 3); sofa(845, 712, 933, 728, 's', 3); sofa(949, 594, dx1 - 1, 685, 'l', 3)
+        for x in (870, 908): K.cilindro(m(x), Y(m(695)), HC + 0.013, 0.28, 0.006, M['e_tapete'], lados=20)
+        ret(dx0, 566, 907, 572, HC + 0.013, 'e_tapete'); ret(749, 572, 755, 728, HC + 0.013, 'e_tapete'); planta(585, 578, 0.36); planta(955, 712, 0.36)
+    else:                                                              # os bancos compridos de madeira, a divisória e o cartaz no chão da fila
+        for y0, y1 in ((657, 679), (712, 728)):
+            for i in range(3): h = (y1 - y0) / 3; cx(845, y0 + i * h + 1, 933, y0 + (i + 1) * h - 1, HC + 0.4, HC + 0.46, 'e_movel')
+            [cx(x, y0, x + 3, y1, HC, HC + 0.4, 'ferro') for x in (852, 887, 922)]
+        for i in range(3): w = (dx1 - 950) / 3; cx(949 + i * w + 1, 594, 949 + (i + 1) * w - 1, 685, HC + 0.4, HC + 0.46, 'e_movel')
+        for x in (672, 717, 762, 806): ret(x - 14, 578, x + 14, 584, HC + 0.013, 'e_tapete')
+        ret(716, 690, 789, 722, HC + 0.013, 'e_tapete'); [K.cilindro(m(x), Y(m(y)), HC, 0.2, 0.35, M['tijolo'], lados=10) for x, y in ((585, 577), (955, 712))]; planta(585, 577, 0.24); planta(955, 712, 0.24)
 
 # ---------------------------------------------------------------------
 ob = K.terminar('assalto_' + LOJA); anda, alt, pis = B.grades(K)
