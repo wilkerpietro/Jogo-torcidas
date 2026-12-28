@@ -48,12 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=84edfa1f04';
-import { criarMotor } from './movimentos3d.js?v=84edfa1f04';
-import { GLTFLoader } from './GLTFLoader.js?v=84edfa1f04';
-import { ondasDe } from './ondas3d.js?v=84edfa1f04';
-import { DRACOLoader } from './DRACOLoader.js?v=84edfa1f04';
-import { CENAS } from '../dados/cenas_blender.js?v=84edfa1f04';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=dd907bc762';
+import { criarMotor } from './movimentos3d.js?v=dd907bc762';
+import { GLTFLoader } from './GLTFLoader.js?v=dd907bc762';
+import { ondasDe } from './ondas3d.js?v=dd907bc762';
+import { DRACOLoader } from './DRACOLoader.js?v=dd907bc762';
+import { CENAS } from '../dados/cenas_blender.js?v=dd907bc762';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -583,7 +583,7 @@ function emPedacos(raiz) {
   }
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=84edfa1f04');
+  const mod = await import('../dados/' + F.modelo + '?v=dd907bc762');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1114,7 +1114,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=84edfa1f04', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=dd907bc762', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1232,7 +1232,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=84edfa1f04&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=dd907bc762&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -1276,3 +1276,5 @@ TO.jogo3d.palcoDe = (local, config) => {
 TO.jogo3d.briga3d = { pronto, placa, get palco() { return palco; } };
 /* (as cenas do Blender entram já: a pista é local do jogo, e o 2D também abre nela) */
 registrarCenas();
+/* (pra outro palco usar o mesmo modo sem placa: o estádio por dentro, `estadio3d.js`. Importar com o mesmo `?v=` do jogo, senão carrega outra cópia) */
+export { placa, PROC, CEU, LUZ, luzDoCeu, deProcessador, emPedacos };
