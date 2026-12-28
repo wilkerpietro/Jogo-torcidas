@@ -1,4 +1,4 @@
-## Presidente Vargas no padrão novo dos arredores: o passo 1, pelo satélite (25/12/2026)
+## Presidente Vargas no padrão novo dos arredores: o satélite e as fotos da rua (25 a 28/12/2026)
 
 **O pedido.** "Agora os arredores são somente próximos ao estádio nas ruas imediatamente próximas", com o contorno e a cauda da Vila Belmiro como "o padrão
 que eu quero pros demais", e "primeiro o formato das casas". O PV é o primeiro da fila.
@@ -17,9 +17,12 @@ que eu quero pros demais", e "primeiro o formato das casas". O PV é o primeiro 
 - **O chão**: as calçadas dos dois lados, a pintura (PEDESTRE, ESCOLA, setas, faixas, as proibições em amarelo), a praça do sul e as palmeiras, do satélite de 7 cm.
 - **No cardápio**: o telhado do **lote torto** (`telhado.giro`): a frente da casa segue a calçada e o telhado segue o lote. As quadras da Marechal Deodoro são assim.
 
-**Estimado, até as fotos da rua**: a altura das casas, as cores das paredes, os pisos das calçadas e o lugar dos postes. As casas ainda estão sem janela, porta e muro.
+**As fotos da rua (28/12)**: 78 panoramas de 2022 a 2024, amarrados numa rede só (erro do meio de 0,07 grau) e presos no satélite. As casas ganharam altura, cor, janela, planta, muro e
+portão, e a calçada, o piso de cada trecho, os postes e a fiação. Letreiro sai genérico e mural sai com desenho nosso.
+
+**A divisão**: o quarteirão do estádio passou pra sessão dos estádios (`arredores-divisao-quarteirao.md`).
 
 **Conferido**: a cena assa com 0 falha e "caminho até o portão: todos". No jogo (`testar_cena.mjs`), 0 com falha: entraram 20 de 20 da casa e 54 de 55 da visitante. A Vila
 Belmiro e o Brinco de Ouro dão a mesma conferência de antes do telhado novo. Na cena de dentro, as ruas e os prédios do fundo andaram os mesmos 2,85 m.
 
-**Falta**: os passos 2 a 7 pelas fotos do Street View (a cota do dia acabou) e as duas rodadas de foto contra jogo.
+**Falta**: as duas rodadas de foto contra jogo das casas do outro lado das ruas.
