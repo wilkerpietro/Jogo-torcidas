@@ -17527,3 +17527,18 @@ O dono: "Juntar as cenas novas". O ramo da luta inteiro (bar, subsede, sede, tre
 Duas pontas, medida de novo com as cenas novas: 28 vitórias, 29 empates e 13 derrotas em 70.
 
 **Continua em 2D:** CT, casa de piscina, festa e estádio por dentro; o assalto é visto de cima, sobre a foto do cenário 3D.
+
+### A estrada medida e a joalheria e o banco diferenciados (dono, 28/12/2026)
+
+O dono: "pode mexer os dois pontos em aberto".
+
+**A emboscada na estrada não mudou.** A suspeita de que era dura demais não se confirmou: 20 contra 20, forças iguais, 54 elencos, jogando mais ou menos (bate, chama, joga bomba), a gente vence 91 de 162 (56%; a 33, b 34 e c 24 em 54), contra 30 em 54 (55%) no posto A nos mesmos elencos. Os 2 em 39 de antes eram só com "pra cima", sem chamar nem jogar bomba: quem não comanda perde, e isso fica. A pista da favela (c) é a mais dura das três.
+
+**A joalheria e o banco** (`ESTILO` em `lojas.py`): cada versão é outra loja. Os móveis ficam nos mesmos retângulos, porque os baixos contam no olhar de quem vigia; a máscara não mudou.
+
+| Loja | a | b | c |
+| --- | --- | --- | --- |
+| Joalheria | antiga: tábua, vinho, passadeira vermelha | de shopping: xadrez claro, branco e turquesa, tapete redondo | "compro ouro" do bairro: amarela e verde, piso de barro, grade no balcão e balança |
+| Banco | antigo: mármore bege, azul, cadeiras em fila | novo: cinza-escuro e laranja, sofás | do bairro: piso xadrez verde, bancos de madeira |
+
+O toldo e a calçada também mudam de uma versão pra outra.
