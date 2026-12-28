@@ -25,13 +25,7 @@ Levantamento pedido pela sessão principal. A conversa foi relida desde 25/12, e
 
 - **O estádio por dentro em 3D**: `cenario3d/js/estadio3d.js`. O pedido `estadio_por_dentro_3d.patch` **não aplica mais** depois da última junção (o `jogo2d.js` mudou em volta). É uma importação só; refaço junto com o modo sem placa.
 - **A pirotecnia e as faixas emendadas**: no ramo do motor, não no do jogo.
-- **Umas 47 das 281 peças que nenhuma cena usa** (busca pelo nome, fora da oficina):
-  - veículos: `van`, `micro`, `caminhao`, `choque_onibus`, `viatura_hatch`;
-  - estádio: `placar_eletronico`, `placa_arquibancada`, `placa_bilheteria`, `placa_entrada`, `placa_saida`, `placa_imprensa`, `placa_socios`, `placa_portao_1` a `8`, `torre_luz`, `torre_concreto`, `torre_trelica`, `cobertura_banco`,
-    `divisoria_setor`, `corrimao`, `rede_protecao`, `quebra_onda`, `alambrado_barra`;
-  - cadeiras: `assento_baixo`, `cadeira_recolhivel_fechada` e as versões de perto (as `_leve` da concha e da recolhível estão em uso);
-  - fachada e calçada: `toldo_lona`, `marquise_telha`, `braco_luz`, `mesa_bistro`, `bicicletario_baixo`, `arvore_gola`, `arvore_ripas`, `bambus`, `moita_florida`;
-  - praia e torcida: `chuveirao`, `posto_salva` (trocado pelo de alvenaria), `sinalizador`, `bandeira_estampa`.
+- **73 das 281 peças que nenhuma cena usa**: a lista medida está em `feito-modelos.md` (a conta anterior, de umas 47, era por busca de nome e estava errada).
 - **`grade_janela`** existe e aparece no código, mas nenhuma cena assada tem.
 - **Pedidos velhos** em `ferramentas/modelos/pedidos/`: `viatura_na_briga.patch` e `cenas_com_variante.patch` já foram incorporados e podem ser apagados.
 - Só no rascunho: vídeo da pirotecnia e fotos de conferência. Nada que falte guardar. Nenhum arquivo por enviar.
@@ -60,3 +54,9 @@ Levantamento pedido pela sessão principal. A conversa foi relida desde 25/12, e
 2. Montar o estádio enquanto a tela de antes do jogo está aberta.
 3. Refazer o pedido de uma linha pro motor.
 4. Depois: a noite, o público previsto e as festas em 3D dentro do estádio.
+
+## Atualização, 21:24 UTC
+
+- O **modo sem placa do estádio por dentro está pronto** (números em `estadio-por-dentro-3d.md`): de 15 a 22 quadros por segundo na vista principal dos três estádios mais pesados. Os itens que o davam como pendente, em 1, 3, 5 e 6, ficam
+  resolvidos, menos a vista junto da torcida, o girar da câmera e a espera de 5 s.
+- O `estadio_por_dentro_3d.patch` foi refeito e aplica no ramo do jogo de agora. Os dois pedidos velhos foram apagados.
