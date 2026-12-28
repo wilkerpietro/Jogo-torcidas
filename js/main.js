@@ -12901,6 +12901,10 @@
       m.config.local = local; m.tres = false; m.renderizador = null;
       if(P3.falhou) P3.falhou();
     }
+    /* A CENA QUE SÓ EXISTE EM 3D (a praia e o metrô, 28/12/2026): sem o palco, a de cima não tem foto dela mesma e abria num
+       fundo cinza; vale a primeira variação do Blender, que tem a foto e o chão */
+    { const D0 = (TO.dados.cenas || {})[local], Da = (TO.dados.cenas || {})[local + '-a'];
+      if(D0 && Da && Da.blender && !(TO.dados.cenasFoto || {})[local] && /^bairro-/.test(local)) m.config.local = local + '-a'; }
     /* (a briga da rua livre que não montou na cidade cai na rua da foto) */
     if(local === 'rua-livre'){ m.config.local = 'rua'; return montarCena(m); }
     const em3d = !!o.briga3d && /^rua(-media|-nobre)?$/.test(local)

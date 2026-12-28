@@ -6080,6 +6080,11 @@ TO.feed = (function(){
     const c = String((b && b.classe) || '');
     const grupo = c === 'Nobre' ? 'nobre' : c === 'Classe Média' ? 'media' : c ? 'popular' : null;
     const C = (TO.dados && TO.dados.cenas) || {};
+    /* A PRAIA E O METRÔ (28/12/2026): numa cidade de praia, um bairro em cada três faz a reunião na areia; numa que tem metrô, outro terço
+       junta a turma na estação. As duas só existem em 3D (as variações entram com o palco): sem ele, a cena de sempre */
+    const cd = M().cidade(cid) || {}, terco = TO.mapa.hash(`cenaPraiaMetro|${cid}|${bid}`) % 3;
+    if(terco === 0 && tipo === 'praca' && cd.temPraia && C['bairro-praia-a']) return 'bairro-praia';
+    if(terco === 1 && tipo !== 'jogo' && cd.temMetro && C['bairro-metro-a']) return 'bairro-metro';
     const lista = grupo ? CENAS_POR_CLASSE[grupo][tipo].filter(id => C[id]) : [];
     if(!lista.length) return CENA_BAIRRO[tipo];
     return lista[TO.mapa.hash(`cenaBairro|${cid}|${bid}`) % lista.length];
@@ -6903,6 +6908,8 @@ TO.feed = (function(){
     'bairro-n2':'no corredor comercial',
     'bairro-n3':'no campo society',
     'bairro-n3-bar':'no barzinho do society',
+    'bairro-praia':'na praia',
+    'bairro-metro':'na estação do metrô',
     'emb-posto':'no posto', 'emb-onibus':'na estrada',
     'casa-piscina':'na casa de piscina', 'praca-reuniao':'na praça'
   };

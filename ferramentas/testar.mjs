@@ -313,6 +313,8 @@ const PORTAS = {
   'bairro: atacamos a praça': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'praca', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: true }),
   'bairro: atacamos no jogo': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'jogo', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: true }),
   'bairro: vieram na bobeira': x => TO.tela.abrirBrigaBairro({ rival: x.riv, cid: x.cid, tipo: 'bobeira', bairroId: x.bairro.id, bairro: x.bairro.nome, atacamos: false }),
+  'briga na praia': x => TO.tela.abrirAcaoEmCena({ cena: 'bairro-praia', acao: 'atacar', alvo: { tipo: 'caravana', torcidaId: x.riv, nome: x.nome }, efetivoRival: 14 }, 14),
+  'briga no metrô': x => TO.tela.abrirAcaoEmCena({ cena: 'bairro-metro', acao: 'atacar', alvo: { tipo: 'caravana', torcidaId: x.riv, nome: x.nome }, efetivoRival: 14 }, 14),
   'ataque ao bar deles': x => TO.tela.abrirAcaoEmCena({ cena: 'bar', acao: 'atacar', alvo: { tipo: 'bar', torcidaId: x.riv, nome: x.nome }, efetivoRival: 18 }, 20),
   'ataque à subsede deles': x => TO.tela.abrirAcaoEmCena({ cena: 'subsede', acao: 'atacar', alvo: { tipo: 'subsede', torcidaId: x.riv, nome: x.nome }, efetivoRival: 14 }, 16),
   'a sede invadida': x => { const E = TO.estado.E; TO.patrimonio.faixasDe(E).tomadas.push({ de: x.riv, nome: x.nome, variante: 0 });
