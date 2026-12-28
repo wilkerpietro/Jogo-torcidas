@@ -29,3 +29,6 @@ Nos três, a cena de fora foi assada com a ficha antiga: regravar quando chegar 
 - **A cena de fora tem de ser regravada**, porque o rumo ou a planta mudou: Morumbi, Germano Krüger, Zama Maciel (a planta antiga estava trocada), Joaquim Portugal, Estádio do Café e
   Vila Capanema.
 - **Os outros**: Arena Condá, Nabi Abi Chedid, Alfredo Jaconi, Independência, Arena Pantanal, Rei Pelé, Santa Cruz (Ribeirão), Bernardo Rubinger e Jonas Duarte.
+
+**Mais cinco avisados às 04:42 UTC de 26/12**: Primeiro de Maio, Arena Joinville, Batistão, Bento Freitas e Centenário. A cena de fora tem de ser regravada nos cinco. O rumo mudou no
+Centenário (de 0 pra 11) e na Arena Joinville (de 0 pra 356,5), as duas com `meioDoCampo` na chave `entradas`.
