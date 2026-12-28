@@ -36,3 +36,14 @@ def postes(itens, e, passo=30, t='poste_luz', h=8.6, ini=10):
 def grava(sobre, ruas, calcadas, canteiros=(), pintura=(), itens=(), quintal='#8f897c', **k):
     S = dict({'sobre': sobre, 'cor_quintal': quintal, 'so_medidas': True, 'ruas': ruas, 'calcadas': list(calcadas), 'canteiros': list(canteiros), 'pintura': list(pintura), 'itens': list(itens), 'fios': []}, **k)
     json.dump(S, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':')); print(len(S['calcadas']), 'calçadas,', len(S['pintura']), 'pinturas,', len(S['itens']), 'itens')
+def faixa(eixo):
+    """a leitura na faixa desenrolada (py `tira`): devolve f('s,y s,y ...'), que põe no mapa os pontos a `s` metros ao longo do eixo e `y` metros à esquerda dele"""
+    e = P(eixo); L = [0.0]
+    for p, q in zip(e, e[1:]): L.append(L[-1] + math.dist(p, q))
+    def f(t):
+        out = []
+        for s, y in P(t):
+            i = max(0, min(len(e) - 2, next((k for k in range(len(e) - 1) if s <= L[k + 1]), len(e) - 2))); T_ = [(e[i + 1][k] - e[i][k]) / (L[i + 1] - L[i]) for k in (0, 1)]; r = s - L[i]
+            out.append([round(e[i][0] + T_[0] * r - T_[1] * y, 1), round(e[i][1] + T_[1] * r + T_[0] * y, 1)])
+        return out
+    return f
