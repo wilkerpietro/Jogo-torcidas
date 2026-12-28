@@ -5464,6 +5464,7 @@ TO.diaJogo.combate = (function(){
      por algumas dezenas por disco. */
   const VIZ_SEP=[[1,0],[-1,1],[0,1],[1,1]];
   let _baldes=[], _bCol=0, _bLin=0, _bCel=0;
+  const _usados=[];
   function baldesDeSeparacao(t, raioMax){
     const cel=Math.max(16, raioMax*2+2);
     const nc=Math.ceil(D.largura/cel)+1, nr=Math.ceil(D.altura/cel)+1;
@@ -5471,11 +5472,17 @@ TO.diaJogo.combate = (function(){
       _bCel=cel; _bCol=nc; _bLin=nr;
       _baldes=new Array(nc*nr);
       for(let i=0;i<_baldes.length;i++) _baldes[i]=[];
-    } else for(let i=0;i<_baldes.length;i++) _baldes[i].length=0;
+      _usados.length=0;
+    } else for(const i of _usados) _baldes[i].length=0;
+    /* (só os baldes com gente: num mapa de estádio são dezenas de milhares, e varrer todos era um terço do tempo do quadro) */
+    _usados.length=0;
     for(const d of t){
       const c=U.limitar((d.x/cel)|0,0,nc-1), r=U.limitar((d.y/cel)|0,0,nr-1);
-      _baldes[r*nc+c].push(d);
+      const b=_baldes[r*nc+c];
+      if(!b.length) _usados.push(r*nc+c);
+      b.push(d);
     }
+    _usados.sort((a,b)=>a-b);   // a mesma ordem de antes: linha a linha
     return _baldes;
   }
 
@@ -5484,9 +5491,8 @@ TO.diaJogo.combate = (function(){
     for(const d of t){ d._edx=0; d._edy=0; }
     const baldes=baldesDeSeparacao(t, J._raioMax||8);
     const nc=_bCol, nr=_bLin;
-    for(let r=0;r<nr;r++) for(let c=0;c<nc;c++){
-      const aqui=baldes[r*nc+c];
-      if(!aqui.length) continue;
+    for(const u of _usados){
+      const r=(u/nc)|0, c=u-r*nc, aqui=baldes[u];
       for(let i=0;i<aqui.length;i++){
         const a=aqui[i];
         for(let j=i+1;j<aqui.length;j++) resolverPar(a, aqui[j]);
