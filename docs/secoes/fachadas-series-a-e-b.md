@@ -10,7 +10,7 @@
 
 - **Muro do terreno que faltava:** Antônio Accioly (preto e vermelho, com a bilheteria e os portões), OBA (tijolo branco emoldurado de vermelho), Orlando Scarpelli (preto e branco), Ressacada (bloco azul de pilarete branco), Ilha do Retiro (preto, da bilheteria visitante), Arruda (caiado), São Januário (cinza de rodapé preto), Maião, Brinco de Ouro (com as marquises redondas), Barradão (com o prédio das bilheterias).
 - **Parede que era lisa ou de cor chutada:** Moisés Lucarelli (o rodapé preto), Ressacada (o azul-rei), Couto Pereira (a pastilha e as vigas verdes da Mauá, os portões verdes da curva), Arruda (o cobogó), Independência, Jorjão (a bilheteria), Rei Pelé (o portal do nome, os tambores vermelhos e a marquise das lojas), Nilton Santos (o vidro verde da entrada, os tambores brancos das rampas e os mastros), Morumbi (as placas das arquibancadas).
-- **Arena da Baixada:** a ficha tinha a parte de baixo de vidro preto com murais vermelhos; nas três fotos da rua, de maio de 2025, ela é um mosaico de placas claras. Vale a de 2025.
+- **Arena da Baixada:** a ficha tinha a parte de baixo de vidro preto com murais vermelhos; nas três fotos da rua, de maio de 2025, ela é um mosaico de placas claras. (Depois o dono disse que os murais ainda existem: eles voltaram na face da Buenos Aires; ver `entradas-no-comercio-e-fotos-do-dono.md`.)
 - **Grade ou cerca:** Arena MRV, Fonte Nova, Maracanã, Mineirão, Nilton Santos. **Tapume:** Allianz Parque.
 
 **Vistos e sem mudança:** Heriberto Hülse, Aflitos, Beira-Rio, Neo Química Arena e Mangueirão. **Arena Pantanal:** não há Street View da frente.

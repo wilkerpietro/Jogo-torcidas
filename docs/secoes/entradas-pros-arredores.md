@@ -32,7 +32,7 @@
 | Arena Pantanal | o portão D, no sul | o B e o F, nas laterais | o portão I, no norte | já estavam na ficha, pelo mapa do clube |
 | Estádio do Café | (4; -118), o pátio do leste | (-112; -28), a rua do sul | (-52; -112), a ponta sudeste | leitura minha |
 | Rei Pelé | (120; -124), a rampa da direita | (-115; -123), a rampa da esquerda | (96; 86), a ponta da reta | leitura minha |
-| Joaquim Portugal | (-60; 44), a rua de cima | (-57; -37), o canto de baixo | (52; 42), o canto de cima à direita | leitura minha |
+| Joaquim Portugal | (-113; 88), o portal da Rua João Hallack, entre as lojas | (-57; -37), o canto de baixo | (52; 42), o canto de cima à direita | casa 1: fotos do dono, 28/12/2026 |
 | Santa Cruz (Ribeirão) | (60; -112), a praça da nova | (-20; 108), o pátio do oeste | (140; 6), a avenida do norte | leitura minha |
 | Germano Krüger | (80; -40), a portaria da esquina | (83; 60), o portão da avenida | (-44; -88), a rua de baixo | leitura minha |
 | Vila Capanema | (122; -14), o pátio da curva norte | (-40; -100), o pátio da reta do relógio | (-110; 42), a avenida do sul | leitura minha |
@@ -57,12 +57,12 @@
 | Limeirão | (3; -92), a torre do leste | (118; 1), a torre do norte | (-117; -1), a torre do sul | leitura minha |
 | Bruno Daniel | (-36; 108), o pátio de trás da grande | (84; 80), o estacionamento do noroeste | (80; -78), a rua do leste | leitura minha |
 | Albertão | (-20; -138), debaixo da marquise | (-126; 8), o pátio da curva da esquerda | (108; 60), a rua de trás das casas | leitura minha |
-| Conselheiro Galvão | (-40; -58), o clube do lado oeste | (-26; 54), a rua estreita do leste | (34; 54), a ponta sul do leste | leitura minha |
+| Conselheiro Galvão | (76; -66), a sede na Rua Conselheiro Galvão, entre as lojas | (-26; 54), a rua estreita do leste | (34; 54), a ponta sul do leste | casa 1: fotos do dono, 28/12/2026 |
 | Carlos Zamith | (76; -16), o prédio da entrada | (0; -62), o estacionamento de baixo | (0; 62), a rua de cima | leitura minha |
 | Ary de Oliveira e Souza | (-10; -69), a rua do oeste | (-72; 0), a rua do norte | (56; -68), o terreiro do sudoeste | leitura minha |
 | Fumeirão | (0; 76), o terreno de trás das cabines | (80; 40), a rua da direita | (-84; 6), a rua da esquerda | leitura minha |
 | Junco | (4; -98), o portal da rua de baixo | (-78; -58), a estrada de terra | (74; 66), a rua da direita | leitura minha |
-| Lacerdão | (0; -80), a rua de baixo | (-58; 54), a rua em diagonal de cima | (78; -6), a avenida da direita | leitura minha |
+| Lacerdão | (80; 2), o portão da avenida, debaixo da placa do estádio | (-17; 76), o portão das cativas, na rua de cima | (47; -79), o portão 03 da rua de baixo | placas nas fotos da rua, 28/12/2026 |
 | Marizão | (0; -84), o pátio de baixo | (-66; -10), a rua larga da esquerda | (62; 62), a rua de cima | leitura minha |
 | Joia da Princesa | (0; -86), a frente das cabines | (-50; 72), a rua em diagonal de cima | (106; -10), a rua da direita | leitura minha |
 | Dutrinha | (0; 74), o estacionamento de cima | (-66; 44), a rua da esquerda | (8; -62), o estacionamento de baixo | leitura minha |

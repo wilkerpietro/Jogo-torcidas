@@ -6,7 +6,7 @@
      fundo, cortada pelo barranco. Atrás do meio, a TRIBUNA: o balcão de cadeiras verdes entre paredes de concreto, o telhado e o pórtico acima dele;
    · o vermelho faz o canto e desce pelo fundo norte até v = 22; daí o DEGRAU verde, e o canto de baixo amarelo. Atrás do fundo norte, a LAJE
      larga sobre pilares por onde se chega;
-   · EMBAIXO (leste), a lateral de degrau verde-escuro com o perovita em branco e a calçada atrás;
+   · EMBAIXO (leste), a lateral de degrau verde-escuro (o nome branco pintado nela é de patrocínio e saiu — dono, 28/12/2026) e a calçada atrás;
    · À ESQUERDA (sul), o fundo ABERTO: o muro verde, a tela alta presa nos postes e, atrás, as cabines de telhado escuro.
    As escadas são creme. ESTIMADO: as alturas e o lugar das torres de luz. Os setores são escolha minha. */
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
@@ -21,7 +21,7 @@ const CAD = { ...BASE, h: [1.2, 7.4], passoFileira: 1.15, celula: 0.6, cor: VM, 
 const COB = { ...CAD, corDegrau: '#55645c', pintaEm: (u, v, f) => f < 0.24 || u < -21.8 ? null : (Math.floor(u * 3 + v * 7) % 4 ? VD : VD2) };
 const DGR = (cor, cor2, h, mais) => ({ ...BASE, h, cor, cor2, padrao: 'mosaico', mistura: 0.3, semCadeiras: true, corEspelho: '#3d5148', ...mais });
 const NVD = DGR('#4f7d77', '#477069', [1.2, 6]), NAM = DGR(AMA, AMA2, [1.2, 6], { corEspelho: '#b3a35f' }), LES = DGR(DEG, DEG2, [1.2, 5.4]);
-const DIV = [[[-49.4, -37.4], LES], [[-26, -38.2], LES], [[-3.6, -38.8], { ...LES, texto: 'perovita', corTexto: BR, textoLargura: 0.94, textoAltura: 0.8, celula: 0.4 }], [[41.4, -39.5], LES], [[56.6, -36.6], NAM, 0], [[58.6, -20.4], NVD, 0], [[57.6, -0.6], NVD], [[57, 21], CAD], [[54.6, 39], CAD, 0.9], [[38, 41.8], CAD], [[16, 41.8], COB], [[-7, 41.8], COB], [[-28.6, 41.8], CAD], [[-50.4, 41.7], CAD, 1.8]]
+const DIV = [[[-49.4, -37.4], LES], [[-26, -38.2], LES], [[-3.6, -38.8], LES], [[41.4, -39.5], LES], [[56.6, -36.6], NAM, 0], [[58.6, -20.4], NVD, 0], [[57.6, -0.6], NVD], [[57, 21], CAD], [[54.6, 39], CAD, 0.9], [[38, 41.8], CAD], [[16, 41.8], COB], [[-7, 41.8], COB], [[-28.6, 41.8], CAD], [[-50.4, 41.7], CAD, 1.8]]
   .map(([p, t, w]) => ({ a: volta(af(...p)), t, w: w == null ? 1.8 : w })).sort((a, b) => a.a - b.a);
 const FO = af(-52.6, 41.4), FE = af(-50.6, -37.2), LANCE = [...DIV.slice(0, -1).map((d, i) => ({ ...d.t, de: d.a, ate: DIV[i + 1].a, ...(d.w ? { larguraEscada: d.w } : { escadaNaBorda: false, larguraEscada: 0 }) })), { ...CAD, de: DIV[DIV.length - 1].a, ate: FO, semCadeiras: true, cor: CREME, cor2: CREME, escadaNaBorda: false, corEspelho: CREME2 }];
 /* o fundo aberto: a grama até a frente das cabines e os quatro degraus debaixo delas */

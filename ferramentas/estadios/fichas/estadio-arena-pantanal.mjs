@@ -26,7 +26,7 @@
    · AS BOCAS do lance de baixo são valas que cortam a metade de trás dele, com a escadinha até o gramado;
    · A COBERTURA é a laje branca de trás, a VIGA-CAIXÃO de chapa com os braços de ferro em cima e, na frente dela, o balanço de treliça
      espacial com a telha cinza translúcida; os pilares são grossos, de painel cinza;
-   · A FACHADA é de tela em vários tons de areia e marrom, dobrada no meio da altura e deitada pra dentro. Em cada canto ela vira uma faixa
+   · A FACHADA é de tela dourada clara, em panos grandes de emenda escura, dobrada no meio da altura e deitada pra dentro. Em cada canto ela vira uma faixa
      baixa, solta do chão, em cima de escoras escuras inclinadas; a faixa sobe até a tela alta da arquibancada seguinte, e essa acaba no outro
      canto num CORTE seco, com a armação escura à mostra: os quatro lados giram como um cata-vento.
    OS SETORES (mapa do clube): Oeste, Leste, Sul e Norte, cada um com
@@ -84,20 +84,22 @@ const mistura = (x, y, f) => x + (y - x) * f, BAIXA = [[-1.4, 7.6], [0.2, 11.4],
 const PERFIL = w => BAIXA.map(([d, h], i) => [mistura(d, ALTA[i][0], w), mistura(h, ALTA[i][1], w)]);
 const fora = (q, d, h) => [q.p[0] + q.n[0] * d, q.p[1] + q.n[1] * d, h], suave = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 /* (cada lado: o canto anterior, em faixa baixa, a subida e a tela alta, que passa uns 9 m da quina e acaba no corte) */
-const TONS = ['#b5a48d', '#a3927c', '#c2b39e', '#95846f', '#ad9b84', '#c9bca8', '#9c8b76'], N = CAMINHO.length, noCam = i => CAMINHO[((i % N) + N) % N];
+/* (os panos: uns 13 m de tela dourada clara, quase iguais entre si, com a emenda escura no meio — as duas fotos do dono de 28/12/2026; antes eram ripas marrons) */
+const TONS = ['#cfc08f', '#c8b987', '#d4c698', '#cbbd8c'], EMENDA = 5, N = CAMINHO.length, noCam = i => CAMINHO[((i % N) + N) % N];
 const PANOS = [0, 1, 2, 3].map(k => { const c0 = CAMINHO.findIndex(q => q.canto === (k + 3) % 4), l0 = CAMINHO.findIndex(q => q.lado === k), nc = CAMINHO.filter(q => q.canto === (k + 3) % 4).length, nl = CAMINHO.filter(q => q.lado === k).length;
   return Array.from({ length: nc + nl + 4 }, (_, i) => { const q = noCam(c0 + i), w = suave((i - nc + 3) * 2.6 / 30); return { q, w }; }); });
 const cinta = (pano, y0, y1, d, cor, so) => ({ cor, malha: pano.filter(so || (() => true)).map(({ q, w }) => { const [[d0, h0], [d1, h1]] = PERFIL(w), dd = y => y < h0 ? d0 - (h0 - y) * 0.32 : mistura(d0, d1, Math.min(1, (y - h0) / (h1 - h0))); return [fora(q, dd(y0) + d, y0), fora(q, dd(y1) + d, y1)]; }) });
 const LONAS = PANOS.flatMap((pano, k) => [
-  { cor: (i, j) => TONS[(Math.floor(i / 3) * 5 + j * 3 + k * 2 + (Math.floor(i / 6) % 2)) % 7], malha: pano.map(({ q, w }) => PERFIL(w).map(([d, h]) => fora(q, d, h))) },
+  ...pano.map((x, i) => [x, i]).filter(([, i]) => i && i % EMENDA === 0).map(([{ q, w }]) => { const t = [-q.n[1], q.n[0]]; return { cor: '#3d3a33', malha: [-0.16, 0.16].map(s => PERFIL(w).map(([d, h]) => { const [x, y, z] = fora(q, d + 0.12, h); return [x + t[0] * s, y + t[1] * s, z]; })) }; }),
+  { cor: (i, j) => TONS[(Math.floor(i / EMENDA) * 3 + k + j) % 4], malha: pano.map(({ q, w }) => PERFIL(w).map(([d, h]) => fora(q, d, h))) },
   /* o tubo da beira de cima e o de baixo, e as travessas escuras debaixo da faixa */
-  ...[0, 2].map(e => ({ cor: '#4a433b', malha: pano.map(({ q, w }) => { const [d, h] = PERFIL(w)[e]; return [fora(q, d + 0.1, h - 0.2), fora(q, d + 0.1, h + 0.25)]; }) })),
-  ...[1.4, 3, 4.6, 6.2].map(y => cinta(pano, y, y + 0.3, -0.3, '#4f463d', x => x.w < 0.75)),
+  ...[0, 2].map(e => ({ cor: '#33332f', malha: pano.map(({ q, w }) => { const [d, h] = PERFIL(w)[e]; return [fora(q, d + 0.1, h - 0.2), fora(q, d + 0.1, h + 0.25)]; }) })),
+  ...[1.4, 3, 4.6, 6.2].map(y => cinta(pano, y, y + 0.3, -0.3, '#2f302d', x => x.w < 0.75)),
   /* a telha ondulada do passeio de dentro dos cantos */
   { cor: '#8e938f', cor2: '#a5aaa5', malha: pano.filter(x => x.w < 0.1).map(({ q }) => [fora(q, -13, 11.4), fora(q, -20, 10.2)]) }]);
 /* as escoras inclinadas e a armação do corte */
-const ESCORAS = PANOS.flatMap(pano => [...pano.filter((_, i) => i % 2 === 0).flatMap(({ q, w }) => { const [[d0, h0]] = PERFIL(w); if (h0 < 2.6) return []; const p = [q.p[0], q.p[1]], ate = [q.p[0] + q.n[0], q.p[1] + q.n[1]]; return [{ de: p, ate, esp: 0.4, cor: '#4a4037', perfil: [[d0 - h0 * 0.32 - 0.5, 0], [d0 - h0 * 0.32 + 0.3, 0], [d0 + 0.2, h0], [d0 - 0.6, h0]] }, { de: p, ate, esp: 0.25, cor: '#5b5147', perfil: [[-9, 0], [-8.6, 0], [-2, 15.8], [-2.4, 15.8]] }]; }),
-  (() => { const { q } = pano[pano.length - 1], p = [q.p[0], q.p[1]], ate = [q.p[0] + q.n[0], q.p[1] + q.n[1]], b = (x0, h0, x1, h1, e = 0.35) => { const L = Math.hypot(x1 - x0, h1 - h0), nx = -(h1 - h0) / L * e / 2, nh = (x1 - x0) / L * e / 2; return { de: p, ate, esp: 0.5, cor: '#463d34', perfil: [[x0 + nx, h0 + nh], [x1 + nx, h1 + nh], [x1 - nx, h1 - nh], [x0 - nx, h0 - nh]] }; };
+const ESCORAS = PANOS.flatMap(pano => [...pano.filter((_, i) => i % 2 === 0).flatMap(({ q, w }) => { const [[d0, h0]] = PERFIL(w); if (h0 < 2.6) return []; const p = [q.p[0], q.p[1]], ate = [q.p[0] + q.n[0], q.p[1] + q.n[1]]; return [{ de: p, ate, esp: 0.4, cor: '#2b2c2a', perfil: [[d0 - h0 * 0.32 - 0.5, 0], [d0 - h0 * 0.32 + 0.3, 0], [d0 + 0.2, h0], [d0 - 0.6, h0]] }, { de: p, ate, esp: 0.25, cor: '#3a3b38', perfil: [[-9, 0], [-8.6, 0], [-2, 15.8], [-2.4, 15.8]] }]; }),
+  (() => { const { q } = pano[pano.length - 1], p = [q.p[0], q.p[1]], ate = [q.p[0] + q.n[0], q.p[1] + q.n[1]], b = (x0, h0, x1, h1, e = 0.35) => { const L = Math.hypot(x1 - x0, h1 - h0), nx = -(h1 - h0) / L * e / 2, nh = (x1 - x0) / L * e / 2; return { de: p, ate, esp: 0.5, cor: '#2b2c2a', perfil: [[x0 + nx, h0 + nh], [x1 + nx, h1 + nh], [x1 - nx, h1 - nh], [x0 - nx, h0 - nh]] }; };
     const beira = y => y < 10.4 ? mistura(-2.6, 1, (y - 1.6) / 8.8) : mistura(1, -5.6, (y - 10.4) / 17); return [b(-9.4, 0, -9.4, 26.6), b(-2.8, 0, 0.8, 10.4), b(0.8, 10.4, -5.8, 27.2), ...[2, 5, 8, 11, 14, 17, 20, 23].flatMap((y, i) => [b(-9.4, y, beira(y), y, 0.3), i % 2 ? b(-9.4, y, beira(y + 3), y + 3, 0.22) : b(-9.4, y + 3, beira(y), y, 0.22)]), b(-9.4, 26.6, -5.8, 27.2)]; })()].flat());
 const PISTA = PTS(149, 128, 70);
 /* os dez portões do mapa do clube: A e B no oeste, C, D e E no sul, F e G no leste, H, I e J no norte */

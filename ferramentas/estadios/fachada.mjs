@@ -10,7 +10,7 @@ export const MURO = (pts, h, faixas, o = {}) => { const e = o.esp || 0.4, out = 
     let y = 0; for (const [ate, cor] of faixas) { const y1 = Math.min(h, ate); if (y1 > y) out.push({ u: (a[0] + b[0]) / 2, v: (a[1] + b[1]) / 2, w: L + e * 0.6, d: e, h: y1 - y, y, giro: g, cor }); y = y1; }
     if (o.pilar) { const n = Math.max(1, Math.round(L / o.pilar[0])); for (let k = 0; k <= n; k++) out.push({ u: a[0] + (b[0] - a[0]) * k / n, v: a[1] + (b[1] - a[1]) * k / n, w: 0.45, d: e + 0.25, h: h + 0.1, giro: g, cor: o.pilar[1] }); } });
   for (const [u, v, larg, cor, alt] of o.portoes || []) { let m = null; for (const s of seg) { const t = Math.max(0, Math.min(1, ((u - s.a[0]) * (s.b[0] - s.a[0]) + (v - s.a[1]) * (s.b[1] - s.a[1])) / (s.L * s.L))), x = s.a[0] + (s.b[0] - s.a[0]) * t, z = s.a[1] + (s.b[1] - s.a[1]) * t, d = Math.hypot(x - u, z - v); if (!m || d < m.d) m = { d, x, z, g: s.g }; }
-    out.push({ u: m.x, v: m.z, w: larg, d: e + 0.2, h: alt || h * 0.9, giro: m.g, cor }); }
+    out.push({ u: m.x, v: m.z, w: larg, d: e + 0.2, h: alt || h * 0.9, giro: m.g, cor, portao: e }); }
   return out.map(b => ({ ...b, casco: false, arredores: o.arredores === true })); };
 /* `PAINEIS(a, b, { y, h, n, vao, cores, esp })`: retângulos em série na parede reta que vai de `a` a `b` (janelas, portas, cobogó, painéis de cor) */
 export const PAINEIS = (a, b, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, n = o.n, l = L / n * (1 - (o.vao == null ? 0.2 : o.vao)), C = [].concat(o.cores || o.cor || '#2f353b');

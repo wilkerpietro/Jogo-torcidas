@@ -63,7 +63,7 @@ A conta é da sessão dos estádios; o contorno exato, em metros, está em `ferr
 | Jonas Duarte (`jonas-duarte`) | 46.527 m² | -218 a 101; -104 a 86 | Rua 13, Rua Joel, Avenida Brasil, Rua José Ribeiro Guimarãres | sim |
 | Jorge Ismael de Biasi (`jorge-ismael-de-biasi`) | 34.993 m² | -131 a 129; -74 a 96 | aberto: Rua Francisco Alves do Vale, Avenida Domingos Baraldo, Avenida Cônego Alfredo Reith | sim, pelos portões da prancheta |
 | Junco (`junco`) | 40.495 m² | -135 a 134; -133 a 132 | Rua Antônio Aguiar Carneiro, Rua Monsenhor Domingos Arruda, Rua Doutor Raimundo Lima Neto, Rua Raimundo Parente Albuquerque | sim |
-| Lacerdão (`lacerdao`) | 22.437 m² | -67 a 73; -80 a 106 | Avenida Agamenon Magalhães, Avenida Campos Sales, Rua São Paulo, Avenida Professor José Leão | sim |
+| Lacerdão (`lacerdao`) | 24.690 m² | -71 a 82; -80 a 108 | Avenida Agamenon Magalhães, Avenida Campos Sales, Rua São Paulo, Avenida Professor José Leão | sim |
 | Limeirão (`limeirao`) | 66.851 m² | -178 a 129; -104 a 132 | Rua Belmiro Fanelli | sim |
 | Maião (`maiao`) | 53.881 m² | -88 a 98; -98 a 228 | Avenida Doutor Lauro Lucchesi, Rua Jeremias Alves da Costa, Avenida Professor Luís Carlos Donega, Rua São Vicente de Paula, Rua Floriano Peixoto | sim, pelos portões da prancheta |
 | Mangueirão (`mangueirao`) | 107.730 m² | -184 a 186; -182 a 188 | Via Transmangueirão | sim, pelos portões da prancheta |
