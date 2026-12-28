@@ -11,7 +11,7 @@ import { daRua } from './fachadas_rua.mjs';
 const RAD = Math.PI / 180;
 /* AS ENTRADAS DA FICHA, ou, na falta delas, OS PORTÕES QUE O DONO MARCOU na prancheta (marcas_do_dono.mjs), passados pro quadro da ficha: o rumo do mapa pode ser o oposto, e
    o meio do campo pode não cair no centro das marcas. Ficam de fora os estádios em que a sessão dos arredores já fez o quarteirão */
-const DOS_ARREDORES = new Set(['estadio-presidente-vargas', 'estadio-vila-belmiro', 'estadio-castelao']);   /* (o Castelão: a imagem de dentro espera a decisão do dono, ver assar.js) */
+const DOS_ARREDORES = new Set(['estadio-presidente-vargas', 'estadio-vila-belmiro']);   /* (o Castelão entrou em 28/12/2026: o dono mandou refazer a imagem de dentro com a ficha de agora) */
 export function comEntradas(ficha, marcas, ajustes) { const id = ficha.id.split('@')[0]; if (ficha.entradas || DOS_ARREDORES.has(id)) return ficha.entradas ? daRua(ficha) : null; const m = ((marcas || {})[id] || ficha.marcas); if (!m || !m.pontos) return null;
   const g = (m.rumo - (ficha.norte == null ? m.rumo : ficha.norte)) * RAD, c = Math.cos(g), s = Math.sin(g), [mu, mv] = ({ ...(ficha.ajusteArredores || {}), ...((ajustes || {})[id] || {}) }).meioDoCampo || [0, 0];
   const pontos = m.pontos.filter(p => p.k === 'entrada').map(p => ({ k: 'entrada', de: p.de, u: p.u * c - p.v * s - mu, v: p.u * s + p.v * c - mv })); return pontos.length ? daRua({ ...ficha, entradas: { rumo: ficha.norte, pontos } }) : null; }

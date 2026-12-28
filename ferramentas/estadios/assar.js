@@ -118,7 +118,7 @@ function tuneis(mascara, largura, cena) {
        cairiam fora do desenho dela. O Castelão: a imagem é a de 18/11/2026, e a ficha mudou muito depois — lances, escadas,
        camarotes, pelas 12 fotos de dentro —; refazer a imagem com a ficha de agora é decisão do dono, em aberto. Os túneis
        novos (no setor e no nível do bonde) caem nos mesmos lances nos dois desenhos. Tirar daqui quando a imagem for refeita) */
-    const SO_TUNEIS = ['estadio-castelao'];
+    const SO_TUNEIS = [];   /* (era o Castelão, até o dono mandar refazer a imagem dele, em 28/12/2026) */
     for (const id of ids.filter(i => dados[i])) { const novo = await pg.evaluate(id => window.marcasDe(id), id);
       dados[id].cena = SO_TUNEIS.includes(id.split('@')[0]) ? Object.assign({}, dados[id].cena, { entradas: novo.entradas }) : novo;
       console.log(id, '· túnel ao alcance do 1º escalão:', tuneis(dados[id].foto.mascara, dados[id].largura, dados[id].cena));

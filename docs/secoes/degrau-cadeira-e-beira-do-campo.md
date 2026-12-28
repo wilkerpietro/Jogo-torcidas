@@ -10,7 +10,7 @@ O primeiro foi a Arena Fonte Nova. O dono viu e respondeu: "ficou bonito, mas fa
 
 **Degrau pintado e sem cadeira:** a pintura ficou, porque ali a cor é do próprio degrau. O dono foi perguntado e não respondeu sobre isso.
 
-**De fora:** Castelão de Fortaleza, Bezerrão, Serejão e Serra Dourada não foram regravados.
+**De fora:** só a Serra Dourada (o Castelão, o Bezerrão e o Serejão entraram depois: `castelao-bezerrao-serejao.md`).
 
 **No gerador (vale pra todos quando forem regravados):**
 

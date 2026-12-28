@@ -79,3 +79,5 @@
 | Arena Pantanal | (-124; 0), a esplanada de trás do gol da esquerda | (0; -108), a de baixo | (124; 0), a de trás do gol da direita | leitura minha |
 | Rei Pelé | (0; -108), o pátio de baixo | (108; -30), o lado da avenida | (98; 92), a passagem do canto de cima à direita | leitura minha |
 | Independência | (-89; 0), o portão 6 | (0; 75), o portão 3, na Pitangui | (47; -71), o portão 8, na Ismênia Tunes | os portões da cena de fora |
+| Bezerrão | (-108; 20), o portão do sul | (11; 123), a escadaria da concha | (126; -2), o portão do norte | leitura minha |
+| Serejão | (137; -6), as bilheterias do nordeste | (0; 94), o portão de trás da tribuna | (-134; 32), o lado do sudoeste | leitura minha |

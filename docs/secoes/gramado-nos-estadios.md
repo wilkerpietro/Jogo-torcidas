@@ -22,4 +22,4 @@ O dono viu a Fonte Nova e respondeu: "pode pôr o gramado novo nos outros estád
 
 **Conferido:** 88 estádios e as duas variantes do Maracanã regravados. A máscara e os marcadores das 102 cenas são idênticos aos de antes, que passaram nos testes. Testados de novo nas duas cenas, sem falha: Fonte Nova, Maracanã, Serrinha, Nogueirão, Lacerdão, Grêmio e Anacleto Campanella. O conjunto das imagens foi de 30,1 pra 31,7 MB.
 
-**Falta:** Castelão de Fortaleza, Bezerrão, Serejão e Serra Dourada, que não são mexidos aqui. O desenho das falhas é o mesmo em todo campo: a sessão dos modelos pode fazer variações. A cena de fora, da sessão dos arredores, segue com o campo antigo até chamar `prepararGramado`.
+**Falta:** a Serra Dourada, que não é mexida (o Castelão, o Bezerrão e o Serejão entraram depois: `castelao-bezerrao-serejao.md`). O desenho das falhas é o mesmo em todo campo: a sessão dos modelos pode fazer variações. A cena de fora, da sessão dos arredores, segue com o campo antigo até chamar `prepararGramado`.
