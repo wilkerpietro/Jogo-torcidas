@@ -11,6 +11,12 @@ import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { construir, marcadores, mascara, mascaraDaArquibancada, limites, raioDe } from './estadio_lowpoly.mjs';
 import { FICHAS } from './fichas.mjs';
 import { preparar, construirArredores, marcadoresArredores, mascaraArredores } from './arredores.mjs';
+import { chaoAberto } from './arredores.mjs';
+import { pecasDaBorda, PECAS_DA_BORDA } from './borda.mjs';
+import * as Pecas from '../../cenario3d/js/pecas3d.js';
+/* (a borda fechada com cavaletes e grades: borda.mjs) */
+async function porBorda(grupo, prep) { const l = pecasDaBorda(prep); if (!l.length) return; Pecas.usar(THREE); await Pecas.carregar(PECAS_DA_BORDA, true); grupo.add(Pecas.espalhar(l)); }
+import { bocaDaTrincheira } from './casas/chao.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 import { prontas as texturasDasCasas } from './casas/casa.mjs';
 import { daCena, casasNaCena, chaoNaCena, vistaNaCena } from './casas/quadro.mjs';
@@ -162,7 +168,9 @@ window.assarArredores = async function (id) {
      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
   const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo); await texturasDasCasas();
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo);
+  /* (a trincheira do túnel: o plano de baixo de tudo também se abre nela) */
+  if (prep.chao && prep.chao.ch.trincheira) { const l = []; cena.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 1400) l.push(o); }); for (const o of l) { o.parent.add(chaoAberto(THREE, bocaDaTrincheira(prep.chao.ch.trincheira), [-700, -700, 700, 700], o.material, o.position.y)); o.parent.remove(o); } } await texturasDasCasas();
   /* A SONDA (`window.SONDA`: [[u, v], ...]): o que está por cima em cada ponto, de cima pra baixo: o material, a cor e a altura */
   if (window.SONDA) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(), Ts = window.VISTAS_DO_MAPA ? daCena(ar.lev) : null; window.SONDAGEM = window.SONDA.map(q0 => { const q = Ts ? Ts.p(q0) : q0; rc.set(new THREE.Vector3(q[0], 300, -q[1]), new THREE.Vector3(0, -1, 0)); return rc.intersectObjects(scene.children, true).slice(0, 6).map(h => { const m = Array.isArray(h.object.material) ? h.object.material[(h.face && h.face.materialIndex) || 0] : h.object.material, c = h.object.geometry.attributes.color, k = c && h.face ? new THREE.Color(c.getX(h.face.a), c.getY(h.face.a), c.getZ(h.face.a)) : m && m.color; return [+h.point.y.toFixed(3), (m && m.name) || h.object.name || h.object.type, k ? '#' + k.getHexString() : '']; }); }); }
   const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
@@ -208,7 +216,7 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
      ia pro GLB e ficava em cima da rua — 24/12/2026) */
   const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; scene.add(fora.grupo); await texturasDasCasas();
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas();
   /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
   /* (`parte`: 'estadio' ou 'arredores', pra caber em arquivos menores; sem ela, os dois juntos) */
   const raiz = new THREE.Group(); raiz.name = id + (parte ? '-' + parte : '');

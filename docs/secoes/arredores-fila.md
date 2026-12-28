@@ -1,7 +1,13 @@
 ## A fila dos arredores (25/12/2026)
 
-**A ordem do dono não muda**: Presidente Vargas (o passo 1 está feito; espera as fotos da rua), Castelão, Maracanã, Mineirão, Beira-Rio, o recorte do Brinco de Ouro, e
-depois os que têm casas do jeito antigo e os outros com ruas de verdade.
+**Quais estádios têm arredores realistas (a decisão que vale).** O dono, em 28/12: "vamos refazer apenas os arredores escolhidos em 16/11, os demais vai ser somente um arredor padrão pra todos".
+- **Os 21 de 16/11**: Maracanã, Nilton Santos, São Januário, Mineirão, Arena MRV, Independência, Morumbi, Allianz Parque, Neo Química Arena, Vila Belmiro, Beira-Rio, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda, Aflitos, Barradão, Arena Fonte Nova,
+  Arena Castelão e Mangueirão.
+- **Ficam por já estarem feitos**: o Brinco de Ouro (o dono: "se voce ja tiver produzindo, pode deixar") e o Presidente Vargas.
+- **Todos os outros ficam no arredor padrão**, inclusive os das fotos de 24/12 e a Serrinha. Os que tinham as ruas do mapa voltam pro padrão: Heriberto Hülse, Ressacada, Orlando Scarpelli, Moisés Lucarelli, Maião, Jorge Ismael de Biasi, Antônio Accioly, OBA e Serra Dourada.
+- **Casa por casa**: Vila Belmiro, Presidente Vargas e Brinco de Ouro. **Ruas medidas no satélite, faltam as fotos**: Castelão, Maracanã, Mineirão e Beira-Rio.
+- **A fila agora**: Barradão, Arena Fonte Nova, Aflitos, Nilton Santos, São Januário, Arena MRV, Independência, Morumbi, Allianz Parque, Neo Química Arena, Arena do Grêmio, Arena da Baixada, Couto Pereira, Ilha do Retiro, Arruda e Mangueirão.
+- **Os avisos abaixo não põem ninguém na fila**: servem pra quem está nos 21 e pra regravar a cena padrão dos outros.
 
 **Avisados como prontos pela sessão dos estádios** (por dentro e na fachada; as entradas em `entradas-pros-arredores.md`, no ramo `claude/torcidas-estadios`):
 - **Arruda**: valem as marcas do dono, sem mudança.
@@ -32,3 +38,10 @@ Nos três, a cena de fora foi assada com a ficha antiga: regravar quando chegar 
 
 **Mais cinco avisados às 04:42 UTC de 26/12**: Primeiro de Maio, Arena Joinville, Batistão, Bento Freitas e Centenário. A cena de fora tem de ser regravada nos cinco. O rumo mudou no
 Centenário (de 0 pra 11) e na Arena Joinville (de 0 pra 356,5), as duas com `meioDoCampo` na chave `entradas`.
+
+**Mais trinta e um avisados em 28/12**, prontos por dentro: Willie Davids, Novelli Júnior, Barão de Serra Negra, Raulino de Oliveira, Passo d'Areia, Colosso da Lagoa, Boca do Lobo, Anacleto Campanella, Alfredo de
+Castilho, Jayme Cintra, Limeirão, Bruno Daniel, Albertão, Frei Epifânio, Conselheiro Galvão, Carlos Zamith, Ary de Oliveira e Souza, Fumeirão, Junco, Lacerdão, Marizão, Joia da Princesa, Dutrinha, Etelvino Mendonça,
+Giulite Coutinho, Nogueirão, Zinho de Oliveira, Souza (Tuna), Cornélio de Barros, Moça Bonita e Godofredo Cruz.
+- A cena de fora tem de ser regravada do Willie Davids ao Frei Epifânio, porque a planta mudou.
+- No satélite de hoje, o Nogueirão e o Godofredo Cruz estão demolidos: ficou o das fotos do dono.
+- As fachadas ainda vão ser refeitas pelo Street View, começando pelo Albertão.

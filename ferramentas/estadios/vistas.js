@@ -12,6 +12,7 @@ const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
 (async () => {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
+  await (await import('../cdn_local.mjs')).cdnLocal(pg);
   pg.on('pageerror', e => console.log('ERRO', e.message));
   /* (a ficha avulsa pelo caminho dela; a do fichas.mjs pelo id) */
   const avulsa = /\.mjs$/.test(FICHA);
@@ -19,6 +20,9 @@ const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });
   const id = avulsa ? await pg.evaluate(() => window.SO_FICHA) : FICHA;
   const PARTES = process.env.PARTES ? process.env.PARTES.split(',').map(Number) : null, VW = +process.env.VW || 0, VH = +process.env.VH || 0;
+  /* (com DO_MAPA a altura é contada da rua: no Mineirão ela fica no nível da esplanada, 15 m acima do campo) */
+  const nivel = process.env.DO_MAPA && !avulsa ? await pg.evaluate(async i => { const f = (await import('./fichas.mjs')).FICHAS[i]; return (f && f.chao && f.chao.nivel) || 0; }, id) : 0;
+  if (nivel) for (const x of VISTAS) { x.v[1] += nivel; x.v[4] += nivel; }
   await pg.evaluate(([v, p, w, h, m]) => { window.VISTAS = v; window.SEM_NOMES = true; window.VISTAS_DO_MAPA = m; if (p) window.PARTES = p; if (w) { window.VW = w; window.VH = h; } }, [VISTAS.map(x => x.v), PARTES, VW, VH, !!process.env.DO_MAPA]);
   /* (SONDA="u,v;u,v" no ambiente: diz o que está por cima em cada ponto do chão) */
   const SD = process.env.SONDA ? process.env.SONDA.split(';').map(p => p.split(',').map(Number)) : null; if (SD) await pg.evaluate(p => { window.SONDA = p; }, SD);
