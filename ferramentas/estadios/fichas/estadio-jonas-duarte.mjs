@@ -9,6 +9,7 @@
    · À ESQUERDA (sul), a outra CURVA, com três bocas e a mesma fita de corrimões no meio; por fora, a fachada azul de painéis brancos.
    Atrás do gol do sul e do lado do leste não há cerca nem placa (o dono mandou tirar em 16/11/2026). ESTIMADO: as alturas. Os setores são escolha
    minha. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, AZ = '#2346a6', AZ2 = '#1c398c', AZC = '#3d8bcb', CIM = '#cfcbc2', CIM2 = '#c3bfb5', BR = '#ebe9e4', VM = '#c4363a', GER = '#a29c95', GER2 = '#968f88', RAMPA = '#9aa0ab';
 const W0 = CURVA([[68.6, 0], [68.4, 12], [66, 29], [60, 39.4], [53, 43.6], [40, 43.7], [0, 43.7], [-47, 43.6], [-55, 42.2], [-61, 38.4], [-65.4, 31.4], [-68.4, 19], [-69.7, 3], [-69, -10], [-66, -23], [-61, -34], [-55, -40], [-49, -42], [-25, -41.8], [0, -41.6], [42, -41.2], [49, -42], [57, -37.6], [64, -28], [67.4, -14]], 69, 44);
@@ -60,6 +61,8 @@ export default {
   laminas: [...FITA([-80.2, 4], 1.1, [VM, BR, VM, BR, AZ], 2.6, 7.4, 16.4), ...FITA([0, -50.2], 0.8, [VM, BR, VM, BR, VM, BR], 3.4, 9, 15),
     ...Array.from({ length: 13 }, (_, i) => -44.4 + i * 7.45).map(u => ({ de: [u, 63.2], ate: [u, 64.2], esp: 0.35, cor: AZ, cobertura: true, perfil: [[0, 12.9], [9.4, 11.6], [9.4, 0], [10, 0], [10, 12.6], [0, 13.6]] }))],
   blocos: [
+    /* A RUA (foto da rua, 10/2025): do lado da visitante, a curva fica atrás de um muro branco de barra azul descascada */
+    ...MURAR([[94.6, -58], [94.9, -10]], 3, [[1.2, '#2f55a0'], [3, '#e9e7e0']], { pilar: [9, '#d9d7d0'], portoes: [[94.8, -24, 5, '#2a4a94', 2.8]] }), ...MURAR([[94.9, 8], [94.6, 62]], 3, [[1.2, '#2f55a0'], [3, '#e9e7e0']], { pilar: [9, '#d9d7d0'] }),
     ...FACHADA(S0, S1, 5.6, 7.4), ...FACHADA(N0, N1, 5.6, 9.6), ...GRADIL(S0, S1, 7.4), ...GRADIL(N0, N1, 9.6), ...GRADIL(volta(af(-49, 55)), volta(af(-49, -50.1)), 2.9, 0.4, PE1),
     /* o prédio debaixo da curva do norte: a parede azul, a fita de janelas e as portas */
     ...arco(PE1, volta(af(51, -48.7)), volta(af(53, 54.3)), 5, -0.1, (g, i) => [{ ...g, d: 0.3, h: 4.8, cor: AZ }, { ...g, w: g.w * 0.8, d: 0.4, h: 0.7, y: 3.5, cor: '#8d9096' }, ...(i % 4 === 1 ? [{ ...g, w: 1.2, d: 0.42, h: 2.2, cor: '#17254f' }] : []), { ...g, w: 0.5, d: 0.7, h: 4.8, cor: AZ2 }]), ...arco(PE1, volta(af(51, -48.7)), volta(af(53, 54.3)), 5, -0.3, g => [{ ...g, d: 0.8, h: 0.35, y: 4.7, cor: '#2f5fb8' }]),

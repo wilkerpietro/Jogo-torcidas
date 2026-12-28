@@ -26,6 +26,7 @@
    da caixa das cabines; as cores das placas; as torres de luz.
    AS TORCIDAS (escolha minha): a Mancha Negra no meio da lateral das bocas; a
    visitante atrás do gol da esquerda, a única arquibancada de trás do gol. */
+import { MURO, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZUL = '#46526e', AZUL2 = '#3e4a64', AMARELO = '#dcb84f', BRANCO = '#ecece8', PRETO = '#26272a';
@@ -58,7 +59,7 @@ export default {
         { de: A(62, 46), ate: A(-58, 46), ...DEGRAU, paredeAtras: false },
         { de: A(-58, 46), ate: A(-64, 38), tipo: 'vazio' },
         /* À ESQUERDA, atrás do gol: a mais curta, solta das laterais */
-        { de: A(-64, 38), ate: A(-64, -30), fora: FUN(77), h: [1.6, 8], fileiras: 13, ...DEGRAU, corredor: 15 },
+        { de: A(-64, 38), ate: A(-64, -30), fora: FUN(77), h: [1.6, 8], fileiras: 13, ...DEGRAU, corredor: 15, paredeDe: 7, fundoLaje: { esp: 0.7, cor: '#8f897e' }, corFachada: '#8d887e', corLado: '#a5a096' },
         { de: A(-64, -30), ate: 360, tipo: 'vazio' }
       ] },
     /* e o lance de CIMA da lateral principal, atrás da faixa branca, em duas metades, com o bloco das cabines no meio */
@@ -84,8 +85,12 @@ export default {
       ] }
   ],
   fachada: { cor: BRANCO },
+  laminas: Array.from({ length: 12 }, (_, i) => ({ de: [-73, 37 - i * 6], ate: [-74, 37 - i * 6], esp: 0.4, cor: '#a9a59b', perfil: [[-0.3, 0], [0.3, 0], [0.3, 3.4], [4, 6.6], [4, 7.4], [-0.3, 4.4]] })),
   refletores: [[-40, 64, 28], [40, 64, 28], [-40, -63, 28], [40, -63, 28]],
   blocos: [
+    /* (das fotos da rua, 28/12/2026) à esquerda, o muro de cimento com o portão de grade, na frente do degrau aberto; à direita, o muro cinza comprido e a testa creme */
+    ...MURO([[-84, 58], [-84.6, 4], [-84.4, -46], [-60, -62]], 3, [[3, '#a8a59f']], { portoes: [[-84.6, 6, 6, '#d5d8da', 2.7]] }), ...[0, 1, 2].map(k => ({ u: -85.4 - k * 0.5, v: 6, w: 0.6, d: 8, h: 0.6 - k * 0.2, cor: '#b3afa6' })),
+    ...MURO([[81, 62], [81.4, 0], [80, -44], [70, -60]], 3.6, [[3.6, '#b3aeaa']], { portoes: [[81, 40, 5, '#d9dbdc', 3.2]] }), { u: 77.4, v: 0, w: 1.6, d: 76, h: 1.9, y: 6.6, cor: '#dcd5c2' },
     /* a caixa branca das cabines, no alto da lateral principal, no meio */
     { u: 1, v: 55.9, w: 22, d: 9.4, h: 10.4, cor: BRANCO }, { u: 1, v: 51.1, w: 20.6, d: 0.2, h: 1.5, y: 7.2, cor: '#27303c' },
     { u: 1, v: 55.6, w: 23.4, d: 10.4, h: 0.3, y: 10.4, cor: '#d9dcdf' },

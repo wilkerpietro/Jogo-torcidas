@@ -13,6 +13,7 @@
      resto ele é enterrado.
    ESTIMADO: as alturas; o lugar das torres de luz; o que há atrás da nova. Não achei mapa de setores: a Fiel Força na curva sul e a visitante na
    curva norte seguem sendo escolha minha. */
+import { MURO as MURAR } from '../fachada.mjs';
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, AM = '#e2d272', AM2 = '#c4b254', ROSA = '#cb8175', VERM = '#a83f38', BR = '#d8d3c8', PT = '#2c2c30', CONC = '#b8ab96', NAVY = '#26304a';
 const MURO = CURVA([[89.5, 0], [89, 6], [86, 20], [80, 33], [72, 43], [60, 53], [44, 60.5], [33, 63.5], [16, 66.2], [0, 67], [-16, 66], [-31, 62.8], [-42, 58.6], [-50, 55.4], [-60, 49.4], [-73, 40], [-82, 27.6], [-88, 12], [-90, 0], [-88, -10], [-85, -19], [-76, -35], [-66, -43.6], [-54, -50.4], [-36, -57.4], [-18, -61], [0, -62], [18, -61], [35, -57.6], [52, -50.6], [66, -42], [74, -34], [82.6, -21], [87.4, -10]], 90, 67);
@@ -78,6 +79,8 @@ export default {
   lonas: [...SANFONA, ...LEQUE, ...BARRANCO],
   laminas: TRELICA,
   blocos: [
+    /* A RUA (fotos da rua, 2015 e 2025): o muro branco em volta do morro, com o portal vermelho da visitante no lado da ciclovia */
+    ...MURAR([[120, -90], [134.4, -50], [137.6, 0], [131.4, 50], [114, 88]], 3.2, [[0.4, '#b5322e'], [3.2, '#eceae3']], { pilar: [8, '#d9d6cc'], portoes: [[137, 6, 7, '#c23a34', 3.2], [135.6, 20, 6, '#c23a34', 3]] }), { u: 139.4, v: 6, w: 5, d: 14, h: 0.4, y: 4.2, cor: '#a8322e', casco: false, arredores: false }, ...[-0.6, 12.6].flatMap(v => [137.4, 141.6].map(u => ({ u, v, w: 0.35, d: 0.35, h: 4.2, cor: '#a8322e', casco: false, arredores: false }))),
     /* o muro cor-de-rosa de topo branco; do lado da nova, o degrau escuro da plataforma */
     ...arco(MURO, -38, 218, 3, 0, g => [{ ...g, d: 0.4, h: 1.2, cor: ROSA }, { ...g, d: 0.6, h: 0.12, y: 1.2, cor: '#e6e1d8' }]), ...arco(MURO, -122, -58, 3, 0, g => [{ ...g, d: 0.5, h: 1, cor: '#3a3431' }]), ...arco(MURO, -122, -60, 4, -4, g => [{ ...g, d: 0.3, h: 0.5, cor: '#4a4039' }]),
     ...CASAMATA([-90, 0], [-88, -10]), ...CASAMATA([-85.4, -18], [-73, -38]), ...CASAMATA([-66, -43.6], [-54, -50.4]), ...CASAMATA([52, -50.6], [61, -45.6]), ...CASAMATA([67, -41], [82.6, -21]), ...CASAMATA([87, -14], [89.5, 0]),

@@ -13,6 +13,7 @@
      não dá pra ler e ficou de fora.
    ESTIMADO: as alturas. AS TORCIDAS são escolha minha. */
 import { CURVA, PE, foraDe, TORRE } from '../medir.mjs';
+import { MURO, PAINEIS, EMVOLTA, CAVALETES } from '../fachada.mjs';
 const DU = -0.5, DV = 1.3, S = l => l.map(([u, v]) => [u + DU, v + DV]), BR = '#dedbd0', BR2 = '#d0ccc0', CIM = '#bcb8ae', CIM2 = '#aeaaa0', PT = '#2f3136', PT2 = '#3a3c42', AZ = '#3f69b0', AZ2 = '#3860a4', CZ = '#8f9fb5', CZ2 = '#8494aa', ESC = '#d8cfa4', TELHA = '#dcd6c8';
 const PE0 = CURVA(S([[101.4, 0], [100, -10], [98, -19], [94, -28], [88, -35], [79, -42], [68, -47.6], [56, -50], [30, -50], [0, -50], [-30, -50], [-53, -50], [-65, -47.6], [-75, -43], [-84, -35], [-91, -26], [-96, -14], [-98, -1], [-97.6, 8], [-95.6, 18], [-91, 28], [-84, 36], [-75, 43.4], [-66, 47.6], [-57, 49], [-30, 49.6], [0, 49.6], [40, 49], [52, 48.6], [60, 47.4], [68, 45.6], [76, 42], [83.6, 37], [90, 30], [95, 22], [98.6, 13], [100.8, 5]]), 100, 50);
 const FIM = CURVA(S([[106.6, 0], [105, -6], [102.4, -18], [99.4, -27], [99, -36], [96.6, -43], [88, -53], [77, -61], [65, -66], [54, -67.6], [25, -67.6], [0, -67], [-26, -66], [-50, -64.6], [-66, -63.6], [-80, -61.8], [-88, -58.6], [-98, -50], [-106, -42], [-111, -36.8], [-111.8, -33], [-110.6, -16], [-109.8, 0], [-110.6, 16], [-111.8, 36], [-112, 41], [-111, 45], [-105, 52], [-98, 59.6], [-92, 65.6], [-86, 68.6], [-70, 75], [-62, 76], [-30, 76], [0, 75.8], [50, 75], [62, 72.6], [74, 67.4], [83, 62], [92, 54], [100, 46], [105, 40.4], [106.6, 34], [107, 15]]), 108, 74);
@@ -33,6 +34,12 @@ const PILAR = [-86, -74, -64, -54, -44, -34, -24, -14, -4, 6, 16, 26, 36, 46, 57
 const banco = (u, w) => [{ u: u + DU, v: 38.4, w, d: 1.8, h: 0.2, y: 1.9, cor: '#eeeeea' }, { u: u + DU, v: 39.2, w, d: 0.12, h: 1.9, cor: '#dcdcd7' }];
 const TUMBA = Array.from({ length: 27 * 5 }, (_, k) => { const i = k % 27, j = Math.floor(k / 27); return { u: -100 + i * 8, v: -97 - j * 7.6 - (j > 2 ? 3 : 0), w: 6.4, d: 5, h: 0.8 + (k * 7 % 5) * 0.2, cor: ['#a39a8e', '#8d857b', '#c2b8a9', '#6f6a66', '#b3a596'][(i * 3 + j * 5) % 5] }; });
 
+/* A FACHADA, das fotos da rua (28/12/2026): atrás da coberta e dos dois cantos do oeste, a parede de seis andares: o pé preto com as portas, a parede branca, a fita de
+   janelas, a faixa alta de cobogó preto entre as colunas; na avenida, o muro branco de pilares pretos (os anúncios saem lisos) */
+const am = (u, v) => PE(FIM, [u + DU, v + DV]), Q0 = am(97, 50), Q1 = am(-108, 47), ANDAR = (y, h, cor, enc = 0.4, d = 0.18) => EMVOLTA(FIM, Q0, Q1, 5.2, d, (i, L, giro, u, v) => ({ u, v, w: L - enc, d: 0.25, h, y, giro, cor: [].concat(cor)[i % [].concat(cor).length] }));
+const OESTE = [...ANDAR(0, 3.6, ['#34373d', '#34373d', '#3b3f46', '#2c2f34'], -0.1), ...ANDAR(0.1, 2.7, ['#1f2226', null, '#53585e', null, null].map(c => c || '#34373d'), 1.6, 0.3), ...ANDAR(5.2, 1.2, '#4d545b', 1), ...ANDAR(7.6, 3, ['#2e3135', '#34383c']), ...EMVOLTA(FIM, Q0, Q1, 5.2, 0.35, (i, L, giro, u, v) => { const a = giro * Math.PI / 180; return { u: u - Math.cos(a) * L / 2, v: v - Math.sin(a) * L / 2, w: 0.7, d: 0.7, h: 14.2, giro, cor: '#d5d2c8' }; })];
+const AVENIDA = MURO([[-98, -62], [-86, -69], [-62, -72.4], [62, -72.4], [84, -66], [98, -54]], 4.2, [[0.35, '#8f8b82'], [4.2, '#e9e8e3']], { pilar: [5.6, '#2f3237'], portoes: [[0, -72.4, 5.6, '#4a4f55', 3.6], [40, -72.4, 4.4, '#7d8a94', 2.8]] });
+
 export default {
   id: 'estadio-barao-de-serra-negra', nome: 'Barão de Serra Negra', clubes: ['xv-de-piracicaba'], norte: 25.6, vazado: 0.4, folga: 24,
   corEscada: ESC, chao: { cor: '#7b7870' },
@@ -45,6 +52,7 @@ export default {
   /* em cima do telhado, os dois refletores da coberta */
   refletores: [[-30, 75, 27, 17.5], [25, 75, 27, 17.5]],
   blocos: [
+    ...OESTE, ...AVENIDA,
     ...banco(-24, 11), ...banco(-1, 4), ...banco(7, 4), ...banco(23, 11),
     /* a casinha de teto cinza em cima da pista, os dois barracos dos cantos, as placas atrás dos gols */
     { u: 90.6, v: 11, w: 6.6, d: 13, h: 3, giro: 14, cor: '#8f9ba1' }, { u: -58.6, v: 34, w: 5, d: 6, h: 2.4, giro: 14, cor: '#d5c39c' }, { u: 58.6, v: 31, w: 5, d: 7, h: 2.6, cor: '#d5c39c' }, ...[[-56.4, 20], [-55, -28.6], [56.4, 17.6], [56.4, -31.4]].map(([u, v]) => ({ u, v, w: 0.3, d: 12.6, h: 1.1, cor: '#e9e9e4' })),

@@ -10,6 +10,7 @@
    · À ESQUERDA (sul), o lance baixo do sudoeste, com a grama e o paredão de pilares atrás; daí até a reta do leste, só o muro alto de concreto,
      azul e depois vermelho embaixo.
    ESTIMADO: as alturas e onde o azul da curva acaba (a foto de 2023 mostra a metade do leste). Os setores são escolha minha. */
+import { MURO as MURAR } from '../fachada.mjs';
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, CIM = '#a19c92', CIM2 = '#948f85', CLARO = '#c4c0b4', AZ = '#3f63b5', AZE = '#26346e', VM = '#c23a34', VM2 = '#9f2f2b', BR = '#eceae4', AM = '#d9b440', VID = '#5c6a74';
 const PE0 = CURVA([[94, 0], [92.6, 14], [89, 24], [83, 34], [76, 41.8], [68, 47.2], [60, 49.6], [50, 49.8], [25, 49.8], [0, 49.8], [-25, 49.8], [-50, 49.7], [-58, 47], [-70, 41], [-80, 33], [-88, 22], [-92.4, 10], [-92.4, 0], [-87, -14], [-79, -30], [-71, -41], [-62, -47.6], [-52, -49.1], [-25, -49.2], [0, -49.2], [25, -49.2], [50, -49.2], [61, -48.6], [69, -45.6], [78, -38], [86, -28], [91, -16], [93.6, -5]], 94, 50);
@@ -36,7 +37,7 @@ const F0 = PE(FIM, [65, -67.6]) - 360, F1 = PE(FIM, [66, 68.4]), TONS = ['#e9e7e
 const NF = 34, FACHADA = arco(FIM, F0, F1, (F1 - F0) / NF, 0.4, (g, i) => { const verm = i > 7 && i < 12, r = g.giro * RAD, at = (s, d) => ({ u: g.u + Math.cos(r) * s + Math.sin(r) * d, v: g.v + Math.sin(r) * s - Math.cos(r) * d, giro: g.giro });
   return [{ ...g, d: 0.4, h: 9.6, y: 3.2, cor: BR }, { ...g, d: 0.3, h: 3.2, y: 0, cor: '#b9b5ab' }, ...[-1, 1].flatMap(s => [-0.55, 0.55].map(k => ({ ...at(s * g.w * 0.24 + k * g.w * 0.1, 0.22), w: g.w * 0.17, d: 0.2, h: 4.2, y: 5, cor: AZE }))).slice(0, 4), { ...at(g.w / 2, 0.3), w: 0.7, d: verm ? 1 : 0.6, h: verm ? 13 : 12.6, y: 0, cor: verm ? VM : i % 2 ? '#c9a09c' : BR }, { ...at(g.w / 2, 0.5), w: 1, d: 0.9, h: 3.2, y: 0, cor: verm ? VM : BR }, ...(i % 3 === 0 ? [{ ...at(0, 0.25), w: g.w * 0.7, d: 0.2, h: 2.2, y: 0.5, cor: '#4b4742' }] : []), { ...at(0, -0.1), w: g.w - 0.4, d: 0.25, h: 2, y: 12.6, cor: TONS[(i * 3) % TONS.length] }]; });
 /* O MURO DO SUL: concreto em placas com pilares; a parte de baixo azul perto do lance do sudoeste e vermelha até a reta */
-const PAREDE = [...fila([[-106, 13], [-98.6, -1], [-89.6, -20]], 3.4, g => [{ ...g, d: 0.4, h: 4.6, cor: '#3f6fb8' }, { ...g, d: 0.3, h: 4.6, y: 4.6, cor: '#aca89d' }, { ...g, w: 0.5, d: 0.7, h: 9.6, cor: '#948f85' }]), ...fila([[-89.6, -20], [-76.6, -44], [-67, -63], [-61, -78]], 3.4, g => [{ ...g, d: 0.4, h: 4.6, cor: '#b8504b' }, { ...g, d: 0.3, h: 4.6, y: 4.6, cor: '#aca89d' }, { ...g, w: 0.5, d: 0.7, h: 9.6, cor: '#948f85' }])];
+const PAREDE = [...fila([[-106, 13], [-98.6, -1], [-89.6, -20]], 3.4, g => [{ ...g, d: 0.4, h: 4.6, cor: '#3f6fb8' }, { ...g, d: 0.3, h: 4.6, y: 4.6, cor: '#5a78b8' }, { ...g, w: 0.5, d: 0.7, h: 9.6, cor: '#3b5aa0' }]), ...fila([[-89.6, -20], [-76.6, -44], [-67, -63], [-61, -78]], 3.4, g => [{ ...g, d: 0.4, h: 4.6, cor: '#b8504b' }, { ...g, d: 0.3, h: 4.6, y: 4.6, cor: '#c2453f' }, { ...g, w: 0.5, d: 0.7, h: 9.6, cor: '#8f2f2c' }])];
 /* o paredão de pilares atrás do lance do sudoeste */
 const PAREDAO = fila([[-109, 38], [-101, 50], [-90, 60], [-77, 68.6], [-60, 75]], 4.4, g => [{ ...g, d: 0.4, h: 7.6, cor: '#a39f95' }, { ...g, d: 3.4, h: 0.4, y: 7.6, cor: '#8f8b83', v: g.v - 1.4, u: g.u + 1 }, { ...g, w: 0.5, d: 1.4, h: 8.4, cor: '#8a867d' }]);
 /* A RETA DO RELÓGIO: `andar(u0, u1)` monta cada ala do prédio */
@@ -59,6 +60,10 @@ export default {
   telhados: [CH(-40.6, 8, 57.6, 70.6, 11, 11.5), CH(8, 42.4, 57.6, 70.6, 11, 11.5), CH(-8, 12.4, 55, 62, 11.7, 12)],
   laminas: [...MAO, ...[-51.8, 54].map(u => ({ de: [u, 50.6], ate: [u, 51.6], esp: 0.35, cor: '#a8625b', perfil: [[0, 0], [19.4, 0], [19.4, 10.6], [15.6, 10.6], [0, 2.7]] }))],
   blocos: [
+    /* A RUA (fotos da rua, 05/2025): na rua do oeste, o muro vermelho de pilaretes com o portão claro; no canto da visitante, o portal vermelho de colunas azuis e portas brancas e,
+       dali pra baixo, o muro azul; do lado do estacionamento, o muro azul com o portão de grade */
+    ...MURAR([[-58, -100], [70, -100]], 3.4, [[3.4, '#b83a36']], { pilar: [6, '#9f302d'], portoes: [[-40, -100, 6, '#c9cdcc', 3]] }), ...MURAR([[-101, 16], [-86, -28], [-64, -80], [-58, -100]], 3.4, [[3.4, '#2f56a8']], { pilar: [7, '#294c96'] }),
+    ...MURAR([[-116, 58], [-101, 16]], 5, [[3.6, '#2b4c98'], [5, '#b83a36']], { pilar: [7.4, '#b83a36'], portoes: [[-113, 50, 4.6, '#eceeed', 3.2], [-110.6, 43, 4.6, '#eceeed', 3.2], [-108, 36, 4.6, '#eceeed', 3.2]] }), ...MURAR([[116, -66], [124, -24]], 3.4, [[3.4, '#3a72bd']], { pilar: [8, '#3365ab'] }), ...MURAR([[122, -4], [112, 30]], 3.4, [[3.4, '#3a72bd']], { pilar: [8, '#3365ab'] }),
     ...FACHADA, ...PAREDE, ...PAREDAO,
     ...andar(-50.6, -3.4, -1), ...andar(7, 55, 1), ...RELOGIO,
     /* as três caixas azuis das escadas, atrás do prédio */

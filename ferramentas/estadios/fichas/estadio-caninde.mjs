@@ -14,6 +14,7 @@
    ESTIMADO: as alturas; as divisas das letras (a foto de dentro dá as duas do meio; o telhado esconde as outras); o que há debaixo da
    arquibancada do lado da Marginal. AS TORCIDAS (escolha minha): a Leões da Fabulosa no meio da faixa do leste, a visitante atrás do gol
    do norte. */
+import { EMVOLTA } from '../fachada.mjs';
 import { CURVA, noAng, RAIO, entre } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const VM = '#c8463c', VM2 = '#bb3f36', VD = '#3f8467', VD2 = '#38785d', VMC = '#d65b4b', VMC2 = '#ca5243', VDC = '#4f9d72', VDC2 = '#469166', VME = '#87433f', VME2 = '#793a37', VDE = '#5b8a70', VDE2 = '#507d64', AM = '#d6ab57', AM2 = '#c79d4c', CONC = '#b9b0a0';
@@ -81,6 +82,10 @@ export default {
     /* as salas do lado da Marginal, entre a arquibancada e o muro vermelho */
     { pontos: [[82.6, 24], [86.4, 25], [89.4, 12], [88.8, -10], [85.6, -24], [79, -37], [71, -50], [67, -47], [74, -36], [80.4, -20], [83, 0]], y: 0, h: 3.6, cor: '#8f8a80', cobertura: false }],
   blocos: [
+    /* A RUA (fotos da rua, 2012 e 2026): o lado do clube é fechado por um tapume de chapa em gomos verdes e vermelhos, com o portão cinza; em cima da arquibancada, a fila de
+       placas lisas, de várias cores */
+    ...EMVOLTA(O, 166, 252, 3.6, 7, (i, L, giro, u, v) => ({ u, v, w: L + 0.05, d: 0.3, h: Math.abs(i - 9) < 2 ? 3.4 : 3, giro, cor: Math.abs(i - 9) < 2 ? '#8b979b' : Math.floor(i / 2) % 2 ? '#1f6b3f' : '#b5342f', casco: false, arredores: false })),
+    ...EMVOLTA(O, 168, 214, 6, 0.2, (i, L, giro, u, v) => ({ u, v, w: L - 0.2, d: 0.3, h: 2.6, y: 9.6, giro, cor: ['#a8322d', '#e5e2d6', '#1b2440', '#1f3f8a', '#27508f', '#5b3a7a'][i % 6] })),
     ...TORRES.flatMap(t => t.blocos), ...VIGAS, ...banco(-12, 13), ...banco(12.6, 13), ...banco(-0.4, 3),
     /* o letreiro em cima da beira do telhado */
     { u: -1.6, v: 71.6, w: 0.3, d: 34, h: 1.3, y: 23, giro: -90, cor: '#a89c88', texto: 'ESTÁDIO DR. OSWALDO TEIXEIRA DUARTE', textoFace: true, corTexto: '#f4f2ec', textoAltura: 0.8, textoLargura: 0.96, cobertura: true },

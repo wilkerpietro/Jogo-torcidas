@@ -8,6 +8,7 @@
      com as placas, a grama e o escudo.
    O degrau é cinza no satélite; fotos de dentro mostram ele avermelhado. Vale o satélite. ESTIMADO: as alturas. As torcidas são escolha minha. */
 import { CURVA, PE, foraDe, TORRE } from '../medir.mjs';
+import { PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, DU = 3, DV = -6.7, S = l => l.map(([u, v]) => [u + DU, v + DV]);
 const CIN = '#9196a0', CIN2 = '#868b95', ESC = '#e0d8ab', ESC2 = '#bfb688', VM = '#c8463f', TERRA = '#8f7a68', ASF = '#6f6b69';
 const N1 = 52.5, TOPO = [[60, N1], [30, N1], [0, N1], [-40, N1], [-68, N1]];
@@ -55,7 +56,8 @@ export default {
     ...ACESSOS,
     /* as tendas brancas de atrás da ferradura e o portal da avenida */
     ...[[-64.6, -78], [-52, -81.4], [-32, -86], [-2.6, -88], [14.4, -87.2], [9, -93], [19.8, -92.6], [25.2, -93], [46, -83.6], [58.6, -80.6]].flatMap(([u, v]) => TENDA(u, v)), ...[0, 1, 2, 3].flatMap(i => TENDA(109 - i * 2.7, -36.8 - i * 4.5, 59)), ...[0, 1, 2, 3].flatMap(i => TENDA(-56 + i * 5.4, -104)),
-    bl(0, -111.4, 74, 7, 4.6, '#d6cfbd'), bl(-15, -106.4, 13, 3.6, 3, '#e9e8e4'), bl(12, -106.4, 15.6, 3.6, 3, '#e9e8e4'), bl(0, -115, 20, 0.4, 2, '#c8463f', { y: 4.4 }), ...[[-93, 112], [90, 106]].map(([u, w]) => bl(u, -114.6, w, 0.5, 2.6, '#dcd8cc')), bl(143, -30, 0.5, 170, 2.6, '#dcd8cc'), bl(-149.4, -28, 0.5, 172, 2.6, '#dcd8cc'), bl(60, -108, 8, 8, 3.4, '#6d675f'),
+    bl(0, -111.4, 74, 7, 4.6, '#d6cfbd'), bl(-15, -106.4, 13, 3.6, 3, '#e9e8e4'), bl(12, -106.4, 15.6, 3.6, 3, '#e9e8e4'), /* (das fotos da rua, 28/12/2026) o portal: o painel branco de pé vermelho com o nome, os três frisos vermelhos no alto e, dos dois lados, os portões vermelhos debaixo da testeira */
+    bl(0, -115, 21, 1.2, 6.4, '#ecebe6'), bl(0, -115.7, 21, 0.2, 2, '#c23f45'), ...[5, 5.7, 6.4].map((y, k) => bl(0, -115.6, 24 - k * 0.6, 2, 0.25, '#c8323a', { y })), bl(0, -115, 14, 1.4, 0.7, '#ecebe6', { y: 6.6 }), bl(0, -115.75, 0.15, 19, 1.2, '#ecebe6', { y: 3.4, giro: -90, texto: 'ESTÁDIO ALFREDO DE CASTILHO', textoFace: true, corTexto: '#c23f45', textoAltura: 0.76, textoLargura: 0.96 }), ...[-1, 1].flatMap(s => [bl(s * 24, -115, 26, 1, 4.6, '#c22f38'), bl(s * 24, -115.6, 26.4, 1.8, 1.1, '#b82b34', { y: 3.7 }), ...PAINEIS([s * 24 + 12.6 + DU, -115.7 + DV], [s * 24 - 12.6 + DU, -115.7 + DV], { n: 4, vao: 0.14, y: 0, h: 3.3, cores: ['#8f1f28', '#a5262f'] })]), ...[[-93, 112], [90, 106]].map(([u, w]) => bl(u, -114.6, w, 0.5, 2.8, '#e6e5e0')), bl(143, -30, 0.5, 170, 2.8, '#e6e5e0'), bl(-149.4, -28, 0.5, 172, 2.8, '#e6e5e0'), bl(60, -108, 8, 8, 3.4, '#6d675f'),
     ...[[-46, 67], [0, 66], [40, 65], [-46, -92], [-3.6, -92], [40, -92]].flatMap(([u, v]) => TORRE(u + DU, v + DV, { h: 28, base: 0.9, topo: 0.7, painel: [4.6, 3], cores: ['#a9a69d', '#b9b6ad'] }))
   ],
   vista: [-34, 10, 24, 14, 5, -66, 74],

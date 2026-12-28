@@ -20,6 +20,7 @@
    de vinho que a aérea mostra entre as brancas não entraram; as torres de luz.
    AS TORCIDAS (escolha minha): a Força Alviverde no meio da lateral do leste,
    com o apoio nas duas pontas da principal; a visitante atrás do gol. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const VERDE = '#3f9a5f', VERDE2 = '#378d55', BRANCO = '#f0f0ec', AMARELO = '#e0b63a', CLARO = '#8fc9a3';
@@ -72,6 +73,11 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-28, 60, 26], [28, 60, 26], [-40, -74, 26], [44, -74, 26]],
   blocos: [
+    /* A RUA (fotos da rua, 2019 e 2022): as costas do prédio são verdes, com os quatro andares de janelas na torre da ponta, a marquise branca da entrada e o portão de ripas; na rua larga da
+       esquerda, o paredão amarelo; na rua de cima, o muro branco manchado */
+    { u: 0, v: -73, w: 50.4, d: 0.4, h: 16.7, cor: '#2f6d48' }, ...[-25.2, 25.2].map(u => ({ u, v: -69.6, w: 0.4, d: 7, h: 16.7, cor: '#2c6644' })), { u: 21, v: -73.4, w: 8.4, d: 0.6, h: 16.7, cor: '#275c3d' }, ...[2.4, 5.8, 9.2, 12.6].map(y => ({ u: 21, v: -73.8, w: 6.4, d: 0.3, h: 1.9, y, cor: '#3b464a' })), { u: 0, v: -73.3, w: 7, d: 0.4, h: 3.2, cor: '#1d4a30' }, { u: 0, v: -75.4, w: 9, d: 4.6, h: 1.1, y: 3.3, cor: '#ecece7' }, ...[-3.8, 3.8].map(u => ({ u, v: -77.2, w: 0.25, d: 0.25, h: 3.3, cor: '#ecece7' })), { u: -13, v: -73.3, w: 10, d: 0.4, h: 4, cor: '#26583a' },
+    { u: 0, v: -77.85, w: 0.2, d: 6, h: 0.8, y: 3.45, giro: -90, cor: '#ecece7', texto: 'SOUSA', textoFace: true, corTexto: '#24583a', textoAltura: 0.8, textoLargura: 0.6 },
+    ...MURAR([[-69.6, -44], [-77, -6], [-86, 40], [-92, 74]].map(([u, v]) => [u + 11, v]), 4.6, [[0.5, '#c9b78f'], [4.6, '#d9b368']], { pilar: [12, '#c7a45c'], portoes: [[-65.5, -10, 5, '#7a6a4a', 3.4]] }), ...MURAR([[-30, 99], [20, 95.6], [92, 80]], 3, [[3, '#dcdad3']], { pilar: [8, '#c9c7bf'], portoes: [[52, 88, 6, '#8f9a9c', 2.8]] }),
     /* o prédio branco das cabines, atrás da tribuna, com as duas fiadas de janelas */
     { u: 0, v: -69.5, w: 50, d: 6.6, h: 16.6, cor: BRANCO },
     { u: 0, v: -66.1, w: 46, d: 0.2, h: 1.4, y: 12.4, cor: '#2f4a3a' }, { u: 0, v: -66.1, w: 46, d: 0.2, h: 1.2, y: 14.6, cor: '#2f4a3a' },

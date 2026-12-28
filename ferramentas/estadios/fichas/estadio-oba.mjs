@@ -108,7 +108,6 @@ export default {
     { u: 67, v: 65, w: 0.3, d: 2.2, h: 46, xis: { n: 18, esp: 0.16, cor: '#d0d3d6' }, casco: false },
     { u: 67, v: 65, w: 0.3, d: 2.2, h: 46, giro: 90, xis: { n: 18, esp: 0.16, cor: '#d0d3d6' }, casco: false }
   ],
-  entorno: ENTORNO,
   vista: [-87.7, 69.2, -55.1, -26.6, 7.9, -4.9, 43.3],   /* (a câmera do drone da foto de dentro, achada por 6 pontos do gramado) */
   /* OS ARREDORES (o mapa de arredores/estadio-oba.osm.mjs, baixado no meio do campo medido no satélite). O terreno do estádio
      só encosta numa rua, a Rua 256 (a leste, mão dupla com canteiro); do lado oeste vem o BOSQUE, o terreno de terra vermelha
@@ -151,6 +150,20 @@ export default {
              { k: 'chegada', de: 'vila-nova', u: 67, v: 172 }, { k: 'chegada', de: 'vila-nova', u: -180, v: 91 },
              { k: 'chegada', de: 'vila-nova', u: 60, v: -200 }, { k: 'chegada', de: 'visitante', u: -88, v: -203 }],
     corte: [[-195, 175], [210, 175], [210, -210], [-195, -210]] },
+  entorno: [
+    ...ENTORNO,
+    /* O QUARTEIRÃO E A VIZINHANÇA, lidos no satélite (28/12/2026); só na cena de dentro: na de fora entram as ruas e as casas do mapa */
+    ...[
+      { tipo: 'ruas', cor: '#66686b', lista: [[10, [[-220, 97.5], [116, 97.5]]], [10, [[-220, 85.5], [112, 85.5]]], [15, [[110, 92], [128, 80], [148, 62], [172, 14]]], [14, [[96, 140], [116, 110], [124, 92]]], [8, [[-54, 102], [-56, 180]]]] }, { tipo: 'grama', u: 0, v: 91.5, w: 220, d: 2.4, cor: '#9a7355' },
+      { tipo: 'piso', pts: [[86, 78], [122, 74], [150, 44], [122, -20], [132, -70], [97, -96], [88, -54]], padrao: 'liso', cor: '#b0764a' }, { tipo: 'piso', pts: [[-55, -53], [90, -56], [97, -96], [94, -132], [-55, -132]], padrao: 'liso', cor: '#ad6641' }, { tipo: 'piso', pts: [[-160, -8], [-98, -8], [-98, -60], [-160, -60]], padrao: 'liso', cor: '#a08c74' },
+      { tipo: 'grama', u: 95, v: 6, w: 11, d: 74, cor: '#5b7f63' }, { tipo: 'predio', u: -131.5, v: 33, w: 15, d: 78, h: 10, cor: '#a9bccb', cor2: '#c9cdd0' }, { tipo: 'predio', u: -111, v: 50, w: 13, d: 42, h: 8, cor: '#a9bccb', cor2: '#c9cdd0' },
+      { tipo: 'predio', u: -138, v: -45, w: 20, d: 30, h: 5, cor: '#7f8082', cor2: '#b9b3a6' }, { tipo: 'predio', u: -124, v: -46, w: 17, d: 28, h: 5, cor: '#85868a', cor2: '#b9b3a6' }, { tipo: 'predio', u: 120, v: 27, w: 24, d: 14, h: 5, cor: '#8f8f8c', cor2: '#d0c9ba' }, { tipo: 'predio', u: 116, v: 44, w: 8, d: 9, h: 4, cor: '#e2dfd6', cor2: '#d0c9ba' }, { tipo: 'quadra', u: 139, v: -12, w: 30, d: 42, cor: '#5f6062' }, { tipo: 'quadra', u: 148, v: -56, w: 32, d: 44, cor: '#98938a' },
+      { tipo: 'predio', u: 11, v: -86, w: 13, d: 22, h: 6, cor: '#dfe4e7', cor2: '#c9cdd0' }, { tipo: 'predio', u: 27, v: -70, w: 22, d: 9, h: 4, cor: '#b3aca0', cor2: '#c9c2b4' }, { tipo: 'predio', u: 80, v: -111, w: 12, d: 11, h: 5, cor: '#c98a63', cor2: '#e0d6c4' }, { tipo: 'predio', u: 78, v: -134, w: 14, d: 20, h: 6, cor: '#e3e5e4', cor2: '#d0c9ba' }, { tipo: 'predio', u: 16, v: -130, w: 38, d: 10, h: 5, cor: '#a56a4e', cor2: '#d9cfbd' },
+      { tipo: 'estacionamento', u: -84, v: -112, w: 30, d: 34, cheio: 0.12, cor: '#6b6d70' }, { tipo: 'estacionamento', u: -112, v: -24, w: 18, d: 26, cheio: 0.7, cor: '#a08c74' },
+      { tipo: 'casas', u: 20, v: 118, nu: 9, nv: 2, passo: 15 }, { tipo: 'casas', u: -122, v: 118, nu: 7, nv: 2, passo: 15 }, { tipo: 'casas', u: -126, v: -108, nu: 3, nv: 2, passo: 15 },
+      { tipo: 'arvores', pts: [[-22, -72, 11], [-8, -66, 9], [-32, -64, 8], [-13, -88, 10], [0, -98, 9], [18, -106, 9], [28, -60, 8], [-50, -58, 6], [-36, -57, 6], [80, -66, 9], [84, -90, 9], [106, -53, 8], [38, -88, 7], [42, -99, 7], [48, -115, 8], [-30, -126, 11], [-12, -124, 9], [-48, -80, 5], [-46, -103, 5], [-88, -88, 6], [-76, -102, 8], [106, -18, 6], [142, 37, 10], [-92, 91, 9], [-135, 91, 8], [-30, 91, 7], [-2, 92, 8], [12, 91, 9], [50, 91, 8], [-64, 114, 8], [66, 100, 5], [76, 100, 5], [-24, 100, 6], [-116, 18, 6], [-150, 60, 9], [-150, 40, 9], [-150, 10, 8]] }
+    ].map(e => ({ ...e, arredores: false }))
+  ],
   jogo: { mandante1: [-20, 20], mandante2: [75, 105], mandante3: [300, 320], visitante: [222, 250], tunelMandante: 0, tunelVisitante: 236, folgaPM: 5,
           fracao: { mandante1: 0.72, mandante2: 0.52, mandante3: 0.6, visitante1: 0.6, visitante2: 0.65, visitante3: 0.55 },
           torcidas: { esquadrao_vilanovense: 'mandante1' } }

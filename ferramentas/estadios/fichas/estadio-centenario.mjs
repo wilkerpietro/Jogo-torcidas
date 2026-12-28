@@ -9,6 +9,7 @@
    · entre a ferradura e o lado reto do norte, dois vãos escuros; atrás do gol do sul, a engrenagem do escudo no gramado;
    · o leste fica em cima do prédio que dá pra avenida, com três torres de luz na calçada; ao norte, o campo de treino.
    A visitante fica na ponta noroeste (portão 10, fonte pública). A Falange Grená atrás do gol do sul é escolha minha. ESTIMADO: as alturas. */
+import { MURO, PAINEIS } from '../fachada.mjs';
 import { CURVA, PE, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, DU = 1.4, DV = 1.5, S = l => l.map(([u, v]) => [u + DU, v + DV]);
 const AZ = '#3d62ad', AZ2 = '#35589f', GR = '#94434f', GR2 = '#873a46', MAR = '#6f5347', MAR2 = '#624a3f', BR = '#eceae4', CONC = '#c9c5ba', TELHA = '#513a30';
@@ -45,6 +46,11 @@ export default {
   ],
   fachada: { cor: '#d5d2c7' }, lonas: TETO, laminas: PORTICO,
   blocos: [
+    /* A RUA (fotos da rua, 2024 e 2026): na rua das sociais, o muro grená alto com o portão da visitante; atrás dele, o esqueleto de concreto cru com as paredes de tijolo e
+       as janelas em fita; na avenida do leste, o muro de placas de concreto com o portão de chapa */
+    ...MURO([[-112, 91], [-60, 88.6], [58, 82.6], [92, 81.4]], 4, [[0.5, '#5d1f2c'], [4, '#7f2a3d']], { pilar: [9, '#73263a'], portoes: [[66, 82, 6, '#4a5a78', 3.2], [-64, 88.8, 6, '#3f4a5c', 3.2]] }),
+    ...PAINEIS([-51, 75], [56, 75], { n: 22, y: 7.4, h: 4, vao: 0.16, cores: ['#a4614b', '#9a5a46', '#b5b0a4'], esp: 0.5 }), ...PAINEIS([-51, 75.2], [56, 75.2], { n: 22, y: 13.4, h: 1.6, vao: 0.24, cor: '#3b4147', esp: 0.5 }), ...PAINEIS([-51, 75], [56, 75], { n: 22, y: 1, h: 3.6, vao: 0.3, cores: ['#7f2a3d', '#c9c4b8'], esp: 0.5 }),
+    ...MURO([[-48, -61.2], [-13, -61.2]], 3, [[3, '#b7b0a2']], { pilar: [3, '#a39c8e'] }), ...MURO([[-1, -61.2], [50, -61.2]], 3, [[3, '#b7b0a2']], { pilar: [3, '#a39c8e'] }), { u: -7, v: -60.9, w: 9, d: 0.3, h: 3.2, cor: '#8f999c' },
     ...PB.flatMap(asa), ...GEAR,
     /* as sociais: a testeira escura, a mureta com as placas, a parede de trás e o esqueleto de concreto da rua */
     { u: 4.4, v: 55.5, w: 111, d: 0.3, h: 1.4, y: 25.2, cor: '#3d2c25', cobertura: true }, { u: 1, v: 60.8, w: 106, d: 0.5, h: 2.3, y: 10.6, cor: '#e9e8e2' }, { u: 1, v: 74.6, w: 108, d: 0.5, h: 21.6, cor: '#bdb8ab' }, ...[6, 12.4, 18.8].map(y => ({ u: 3, v: 77.6, w: 110, d: 5, h: 0.6, y, cor: '#a9a398' })), ...Array.from({ length: 23 }, (_, i) => ({ u: -51.6 + i * 4.95, v: 79.8, w: 0.6, d: 0.7, h: 23, cor: '#b3ada1' })), { u: 1, v: 57.4, w: 104, d: 6, h: 3, y: 10.4, cor: '#3a3634', cobertura: true },

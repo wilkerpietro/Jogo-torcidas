@@ -176,11 +176,13 @@ export default {
   entorno: [
     /* o calçadão de listras pretas e brancas em leque na frente da entrada */
     ...LISTRAS,
-    /* (só na cena de dentro) a rua que contorna o estádio e o bairro em volta; na cena dos arredores entram as ruas do mapa */
-    { tipo: 'rua', de: [-140, 82], ate: [140, 82], larg: 9, arredores: false }, { tipo: 'rua', de: [-140, -77], ate: [140, -77], larg: 9, arredores: false },
-    { tipo: 'rua', de: [-127, 82], ate: [-127, -77], larg: 9, arredores: false },
-    { tipo: 'casas', u: 0, v: 98, nu: 16, nv: 1, passo: 15, arredores: false }, { tipo: 'casas', u: 10, v: -93, nu: 14, nv: 1, passo: 15, arredores: false },
-    { tipo: 'arvores', u: -112, v: -66, w: 20, d: 14, n: 6, arredores: false }, { tipo: 'arvores', u: 0, v: -82, w: 24, d: 6, n: 5, arredores: false }
+    /* O QUARTEIRÃO E A VIZINHANÇA, lidos no satélite (28/12/2026); só na cena de dentro: na de fora entram as ruas e as casas do mapa */
+    ...[
+      { tipo: 'ruas', cor: '#5f5d5e', lista: [[9, [[-190, 84], [-130, 68], [-100, 67], [-60, 77], [0, 80], [60, 77], [100, 62], [128, 36], [137, 2], [128, -30], [100, -56], [60, -71], [0, -76], [-60, -73], [-100, -59], [-122, -30], [-133, 6], [-119, 42], [-100, 67]]], [9, [[-72, 80], [-52, 150]]], [9, [[-104, -62], [-132, -84], [-150, -150]]], [8, [[104, -84], [70, -150]]], [10, [[112, 104], [150, 78], [200, 50]]]] },
+      { tipo: 'grama', u: -168, v: -30, w: 44, d: 150, cor: '#7d8650' }, { tipo: 'grama', u: -138, v: 48, w: 34, d: 26, cor: '#6f7f4c' }, { tipo: 'grama', u: 152, v: 6, w: 26, d: 110, cor: '#5d7343' }, { tipo: 'grama', u: 116, v: 72, w: 22, d: 16, cor: '#6f8350' },
+      { tipo: 'casas', u: 24, v: 110, nu: 11, nv: 3, passo: 14 }, { tipo: 'casas', u: -124, v: 104, nu: 6, nv: 3, passo: 14 }, { tipo: 'casas', u: -46, v: -106, nu: 8, nv: 3, passo: 14 }, { tipo: 'casas', u: 58, v: -98, nu: 6, nv: 2, passo: 14 }, { tipo: 'casas', u: 130, v: -116, nu: 4, nv: 3, passo: 14 },
+      { tipo: 'arvores', pts: [[-142, 58, 11], [-122, 48, 7], [-126, 36, 6], [-134, 36, 5], [-98, -68, 9], [-2, -78, 7], [-12, -104, 10], [50, -77, 6], [-105, 61, 4], [128, -66, 12], [142, -34, 12], [152, 4, 12], [146, 34, 9], [120, 56, 5], [134, 62, 5], [-14, 85, 6], [-60, 116, 9], [104, 98, 7], [166, -14, 11], [-150, -120, 9]] }
+    ].map(e => ({ ...e, arredores: false }))
   ],
   /* a Jovem Ponte no Setor Jovem (o canto norte, ao lado da coberta) e a VISITANTE no canto sul, atrás do muro preto; os outros
      bondes da casa na coberta (Vitalícia) e na arquibancada do sudeste */

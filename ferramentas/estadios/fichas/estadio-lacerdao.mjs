@@ -33,6 +33,7 @@
    longe); as torres de luz.
    AS TORCIDAS (escolha minha): a Comando Alvinegro no lance de baixo da tribuna,
    onde está a torcida na foto do dono; a visitante atrás do gol da esquerda. */
+import { MURO, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const PRETO = '#26272a', PRETO2 = '#303135', BRANCO = '#ecece8', BRANCO2 = '#dcdcd7';
@@ -105,6 +106,7 @@ export default {
         { de: A(58, -49.5), ate: 360, tipo: 'vazio' }] }
   ],
   fachada: { cor: BRANCO },
+  laminas: Array.from({ length: 15 }, (_, i) => ({ de: [76.6, -36.4 + i * 5.2], ate: [77.6, -36.4 + i * 5.2], esp: 0.7, cor: i % 2 ? '#2c2f33' : '#e3e1da', perfil: [[0.4, 5.6], [1.4, 5.6], [2.2, 8], [6, 12.2], [5.2, 12.6], [1.2, 9]] })),
   refletores: [[61, 52, 32], [-62, 52, 30], [-58, -80, 32], [64, -80, 32]],
   blocos: [
     /* a caixa branca das cabines, no alto da lateral maior, por cima da base do triângulo */
@@ -122,8 +124,10 @@ export default {
     { u: TRIB0 + 5.2, v: 53.4, w: 10.4, d: 10.2, h: 6, cor: BRANCO }, { u: TRIB1 - 5.2, v: 53.4, w: 10.4, d: 10.2, h: 6, cor: BRANCO },
     /* o fundo da de trás do gol, pra avenida: a fila de vãos escuros no alto e as placas embaixo */
     { u: 76.25, v: 0, w: 0.3, d: 76, h: 1.6, y: 7.4, cor: '#3a3d42' },
-    ...Array.from({ length: 16 }, (_, i) => ({ u: 76.3, v: -37.5 + 5 * i, w: 0.5, d: 0.5, h: 11.2, cor: BRANCO })),
-    ...['#d9d9d4', '#c9c0a8', '#e9e9e4', '#b9b6ad', '#d9d9d4', '#c9c0a8', '#e9e9e4', '#b9b6ad'].map((c, i) => ({ u: 76.4, v: -33 + 9.4 * i, w: 0.25, d: 8, h: 2.6, y: 3.6, cor: c }))
+    /* (das fotos da rua, 28/12/2026) a avenida: as lojas no térreo com a testeira de cor lisa, a janela em fita, a laje do degrau e os braços em V, um branco e um
+       preto; na rua de baixo, o prédio branco de três andares com as lojas */
+    ...PAINEIS([78.6, -38], [78.6, 38], { n: 10, vao: 0.05, y: 0, h: 2.8, cores: ['#33383d', '#c9c4b8', '#2b2e33', '#3a4046', '#a9a49a'] }), ...PAINEIS([78.8, -38], [78.8, 38], { n: 10, vao: 0.03, y: 2.9, h: 1.3, cores: ['#3f6fb0', '#2f3237', '#c9b98a', '#b8423d', '#e6e4dc', '#4d8a5c', '#d9d5ca', '#2f3237'] }), { u: 77.4, v: 0, w: 2.4, d: 77, h: 5.8, cor: '#e6e4dd' }, ...PAINEIS([78.65, -37], [78.65, 37], { n: 16, vao: 0.25, y: 4.5, h: 1, cor: '#4d565d' }), { u: 77.8, v: 0, w: 3.4, d: 77, h: 0.5, y: 8.3, cor: '#cfccc2' },
+    ...PAINEIS([57, -77.2], [-49, -77.2], { n: 15, vao: 0.12, y: 0, h: 3, cores: ['#3a3f45', '#5f5348', '#2f3439', '#b9b4a8', '#454b51'] }), ...PAINEIS([57, -77.2], [-49, -77.2], { n: 15, vao: 0.03, y: 3.1, h: 0.9, cores: ['#d9d5ca', '#b65a7a', '#e9e7e0', '#4f7fa8', '#d9d5ca', '#c9a85a'] }), ...[5.4, 9.4].flatMap(y => PAINEIS([57, -76.9], [-49, -76.9], { n: 22, vao: 0.4, y, h: 1.5, cor: '#4f555b' })), ...[4.2, 8.2, 12].map(y => ({ u: 4, v: -76.9, w: 108, d: 1.4, h: 0.4, y, cor: '#d9d6cd' }))
   ],
   /* a câmera das aéreas do dono: do alto do prédio da avenida, com a lateral maior à esquerda */
   vista: [132, 54, 10, 0, 0, -8],

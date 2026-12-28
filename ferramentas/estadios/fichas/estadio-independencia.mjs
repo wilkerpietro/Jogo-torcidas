@@ -181,6 +181,8 @@ export default {
   ],
   /* (escolhas minhas, sem mapa de setores) a Seita Verde no lance de baixo do fundo oeste (o Setor Minas); a visitante na ponta
      leste do lance de baixo da lateral sul (o portão 8, na Rua Ismênia Tunes); os outros bondes da casa nas duas laterais */
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha no satélite): a casa 1, o portão 6; a casa 2, o portão 3, na Pitangui; a visitante, o portão 8, na Ismênia Tunes (os mesmos portões da cena de fora). Pra sessão dos arredores */
+  entradas: { rumo: 98.5, pontos: [{ k: 'entrada', de: 'america-mg', u: -89.2, v: 0 }, { k: 'entrada', de: 'america-mg', u: 0, v: 75.4 }, { k: 'entrada', de: 'visitante', u: 47, v: -70.6 }] },
   jogo: { mandante1: [168, 192], mandante2: [80, 100], mandante3: [228, 248], visitante: [296, 318], tunelMandante: 180, tunelVisitante: 307, folgaPM: 4,
           fracao: { mandante1: 0.25, mandante2: 0.2, mandante3: 0.2, visitante1: 0.22, visitante2: 0.26, visitante3: 0.18 },
           torcidas: { seita_verde: 'mandante1' } },

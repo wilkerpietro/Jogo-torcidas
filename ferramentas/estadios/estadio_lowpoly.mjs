@@ -447,7 +447,32 @@ export function andavel(ficha, u, v) {
   return false;
 }
 
+/* baixa as peças da calçada das fichas dadas (uma lista de fichas); `await` antes do `construir` */
+let PECAS3D = null, DIA = null;
+/* A CASA da vizinhança (só na cena com quarteirão, 28/12/2026): parede pintada com porta e janelas, e o telhado de telha em duas ou quatro águas, com a cumeeira e as fiadas;
+   uma em cada seis é laje com a caixa-d'água azul, e uma em cada dez, fibrocimento. `x`: o sorteio da casa (0 a 1), sempre o mesmo no mesmo lugar */
+function casaDeTelha(M, P, u, v, w, d, h, x, vira) { const n = k => { const q = Math.sin((x + k * 0.137) * 917.3) * 4371.9; return q - Math.floor(q); };
+  const PAR = ['#e6dfcf', '#ead9b4', '#dcc4a6', '#cfd8d6', '#e3c9bd', '#c9bfa9', '#e9e7df', '#b9cbb8', '#d9b08a', '#aebfcc'], TEL = [['#b9603f', '#a95537'], ['#c26d49', '#b26040'], ['#a5543a', '#954a33'], ['#b56a4e', '#a45f45'], ['#8f5140', '#824838']], par = PAR[Math.floor(n(1) * PAR.length)], t = n(2), a = w / 2, b = d / 2, e = 0.5, q = (p1, p2, p3, p4, c) => M.quad(P(...p1), P(...p2), P(...p3), P(...p4), c);
+  const L = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, r]) => [u + p, v + r]); for (let i = 0; i < 4; i++) { const A = L[i], B = L[(i + 1) % 4]; q([A[0], A[1], 0], [B[0], B[1], 0], [B[0], B[1], h], [A[0], A[1], h], par);
+    const dx = (B[0] - A[0]), dy = (B[1] - A[1]), c = Math.hypot(dx, dy), nx = dy / c * 0.05, ny = -dx / c * 0.05, vao = (f0, f1, y0, y1, cor) => q([A[0] + dx * f0 + nx, A[1] + dy * f0 + ny, y0], [A[0] + dx * f1 + nx, A[1] + dy * f1 + ny, y0], [A[0] + dx * f1 + nx, A[1] + dy * f1 + ny, y1], [A[0] + dx * f0 + nx, A[1] + dy * f0 + ny, y1], cor);
+    if (i % 2 === 0) { vao(0.12, 0.24, 0, 2.1, n(3) < 0.5 ? '#6a4630' : '#e4e4e0'); vao(0.36, 0.54, 1, 2.1, '#3d464c'); if (c > 8) vao(0.66, 0.9, 0, 2.3, ['#8d9498', '#5b6a78', '#7a4a34'][Math.floor(n(4) * 3)]); } else vao(0.4, 0.56, 1.1, 2, '#3d464c'); }
+  if (t < 0.17) { q([u - a, v - b, h], [u + a, v - b, h], [u + a, v + b, h], [u - a, v + b, h], '#a7a49c'); for (const [c0, c1] of [[0, 1], [1, 2], [2, 3], [3, 0]]) q([L[c0][0], L[c0][1], h], [L[c1][0], L[c1][1], h], [L[c1][0], L[c1][1], h + 0.6], [L[c0][0], L[c0][1], h + 0.6], par); const cu = u + a * 0.45, cv = v + b * 0.4, r = 0.75; for (let k = 0; k < 8; k++) { const p1 = k * 45 * RAD, p2 = (k + 1) * 45 * RAD, C = p => [cu + Math.cos(p) * r, cv + Math.sin(p) * r]; q([...C(p1), h], [...C(p2), h], [...C(p2), h + 1.3], [...C(p1), h + 1.3], '#2f6fb0'); q([cu, cv, h + 1.5], [...C(p1), h + 1.3], [...C(p2), h + 1.3], [cu, cv, h + 1.5], '#3f7fc0'); } return; }
+  const [c1, c2] = t > 0.9 ? ['#a3a5a2', '#94968f'] : TEL[Math.floor(n(5) * TEL.length)], cum = (w >= d) !== (vira === 1 && Math.abs(w - d) < 1.5), A = (cum ? a : b) + e, B = (cum ? b : a) + e, alt = t > 0.9 ? 0.7 : B * 0.42, hip = t < 0.42 ? Math.min(A * 0.7, B) : 0, F = Math.max(3, Math.round(B / 0.75)), T = (s, r, y) => cum ? [u + s, v + r, y] : [u - r, v + s, y];
+  for (const lado of [-1, 1]) for (let k = 0; k < F; k++) { const f0 = k / F, f1 = (k + 1) / F, A0 = A - hip * f0, A1 = A - hip * f1, r0 = lado * B * (1 - f0), r1 = lado * B * (1 - f1), y0 = h + alt * f0, y1 = h + alt * f1, cor = k % 2 ? c1 : c2; if (lado < 0) q(T(-A0, r0, y0), T(A0, r0, y0), T(A1, r1, y1), T(-A1, r1, y1), cor); else q(T(A0, r0, y0), T(-A0, r0, y0), T(-A1, r1, y1), T(A1, r1, y1), cor); }
+  for (const s of [-1, 1]) { if (hip) for (let k = 0; k < F; k++) { const f0 = k / F, f1 = (k + 1) / F, x0 = s * (A - hip * f0), x1 = s * (A - hip * f1), b0 = B * (1 - f0), b1 = B * (1 - f1), cor = k % 2 ? c1 : c2; if (s > 0) q(T(x0, -b0, h + alt * f0), T(x0, b0, h + alt * f0), T(x1, b1, h + alt * f1), T(x1, -b1, h + alt * f1), cor); else q(T(x0, b0, h + alt * f0), T(x0, -b0, h + alt * f0), T(x1, -b1, h + alt * f1), T(x1, b1, h + alt * f1), cor); }
+    else { const x = s * (A - e), p1 = T(x, -s * (B - e), h), p2 = T(x, s * (B - e), h), top = T(x, 0, h + alt * 0.94); q(p1, p2, top, top, par); } }
+  const cx = A - hip; q(T(-cx, -0.18, h + alt + 0.03), T(cx, -0.18, h + alt + 0.03), T(cx, 0.18, h + alt + 0.03), T(-cx, 0.18, h + alt + 0.03), t > 0.9 ? '#b4b6b2' : '#d08a68'); }
+/* A ÁRVORE DE VERDADE no lugar da de bloco (as da sessão dos modelos, 28/12/2026): a espécie sai do tamanho da copa e do lugar, sempre a mesma; a escala acerta a copa no raio lido
+   no satélite */
+const MATO = [[6.5, ['mangueira', 'castanhola', 'mangueira', 'castanhola', 'mangueira', 'flamboyant', 'mangueira', 'castanhola', 'mangueira']], [4.4, ['oiti', 'castanhola', 'mangueira', 'ipe_amarelo', 'oiti']], [0, ['arvore_quintal', 'arvore_magra', 'oiti', 'arvore_quintal', 'oiti', 'arvore_quintal', 'arvore_magra', 'oiti', 'arvore_quintal', 'ipe_rosa', 'oiti', 'arvore_quintal', 'arvore_magra']]];
+const COPA = { mangueira: 11.2, castanhola: 9.1, flamboyant: 11.4, oiti: 6, ipe_amarelo: 6.5, ipe_rosa: 6.5, arvore_quintal: 6, arvore_magra: 4.9 };
+const arvoreDe = (u, v, r) => { const h = Math.abs(Math.sin(u * 3.17 + v * 5.71) * 9301.7), L = MATO.find(q => r >= q[0])[1], nome = L[Math.floor(h) % L.length]; return { nome, x: u, z: -v, rumo: h % 6.28, escala: Math.min(1.9, 2 * r / COPA[nome]) }; };
+const FROTA = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua'];
+/* (e o quarteirão: com `ficha.quarteirao`, elas são as do dia de jogo, `dia_de_jogo.mjs`, e a calçada do quarteirão sai junto) */
+export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : [])))]; if (!nomes.length) return;
+  const P = await import('../../cenario3d/js/pecas3d.js'); P.usar(THREE); await P.carregar(nomes.filter(n => P.PECAS[n]), true); PECAS3D = P; const faltam = nomes.filter(n => !P.PECAS[n]); if (faltam.length) console.warn('peças que não existem: ' + faltam.join(', ')); }
 export function construir(THREE, ficha) {
+  if (DIA && ficha.quarteirao) ficha = Object.assign({}, ficha, { lonas: [...(ficha.lonas || []), ...DIA.calcadaDoQuarteirao(ficha.quarteirao, 3, (ficha.chao || {}).nivel || 0)] });
   const cena = new THREE.Group(), coberturas = new THREE.Group();
   const cor = h => new THREE.Color(h);
   const mat = (h, extra) => new THREE.MeshLambertMaterial(Object.assign({ color: cor(h) }, extra || {}));
@@ -1905,6 +1930,8 @@ export function construir(THREE, ficha) {
   const rnd = semente(99 + (ficha.id || '').length);
   /* (com o campo enterrado, o entorno fica no chão de fora: tudo o que ele puser na cena sobe `nivel` no fim) */
   const antesDoEntorno = cena.children.length;
+  const carros = [];
+  let CASAS = null;
   for (const e of ficha.entorno || []) {
     if (e.tipo === 'predio') {
       const m = caixa(e.w, e.h, e.d, e.cor || '#b9bbbd', e.u, e.h / 2, -e.v); if (e.giro) m.rotation.y = e.giro * RAD;
@@ -1915,6 +1942,7 @@ export function construir(THREE, ficha) {
         if (rnd() < (e.falha || 0.08)) continue;
         const w = e.passo * (0.62 + rnd() * 0.22), d = e.passo * (0.62 + rnd() * 0.22), h = 3 + rnd() * 2.5;
         const u = e.u + (i - (e.nu - 1) / 2) * e.passo, v = e.v + (j - (e.nv - 1) / 2) * e.passo;
+        if (ficha.quarteirao) { rnd(); casaDeTelha(CASAS || (CASAS = Malha()), P, u, v, w, d, Math.min(h, 4.2), Math.abs(Math.sin(u * 7.31 + v * 3.17) * 4391.7) % 1, i % 2); continue; }
         caixa(w, h, d, '#a9a6a0', u, h / 2, -v); caixa(w + 0.8, 0.9, d + 0.8, ['#c96a4b', '#d17a5a', '#b85c40', '#cfcabd'][Math.floor(rnd() * 4)], u, h + 0.45, -v);
       }
     } else if (e.tipo === 'piscina') {
@@ -1929,11 +1957,12 @@ export function construir(THREE, ficha) {
       /* (as árvores postas, uma a uma — `pts: [[u, v, raio da copa], ...]`, as da calçada e das fileiras dos arredores,
          arredores.mjs, `arvoresEmOrdem`. O verde sai do lugar, não do sorteio, pra não mexer no resto da cena; e o tronco e a
          copa têm nome, pro Blender trocar pela árvore de folhas dele) */
-      for (const [u, v, r] of e.pts) { const t = caixa(0.6, 3, 0.6, '#6b5a45', u, 1.5, -v); t.name = 'arvore_tronco';
+      for (const [u, v, r] of e.pts) { if (PECAS3D && ficha.quarteirao) { carros.push(arvoreDe(u, v, r)); continue; } const t = caixa(0.6, 3, 0.6, '#6b5a45', u, 1.5, -v); t.name = 'arvore_tronco';
         const h = Math.sin(u * 3.17 + v * 5.71) * 9301.7, verde = ['#3f8a47', '#4a9a52', '#357a3e'][Math.floor((h - Math.floor(h)) * 3)];
         const m = sombra(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(verde, { flatShading: true }))); m.name = 'arvore_copa'; m.position.set(u, 3 + r * 0.7, -v); cena.add(m); }
     } else if (e.tipo === 'arvores') {
       for (let i = 0; i < e.n; i++) { const u = e.u + (rnd() - 0.5) * e.w, v = e.v + (rnd() - 0.5) * e.d, r = 2.4 + rnd() * 2;
+        if (PECAS3D && ficha.quarteirao) { rnd(); carros.push(arvoreDe(u, v, r)); continue; }
         caixa(0.6, 3, 0.6, '#6b5a45', u, 1.5, -v);
         const m = sombra(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(['#3f8a47', '#4a9a52', '#357a3e'][Math.floor(rnd() * 3)], { flatShading: true }))); m.position.set(u, 3 + r * 0.7, -v); cena.add(m); }
     } else if (e.tipo === 'piso') {
@@ -1999,6 +2028,7 @@ export function construir(THREE, ficha) {
       /* AS PALMEIRAS (o Maracanã, 23/12/2026: as palmeiras-imperiais da praça do Bellini e da esplanada do oeste, nas fotos e no
          satélite): `pts: [[u, v], ..]`, uma em cada ponto — o tronco fino e alto, o palmito verde em cima e a coroa de folhas
          compridas caindo em volta. `h`: a altura do tronco (a de cada uma varia uns 15%) */
+      if (PECAS3D && ficha.quarteirao) { for (const [u, v] of e.pts) carros.push({ nome: 'palmeira_imperial', x: u, z: -v, rumo: u * 1.7 + v, escala: ((e.h || 11) + 2) / 13.9 }); continue; }
       const Pl = Malha(), Pf = Malha(), H0 = e.h || 11;
       for (const [u, v] of e.pts) { const h = H0 * (0.88 + rnd() * 0.24), g0 = rnd() * 360, r0 = 0.32;
         for (let k = 0; k < 6; k++) { const a0 = (g0 + k * 60) * RAD, a1 = (g0 + (k + 1) * 60) * RAD;
@@ -2068,12 +2098,21 @@ export function construir(THREE, ficha) {
       caixa(e.w, 0.1, e.d, e.cor || '#66676a', e.u, 0.03, -e.v);
       const CARROS = ['#d9d9d6', '#2f3033', '#8f9396', '#b8322e', '#27507f', '#e9e9e6'];
       for (let v = -e.d / 2 + 5; v < e.d / 2 - 3; v += 13) { caixa(e.w - 4, 0.06, 0.3, '#d8d8d2', e.u, 0.1, -(e.v + v + 3));
-        for (let u = -e.w / 2 + 3; u < e.w / 2 - 2; u += 2.9) for (const sg of [0, 6]) if (rnd() < (e.cheio == null ? 0.45 : e.cheio)) caixa(2, 1.4, 4.3, CARROS[Math.floor(rnd() * CARROS.length)], e.u + u, 0.8, -(e.v + v + sg)); }
+        for (let u = -e.w / 2 + 3; u < e.w / 2 - 2; u += 2.9) for (const sg of [0, 6]) if (rnd() < (e.cheio == null ? 0.45 : e.cheio)) { const cor = CARROS[Math.floor(rnd() * CARROS.length)];
+          /* (com as peças baixadas, o carro é o da sessão dos modelos; sem elas, a caixa de sempre) */
+          if (PECAS3D && ficha.quarteirao) carros.push({ nome: FROTA[Math.floor(Math.abs(Math.sin(u * 12.9 + (v + sg) * 78.2 + e.u)) * 997) % FROTA.length], x: e.u + u, z: -(e.v + v + sg), y: 0.08, rumo: (sg ? 90 : -90) * RAD, cor }); else caixa(2, 1.4, 4.3, cor, e.u + u, 0.8, -(e.v + v + sg)); } }
     } else if (e.tipo === 'agua') {
       caixa(e.w, 0.1, e.d, '#3f6f86', e.u, 0.03, -e.v);
     }
   }
+  if (CASAS && !CASAS.vazia) cena.add(CASAS.malha());
   if (NIVEL) for (let i = antesDoEntorno; i < cena.children.length; i++) cena.children[i].position.y += NIVEL;
+  /* AS PEÇAS DA CALÇADA (`pecas`: [[nome, u, v, rumo em graus, { cor, cor2, y, escala }], ...]; dono, 28/12/2026: "puxar logo o cardápio novo de artefatos pra você
+     ir aplicando nas frentes das fachadas"): as da sessão dos modelos (`cenario3d/js/pecas3d.js`). Rumo 0 olha pro +u e cresce no anti-horário. Só saem se quem monta
+     a cena chamou antes o `carregarPecas`; sem isso, a ficha monta igual, sem elas */
+  const naRua = g => { g.position.y += NIVEL; cena.add(g); };   /* (com o campo enterrado, no chão de fora) */
+  if (carros.length) naRua(PECAS3D.espalhar(carros));
+  if (PECAS3D && (ficha.pecas || ficha.quarteirao)) { const P = DIA.diaDeJogo(ficha, ficha.quarteirao, (ficha.quarteirao || {}).cores).filter(q => PECAS3D.pronta(q[0])); if (P.length) naRua(PECAS3D.espalhar(P.map(([nome, u, v, g, o]) => ({ nome, x: u, z: -v, rumo: (g || 0) * RAD, ...(o || {}) })))); }
   return { cena, coberturas };
 }
 

@@ -9,6 +9,7 @@
    · por fora o muro amarelo; seis torres de luz, três de cada lado; ao lado, o ginásio redondo, as piscinas e o canal.
    ESTIMADO: as alturas, o que há debaixo das coberturas (o satélite só mostra a sombra) e onde o vermelho e o azul se encontram.
    AS TORCIDAS (escolha minha, pelas cores): a do Confiança atrás do gol do sul, a do Sergipe atrás do gol do norte, a visitante no leste. */
+import { MURO, PORTICO, RIPAS } from '../fachada.mjs';
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, K = 0.42, VERM = '#a8283c', VERM2 = '#b8485a', AZUL = '#2c4f9e', AZUL2 = '#4566ad', BRANCA = '#dcdfe5', BRANCA2 = '#ccd1da', AMARELO = '#e3b92f', CLARO = '#d9d6cb', CONC = '#b5b0a5';
 const desce = (l, h) => l.map(([u, v]) => [u, v - K * h]);
@@ -41,15 +42,18 @@ export default {
     { dentro: GRAMA, fora: PE0, h: [0.12, 0.12], trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#c9c5b8' }] },
     { dentro: PE0, fora: FIM, h: [1.8, 10.6], trechos: LANCE }
   ],
-  fachada: { cor: AMARELO },
-  lonas: [...COBERTAS, ...GINASIO], laminas: VIGAS,
+  fachada: { cor: '#a87c1c' },
+  lonas: [...COBERTAS, ...GINASIO, RIPAS(FIM, 0, 360, { d: 0.3, y: 0, h: 11.8, n: 24, cores: ['#e6b02c', '#c08f1e'] })], laminas: VIGAS,
   blocos: [
-    /* o muro amarelo: os pilares, a cinta e as portas escuras do térreo */
-    ...arco(FIM, 0, 360, 4, 0.1, (g, i) => [{ ...g, w: 0.6, d: 0.7, h: 11.6, cor: '#cfa526' }, { ...g, d: 0.35, h: 0.5, y: 5.2, cor: '#cfa526' }, { ...g, w: g.w * 0.66, d: 0.3, h: i % 6 === 2 ? 3 : 1, y: i % 6 === 2 ? 0 : 3, cor: '#4b4326' }]),
+    /* A RUA (fotos da rua, 2019 a 2024): o estádio é todo embrulhado em ripas amarelas deitadas, acima do muro creme de painéis; na frente do oeste e no canto do sul,
+       os portais de concreto claro com a bilheteria; a torre de ripas da escada */
+    ...MURO([[-98, 94], [104, 94]], 3.6, [[0.4, '#cfc6a8'], [3.6, '#e9e1c6']], { pilar: [6, '#d8cfb0'], portoes: [[-30, 94, 6, '#8f9aa0', 3]] }),
+    ...MURO([[-48, -97.6], [-13, -97.6]], 3.4, [[3.4, '#ece8dd']], { pilar: [7, '#dcd6c6'] }), ...MURO([[13, -97.6], [62, -97.6], [80, -80]], 3.4, [[3.4, '#ece8dd']], { pilar: [7, '#dcd6c6'] }),
+    ...PORTICO(0, -97.6, 0, { larg: 26, h: 8.4, cor: '#cdb88a' }), ...PORTICO(90, -69, 47, { larg: 28, h: 9, cor: '#cdb88a', porta: '#e8e4d6' }), { u: 30, v: -76, w: 5.4, d: 4, h: 15.4, cor: '#d9a528' },
     /* o tapete verde, os bancos de reserva e a mesa do meio; a casinha branca do leste */
     { u: -2, v: -51, w: 50, d: 13, h: 0.05, y: 0.1, cor: '#7f9a8a' }, ...banco(-12), ...banco(12), { u: 0, v: -49.6, w: 2.4, d: 1.6, h: 2, cor: '#eef0f2' }, { u: 3.6, v: 58.6, w: 2.2, d: 4, h: 2.6, cor: '#f1f1ee' }, { u: 33.4, v: -57.8, w: 14, d: 2.6, h: 2.4, cor: '#e3e4e4' },
     /* o prédio das cabines atrás do oeste e a rampa clara do sudoeste */
-    { u: 19, v: -84, w: 7, d: 9, h: 14, cor: '#8f8a72' }, { u: 71.6, v: -75.6, w: 30, d: 3, h: 4.6, giro: 15.4, cor: '#d5cdb4' }, { u: 71.6, v: -75.6, w: 30, d: 0.3, h: 0.9, y: 4.6, giro: 15.4, cor: '#eae5d4' }, { u: 0, v: -97.6, w: 96, d: 0.4, h: 3, cor: '#c9b25a' },
+    { u: 19, v: -84, w: 7, d: 9, h: 14, cor: '#8f8a72' }, { u: 71.6, v: -75.6, w: 30, d: 3, h: 4.6, giro: 15.4, cor: '#d5cdb4' }, { u: 71.6, v: -75.6, w: 30, d: 0.3, h: 0.9, y: 4.6, giro: 15.4, cor: '#eae5d4' },
     ...Array.from({ length: 20 }, (_, i) => ({ u: GU + Math.cos(i * 18 * RAD) * 36, v: GV + Math.sin(i * 18 * RAD) * 36, w: 4.4, d: 0.8, h: 11.4, giro: i * 18, cor: '#8f8c84' })), { u: GU, v: GV, w: 66, d: 66, h: 9.6, redondo: true, cor: '#a9a498' }, { u: GU, v: GV, w: 7, d: 7, h: 18.4, redondo: true, cor: '#8d8b84' },
     ...[[-47, 88], [-3, 90], [41, 90], [-38, -92], [4, -94], [46.6, -94]].flatMap(([u, v]) => TORRE(u, v, { h: 40, base: 1.8, topo: 1.5, painel: [6, 5], cores: ['#b5b2a9', '#c3c0b8'] }))
   ],

@@ -10,6 +10,7 @@
    · POR FORA, os pilares inclinados que seguram a marquise e as duas torres de luz de dois fustes (externas 1, 3 e 5).
    A PISTA é azul nas fotos de 2023 em diante (nas internas 1, 2, 3 e 6, mais velhas, é vermelha).
    ESTIMADO: as alturas, a fundura dos lances debaixo da marquise e onde caem as bocas da lateral de cima. */
+import { EMVOLTA } from '../fachada.mjs';
 import { CURVA, PE, noAng } from '../medir.mjs';
 const RAD = Math.PI / 180;
 const S = (u, v, h) => [u + 0.25 * (h || 0), v], SS = (l, h) => l.map(([u, v]) => S(u, v, h));
@@ -54,9 +55,13 @@ const ponte = (u, v, w) => { const a = af(u, v), [x, y] = noAng(FRENTE, a, -3), 
 /* a torre de luz: dois fustes de concreto ligados por uma travessa perto do alto */
 const TORRE = u => [...[-2.1, 2.1].map(d => ({ u: u + d, v: 111, w: 2.2, d: 3.4, h: 46, cor: '#a79e8f' })), { u, v: 111, w: 2.2, d: 2.8, h: 2, y: 38, cor: '#a79e8f' }, { u, v: 109.1, w: 5.8, d: 0.5, h: 7, y: 39, cor: '#4a4742' }, ...Array.from({ length: 12 }, (_, i) => ({ u: u - 1.8 + (i % 3) * 1.8, v: 108.7, w: 1.2, d: 0.4, h: 1.1, y: 39.4 + Math.floor(i / 3) * 1.6, cor: '#e2e5e4' }))];
 
+/* O CAMPO ENTERRADO (fotos da rua, 2021 e 2024): da avenida o estádio tem só uns 8 m: o muro baixo de concreto entre os pilares inclinados, os portões de chapa clara, a viga em
+   cima e a marquise. O gramado fica 14 m abaixo da rua (medida tirada da altura dos carros e dos portões nas fotos) */
+const NIVEL = 14, BURACO = { ...FORA, raios: FORA.raios.map((r, i) => { const a = i / 2; return Math.max(r, a > 226 && a < 316 ? ALTO.raios[i] : 0) + 0.8; }) };
+const PORTAS = [...EMVOLTA(FORA, -40, 220, 7.6, 1.1, (i, L, giro, u, v) => [{ u, v, w: L * 0.62, d: 0.5, h: 3.3, y: NIVEL, giro, cor: i % 4 === 3 ? '#8f887b' : '#dfe4e3' }, { u, v, w: L + 0.1, d: 1, h: 1.3, y: NIVEL + 4, giro, cor: '#9d9587' }, { u, v, w: 0.12, d: 0.6, h: 3.3, y: NIVEL, giro, cor: '#7f8788' }]), ...EMVOLTA(ALTO, 228, 314, 7.6, 1.1, (i, L, giro, u, v) => [{ u, v, w: L * 0.62, d: 0.5, h: 3.3, y: NIVEL, giro, cor: i % 3 === 2 ? '#8f887b' : '#dfe4e3' }, { u, v, w: L * 0.8, d: 0.5, h: 1, y: NIVEL + 5.6, giro, cor: '#39434a' }, { u, v, w: L + 0.1, d: 1, h: 1.2, y: NIVEL + 3.9, giro, cor: '#9d9587' }])];
 export default {
   id: 'estadio-castelao-ma', nome: 'Castelão', clubes: ['sampaio-correa', 'moto-club'], norte: 170.6, vazado: 0.34, folga: 22,
-  chao: { cor: '#94907f' },
+  chao: { cor: '#94907f', nivel: NIVEL, buraco: BURACO, corFundo: '#77746c' },
   campo: { corMargem: '#5f9a4e' },
   corMureta: '#b7afa1', corPiso: '#b3ab9d', alambrado: false, muro: { cor: '#b7afa1' },
   aneis: [
@@ -70,6 +75,7 @@ export default {
   laminas: PILARES,
   /* as linhas das raias e a grama de dentro */
   blocos: [
+    ...PORTAS,
     ...[[-29, 14], [-11, 9], [11, 9], [29, 14]].flatMap(([u, w]) => [{ u, v: -53.4, w, d: 2.8, h: 2.1, cor: '#4f7f92' }]), ...[[-30, 9], [-12, 9], [12, 9], [30, 9]].map(([u, w]) => ({ u, v: 53, w, d: 3, h: 0.12, y: 0.12, cor: '#6f6a5f' })),
     ponte(-45, -60.6, 6), ponte(46, -60, 6), ponte(-54.6, 53.4, 7), ponte(54.6, 53, 7), ponte(88, 0, 2), ponte(-88, 0, 2), ponte(71, -42, 2), ponte(-71, -41, 2),
     ...TORRE(-26), ...TORRE(30),

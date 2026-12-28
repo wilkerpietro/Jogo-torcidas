@@ -9,6 +9,7 @@
    · À DIREITA, a de baixo do TELHADO VERDE novo, que é uma caixa de chapa em cima do prédio de quatro andares da rua, com o painel do meio
      e, na empena, o mural verde. O mural sai sem os rostos e os painéis do alto sem as marcas.
    ESTIMADO: as alturas; as cadeiras debaixo do telhado verde (só aparecem de lado). */
+import { MURO as MURAR } from '../fachada.mjs';
 import { PATIO, dentro } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
 const VD = '#2c7a52', VD2 = '#256b47', VE = '#1f5a3c', VC = '#3f9a6c', BR = '#e9ebe7', BR2 = '#dcdfda', AM = '#e6bd3c', AM2 = '#c9a22f', CIM = '#b4b3aa', CIM2 = '#a5a49b', MURO = '#1f7a4c', CHAPA = '#1fa862', PRETO = '#1b1d20', PISO = '#8c8078';
@@ -80,6 +81,8 @@ export default {
     { pontos: [[-64, -71.4], [-36, -71.4], [-36, -88], [-52, -88], [-52, -80.6], [-64, -80.6]], y: 0, h: 8, cor: '#e6e5e0', cobertura: false }, { pontos: [[-34, -71.4], [7.4, -71.4], [7.4, -86], [4, -88.6], [-34, -88.6]], y: 0, h: 8.6, cor: '#eceae6', cobertura: false }, { pontos: [[-90.6, 64], [-75.6, 64], [-75.6, 82], [-90.6, 82]], y: 0, h: 5, cor: '#d5d0c6', cobertura: false }
   ],
   blocos: [...PREDIO,
+    /* A RUA (foto da rua, 08/2025): na rua do lado da visitante, o muro verde de pilaretes com o portão de chapa */
+    ...MURAR([[-94.6, 40], [-94.6, -86]], 2.8, [[2.8, '#1e6b45']], { pilar: [7, '#195a3a'], portoes: [[-94.6, -52, 6, '#164e33', 2.9]] }),
     /* a coberta: a testeira verde, as cabines de vidro e os pilares */
     { u: (T0 + T1) / 2, v: 55.9, w: T1 - T0 + 2.4, d: 0.3, h: 0.9, y: 16, cor: MURO, cobertura: true }, { u: (T0 + T1) / 2, v: TF + 0.8, w: T1 - T0, d: 0.3, h: 5, y: 10.4, cor: VE }, ...[[-50, 9], [-32, 8], [-18, 9], [-3.7, 15], [12, 9], [26, 8], [41, 10]].map(([u, w]) => ({ u, v: TF + 0.55, w, d: 0.3, h: 1.7, y: 11.6, cor: '#8b999b' })), ...Array.from({ length: 10 }, (_, i) => ({ u: T0 + 1 + (T1 - T0 - 2) * i / 9, v: TF - 0.6, w: 0.4, d: 0.4, h: 5, y: 10.2, cor: VE })), { u: (T0 + T1) / 2, v: TV + 10.2, w: T1 - T0, d: 0.08, h: 0.8, y: 6.2, cor: '#cfd6d1' },
     /* os três bancos de reserva */

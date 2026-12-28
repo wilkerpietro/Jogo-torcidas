@@ -26,6 +26,7 @@
    AS TORCIDAS (escolha minha): a da casa no meio da lateral dos letreiros, com
    apoio na curva da esquerda e no concreto de baixo; a visitante na curva da
    direita. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const CONC = '#c4c1b8', CONC2 = '#b8b5ac', BRANCO = '#efefea', AMARELO = '#e6c01f', VERMELHO = '#c4302a', VERDE = '#1f8a4c', TELHA = '#c2573a', TERRA = '#b79a6c', ESCURO = '#3a3632';
@@ -97,6 +98,10 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-46, 50, 24], [46, 50, 24], [-24, -51, 24], [26, -51, 24]],
   blocos: [
+    /* A RUA (foto da rua, 10/2024): dos dois lados da entrada, as torres de pastilha azul-escura com o cobogó em cima e a lâmina rosa; entre elas, os corredores abertos, a testeira com o nome
+       e o portão de grade; pros lados, a parede branca com as janelinhas em fita */
+    ...[-7.4, 10.4].map(u => ({ u, v: -71.6, w: 5.6, d: 4.4, h: 10.4, cor: '#25276e' })), ...[-7.4, 10.4].map(u => ({ u, v: -73.9, w: 4.4, d: 0.3, h: 1.4, y: 7.6, cor: '#9a9a8e' })), { u: 10.4, v: -74, w: 0.9, d: 0.5, h: 5.2, y: 5.2, cor: '#d98a86' }, { u: 1.5, v: -72.6, w: 12.4, d: 0.5, h: 1.3, y: 3.6, cor: '#3b3f86' }, { u: 1.5, v: -72.95, w: 0.2, d: 10.6, h: 1, y: 3.75, giro: -90, cor: '#3b3f86', texto: 'ESTÁDIO MUNICIPAL|MANOEL LEONARDO NOGUEIRA', textoFace: true, corTexto: '#f1f2f4', textoAltura: 0.38, textoLargura: 0.86 },
+    ...[[-10.4, -17], [13.4, 20]].flatMap(([a, b]) => PAINEIS([a, -70.3], [b, -70.3], { n: 2, y: 2.9, h: 0.8, vao: 0.2, cor: '#5b6a78', esp: 0.3 })), { u: -14, v: -70.2, w: 7, d: 0.3, h: 6.6, cor: '#dfe3ee' }, { u: 17, v: -70.2, w: 7, d: 0.3, h: 6.6, cor: '#dfe3ee' },
     /* o PRÉDIO da entrada: as paredes azuis com a faixa branca, o telhado cinza e a marquise pra rua */
     { u: 1.5, v: -61.5, w: 37, d: 17, h: 6.6, cor: '#3d58a8' }, { u: 1.5, v: -61.5, w: 37.2, d: 17.2, h: 1.1, y: 4.6, cor: BRANCO },
     { u: 1.5, v: -61.5, w: 38.6, d: 18.6, h: 0.45, y: 6.6, cor: '#b3b6b8' },

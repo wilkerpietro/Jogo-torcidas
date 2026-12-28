@@ -7,6 +7,7 @@
    · EM CIMA (oeste), a COBERTA: dois lances com a faixa das cabines no meio, o telhado claro e remendado e as duas caixas-d'água;
    · por fora, a parede de tijolo; no sul as torres brancas das escadas, no norte a galeria comprida, no leste o pátio de terra.
    ESTIMADO: as alturas. Os setores são escolha minha. */
+import { PAINEIS } from '../fachada.mjs';
 import { POLI, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, S = l => l.map(([u, v]) => [u - 1.5, v + 3.5]);
 const VM = '#c23a4a', BR = '#ececea', PT = '#2b2b30', TIJ = '#b5482f', CONC = '#c9c4b8', TETO = '#e6dcc4', REMENDO = '#aeb1b3';
@@ -59,7 +60,10 @@ export default {
     /* os bancos de reserva */
     ...[-9, 14].flatMap(u => [{ u, v: 38.4, w: 9.4, d: 1.7, h: 0.2, y: 1.9, cor: '#c8463f' }, { u, v: 39.2, w: 9.4, d: 0.15, h: 1.9, cor: '#c8463f' }]),
     /* SUL: a galeria estreita e as três torres brancas; NORTE: a galeria comprida; LESTE: as duas rampas baixas */
-    { u: -88.4, v: 0, w: 2, d: 82, h: 8, cor: CONC }, ...[[-91.4, 10], [-91.4, -10]].map(([u, v]) => ({ u, v, w: 5, d: 9.6, h: 15, cor: '#ecebe6' })), { u: -89.4, v: -41, w: 6, d: 4.4, h: 13, cor: '#ecebe6' }, { u: 95.6, v: 1, w: 14, d: 71, h: 5, cor: '#cfc9bd' }, { u: 90, v: 1, w: 3, d: 71, h: 6.4, cor: CONC }, ...[-37, 41].map(u => ({ u, v: -67.6, w: 24, d: 5.4, h: 3, cor: '#a39d92' })),
+    { u: -88.4, v: 0, w: 2, d: 82, h: 8, cor: CONC }, ...[[-91.4, 10], [-91.4, -10]].map(([u, v]) => ({ u, v, w: 5, d: 9.6, h: 15, cor: '#ecebe6' })), { u: -89.4, v: -41, w: 6, d: 4.4, h: 13, cor: '#ecebe6' }, { u: 95.6, v: 1, w: 13, d: 71, h: 5, cor: '#2b2c2f' },
+    /* a frente da avenida (foto da rua, 2025): embaixo a galeria escura entre pilares vermelhos, em cima a testeira clara com o nome e a faixa de tijolo */
+    { u: 95.8, v: 1, w: 14.6, d: 72, h: 3.4, y: 3.6, cor: '#cdc8bd' }, { u: 95.8, v: 1, w: 14, d: 72, h: 1.7, y: 7, cor: '#a4533f' }, { u: 103.2, v: 1, w: 0.2, d: 34, h: 2.6, y: 4, cor: '#cdc8bd', texto: 'ARENA JOINVILLE', textoFace: true, corTexto: '#1f1f21', textoAltura: 0.86, textoLargura: 0.96 }, ...[-23, 25].map(v => ({ u: 103.2, v, w: 0.2, d: 4.4, h: 2, y: 4.3, cor: '#a83a34' })),
+    ...PAINEIS([102.7, -35], [102.7, 37], { n: 10, y: 0, h: 3.6, vao: 0.86, cor: '#a3322e', esp: 1 }), ...PAINEIS([102.2, -35], [102.2, 37], { n: 10, y: 0.4, h: 2.8, vao: 0.3, cores: ['#5d6468', '#3a3f43', '#4d5559'], esp: 0.3 }), ...PAINEIS([102.9, -35], [102.9, 37], { n: 7, y: 7, h: 2.6, vao: 0.93, cor: '#a9a295', esp: 0.8 }), { u: 90, v: 1, w: 3, d: 71, h: 6.4, cor: CONC }, ...[-37, 41].map(u => ({ u, v: -67.6, w: 24, d: 5.4, h: 3, cor: '#a39d92' })),
     ...[[-27, -68], [31, -68], [-60, 76], [62, 76]].flatMap(([u, v]) => TORRE(u, v, { h: 36, base: 1.6, topo: 1.3, painel: [6, 4.4], cores: ['#aeb3b4', '#bcc1c1'] }))
   ],
   vista: [-30, 9, 34, 10, 6, -50, 74],

@@ -11,6 +11,7 @@
    · no corredor do alto, os bares de beira azul, as vagas de cadeirante pintadas e o muro de fora, azul no leste e de concreto no norte.
    ESTIMADO: as alturas. AS TORCIDAS: a Falange Azul no meio do lado leste (escolha minha; a faixa dela aparece desse lado na foto de 2026) e a
    visitante na ponta sudeste, separada pela grade. */
+import { MURO as MURAR } from '../fachada.mjs';
 import { CURVA, PE, OFFSET, foraDe, TORRE } from '../medir.mjs';
 const RAD = Math.PI / 180, DU = 3.5, DV = -4.9, S = (u, v) => [u + DU, v + DV], SS = l => l.map(([u, v]) => S(u, v)), A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const CIM = '#857d72', CIM2 = '#776f65', TERRA = '#8b7364', GRAMA = '#5c8a48', AZUL = '#2f7fc0', AZUL2 = '#2567a5', AM = '#d3b765', AM2 = '#b39a52', BRANCA = '#c9c6bd', VM = '#c2484a', AZ = '#2f57b4', AZC = '#6d9fd2', CONC = '#aba598';
@@ -65,6 +66,8 @@ export default {
   lonas: [...TELHA, ...BARRANCO],
   laminas: TESOURAS,
   blocos: [
+    /* A RUA (foto da rua, 08/2025): do lado do oeste, o muro azul-claro de tijolo com pilaretes brancos e o portão azul */
+    ...MURAR([[-121, 40], [-119, -8], [-116, -64]], 3, [[3, '#5b93cb']], { pilar: [5, '#eceeee'], portoes: [[-118, -28, 7, '#1f57a8', 2.8]] }),
     ...muro(MURO, 0, 360, 3, 0, 0, 1.6, i => i % 7 ? AZUL : AZUL2), ...muro(MURO, 0, 360, 3, 0, 1.6, 0.12, '#dfe5e6', 0.4),
     ...muro(FORA, PE(FORA, S(-60, -106)) - 360, -52, 3, 0, 17.2, 2, AZUL), ...muro(FORA, -52, PE(FORA, S(-56, 116)), 3, 0, 17.2, 2, CONC),
     /* a testeira com o nome, a parede azul do fundo da coberta com as janelas e os pilares */

@@ -109,13 +109,16 @@ export default {
     { u: -70, v: 67, w: 22, d: 14, h: 0.5, y: 19.4, cor: '#2e3033' }, { u: -52, v: 73, w: 10, d: 8, h: 5.5, y: 15.5, cor: '#ecece8' }
   ],
   entorno: [
-    /* em cima (oeste): as piscinas do clube e o prédio de telhado escuro atrás da coberta */
-    { tipo: 'piscina', u: 30.5, v: 82, w: 31, d: 16 }, { tipo: 'piscina', u: 82, v: 101.5, w: 12, d: 25 },
-    { tipo: 'predio', u: -25, v: 80, w: 30, d: 14, h: 6, cor: '#3f4046' },
-    /* à direita (norte): a avenida; à esquerda (sul) e embaixo (leste): as ruas e as casas */
-    { tipo: 'rua', de: [106, -110], ate: [106, 110], larg: 10 }, { tipo: 'rua', de: [-99, -110], ate: [-99, 110], larg: 7 },
-    { tipo: 'casas', u: -112, v: -6, nu: 1, nv: 11, passo: 15 }, { tipo: 'casas', u: -2, v: -74, nu: 12, nv: 2, passo: 14 },
-    { tipo: 'arvores', u: 103, v: -50, w: 8, d: 30, n: 6 }
+    /* O QUARTEIRÃO E A VIZINHANÇA, lidos no satélite (28/12/2026); só na cena de dentro: na de fora entram as ruas e as casas do mapa */
+    ...[
+      { tipo: 'ruas', cor: '#66645f', lista: [[6, [[102, -160], [102, 160]]], [6, [[111, -160], [111, 160]]], [8, [[-96, -160], [-96, 92]]], [7, [[-96, 88], [-58, 92], [-52, 160]]], [7, [[-200, -101], [200, -101]]], [7, [[-200, -110], [200, -110]]], [8, [[-14, -112], [-12, -180]]]] }, { tipo: 'grama', u: 106.5, v: -10, w: 3, d: 260, cor: '#6f8350' },
+      { tipo: 'piscina', u: 30, v: 81, w: 31, d: 15 }, { tipo: 'piscina', u: 81, v: 101, w: 12, d: 25 }, { tipo: 'piscina', u: 27, v: 97.5, w: 8, d: 5 }, { tipo: 'piscina', u: 39, v: 97.5, w: 10, d: 5 }, { tipo: 'quadra', u: -29, v: 115, w: 32, d: 15, cor: '#a8644e' }, { tipo: 'quadra', u: 2, v: 115, w: 26, d: 15, cor: '#c2a948' }, { tipo: 'quadra', u: 34, v: 115, w: 28, d: 16, cor: '#6a6f9e' }, { tipo: 'grama', u: 0, v: 142, w: 60, d: 26, cor: '#5d8a4e' },
+      { tipo: 'predio', u: -30, v: 99, w: 38, d: 11, h: 5, cor: '#b9bcbf', cor2: '#d0c9ba' }, { tipo: 'predio', u: -27, v: 81, w: 34, d: 17, h: 6, cor: '#3f4046', cor2: '#c9c4b8' }, { tipo: 'predio', u: -1, v: 82, w: 17, d: 20, h: 5, cor: '#b3684f', cor2: '#e0d6c4' }, { tipo: 'predio', u: -76, v: 98, w: 27, d: 11, h: 5, cor: '#a9614a', cor2: '#e0d6c4' }, { tipo: 'predio', u: 134, v: 95, w: 24, d: 34, h: 9, cor: '#b3b5b5', cor2: '#c9c4b8' }, { tipo: 'predio', u: 156, v: 102, w: 22, d: 22, h: 8, cor: '#a9abab', cor2: '#c9c4b8' }, { tipo: 'predio', u: 119, v: 70, w: 9, d: 14, h: 5, cor: '#c3c8ca', cor2: '#d0c9ba' },
+      { tipo: 'piso', pts: [[-18, -56], [0, -56], [1, -97], [-18, -97]], padrao: 'liso', cor: '#b0876a' }, { tipo: 'estacionamento', u: 150, v: 62, w: 40, d: 26, cheio: 0.1, cor: '#6f6c68' },
+      { tipo: 'casas', u: -110, v: 12, nu: 1, nv: 12, passo: 10.4 }, { tipo: 'casas', u: -130, v: -4, nu: 1, nv: 9, passo: 13 }, { tipo: 'casas', u: -56, v: -83, nu: 6, nv: 1, passo: 11.4 }, { tipo: 'casas', u: 40, v: -83, nu: 7, nv: 1, passo: 11.4 }, { tipo: 'casas', u: 44, v: -66, nu: 6, nv: 1, passo: 12 }, { tipo: 'casas', u: 0, v: -126, nu: 14, nv: 2, passo: 13 }, { tipo: 'casas', u: 138, v: -26, nu: 3, nv: 9, passo: 14 }, { tipo: 'casas', u: -140, v: -82, nu: 6, nv: 2, passo: 13 },
+      { tipo: 'arvores', u: -140, v: 112, w: 80, d: 60, n: 60 }, { tipo: 'arvores', u: -101, v: 10, w: 3, d: 112, n: 30 }, { tipo: 'arvores', u: -118, v: 0, w: 4, d: 100, n: 14 }, { tipo: 'arvores', u: 106, v: -40, w: 4, d: 100, n: 18 }, { tipo: 'arvores', u: -40, v: -104, w: 90, d: 3, n: 16 }, { tipo: 'arvores', u: 60, v: -105, w: 60, d: 3, n: 9 },
+      { tipo: 'arvores', pts: [[2, 98, 9], [-8, 100, 7], [12, 99, 7], [54, 112, 7], [66, 108, 4], [66, 122, 5], [90, 100, 4], [90, 88, 4], [92, 116, 5], [-72, -62, 6], [-62, -62, 7], [-50, -66, 6], [-34, -60, 7], [-26, -62, 7], [10, -64, 8], [18, -72, 7], [94, -74, 5], [124, 50, 9], [136, 60, 6], [104, 78, 4]] }
+    ].map(e => ({ ...e, arredores: false }))
   ],
   /* OS ARREDORES (arredores_marcas.mjs; as ruas e os prédios são os do mapa, estadio-maiao.osm.mjs). O quarteirão do estádio
      fica entre a Av. Dr. Lauro Lucchesi (norte, colada na fachada), a Rua São Vicente de Paula (sul, colada no fundo da curva),

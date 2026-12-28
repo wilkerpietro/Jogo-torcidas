@@ -17,6 +17,7 @@
    CONFERIDO em 26/12/2026 no satélite de perto: o rumo é o certo (o mapa aponta pro campo de treino vizinho), e o que mudou foi o escudo, as escadas
    dos dois fundos, o placar e a volta do estádio.
    OS ACESSOS: nenhuma boca de vomitório aparece; ficou sem. */
+import { MURO } from '../fachada.mjs';
 const VM = '#c8473f', VM2 = '#bb4038', PT = '#2b2d33', BR = '#e3ddd0', ESC = '#e9d9d3';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
@@ -91,6 +92,8 @@ export default {
   /* as duas torres de trás da coberta e as duas do corredor da central */
   refletores: [[-30, 78, 38], [25, 78, 38], [-27, -60.2, 38, 6], [27.5, -60.2, 38, 6]],
   blocos: [
+    /* (das fotos da rua, 28/12/2026) o muro de bloco cinza-azulado da rua do leste e dos cantos */
+    ...MURO([[-112, -40], [-108, -64], [-92, -74.6], [92, -75.4], [112, -66], [122, -44]], 2.8, [[2.8, '#59616d']], { pilar: [8, '#646c78'], portoes: [[80, -75.2, 5, '#7d8794', 2.8], [-84, -74.8, 4, '#4b535f', 2.6]] }),
     /* o prédio de trás da coberta e o bloco das cabines */
     { u: 6, v: 66.5, w: 147, d: 7, h: 10, cor: '#3a3d44' }, { u: 29, v: 73.5, w: 43, d: 7, h: 9, cor: '#4a4d54' },
     /* o placar escuro no alto da arquibancada do norte, em cima do escudo */

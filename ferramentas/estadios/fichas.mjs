@@ -843,7 +843,7 @@ export const FICHAS = {
     vista: [66, 12.5, -50, -45, 6, 30, 74],
     /* (os setores de antes, que caem em arquibancada: o Grêmio nas duas quinas do lado norte e na lateral oeste; a visitante na
        quina sudeste) */
-    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2 } },
+    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2, mandante2: 0.62, visitante2: 0.62 } },
     /* OS ARREDORES PELO SATÉLITE (as marcas do dono ficam como estão): em volta da esplanada não tem casa — é a volta da Ricardo
        Seibel de Freitas Lima com o estacionamento, a terra e as árvores do noroeste, as matas do leste e, do lado oeste, o
        cinto de árvores e a freeway, que o mapa não traz. As casas inventadas só no Humaitá e do outro lado da freeway. Os
@@ -866,75 +866,6 @@ export const FICHAS = {
       ]
     }
   },
-  /* ARENA ROMEIRÃO (Icasa, Juazeiro do Norte) — pelas cinco fotos do dono
-     (14/11/2026). Retangular, colada no gramado, de um lance só de cadeira
-     verde-clara, as escadas brancas e três bocas de acesso no meio de cada
-     arquibancada (as caixas brancas). No quadro: os gols à esquerda e à
-     direita.
-     · EM CIMA e EMBAIXO, as duas arquibancadas das laterais, cada uma com a
-       cobertura de oito abóbadas de lona branca: nascem baixas atrás da
-       arquibancada, sobem em arco e avançam sobre as fileiras de trás até a
-       treliça com os refletores. Atrás, o prédio branco da circulação.
-     · À DIREITA (leste) e À ESQUERDA (oeste), atrás dos gols, as duas
-       arquibancadas descobertas, de ponta a ponta, com três bocas cada; as
-       quatro curvas também têm arquibancada. Atrás da oeste, o prédio
-       branco com o caixote amarelo; nas pontas das laterais, as torres
-       brancas de escada. A Fúria Icasiana fica na oeste, a visitante na
-       leste.
-     Em volta, o estacionamento de um lado e o bairro de casas de telha. */
-  'estadio-romeirao': {
-    id: 'estadio-romeirao', nome: 'Arena Romeirão', clubes: ['icasa', 'iguatu'], norte: 90, vazado: 0.42, folga: 26, corEscada: '#ecebe6',
-    chao: { cor: '#8b8a85' },
-    campo: { corMargem: '#2f6f4a' },
-    corMureta: '#f2f2ee', corAlambrado: '#f4f4f0',
-    aneis: [
-      { dentro: { a: 58.5, b: 39.5, r: 6 }, fora: { a: 80.5, b: 61.5, r: 28 }, reto: true, h: [1.2, 13], fileiras: 24,
-        trechos: [
-          /* (correção do dono, 14/11/2026: as quatro curvas têm arquibancada, e o lado oeste é arquibancada normal,
-             igual à do leste — eu tinha posto concreto nas curvas do leste e o prédio no lugar da oeste) */
-          /* o leste, atrás do gol da direita: descoberta, sete blocos, três bocas — a visitante */
-          { de: -29.8, ate: 29.8, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 9.9, vomitorios: { f: 0.42, cada: 2, larg: 4.4, fundo: 4 } },
-          { de: 29.8, ate: 36.9, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, vomitorios: false },
-          /* a lateral norte (coberta) */
-          { de: 36.9, ate: 143.1, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 11.6, vomitorios: { f: 0.42, cada: 3, larg: 4.4, fundo: 4 } },
-          { de: 143.1, ate: 150.2, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, vomitorios: false },
-          /* o oeste, atrás do gol da esquerda: descoberta, igual à do leste — a Fúria Icasiana */
-          { de: 150.2, ate: 209.8, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 9.9, vomitorios: { f: 0.42, cada: 2, larg: 4.4, fundo: 4 } },
-          { de: 209.8, ate: 216.9, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, vomitorios: false },
-          /* a lateral sul (coberta) */
-          { de: 216.9, ate: 323.1, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 11.6, vomitorios: { f: 0.42, cada: 3, larg: 4.4, fundo: 4 } },
-          { de: 323.1, ate: 330.2, cor: ROM_V, cor2: ROM_V2, padrao: 'mosaico', mistura: 0.35, corredor: 0, vomitorios: false }
-        ] }
-    ],
-    abobadas: [
-      { u: 2, comp: 104, vFrente: 49, vFundo: 73, n: 8, bojo: 2.6, cor: '#f7f7f3', cor2: '#f1f1ed', perfil: ROM_ARCO },
-      { u: 2, comp: 104, vFrente: -49, vFundo: -73, n: 8, bojo: 2.6, cor: '#f7f7f3', cor2: '#f1f1ed', perfil: ROM_ARCO }
-    ],
-    fachada: { cor: '#f1f1ed' },
-    blocos: [
-      /* o prédio da circulação atrás de cada lateral (debaixo das abóbadas) e o de laje atrás do gol da direita */
-      { u: 2, v: 66, w: 104, d: 8, h: 12.5, cor: '#eeeeea' }, { u: 2, v: -66, w: 104, d: 8, h: 12.5, cor: '#eeeeea' },
-      { u: 85, v: 0, w: 8, d: 96, h: 9, cor: '#e9e9e5' }, { u: 85, v: 0, w: 9, d: 98, h: 0.5, y: 9, cor: '#cfcfca' },
-      /* as torres brancas de escada nas quatro pontas das laterais */
-      { u: -60, v: 67, w: 9, d: 9, h: 16, cor: '#f4f4f0' }, { u: -60, v: -67, w: 9, d: 9, h: 16, cor: '#f4f4f0' },
-      { u: 62, v: 66, w: 7, d: 7, h: 14, cor: '#f4f4f0' }, { u: 62, v: -66, w: 7, d: 7, h: 14, cor: '#f4f4f0' },
-      /* atrás da arquibancada oeste: o prédio de dois andares, a laje, o caixote amarelo e o placar no alto */
-      { u: -89, v: -44, w: 13, d: 13, h: 10.5, cor: '#e8b520' }, { u: -92, v: 0, w: 14, d: 74, h: 7, cor: '#eeeeea' }, { u: -92, v: 0, w: 15, d: 75, h: 0.5, y: 7, cor: '#b9b6ae' },
-      { u: -82, v: 0, w: 1.2, d: 9, h: 4.5, y: 14, cor: '#17181b' },
-      /* os bancos de reserva */
-      { u: -14, v: -37, w: 9, d: 1.8, h: 1.5, cor: '#e9e9e5' }, { u: 14, v: -37, w: 9, d: 1.8, h: 1.5, cor: '#e9e9e5' }
-    ],
-    entorno: [
-      { tipo: 'estacionamento', u: 6, v: -112, w: 150, d: 44, cheio: 0.12 },
-      { tipo: 'rua', de: [-200, -142], ate: [200, -142], larg: 10 }, { tipo: 'rua', de: [-98, -170], ate: [-98, 170], larg: 12 }, { tipo: 'rua', de: [106, -170], ate: [106, 170], larg: 9 },
-      { tipo: 'rua', de: [-200, 92], ate: [200, 92], larg: 9 },
-      { tipo: 'casas', u: 4, v: 122, nu: 14, nv: 4, passo: 13 }, { tipo: 'casas', u: 142, v: 0, nu: 4, nv: 20, passo: 13 }, { tipo: 'casas', u: -140, v: 0, nu: 5, nv: 20, passo: 13 },
-      { tipo: 'predio', u: 30, v: 108, w: 20, d: 12, h: 13, cor: '#d9584a', cor2: '#e9e6e0' }
-    ],
-    /* a Fúria Icasiana na arquibancada oeste; a visitante na leste (nota do dono) */
-    jogo: { mandante1: [165, 195], mandante2: [75, 105], mandante3: [255, 285], visitante: [-22, 22], tunelMandante: 180, tunelVisitante: 0, folgaPM: 2,
-            torcidas: { furia_icasiana: 'mandante1' } }
-  }
 };
 
 /* AS FICHAS AVULSAS (ferramentas/estadios/fichas/<id>.mjs, uma por arquivo, exportada como `default`): entram
@@ -1045,3 +976,4 @@ import ilha from './fichas/estadio-ilha-do-retiro.mjs'; FICHAS[ilha.id] = ilha;
 import morumbi from './fichas/estadio-morumbi.mjs'; FICHAS[morumbi.id] = morumbi;
 import curuzu from './fichas/estadio-curuzu.mjs'; FICHAS[curuzu.id] = curuzu;
 import serrinha from './fichas/estadio-serrinha.mjs'; FICHAS[serrinha.id] = serrinha;
+import romeirao from './fichas/estadio-romeirao.mjs'; FICHAS[romeirao.id] = romeirao;

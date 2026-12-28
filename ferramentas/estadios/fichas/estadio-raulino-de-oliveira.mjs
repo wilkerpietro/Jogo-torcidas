@@ -38,6 +38,7 @@
    Estimado: as alturas e o desenho exato do bloco azul.
    AS TORCIDAS (escolhas minhas, sem fonte): a Jovem do Voltaço no fundo
    norte; a visitante no fundo sul. */
+import { MURO, PAINEIS, EMVOLTA, CAVALETES } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AM = '#dcae3c', AM2 = '#d2a233', LARANJA = '#dc9838', GR = '#b5343b', GR2 = '#c4494e', AZ = '#2f6fc0', AZ2 = '#3d7ccb', CLARO = '#bcd9ee', CLARO2 = '#e6eef3', PRETO = '#1f1f22';
@@ -53,7 +54,8 @@ const CAD = { cor: AM, cor2: AM2, padrao: 'mosaico', mistura: 0.3, faixaBase: { 
 const GRENA = { cor: GR, cor2: GR2, faixaBase: null }, AZUL = { cor: AZ, cor2: AZ2, faixaBase: null }, CENTRO = { cor: CLARO, cor2: CLARO2, mistura: 0.5, faixaBase: null };
 /* o bloco vermelho do fundo sul, com as fileiras brancas */
 const LISTRADO = { cor: GR, padrao: 'faixas', cores: [GR, GR, '#e3d6d2'], faixaM: 1.1, faixaBase: null };
-const T = (de, ate, fora, mais) => ({ ...CAD, de, ate, fora, ...mais });
+/* (as fotos da rua, 28/12/2026: a arquibancada é aberta por trás; na lateral principal ela tem 13 m de altura, nos outros lados uns 8) */
+const T = (de, ate, fora, mais) => { const g = ((de % 360) + 360) % 360, W = g > 206 && g < 332; return { ...CAD, de, ate, fora, paredeDe: W ? 11.8 : 6.8, fundoLaje: { esp: 0.8, cor: W ? '#c4a044' : '#b5ab95' }, corLado: CONC, ...mais }; };
 const boca = em => ({ vomitorios: { ...BOCA, em } });
 /* um canto: uma escada no meio com a boca em cima */
 const CANTO = (de, ate, fora) => T(de, ate, fora, { corredor: 16.2, escadaNaBorda: false, vomitorios: { ...BOCA, cada: 1 } });
@@ -76,8 +78,15 @@ const TORRE = (u, v, y, w, alt) => [{ u: u - w / 2 + 0.3, v, w: 0.5, d: 0.5, h: 
 /* AS RAMPAS DOS CANTOS: as voltas de concreto, uma em cima da outra, com a mureta; as do oeste têm a ponta reta (a ferradura) */
 const RAMPA = (u, v, R, voltas, giro) => Array.from({ length: voltas }, (_, k) => [{ u, v, w: 2 * R, d: 2 * R, h: 0.5, y: 2.2 + k * 2.6, redondo: true, cor: '#a5a199' }, { u, v, w: 2 * R + 0.3, d: 2 * R + 0.3, h: 0.9, y: 2.6 + k * 2.6, redondo: true, cor: '#e6e7e2' }, { u, v, w: 2 * R - 0.5, d: 2 * R - 0.5, h: 0.1, y: 3.45 + k * 2.6, redondo: true, cor: '#97938b' },
   ...(giro == null ? [] : [{ u: u + Math.cos(giro * RAD) * R * 0.75, v: v + Math.sin(giro * RAD) * R * 0.75, w: R * 1.5, d: 2 * R + 0.3, h: 1.4, y: 2.2 + k * 2.6, giro, cor: '#e6e7e2' }])]).flat().concat([{ u, v, w: R * 0.9, d: R * 0.9, h: 2.4 + voltas * 2.6, redondo: true, cor: '#b9b6ae' }, { u, v, w: 2 * R - 1.6, d: 2 * R - 1.6, h: 2.2 + (voltas - 1) * 2.6, redondo: true, cor: '#6f6c66' }]);
-/* A MARQUISE da entrada: o leque de telha em seis gomos, aberto pra rua */
-const LEQUE = [{ cor: (i, j) => i % 3 ? '#a5a29b' : '#c9c7c0', malha: Array.from({ length: 19 }, (_, i) => { const g = (180 + i * 10) * RAD; return [1, 5, 11.4].map((R, j) => [2 + Math.cos(g) * R, -74.5 + Math.sin(g) * R * 0.92, 7.6 - j * 0.7 + (i % 3 ? 0.25 : 0)]); }) }];
+
+/* A FACHADA, das fotos da rua: debaixo da laje, recuada, a parede de tijolinho branco com a janela em fita; no leste e nos fundos, o zinco verde em cima dela; na lateral
+   principal, dois andares com a faixa amarela; as escoras brancas em Y; a grade verde da calçada; e a entrada, um tambor de vidro entre dois discos amarelos */
+const FORA = POLI([[62.5, 61.5], [-62.5, 61.5], [-97, 27], [-97, -38], [-62.5, -72.5], [62.5, -72.5], [99.5, -35.5], [99.5, 24.5]]), CS = [A(99.5, -35.5) - 360, A(-97, -38), A(-62.5, -72.5), A(62.5, -72.5)];
+const LADO = (a0, a1, l) => EMVOLTA(FORA, a0, a1, 6, -4.2, (i, L, giro, u, v) => l.map(([y, h, cor, enc, d]) => { const c = [].concat(cor), k = c[i % c.length], g = giro * RAD; return k && { u: u + Math.sin(g) * (d || 0), v: v - Math.cos(g) * (d || 0), w: L - (enc || 0), d: 0.3, h, y, giro, cor: k }; }).filter(Boolean));
+const BAIXOS = [[0, 3.1, '#e6e8e4', -0.1], [1.5, 1, '#3c464c', 1.4, 0.12], [3.1, 2.9, ['#2f7a55', '#357f5b'], -0.1]], ALTOS = [[0, 4.4, '#e6e8e4', -0.1], [0.2, 2.6, ['#3f5f50', '#56605f', null], 1.6, 0.12], [4.4, 1.2, '#dcb548', -0.1], [5.6, 5, '#e3e4df', -0.1], [6.2, 1.2, '#48525a', 1, 0.12]];
+const ATRAS = [...LADO(CS[0], CS[1], BAIXOS), ...LADO(CS[2], CS[3], ALTOS)], ESCORAS = [...CAVALETES(FORA, CS[0], CS[1], 6, { rec: 4, h: 7.2, cor: '#e3e5e2', pe: 3.4 }), ...CAVALETES(FORA, CS[2], CS[3], 6, { rec: 4, h: 12, cor: '#e9eae6', pe: 7 })];
+const GRADE = [[-78, -10], [14, 78]].flatMap(([a, b]) => [{ u: (a + b) / 2, v: -86, w: b - a, d: 0.4, h: 0.6, cor: '#d9b14a' }, ...[0.9, 2.5].map(y => ({ u: (a + b) / 2, v: -86, w: b - a, d: 0.08, h: 0.1, y, cor: '#2c6b45' })), ...Array.from({ length: Math.round((b - a) / 1.1) }, (_, i) => ({ u: a + i * 1.1, v: -86, w: 0.1, d: 0.1, h: 2.2, y: 0.5, cor: '#2c6b45' }))]);
+const TAMBOR = [[13, 2.7, 0, '#3b3f45'], [15.4, 0.5, 2.7, '#d3b667'], [13.4, 3.7, 3.2, '#6f6b80'], [16, 0.7, 6.9, '#cfb468']].map(([w, h, y, cor]) => ({ u: 2, v: -80, w, d: w, h, y, redondo: true, cor })).concat(Array.from({ length: 9 }, (_, i) => { const g = (190 + i * 20) * RAD; return { u: 2 + Math.cos(g) * 6.75, v: -80 + Math.sin(g) * 6.75, w: 0.3, d: 0.3, h: 6.9, cor: '#e6e8e6' }; }));
 
 export default {
   id: 'estadio-raulino-de-oliveira', nome: 'Raulino de Oliveira', clubes: ['volta-redonda'], norte: 193.3, vazado: 0.3, folga: 24,
@@ -119,7 +128,7 @@ export default {
       [[-72, -43.5], [-64, -51.5], [64, -51.5], [72, -43.5]], 16.8, -3.2)
   ],
   fachada: { cor: CONC },
-  refletores: [], lonas: LEQUE,
+  refletores: [], laminas: ESCORAS,
   blocos: [
     /* as torres de luz em cima das coberturas: a grande do meio e uma menor em cada ponta */
     ...TORRE(5.5, 49, 14.5, 24, 7), ...TORRE(-72, 46, 14, 9, 5), ...TORRE(74, 46, 14, 9, 5),
@@ -134,7 +143,7 @@ export default {
     { u: 99.6, v: 0, w: 0.5, d: 6, h: 1, y: 12.3, cor: '#eceeed' },
     { u: 99.6, v: 0.5, w: 0.5, d: 0.9, h: 4.6, y: 13.3, cor: '#c3352f' }, { u: 99.6, v: -0.9, w: 0.5, d: 0.8, h: 3.2, y: 13.3, cor: '#c3352f' },
     /* a marquise da entrada, no meio do lado oeste, e os bancos de reserva amarelos */
-    { u: 2, v: -76.4, w: 12, d: 4, h: 5.6, cor: '#5f7f6b' }, ...[-6, -2, 2, 6, 10].map(u => ({ u, v: -82, w: 0.4, d: 0.4, h: 6, cor: '#e3e5e6' })),
+    ...TAMBOR, ...ATRAS, ...GRADE, ...[[-19, 'ESTÁDIO GEN. SYLVIO'], [23, 'RAULINO DE OLIVEIRA']].map(([u, texto]) => ({ u, v: -73.2, w: 0.25, d: 24, h: 1.5, y: 9.6, giro: -90, cor: '#e9eae6', texto, textoFace: true, corTexto: '#3a3f45', textoAltura: 0.76, textoLargura: 0.96 })),
     ...RAMPA(-89, 50, 8.6, 3), ...RAMPA(88, 50, 8.4, 3), ...RAMPA(-85, -77, 9.4, 4, 62), ...RAMPA(89, -76, 8.6, 4, 118),
     { u: -14, v: -40.9, w: 12, d: 1.6, h: 1.8, cor: '#d9b23a' }, { u: 10, v: -40.9, w: 12, d: 1.6, h: 1.8, cor: '#d9b23a' }
   ],

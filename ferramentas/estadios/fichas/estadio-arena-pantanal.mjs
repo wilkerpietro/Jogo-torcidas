@@ -174,6 +174,8 @@ export default {
      papel dela. */
   arredoresPadrao: { solido: PTS(125, 104, 49), corCalcadao: '#c9b697', portoes: PORTOES, entradaDe: { mandante1: 'D', mandante2: 'F', mandante3: 'B', visitante: 'I' },
     entorno: [{ tipo: 'arvores', u: 92, v: 80, w: 14, d: 14, n: 3 }, { tipo: 'arvores', u: 92, v: -80, w: 14, d: 14, n: 3 }, { tipo: 'arvores', u: -92, v: 80, w: 14, d: 14, n: 2 }, { tipo: 'arvores', u: -92, v: -80, w: 14, d: 14, n: 2 }] },
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha no satélite): a casa 1, a esplanada de trás do gol da esquerda; a casa 2, a de baixo; a visitante, a de trás do gol da direita. Pra sessão dos arredores */
+  entradas: { rumo: 9.9, centro: [-15.6040649, -56.1222989], meioDoCampo: [11.4, -67], pontos: [{ k: 'entrada', de: 'cuiaba', u: -124, v: 0 }, { k: 'entrada', de: 'cuiaba', u: 0, v: -108 }, { k: 'entrada', de: 'visitante', u: 124, v: 0 }] },
   jogo: { mandante1: [162, 198], mandante2: [240, 300], mandante3: [60, 120], visitante: [-20, 20], tunelMandante: 180, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.6, mandante2: 0.5, mandante3: 0.5, visitante1: 0.6, visitante2: 0.6, visitante3: 0.5 },
           torcidas: { raca_cuiabana: 'mandante1' } }
