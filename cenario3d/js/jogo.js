@@ -4575,7 +4575,6 @@ TO.i18n.registrar({
   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
-  "Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.": {es:"Tu navegador está sin la placa de video y así el 3D no anda: la pelea abrió en la vista de arriba. Para jugar en 3D, activa la aceleración gráfica en la configuración del navegador (Sistema) y abre el juego de nuevo.", en:"Your browser is not using the graphics card, so 3D can't run: the fight opened in the top view. To play in 3D, turn on graphics acceleration in the browser settings (System) and open the game again."},
   "O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.": {es:"El 3D anduvo demasiado lento en este aparato: la pelea abrió en la vista de arriba.", en:"3D ran too slowly on this device: the fight opened in the top view."},
   "na praia": {es:"en la playa", en:"on the beach"},
   "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
@@ -53338,6 +53337,7 @@ TO.diaJogo.combate = (function(){
      por algumas dezenas por disco. */
   const VIZ_SEP=[[1,0],[-1,1],[0,1],[1,1]];
   let _baldes=[], _bCol=0, _bLin=0, _bCel=0;
+  const _usados=[];
   function baldesDeSeparacao(t, raioMax){
     const cel=Math.max(16, raioMax*2+2);
     const nc=Math.ceil(D.largura/cel)+1, nr=Math.ceil(D.altura/cel)+1;
@@ -53345,11 +53345,17 @@ TO.diaJogo.combate = (function(){
       _bCel=cel; _bCol=nc; _bLin=nr;
       _baldes=new Array(nc*nr);
       for(let i=0;i<_baldes.length;i++) _baldes[i]=[];
-    } else for(let i=0;i<_baldes.length;i++) _baldes[i].length=0;
+      _usados.length=0;
+    } else for(const i of _usados) _baldes[i].length=0;
+    /* (só os baldes com gente: num mapa de estádio são dezenas de milhares, e varrer todos era um terço do tempo do quadro) */
+    _usados.length=0;
     for(const d of t){
       const c=U.limitar((d.x/cel)|0,0,nc-1), r=U.limitar((d.y/cel)|0,0,nr-1);
-      _baldes[r*nc+c].push(d);
+      const b=_baldes[r*nc+c];
+      if(!b.length) _usados.push(r*nc+c);
+      b.push(d);
     }
+    _usados.sort((a,b)=>a-b);   // a mesma ordem de antes: linha a linha
     return _baldes;
   }
 
@@ -53358,9 +53364,8 @@ TO.diaJogo.combate = (function(){
     for(const d of t){ d._edx=0; d._edy=0; }
     const baldes=baldesDeSeparacao(t, J._raioMax||8);
     const nc=_bCol, nr=_bLin;
-    for(let r=0;r<nr;r++) for(let c=0;c<nc;c++){
-      const aqui=baldes[r*nc+c];
-      if(!aqui.length) continue;
+    for(const u of _usados){
+      const r=(u/nc)|0, c=u-r*nc, aqui=baldes[u];
       for(let i=0;i<aqui.length;i++){
         const a=aqui[i];
         for(let j=i+1;j<aqui.length;j++) resolverPar(a, aqui[j]);
@@ -58863,7 +58868,12 @@ TO.diaJogo.ponte = (function(){
      sobra de um lado só.
      ======================================================= */
   let faixaChave = null;
+  /* (as duas medidas perguntam ao navegador o tamanho das coisas; quatro vezes por segundo basta, e na hora quando a janela muda) */
+  let mediuFaixaEm = 0, mediuPadEm = 0;
   function medirFaixa(){
+    const agora = performance.now();
+    if(faixaChave && agora - mediuFaixaEm < 250) return;
+    mediuFaixaEm = agora;
     const f = $('djFaixa');
     if(!f || !f.clientWidth) return;
     const pl = $('djPlacar');
@@ -58908,6 +58918,9 @@ TO.diaJogo.ponte = (function(){
      nome. Mede uma vez por largura. */
   let rotulosChave = null;
   function ajustarRotulosDoPad(){
+    const agora = performance.now();
+    if(rotulosChave && agora - mediuPadEm < 250) return;
+    mediuPadEm = agora;
     const pad = $('djPad');
     if(!pad || pad.hidden || !pad.clientWidth) return;
     const bts = [...pad.querySelectorAll('.pad-acoes .pad-bt')];

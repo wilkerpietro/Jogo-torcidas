@@ -723,7 +723,12 @@ TO.diaJogo.ponte = (function(){
      sobra de um lado só.
      ======================================================= */
   let faixaChave = null;
+  /* (as duas medidas perguntam ao navegador o tamanho das coisas; quatro vezes por segundo basta, e na hora quando a janela muda) */
+  let mediuFaixaEm = 0, mediuPadEm = 0;
   function medirFaixa(){
+    const agora = performance.now();
+    if(faixaChave && agora - mediuFaixaEm < 250) return;
+    mediuFaixaEm = agora;
     const f = $('djFaixa');
     if(!f || !f.clientWidth) return;
     const pl = $('djPlacar');
@@ -768,6 +773,9 @@ TO.diaJogo.ponte = (function(){
      nome. Mede uma vez por largura. */
   let rotulosChave = null;
   function ajustarRotulosDoPad(){
+    const agora = performance.now();
+    if(rotulosChave && agora - mediuPadEm < 250) return;
+    mediuPadEm = agora;
     const pad = $('djPad');
     if(!pad || pad.hidden || !pad.clientWidth) return;
     const bts = [...pad.querySelectorAll('.pad-acoes .pad-bt')];
