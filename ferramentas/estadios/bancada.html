@@ -255,8 +255,9 @@ window.montar3d = async function (id) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha); const prep = preparar(ficha);
   const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas(); scene.updateMatrixWorld(true);
-  return { THREE, scene, fora: fora.grupo, renderer, dados: window.dadosArredores(id, 13), itens: (ficha.arredores.chao && ficha.arredores.chao.itens) || [] };
+  /* (os portões daqui são os pórticos do leve3d.mjs) */
+  const dados = window.dadosArredores(id, 13), ar = ficha.arredores, portoes = ar.portoes; ar.portoes = []; const fora = construirArredores(THREE, ficha, prep); ar.portoes = portoes; fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas(); scene.updateMatrixWorld(true);
+  return { THREE, scene, fora: fora.grupo, renderer, dados, itens: (ficha.arredores.chao && ficha.arredores.chao.itens) || [] };
 };
 /* OS ARREDORES EM 3D, FEITOS NO BLENDER (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos desenvolvido pra
    aprimorar eles e transformar em cena 3d"): tudo o que o gerador sabe da cena de fora — as ruas, os lotes das casas, os

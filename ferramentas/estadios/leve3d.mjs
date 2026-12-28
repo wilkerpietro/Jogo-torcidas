@@ -9,19 +9,19 @@
    4. `grades`: a altura das paredes (a câmera não entra nelas) e a do piso, nas células de 8 px do palco.
    O quadro sai com o canto de cima e da esquerda no (0, 0), em metros.
    ========================================================= */
-const PASSO = 24, CELULA = 120, BLOCO = 2, ALTOS = [2.2, 9];
+const PASSO = 24, CELULA = 130, BLOCO = 2, ALTOS = [2.2, 9];
 
 export function coletar(THREE, scene, ox, oz) {
   const L = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cor = new THREE.Color(), cv = new THREE.Color(), MI = new THREE.Matrix4(), NM = new THREE.Matrix3(), uv = new THREE.Vector2();
   scene.traverse(o => {
-    if (!o.isMesh) return; for (let p = o; p; p = p.parent) if (!p.visible) return;
+    if (!o.isMesh) return; let doPortao = false; for (let p = o; p; p = p.parent) { if (!p.visible) return; if (p.name === 'pórticos') doPortao = true; }
     const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, I = g.index, mats = [].concat(o.material), total = I ? I.count : P.count;
     const partes = mats.length > 1 && g.groups.length ? g.groups : [{ start: 0, count: total, materialIndex: 0 }];
     for (const parte of partes) { const m = mats[parte.materialIndex || 0]; if (!m || m.visible === false || m.isShadowMaterial) continue;
       const chapado = !m.map && !m.normalMap && !m.transparent, solto = m.transparent || m.alphaTest > 0, liso = m.roughness != null && m.roughness < 0.6, brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01;
-      const k = chapado ? 'chapado|' + (brilho ? m.emissive.getHexString() : liso ? 'liso' : 'fosco') : [m.isMeshBasicMaterial ? 'luz' : 'foto', m.map && m.map.source.uuid, m.normalMap && m.normalMap.source.uuid, m.roughnessMap && m.roughnessMap.source.uuid, m.roughness, m.metalness, m.transparent, m.opacity, m.alphaTest].join('|');
+      const k = chapado ? 'chapado|' + (brilho ? m.emissive.getHexString() : liso ? 'liso' : 'fosco') : [m.isMeshBasicMaterial ? 'luz' : 'foto', m.map && m.map.source.uuid, m.normalMap && m.normalMap.source.uuid, m.roughnessMap && m.roughnessMap.source.uuid, m.transparent ? 'v' + Math.round(m.opacity * 4) : liso ? 'liso' : 'fosco', (m.metalness || 0) > .4, m.transparent, m.alphaTest > 0].join('|');
       if (!L.has(k)) L.set(k, { m, chapado, solto, liso, brilho, com: !!m.map || !!m.normalMap, p: [], n: [], c: [], u: [], alt: [] }); const G = L.get(k), T = m.map || m.normalMap; if (T && T.matrixAutoUpdate) T.updateMatrix();
-      const camada = m.polygonOffset ? Math.min(6, Math.abs(m.polygonOffsetFactor || 1)) * 0.003 : 0, parede = !solto && !o.isInstancedMesh;
+      const camada = m.polygonOffset ? Math.min(6, Math.abs(m.polygonOffsetFactor || 1)) * 0.003 : 0, parede = !solto && !o.isInstancedMesh && !doPortao;
       const ini = parte.start, fim = Math.min(total, parte.start + parte.count), q = i => I ? I.getX(i) : i;
       for (let k2 = 0; k2 < (o.isInstancedMesh ? o.count : 1); k2++) {
         MI.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k2, MI); MI.premultiply(o.matrixWorld); } NM.getNormalMatrix(MI); const vira = MI.determinant() < 0;
@@ -33,6 +33,20 @@ export function coletar(THREE, scene, ox, oz) {
             if (G.com) { uv.set(U ? U.getX(t[j]) : 0, U ? U.getY(t[j]) : 0); if (T) uv.applyMatrix3(T.matrix); G.u.push(uv.x, uv.y); } }
           G.alt.push(parede ? 1 : 0); } } }
   }); return [...L.values()];
+}
+
+/* O PORTÃO DE PERTO: a marca da entrada cai dentro da fachada, e o portão da cena de cima fica enterrado nela. Aqui um pórtico na frente da parede: o vão escuro, os
+   pilares, a viga com o nome virado pra rua e as catracas. A parede se acha com cinco raios que vêm de fora, na altura do peito (o do meio: a treliça e o poste não enganam) */
+export function porticos(THREE, scene, portoes) {
+  const g = new THREE.Group(), rc = new THREE.Raycaster(), alvos = []; g.name = 'pórticos'; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible && !o.material.transparent && !(o.material.alphaTest > 0)) alvos.push(o); }); rc.far = 26; const lista = [];
+  for (const p of portoes) { const dl = Math.hypot(p.dir[0], p.dir[1]) || 1, du = p.dir[0] / dl, dv = p.dir[1] / dl, larg = Math.min(p.larg || 9, 9), d = [];
+    for (const f of [-.4, -.2, 0, .2, .4]) for (const y of [1.3, 2.4, 4]) { rc.set(new THREE.Vector3(p.u - du * 16 - dv * f * larg, y, -(p.v - dv * 16 + du * f * larg)), new THREE.Vector3(du, 0, -dv)); const h = rc.intersectObjects(alvos, false)[0]; if (h) d.push(h.distance); }
+    d.sort((x, y) => x - y); const s = d.length > 4 ? Math.min(17, d[Math.floor(d.length * .3)]) - 16 : 0, base = new THREE.Group(); base.position.set(p.u + du * s, 0, -(p.v + dv * s)); base.rotation.y = Math.atan2(-du, dv);
+    const cx = (w, h, e, cor, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, e), new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); base.add(m); };
+    /* (o +z do grupo olha pra rua) */
+    cx(larg, 3.4, .3, '#101214', 0, 1.7, .35); for (const l of [-1, 1]) cx(.6, 4.6, 1.5, '#d9dbd6', l * (larg / 2 + .3), 2.3, .75); cx(larg + 1.8, 1.3, 1.7, p.cor || '#1f6a45', 0, 4.05, .85); for (let k = 0; k <= 4; k++) cx(.16, 1.05, 1.2, '#9aa0a5', (k / 4 - .5) * (larg - .6), .52, 1.5); for (let k = 0; k < 4; k++) cx((larg - .6) / 4 * .5, .05, .05, '#c8ccd0', ((k + .25) / 4 - .5) * (larg - .6) + .15, .9, 1.5);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#f4f5f0'; x.font = '700 50px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PORTÃO ' + p.n, 256, 34); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(7.6, .95), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); pl.position.set(0, 4.05, 1.72); base.add(pl); g.add(base); lista.push('portão ' + p.n + ' ' + (d.length ? s.toFixed(1) + ' m' : 'sem parede')); }
+  scene.add(g); g.updateMatrixWorld(true); return lista;
 }
 
 /* (a máscara do palco: linhas de corridas, começando pelo que não se anda) */
@@ -99,13 +113,15 @@ export function grades(grupos, anda, cols, rows, cel) {
   return { alturas: corrida(sai, 10), pisos: corrida(piso, 100) };
 }
 
-export function pedacos(THREE, grupos) {
+export function pedacos(THREE, grupos, larg, alt) {
+  /* (o que fica fora do quadro da cena, a cidade em volta, vai em quatro pedaços só: um por lado) */
+  const quadra = (x, z) => x < -15 || z < -15 || x > larg + 15 || z > alt + 15 ? 'fora' + (Math.abs(x / larg - .5) > Math.abs(z / alt - .5) ? (x < larg / 2 ? 'o' : 'l') : z < alt / 2 ? 'n' : 's') : Math.floor(x / CELULA) + ',' + Math.floor(z / CELULA);
   const raiz = new THREE.Group(); let nm = 0;
   for (const G of grupos) { const m = G.m, l = G.fica; if (!l.length) continue;
     const novo = m.isMeshBasicMaterial && !G.chapado ? new THREE.MeshBasicMaterial() : new THREE.MeshStandardMaterial({ roughness: G.chapado ? (G.liso ? 0.45 : 0.92) : m.roughness == null ? 0.95 : m.roughness, metalness: G.chapado ? 0 : m.metalness || 0 });
     novo.vertexColors = true; novo.side = THREE.DoubleSide; novo.name = (G.chapado ? 'cor' : 'foto') + (nm++); if (G.brilho) novo.emissive.copy(m.emissive);
     if (!G.chapado) { const limpa = t => { if (!t) return null; const q = t.clone(); q.repeat.set(1, 1); q.offset.set(0, 0); q.rotation = 0; return q; }; novo.map = limpa(m.map); if (!m.isMeshBasicMaterial) { novo.normalMap = limpa(m.normalMap); if (m.normalScale) novo.normalScale.copy(m.normalScale); } novo.transparent = m.transparent; novo.opacity = m.opacity; novo.alphaTest = m.alphaTest; }
-    const cestos = new Map(); if (l.length < 12000) cestos.set('', l); else for (const t of l) { const k = Math.floor(G.p[t * 9] / CELULA) + ',' + Math.floor(G.p[t * 9 + 2] / CELULA); let q = cestos.get(k); if (!q) cestos.set(k, q = []); q.push(t); }
+    const cestos = new Map(); if (l.length < 16000) cestos.set('', l); else for (const t of l) { const k = quadra(G.p[t * 9], G.p[t * 9 + 2]); let q = cestos.get(k); if (!q) cestos.set(k, q = []); q.push(t); }
     for (const q of cestos.values()) { const g = new THREE.BufferGeometry(), tira = (o, d, F) => { const a = new Float32Array(q.length * 3 * d); q.forEach((t, i) => { for (let j = 0; j < 3 * d; j++) a[i * 3 * d + j] = o[t * 3 * d + j]; }); return new THREE.BufferAttribute(a, d); };
       g.setAttribute('position', tira(G.p, 3)); g.setAttribute('normal', tira(G.n, 3)); g.setAttribute('color', tira(G.c, 3)); if (G.com) g.setAttribute('uv', tira(G.u, 2)); raiz.add(new THREE.Mesh(g, novo)); } }
   return raiz;

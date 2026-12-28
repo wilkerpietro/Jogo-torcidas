@@ -26,10 +26,13 @@
 4. **Encolhe as texturas** pra 512, em arquivo à parte, como nas outras cenas do palco. A malha vai com Draco.
 5. **Fecha o caminho na parede**: na cena de cima dá pra pisar até o limite do mapa, e de perto o bonde atravessava o muro. O portão continua aberto, e o exportador avisa se algum ficar sem caminho.
 
-| estádio | triângulos | modelo |
-|---|---|---|
-| Castelão | 1,09 milhão → 0,51 | 3,4 MB |
-| Maracanã | 1,24 milhão → 0,56 | 4,2 MB |
+6. **O portão de perto** (`porticos`): a marca da entrada cai dentro da fachada, e da rua não se via portão nenhum. Agora há um pórtico na frente da parede, com o vão escuro, as catracas e
+   "PORTÃO 1" virado pra rua. O modelo leva os portões de todas as variações do mandante.
+
+| estádio | triângulos | malhas | modelo |
+|---|---|---|---|
+| Castelão | 1,09 milhão → 0,51 | 233 | 3,0 MB |
+| Maracanã | 1,24 milhão → 0,56 | 1.050 → 318 | 3,9 MB |
 
 As texturas são à parte e se repetem entre os estádios.
 
@@ -37,18 +40,18 @@ As texturas são à parte e se repetem entre os estádios.
 
 **O jogo.** Com o modelo publicado, a briga nos arredores do estádio abre no palco 3D sem mudança no motor (`registrarArredores`, briga3d.js). O testador ganhou `--palco3d`: o mesmo teste, dentro da cena 3D.
 
-**Conferido**, o teste inteiro dentro do 3D, 0 falha nos dois:
-- Castelão: 153 de 153, 78 de 78 e 37 de 38. Ninguém fora do muro nas fotos.
-- Maracanã: 250 de 250, 220 de 220 e 14 de 15. Aqui o teste desenha só até as fotos e depois segue sem desenhar: no processador, os 480 bonecos estouravam o relógio.
-- Só os jogos de Fortaleza e Flamengo em casa. As variações (Ceará, Fluminense, clássicos) usam o mesmo modelo, mas não foram testadas em 3D.
+**Conferido**, o teste inteiro dentro do 3D (depois das fotos o teste segue sem desenhar: no processador, os 480 bonecos estouravam o relógio):
+- Castelão com o Fortaleza e com o Ceará em casa, Maracanã com a Young Flu: todo mundo entra.
+- Maracanã com o Flamengo: 4 rodadas boas em 5. Numa delas os 14 da visitante chegaram a 21 m do portão e ficaram rondando até o fim, sem travar em nada; não achei a causa.
+- Os clássicos usam o mesmo modelo, mas o testador não escolhe adversário.
 
-**O peso com a torcida em cena**, por quadro (a sombra entra na conta): Castelão, umas 470 chamadas e 1,2 milhão de triângulos; Maracanã, de 770 a 1.230 chamadas e até 2,2 milhões. **É
-muito pra celular**, e boa parte são os bonecos.
+**O peso com a torcida em cena**, por quadro (a sombra entra na conta): com 160 na rua, o Maracanã dá de 320 a 380 chamadas e 0,9 milhão de triângulos; com 450, de 720 a 1.200 chamadas e 2,1 milhões.
+**O grosso agora são os bonecos**, não a cena.
 
 **Pedido à sessão do motor:** medir os dois num celular e, se não der, deixar o arredor em 3D só no computador até lá (hoje a cena abre em 3D em todo aparelho assim que o modelo entra).
 
 **O que falta**
 1. **Medir num celular de verdade.** Aqui só há processador, sem placa de vídeo: nada se sabe da velocidade.
-2. O nome do portão só se lê de cima: falta o letreiro virado pra rua.
-3. Os outros estádios de arredor realista (só Castelão e Maracanã têm o modelo).
-4. O desnível entre a rua e o estádio, onde ele existe (Mineirão, Barradão).
+2. Os outros estádios de arredor realista (só Castelão e Maracanã têm o modelo).
+3. O desnível entre a rua e o estádio, onde ele existe (Mineirão, Barradão).
+4. O gramado novo e as cadeiras na foto de cima: a linha que a sessão dos estádios pediu na `assarArredores` (`carregarPecas` e `prepararGramado`) entra quando o ramo dela estiver no do jogo.
