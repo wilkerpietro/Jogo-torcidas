@@ -11,6 +11,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { construir, carregarPecas, marcadores, mascara, mascaraDaArquibancada, limites, raioDe } from './estadio_lowpoly.mjs';
 import { FICHAS } from './fichas.mjs';
 import { QUARTEIROES } from './quarteiroes.mjs';
+import { comEntradas } from './dia_de_jogo.mjs';
 import { preparar, construirArredores, marcadoresArredores, mascaraArredores } from './arredores.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 import { prontas as texturasDasCasas } from './casas/casa.mjs';
@@ -86,7 +87,7 @@ window.assar = async function (id, opc) {
   const pad = ficha.arredores && ficha.arredores.padrao ? ficha.arredores : null;
   /* O QUARTEIRÃO DE VERDADE (dono, 28/12/2026: "Todo o quarteirão do estádio é responsabilidade sua" e "os detalhes de dia de jogo do lado de fora"): o estádio com
      o quarteirão medido (quarteiroes.mjs) e as entradas marcadas mostra o que a ficha dele põe em volta, a calçada no meio-fio e as peças do dia de jogo */
-  const Q = ficha.entradas && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, ficha, { quarteirao: Q }) : null; if (Q) await carregarPecas(THREE, [comQ]);
+  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null; if (Q) await carregarPecas(THREE, [comQ]);
   const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, ficha, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : ficha));
   const s = escalaDe(ficha);
   const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];

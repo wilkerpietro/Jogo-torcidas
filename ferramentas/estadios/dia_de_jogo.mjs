@@ -8,6 +8,12 @@
    mesmo pro mesmo estádio. O que a ficha puser em `pecas` vem primeiro, e o sorteado desvia dele; `diaDeJogo: false` na ficha desliga. */
 import { PECAS } from '../../cenario3d/dados/pecas3d/_catalogo.js';
 const RAD = Math.PI / 180;
+/* AS ENTRADAS DA FICHA, ou, na falta delas, OS PORTÕES QUE O DONO MARCOU na prancheta (marcas_do_dono.mjs), passados pro quadro da ficha: o rumo do mapa pode ser o oposto, e
+   o meio do campo pode não cair no centro das marcas. Ficam de fora os estádios em que a sessão dos arredores já fez o quarteirão */
+const DOS_ARREDORES = new Set(['estadio-castelao', 'estadio-maracana', 'estadio-mineirao', 'estadio-beira-rio', 'estadio-presidente-vargas', 'estadio-vila-belmiro']);
+export function comEntradas(ficha, marcas, ajustes) { const id = ficha.id.split('@')[0]; if (ficha.entradas || DOS_ARREDORES.has(id)) return ficha.entradas ? ficha : null; const m = ((marcas || {})[id] || ficha.marcas); if (!m || !m.pontos) return null;
+  const g = (m.rumo - (ficha.norte == null ? m.rumo : ficha.norte)) * RAD, c = Math.cos(g), s = Math.sin(g), [mu, mv] = ({ ...(ficha.ajusteArredores || {}), ...((ajustes || {})[id] || {}) }).meioDoCampo || [0, 0];
+  const pontos = m.pontos.filter(p => p.k === 'entrada').map(p => ({ k: 'entrada', de: p.de, u: p.u * c - p.v * s - mu, v: p.u * s + p.v * c - mv })); return pontos.length ? { ...ficha, entradas: { rumo: ficha.norte, pontos } } : null; }
 const dentroDe = (P, u, v) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, e] = P[j]; if ((b > v) !== (e > v) && u < (c - a) * (v - b) / (e - b) + a) d = !d; } return d; };
 /* o ponto mais perto na volta do quarteirão, e a normal pra fora dali */
 const naBeira = (P, u, v) => { let m = null, s = 0; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, e] = P[(i + 1) % P.length], L = Math.hypot(c - a, e - b) || 1e-6, t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (e - b)) / (L * L))), x = a + (c - a) * t, y = b + (e - b) * t, d = Math.hypot(x - u, y - v);

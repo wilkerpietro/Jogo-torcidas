@@ -843,7 +843,7 @@ export const FICHAS = {
     vista: [66, 12.5, -50, -45, 6, 30, 74],
     /* (os setores de antes, que caem em arquibancada: o Grêmio nas duas quinas do lado norte e na lateral oeste; a visitante na
        quina sudeste) */
-    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2 } },
+    jogo: { mandante1: [121, 161], mandante2: [198, 238], mandante3: [240, 280], visitante: [32, 64], tunelMandante: 180, tunelVisitante: 26, folgaPM: 5, fracao: { mandante1: 0.2, mandante2: 0.62, visitante2: 0.62 } },
     /* OS ARREDORES PELO SATÉLITE (as marcas do dono ficam como estão): em volta da esplanada não tem casa — é a volta da Ricardo
        Seibel de Freitas Lima com o estacionamento, a terra e as árvores do noroeste, as matas do leste e, do lado oeste, o
        cinto de árvores e a freeway, que o mapa não traz. As casas inventadas só no Humaitá e do outro lado da freeway. Os

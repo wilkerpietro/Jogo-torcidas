@@ -106,6 +106,6 @@ export default {
      longe dela); os outros bondes da casa na social */
   jogo: { mandante1: [A(EU, 14), A(EU, -14)], mandante2: [A(12, CV), A(-12, CV)], mandante3: [A(37, CV), A(20, CV)], visitante: [A(22, -BV), A(46, -BV)],
           tunelMandante: 180, tunelVisitante: A(34, -BV), folgaPM: 4,
-          fracao: { mandante1: 0.82, mandante2: 0.68, mandante3: 0.68, visitante1: 0.6, visitante2: 0.6, visitante3: 0.6 },
+          fracao: { mandante1: 0.7, mandante2: 0.68, mandante3: 0.68, visitante1: 0.6, visitante2: 0.6, visitante3: 0.6 },
           torcidas: { forca_rubro_verde: 'mandante1' } }
 };

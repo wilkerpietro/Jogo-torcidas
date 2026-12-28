@@ -160,11 +160,15 @@ export default {
     { u: 26.35, v: 43.4, w: 7.3, d: 2.2, h: 2.4, cor: '#2b2d31' }
   ],
   entorno: [
-    /* embaixo (nordeste): a calçada larga, o estacionamento e a rua; em cima (sudoeste): a rua e as árvores */
-    { tipo: 'estacionamento', u: -2, v: -72, w: 178, d: 10, cheio: 0.15 }, { tipo: 'rua', de: [-130, -80], ate: [130, -80], larg: 10 },
-    { tipo: 'rua', de: [-110, 67], ate: [70, 67], larg: 8 }, { tipo: 'arvores', u: -40, v: 80, w: 110, d: 10, n: 22 },
-    /* à esquerda (sudeste): as árvores; à direita (noroeste): o pasto seco */
-    { tipo: 'arvores', u: -102, v: 0, w: 12, d: 100, n: 18 }, { tipo: 'grama', u: 108, v: -5, w: 30, d: 130, cor: '#8f7f6a' }
+    /* O QUARTEIRÃO E A VIZINHANÇA, lidos no satélite (28/12/2026); só na cena de dentro: na de fora entram as ruas e as casas do mapa */
+    ...[
+      { tipo: 'ruas', cor: '#57565b', lista: [[11, [[-140, -79], [200, -77]]], [13, [[-146, 200], [-144, -50], [-158, -100]]], [9, [[-137, 64], [-50, 70], [60, 72]]], [8, [[-14, 160], [-10, 96], [-6, 76]]], [7, [[-70, -84], [-64, -160]]], [7, [[37, -84], [40, -160]]], [7, [[142, -84], [152, -160]]]] },
+      { tipo: 'piso', pts: [[4, 76], [94, 78], [97, 60], [62, 61], [40, 68], [4, 68]], padrao: 'liso', cor: '#605e62' }, { tipo: 'estacionamento', u: 26, v: 75, w: 40, d: 9, cheio: 0.5, cor: '#605e62' }, { tipo: 'piso', pts: [[-130, -66], [84, -63], [84, -73], [-124, -75]], padrao: 'liso', cor: '#b8ad98' }, { tipo: 'estacionamento', u: -52, v: -70.5, w: 72, d: 7, cheio: 0.25, cor: '#77747a' }, { tipo: 'estacionamento', u: 42, v: -70, w: 64, d: 7, cheio: 0.2, cor: '#77747a' },
+      { tipo: 'grama', u: -114, v: 6, w: 38, d: 104, cor: '#6f7c50' }, { tipo: 'grama', u: 138, v: -8, w: 98, d: 124, cor: '#8f7f68' }, { tipo: 'grama', u: 46, v: 116, w: 100, d: 44, cor: '#93836b' }, { tipo: 'agua', u: 152, v: 112, w: 66, d: 60 }, { tipo: 'grama', u: 112, v: -112, w: 40, d: 50, cor: '#727d52' }, { tipo: 'grama', u: -104, v: -100, w: 46, d: 32, cor: '#958870' },
+      { tipo: 'arvores', u: -58, v: 88, w: 96, d: 22, n: 38 }, { tipo: 'arvores', u: 26, v: 94, w: 56, d: 22, n: 24 }, { tipo: 'arvores', u: -101, v: 14, w: 10, d: 56, n: 12 }, { tipo: 'arvores', u: -111, v: -32, w: 22, d: 34, n: 16 }, { tipo: 'arvores', u: 80, v: 88, w: 20, d: 6, n: 6 },
+      { tipo: 'predio', u: -96, v: 122, w: 18, d: 40, h: 8, giro: -36, cor: '#b3b6b8', cor2: '#c9c4b8' }, { tipo: 'predio', u: -140, v: -106, w: 24, d: 26, h: 7, cor: '#c9c3b7', cor2: '#d9d5cb' }, { tipo: 'predio', u: -36, v: -95, w: 34, d: 14, h: 5, cor: '#b0614a', cor2: '#e0d6c4' }, { tipo: 'predio', u: -36, v: -130, w: 36, d: 16, h: 6, cor: '#97928b', cor2: '#d0c9ba' }, { tipo: 'predio', u: 83, v: -106, w: 13, d: 32, h: 5, cor: '#dcd8cc', cor2: '#d0c9ba' }, { tipo: 'predio', u: 66, v: -119, w: 26, d: 10, h: 5, cor: '#dcd8cc', cor2: '#d0c9ba' },
+      { tipo: 'casas', u: 12, v: -108, nu: 3, nv: 3, passo: 14 }, { tipo: 'casas', u: -168, v: 14, nu: 1, nv: 10, passo: 16 }, { tipo: 'arvores', pts: [[-36, -110, 11], [42, -94, 6], [44, -110, 6], [58, -96, 5], [158, -122, 9], [-130, 32, 4], [-130, 20, 4], [-118, 32, 5], [94, 62, 5], [104, 46, 4], [-125, -84, 4]] }
+    ].map(e => ({ ...e, arredores: false }))
   ],
   /* OS ARREDORES DE VERDADE (24/12/2026): as ruas do OpenStreetMap (arredores/estadio-jorge-ismael-de-biasi.osm.mjs) e as
      marcas, tiradas por nós (o dono não marcou este estádio na prancheta), já no quadro da ficha (rumo = norte):
