@@ -15,7 +15,7 @@ No chão do modelo aparece um tapete escuro de borracha com três caixas de arei
 **Decisões minhas**
 - **Atrás da grade em parte dos estádios.** Onde há pista ou geral larga entre a grade e a arquibancada, o gramado fica a mais de 14 m da faixa. Ali o espaço fica inteiro na pista, do lado de fora da grade.
 - **Beira muito estreita.** Vila Belmiro, Zinho de Oliveira e Joaquim Portugal têm cerca de 1 m a 1,5 m livre: o tapete sai mais fino, e em parte passa da ponta do setor.
-- **Estádio de dois clubes** (Castelão, Mangueirão, Maracanã): a imagem é uma só pras variantes, então o chão mostra a soma dos espaços de todas.
+- **Estádio de dois clubes** (Castelão, Mangueirão, Maracanã): a imagem é uma só pras variantes, então o chão mostra a soma dos espaços de todas. Uma variante aproveita os lugares da outra sempre que serve.
 
 **Consertado junto.** As variantes do Castelão (Ceará em casa e os dois clássicos) ainda tinham a máscara e a escala da imagem antiga; foram refeitas.
 

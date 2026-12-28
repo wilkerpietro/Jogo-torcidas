@@ -96,7 +96,8 @@ export default {
     { u: -3, v: 50.4, w: 80, d: 4, h: 2.6, cor: '#33504a' },
     { u: -3, v: 48.3, w: 0.15, d: 76, h: 0.9, y: 1.5, giro: -90, cor: '#1f6b3a', texto: 'BICAMPEÃO BRASILEIRO   ·   VAI PRA CIMA LEÃO   ·   NÃO PARA DE LUTAR',
       corTexto: '#f4f4ef', textoFace: true, textoLargura: 0.9, textoAltura: 0.6 },
-    { u: -9, v: 46.2, w: 11, d: 2.4, h: 2.3, cor: '#eef0f0' }, { u: 9.5, v: 46.2, w: 18, d: 2.4, h: 2.3, cor: '#eef0f0' },
+    /* (2,3 m mais perto do campo que no satélite: atrás deles fica o espaço da pirotecnia, que não cabia entre os bancos e o fosso — 28/12/2026) */
+    { u: -9, v: 43.9, w: 11, d: 2.4, h: 2.3, cor: '#eef0f0' }, { u: 9.5, v: 43.9, w: 18, d: 2.4, h: 2.3, cor: '#eef0f0' },
     /* a CABINE no alto do meio do leste: a base de tijolo, o vidro escuro e o teto amarelo (o drone e as fotos de dentro) */
     { u: -8.6, v: -53.6, w: 13.8, d: 4.8, h: 3.6, y: 2.8, cor: '#9b5b40' }, { u: -8.6, v: -53.4, w: 13.4, d: 5.2, h: 2.2, y: 6.4, cor: '#1e2226' },
     { u: -8.6, v: -53.4, w: 14.6, d: 6.2, h: 0.5, y: 8.6, cor: AM },

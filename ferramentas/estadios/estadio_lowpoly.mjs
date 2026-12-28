@@ -619,7 +619,8 @@ export function construir(THREE, ficha) {
          fração da subida — a pintura que atravessa escadas e setores sai do polígono medido no satélite, sem fazer a conta de
          cada trecho. Só nos anéis (as `retas` não têm o ângulo da coluna). */
       if (t.pintaEm && G.angEm) { const f = G.fK(k + 0.5), q = G.pos(G.angEm(i + 0.5), f), c = t.pintaEm(q[0], q[1], (k + 0.5) / N); if (c) return c; }
-      if (t.padrao === 'mosaico') return rnd() < (t.mistura || 0.45) ? (t.cor2 || '#ffffff') : t.cor;
+      /* (dois tons parecidos não se sorteiam cadeira a cadeira: de longe vira chuvisco. Vale a cor do meio com um tico de variação; o mosaico de cores diferentes fica) */
+      if (t.padrao === 'mosaico') { const m = t.mistura || 0.45, b = t.cor2 || '#ffffff', A = new THREE.Color(t.cor), B = new THREE.Color(b), dif = Math.abs(A.r - B.r) + Math.abs(A.g - B.g) + Math.abs(A.b - B.b), r = rnd(); if (dif > 0.9) return r < m ? b : t.cor; return '#' + A.lerp(B, m + (r - 0.5) * 0.16).getHexString(); }
       if (t.padrao === 'blocos') return (Math.floor(i / bloco) + Math.floor(k / blocoF)) % 2 ? (t.cor2 || t.cor) : t.cor;
       if (t.padrao === 'vazias') return rnd() < (t.mistura || 0.5) ? CONCRETO : t.cor;
       /* faixas pintadas no degrau, de baixo pra cima (a arquibancada listrada da Ilha do Retiro) */
@@ -2190,7 +2191,9 @@ export function marcadores(ficha, paraPx, pxPorMetro) {
      Barradão — fica de fora; o raio sai da primeira arquibancada andável do raio, e sem nenhuma vale o contorno de dentro) */
   const naPassagem = (r, ang) => ficha.aneis.some(anel => { const t = trechoEm(anel, ang); if (!t || t.tipo !== 'passagem') return false;
     return r >= raioDe(ang, t.dentro || anel.dentro) - 0.5 && r <= raioDe(ang, t.fora || anel.fora) + 0.3; });
-  const raioFrente = ang => { const r0 = raioDe(ang, lim.dentro), c = Math.cos(ang * RAD), sn = Math.sin(ang * RAD);
+  /* (a busca começa na beira de dentro mais perto do campo NAQUELE ângulo: o lance com `dentro` próprio, mais pra dentro que o do estádio, ficava pra trás, e a linha da frente — onde o jogo pendura a faixa —
+     passava no meio das cadeiras; na Vila Belmiro 5 m e no Couto Pereira 7 m — 28/12/2026) */
+  const raioFrente = ang => { const r0 = Math.min(raioDe(ang, lim.dentro), ...ficha.aneis.map(an => { const t = trechoEm(an, ang); return t && t.dentro && !['vazio', 'passagem'].includes(t.tipo) ? raioDe(ang, t.dentro) : Infinity; })), c = Math.cos(ang * RAD), sn = Math.sin(ang * RAD);
     const ok = r => andavel(ficha, c * r, sn * r) && !naPassagem(r, ang);
     /* (de 25 em 25 cm e depois a busca binária até 1 cm: a linha sai lisa, e a curva medida nela não pega serrilhado) */
     for (let r = r0; r <= r0 + 60; r += 0.25) if (ok(r)) { let a = r - 0.25, b = r; while (b - a > 0.01) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; } return b; }

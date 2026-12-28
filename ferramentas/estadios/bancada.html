@@ -125,7 +125,10 @@ window.assar = async function (id, opc) {
   const s = escalaDe(ficha);
   const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
   /* ---- de cima ---- */
-  tela(W, H);
+  /* AS CADEIRAS SEM CHUVISCO (dono, 28/12/2026: "o mineirão também tá ruidoso"; a causa e a correção são da sessão dos modelos, docs/secoes/pedido-cadeiras-sem-ruido.md): a cadeira não faz
+     sombra própria, que virava um contorno escuro em cada uma, e a foto sai com o dobro do tamanho e é reduzida pro tamanho do jogo */
+  scene.traverse(o => { if (o.isInstancedMesh && /^cadeira/.test(o.name)) o.castShadow = false; });
+  const Z = 2; tela(W * Z, H * Z); if (cv.width !== W * Z) throw new Error('a tela não chegou no dobro: ' + cv.width);
   const cam = new THREE.OrthographicCamera(-W / 2 / s, W / 2 / s, H / 2 / s, -H / 2 / s, 1, 1000);
   cam.position.set(0, 500, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
   /* 1. tudo menos a cobertura (que ainda faz sombra) */
@@ -135,10 +138,10 @@ window.assar = async function (id, opc) {
   renderer.setClearColor(0x000000, 1); renderer.render(scene, cam);
   coberturas.visible = true;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
-  const bx = base.getContext('2d'); bx.drawImage(cv, 0, 0);
+  const bx = base.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(cv, 0, 0, W, H);
   /* 2. só a cobertura, vazada por cima */
   cena.visible = false; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); cena.visible = true;
-  bx.globalAlpha = opc.vazado != null ? opc.vazado : ficha.vazado != null ? ficha.vazado : 0.34; bx.drawImage(cv, 0, 0); bx.globalAlpha = 1;
+  bx.globalAlpha = opc.vazado != null ? opc.vazado : ficha.vazado != null ? ficha.vazado : 0.34; bx.drawImage(cv, 0, 0, W, H); bx.globalAlpha = 1;
   const imagem = base.toDataURL('image/webp', 0.84);
   /* (e a mesma vista com a cobertura fechada, pra conferir com o satélite) */
   renderer.setClearColor(0x000000, 1); renderer.render(scene, cam); const satelite = pegar('image/jpeg', 0.85);
