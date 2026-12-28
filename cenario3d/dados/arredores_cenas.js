@@ -785,7 +785,7 @@ window.__ARREDORES = {
  "estadio-arena-pantanal": {
   "nome": "Arena Pantanal",
   "escala": 6.329,
-  "imagem": "img/cenas/arredores_estadio_arena_pantanal.webp?v=1e59d570",
+  "imagem": "img/cenas/arredores_estadio_arena_pantanal.webp?v=327dc844",
   "largura": 2648,
   "altura": 2384,
   "celula": 8,
@@ -2978,7 +2978,7 @@ window.__ARREDORES = {
  "estadio-bezerrao": {
   "nome": "Bezerrão",
   "escala": 6.456,
-  "imagem": "img/cenas/arredores_estadio_bezerrao.webp?v=0577185f",
+  "imagem": "img/cenas/arredores_estadio_bezerrao.webp?v=0f3183e6",
   "largura": 2656,
   "altura": 2368,
   "celula": 8,
@@ -40881,7 +40881,7 @@ window.__ARREDORES = {
  "estadio-arena-do-gremio": {
   "nome": "Arena do Grêmio",
   "escala": 6.018,
-  "imagem": "img/cenas/arredores_estadio_arena_do_gremio.webp?v=20e1bd3a",
+  "imagem": "img/cenas/arredores_estadio_arena_do_gremio.webp?v=04f96c3d",
   "largura": 2696,
   "altura": 2336,
   "celula": 8,
@@ -45803,7 +45803,7 @@ window.__ARREDORES = {
  "estadio-castelao@ceara@fortaleza": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=35adc2bd",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=581c6dfd",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
