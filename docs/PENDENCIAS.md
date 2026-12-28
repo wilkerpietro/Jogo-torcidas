@@ -31,7 +31,8 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O mosaico, o bandeirão, os trapos e o papel picado dentro do 3D.~~ **Feito em 28/12/2026** (`festas_dentro3d.js`).
 - ~~A espera de uns 5 s nos três maiores.~~ **Feito**: 0,2 s, com o pedido de uma linha `ferramentas/modelos/pedidos/montar_o_estadio_antes.patch` (motor ou principal).
 - ~~A faixa picada no Mineirão e sumida na Vila Belmiro.~~ **Feito.**
-- Estádio por dentro: a vista junto da torcida e girar a câmera (as duas perto de 10 quadros sem placa); a hora e o público da partida; os jogadores e a bola; a briga na arquibancada, que segue de cima.
+- ~~A vista junto da torcida, sem placa.~~ **Feito em 28/12/2026**: 16 quadros no Barradão; no Castelão com todas as festas ao mesmo tempo, 9.
+- Estádio por dentro: girar a câmera (9 a 10 quadros sem placa, só enquanto gira); a hora e o público da partida; os jogadores e a bola; a briga na arquibancada, que segue de cima.
 - Do pedido das quatro imagens: interior de loja e oficina com porta que abre, e gente sentada.
 - `grade_janela` nas cenas; `modelos-inventario.md` está velho em cinco linhas.
 

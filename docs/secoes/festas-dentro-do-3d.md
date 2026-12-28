@@ -19,4 +19,7 @@
 **Conferido**, no fluxo do jogo: mosaico com frase, bandeirão, trapos e papel no Barradão; mosaico 3D no Castelão; mosaico com escudo no Maracanã; as faixas no Mineirão e na Vila. Sem placa, no Castelão, com mosaico 3D, papel, fumaça e
 fogos ao mesmo tempo: 16 quadros por segundo; junto da torcida, 10; girando, 10. Pacote e páginas: 8 de 8.
 
-**Falta.** Junto da torcida e girar a câmera, sem placa. No Castelão a frase do mosaico fica meio coberta pela bandeira do mosaico 3D. O gol com papel picado foi visto só no código: o disparo é o mesmo dos fogos.
+**A vista junto da torcida.** Por trás dela, a fumaça enchia a tela e travava o PC sem placa; e com mosaico, bandeirão ou trapos a câmera ficava no meio do pano, com a tela branca. Nesses casos ela passa a ser de frente e de perto, por
+cima do alambrado, com a fumaça atrás da câmera. Com placa e sem festa, segue por trás. Sem placa: Barradão 16 quadros por segundo (eram uns 10 nos três estádios grandes); Castelão com mosaico 3D, papel, fumaça e fogos juntos, 9.
+
+**Falta.** Girar a câmera sem placa: 9 a 10, só enquanto gira. No Castelão a frase do mosaico fica meio coberta pela bandeira do mosaico 3D. O papel picado no gol foi conferido só no código.
