@@ -85,20 +85,50 @@ function escalaDe(ficha) {
 const tela = (w, h) => { renderer.setSize(w, h, false); };
 function pegar(tipo, q) { return cv.toDataURL(tipo || 'image/png', q); }
 
+/* O ESPAÇO DA PIROTECNIA (dono, 28/12/2026; a regra em pirotecnia.mjs): os seis espaços da cena `id` e o que se desenha no chão. O estádio de dois clubes tem uma imagem só pras
+   variantes todas: elas são contadas em ordem, uma aproveitando os espaços da outra, e o chão leva a soma */
+async function pirotecniaDe(id, completa, base) {
+  const P = await import('./pirotecnia.mjs'), b = id.split('@')[0], s = escalaDe(base), paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], ids = window.SO_FICHA ? [id] : [b, ...Object.keys(FICHAS).filter(k => k.startsWith(b + '@'))];
+  const usados = [], saem = new Set(); let minha = null; for (const k of ids) { const r = P.espacos(completa, marcadores(FICHAS[k], paraPx, s), s, usados); if (k === id) minha = r; for (const q of r.usados) if (!usados.some(x => x.p === q.p && x.L === q.L)) usados.push(q); r.saem.forEach(i => saem.add(i)); }
+  return { minha, usados, ficha: P.comPirotecnia(completa, [...saem], usados) };
+}
+/* a ficha com a rua e a beira do campo, como a cena de dentro a desenha */
+async function completaDe(ficha) {
+  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[ficha.id] : null;
+  return Q ? { comQ: Object.assign({}, fE, { quarteirao: Q }) } : { semQ: window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha) };
+}
+/* a altura da cobertura (ou do anel de cima) em cima de cada linha de fogos, medida na cena montada, de baixo pra cima e de cima pra baixo; sem nada em cima, não vai */
+function comTeto(P, scene, s) {
+  scene.updateMatrixWorld(true); const R = new THREE.Raycaster(), out = {}; for (const [k, q] of Object.entries(P)) { let t = Infinity, n = 0; for (const f of [0.05, 0.27, 0.5, 0.73, 0.95]) { const x = (q.de[0] + (q.ate[0] - q.de[0]) * f - W / 2) / s, z = (q.de[1] + (q.ate[1] - q.de[1]) * f - H / 2) / s;
+      let aqui = Infinity; for (const [y, d] of [[2.5, 1], [150, -1]]) { R.set(new THREE.Vector3(x, y, z), new THREE.Vector3(0, d, 0)); R.far = 147; for (const h of R.intersectObject(scene, true)) if (h.point.y > 4.5) aqui = Math.min(aqui, h.point.y); } if (isFinite(aqui)) { n++; t = Math.min(t, aqui); } }
+    out[k] = Object.assign({}, q, n > 1 ? { teto: +t.toFixed(1) } : {}); }
+  return out;
+}
+/* espera as texturas da cena: as peças têm a do desgaste, que carrega por fora, e o primeiro estádio de cada lote era fotografado antes dela, com guarda-sol, túnel e barraca pretos (28/12/2026) */
+async function texturasProntas(scene) {
+  const ts = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'aoMap', 'emissiveMap', 'bumpMap']) if (m[k]) ts.add(m[k]); });
+  const falta = () => [...ts].filter(t => { const i = t.image; return !i || (typeof HTMLImageElement !== 'undefined' && i instanceof HTMLImageElement && !(i.complete && i.naturalWidth)); });
+  for (let k = 0; k < 300 && falta().length; k++) await new Promise(ok => setTimeout(ok, 50)); for (const t of ts) if (t.image && t.version === 0) t.needsUpdate = true; if (falta().length) throw new Error('textura que não carregou: ' + falta().length);
+}
 window.assar = async function (id, opc) {
   opc = opc || {};
-  const ficha = FICHAS[id]; if (!ficha) throw new Error('sem ficha: ' + id);
+  const daCena = FICHAS[id], ficha = FICHAS[id.split('@')[0]] || daCena; if (!daCena) throw new Error('sem ficha: ' + id);   /* (a variante de dois clubes desenha o estádio de base: a imagem é a mesma, só os marcadores mudam) */
   /* (o estádio com os arredores padrão mostra em volta, na cena de dentro, o quarteirão dele: a calçada, os canteiros, as
      árvores e os ambulantes — o mesmo desenho da cena de fora, sem as ruas, que ficam fora do quadro) */
   const pad = ficha.arredores && ficha.arredores.padrao ? ficha.arredores : null;
   /* O QUARTEIRÃO DE VERDADE (dono, 28/12/2026: "Todo o quarteirão do estádio é responsabilidade sua" e "os detalhes de dia de jogo do lado de fora"): o estádio com
      o quarteirão medido (quarteiroes.mjs) e as entradas marcadas mostra o que a ficha dele põe em volta, a calçada no meio-fio e as peças do dia de jogo */
-  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[id.split('@')[0]] : null, comQ = Q ? Object.assign({}, fE, { quarteirao: Q }) : null, semQ = window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha); await carregarPecas(THREE, [comQ || semQ]); await prepararGramado(THREE, comQ || semQ, solDe(ficha));   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
+  let { comQ, semQ } = await completaDe(ficha); const piro = await pirotecniaDe(id, comQ || semQ, ficha); if (comQ) comQ = piro.ficha; else semQ = piro.ficha;
+  await carregarPecas(THREE, [comQ || semQ]); await prepararGramado(THREE, comQ || semQ, solDe(ficha));   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
   const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, semQ, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : semQ));
+  await texturasProntas(scene);
   const s = escalaDe(ficha);
   const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
   /* ---- de cima ---- */
-  tela(W, H);
+  /* AS CADEIRAS SEM CHUVISCO (dono, 28/12/2026: "o mineirão também tá ruidoso"; a causa e a correção são da sessão dos modelos, docs/secoes/pedido-cadeiras-sem-ruido.md): a cadeira não faz
+     sombra própria, que virava um contorno escuro em cada uma, e a foto sai com o dobro do tamanho e é reduzida pro tamanho do jogo */
+  scene.traverse(o => { if (o.isInstancedMesh && /^cadeira/.test(o.name)) o.castShadow = false; });
+  const Z = 2; tela(W * Z, H * Z); if (cv.width !== W * Z) throw new Error('a tela não chegou no dobro: ' + cv.width);
   const cam = new THREE.OrthographicCamera(-W / 2 / s, W / 2 / s, H / 2 / s, -H / 2 / s, 1, 1000);
   cam.position.set(0, 500, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
   /* 1. tudo menos a cobertura (que ainda faz sombra) */
@@ -108,10 +138,10 @@ window.assar = async function (id, opc) {
   renderer.setClearColor(0x000000, 1); renderer.render(scene, cam);
   coberturas.visible = true;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
-  const bx = base.getContext('2d'); bx.drawImage(cv, 0, 0);
+  const bx = base.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(cv, 0, 0, W, H);
   /* 2. só a cobertura, vazada por cima */
   cena.visible = false; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); cena.visible = true;
-  bx.globalAlpha = opc.vazado != null ? opc.vazado : ficha.vazado != null ? ficha.vazado : 0.34; bx.drawImage(cv, 0, 0); bx.globalAlpha = 1;
+  bx.globalAlpha = opc.vazado != null ? opc.vazado : ficha.vazado != null ? ficha.vazado : 0.34; bx.drawImage(cv, 0, 0, W, H); bx.globalAlpha = 1;
   const imagem = base.toDataURL('image/webp', 0.84);
   /* (e a mesma vista com a cobertura fechada, pra conferir com o satélite) */
   renderer.setClearColor(0x000000, 1); renderer.render(scene, cam); const satelite = pegar('image/jpeg', 0.85);
@@ -130,14 +160,15 @@ window.assar = async function (id, opc) {
   persp.fov = (ficha.vista && ficha.vista[6]) || 38; persp.updateProjectionMatrix();
   const perto = ficha.vista ? olhar(ficha.vista[0], ficha.vista[1], -ficha.vista[2], ficha.vista[3], ficha.vista[4], -ficha.vista[5]) : null;
   /* ---- a máscara e os marcadores ---- */
-  const m = marcadores(ficha, paraPx, s);
-  return { id, largura: W, altura: H, nome: ficha.nome, clubes: ficha.clubes, soFora: !!ficha.soFora, escala: +s.toFixed(3), imagem, satelite, aerea, aerea2, tv, perto, mascara: mascara(ficha, paraMetros, W, H, CEL), cena: Object.assign({ nome: ficha.nome }, m, { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } }) };
+  const m = marcadores(daCena, paraPx, s); m.pirotecnia = comTeto(piro.minha.pirotecnia, scene, s);
+  return { id, faltaPirotecnia: piro.minha.erros, largura: W, altura: H, nome: ficha.nome, clubes: ficha.clubes, soFora: !!ficha.soFora, escala: +s.toFixed(3), imagem, satelite, aerea, aerea2, tv, perto, mascara: mascara(ficha, paraMetros, W, H, CEL), cena: Object.assign({ nome: ficha.nome }, m, { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } }) };
 };
 /* SÓ OS MARCADORES da cena de dentro, sem fotografar (MARCAS=1 no assar.js): a mesma escala e o mesmo quadro de `assar` */
-window.marcasDe = function (id) {
+window.marcasDe = async function (id) {
   const ficha = FICHAS[id]; if (!ficha) throw new Error('sem ficha: ' + id);
   const s = escalaDe(ficha), paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
-  return Object.assign({ nome: ficha.nome }, marcadores(ficha, paraPx, s), { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } });
+  const base = FICHAS[id.split('@')[0]] || ficha, { comQ, semQ } = await completaDe(base), piro = await pirotecniaDe(id, comQ || semQ, base);
+  return Object.assign({ nome: ficha.nome }, marcadores(ficha, paraPx, s), { pirotecnia: piro.minha.pirotecnia }, { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } });
 };
 /* O LUGAR DE CADA ESCALÃO NA ARQUIBANCADA, na cena de arredores (dono, 16/11/2026: "quando a torcida chega no seu ponto de
    entrada no estádio ela spawna automaticamente pro seu local na arquibancada"). É o mesmo ponto em que o bonde nasce na cena

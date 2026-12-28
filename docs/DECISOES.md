@@ -23828,6 +23828,87 @@ Nos 23, o contorno e a cauda no padrão novo estão no jogo. "Satélite" são ru
 
 As **chegadas** (onde a torcida nasce) são do dono, mas em vários estádios vieram pra dentro do contorno novo, na mesma rua ou do mesmo lado: Maracanã, São Januário, Arena MRV, Allianz, Neo Química, Baixada, Couto Pereira, Arruda, Aflitos, Fonte Nova, Castelão e Mangueirão.
 
+## O Castelão torto e as cadeiras ruidosas (28/12/2026)
+
+**Os pedidos do dono.** "O castelão está totalmente torto, veja a imagem e corrija, os setores de arquibancada não estão retos" e "o mineirão também tá ruidoso". A causa do ruído e a correção vieram da sessão dos modelos
+(`pedido-cadeiras-sem-ruido.md`).
+
+**Castelão**
+- O contorno dos anéis vinha de medidas raio a raio nos prints de dentro, com o ruído delas: a lateral de cima fazia barriga no meio e um lado ficava até 8,7 m diferente do espelho dele.
+- No satélite o estádio é liso e igual dos quatro lados. A frente do lance de cima, a viga do fundo e a fachada agora são superelipses ajustadas às mesmas medidas (`castLiso`, em `fichas.mjs`).
+- Isso desfaz uma leitura de 22/12: "os cantos do lado sul são mais cheios que os do norte". O satélite não mostra essa diferença.
+- As variantes (Ceará em casa e os dois clássicos) estavam com a máscara, a escala e os marcadores da imagem velha: por isso os marcadores apareciam fora do lugar.
+
+**Cadeiras, em todos os estádios**
+- O mosaico de dois tons parecidos vira a cor do meio com pouca variação; o de cores diferentes não muda.
+- A cadeira não faz mais sombra própria, e a foto é tirada com o dobro do tamanho e reduzida.
+
+**Mineirão**
+- No canto noroeste (e no sudoeste, igual), o fundo do lance atrás do gol recuava 11 m de uma vez e espremia as fileiras. O lance agora vai inteiro até a divisa, e os camarotes começam onde ele acaba.
+- A beira do gramado e a frente dos camarotes perderam o tremido de uns 30 cm da leitura do mapa.
+
+**Defeito achado no caminho.** As peças ganharam textura de desgaste, que carrega por fora: o primeiro estádio de cada lote era fotografado antes dela e saía com guarda-sol, barraca e túnel pretos. O `assar.js` agora espera.
+
+**Pros arredores.** As cenas de fora do Castelão e do Mineirão precisam ser regravadas: o contorno mudou. A espera da textura e o dobro do tamanho estão só na foto de dentro (`window.assar`); a de fora (`window.assarArredores`)
+tem o mesmo risco das peças pretas, e a função `texturasProntas` serve pra ela.
+
+**Conferido.** As 102 imagens foram assadas de novo e comparadas com as antigas, pra achar peça preta: nenhuma. Castelão e Mineirão passaram nas duas cenas (a de fora ainda com a imagem antiga).
+
+## O espaço da pirotecnia em cada estádio (28/12/2026)
+
+**O pedido do dono.** "Cada estádio precisa dedicar um espaço pra pirotecnia pra cada escalão da torcida da casa e pra visitante." O pedido detalhado, da sessão dos modelos, está em `pedido-espaco-da-pirotecnia.md`.
+
+**O que mudou.** As 102 cenas de dentro têm `pirotecnia`, com os seis setores (`mandante1..3`, `visitante1..3`), cada um com `de`, `ate`, `dir` e, onde há cobertura ou anel em cima, `teto` em metros.
+No chão do modelo aparece um tapete escuro de borracha com três caixas de areia, sem letreiro.
+
+**A regra** (`ferramentas/estadios/pirotecnia.mjs`, sem nenhum estádio acertado à mão)
+- **Encostada na arquibancada**, de 1 a 6 m da faixa, acompanhando a curva dela (o dono, no mesmo dia: "deixe a pirotecnia mais próxima à arquibancada"; a primeira versão, de 3 a 14 m, não chegou a sair).
+- Procura a linha reta mais perto do meio do setor: 20, 16 ou 12 m na casa; 14, 11 ou 8 m em cada visitante; 2 m ou mais entre uma e outra.
+- Não aceita lugar em cima de gol, banco, túnel, bloco, posto da PM, degrau ou alambrado, nem na frente da torcida da casa.
+- Placa, tapete, maca e câmera são peças soltas: quando não há outro lugar, a que está ali sai da cena.
+- Prefere as visitantes lado a lado; uma atrás da outra só quando não cabe.
+- A ficha pode mandar no lugar com `pirotecnia: { setor: [u, v, comprimento, rumo] }`. Nenhuma precisou.
+
+**Decisões minhas**
+- **De que lado da grade.** Onde há pista ou geral entre o alambrado e a arquibancada, o espaço fica na pista, porque é ali que ele fica perto da torcida. Nunca atravessa a grade.
+- **Beira muito estreita.** Na Vila Belmiro, no Zinho de Oliveira e no Joaquim Portugal o tapete sai mais fino, e em parte passa da ponta do setor. Na Vila, duas das três visitantes ficam uma atrás da outra: lado a lado não cabem.
+- **Maião:** os bancos de reserva andaram 2,3 m pro campo; entre eles e o fosso não cabia o espaço do terceiro escalão.
+- **Estádio de dois clubes** (Castelão, Mangueirão, Maracanã): a imagem é uma só pras variantes, então o chão mostra a soma dos espaços de todas. Uma variante aproveita os lugares da outra sempre que serve.
+
+**A linha da frente estava errada em quatro estádios.** Na Vila Belmiro (5 m), no Couto Pereira (7 m), num trecho do Allianz Parque (4 m) e em Joinville (40 cm), a linha em que o jogo pendura as faixas passava no
+meio das cadeiras. O gerador agora começa a procurar na beira do lance daquele ângulo. As faixas do terceiro escalão no Couto, do primeiro na Vila e do segundo no Allianz foram pra grade.
+
+**Consertado junto.** As variantes do Castelão (Ceará em casa e os dois clássicos) ainda tinham a máscara e a escala da imagem antiga; foram refeitas.
+
+**Pra quem mexer na ficha depois.** `MARCAS=1` refaz os marcadores sem a imagem; se o espaço mudar de lugar, o `assar.js` avisa que a imagem precisa ser assada de novo, porque o tapete é desenhado nela.
+
+**Conferido.** `conferir_espacos.mjs`: 102 de 102. No jogo, 18 estádios passaram no teste da cena de dentro, com os cinco piores entre eles; as telas de doze foram olhadas uma a uma.
+
+**Falta.** Ver o fogo aceso em cima do tapete: a pirotecnia ainda não está ligada no ramo do jogo.
+
+## As festas dentro do estádio em 3D, a faixa inteira e a partida sem espera (28/12/2026)
+
+**O pedido.** O dono: "o jogo vai ser no 3d". São os três primeiros itens que a sessão principal pôs na lista desta (`docs/PENDENCIAS.md`).
+
+**As festas compradas na loja** (`cenario3d/js/festas_dentro3d.js`), com o roteiro, as cores e as regras da vista de cima:
+- **Mosaico**: um papel por lugar, em volta da torcida, num anel só. Forma o escudo (direto nas listras, sem bola atrás), as listras ou a frase. Frase que não se lê com o número de papéis do setor vira a sigla.
+- **Mosaico 3D**: a bandeira gigante em pé, desenrolando de cima pra baixo, com o papel na mão e a chuva.
+- **Bandeirão**: sobe do alambrado pro fundo por cima das cabeças, e ondula.
+- **Trapos**: tiras do fundo ao alambrado; saem enquanto o mosaico ou o bandeirão está no alto.
+- **Papel picado**: na entrada e a cada gol nosso.
+- Com arte no alto, a nossa fumaça sai das pontas do setor, pra não tapar.
+- A partida com festa comprada volta a abrir em 3D (saiu a lista `soDeCima`).
+
+**A faixa.** A parede é lida de 3 em 3 px e saía em dentes: no Mineirão, pedaços do pano ficavam atrás dela; na Vila, o pano inteiro. Agora ele vai pela ponta dos dentes, alisado, a 36 cm da parede.
+
+**A espera.** O estádio pode ser montado antes: `TO.jogo3d.estadio3d.adiantar(id)`, em partes, com respiro entre elas. **Pedido**: `git apply ferramentas/modelos/pedidos/montar_o_estadio_antes.patch` e `node ferramentas/montar.mjs`
+(uma linha no `main.js`, ao abrir o itinerário). No Castelão, a espera na partida caiu de uns 5 s pra 0,2 s. Durante o itinerário há um engasgo de até 1,5 s, quando a estrutura é montada de uma vez.
+
+**Conferido**, no fluxo do jogo: mosaico com frase, bandeirão, trapos e papel no Barradão; mosaico 3D no Castelão; mosaico com escudo no Maracanã; as faixas no Mineirão e na Vila. Sem placa, no Castelão, com mosaico 3D, papel, fumaça e
+fogos ao mesmo tempo: 16 quadros por segundo; junto da torcida, 10; girando, 10. Pacote e páginas: 8 de 8.
+
+**Falta.** Junto da torcida e girar a câmera, sem placa. No Castelão a frase do mosaico fica meio coberta pela bandeira do mosaico 3D. O gol com papel picado foi visto só no código: o disparo é o mesmo dos fogos.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
