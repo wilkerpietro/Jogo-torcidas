@@ -42,13 +42,25 @@ As texturas são à parte e se repetem entre os estádios.
 
 **Conferido**, o teste inteiro dentro do 3D (depois das fotos o teste segue sem desenhar: no processador, os 480 bonecos estouravam o relógio):
 - Castelão com o Fortaleza e com o Ceará em casa, Maracanã com a Young Flu: todo mundo entra.
-- Maracanã com o Flamengo: 4 rodadas boas em 5. Numa delas os 14 da visitante chegaram a 21 m do portão e ficaram rondando até o fim, sem travar em nada; não achei a causa.
+- Maracanã com o Flamengo: todo mundo entra, fora as noites em que a visitante vem brigar (abaixo).
 - Os clássicos usam o mesmo modelo, mas o testador não escolhe adversário.
 
 **O peso com a torcida em cena**, por quadro (a sombra entra na conta): com 160 na rua, o Maracanã dá de 320 a 380 chamadas e 0,9 milhão de triângulos; com 450, de 720 a 1.200 chamadas e 2,1 milhões.
 **O grosso agora são os bonecos**, não a cena.
 
 **Pedido à sessão do motor:** medir os dois num celular e, se não der, deixar o arredor em 3D só no computador até lá (hoje a cena abre em 3D em todo aparelho assim que o modelo entra).
+
+**A visitante que não entrava no Maracanã: a causa** (o dono pediu pra entender, 28/12/2026). Não é o mapa nem o portão.
+- O jogo sorteia, pela tensão, bondes que vêm **pra brigar** (`humor: 'atacar'`), com uma hora de agir. Quem já entrou até essa hora entrou; quem não entrou larga o portão e vai atrás do rival. Em 16
+  rodadas a visitante saiu assim em 4: nas duas em que a hora chegou antes dela no portão (57 e 72 s, contra uns 95 s de caminhada), ninguém entrou.
+- **O defeito**: a rota do ataque (`campoDoSpawn`, jogo.js) é calculada sem as grades. No Maracanã ela passa rente à fachada e atravessa a grade de fila do portão 3; o bonde para nela, a 1 m do portão, e
+  fica empurrando até o fim. Não entra nem briga.
+- **Provado** forçando o ataque aos 72 s: com o código de hoje, os 15 travam na grade; com a rota calculada com as grades, os 15 dão a volta e vão pra cima da casa.
+- Vale pra qualquer estádio com grade no caminho, na cena de cima também.
+
+**Pedido à sessão do motor**: em `campoDoSpawn(s)`, trocar `A.criarCampo(s.x,s.y)` por `A.campoDoPonto('spawn:'+s.id, s.x, s.y, J.grades, J.versaoGrades)`, com o `J` da cena (são três chamadas).
+
+**A página de teste no celular**: `ferramentas/estadios/teste3d.html` abre o jogo direto na chegada ao Castelão ou ao Maracanã em 3D, com os quadros por segundo na tela.
 
 **O que falta**
 1. **Medir num celular de verdade.** Aqui só há processador, sem placa de vídeo: nada se sabe da velocidade.
