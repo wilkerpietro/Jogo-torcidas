@@ -83,9 +83,10 @@ export default {
   /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a portaria da avenida do norte; a casa 2, a rua do leste, atrás da
      coberta; a visitante, a avenida do sul, no canto. Pra sessão dos arredores */
   entradas: { rumo: 351.8, centro: [-18.5967302, -46.5214399], pontos: [{ k: 'entrada', de: 'urt', u: 76, v: 46 }, { k: 'entrada', de: 'urt', u: 20, v: -50 }, { k: 'entrada', de: 'visitante', u: -80, v: 34 }] },
-  jogo: { mandante1: [256, 284], mandante2: [48, 66], mandante3: [112, 130], visitante: [166, 208], tunelMandante: 270, tunelVisitante: 187, folgaPM: 3,
+  jogo: { mandante1: [256, 284], mandante2: [48, 66], mandante3: [108, 124], visitante: [127, 211], tunelMandante: 270, tunelVisitante: 187, folgaPM: 3,
           fracao: { mandante1: 0.84, mandante2: 0.65, mandante3: 0.65, visitante1: 0.8, visitante2: 0.8, visitante3: 0.8 },
-          /* (o lance é raso: a torcida grande fica do meio pra baixo e a segunda na outra ponta, pra caberem as duas no setor) */
-          lugar: { visitante1: 0.62, visitante2: 0.12, visitante3: 0.95 },
+          /* (28/12/2026, pedido da junção: o lance de trás do gol tem 4 m de fundo e 58 de comprido, e uma torcida grande sozinha ocupa ele inteiro. O setor da visitante passou a pegar também a
+             ponta da arquibancada de cima, de 11 m de fundo: a primeira fica atrás do gol e a segunda ali, com a divisória em u = -35. Escolha minha) */
+          lugar: { visitante1: 0.75, visitante2: 0.115, visitante3: 0.05 },
           torcidas: { poeira_azul: 'mandante1' } }
 };
