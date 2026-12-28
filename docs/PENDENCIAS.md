@@ -46,7 +46,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O espaço da pirotecnia marcado nas fichas.~~ Feito nos 102, encostado na arquibancada (`secoes/espaco-da-pirotecnia.md`, 8ebed574, no ramo dos estádios).
 - ~~As cadeiras ruidosas.~~ Feito em todas as fotos de dentro, e o Castelão ficou liso (`secoes/castelao-e-cadeiras.md`, 8ebed574).
 - ~~A linha `frente` da Vila Belmiro; as três variações do Castelão.~~ Feito; o Couto Pereira, o Allianz Parque e Joinville tinham o mesmo defeito na linha (8ebed574).
-- A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão pro Mineirinho (a rua é dos arredores).
+- ~~A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão.~~ Medidas, no fim de `secoes/soltas-estadios.md`; falta a sessão dos arredores desenhar.
 
 ## 3. Ninguém tinha pegado
 

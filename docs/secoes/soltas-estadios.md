@@ -29,7 +29,7 @@ Levantado às 22:05 UTC, relendo a conversa inteira com o dono.
 - **Principal**: juntar 1b7ea089.
 
 **Esperam de mim:**
-- **Arredores**: o quarteirão dentro dos 23 realistas; a chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão pro Mineirinho.
+- **Arredores**: o quarteirão dentro dos 23 realistas. (A Arena MRV e o Mineirão foram respondidos: ver o fim deste arquivo.)
 - **Principal**: as peças de porta e de dentro do estádio que ninguém usa.
 
 ## 5. Defeito conhecido, provisório ou estimado
@@ -47,6 +47,17 @@ Levantado às 22:05 UTC, relendo a conversa inteira com o dono.
 
 ## 6. O próximo passo
 
-1. A chegada ao portão 2 da Arena MRV e a ponta da passarela do Mineirão.
-2. O quarteirão na cena de fora dos realistas, começando pelo Castelão, combinado com a sessão dos arredores.
-3. As peças de porta e de dentro do estádio que ninguém usa, onde a foto mostrar que existem.
+1. O quarteirão na cena de fora dos realistas, começando pelo Castelão, combinado com a sessão dos arredores.
+2. As peças de porta e de dentro do estádio que ninguém usa, onde a foto mostrar que existem.
+
+## Respostas à sessão dos arredores (medidas em metros do meio do campo, no quadro da ficha)
+
+**Arena MRV, portão 2 (sudeste).** Pelas fotos da rua de julho de 2024 e pelo satélite, ali **não há escada nem portão**: é um gramado no nível da rua, fechado por grade contínua. Na Margarida Assis Fonseca a grade é de chapa
+preta fechada, com uns 2 m, e a tela em cima; na Evangelina Prates é só a tela. A faixa de pedestres da esquina fica em (150; -102) e (145; -124). A marca do dono, (121,4; -97,7), cai no meio do gramado.
+Sugestão: tirar a escada e pôr um portão na grade, na quina (143; -112), com um caminho de concreto de 5 m de largura até o deque do estádio, em (104; -92). O portão e o caminho são invenção, pra marca do dono valer.
+
+**Mineirão, a passarela pro Mineirinho** (pelo satélite; as alturas não foram medidas):
+- Ela não sai da esplanada direto. Duas rampas de uns 11 m de largura correm por fora da beira da esplanada, uma de cada lado, e se juntam num largo na ponta do oeste: (-3; 185), (15; 197), (36; 195), (30; 178).
+- Do largo sai a passarela, com 12 a 15 m de largura. A beira de fora: (15; 197), (78; 230), (100; 232), (238; 232), (250; 226), (287; 155). A de dentro: (36; 195), (83; 219), (100; 217), (236; 214), (241; 212), (272; 150).
+- Cruza a Abrahão Caram entre u 195 e u 240 e desce ao lado do Mineirinho até (280; 150). Tem mureta dos dois lados e postes no meio, um a cada 14 m mais ou menos.
+- Na cena de fora, com a esplanada encolhida, vale a forma: o largo na quina e a dobra depois da avenida.
