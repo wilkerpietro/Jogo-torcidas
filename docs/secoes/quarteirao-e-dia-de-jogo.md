@@ -5,7 +5,7 @@
 **O que mudou**
 
 - **A divisão ficou assim:** do meio-fio pra dentro é da sessão dos estádios (calçada, muro, portão, barraca, polícia na porta); da rua pra fora, da sessão dos arredores.
-- **`ferramentas/estadios/quarteiroes.mjs`** (gerado por `quarteiroes.py`, das ruas do OpenStreetMap, ODbL): 89 estádios. Em metros do meio do campo, no quadro da ficha: `contorno` (no meio-fio), `guia` (os pedaços do contorno que encostam em rua), `feira` (até 20 m do estádio, onde ficam as barracas), `area` em m², `ruas` que o fecham e as cores do clube. Onde nenhuma rua fecha a volta, o contorno é o estádio mais 40 m, cortado pelas ruas que existem.
+- **`ferramentas/estadios/quarteiroes.mjs`** (gerado por `quarteiroes.py`, das ruas do OpenStreetMap, ODbL): 92 estádios. Em metros do meio do campo, no quadro da ficha: `contorno` (no meio-fio), `guia` (os pedaços do contorno que encostam em rua), `feira` (até 20 m do estádio, onde ficam as barracas), `area` em m², `ruas` que o fecham e as cores do clube. Onde nenhuma rua fecha a volta, o contorno é o estádio mais 40 m, cortado pelas ruas que existem.
 - **`ferramentas/estadios/dia_de_jogo.mjs`**: `diaDeJogo(ficha, quarteirao, cores)` enche a calçada com as peças da sessão dos modelos (`cenario3d/dados/pecas3d`). Em cada entrada: catracas, funil de gradil, tendas de revista, cones. Na da casa: a bilheteria e uma viatura. Na visitante: van do choque, viaturas, base móvel, moto e cavalaria. Na calçada, pros dois lados: espetinho, cerveja, camisa, pipoca, caldo, lanche, milho, coco, churros, isopor, mesa de bar; e lixeira, banheiro químico, orelhão, banca, caçamba. O sorteio é sempre o mesmo pro mesmo estádio; nada fica em cima de arquibancada, bloco, casa, piscina, refletor ou no corredor da entrada. A barraca de camisa e a tenda da entrada saem na cor do clube.
 - **Na ficha:** `pecas: [[nome, u, v, rumo em graus, { cor, cor2 }]]` põe peça à mão (o sorteio desvia dela); `diaDeJogo: false` desliga.
 - **A cena de dentro** dos 57 estádios com as entradas marcadas mostra o quarteirão de verdade (o que a ficha põe em volta, a calçada no meio-fio e o dia de jogo) no lugar do quarteirão genérico.
@@ -21,9 +21,17 @@
 
 **`THREE_LOCAL=pasta`** no `assar.js`: usa a cópia do three da máquina em vez da CDN, que recusa às vezes e deixava a página esperando cinco minutos.
 
-**Conferido:** os 18 do primeiro lote assados sem alerta e testados nas duas cenas, 36 de 36 OK (quatro com o aviso de assento já conhecido, até a cena de fora ser refeita); o gerador provado em dois estádios sem quarteirão (Barradão e Arena MRV), 8 de 8 imagens iguais.
+**As peças novas da sessão dos modelos** (`pecas-pras-fachadas.md` e `arvores-e-coqueiros.md`, trazidas do ramo dela com a folha de texturas e o carregador, juntos): poste com transformador e fio de 30 em 30 m nas ruas do quarteirão, totem de entrada, os três mastros com a bandeira do clube, a placa VISITANTE nas tendas, floreira, banco, grades empilhadas, motos em fila. **As árvores e as palmeiras de bloco viraram árvores de verdade** na cena com quarteirão: a espécie sai do tamanho da copa lida no satélite (mangueira e castanhola nas grandes; oiti, ipê e quintal nas menores).
 
-**Falta:** os testes do segundo lote; as fachadas da Arena das Dunas, Amigão, Almeidão, Frasqueirão e Souza de perto; o dia de jogo nos estádios sem as entradas na ficha.
+**As casas da vizinhança** eram caixas laranja; agora têm parede pintada, porta, janela e telhado de telha em duas ou quatro águas, laje com caixa-d'água azul ou fibrocimento, sorteadas pelo lugar (`casaDeTelha`, no gerador). Só na cena com quarteirão.
+
+**As séries A e B:** o dia de jogo sai pelos portões que o dono marcou na prancheta (`comEntradas`, em `dia_de_jogo.mjs`). Entram também o Maracanã, o Mineirão e o Beira-Rio, porque a sessão dos arredores confirmou que só fez o quarteirão do Presidente Vargas e da Vila Belmiro. O Castelão de Fortaleza fica de fora até o dono decidir se a imagem de dentro é refeita.
+
+**A vizinhança do OBA, do Moisés Lucarelli, do Jorge Ismael de Biasi e do Maião** foi lida no satélite: prédios, quadras, piscinas, terrenos, ruas e árvores no lugar.
+
+**Conferido:** os 85 estádios com quarteirão (mais as variantes) assados: chão único, marcadores na ilha maior e túneis ao alcance em todos. Bonde perto da beira do lance em dois: Ulrico Mursa (1,0 m, a arquibancada tem cinco degraus) e Mineirão (1,3 m). Testados nas duas cenas, sem falha. O último assado, o das árvores, postes e casas, não mudou a máscara nem os marcadores de nenhum dos já testados (comparados um a um); o Romeirão, que mudou, foi testado de novo. O aviso de assento nos arredores aparece em cinco (Albertão, Colosso da Lagoa, Alfredo de Castilho, Willie Davids e Romeirão) até a cena de fora ser refeita. O gerador, sem quarteirão, dá as mesmas imagens de antes (Barradão e Arena MRV, 8 de 8).
+
+**Falta:** olhar de perto as fachadas dos estádios das séries A e B pelas fotos da rua; o Castelão de Fortaleza, que espera a decisão do dono sobre a imagem de dentro.
 
 **Pra sessão dos arredores**
 

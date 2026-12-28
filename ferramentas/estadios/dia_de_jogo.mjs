@@ -10,7 +10,7 @@ import { PECAS } from '../../cenario3d/dados/pecas3d/_catalogo.js';
 const RAD = Math.PI / 180;
 /* AS ENTRADAS DA FICHA, ou, na falta delas, OS PORTÕES QUE O DONO MARCOU na prancheta (marcas_do_dono.mjs), passados pro quadro da ficha: o rumo do mapa pode ser o oposto, e
    o meio do campo pode não cair no centro das marcas. Ficam de fora os estádios em que a sessão dos arredores já fez o quarteirão */
-const DOS_ARREDORES = new Set(['estadio-castelao', 'estadio-maracana', 'estadio-mineirao', 'estadio-beira-rio', 'estadio-presidente-vargas', 'estadio-vila-belmiro']);
+const DOS_ARREDORES = new Set(['estadio-presidente-vargas', 'estadio-vila-belmiro', 'estadio-castelao']);   /* (o Castelão: a imagem de dentro espera a decisão do dono, ver assar.js) */
 export function comEntradas(ficha, marcas, ajustes) { const id = ficha.id.split('@')[0]; if (ficha.entradas || DOS_ARREDORES.has(id)) return ficha.entradas ? ficha : null; const m = ((marcas || {})[id] || ficha.marcas); if (!m || !m.pontos) return null;
   const g = (m.rumo - (ficha.norte == null ? m.rumo : ficha.norte)) * RAD, c = Math.cos(g), s = Math.sin(g), [mu, mv] = ({ ...(ficha.ajusteArredores || {}), ...((ajustes || {})[id] || {}) }).meioDoCampo || [0, 0];
   const pontos = m.pontos.filter(p => p.k === 'entrada').map(p => ({ k: 'entrada', de: p.de, u: p.u * c - p.v * s - mu, v: p.u * s + p.v * c - mv })); return pontos.length ? { ...ficha, entradas: { rumo: ficha.norte, pontos } } : null; }
@@ -51,6 +51,8 @@ export function diaDeJogo(ficha, quarteirao, cores) {
     const Y = l => l.some(y => vai('bilheteria', 2.4, y, 0, { cor: '#e6e4dc', cor2: C1 }, 2.6)); if (!e.vis && e.L >= 5) Y([9, -9, 12.5, -12.5, 16]);
     if (e.vis) { const lado = R() < 0.5 ? 1 : -1; for (const [n, x, y, g] of [['choque_van', 4, 8.6, 90], ['viatura', 4.6, 15, 88], ['viatura_picape', 8.6, 12, 92], ['base_movel', 5, -10, 90], ['cavalaria', 9.4, 6.4, 20], ['cavalaria', 9.4, 8.2, -10], ['moto_pm', 9, -6, 60], ['barreira', 11, 5.6, 0], ['barreira', 11, -5.6, 0]]) vai(n, Math.min(x, Math.max(1.6, e.L - 1.6)), y * lado, g) || vai(n, Math.min(x, Math.max(1.6, e.L - 1.6)), -y * lado, g); }
     else { vai('viatura', Math.max(1.8, e.L - 2), 24 * (e.i ? 1 : -1), 90); vai('isopor', 5, 6.2, 0); vai('isopor', 6.4, -6.4, 0); }
+    /* o totem da entrada e, na principal, os três mastros; na da visitante, a placa pendurada no alto da frente das tendas */
+    if (!e.vis) { [10.4, -10.4, 14, -14].some(y => vai('totem_entrada', Math.min(3, e.L - 1), y, 0, { cor: C1 })); if (e.i === 0 && e.L >= 5) [18, -18, 22, -22].some(y => vai('mastros', 2.2, y, 0, { cor: C1, cor2: C2 })); } else if (e.L >= 6) { const [u, v] = at(8.75, 0); out.push(['placa_visitante', u, v, e.g, { y: 2.55 }]); }
     vai('cone', 2.6, 5.4, 0, {}, 0.2); vai('cone', 2.6, -5.4, 0, {}, 0.2); }
   /* as barracas: na calçada, pros dois lados das entradas da casa, de frente pro estádio */
   const LONA = [[C1, C2], ['#b3201b', '#f0efe9'], [C2, C1], ['#e8b21a', '#b3201b'], ['#1d5fa8', '#f0efe9'], ['#2f7a45', '#f0efe9']], TIPOS = ['espetinho', 'cerveja', 'camelo', 'isopor', 'espetinho', 'pipoca', 'mesa_sol', 'varal_camisas', 'banca_caldo', 'lanche', 'cerveja', 'mesa_bar', 'barraca_pastel', 'camelo', 'barraca_milho', 'barraca_coco', 'isopor', 'espetinho', 'barraca_churros'];
@@ -61,8 +63,16 @@ export function diaDeJogo(ficha, quarteirao, cores) {
       for (let t = 0; poe && !deu && t < tenta.length; t++) { const m = tenta[t], z = t ? naVolta(P, e.b.s + s * (d + w / 2), Math.max(0.75, PECAS[m].comp / 2 + 0.2)) : q; deu = por(m, z.x, z.y, g + R() * 8 - 4, clube ? { cor: C1, cor2: C2 } : { cor: L[0], cor2: L[1] }) && !t; if (!deu && t && ocup.length && ocup[ocup.length - 1][0] === z.x) break; }
       if (deu) { if (R() < 0.4) { const t = naVolta(P, e.b.s + s * (d + w / 2), 5.2); por(um(['mesa_bar', 'mesa_sol', 'isopor', 'lixeira', 'churrasqueira', 'caixa_som', 'engradados']), t.x, t.y, g + R() * 60 - 30, { cor: L[0], cor2: L[1] }); } }
       d += w + 0.7 + R() * 1.6; } }
+  /* A REDE NA CALÇADA: em todo lugar das fotos da rua há poste e fio. Um poste a cada 30 m, a meio metro da guia, com a luminária pra rua, em dois dos quatro rumos de rua
+     do quarteirão; o fio entre os que ficaram de pé */
+  { const lados = [Math.floor(R() * 4), 0]; lados[1] = (lados[0] + 1) % 4; for (const G of quarteirao.guia || []) { let ant = null, i = 0, t = 0, p = G[0]; const pts = [];
+      for (let k = 0; k < G.length - 1; k++) { const [a, b] = G[k], [c, d] = G[k + 1], L = Math.hypot(c - a, d - b); for (let s = 0; s < L; s += 0.25) pts.push([a + (c - a) * s / L, b + (d - b) * s / L, (c - a) / L, (d - b) / L]); }
+      for (const q of pts) { if (ant && Math.hypot(q[0] - ant[0], q[1] - ant[1]) < 30) continue; if (!ant && t++ < 24) continue; let nx = -q[3], ny = q[2]; if (dentroDe(quarteirao.contorno, q[0] + nx * 0.6, q[1] + ny * 0.6)) { nx = -nx; ny = -ny; }
+        const rumo = Math.atan2(ny, nx) / RAD, quad = Math.floor(((rumo + 45) % 360 + 360) % 360 / 90), u = q[0] - nx * 0.55, v = q[1] - ny * 0.55; const de = ant; ant = [q[0], q[1], u, v, false];
+        if (!lados.includes(quad) || caixas.some(b => { const x = u - b.u, y = v - b.v; return Math.abs(x * b.c + y * b.s) < b.w + 0.3 && Math.abs(-x * b.s + y * b.c) < b.d + 0.3; }) || ocup.some(o => Math.hypot(o[0] - u, o[1] - v) < o[2] + 0.3) || corr.some(c => { const x = u - c.u, y = v - c.v; return x * c.cx + y * c.cy > 0 && Math.abs(-x * c.cy + y * c.cx) < 3.4 && x * c.cx + y * c.cy < c.L + 3; })) continue;
+        ant[4] = true; ocup.push([u, v, 0.35]); out.push([i++ % 4 === 1 ? 'poste_trafo' : 'poste_rede', u, v, rumo - 90]); if (de && de[4]) { const dx = u - de[2], dy = v - de[3], D = Math.hypot(dx, dy); if (D > 28.6 && D < 31.4) out.push(['fiacao_30', (u + de[2]) / 2, (v + de[3]) / 2, Math.atan2(dy, dx) / RAD]); } } } }
   /* a miudeza, espalhada pela volta inteira do quarteirão */
-  const V = naBeira(P, P[0][0], P[0][1]).volta, SOLTAS = ['lixeira', 'placa_proibido', 'sacos_lixo', 'orelhao', 'banheiros', 'lixeira', 'container_lixo', 'bicicletario', 'banco_madeira', 'frades', 'cacamba', 'banca_jornal', 'caixa_correio', 'hidrante', 'faixa_gradil'];
+  const V = naBeira(P, P[0][0], P[0][1]).volta, SOLTAS = ['lixeira', 'placa_proibido', 'sacos_lixo', 'orelhao', 'banheiros', 'lixeira', 'container_lixo', 'bicicletario', 'banco_madeira', 'frades', 'cacamba', 'banca_jornal', 'floreira', 'hidrante', 'faixa_gradil', 'banco_concreto', 'grades_pilha', 'motos_fila'];
   for (let d = R() * 10, i = Math.floor(R() * 9); d < V; d += 11 + R() * 12, i++) { const n = SOLTAS[i % SOLTAS.length], q = naVolta(P, d, Math.max(0.9, PECAS[n].comp / 2 + 0.35)), g = Math.atan2(-q.ny, -q.nx) / RAD; if (q.quina > PECAS[n].larg / 2 + 0.4) por(n, q.x, q.y, g, n === 'faixa_gradil' ? { cor: C1, cor2: C2 } : {}); }
   return [...feitas, ...out];
 }

@@ -75,3 +75,7 @@
 | Cornélio de Barros | (-66; 0), a praça | (-30; 68), a rua de cima | (60; -50), a rua de baixo | leitura minha |
 | Moça Bonita | (-80; 76), o pátio dos carros | (0; -64), a rua de baixo | (-92; -52), o canto de baixo à esquerda | leitura minha |
 | Godofredo Cruz | (0; -73), a avenida de baixo | (-101; 0), a rua da esquerda | (66; -70), a curva da avenida | leitura minha |
+| Romeirão | (-96; -4), a esplanada das catracas, no sul | (104; -44), a escadaria da avenida | (82; 90), a praça do noroeste | leitura minha, pelas fotos da rua |
+| Arena Pantanal | (-124; 0), a esplanada de trás do gol da esquerda | (0; -108), a de baixo | (124; 0), a de trás do gol da direita | leitura minha |
+| Rei Pelé | (0; -108), o pátio de baixo | (108; -30), o lado da avenida | (98; 92), a passagem do canto de cima à direita | leitura minha |
+| Independência | (-89; 0), o portão 6 | (0; 75), o portão 3, na Pitangui | (47; -71), o portão 8, na Ismênia Tunes | os portões da cena de fora |
