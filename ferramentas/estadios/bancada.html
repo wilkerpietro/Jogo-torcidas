@@ -34,7 +34,7 @@ var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do 
      que ele não marcou na prancheta leva na ficha `marcas` no mesmo formato ({ rumo, centro, pontos, corte }), tiradas por nós
      do satélite, do mapa e das fotos, e `ajusteArredores` no lugar da linha de AJUSTES. As do dono mandam */
   const MARCAS = Object.assign({}, ...Object.values(FICHAS).filter(f => f.marcas && !f.variante).map(f => ({ [f.id]: Object.assign({ nome: f.nome }, f.marcas) })), DO_DONO);
-  for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores) continue;
+  for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores || COM_PADRAO.has(id)) continue;
     /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
        aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
     const aj = Object.assign({}, f.ajusteArredores || {}, AJUSTES[id] || {}), mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
@@ -248,6 +248,16 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
   const bin = await new Promise((ok, erro) => new GLTFExporter().parse(raiz, ok, erro, { binary: true }));
   let s = ''; const b = new Uint8Array(bin); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
   return { glb: btoa(s), malhas: raiz.children.length, quadro: ar.quadro, portoes: (ar.portoes || []).map(g => ({ n: g.n, nome: g.nome, u: g.u, v: g.v })) };
+};
+/* A CENA LEVE PRO PALCO 3D (dono, 28/12/2026: "as cenas de arredores e dentro do estádio vão ocorrer em 3d"): a mesma cena da foto de cima, montada, pro
+   leve3d.mjs juntar as malhas e tirar o que ninguém vê da rua (publicar3d.js) */
+window.montar3d = async function (id) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha); const prep = preparar(ficha);
+  const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
+  /* (os portões daqui são os pórticos do leve3d.mjs) */
+  const dados = window.dadosArredores(id, 13), ar = ficha.arredores, portoes = ar.portoes; ar.portoes = []; const fora = construirArredores(THREE, ficha, prep); ar.portoes = portoes; fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas(); scene.updateMatrixWorld(true);
+  return { THREE, scene, fora: fora.grupo, renderer, dados, itens: (ficha.arredores.chao && ficha.arredores.chao.itens) || [] };
 };
 /* OS ARREDORES EM 3D, FEITOS NO BLENDER (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos desenvolvido pra
    aprimorar eles e transformar em cena 3d"): tudo o que o gerador sabe da cena de fora — as ruas, os lotes das casas, os

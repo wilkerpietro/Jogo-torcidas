@@ -41,6 +41,9 @@
    recortar a mais), `pisos` (pisos a mais, desenhados), `entorno`, `px`.
    ========================================================= */
 import { colunasDe, raioDe } from './estadio_lowpoly.mjs';
+/* (dono, 28/12/2026: "vamos refazer apenas os arredores escolhidos em 16/11, os demais vai ser somente um arredor padrão pra
+   todos": quem está nesta lista fica no padrão mesmo que a ficha tenha `marcas` e o mapa das ruas. Fora dos 21, só o Brinco de
+   Ouro e o Presidente Vargas, que já estavam feitos) */
 /* QUEM TEM os arredores padrão. O Centro-Oeste entrou estádio a estádio; o Sul e o Sudeste entraram de uma vez (dono,
    16/11/2026: "Pode aplicar esse padrão aos demais estádios do sul e sudeste que já fizemos, fora os que são diferenciados").
    Os diferenciados não entram aqui: levam `arredores` na própria ficha, com as ruas e as casas do lugar de verdade
@@ -50,7 +53,7 @@ import { colunasDe, raioDe } from './estadio_lowpoly.mjs';
 export const COM_PADRAO = new Set([
   /* o Centro-Oeste */
   'estadio-dutrinha', 'estadio-arena-pantanal', 'estadio-serejao', 'estadio-bezerrao', 'estadio-jonas-duarte',
-  'estadio-antonio-accyoly',
+  'estadio-antonio-accyoly', 'estadio-oba',
   /* o Rio Grande do Sul */
   'estadio-alfredo-jaconi', 'estadio-centenario', 'estadio-colosso-da-lagoa', 'estadio-bento-freitas', 'estadio-boca-do-lobo',
   'estadio-passo-dareia',
@@ -59,7 +62,7 @@ export const COM_PADRAO = new Set([
   /* o Paraná */
   'estadio-vila-capanema', 'estadio-do-cafe', 'estadio-germano-kruger', 'estadio-willie-davids',
   /* São Paulo */
-  'estadio-caninde', 'estadio-moises-lucarelli', 'estadio-brinco-de-ouro', 'estadio-ulrico-mursa', 'estadio-anacleto-campanella',
+  'estadio-caninde', 'estadio-moises-lucarelli', 'estadio-ulrico-mursa', 'estadio-anacleto-campanella',
   'estadio-bruno-daniel', 'estadio-primeiro-de-maio', 'estadio-jayme-cintra', 'estadio-nabi-abi-chedid', 'estadio-santa-cruz',
   'estadio-alfredo-de-castilho', 'estadio-maiao', 'estadio-novelli-junior', 'estadio-jorge-ismael-de-biasi', 'estadio-limeirao',
   'estadio-barao-de-serra-negra',
@@ -82,7 +85,7 @@ export const COM_PADRAO = new Set([
   /* o Rio Grande do Norte */
   'estadio-frasqueirao', 'estadio-nogueirao', 'estadio-arena-das-dunas',
   /* o Ceará */
-  'estadio-presidente-vargas', 'estadio-junco', 'estadio-romeirao',
+  'estadio-junco', 'estadio-romeirao',
   /* o Maranhão e o Piauí */
   'estadio-castelao-ma', 'estadio-albertao', 'estadio-frei-epifanio'
 ]);
@@ -165,6 +168,9 @@ export function arredoresPadrao(ficha) {
       const alvo = [Math.cos(ang * RAD) * 400, Math.sin(ang * RAD) * 400], a2 = Math.atan2(alvo[1] - sv, alvo[0] - su) / RAD, g = beira(a2), n = portoes.length + 1;
       portoes.push({ n, nome: id === 'visitante' ? 'PORTÃO ' + n + ' · VISITANTE' : 'PORTÃO ' + n, u: +g[0].toFixed(1), v: +g[1].toFixed(1), dir: [-Math.cos(a2 * RAD), -Math.sin(a2 * RAD)], larg: 9, cor: id === 'visitante' ? '#7a2f2f' : '#1f6a45' }); entradaDe[id] = n; } }
   const portao = n => portoes.find(g => g.n === n);
+  /* (o setor de canto num estádio largo: a direção do setor corria quase ao longo da parede, e o funil saía atravessado e se fechava
+     sozinho — o Barão de Serra Negra e o Germano Krüger, 28/12/2026. Aí o portão vira de frente pra rua) */
+  if (!o.portoes) for (const g of portoes) { const n = noContorno(sDe(g.u, g.v)).n; if (-(g.dir[0] * n[0] + g.dir[1] * n[1]) < 0.5) g.dir = [-n[0], -n[1]]; }
   /* as aberturas do gradil: uma na frente de cada entrada usada */
   const usadas = [...new Set(Object.values(entradaDe))].map(n => { const g = portao(n), s = sDe(g.u, g.v); return { n, g, s, c: noContorno(s) }; });
   const ABRE = 7, dist = (a, b) => { const d = Math.abs(a - b) % P; return Math.min(d, P - d); };

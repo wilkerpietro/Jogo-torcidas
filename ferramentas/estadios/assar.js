@@ -90,6 +90,8 @@ function tuneis(mascara, largura, cena) {
       if (!FICHA && !id.includes('@')) fs.writeFileSync(path.join(RAIZ, 'cenario3d', 'img', 'cenas', arq), bin(r.imagem));
       dadosA[id] = Object.assign({ nome: r.nome, escala: r.escala, imagem: 'img/cenas/' + arq + '?v=' + require('crypto').createHash('sha1').update(bin(r.imagem)).digest('hex').slice(0, 8), largura: r.largura, altura: r.altura, celula: 8,
         poligonos: { caminhavel: [], bloqueio: [] }, mascara: r.mascara }, r.soFora ? { soFora: true } : {}, r.cena);
+      /* (grava a cada estádio: a imagem e os dados saem juntos, mesmo se o lote parar no meio) */
+      if (!FICHA) fs.writeFileSync(saidaA, '/* GERADO por ferramentas/estadios/assar.js (ARREDORES=1) — não editar à mão.\n   Os arredores de verdade de cada estádio: a foto de cima, a máscara de onde se anda e os marcadores (bondes, portões,\n   grades, filas, PM), no formato da cena de arredores do jogo. As ruas são do OpenStreetMap (© colaboradores do\n   OpenStreetMap, ODbL). */\nwindow.__ARREDORES = ' + JSON.stringify(dadosA, null, 1) + ';\n');
       if (CONF) { fs.mkdirSync(CONF, { recursive: true }); fs.writeFileSync(path.join(CONF, id + '_arredores.webp'), bin(r.imagem)); for (const k of ['aerea', 'aerea2', 'perto']) if (r[k]) fs.writeFileSync(path.join(CONF, id + '_arredores_' + k + '.jpg'), bin(r[k])); }
       /* cada bonde tem caminho até o portão dele? (pela máscara, com as grades e as filas fechando a passagem) */
       { const linhas = r.mascara.split(';'), C = r.largura / 8, R = linhas.length, m = new Uint8Array(C * R);
@@ -107,7 +109,6 @@ function tuneis(mascara, largura, cena) {
           if (!achou) faltam.push(sp.id + ' → ' + sp.entrada); }
         console.log(id, 'arredores ·', r.largura + '×' + r.altura, '·', r.escala, 'px/m ·', r.lotes, 'lotes,', r.casas, 'casas,', r.falhas, 'falhas ·', Math.round(bin(r.imagem).length / 1024), 'KB ·', Date.now() - t0, 'ms · caminho até o portão:', faltam.length ? 'FALTA ' + faltam.join(', ') : 'todos'); }
     }
-    if (!FICHA) fs.writeFileSync(saidaA, '/* GERADO por ferramentas/estadios/assar.js (ARREDORES=1) — não editar à mão.\n   Os arredores de verdade de cada estádio: a foto de cima, a máscara de onde se anda e os marcadores (bondes, portões,\n   grades, filas, PM), no formato da cena de arredores do jogo. As ruas são do OpenStreetMap (© colaboradores do\n   OpenStreetMap, ODbL). */\nwindow.__ARREDORES = ' + JSON.stringify(dadosA, null, 1) + ';\n');
     await nav.close(); return;
   }
   const saida = path.join(RAIZ, 'cenario3d', 'dados', 'estadios_cenas.js');

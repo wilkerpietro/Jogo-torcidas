@@ -31,6 +31,7 @@
      --tempo=<s>            tempo de cena (s de jogo) dos arredores antes de desistir (padrão 200: o jogo força a
                             entrada de quem empacou 150 s depois da ordem de entrar)
      --so=arredores|estadio só uma das cenas
+     --palco3d              os arredores no palco 3D (o estádio precisa do modelo publicado)
      --torcida=<id>         a nossa torcida (padrão: a maior do clube da casa)
      --largura=1440 --altura=900   tamanho da janela
    Sai 0 se todas as cenas passaram, 1 se alguma falhou.
@@ -47,11 +48,11 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const REPO = process.env.REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /* ---------- argumentos ---------- */
-const OPC = { saida: path.join(process.env.TMPDIR || '/tmp', 'teste_cenas'), url: 'http://127.0.0.1:8799', vel: 2, tempo: 200, so: null, torcida: null, largura: 1440, altura: 900, todos: false };
+const OPC = { saida: path.join(process.env.TMPDIR || '/tmp', 'teste_cenas'), url: 'http://127.0.0.1:8799', vel: 2, tempo: 200, so: null, torcida: null, palco3d: false, largura: 1440, altura: 900, todos: false };
 const IDS = [];
 for (const a of process.argv.slice(2)) {
-  const m = /^--([a-z]+)(?:=(.*))?$/.exec(a);
-  if (m) { const [, k, v] = m; if (k === 'todos') OPC.todos = true; else if (k in OPC) OPC[k] = typeof OPC[k] === 'number' ? +v : v; else { console.error('opção desconhecida: ' + a); process.exit(2); } }
+  const m = /^--([a-z0-9]+)(?:=(.*))?$/.exec(a);
+  if (m) { const [, k, v] = m; if (k === 'todos' || k === 'palco3d') OPC[k] = true; else if (k in OPC) OPC[k] = typeof OPC[k] === 'number' ? +v : v; else { console.error('opção desconhecida: ' + a); process.exit(2); } }
   else IDS.push(...a.split(',').map(s => s.trim()).filter(Boolean));
 }
 if (!IDS.length && !OPC.todos) { console.error('uso: node ferramentas/estadios/testar_cena.mjs <estadio-id>[,<estadio-id>...] [--todos] [--saida=pasta]'); process.exit(2); }
@@ -204,7 +205,7 @@ const fnRetrato = () => {
     if (d.porEmperro) b.emperro++;
     if (d.vivo && !d.entrou) { const r = (d._ramo || '?') + (d.vadiando ? '/vad' : '') + (d.entrando ? '/ent' : ''); b.ramos[r] = (b.ramos[r] || 0) + 1; }
     if (d.entraEm != null) b.entraEm = b.entraEm == null ? +d.entraEm.toFixed(1) : Math.min(b.entraEm, +d.entraEm.toFixed(1));
-    b.n++; if (d.doJogador) b.meu = true;
+    b.n++; if (d.doJogador) b.meu = true; if (b.humor === undefined) { const x = (J.bondes || {})[d.spawn] || {}; b.humor = [x.humor || '-', x.alvo || '-', x.agirEm != null ? +x.agirEm.toFixed(0) : '-', J.paz ? 'paz' : 'sem paz'].join('/'); }
     const tid = d.torcidaId || d.torcida || '?'; b.torcidas[tid] = (b.torcidas[tid] || 0) + 1;
     if (d.naArquibancada) b.arq++;
     if (d.entrou) b.entrou++; else if (d.vivo) b.rua++; else b.fora++;
@@ -264,6 +265,9 @@ async function cenaArredores(pg, C, dir, esc, dia) {
       const c = m.config;
       c.local = 'arredores'; c.estadioLP = variante; delete c.setores;
       c.intencao = 'paz'; c.paz = true;
+      /* (`--palco3d`: a mesma cena no palco 3D, como em montarCena, quando o estádio tem o modelo publicado — publicar3d.js) */
+      const P3 = d.palco3d && TO.jogo3d.palcoDe('arredores', c);
+      if (P3 && P3.renderizador && P3.local) { const q = i => document.getElementById(i); for (const i of ['djPrincipal3d', 'djSobre']) if (q(i)) q(i).hidden = true; q('djPrincipal').hidden = false; c.local = P3.local; m.canvas = q('djPrincipal'); m.tres = true; m.renderizador = P3.renderizador; m.sobreGL = null; m.bonecos = false; }
       return guardado.montar.call(P, m);
     };
     let erro = null;
@@ -273,9 +277,9 @@ async function cenaArredores(pg, C, dir, esc, dia) {
     const A = TO.diaJogo.arredores;
     return { erro, lp, variante, rodando: P.rodando, temJ: !!P.J, discos: P.J ? P.J.discos.length : 0,
              bondes: ((P.config || {}).bondes || []).map(b => ({ lado: b.lado, id: b.id, nome: b.nome, n: b.n, nossa: !!b.nossa })),
-             cenaUsada: Object.keys(AR).find(k => AR[k] === A.D) || null, nomeCena: A.D.nome, imagem: A.D.imagem, W: A.W, H: A.H,
+             cenaUsada: Object.keys(AR).find(k => AR[k] === A.D) || (A.D.blender ? A.D.blender.replace(/-3d$/, '') + (variante.includes('@') ? variante.slice(variante.indexOf('@')) : '') : null), nomeCena: A.D.nome, imagem: A.D.imagem, W: A.W, H: A.H,
              em3d: P.tres, bonecos: P.bonecos };
-  }, dia.partida.dados);
+  }, Object.assign({ palco3d: OPC.palco3d }, dia.partida.dados));
   Object.assign(R, { esperada: aberto.variante, cenaUsada: aberto.cenaUsada, nomeCena: aberto.nomeCena, imagem: aberto.imagem, tamanho: [aberto.W, aberto.H],
                      em3d: aberto.em3d, bonecos3d: aberto.bonecos, bondesPedidos: aberto.bondes });
   if (aberto.erro || !aberto.temJ || !aberto.discos) {
@@ -290,6 +294,16 @@ async function cenaArredores(pg, C, dir, esc, dia) {
   R.cenaCerta = aberto.cenaUsada === aberto.variante && String(aberto.cenaUsada || '').split('@')[0] === esc.estadio;
   if (!R.cenaCerta) R.problemas.push(`cena errada: abriu ${aberto.cenaUsada}, esperava ${aberto.variante}`);
   if (!imgOk) R.problemas.push('a foto dos arredores não carregou (' + aberto.imagem + ')');
+  /* no palco 3D: o modelo montou? quanto desenha? e as fotos de perto e do alto */
+  if (OPC.palco3d) {
+    const palco = await pg.evaluateHandle(() => TO.diaJogo.ponte.config && TO.jogo3d.palcoDe('arredores', Object.assign({}, TO.diaJogo.ponte.config)).renderizador);
+    const ok = await pg.waitForFunction(q => q._dbg && q._dbg.cenario && q._dbg.cenario.grupo.children[0].name !== undefined, palco, { timeout: 60000 }).then(() => true).catch(() => false);
+    if (!ok || !aberto.em3d) R.problemas.push('o modelo 3D não montou');
+    for (const v of ['perto', 'alto']) { await pg.waitForTimeout(2500); await pg.screenshot({ path: path.join(dir, `arredores_3d_${v}.png`) }); R.fotos.push(`arredores_3d_${v}.png`);
+      (R.palco3d = R.palco3d || {})[v] = await pg.evaluate(q => { const i = q._dbg.renderer.info; q._dbg.renderer.info.autoReset = true; q._dbg.renderer.setRenderTarget(null); q._dbg.renderer.render(q._dbg.cena, q._dbg.cam); return { chamadas: i.render.calls, triangulos: i.render.triangles, texturas: i.memory.textures }; }, palco); await pg.evaluate(q => q.trocarCamera(), palco); }
+    /* (sem placa de vídeo o desenho come o relógio do teste: depois das fotos o jogo segue sem desenhar; as fotos seguintes saem paradas) */
+    await pg.evaluate(q => { q._dbg.renderer.render = () => {}; }, palco);
+  }
   await pg.waitForTimeout(1500);
   const inicio = await pg.evaluate(fnRetrato), pos0 = await pg.evaluate(fnPosicoes);
   if (process.env.ROTAS) R.rotas = await pg.evaluate(() => {
@@ -378,6 +392,8 @@ async function cenaArredores(pg, C, dir, esc, dia) {
   await pg.waitForTimeout(800);
   await pg.screenshot({ path: path.join(dir, 'arredores_4_fim.png') }); R.fotos.push('arredores_4_fim.png');
   const ult = amostras[amostras.length - 1];
+  /* (o que cada bonde estava fazendo, amostra a amostra: o humor dele e os ramos de decisão; explica quem não entrou) */
+  R.conduta = Object.fromEntries(Object.keys(inicio.por).map(k => [k, amostras.map(a => a.por[k] && [a.t, a.por[k].humor, a.por[k].dist, JSON.stringify(a.por[k].ramos)].join(' ')).filter(Boolean)]));
   R.fim = fim; R.duracaoCena = +(ult.t - t0).toFixed(1);
   R.prazoDoJogo = ult.entrarAte != null ? +(ult.entrarAte - t0).toFixed(1) : null;
   R.relatorioAberto = await pg.evaluate(() => { const r = document.getElementById('telaRelatorio'); return !!r && !r.classList.contains('oculto'); });

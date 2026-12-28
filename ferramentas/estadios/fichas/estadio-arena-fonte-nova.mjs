@@ -218,6 +218,9 @@ export default {
      é o do levantamento com as fichas, sem nada andar. */
   ajusteArredores: {
     perto: true,
+    /* o mapa no padrão novo (28/12/2026): a Ladeira da Fonte das Pedras com as casas do outro lado, a Costa e Silva até o canteiro e a Anfrísia Santiago */
+    lotesSo: [[[0, 0], [1, 0], [1, 1]]], quadro: { u0: -212, u1: 252, v0: -214, v1: 202 },  marcasEm: { 5: [-113, -176] },
+    limite: [[-206, 150], [-206, 70], [-199, 40], [-189, 5], [-182, -25], [-192, -62], [-190, -100], [-176, -136], [-160, -165], [-134, -200], [-112, -211], [-78, -211], [-74, -182], [22, -183], [24, -208], [42, -208], [46, -172], [76, -184], [150, -166], [205, -115], [238, -58], [249, -46], [249, -18], [212, 38], [176, 72], [118, 110], [62, 149], [14, 184], [-14, 184], [-60, 199], [-120, 199], [-172, 170]],
     reservas: RESERVAS,
     predios: { 'Edifício Garagem Arena Fonte Nova': { h: 8, cor: '#9c9a93', corTeto: '#c4c2bb' } },
     pisos: [{ pts: METRO, larg: 12, y: 9.5, cor: '#8b5e47' }, ...FAIXAS_GARAGEM.map(pts => ({ pts, larg: 5, y: 8.12, cor: '#7b7c7b' }))],

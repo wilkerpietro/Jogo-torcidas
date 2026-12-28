@@ -10,7 +10,9 @@
 export const PECAS_DA_BORDA = ['barreira', 'cavalete', 'gradil_leve', 'cavalete_placa', 'cone'];
 const LARG = { barreira: 2.06, cavalete: 1.5, gradil_leve: 2.06, cavalete_placa: 2, cone: 0.7 };
 export function pecasDaBorda(prep) {
-  const L = prep.ar.limite; if (!L || prep.ar.semBorda) return [];
+  if (prep.ar.semBorda) return [];
+  /* (sem contorno, a beira é a do quadro: o arredor padrão) */
+  const { cu, cv, MU, MV } = prep, L = prep.ar.limite || [[cu - MU, cv - MV], [cu + MU, cv - MV], [cu + MU, cv + MV], [cu - MU, cv + MV]];
   let area = 0; L.forEach((p, i) => { const q = L[(i + 1) % L.length]; area += p[0] * q[1] - q[0] * p[1]; });
   const sg = area > 0 ? 1 : -1, out = [], anda = (u, v) => { const q = prep.cel(u, v); return q >= 0 && (prep.via[q] > 0 || prep.piso[q] > 0); };
   L.forEach((a, i) => { const b = L[(i + 1) % L.length], D = Math.hypot(b[0] - a[0], b[1] - a[1]); if (D < 1.2) return;
