@@ -48,12 +48,12 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=7392e09293';
-import { criarMotor } from './movimentos3d.js?v=7392e09293';
-import { GLTFLoader } from './GLTFLoader.js?v=7392e09293';
-import { ondasDe } from './ondas3d.js?v=7392e09293';
-import { DRACOLoader } from './DRACOLoader.js?v=7392e09293';
-import { CENAS } from '../dados/cenas_blender.js?v=7392e09293';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=7c8bc6c6da';
+import { criarMotor } from './movimentos3d.js?v=7c8bc6c6da';
+import { GLTFLoader } from './GLTFLoader.js?v=7c8bc6c6da';
+import { ondasDe } from './ondas3d.js?v=7c8bc6c6da';
+import { DRACOLoader } from './DRACOLoader.js?v=7c8bc6c6da';
+import { CENAS } from '../dados/cenas_blender.js?v=7c8bc6c6da';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -67,11 +67,22 @@ const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dis
    cinema (ACES), a sombra macia do sol seguindo o líder, a névoa de distância e o borrão quando o líder corre.
    ?visual=antigo volta ao de antes (o Lambert, sem sombra).
    A QUALIDADE: no computador, a sombra de 2048 num quadrado de 70 m e o borrão; no celular (tela estreita ou dedo), a sombra
-   de 1024 num de 50 m e sem borrão; ?qualidade=baixa tira a sombra também. */
+   de 1024 num de 50 m e sem borrão; ?qualidade=baixa tira a sombra também. Sem pedido no endereço, a briga desce sozinha quando não
+   anda (`vigiar`, no palco): a sombra, depois os bonecos de longe em peças, depois menos ainda e os pontos na tela. O nível a que ela
+   desceu fica guardado por uma semana. */
 const PARAM = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
 const VISUAL_NOVO = PARAM.get('visual') !== 'antigo';
 const CELULAR = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
-const QUALIDADE = PARAM.get('qualidade') || (CELULAR ? 'media' : 'alta');
+const NIVEIS = ['minima', 'multidao', 'baixa', 'media', 'alta'], GUARDADO = 'to.briga3d.nivel';
+const FIXA = NIVEIS.includes(PARAM.get('qualidade'));
+let QUALIDADE = FIXA ? PARAM.get('qualidade') : (() => {
+  const n = CELULAR ? 'media' : 'alta';
+  try { const g = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); if (g && Date.now() - g.em < 6048e5 && NIVEIS.indexOf(g.n) >= 0 && NIVEIS.indexOf(g.n) < NIVEIS.indexOf(n)) return g.n; } catch (e) {}
+  return n;
+})();
+const comSombra = () => NIVEIS.indexOf(QUALIDADE) >= 3;
+/* quantos bonecos inteiros por nível: os mais perto do meio da câmera; o resto da multidão em peças, com a pose de cada um */
+const FIGURAS = { multidao: 45, minima: 28 };
 const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
 
 const ligado = () => {
@@ -81,6 +92,43 @@ const ligado = () => {
     return localStorage.getItem('to.briga3d') !== '0';
   } catch (e) { return true; }
 };
+
+/* O COMPUTADOR SEM PLACA DE VÍDEO (dono, 28/12/2026: "no pc tá 1 fps"). Com a aceleração gráfica desligada, o navegador faz o 3D no processador:
+   qualquer briga anda a 1 quadro por segundo, e baixar a qualidade não salva. O nome da placa conta (SwiftShader e llvmpipe são programas; o
+   Basic Render é o do Windows sem driver). Aí a briga abre na vista de cima, com um recado de como ligar a placa. O mesmo vale, por uma
+   semana, pro aparelho que tem placa e nem na qualidade mínima passa de 8 quadros (`vigiar`). `?briga3d=1` no endereço abre em 3D assim mesmo.
+   (O navegador dos testes não tem placa: `webdriver` passa direto, menos com `?semplaca=1`, que é pra testar isto.) */
+const DE_CIMA = 'to.briga3d.decima', PEDIU_3D = PARAM.get('briga3d') === '1', TESTE = navigator.webdriver && PARAM.get('semplaca') !== '1';
+let placaDaTela = null;
+function placa() {
+  if (placaDaTela) return placaDaTela;
+  let nome = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2'), x = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    nome = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : '';
+    const solta = gl && gl.getExtension('WEBGL_lose_context'); if (solta) solta.loseContext();
+  } catch (e) {}
+  return (placaDaTela = { nome, falta: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(nome) });
+}
+function porQueDeCima() {
+  if (PEDIU_3D || TESTE || (TO.jogo3d && TO.jogo3d.semTrava)) return '';
+  if (placa().falta) return 'placa';
+  try { if (Date.now() - +(localStorage.getItem(DE_CIMA) || 0) < 6048e5) return 'lento'; } catch (e) {}
+  return '';
+}
+let recadoDado = false;
+function recadoDeCima(motivo) {
+  if (recadoDado) return;
+  recadoDado = true;
+  const T = t => { try { return TO.i18n && TO.i18n.t ? TO.i18n.t(t) : t; } catch (e) { return t; } }, d = document.createElement('div'), p = document.createElement('span'), b = document.createElement('button');
+  d.id = 'recadoDeCima'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;' +
+    'background:#14181d;color:#ecebe4;border:1px solid #39404b;padding:12px 14px;font:14px/1.4 system-ui,sans-serif';
+  p.textContent = motivo === 'placa' ? T('Seu navegador está sem a placa de vídeo, e o 3D não anda assim: a briga abriu na vista de cima. Pra jogar em 3D, ligue a aceleração gráfica nas configurações do navegador (Sistema) e abra o jogo de novo.')
+    : T('O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.');
+  b.type = 'button'; b.textContent = T('Entendi'); b.style.cssText = 'flex:none;min-height:40px;padding:0 14px;border:0;background:#58b97c;color:#08130c;font:600 14px system-ui,sans-serif;cursor:pointer';
+  b.onclick = () => d.remove(); d.append(p, b); document.body.appendChild(d);
+}
 
 /* =========================================================
    O CENÁRIO: a foto, a máscara, os volumes
@@ -420,7 +468,7 @@ float rChao(vec2 p) {
   mat.customProgramCacheKey = () => 'chaoSemRepeticao';
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=7392e09293');
+  const mod = await import('../dados/' + F.modelo + '?v=7c8bc6c6da');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -577,7 +625,7 @@ void main() {
   /* (o visual novo: o rumo do sol, a sombra dele num quadrado de 70 m em volta do líder, o céu de foto) */
   const rumoSol = new THREE.Vector3(-0.5, 1, -0.35).normalize();
   let ceu = null, ceuEnv = null, sombrasEm = 0;
-  if (VISUAL_NOVO && QUALIDADE !== 'baixa') {
+  if (VISUAL_NOVO && comSombra()) {
     const lado = QUALIDADE === 'alta' ? 35 : 25, px = QUALIDADE === 'alta' ? 2048 : 1024;
     sol.castShadow = true; sol.shadow.mapSize.set(px, px);
     const sc = sol.shadow.camera; sc.left = sc.bottom = -lado * M; sc.right = sc.top = lado * M; sc.near = 1 * M; sc.far = 200 * M; sc.updateProjectionMatrix();
@@ -630,7 +678,7 @@ void main() {
     const w = cvJogo.offsetWidth, h = cvJogo.offsetHeight;
     tela.style.left = cvJogo.offsetLeft + 'px'; tela.style.top = cvJogo.offsetTop + 'px';
     tela.style.width = w + 'px'; tela.style.height = h + 'px';
-    const pr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5);
+    const pr = Math.min(window.devicePixelRatio || 1, QUALIDADE === 'minima' ? 1 : innerWidth < 800 ? 1.25 : 1.5);
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     const sz = renderer.getSize(new THREE.Vector2());
     if (w && h && (sz.x !== w || sz.y !== h)) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -846,6 +894,38 @@ void main() {
     if (t.frente) { mira.dica.style.left = Math.round(t.x) + 'px'; mira.dica.style.top = Math.round(t.y + 8) + 'px'; }
   }
 
+  /* ---------- A BRIGA QUE NÃO ANDA DESCE A QUALIDADE (28/12/2026) ----------
+     Os arredores do Castelão e do Maracanã abrem em 3D em todo aparelho. A média de 3 segundos de cena abaixo de 25 quadros por segundo desce
+     um nível; a carga da cena, a aba escondida e a troca de nível não contam. Só desce: subir de volta daria um vaivém na tela. */
+  function bonecosDoNivel() { const n = FIGURAS[QUALIDADE] || 0; if (n && !(B.cfg.tetoFiguras > 0 && B.cfg.tetoFiguras <= n)) B.cfg.tetoFiguras = n; }
+  function descerPara(q) {
+    if (q === QUALIDADE || !NIVEIS.includes(q)) return;
+    console.warn('briga 3D: de ' + QUALIDADE + ' pra ' + q + ' (a briga não andava)');
+    QUALIDADE = q;
+    if (!comSombra()) { sol.castShadow = false; if (renderer) renderer.shadowMap.enabled = false; }
+    else { sol.shadow.mapSize.set(1024, 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
+    bonecosDoNivel();
+    cena.traverse(o => { if (o.isMesh && o.receiveShadow && o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+    try { localStorage.setItem(GUARDADO, JSON.stringify({ n: q, em: Date.now() })); } catch (e) {}
+  }
+  const vigia = { t: 0, n: 0, ini: 0, folga: 0 };
+  function vigiar() {
+    const t = performance.now(), d = t - vigia.t; vigia.t = t;
+    if (FIXA) return;
+    if (!cenario || d > 4000 || document.hidden) { vigia.ini = 0; vigia.folga = t + 2500; return; }
+    if (t < vigia.folga) { vigia.ini = 0; return; }
+    if (!vigia.ini) { vigia.ini = t; vigia.n = 0; return; }
+    vigia.n++;
+    const s = (t - vigia.ini) / 1000;
+    if (s < 3 || vigia.n < 3) return;
+    const fps = vigia.n / s; vigia.ini = 0;
+    if (fps < 8 && QUALIDADE === 'minima' && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
+    if (fps >= 25 || QUALIDADE === 'minima') return;
+    descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
+    vigia.folga = t + 2500;
+  }
+  bonecosDoNivel();
+
   /* ---------- a tela → o tabuleiro ---------- */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
   const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _n = new THREE.Vector2(), _hit = new THREE.Vector3();
@@ -853,6 +933,7 @@ void main() {
   const R = {
     MODOS: [{ nome: 'perto', rot: 'câmera atrás do líder' }, { nome: 'alto', rot: 'a briga do alto' }],
     get ativo() { return montado; },
+    get qualidade() { return QUALIDADE; },
     montar(cv) {
       if (!cv || !cv.parentElement) return false;
       try {
@@ -864,8 +945,8 @@ void main() {
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-            renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7392e09293', t => {
+            renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7c8bc6c6da', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -892,6 +973,7 @@ void main() {
     desenhar(j, o) {
       if (!montado || !renderer) return;
       const dt = Math.min(0.1, (o && o.dt) || 0.016);
+      vigiar();
       ajustarTela();
       trocarCenario();
       if (cenario && cenario.ondas) cenario.ondas(performance.now() / 1000);
@@ -965,7 +1047,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=7392e09293&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=7c8bc6c6da&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   const motor = criarMotor(MOVIMENTOS, OSSOS);
   B.cfg.gravado = (c, f, d, J, dt) => motor.aplicar(c, f, d, J, dt);
@@ -977,6 +1059,7 @@ TO.jogo3d = TO.jogo3d || {};
 const ultima = {};
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
+  { const motivo = porQueDeCima(); if (motivo) { recadoDeCima(motivo); return null; } }
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
   /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
   if ((!id || id === 'arredores') && config && config.estadioLP) {
@@ -1005,6 +1088,6 @@ TO.jogo3d.palcoDe = (local, config) => {
   if (!D || !(D.imagem || D.pintura)) return null;
   return { renderizador: palco, local: id, falhou() { console.warn('a briga em 3D não montou: a cena de cima'); } };
 };
-TO.jogo3d.briga3d = { pronto, get palco() { return palco; } };
+TO.jogo3d.briga3d = { pronto, placa, get palco() { return palco; } };
 /* (as cenas do Blender entram já: a pista é local do jogo, e o 2D também abre nela) */
 registrarCenas();
