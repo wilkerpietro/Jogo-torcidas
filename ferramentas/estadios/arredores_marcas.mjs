@@ -124,6 +124,11 @@ export const AJUSTES = {
       'ceara': { sel: { chM: [9, 10, 11], enM: [2, 3, 3], chV: [7], enV: [5] }, torcidas: { cearamor: 'mandante1', mofi: 'mandante2', alianca: 'mandante3' } },
       'fortaleza@ceara': { sel: { chM: [12, 13], enM: [0, 1], chV: [9, 10, 11], enV: [2, 3, 3] }, torcidas: { leoes_da_tuf: 'mandante1', jovem_garra_tricolor: 'mandante2' } },
       'ceara@fortaleza': { sel: { chM: [9, 10, 11], enM: [2, 3, 3], chV: [12, 13], enV: [0, 1] }, torcidas: { cearamor: 'mandante1', mofi: 'mandante2', alianca: 'mandante3' } } } },
+  /* Aflitos (o mapa no padrão novo, 28/12/2026): a Angustura, a Rosa e Silva e a Manuel de Carvalho, com a primeira fileira; a cauda da visitante é a Manuel de
+     Carvalho, pro oeste, com as duas chegadas dela trazidas pra dentro do contorno */
+  'estadio-aflitos': { perto: true, lotesSo: [[[0, 0], [1, 0], [1, 1]]], quadro: { u0: -226, u1: 231, v0: -234, v1: 163 }, marcasEm: { 3: [-192, 105.2], 4: [-146, 99.2] },
+    limite: [[-223, 94], [-223, 124], [-174, 121], [-150, 132], [-8, 132], [28, 160], [54, 160], [57, 146], [24, 112], [66, 100], [108, 117], [158, 117], [160, 20], [172, -30], [200, -80], [212, -92], [228, -90], [228, -124], [196, -142], [100, -182], [50, -206], [10, -228], [-26, -231], [-34, -216], [-10, -178], [-44, -130],
+      [-74, -72], [-108, -40], [-112, 20], [-118, 62], [-176, 68]] },
   /* Mangueirão: entradas 0 e 1 do Remo (a 1 = a da visitante nos jogos do Paysandu, 4), 2 e 3 do Paysandu (a 3 = a da
      visitante nos jogos do Remo, 5); chegadas 6 e 8 do lado do Remo (a visitante quando o Paysandu manda), 7 e 9 do lado do
      Paysandu (a visitante quando o Remo manda) */
