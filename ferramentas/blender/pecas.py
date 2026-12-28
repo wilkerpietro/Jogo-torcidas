@@ -394,7 +394,7 @@ def fio(K, M, a, b, flecha=0.6, n=8):
 CARROS_NOVOS = ['hatch_popular', 'hatch', 'seda_popular', 'seda', 'suv', 'perua', 'picape_pequena', 'minivan', 'hatch_popular', 'hatch']
 CARROS_VELHOS = ['hatch_velho', 'hatch_popular', 'besouro', 'perua', 'kombi', 'picape_pequena', 'hatch_velho']
 _NA_CENA = {'borracha': 'escuro', 'fresta': 'escuro', 'plastico': 'preto', 'banco': 'preto', 'cromo': 'aluminio', 'metal': 'aluminio', 'espelho': 'aluminio', 'motor': 'ferro', 'plastico_cz': 'ferro_br', 'lataria3': 'vermelho', 'luz_br': 'letreiro_luz', 'azul': 'lona_az'}
-def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True, esc=None):
+def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True, esc=None, fuste=0):
     """qualquer peça do catálogo da oficina; `cor` e `cor2`: os materiais das duas tintas"""
     import sys, os
     pasta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'modelos')
@@ -402,6 +402,7 @@ def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True,
     import catalogo, materiais
     d = catalogo.fazer(nome); MAT = K.MAT
     if esc: e, ez = esc; d = {**d, 'v': [(a * e, b * e, h * ez) for a, b, h in d['v']], 'altura': d['altura'] * ez}   # (`esc`: a planta e a altura; o tronco bloqueia o mesmo)
+    if fuste: d = _podada(d, fuste)
     prontas = catalogo.CORES_DE.get(nome, (None, None))
     lin = lambda h: tuple((lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
     def novo(chave, m, hexa=None):
@@ -413,9 +414,7 @@ def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True,
             return c if c is not None else novo(m.rstrip('2') + '_' + h[1:], m, h)
         if m in ('pecas', 'copa'):
             if 'pecas' not in MAT.T: MAT.T['pecas'] = B.folha_de_pecas()
-            i = MAT(m, 'pecas', (1, 1, 1), None, rug=0.4 if m == 'pecas' else 0.85, alfa=True)
-            if m == 'copa': MAT.lista[i].use_backface_culling = True
-            return i
+            return MAT(m, 'pecas', (1, 1, 1), None, rug=0.4 if m == 'pecas' else 0.85, alfa=True)
         k = _NA_CENA.get(m, m)
         return M[k] if isinstance(M.get(k), int) and k != 'vidro' else novo('p_' + m, m)
     K.peca(d, x, y, rumo, oz, mapa)
@@ -461,8 +460,14 @@ def copa(K, M, cx, cy, cz, rr, rnd, n=12, achatar=0.82):
 DE_RUA = ['oiti', 'oiti', 'castanhola', 'oiti', 'arvore_magra', 'ipe_amarelo', 'oiti', 'castanhola', 'ipe_rosa', 'arvore_magra']
 DE_PRACA = ['mangueira', 'castanhola', 'mangueira', 'flamboyant', 'mangueira', 'oiti', 'flamboyant', 'castanhola']
 _COPA = {'oiti': (6.7, 2.9), 'castanhola': (7.7, 4.5), 'arvore_magra': (5.5, 2.4), 'arvore_quintal': (5.6, 2.6), 'ipe_amarelo': (8.3, 3.2), 'ipe_rosa': (8.5, 3.4), 'mangueira': (9.9, 5.6), 'flamboyant': (7.7, 5.7)}   # (altura e raio da copa, como saem da oficina)
+CAMERA = 4.3                                                # (a câmera da briga anda a 3,95 m do chão: a copa começa acima dela, senão a folha tampa o jogador)
+def _podada(d, z0):
+    """a árvore de fuste limpo: a copa que desce abaixo de `z0` sobe até lá, e o tronco estica junto"""
+    k = d['mats'].index('copa'); zs = [d['v'][i][2] for f, m in zip(d['f'], d['m']) if m == k for i in f]; a, b = min(zs), max(zs)
+    if a >= z0: return d
+    q = max(.7, (b - z0) / (b - a)); return {**d, 'v': [(x, y, z * z0 / a if z < a else z0 + (z - a) * q) for x, y, z in d['v']]}
 def _plantada(K, M, nome, x, y, h, r):
-    H, R = _COPA[nome]; ez = h / H; e = min(1.35 * ez, max(.72 * ez, r / R)); por_peca(K, M, nome, x, y, _sorte(x, y, 628) / 100, bloqueia=False, esc=(e, ez))
+    H, R = _COPA[nome]; ez = h / H; e = min(1.35 * ez, max(.72 * ez, r / R)); por_peca(K, M, nome, x, y, _sorte(x, y, 628) / 100, bloqueia=False, esc=(e, ez), fuste=0 if nome == 'arvore_quintal' else CAMERA)
 def _gasta(rnd, n):
     for _ in range(n): rnd.random()
 def arvore(K, M, x, y, h=5.0, r=2.0, quintal=False):

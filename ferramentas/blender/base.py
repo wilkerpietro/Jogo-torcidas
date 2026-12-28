@@ -483,8 +483,9 @@ class Construtor:
             except ValueError: continue                      # (a mesma face duas vezes)
             f.material_index = ms[m]; f.smooth = True; self.normais[f] = [(a * c - b * s, a * s + b * c, h) for a, b, h in nn]
             if m in folha: self.uvpronta[f] = uv
-            if d['mats'][m] == 'copa':                       # (o cartão da copa vale dos dois lados com a MESMA luz: as costas são outra face, de material que some de costas)
-                g = self.bm.faces.new([self.bm.verts.new(vs[i].co) for i in reversed(q)]); g.material_index = ms[m]; g.smooth = True; self.normais[g] = self.normais[f][::-1]; self.uvpronta[g] = uv[::-1]
+            if d['mats'][m] == 'copa':                       # (o cartão da copa vale dos dois lados com a MESMA luz: as costas são outra face, um dedo atrás — o jogo desenha todo material dos dois lados)
+                f.normal_update(); w = f.normal * .008
+                g = self.bm.faces.new([self.bm.verts.new(vs[i].co - w) for i in reversed(q)]); g.material_index = ms[m]; g.smooth = True; self.normais[g] = self.normais[f][::-1]; self.uvpronta[g] = uv[::-1]
 
     def quad(self, p0, p1, p2, p3, mat, uv=None): return self.face([p0, p1, p2, p3], mat, uv)
 
