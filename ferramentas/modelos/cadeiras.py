@@ -1,6 +1,7 @@
 """
 AS CADEIRAS DA ARQUIBANCADA (28/12/2026; o dono mandou as duas fotos). A frente (pra onde a pessoa olha) é o +x, o chão do degrau é z = 0.
   cadeira_concha      a normal: a concha de plástico de uma peça só, presa direto no degrau
+  assento_baixo       o sem encosto: a concha rasa, com só um beiral de 16 cm atrás, presa no degrau
   cadeira_recolhivel  a de assento que levanta, na barra de alumínio: `_aberta` (assento baixado) e `_fechada` (levantado)
 As `_leve` são as de encher setor. O passo entre duas cadeiras vizinhas é 0,50 m (a barra da recolhível emenda nesse passo). `cor`: o plástico.
 """
@@ -38,6 +39,18 @@ def cadeira_concha(leve=False):
     _chapa(p, S, 5 if leve else 14, 3 if leve else 8, 'plastico_t', .008)
     if not leve: p.caixa(-.10, .12, -.14, .14, 0, .062, 'plastico', .01); [p.torno((.02, s * .07, .069), (0, 0, 1), [(.014, 0), (.012, .006), (0, .007)], 'galvanizado', 8) for s in (-1, 1)]
     p.altura = .39; p.pegadas = [ret(-.23, -.23, .24, .23)]; return p
+def assento_baixo(leve=False):
+    """o assento sem encosto: a beira da frente enrolada, os dois rebaixos das pernas, a saia dos lados, o beiral baixo atrás e o furo da água"""
+    p = Peca('assento_baixo_leve' if leve else 'assento_baixo')
+    #      x     z    meia largura  aba  onda das pernas
+    C = [(.198, .004, .196, .000, .000), (.212, .034, .206, .000, .004), (.200, .064, .212, .002, .010), (.130, .066, .214, .006, .011), (.020, .050, .214, .012, .005), (-.085, .048, .212, .016, .000), (-.135, .070, .206, .014, .000), (-.160, .118, .196, .006, .000), (-.172, .155, .176, .000, .000), (-.178, .168, .140, -.004, .000)]
+    def S(u, v):
+        x, z, w, aba, onda = _curva(C, u); k = abs(v); m = min(1, k / .84); q = max(0, (k - .84) / .16); at = min(1, max(0, (u - .55) / .2)); topo = max(0, (u - .74) / .26); saia = .040 * q ** 1.5 * min(1, u / .16) * (1 - .85 * topo)
+        z -= .045 * topo * max(0, (k - .55) / .45) ** 2.2; x -= .022 * (1 - min(1, u / .16)) * max(0, (k - .6) / .4) ** 2   # (os cantos de cima e da frente são redondos)
+        return (x - saia * at, -math.copysign(w * (math.sin(m * math.pi / 2) * .25 + m * .75) + .006 * q, v), max(.002, z + aba * m ** 3 + onda * math.cos(m * 2 * math.pi) - saia * (1 - at)))
+    _chapa(p, S, 6 if leve else 18, 4 if leve else 14, 'plastico_t', .006)
+    if not leve: p.torno((.015, 0, .0605), (0, 0, 1), [(.017, 0), (.016, .003), (.010, .003), (0, -.004)], 'plastico_t', 12, mats=['plastico_t', 'plastico_t', 'escuro']); p.caixa(-.1525, -.1455, -.032, .032, .112, .136, 'plastico_t', .002, gira=rot('Y', -17))
+    p.caixa(-.10, .12, -.12, .12, 0, .034, 'plastico'); p.altura = .17; p.pegadas = [ret(-.18, -.21, .21, .21)]; return p
 def cadeira_recolhivel(aberta=True, leve=False):
     """a de assento que levanta: o encosto oval, o assento que gira no eixo dos lados, os braços pretos com o disco, a barra de alumínio e o pé"""
     p = Peca('cadeira_recolhivel_%s%s' % ('aberta' if aberta else 'fechada', '_leve' if leve else '')); E = Vector((-.085, 0, .425))   # (o eixo em que o assento gira)
@@ -60,4 +73,4 @@ def cadeira_recolhivel(aberta=True, leve=False):
     if not leve: p.caixa(-.150, -.070, -.045, .045, .0, .155, 'galvanizado', .008); p.caixa(-.170, -.030, -.060, .060, 0, .016, 'galvanizado', .004)
     else: p.caixa(-.130, -.080, -.03, .03, 0, .155, 'galvanizado')
     p.altura = .86; p.pegadas = [ret(-.24, -.25, .28 if aberta else .02, .25)]; return p
-TODAS = dict(cadeira_concha=cadeira_concha, cadeira_concha_leve=lambda: cadeira_concha(True), cadeira_recolhivel_aberta=cadeira_recolhivel, cadeira_recolhivel_fechada=lambda: cadeira_recolhivel(False), cadeira_recolhivel_aberta_leve=lambda: cadeira_recolhivel(True, True), cadeira_recolhivel_fechada_leve=lambda: cadeira_recolhivel(False, True))
+TODAS = dict(assento_baixo=assento_baixo, assento_baixo_leve=lambda: assento_baixo(True), cadeira_concha=cadeira_concha, cadeira_concha_leve=lambda: cadeira_concha(True), cadeira_recolhivel_aberta=cadeira_recolhivel, cadeira_recolhivel_fechada=lambda: cadeira_recolhivel(False), cadeira_recolhivel_aberta_leve=lambda: cadeira_recolhivel(True, True), cadeira_recolhivel_fechada_leve=lambda: cadeira_recolhivel(False, True))
