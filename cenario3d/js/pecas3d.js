@@ -34,12 +34,12 @@ export function material(nome, cor) {
   const s = MATERIAIS[nome] || MATERIAIS.plastico, op = { color: cor || s.cor };
   if (s.folha) { op.map = daFolha(); op.alphaTest = 0.5; op.polygonOffset = true; op.polygonOffsetFactor = -1; }
   if (s.transp) { op.transparent = true; op.opacity = s.transp; op.depthWrite = false; op.side = THREE.DoubleSide; }
-  if (s.luz) { op.emissive = s.luz; op.emissiveIntensity = s.forca || 1; }
+  if (s.luz) { op.emissive = s.luz; op.emissiveIntensity = s.forca || 1; if (s.luzfolha) op.emissiveMap = op.map; }
   const m = leve ? new THREE.MeshLambertMaterial(op) : new THREE.MeshStandardMaterial(Object.assign(op, { roughness: s.asp, metalness: (s.met || 0) * (s.met > 0.8 ? 0.8 : 1) }));
   if (!leve) m.envMapIntensity = /^(vidro|cromo|espelho|lataria)/.test(nome) ? 0.9 : 0.4;
   if (s.dupla || nome === 'fresta' || /_dupla$/.test(nome)) m.side = THREE.DoubleSide;
   /* (a folha vista por trás não inverte a normal: a copa clareia como um volume, sem cartão preto no meio) */
-  if (nome === 'copa') m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
+  if (nome === 'copa' || nome === 'malha') m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
   m.name = 'peca_' + nome; mats.set(chave, m); return m;
 }
 /* a estampa (a faixa, a bandeira): `imagem` é uma textura do three ou o endereço de um arquivo */
