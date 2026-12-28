@@ -11,6 +11,7 @@
      escudos brancos (externa 1).
    ESTIMADO: as alturas; a parede de fora (não há foto da rua: fica pro Street View); em que torres a luz está; os lugares das
    torcidas e as entradas, que são leitura minha. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 import { PATIO, dentro, letraEm } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZ = '#5fa8dc', AZ2 = '#549dd2', AZE = '#3f80bb', MURO = '#5f9fd6', ESC = '#2f62ae', BRANCO = '#eef0ee', CLARO = '#5fb0dc', MARINHO = '#232a55', OURO = '#d3a13c', PISO = '#a79f92';
@@ -67,6 +68,9 @@ export default {
     { pontos: [[60, -56], [70.6, -52], [70.6, -57.6], [62, -60]], y: 0, h: 3.4, cor: '#5d5a57', cobertura: false }, { pontos: [[66.6, -46.4], [70.6, -46.4], [70.6, -53.6], [66.6, -52]], y: 0, h: 3, cor: '#cfdbe6', cobertura: false }
   ],
   blocos: [
+    /* A RUA (fotos da rua, 08 e 09/2025): o muro azul-claro alto da rua da direita, com a barra preta desenhada embaixo, o portão preto da garagem e as portinhas pretas; na avenida, as costas
+       da coberta azul entre os pilares claros e a bilheteria da esquina */
+    ...MURAR([[71.6, -58], [71.6, -36]], 4, [[0.9, '#23262b'], [4, '#5fa3dc']], { pilar: [7, '#4f93cc'], portoes: [[71.6, -45, 5, '#1d1f23', 3.6], [71.6, -54, 1.6, '#1d1f23', 2.2]] }), ...PAINEIS([-63.4, 49.7], [63.4, 49.7], { n: 21, y: 0, h: 10, vao: 0.1, cores: ['#5a9bd3', '#5fa3dc'], esp: 0.4 }), ...PAINEIS([-63.4, 49.9], [63.4, 49.9], { n: 21, y: 5.4, h: 0.4, vao: 0, cor: '#dfe6ea', esp: 0.5 }),
     /* o andar de baixo da coberta: as janelas e as portas das salas */
     ...seq(-62, 61.5, 22).map((u, i) => ({ u, v: 40.3, w: i % 3 === 1 ? 3 : 4.6, d: 0.12, h: i % 3 === 1 ? 2.3 : 1.5, y: i % 3 === 1 ? 0.1 : 0.9, cor: i % 3 === 1 ? '#2c5f86' : '#39708f' })), { u: -0.3, v: 40.25, w: 127, d: 0.14, h: 0.12, y: 2.75, cor: BRANCO },
     /* os pilares de trás, de 6,07 em 6,07 m, passando do telhado, e as vigas que seguram a laje */

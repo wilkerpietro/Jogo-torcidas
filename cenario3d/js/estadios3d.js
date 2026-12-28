@@ -86,7 +86,7 @@
    sai em metros; quem mostra escala. A textura é pintada aqui mesmo, em
    canvas (uma vez só, guardada), e o .glb leva tudo junto.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 const RAD = Math.PI / 180;
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -2785,7 +2785,7 @@ export function cortarEstadio(obj, y) {
    (o Lambert sai metálico no exportador), em metros */
 const PBR = new Map();
 export async function glbDoEstadio(obj) {
-  const { GLTFExporter } = await import('./GLTFExporter.js?v=46e1e3a2be');
+  const { GLTFExporter } = await import('./GLTFExporter.js?v=58a3af20fe');
   const copia = obj.clone(true);
   const tirar = [];
   copia.traverse(o => {

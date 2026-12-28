@@ -16,7 +16,7 @@
    `rumo`: radianos, 0 olha pro +X, cresce no sentido anti-horário visto de cima (o rotation.y do three).
    PECAS[nome] diz as medidas e a `pegada` no chão ([x pra frente, y pra esquerda]).
    ========================================================= */
-import { PECAS, MATERIAIS, CORES } from '../dados/pecas3d/_catalogo.js?v=46e1e3a2be';
+import { PECAS, MATERIAIS, CORES } from '../dados/pecas3d/_catalogo.js?v=58a3af20fe';
 export { PECAS, MATERIAIS, CORES };
 const AQUI = new URL(import.meta.url), VERSAO = AQUI.search;
 let THREE = null, leve = false, folha = null;
@@ -26,7 +26,7 @@ export function usar(t, opc = {}) { if (THREE !== t || leve !== !!opc.leve) { TH
 export const temCor = m => (MATERIAIS[m] || {}).tinta || 0;
 function daFolha() {
   if (folha) return folha;
-  esperas.push(new Promise(ok => { folha = new THREE.TextureLoader().load(new URL('../' + MATERIAIS.pecas.folha.replace('cenario3d/', ''), AQUI).href, ok, undefined, () => { console.error('a folha das peças não veio'); ok(); }); }));
+  esperas.push(new Promise(ok => { folha = new THREE.TextureLoader().load(new URL('../' + MATERIAIS.pecas.folha.replace('cenario3d/', ''), AQUI).href + VERSAO, ok, undefined, () => { console.error('a folha das peças não veio'); ok(); }); }));
   folha.colorSpace = THREE.SRGBColorSpace; folha.anisotropy = 8; return folha;
 }
 export function material(nome, cor) {
@@ -37,7 +37,9 @@ export function material(nome, cor) {
   if (s.luz) { op.emissive = s.luz; op.emissiveIntensity = s.forca || 1; }
   const m = leve ? new THREE.MeshLambertMaterial(op) : new THREE.MeshStandardMaterial(Object.assign(op, { roughness: s.asp, metalness: (s.met || 0) * (s.met > 0.8 ? 0.8 : 1) }));
   if (!leve) m.envMapIntensity = /^(vidro|cromo|espelho|lataria)/.test(nome) ? 0.9 : 0.4;
-  if (nome === 'fresta' || /_dupla$/.test(nome)) m.side = THREE.DoubleSide;
+  if (s.dupla || nome === 'fresta' || /_dupla$/.test(nome)) m.side = THREE.DoubleSide;
+  /* (a folha vista por trás não inverte a normal: a copa clareia como um volume, sem cartão preto no meio) */
+  if (nome === 'copa') m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
   m.name = 'peca_' + nome; mats.set(chave, m); return m;
 }
 /* a estampa (a faixa, a bandeira): `imagem` é uma textura do three ou o endereço de um arquivo */
@@ -63,7 +65,7 @@ function montar(nome, d) {
   const t = atob(d.dados), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
   let o = 0; const le = n => { const q = b.slice(o, o + n).buffer; o += n; return q; }, partes = [];
   for (const [mat, nv, nt] of d.partes) {
-    const g = new THREE.BufferGeometry(), p = new Int16Array(le(nv * 6)), f = new Float32Array(p.length); for (let i = 0; i < p.length; i++) f[i] = p[i] / 1000;
+    const g = new THREE.BufferGeometry(), p = new Int16Array(le(nv * 6)), f = new Float32Array(p.length); for (let i = 0; i < p.length; i++) f[i] = p[i] * (d.mm || 1) / 1000;
     g.setAttribute('position', new THREE.BufferAttribute(f, 3)); const n = new Int8Array(le(nv * 3)), nn = new Int8Array(nv * 4); for (let i = 0; i < nv; i++) { nn[i * 4] = n[i * 3]; nn[i * 4 + 1] = n[i * 3 + 1]; nn[i * 4 + 2] = n[i * 3 + 2]; }
     g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(nn, 4), 3, 0, true));
     if (MATERIAIS[mat].folha || MATERIAIS[mat].imagem) g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(le(nv * 4)), 2, true));

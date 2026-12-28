@@ -71,8 +71,9 @@ function tuneis(mascara, largura, cena) {
 (async () => {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
-  await (await import('../cdn_local.mjs')).cdnLocal(pg);
   pg.on('pageerror', e => console.log('ERRO', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
+  /* (`THREE_LOCAL=pasta`: o three.module.min.js de uma cópia na máquina, em vez da CDN, que às vezes recusa e deixa a página esperando à toa) */
+  if (process.env.THREE_LOCAL) await pg.route('**/npm/three@0.160.0/**', r => { const f = path.join(process.env.THREE_LOCAL, r.request().url().split('three@0.160.0/')[1].split('?')[0]); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }) : r.continue(); });
   await pg.goto('http://127.0.0.1:' + PORTA + '/ferramentas/estadios/bancada.html' + (FICHA ? '?ficha=/' + FICHA : ''), { waitUntil: 'load' });
   /* (a bancada carrega o mapa de todos os estádios antes de ficar pronta: com o swiftshader, passa de um minuto) */
   await pg.waitForFunction(() => window.pronto, null, { timeout: 300000 });

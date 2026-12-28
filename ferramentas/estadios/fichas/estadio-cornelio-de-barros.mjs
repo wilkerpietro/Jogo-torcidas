@@ -28,6 +28,7 @@
    AS TORCIDAS (escolha minha): a da casa no meio da lateral grande, com o apoio
    na mesma lateral e na arquibancada baixa do lado da torre (pra os três
    portões não ficarem colados no mesmo lado); a visitante atrás do gol. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZUL = '#a9b9cf', AZUL2 = '#9cadc4', CLARO = '#cdd2d8', CLARO2 = '#c0c6cd', CREME = '#e6dca6', BRANCO = '#eeeeea', CELESTE = '#8fb4dc', TIJOLO = '#b0705a';
@@ -87,6 +88,9 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-30, 66, 26], [28, 66, 26], [-28, -49, 24], [22, -49, 24]],
   blocos: [
+    /* A RUA (fotos da rua, 05/2024): nas costas da lateral de cima, o paredão cru de blocos com as vigas de concreto, os vãos e o cobogó, e as portas claras no térreo; na rua de baixo, o muro
+       creme com o portão de ferrugem */
+    ...PAINEIS([-56, 68.4], [16, 68.4], { n: 14, y: 4.4, h: 2.4, vao: 0.16, cores: ['#5a5650', '#8f8a80', '#5a5650', '#7d786f'], esp: 0.3 }), ...MURAR([[-59.8, -47.9], [57, -48.2]], 3.4, [[3.4, '#d9c6a2']], { pilar: [9, '#c9b591'], portoes: [[44, -48, 5, '#7d3f33', 3.2]] }),
     /* EMBAIXO: o muro branco de barra azul, a torre das cabines e os bancos de reserva */
     ...MURO([[-59.5, -47.6], [57, -47.6]], 4.4, BRANCO), ...MURO([[-59.5, -47.85], [57, -47.85]], 1.1, CELESTE),
     { u: -3, v: -44.6, w: 6.2, d: 6.2, h: 11, cor: BRANCO },

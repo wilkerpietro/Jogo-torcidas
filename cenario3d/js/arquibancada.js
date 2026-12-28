@@ -97,7 +97,7 @@
    Tudo é conta da hora do jogo (voltar a régua volta a cena); o pano
    dos bandeirões e o balanço das grades correm no relógio de verdade.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 export const BATERIA_POR_NIVEL = [2, 3, 4, 6, 8, 10, 12];
 const ANDA = 1.1;          // m/s: andando na arquibancada (até a mureta, de volta pro lugar)

@@ -37,12 +37,12 @@
      membros dela na porta, e outros chegando a pé pela calçada.
    ========================================================= */
 
-import { palcoDeBriga } from './palco_briga.js?v=46e1e3a2be';
-import { brigaNaCaminhada } from './caminhada.js?v=46e1e3a2be';
-import { brigaNoBar } from './briga_bar.js?v=46e1e3a2be';
-import { brigaNaTreta } from './briga_treta.js?v=46e1e3a2be';
-import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=46e1e3a2be';
-import { planoDoBar } from './casas3d.js?v=46e1e3a2be';
+import { palcoDeBriga } from './palco_briga.js?v=58a3af20fe';
+import { brigaNaCaminhada } from './caminhada.js?v=58a3af20fe';
+import { brigaNoBar } from './briga_bar.js?v=58a3af20fe';
+import { brigaNaTreta } from './briga_treta.js?v=58a3af20fe';
+import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=58a3af20fe';
+import { planoDoBar } from './casas3d.js?v=58a3af20fe';
 
 const hashTxt = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
 const frac = s => (hashTxt(s) % 10000) / 10000;
@@ -1643,7 +1643,7 @@ export function criarVida(api) {
         /* (quem trazia o recado levanta: o balão espera a reunião acabar) */
         soltarRecado();
         document.body.classList.add('palco3d');
-        import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(m => { THREE = m; if (sala && sala.extras) porCadeirasExtras(sala.extras, THREE); }).catch(() => {});
+        import('../../js/lib/three-0.160.0/three.module.min.js').then(m => { THREE = m; if (sala && sala.extras) porCadeirasExtras(sala.extras, THREE); }).catch(() => {});
         /* quem é da diretoria sai do lugar da sede (vai estar na mesa) */
         C().vida.palco = { get J() { return TO.diaJogo.J || { discos: [], t: 0 }; }, pos: posDoPalco, rumo: rumoDoPalco, comVida: true, semAnel: true };
         return true;

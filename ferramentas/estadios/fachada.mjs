@@ -1,0 +1,36 @@
+/* PEÇAS DE FACHADA, pras fichas (28/12/2026): o que as fotos da rua mostraram em quase todo estádio pequeno. Tudo devolve `blocos` ou `laminas`,
+   em metros do quadro da ficha (u, v). Nada aqui é do gerador: a ficha que não importa isto não muda. */
+import { foraDe } from './medir.mjs';
+const RAD = Math.PI / 180;
+/* `MURO(pontos, altura, faixas, o)`: o muro que segue os pontos, pintado em faixas de baixo pra cima (`[[até que altura, cor], ...]`), com os portões
+   (`o.portoes`: [[u, v, largura, cor, altura], ...], encaixados no pedaço mais perto) e, de tantos em tantos metros, o pilarete (`o.pilar`: [passo, cor]).
+   O muro é do TERRENO, não do estádio: sai com `arredores: false` e `casco: false`, pra cena de fora montar o dela sem bater neste (`o.arredores: true` o leva) */
+export const MURO = (pts, h, faixas, o = {}) => { const e = o.esp || 0.4, out = [], seg = [];
+  pts.slice(1).forEach((b, i) => { const a = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return; const g = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD; seg.push({ a, b, L, g });
+    let y = 0; for (const [ate, cor] of faixas) { const y1 = Math.min(h, ate); if (y1 > y) out.push({ u: (a[0] + b[0]) / 2, v: (a[1] + b[1]) / 2, w: L + e * 0.6, d: e, h: y1 - y, y, giro: g, cor }); y = y1; }
+    if (o.pilar) { const n = Math.max(1, Math.round(L / o.pilar[0])); for (let k = 0; k <= n; k++) out.push({ u: a[0] + (b[0] - a[0]) * k / n, v: a[1] + (b[1] - a[1]) * k / n, w: 0.45, d: e + 0.25, h: h + 0.1, giro: g, cor: o.pilar[1] }); } });
+  for (const [u, v, larg, cor, alt] of o.portoes || []) { let m = null; for (const s of seg) { const t = Math.max(0, Math.min(1, ((u - s.a[0]) * (s.b[0] - s.a[0]) + (v - s.a[1]) * (s.b[1] - s.a[1])) / (s.L * s.L))), x = s.a[0] + (s.b[0] - s.a[0]) * t, z = s.a[1] + (s.b[1] - s.a[1]) * t, d = Math.hypot(x - u, z - v); if (!m || d < m.d) m = { d, x, z, g: s.g }; }
+    out.push({ u: m.x, v: m.z, w: larg, d: e + 0.2, h: alt || h * 0.9, giro: m.g, cor }); }
+  return out.map(b => ({ ...b, casco: false, arredores: o.arredores === true })); };
+/* `PAINEIS(a, b, { y, h, n, vao, cores, esp })`: retângulos em série na parede reta que vai de `a` a `b` (janelas, portas, cobogó, painéis de cor) */
+export const PAINEIS = (a, b, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, n = o.n, l = L / n * (1 - (o.vao == null ? 0.2 : o.vao)), C = [].concat(o.cores || o.cor || '#2f353b');
+  return Array.from({ length: n }, (_, i) => ({ u: a[0] + (b[0] - a[0]) * (i + 0.5) / n, v: a[1] + (b[1] - a[1]) * (i + 0.5) / n, w: l, d: o.esp || 0.3, h: o.h, y: o.y || 0, giro: g, cor: C[i % C.length], ...(o.mais || {}) })).filter(x => x.cor); };
+/* os ângulos de um arco do contorno, de `passo` em `passo` metros medidos na beira `d` metros pra fora */
+export const PASSOS = (c, a0, a1, passo, d = 0) => { const l = [a0]; let p = foraDe(c, a0, d), s = 0; for (let a = a0; a <= a1; a += 0.1) { const q = foraDe(c, a, d); s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; if (s >= passo) { l.push(a); s = 0; } } return l; };
+/* `EMVOLTA(contorno, a0, a1, passo, d, f)`: chama `f(i, comprimento, giro, u, v)` pra cada pedaço da volta, `d` metros pra fora do contorno, e junta os blocos */
+export const EMVOLTA = (c, a0, a1, passo, d, f) => { const l = PASSOS(c, a0, a1, passo, d); return l.slice(1).flatMap((b, i) => { const p = foraDe(c, l[i], d), q = foraDe(c, b, d), L = Math.hypot(q[0] - p[0], q[1] - p[1]); return [].concat(f(i, L, Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) || []); }); };
+/* `CAVALETES(contorno, a0, a1, passo, { rec, h, esp, cor })`: debaixo da arquibancada aberta, o pilar recuado `rec` metros e a mão-francesa que sobe dele até a beira, na altura `h` */
+export const CAVALETES = (c, a0, a1, passo, o) => PASSOS(c, a0, a1, passo).map(a => { const p = foraDe(c, a, -o.rec), q = foraDe(c, a, 0), r = o.rec, h = o.h, y0 = o.pe == null ? h * 0.45 : o.pe; return { de: p, ate: q, esp: o.esp || 0.45, cor: o.cor || '#a9a59b', perfil: [[-0.3, 0], [0.35, 0], [0.35, y0 - 0.3], [r, h - 0.9], [r, h], [-0.3, y0 + 0.7]] }; });
+/* `RIPAS(contorno, a0, a1, { d, y, h, n, cores })`: a parede toda em ripas deitadas (`n` fileiras), numa malha só, `d` metros pra fora do contorno; vai nas `lonas` */
+export const RIPAS = (c, a0, a1, o) => { const C = o.cores, l = PASSOS(c, a0, a1, 3, o.d || 0.2); if (l[l.length - 1] < a1) l.push(a1); return { cor: (i, j) => C[j % C.length], malha: l.map(a => { const p = foraDe(c, a, o.d || 0.2); return Array.from({ length: o.n + 1 }, (_, j) => [p[0], p[1], o.y + o.h * j / o.n]); }) }; };
+/* `PORTICO(u, v, giro, { larg, h, cor, porta })`: o portal de concreto: a laje comprida em cima, os dois pés que se abrem, a porta e os guichês embaixo */
+export const PORTICO = (u, v, giro, o) => { const c = Math.cos(giro * RAD), s = Math.sin(giro * RAD), L = o.larg, H = o.h, b = (x, y, w, d, h, y0, cor) => ({ u: u + x * c - y * s, v: v + x * s + y * c, w, d, h, y: y0, giro, cor, casco: false, arredores: false });
+  return [b(0, 0, L, 2.6, 1.3, H - 1.3, o.cor), ...[-1, 1].flatMap(k => [b(k * (L / 2 - 3), 0, 1.4, 2.4, H - 1.3, 0, o.cor), b(k * (L / 2 - 4.4), 0, 1.6, 2.2, 1.6, H - 2.9, o.cor), b(k * (L / 2 - 2), 0, 0.9, 2.2, 1.6, H - 2.9, o.cor)]), b(-L * 0.17, 0.3, L * 0.26, 0.4, H - 2.6, 0, '#d9d2c0'), b(-L * 0.17, 0.05, L * 0.2, 0.3, 0.7, 1.1, '#3a3d40'), b(L * 0.13, 0.3, L * 0.3, 0.4, H - 2.9, 0, o.porta || '#e8eaea'), b(-L * 0.17, 0, L * 0.26, 0.6, 0.6, 2.9, '#f2f0ea')]; };
+/* AS PEÇAS DA CALÇADA (`ficha.pecas`), as da sessão dos modelos. `FILA(nome, a, b, passo, rumo, o)`: a mesma peça de `a` até `b`, uma a cada `passo` metros;
+   sem `rumo`, atravessada à linha (a largura da peça ao longo dela), olhando pra direita de quem anda de `a` pra `b`; `o.cores`: as cores, uma de cada vez */
+export const FILA = (nome, a, b, passo, rumo, o = {}) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / passo)), g = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD - 90, C = o.cores;
+  return Array.from({ length: n }, (_, i) => [nome, a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, rumo == null ? g : rumo, C ? { ...o, cor: C[i % C.length] } : o]); };
+/* `CARROS(a, b, rumo, o)`: a fila de carros parados, sorteada sempre igual (`o.semente`), com vagas vazias (`o.cheio`, 0 a 1) e `o.passo` entre um e outro */
+export const CARROS = (a, b, rumo, o = {}) => { const M = ['hatch_popular', 'seda_popular', 'hatch', 'suv', 'hatch_velho', 'seda', 'picape_pequena', 'hatch_popular', 'perua', 'minivan', 'kombi', 'moto'], K = ['#d9dadb', '#1b1c1f', '#8d9195', '#7d1512', '#f0efeb', '#1f3560', '#4a4d51', '#b9b2a0', '#c4c7ca'];
+  let s = (o.semente || 7) * 7919 % 2147483647; const R = () => (s = s * 16807 % 2147483647) / 2147483647, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(L / (o.passo || 5.6));
+  return Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n, vaga = R() < (o.cheio == null ? 0.7 : o.cheio), q = [M[Math.floor(R() * M.length)], a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, rumo + (R() < 0.3 ? 180 : 0) + R() * 3 - 1.5, { cor: K[Math.floor(R() * K.length)] }]; return vaga ? q : null; }).filter(Boolean); };

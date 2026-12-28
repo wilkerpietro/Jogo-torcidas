@@ -11,6 +11,7 @@
    ESTIMADO: as alturas, o bloco vermelho e as cabines debaixo do telhado, os painéis da fachada. AS TORCIDAS (escolha minha): a Força Jovem Cavalina no
    meio da lateral descoberta, com apoio atrás do gol da entrada e na coberta; a visitante atrás do outro gol. */
 import { TORRE } from '../medir.mjs';
+import { MURO, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, DU = 3.2, DV = -2.3;
 const FIL = '#dfe3ea', PISO = '#8099c4', AZUL = '#4f9fd6', AZUL2 = '#4491c8', VERMELHO = '#c0463f', VERMELHO2 = '#b33c36', VINHO = '#7a3030', PAREDE = '#dcdcd6', CONC = '#b3a99a';
 const R = (a, b) => ({ a, b, r: 0.5 }), UE = -63.8 + DU, UD = 57.5 + DU, VT = 48.6 + DV, VB = -48.4 + DV, us = u => A(u + DU, VT), ve = v => A(UE, v + DV), vd = v => A(UD, v + DV);
@@ -51,10 +52,12 @@ export default {
     bl(-32, 66.2, 41, 3.6, 7.6, '#c6baa8'), bl(22, 66.2, 60, 3.6, 7.6, '#c6baa8'), bl(-7.6, 66.2, 4, 3.4, 5, '#6f6557'),
     /* as cabines, no alto da coberta, debaixo do telhado; os bancos de reserva; as traves de treino */
     bl(-3, -61.6, 56, 1.8, 3, '#e9e9e4', { y: 8.8, cobertura: true }), bl(-3, -60.6, 54, 0.2, 1.5, '#55606c', { y: 9.6, cobertura: true }), bl(-22, -43.8, 13, 1.8, 2, '#dfe3e8'), bl(19, -43.8, 14, 1.8, 2, '#dfe3e8'), bl(-3, -63.4, 111, 0.4, 9, PAREDE), bl(-2, -64.6, 48, 3.4, 3.4, '#cfc8bc'),
-    /* a FACHADA da entrada, por trás do gol da esquerda: os quatro painéis cor de vinho, o letreiro no meio e a beira azul no alto */
-    ...[-31, -17, 21, 35].map(v => bl(XF, v, 0.3, 9, 3.6, VINHO, { y: 1.6 })), bl(XF - 0.1, 2, 0.35, 24, 6.4, VINHO, { y: 0.9 }), bl(XF - 0.3, 2, 0.3, 22, 1.5, VINHO, { y: 5.4, giro: 180, texto: 'ESTÁDIO FREI EPIFÂNIO', corTexto: '#f3f3ef', textoFace: true, textoLargura: 0.92, textoAltura: 0.6 }), bl(XF + 0.1, 2, 0.5, 88, 0.5, '#3f8fc6', { y: 8 }),
+    /* A FACHADA da entrada (das fotos da rua, 28/12/2026): a parede branca de pé cinza, o pano alto de tijolinho com o nome em letra preta, a grade de aletas, a marquise de
+       metal e os portões; dos dois lados, os panos de tijolinho com o vitral vermelho. Na rua de cima, a outra entrada, de testeira branca */
+    bl(XF + 0.2, 2, 0.4, 92, 8, '#dedbd3'), bl(XF - 0.1, 2, 0.3, 92, 3, '#a3a5a8'), bl(XF - 0.6, 2, 1.6, 26, 10.4, '#a9695a'), ...PAINEIS([XF - 1.5 + DU, 14 + DV], [XF - 1.5 + DU, -10 + DV], { n: 14, vao: 0.05, y: 3.4, h: 2.6, cores: ['#d5d2c4', '#c5c2b4'] }), bl(XF - 2, 2, 2.2, 25, 1, '#a9b3bb', { y: 3 }), bl(XF - 1.45, 2, 0.2, 21, 2.9, '#7f8488'), bl(XF - 1.6, 1, 0.2, 5, 2.8, '#23262a'), bl(XF - 1.5, 2, 0.2, 24, 1.8, '#a9695a', { y: 7.4, giro: 180, texto: 'ESTÁDIO  FREI  EPIFÂNIO', corTexto: '#22252a', textoFace: true, textoLargura: 0.92, textoAltura: 0.8 }), ...[-24, 28, 40, -36].flatMap(v => [bl(XF - 0.3, v, 1, 7, 9, '#a9695a'), bl(XF - 0.9, v, 0.2, 5, 4.4, '#b5475a', { y: 3.6 })]),
+    bl(-7.6, 69.4, 22, 2.6, 7.4, '#dedbd3'), bl(-7.6, 70.9, 14, 1.6, 3.8, '#ecebe7', { y: 3.6 }), bl(-7.6, 71.8, 0.2, 13, 3.2, '#ecebe7', { y: 3.9, giro: 90, texto: 'ESTÁDIO|FREI EPIFÂNIO', corTexto: '#26282c', textoFace: true, textoLargura: 0.94, textoAltura: 0.84 }), ...PAINEIS([3 + DU, 71 + DV], [-18 + DU, 71 + DV], { n: 5, vao: 0.12, y: 0, h: 3.2, cores: ['#a9acaf', '#8f9396', '#c3c5c6', '#8f9396', '#a9acaf'] }), ...[2.4, -17.6].map(u => bl(u, 70.8, 4, 0.4, 3.2, '#b5475a', { y: 3.8 })),
     /* os cantos: a casa da entrada, os muros e a loja da ponta da direita */
-    bl(-73.4, -58.6, 11, 9.6, 4.4, '#c9c0af'), bl(-73.4, -58.6, 3, 9.8, 0.2, '#e6dfcf', { y: 4.4 }), bl(65.4, -45.6, 6, 5.4, 3.4, '#7d706a'), bl(60, -51, 13, 3, 3.2, '#d3c7b0'), bl(60, -58, 9, 9, 3.6, '#cfc9bb', { giro: 36 }), ...[[-44, 71.4, 72, 0], [70.4, 4, 100, 90], [66, 62, 16, -52], [-68, 70.6, 24, 0]].map(([u, v, w, giro]) => bl(u, v, w, 0.4, 2.6, '#d9cfbd', { giro })),
+    bl(-73.4, -58.6, 11, 9.6, 4.4, '#c9c0af'), bl(-73.4, -58.6, 3, 9.8, 0.2, '#e6dfcf', { y: 4.4 }), bl(65.4, -45.6, 6, 5.4, 3.4, '#7d706a'), bl(60, -51, 13, 3, 3.2, '#d3c7b0'), bl(60, -58, 9, 9, 3.6, '#cfc9bb', { giro: 36 }), ...[[-49, 71.4, 60, 0], [70.4, 4, 100, 90], [66, 62, 16, -52], [30, 71, 52, 0]].map(([u, v, w, giro]) => bl(u, v, w, 0.4, 3, '#dedcd4', { giro })),
     ...[[-60, 65], [49.6, 63.4], [-44, -66.6], [32, -66.6]].flatMap(([u, v]) => TORRE(u + DU, v + DV, { h: 34, base: 1.2, topo: 1, painel: [5, 3.8], cores: ['#d5d5d0', '#e3e3df'] }))
   ],
   /* a câmera da aérea de referência: do alto, por cima da entrada, olhando o campo ao comprido */

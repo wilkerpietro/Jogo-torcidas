@@ -12,7 +12,6 @@ const VISTAS = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
 (async () => {
   const nav = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await nav.newPage({ viewport: { width: 1600, height: 1100 } });
-  await (await import('../cdn_local.mjs')).cdnLocal(pg);
   pg.on('pageerror', e => console.log('ERRO', e.message));
   /* (a ficha avulsa pelo caminho dela; a do fichas.mjs pelo id) */
   const avulsa = /\.mjs$/.test(FICHA);

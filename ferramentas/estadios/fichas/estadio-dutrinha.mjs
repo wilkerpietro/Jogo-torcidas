@@ -27,6 +27,7 @@
    da tribuna e dos postes, a torre de tijolo. Não achei mapa de setores.
    AS TORCIDAS (escolhas minhas, sem fonte): a Boca Suja na arquibancada
    verde do sudeste; a visitante na ponta sudoeste da principal. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const LAT = b => ({ a: 112, b, r: 0.5 });
@@ -66,11 +67,15 @@ export default {
   /* os seis postes de refletores, três de cada lado */
   refletores: [[-42, 59.5, 24], [0, 60.5, 24], [40, 59.5, 24], [-40, -50, 24], [5, -50, 24], [50, -50, 24]],
   blocos: [
+    /* A RUA (fotos da rua, 07/2026): o estádio está pintado de preto e branco: a frente branca com a barra preta de listras, o portão de grade com o nome e a bilheteria preta; na rua do
+       lado, o muro preto de três listras brancas */
+    { u: -5.6, v: 62.5, w: 115.4, d: 0.5, h: 3.4, cor: '#2b2d31' }, ...[1.2, 1.75, 2.3].map(y => ({ u: -5.6, v: 62.6, w: 115.6, d: 0.5, h: 0.28, y, cor: '#eceded' })), { u: 0, v: 62.7, w: 15, d: 0.7, h: 4.6, cor: '#33363b' }, { u: 0, v: 62.9, w: 9, d: 0.7, h: 3.2, cor: '#8f9599' }, { u: 0, v: 63.15, w: 0.2, d: 13, h: 0.9, y: 3.5, giro: 90, cor: '#33363b', texto: 'ESTÁDIO MUNICIPAL', textoFace: true, corTexto: '#f1f2f2', textoAltura: 0.7, textoLargura: 0.9 }, { u: 14, v: 62.8, w: 11, d: 0.6, h: 4, cor: '#26282c' }, { u: 14, v: 63.15, w: 0.2, d: 8, h: 0.9, y: 2.9, giro: 90, cor: '#26282c', texto: 'BILHETERIA', textoFace: true, corTexto: '#f1f2f2', textoAltura: 0.72, textoLargura: 0.9 },
+    ...PAINEIS([-60, 62.3], [52, 62.3], { n: 17, y: 8, h: 0.8, vao: 0.7, cor: '#4b5055', esp: 0.3 }), ...MURAR([[-62.7, 70.3], [-62.7, -43], [-60.6, -55.9]], 3.4, [[1.3, '#2b2d31'], [1.55, '#eceded'], [1.8, '#2b2d31'], [2.05, '#eceded'], [2.3, '#2b2d31'], [2.55, '#eceded'], [3.4, '#2b2d31']], { pilar: [9, '#25272a'], portoes: [[-62.7, 44, 5, '#3f4449', 3]] }),
     /* a TRIBUNA branca no meio da principal, com a faixa verde do nome e a marquise escura na frente */
     { u: -4, v: 53.5, w: 6, d: 22, h: 5.6, y: 9.6, cor: BR, giro: -90, texto: 'ESTÁDIO PRESIDENTE EURICO GASPAR DUTRA', textoFace: true, corTexto: VD },
     { u: -4, v: 50.3, w: 20, d: 0.3, h: 1.1, y: 13.6, cor: VD }, { u: -4, v: 47.6, w: 22, d: 5.6, h: 0.3, y: 12, cor: '#474b50', cobertura: true },
     /* o prédio branco de base verde, por trás da principal */
-    { u: -5.6, v: 59.4, w: 114.8, d: 5.4, h: 10.4, cor: BR }, { u: -5.6, v: 59.4, w: 115.2, d: 5.8, h: 2.4, cor: VD },
+    { u: -5.6, v: 59.4, w: 114.8, d: 5.4, h: 10.4, cor: BR }, { u: -5.6, v: 59.4, w: 115.2, d: 5.8, h: 2.4, cor: '#2b2d31' },
     /* a torre de tijolo, atrás da ponta nordeste da principal */
     { u: 46, v: 65, w: 3, d: 3, h: 17, cor: '#b98a5a' }, { u: 46, v: 65, w: 3.8, d: 3.8, h: 2.2, y: 17, cor: '#c9a577' },
     /* os dois bancos de reserva, ao pé da principal */
@@ -81,7 +86,7 @@ export default {
     /* O MURO do terreno, pelo satélite: o de placas de cimento da rua do sudoeste; o branco de base verde do fundo do
        sudeste, da rua do nordeste e do pátio da avenida. A ligação do canto norte é estimada. */
     ...MURO([[-62.3, 70.3], [-62.3, -43], [-60.2, -55.6]], 3, '#bdbbb3'),
-    ...MUROVB([[-60.2, -55.6], [64.4, -55.6], [64.4, 43], [58, 50], [58, 70.3], [-62.3, 70.3]]),
+    ...MUROVB([[-60.2, -55.6], [64.4, -55.6], [64.4, 43], [58, 50], [58, 63]]),
     ...MUROVB([[59.2, 40.5], [59.2, -40.5]])
   ],
   /* a câmera da aérea do dono: do alto, por trás do fundo do sudoeste, com a principal à esquerda */

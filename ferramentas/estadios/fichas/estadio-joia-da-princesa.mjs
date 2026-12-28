@@ -22,6 +22,7 @@
    centrado. O satélite é antigo e escuro: as cores saíram todas das fotos.
    AS TORCIDAS (escolha minha): a Falange Tricolor no meio da arquibancada de
    frente pra tribuna; a visitante na curva da esquerda. */
+import { MURO, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const VERM = '#b23a36', VERM2 = '#a5332f', BRANCO = '#e6e4dc', BRANCO2 = '#dad8cf', VERDE = '#4f9a62', VERDE2 = '#468d58', CONC = '#c9c4b0';
@@ -53,7 +54,8 @@ function muroDeFora(c, passo) {
       const giro = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) / RAD;
       out.push({ u: p0[0], v: p0[1], w: 0.7, d: 1, h: TOPO + 0.5, cor: CONC, giro });
       out.push({ u, v, w: w - 0.6, d: 0.5, h: 3.6, cor: [VERM, BRANCO, VERDE, BRANCO][k % 4], giro });
-      out.push({ u, v, w: w - 0.6, d: 0.4, h: 4.2, y: 4.2, cor: '#9c9889', giro });
+      out.push({ u, v, w: w - 0.6, d: 0.4, h: 4.4, y: 4.1, cor: '#8d7f6c', giro });
+      out.push({ u, v, w, d: 1.5, h: 0.35, y: TOPO - 0.4, cor: '#d5d1c4', giro });
       out.push({ u, v, w: w * 0.72, d: 0.5, h: 1.3, y: TOPO + 0.5, cor: k % 2 ? VERDE : VERM, giro });
     }
   }
@@ -90,7 +92,9 @@ export default {
   blocos: [
     ...muroDeFora(FORA, 6.4),
     /* o prédio da tribuna, atrás dela, e a caixa-d'água vermelha em cima da laje */
-    { u: 0, v: -68.6, w: 31, d: 9, h: 12.6, cor: BRANCO }, { u: 0, v: -73.2, w: 31, d: 0.3, h: 3.4, cor: VERDE },
+    /* (das fotos da rua, 28/12/2026) o prédio com a fita de janelas do alto, a torre da caixa-d'água em vermelho e verde, e o muro de bloco da rua em verde-água, branco e vermelho */
+    { u: 0, v: -68.6, w: 31, d: 9, h: 12.6, cor: BRANCO }, { u: 0, v: -73.2, w: 31, d: 0.3, h: 3.4, cor: VERDE }, ...PAINEIS([15, -73.2], [-15, -73.2], { n: 10, vao: 0.2, y: 9.6, h: 1.4, cor: '#4d5358' }), ...PAINEIS([15, -73.2], [-15, -73.2], { n: 10, vao: 0.3, y: 5.4, h: 1.4, cor: '#7f7565' }), { u: 9, v: -77, w: 4.4, d: 3, h: 18.4, cor: '#dcd8cc' }, { u: 9, v: -78.6, w: 3.6, d: 0.2, h: 5.4, y: 12, cor: VERM }, { u: 6.7, v: -77, w: 0.2, d: 2.6, h: 13, y: 5, cor: '#7f9a58' }, { u: 9, v: -78.6, w: 3.6, d: 0.2, h: 3, y: 7.4, cor: '#6f6554' },
+    ...MURO([[-62, -72], [-54, -84], [-30, -88.6], [0, -91], [30, -88], [38, -76]], 2.9, [[1.1, '#5fb5a5'], [1.7, '#e9e8e2'], [2.9, '#c0544c']], { portoes: [[-1, -91, 5, '#4f7f63', 2.9]] }),
     { u: 2, v: -66.5, w: 5, d: 4, h: 3.6, y: 14.8, cor: VERM },
     /* os bancos de reserva verdes, ao pé da tribuna */
     { u: -18.5, v: -44.6, w: 23, d: 2, h: 2, cor: '#3d9b8a' }, { u: 15, v: -44.6, w: 24, d: 2, h: 2, cor: '#3d9b8a' }

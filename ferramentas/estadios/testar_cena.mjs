@@ -39,7 +39,6 @@ import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { cdnLocal } from '../cdn_local.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -77,7 +76,6 @@ const AVISO_DO_JOGO = /\[cena\]|PORTÃO|bonecos|não montou|não carregou|indisp
 
 async function abrirPagina(nav) {
   const pg = await nav.newPage({ viewport: { width: OPC.largura, height: OPC.altura }, deviceScaleFactor: 1 });
-  await cdnLocal(pg);
   const C = { fase: 'carregando', erros: [], avisos: [], falhas: [], imagens: {} };
   const t = () => +((Date.now() - T0) / 1000).toFixed(1);
   pg.on('console', m => {

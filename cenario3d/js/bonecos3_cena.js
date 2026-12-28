@@ -102,8 +102,8 @@
       andava a um terço e o pé patinava), e o passo de cada um começa
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=46e1e3a2be';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=58a3af20fe';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3162,7 +3162,7 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=46e1e3a2be')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=58a3af20fe')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3503,7 +3503,7 @@ let escalaDoTabuleiro = () => 1;
   function pedirSimplificador(){
     if(simplificadorPedido) return;
     simplificadorPedido = true;
-    import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_simplifier.module.js')
+    import('../../js/lib/meshoptimizer-0.20.0/meshopt_simplifier.module.js')
       .then(m => m.MeshoptSimplifier.ready.then(()=>{ simplificador = m.MeshoptSimplifier; }))
       .catch(err => console.warn('o simplificador do boneco não veio (fica a miniatura): '+(err && err.message)));
   }
@@ -4018,7 +4018,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=46e1e3a2be').then(async P => {
+      import('./pecas3d.js?v=58a3af20fe').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));

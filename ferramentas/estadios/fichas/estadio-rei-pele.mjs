@@ -173,6 +173,8 @@ export default {
     { tipo: 'casas', u: -156, v: 0, nu: 2, nv: 18, passo: 13 }, { tipo: 'casas', u: 172, v: 0, nu: 2, nv: 18, passo: 13 }, { tipo: 'casas', u: 0, v: -168, nu: 16, nv: 1, passo: 15 },
     { tipo: 'arvores', pts: [[112, -31, 7], [154, -60, 9], [154, -44, 8], [142, -30, 5], [142, 6, 5], [142, 40, 5], [-116, 40, 5], [-116, 6, 4], [-66, -100, 4], [-54, 100, 6], [-24, 100, 6]] }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha no satélite): a casa 1, o pátio de baixo; a casa 2, o lado da avenida; a visitante, a passagem do canto de cima à direita. Pra sessão dos arredores */
+  entradas: { rumo: 164.1, centro: [-9.6714255, -35.7593757], meioDoCampo: [-66.6, 7], pontos: [{ k: 'entrada', de: 'crb', u: 0, v: -108 }, { k: 'entrada', de: 'crb', u: 108, v: -30 }, { k: 'entrada', de: 'visitante', u: 98, v: 92 }] },
   jogo: { mandante1: [164, 194], mandante2: [-14, 16], mandante3: [250, 290], visitante: [72, 108], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
           fracao: { mandante1: 0.78, mandante2: 0.78, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.54 },
           torcidas: { comando_alvirrubro: 'mandante1', garra: 'mandante3', mancha_azul_do_csa: 'mandante2' } }

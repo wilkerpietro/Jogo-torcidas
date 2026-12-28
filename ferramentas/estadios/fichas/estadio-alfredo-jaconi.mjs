@@ -12,6 +12,7 @@
      rua: a mureta bege com os painéis pretos, os pilares e o muro verde embaixo, e a loja verde na esquina.
    ESTIMADO: as alturas. AS TORCIDAS: a Mancha Verde na metade de baixo da ferradura da rua; a visitante na ponta de cima da outra (o portão 5, na São
    João), como antes. */
+import { CAVALETES, EMVOLTA } from '../fachada.mjs';
 import { CURVA, PE, noAng, foraDe, OFFSET } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
 const S = (u, v) => { const x = u - 1.7, y = v - 3.2; return [x + y * 0.0349, y - x * 0.0349]; }, SS = l => l.map(([u, v]) => S(u, v));
@@ -58,11 +59,13 @@ export default {
   corMureta: '#8b8b84', corPiso: '#a39a8c', muro: { cor: BEGE }, alambrado: { h: 2.2, cor: '#4d6d5b', corTela: '#8fae9d', opacidade: 0.16, corBase: '#7f8f86', limiar: 1 },
   aneis: [
     { dentro: OFFSET(FR, a => { const s = Math.sin(a * RAD); return s > 0.7 ? -1 : s < -0.62 ? -1 : -3; }, 64, 44), fora: FR, trechos: [{ de: 0, ate: 360, tipo: 'passagem', cor: '#a39a8c' }] },
-    { dentro: FR, fora: FO, h: [1.3, 7.6], trechos: [...DIREITA, ...BAIXO, ...ESQUERDA, ...COBERTA] },
+    { dentro: FR, fora: FO, h: [1.3, 7.6], trechos: [...DIREITA, ...BAIXO, ...ESQUERDA.map(t => ({ ...t, paredeAtras: true, paredeDe: 5.6, fundoLaje: { esp: 0.7, cor: '#6f695e' }, corFachada: '#a49c8e' })), ...COBERTA] },
     { dentro: R(90, UV), fora: R(90, UF), h: [8.8, 14], frenteDe: 7.4, trechos: [{ de: A(U0, UV) - 360, ate: A(U1, UV), tipo: 'vazio' }, ...ALTO] }
   ],
   fachada: { cor: BEGE },
   laminas: [
+    /* A RUA (fotos da rua, 2024 e 2026): a curva é aberta por trás: o anel de concreto cru em cima, as mãos-francesas e os degraus à vista */
+    ...CAVALETES(FO, 152, 222, 5, { rec: 4.6, h: 6, esp: 0.45, cor: '#a49c8e' }),
     /* as vigas de concreto da cobertura das sociais e as empenas beges das duas pontas */
     ...seq(U0, U1, 12).map(u => ({ de: [u, 72], ate: [u, 71], esp: 0.5, cor: '#9c9486', perfil: [[0, 15.2], [12.6, 16.8], [12.6, 17.3], [0, 16.7]] })),
     ...[U0 - 0.3, U1 + 0.3].map(u => ({ de: [u, UV - 0.4], ate: [u, UV + 1], esp: 0.4, cor: BEGE, perfil: [[0, 0], [15, 0], [15, 16.8], [12.8, 16.8], [0, 9.8]] })),
@@ -85,6 +88,8 @@ export default {
     { pontos: SS([[-70, 42.6], [-62, 38.8], [-60.6, 41.8], [-68, 46.4]]), y: 0, h: 4.6, cor: '#b5a783', cobertura: false }
   ],
   blocos: [
+    /* embaixo dela, a cerca verde de chapa até a calçada, com o portão grande e, em cima do anel, a fila de placas azuis lisas */
+    ...EMVOLTA(FO, 152, 222, 3, 0.1, (i, L, giro, u, v) => [{ u, v, w: L + 0.05, d: 0.25, h: i > 11 && i < 15 ? 3.4 : 2.8, giro, cor: i > 11 && i < 15 ? '#2f9a5e' : i % 2 ? '#1f7446' : '#1c6b40' }, { u, v, w: 0.2, d: 0.4, h: 3, giro, cor: '#174f31' }]),
     ...RUA, ...LAJES,
     /* a beira da cobertura das sociais com os refletores */
     { u: (U0 + U1) / 2, v: 58.7, w: U1 - U0, d: 0.3, h: 0.8, y: 17, cor: '#d9d8d2', cobertura: true }, ...seq(U0, U1, 34).map(u => ({ u, v: 58.6, w: 0.9, d: 0.5, h: 0.7, y: 17.9, cor: '#e9ebe6', cobertura: true })),

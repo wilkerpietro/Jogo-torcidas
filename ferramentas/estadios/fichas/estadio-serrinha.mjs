@@ -10,6 +10,7 @@
    · EMBAIXO, a geral verde, baixinha, com as escadas brancas; no meio dela o prédio da tribuna e das cabines, e a tenda;
    · À ESQUERDA não há degrau: o muro, os painéis pretos, o telão e, atrás, a SEDE de laje creme e testeira verde.
    ESTIMADO: as alturas (da perspectiva das fotos), o prédio da tribuna de frente e a parede de fora do leste, que nenhuma foto mostra. */
+import { MURO as MURAR } from '../fachada.mjs';
 import { PATIO } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, R = (a, b) => ({ a, b, r: 0.5 });
 const S = (u, v) => { const x = u - 3.2, y = v - 3.3; return [x - y * 0.0157, y + x * 0.0157]; }, SS = l => l.map(([u, v]) => S(u, v));
@@ -74,6 +75,10 @@ export default {
     SEDE([[-93.4, 28], [-75.4, 28], [-75.4, -18.6], [-94.2, -18.6]], 6.4, '#d9d2c1'), SEDE([[-97.6, 27.6], [-93.4, 27.6], [-94.2, -18.6], [-88.6, -18.6], [-88.6, -22.6], [-98.8, -22.6]], 5, '#d2cab8'), SEDE([[-75.4, 27.6], [-68.4, 27.6], [-69.4, -33.6], [-76.4, -33.6], [-76.4, -27.4], [-88.6, -27.4], [-88.6, -18.6], [-75.4, -18.6]], 5.2, '#cfc6b2'), SEDE([[-97, 64.4], [-83.8, 64.4], [-84.2, 36.6], [-97.6, 36.6]], 7, '#ecebe6'), SEDE([[-81.6, 42.4], [-65.6, 42.4], [-65.6, 28.4], [-81.6, 28.4]], 5, '#e4e6e8'), SEDE(casa(-104, -94.4, -49.6, -43.2), 4, '#eceae6'), SEDE(casa(-79.4, -64, -49.8, -45), 3.6, '#b9b3a6')
   ],
   blocos: [
+    /* A RUA (fotos da rua, 07 e 08/2024): o clube inteiro é cercado pelo muro verde de pilaretes, de uns 2,8 m, com os portões numerados; na avenida, a entrada da visitante, de portão de
+       grade verde, com a testeira e a bilheteria */
+    ...MURAR([[95.6, -70], [96.4, 34]], 2.8, [[2.8, '#2d6a44']], { pilar: [6, '#275c3b'], portoes: [[95.8, -47, 5, '#1d4a2f', 2.8], [96, -10, 4, '#d9dedb', 2.6]] }), ...MURAR([[-110, -27], [-110, -78]], 2.8, [[2.8, '#2f7048']], { pilar: [6, '#275c3b'], portoes: [[-110, -43, 6.4, '#3f9a4c', 3.4], [-110, -34, 5, '#1f5a38', 2.7]] }),
+    { u: -109.6, v: -47, w: 1.4, d: 17, h: 1.4, y: 3.5, cor: '#1f7a4c', casco: false, arredores: false }, { u: -110.4, v: -43, w: 0.2, d: 8, h: 1.1, y: 3.65, giro: 180, cor: '#1f7a4c', texto: 'ENTRADA|VISITANTES', textoFace: true, corTexto: '#f3f5f1', textoAltura: 0.4, textoLargura: 0.8, casco: false, arredores: false }, { u: -110.4, v: -51, w: 0.2, d: 6, h: 1, y: 3.7, giro: 180, cor: '#1f7a4c', texto: 'BILHETERIA', textoFace: true, corTexto: '#f3f5f1', textoAltura: 0.7, textoLargura: 0.86, casco: false, arredores: false }, ...[-49.4, -52.4].map(v => ({ u: -110.3, v, w: 0.3, d: 1.1, h: 1, y: 1.3, cor: '#26302b', casco: false, arredores: false })),
     /* a cobertura: os pilares, a testeira, a passarela e os refletores */
     ...PIL.map(u => ({ u, v: 58.6, w: 0.6, d: 0.6, h: HP - 11.2, y: 11.2, cor: '#c9c6bd', cobertura: true })), { u: (CU0 + CU1) / 2, v: CV0, w: CU1 - CU0, d: 0.3, h: 0.7, y: HP + 1.1, cor: '#eceded', cobertura: true }, ...[0.9, 1.7].map(k => ({ u: (CU0 + CU1) / 2, v: CV0 + 0.4, w: CU1 - CU0, d: 0.1, h: 0.1, y: HP + 1.6 + k, cor: '#d5d8d6', cobertura: true })), ...Array.from({ length: 40 }, (_, i) => ({ u: CU0 + 1.6 + i * 3, v: CV0 + 0.3, w: 1.1, d: 0.4, h: 0.8, y: HP + 2, cor: '#f1f1ea', cobertura: true })),
     /* a faixa pendurada na testeira */

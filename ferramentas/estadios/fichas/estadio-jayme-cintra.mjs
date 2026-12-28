@@ -9,6 +9,7 @@
    As fotos antigas mostram o letreiro CAMPEÃO COPA DO BRASIL 2005 no alto; o satélite de hoje não. ESTIMADO: as alturas. As torcidas são escolha
    minha. */
 import { CURVA, PE, foraDe, TORRE } from '../medir.mjs';
+import { MURO, PAINEIS, EMVOLTA, CAVALETES } from '../fachada.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360, DU = -4.3, DV = -4.5, S = (l, k = 0) => l.map(([u, v]) => [u + DU + k, v + DV]);
 const VM = '#b9706c', VM2 = '#ab6662', AM = '#dccb86', AM2 = '#bfae6c', CONC = '#a7a298', MUR = '#d9d5ca';
 /* a grade do gramado; a frente da ferradura, quatro metros atrás; o fundo dela */
@@ -32,6 +33,8 @@ const bl = (u, v, w, d, h, cor, mais) => ({ u: u + DU, v: v + DV, w, d, h, cor, 
 const muro = (pts, h, cor) => pts.slice(1).map((p, i) => { const [a, b] = [pts[i], p], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return bl((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + 0.6, 0.9, h, cor, { giro: Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD }); });
 const bar = (u, v, w, giro, d = 4) => [bl(u, v, w, d - 0.6, 2.6, '#c9c2b4', { giro }), bl(u, v, w + 0.6, d, 0.3, '#ecebe6', { giro, y: 2.6 })];
 
+const SM = l => l.map(([u, v]) => [u + DU, v + DV]), FXM = [[0.5, '#4a4846'], [3, '#d6d2c6'], [3.4, '#454342'], [4.1, '#bd8681'], [5, '#8d877c']];
+
 export default {
   id: 'estadio-jayme-cintra', nome: 'Jayme Cintra', clubes: ['paulista-de-jundiai'], norte: 13.1, vazado: 0.4, folga: 22,
   corEscada: AM, chao: { cor: '#80796f' }, campo: { corMargem: '#6d8a55' }, corMureta: '#e3e1da', muro: { cor: MUR },
@@ -44,12 +47,15 @@ export default {
   fachada: { cor: '#c9c4b8' }, lonas: TETO, laminas: PORT,
   blocos: [
     /* atrás da coberta: a parede com as janelas, a caixa da escada e as cabines do alto */
-    bl(-18.4, 83.4, 77, 2.6, 15.6, '#dcdcd6'), ...[3, 7.4, 11.8].map(y => bl(-18.4, 84.8, 70, 0.2, 1.5, '#4a525a', { y })), bl(19, 85, 5, 5, 17.6, '#ecebe6'), bl(-46, 78, 12, 6, 1.4, '#a3a3a1', { y: 18.2, cobertura: true }), bl(-18, 79.6, 40, 2.4, 2.4, '#3b4148', { y: 14.6, cobertura: true }), bl(-18.4, 102, 35, 6, 4, '#a59f96'),
+bl(-18.4, 83.4, 77, 2.6, 15.6, '#e3e2dd'), ...Array.from({ length: 21 }, (_, i) => bl(-56.4 + i * 3.8, 85.2, 0.35, 1, 11, '#efeeea', { y: 4.6 })), ...PAINEIS([20 + DU, 84.8 + DV], [-57 + DU, 84.8 + DV], { n: 20, vao: 0.45, y: 6.2, h: 1.1, cor: '#3a4148' }), ...PAINEIS([20 + DU, 84.8 + DV], [-57 + DU, 84.8 + DV], { n: 20, vao: 0.3, y: 3.2, h: 1.1, cor: '#4a525a' }), bl(-37, 85.9, 0.2, 36, 3.4, '#e9e8e4', { y: 10.4, giro: 90, texto: 'PAULISTA', textoFace: true, corTexto: '#22252a', textoAltura: 0.8, textoLargura: 0.94 }), bl(19, 85, 5, 5, 17.6, '#ecebe6'), bl(-46, 78, 12, 6, 1.4, '#a3a3a1', { y: 18.2, cobertura: true }), bl(-18, 79.6, 40, 2.4, 2.4, '#3b4148', { y: 14.6, cobertura: true }),
+    /* a portaria branca, com o nome, o pé azul e a porta preta e vermelha */
+    bl(-18.4, 102, 35, 6, 4.4, '#e6e5df'), bl(-18.4, 105.1, 35, 0.2, 1.2, '#3a63a5'), ...PAINEIS([-4 + DU, 105.2 + DV], [-33 + DU, 105.2 + DV], { n: 5, vao: 0.4, y: 0, h: 2.9, cores: ['#26262a', '#a83a36', '#26262a', '#4a4d50', '#26262a'] }), bl(-18.4, 105.3, 0.2, 33, 1.3, '#efeee9', { y: 3.1, giro: 90, texto: 'ESTÁDIO DR. JAYME CINTRA', textoFace: true, corTexto: '#26282c', textoAltura: 0.7, textoLargura: 0.94 }),
     /* os bancos de reserva de teto vermelho; as traves de treino */
     ...[[-12.4, 7.4], [2.2, 3.2], [16.4, 7.4]].flatMap(([u, w]) => [bl(u, 50.4, w, 2, 0.25, '#c9544c', { y: 2 }), bl(u, 51.4, w, 0.15, 2, '#d99089')]), bl(-57, 39.6, 2.4, 6, 2, '#6f665e'), bl(66.4, 39.6, 3, 6.6, 2.2, '#a39c92'),
     /* o pedaço de degrau solto do canto sudoeste; o muro do lado sem arquibancada, o portão e a caixa-d'água do canto noroeste */
     bl(-57.4, 58.4, 9.6, 2, 1.8, VM, { giro: 27 }), bl(43, 59, 44, 0.6, 3, '#bdb6aa'), bl(64.6, 61, 8, 6.4, 4.6, '#e6e2d6', { giro: -28 }), bl(65, 67.6, 2.4, 2.4, 6, '#eeeeea', { redondo: true }), ...muro([[73, 83], [65.6, 68]], 3, '#bdb6aa'), ...muro([[86, 71], [77, 56]], 3, '#bdb6aa'),
-    ...muro([[70, 85.6], [81, 79], [91, 69], [99, 60], [106, 47], [110.6, 32], [113, 14], [112.8, 0], [109, -16], [101, -33], [90, -47], [76, -58.6], [60, -66.6], [48, -71]], 4.6, '#e3e0d6'), ...muro([[-52, -72], [-64, -66], [-78, -56], [-90, -42], [-99, -26], [-105, -8], [-108.6, 6], [-108, 24], [-102, 40], [-88, 57], [-72, 72], [-62, 82]], 3.4, '#dcd8cc'),
+    /* (das fotos da rua, 28/12/2026) o muro em faixas, branco encardido, preto e vermelho desbotado, com os portões pretos; a rampa da visitante */
+    ...MURO(SM([[73, 83.6], [81, 79], [91, 69], [99, 60], [106, 47], [110.6, 32], [113, 14], [112.8, 0], [109, -16], [101, -33], [90, -47], [76, -58.6], [60, -66.6], [48, -71], [36, -78.4], [8, -80], [-20, -79.4], [-52, -75]]), 5, FXM, { portoes: [[113 + DU, 16 + DV, 3.4, '#26262a', 3.2], [0 + DU, -80 + DV, 5.4, '#1f1f23', 3.6]] }), ...MURO(SM([[-52, -75], [-66, -68], [-80, -57.6], [-92, -43], [-101, -26], [-107, -8], [-110, 6], [-109.4, 24], [-103, 41], [-89, 58], [-74, 72.6], [-64, 82]]), 4.6, FXM), bl(116, 11, 2.6, 14, 1.2, '#b9b3a6'), bl(0, -81, 10, 1.6, 1.8, '#a9a297', { y: 3.6 }), ...MURO(SM([[22, 100], [58, 98], [72, 86]]), 3.2, [[3.2, '#dedbd2']], { portoes: [[44 + DU, 98.6 + DV, 5, '#4a4d50', 3.4]] }),
     ...bar(-43, -72.4, 15.4, -10), ...bar(-24.6, -75.4, 13, -6), ...bar(-12, -76.4, 12, -2), ...bar(22, -74.8, 24.6, 4), ...bar(55.6, -68.4, 14, 23, 2), ...bar(-104.6, 6, 16, 88, 2.4), ...bar(-102, -26, 14, 114, 2.6), ...bar(-91.6, -45, 10, 128, 2.6), ...bar(-104, 23, 9, 80, 2.4), bl(-105, 0.6, 4, 5, 3.4, '#6b625c'), bl(-99.6, 35, 6, 12, 3.4, '#a89d8b', { giro: -30 }), bl(107.6, 15.6, 5, 8.6, 3, '#746f73'),
     /* o portão do leste */
     bl(0, -77, 9, 4, 3.6, '#a3695c'), bl(0, -79.2, 9.6, 0.4, 1.4, '#ecebe6', { y: 3.2 }),

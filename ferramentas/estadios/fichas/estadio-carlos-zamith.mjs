@@ -22,6 +22,7 @@
    posição da caixa-d'água.
    AS TORCIDAS (escolha minha): a da casa na arquibancada da cabine, a visitante
    inteira na do lado da rua — uma arquibancada pra cada lado, como nos clássicos. */
+import { CAVALETES, MURO as MURAR } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const BRANCO = '#e9ebe8', AZUL = '#2f66b0', AZUL_ESC = '#1d3f7a', AZUL_CLARO = '#4f93d4', AMARELO = '#e0c12e';
@@ -51,16 +52,19 @@ export default {
         { de: A(58.2, -38) - 360, ate: A(58.2, 38), tipo: 'passagem', fora: FUN(PR0), cor: '#c4c2ba' },
         { de: A(58.2, 38), ate: A(PONTA, 40), tipo: 'vazio' },
         /* EM CIMA, a do lado da rua: as escadas azuis */
-        { de: A(PONTA, 40), ate: A(-PONTA, 40), ...DEGRAU, corEscada: AZUL, corredor: 13.4 },
+        { de: A(PONTA, 40), ate: A(-PONTA, 40), ...DEGRAU, corEscada: AZUL, corredor: 13.4, corFachada: '#8f9498' },
         { de: A(-PONTA, 40), ate: A(-PONTA, -40), tipo: 'vazio' },
         /* EMBAIXO, a da cabine: os corrimãos amarelos */
         { de: A(-PONTA, -40), ate: A(PONTA, -40), ...DEGRAU, corEscada: AMARELO, corredor: 18 },
         { de: A(PONTA, -40), ate: A(58.2, -38), tipo: 'vazio' }
       ] }
   ],
-  fachada: { cor: AZUL },
+  fachada: { cor: '#8f9498' },
   refletores: [[-38, 58.5, 30], [0, 58.5, 30], [38, 58.5, 30], [-38, -58.5, 30], [0, -58.5, 30], [38, -58.5, 30]],
   blocos: [
+    /* A RUA (fotos da rua, 03 e 05/2024): a de cima é aberta por trás, de concreto cinza, com os pilares brancos em T; na calçada, o muro cinza baixo; do lado do estacionamento, o muro azul */
+    ...Array.from({ length: 16 }, (_, i) => -PONTA + 1 + (2 * PONTA - 2) * i / 15).flatMap(u => [-1, 1].flatMap(s => [{ u, v: s * (FUNDO - 0.6), w: 0.7, d: 0.9, h: 8.6, cor: '#cfd2d1' }, { u, v: s * (FUNDO - 2.4), w: 0.5, d: 4.4, h: 0.7, y: 5, cor: '#cfd2d1' }])),
+    ...MURAR([[-70, 74.6], [-20, 68.6], [40, 60.4], [70, 57]].map(([u, v]) => [u, v + 6]), 2.4, [[2.4, '#8d9296']], { pilar: [6, '#7f8488'], portoes: [[0, 72, 6, '#5f666b', 2.4]] }),
     /* a cabine no alto da arquibancada de baixo, no meio */
     { u: 0, v: -FUNDO + 1.2, w: 18, d: 3.4, h: 3, y: 9.6, cor: BRANCO }, { u: 0, v: -FUNDO + 2.95, w: 16, d: 0.2, h: 1.2, y: 10.6, cor: '#2a3340' },
     /* o prédio da entrada: branco de barra azul-escura, o terraço em cima e o bloco do letreiro na ponta */
