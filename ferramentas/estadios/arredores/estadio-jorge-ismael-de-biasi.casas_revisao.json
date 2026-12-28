@@ -1,0 +1,154 @@
+{
+"0": {
+"n": 1,
+"terreo": "galpao",
+"parede": "#2c2b2d",
+"parede2": "#e6e6e3",
+"onde2": "portao",
+"nota": "a marcenaria da esquina da avenida: o galpão alto de frente preta com o portão de enrolar branco",
+"fonte": "foto"
+},
+"4": {
+"n": 2,
+"terreo": "grade",
+"parede": "#e2d8c4",
+"parede2": "#b3332e",
+"onde2": "faixas",
+"nota": "a delegacia: o prédio creme de aletas verticais e o bloco térreo branco com a faixa vermelha, atrás do gramado de palmeiras e da grade preta",
+"fonte": "foto"
+},
+"5": {
+"n": 2,
+"terreo": "muro",
+"parede": "#e7e3da",
+"parede2": "#946650",
+"onde2": "muro",
+"nota": "o sobrado branco de telhado de barro atrás do muro de bloco marrom, de frente pro estádio",
+"fonte": "foto"
+},
+"16": {
+"n": 1,
+"terreo": "muro",
+"parede": "#d8d5cf",
+"parede2": "#2f4f8a",
+"onde2": "letreiro",
+"telhado": "metal",
+"nota": "o galpão de telha de metal atrás do muro branco, com as placas de anúncio em cima do muro",
+"fonte": "foto"
+},
+"17": {
+"n": 1,
+"terreo": "loja",
+"parede": "#dfb33c",
+"parede2": "#c8462f",
+"onde2": "letreiro",
+"nota": "o quiosque amarelo da praça, do lado do muro grafitado da pista de skate",
+"fonte": "foto"
+},
+"18": {
+"n": 1,
+"terreo": "garagem",
+"parede": "#e1d5c1",
+"parede2": "#8a6a4b",
+"onde2": "portao",
+"nota": "a casa térrea bege com o portão de madeira da garagem, do lado do muro branco",
+"fonte": "foto"
+},
+"19": {
+"n": 1,
+"terreo": "casa",
+"parede": "#e2d8c8",
+"nota": "a casa do fundo do lote da piscina, que a rua não mostra: pelo telhado de barro",
+"fonte": "satelite"
+},
+"20": {
+"n": 1,
+"terreo": "muro",
+"parede": "#e6ddcc",
+"parede2": "#b5673f",
+"onde2": "muro",
+"nota": "a casa de telhado claro atrás do muro de tijolo à vista com os pilares, perto da Rua Doutor Raul Hermes de Oliveira",
+"fonte": "foto"
+},
+"21": {
+"n": 1,
+"terreo": "muro",
+"parede": "#dccdb6",
+"parede2": "#b0583a",
+"onde2": "muro",
+"nota": "a casa térrea atrás do muro de tijolo da esquina, do lado do canal das palmeiras",
+"fonte": "foto"
+},
+"22": {
+"n": 1,
+"terreo": "grade",
+"parede": "#d9c3b1",
+"parede2": "#2b2b2b",
+"onde2": "muro",
+"telhado": "telha",
+"nota": "a casa térrea rosada de telhado de barro, atrás da árvore e da grade preta",
+"fonte": "arvore"
+},
+"23": {
+"n": 1,
+"terreo": "grade",
+"parede": "#e4ddd2",
+"parede2": "#2a2a2a",
+"onde2": "portao",
+"nota": "a casa térrea clara de telhado de barro atrás do portão preto, com a árvore na calçada",
+"fonte": "arvore"
+},
+"24": {
+"n": 1,
+"terreo": "loja",
+"parede": "#e6e4df",
+"parede2": "#2c3440",
+"onde2": "letreiro",
+"nota": "o açougue da esquina: térreo branco, com a marquise e a faixa escura do letreiro",
+"fonte": "foto"
+},
+"25": {
+"n": 1,
+"terreo": "garagem",
+"parede": "#ebe8e2",
+"parede2": "#2a2c2e",
+"onde2": "muro",
+"telhado": "telha",
+"nota": "a casa térrea branca de telhado de barro e antena, atrás da grade preta da garagem de duas portas",
+"fonte": "foto"
+},
+"26": {
+"n": 1,
+"terreo": "muro",
+"parede": "#dfae49",
+"parede2": "#e8e4da",
+"onde2": "muro",
+"nota": "a casa amarela no fundo do terreno, atrás da árvore grande e do muro branco comprido",
+"fonte": "arvore"
+},
+"27": {
+"n": 1,
+"terreo": "casa",
+"parede": "#cbb69a",
+"parede2": "#5a4a3a",
+"onde2": "portao",
+"nota": "a casa térrea de alpendre com arcos e telhado de barro, com o portão escuro",
+"fonte": "foto"
+},
+"28": {
+"n": 2,
+"terreo": "muro",
+"parede": "#5c5551",
+"parede2": "#e9e7e3",
+"onde2": "varandas",
+"nota": "o sobrado moderno cinza-escuro, com a torre redonda de janelas altas e a varanda branca, atrás do muro preto",
+"fonte": "foto"
+},
+"29": {
+"n": 1,
+"terreo": "galpao",
+"parede": "#302c2a",
+"nota": "o prédio térreo escuro da esquina com a Rua Francisco Alves do Vale, no gramado",
+"fonte": "foto"
+}
+}

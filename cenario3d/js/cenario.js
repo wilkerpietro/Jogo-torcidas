@@ -35,7 +35,7 @@
    Em unidades de mundo da planta (x pra leste, y da planta = z do 3D pro
    sul, 1 m = P.M unidades).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { plantarMato, montarMato, LONGE_M } from './mato3d.js?v=dd907bc762';
 import { FAIXA_M, riscosDaFaixa, Paredes, PisoDaRua } from './passo.js?v=dd907bc762';
 import { Subsolo } from './subsolo.js?v=dd907bc762';

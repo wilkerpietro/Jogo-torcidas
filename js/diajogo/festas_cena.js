@@ -39,9 +39,7 @@ TO.diaJogo.festas = (function(){
       const im = new Image();
       im.onload = ()=>{ im._ok = true; };
       im.onerror = ()=>{ im._erro = true; };
-      /* (o link de teste do ramo busca a imagem em outro servidor: sem o pedido, ela não entra na textura 3D) */
-      if(/^https?:/.test(new URL(url, document.baseURI).href)) im.crossOrigin = 'anonymous';
-      im.src = url;
+      im.src = TO.imagem(url);
       imgs[url] = im;
     }
     return imgs[url];
@@ -708,6 +706,8 @@ TO.diaJogo.festas = (function(){
      Os eixos do setor (R, f) são os mesmos do 2D (`setor`).
      ======================================================= */
   const ALT_MAO = 44;             // a mão erguida de um boneco em pé
+  /* a biblioteca: quem desenha a cena passa a dele (bonecos3_cena.js é módulo e não a deixa em `window`) */
+  let THREE = window.THREE || null;
   const g3 = {cena:null, F:null, raiz:null, partes:{}};
 
   function limpar3d(){
@@ -1562,9 +1562,10 @@ TO.diaJogo.festas = (function(){
     });
   }
 
-  function atualizar3d(scene, J, dt){
+  function atualizar3d(scene, J, dt, lib){
+    if(lib) THREE = lib;
     const F = J && J.festa;
-    if(!F || typeof THREE === 'undefined'){
+    if(!F || !THREE){
       if(g3.raiz) limpar3d();
       if(J) for(const d of J.discos) if(d.festaPose) d.festaPose = null;
       return;

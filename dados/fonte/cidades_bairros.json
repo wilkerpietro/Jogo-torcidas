@@ -348,9 +348,10 @@
    "temPraia": false,
    "temLagoa": true,
    "vegetacao": "mata",
-   "quantidadeEstadios": 3,
+   "quantidadeEstadios": 4,
    "estadios": [
     "Mangueirao",
+    "Curuzu",
     "Estádio do Souza",
     "Zinho de Oliveira"
    ],
@@ -2924,9 +2925,10 @@
    "temPraia": false,
    "temLagoa": false,
    "vegetacao": "cerrado",
-   "quantidadeEstadios": 3,
+   "quantidadeEstadios": 4,
    "estadios": [
-    "Serra Dourada",
+    "Serrinha",
+    "OBA",
     "Antonio Accyoly",
     "Jonas Duarte"
    ],

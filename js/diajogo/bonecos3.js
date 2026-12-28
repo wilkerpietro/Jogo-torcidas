@@ -1712,7 +1712,7 @@ TO.diaJogo.bonecos3 = (function(){
        costas, de costas pra ele cai de frente, de lado cai de lado */
     if(!f.queda && !f.jazido && d && typeof d.caiuRumo === 'number'){
       const r = d.caiuRumo;
-      let rel = (typeof rumoDoTabuleiro === 'function' ? rumoDoTabuleiro(Math.sin(r), Math.cos(r)) : r) - f.yaw;
+      let rel = r - f.yaw;
       while(rel > Math.PI) rel -= Math.PI*2; while(rel < -Math.PI) rel += Math.PI*2;
       const a = Math.abs(rel);
       f.queda = {t:0, var: a < 0.9 ? 0 : a > 2.2 ? 1 : 2, lado: rel > 0 ? -1 : 1};
@@ -1990,7 +1990,7 @@ TO.diaJogo.bonecos3 = (function(){
     const s = 'pm|'+i;
     pm._b3 = {sem:s, fase:frac(s+'f')*6.28, yaw:frac(s+'y')*6.28,
       pele:PELE[dado(s+'p',PELE.length)], calca:'#4d525d', cabelo:'#111', tenis:'#111',
-      bermuda:false, listras:0, tipoCabeca:'bone', corBone:'#8b93a5', barba:frac(s+'bb')<0.3,
+      bermuda:false, listras:0, tipoCabeca:'bone', barba:frac(s+'bb')<0.3,
       camisa:'#8b94a5', faixa:'#747a86', escala:1.06, largo:1.08, corBone:'#8b93a5', varianteForcada:null,
       estilo: estiloDe(s, false),
       ladoSoco:1, ataque:null, pausa:0.3, combo:0, impacto:null, olhaTras:0, tGesto:0, gesto:0,

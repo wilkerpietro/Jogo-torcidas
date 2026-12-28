@@ -21,6 +21,7 @@ import { CASCA } from './jogo_casca.js?v=dd907bc762';
 
 const carregarScript = src => new Promise((ok, erro) => {
   const s = document.createElement('script');
+  s.async = false;   // (baixam juntos e rodam na ordem em que entraram)
   s.src = src; s.charset = 'utf-8'; s.onload = ok; s.onerror = () => erro(new Error(src));
   document.head.appendChild(s);
 });
@@ -30,28 +31,31 @@ async function montarJogo() {
   const caixa = document.createElement('div');
   caixa.innerHTML = CASCA;
   while (caixa.firstChild) document.body.appendChild(caixa.firstChild);
-  /* os escudos, as fotos das praças e as bandeiras embutidos (o `IMG()` do jogo procura aqui antes do caminho) */
-  await carregarScript('dados/imagens_jogo.js?v=dd907bc762').catch(() => {});
-  /* os estádios low-poly das cenas (ferramentas/estadios/assar.js): antes do jogo, que monta as cenas quando carrega */
-  await carregarScript('dados/estadios_cenas.js?v=dd907bc762').catch(() => {});
-  await carregarScript('dados/arredores_cenas.js?v=dd907bc762').catch(() => {});
   /* sem o rolo do feed: a tela entre os jogos é o portal */
   window.TO = window.TO || {};
   TO.semFeed = true;
-  await carregarScript('js/jogo.js?v=dd907bc762');
-  await carregarScript('js/portal.js?v=dd907bc762').catch(err => console.error('o portal não carregou:', err));
-  /* as roupas de torcida dos bonecos (22/12/2026): o desenho, o corte e os
-     uniformes dos times, os mesmos arquivos da vitrine (bonecos.html) */
-  await Promise.all(['../js/diajogo/camisas_org.js?v=dd907bc762', '../js/diajogo/roupas3.js?v=dd907bc762', '../dados/uniformes.js?v=dd907bc762', '../dados/mascotes.js?v=dd907bc762']
+  /* O PESO ATÉ O MENU (25/12/2026): os escudos e as fotos vinham embutidos num arquivo só (dados/imagens_jogo.js, 5,6 MB) antes de
+     tudo; agora cada um é buscado em img/ quando aparece (`TO.imagem`, nucleo.js). E os quatro scripts baixam juntos, em vez de
+     um esperar o outro: os estádios e os arredores (ferramentas/estadios/assar.js) rodam antes do jogo, que monta as cenas
+     quando carrega */
+  const estadios = carregarScript('dados/estadios_cenas.js?v=dd907bc762').catch(() => {});
+  const arredores = carregarScript('dados/arredores_cenas.js?v=dd907bc762').catch(() => {});
+  const doJogo = carregarScript('js/jogo.js?v=dd907bc762');
+  const doPortal = carregarScript('js/portal.js?v=dd907bc762').catch(err => console.error('o portal não carregou:', err));
+  await Promise.all([estadios, arredores, doJogo, doPortal]);
+  ligar();
+  /* as roupas de torcida dos bonecos (22/12/2026): o desenho, o corte, os uniformes dos times e as mascotes, os mesmos arquivos da vitrine
+     (bonecos.html). Descem depois do menu, junto com o boneco, que não monta sem elas */
+  const roupas = Promise.all(['../js/diajogo/camisas_org.js?v=dd907bc762', '../js/diajogo/roupas3.js?v=dd907bc762', '../dados/uniformes.js?v=dd907bc762', '../dados/mascotes.js?v=dd907bc762']
     .map(src => carregarScript(src).catch(err => console.error('as roupas não carregaram:', err))));
   /* o boneco das cenas de imagem (os dois níveis afinados, em base64) */
   if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=dd907bc762').catch(() => {});
+  await roupas;
   await import('./bonecos3_global.js?v=dd907bc762').catch(err => console.error('o boneco das cenas não carregou:', err));
   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
      abre na cena de cima, como sempre */
   import('./briga3d.js?v=dd907bc762').catch(err => console.error('a briga em 3D não carregou:', err));
-  ligar();
 }
 
 function ligar() {
@@ -91,4 +95,29 @@ function ligar() {
   conferirTela();
 }
 
-montarJogo().catch(err => console.error('o jogo não montou:', err));
+/* O MEDIDOR DE QUADROS (28/12/2026): só com `?quadros=1` no endereço, pra medir a briga num celular de verdade. No canto de cima: os
+   quadros por segundo do último segundo e, da cena que está aberta, a média e o pior segundo (sem os 3 primeiros, que são da carga) */
+function medirQuadros() {
+  const e = document.createElement('div');
+  e.id = 'medidorDeQuadros';
+  e.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none;background:rgba(0,0,0,.75);color:#7dff9a;font:12px/1.3 monospace;padding:3px 6px;white-space:pre';
+  document.body.appendChild(e);
+  let n = 0, de = performance.now(), cena = null, seg = [];
+  const passo = agora => {
+    n++;
+    if (agora - de >= 1000) {
+      const fps = n * 1000 / (agora - de), aberta = document.body.classList.contains('em-cena'), A = TO.diaJogo && TO.diaJogo.arredores, P = TO.diaJogo && TO.diaJogo.ponte;
+      const J = aberta && P && P.J;
+      if (J && cena !== J) { cena = J; seg = []; }
+      if (J) seg.push(fps);
+      const s = seg.slice(3), media = s.length ? s.reduce((a, b) => a + b, 0) / s.length : 0;
+      e.textContent = fps.toFixed(0) + ' q/s' + (J ? '  ' + (A.D.id || 'arredores') + (P.tres ? ' 3D ' + ((TO.jogo3d.briga3d.palco || {}).qualidade || '') : ' 2D') + ', ' + J.discos.length + ' pessoas' : '') +
+        (s.length ? '\nmédia ' + media.toFixed(0) + ', pior ' + Math.min(...s).toFixed(0) + ' em ' + s.length + ' s' : '');
+      n = 0; de = agora;
+    }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
+montarJogo().then(() => { if (/[?&]quadros=1/.test(location.search)) medirQuadros(); }).catch(err => console.error('o jogo não montou:', err));

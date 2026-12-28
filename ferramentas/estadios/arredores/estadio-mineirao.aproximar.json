@@ -1,0 +1,382 @@
+{
+ "nota": "O Mineirão no meio de quatro avenidas (dono, 24/12/2026, \"Encolher a esplanada\"). Os pedaços estão no quadro girado 28° (`eixos`): X' ao longo da Oscar Paschoal e da Rei Pelé, Y' ao longo da Abrahão Caram. A beira de cada pedaço corre na beira de fora da calçada da avenida (a pista de dentro tem 14 m e a calçada 2,6): a Oscar Paschoal em Y' 171,5, a Abrahão Caram em X' 264, a Rei Pelé em Y' -164 (e o fim da curva da Carlos Luz em X' -172), a Carlos Luz pela pista de dentro dela.",
+ "folga": 6.0,
+ "calcada": 2.6,
+ "eixos": 28,
+ "livre_entorno": false,
+ "leva_entorno": true,
+ "linhas": {
+  "carlos luz": [
+   [
+    -380.1,
+    5.2
+   ],
+   [
+    -362.7,
+    -41.8
+   ]
+  ]
+ },
+ "pedacos": [
+  {
+   "nome": "sul",
+   "nota": "o que fica além da Rei Pelé (a mata da UFMG): sobe até a calçada de dentro dela ficar a 6 m das tendas",
+   "poli": [
+    [
+     -172.0,
+     -2000.0
+    ],
+    [
+     264.0,
+     -2000.0
+    ],
+    [
+     264.0,
+     -164.0
+    ],
+    [
+     -172.0,
+     -164.0
+    ]
+   ],
+   "frente": [
+    "Avenida Rei Pelé"
+   ],
+   "rumo": "y+"
+  },
+  {
+   "nome": "norte",
+   "nota": "o que fica além da Oscar Paschoal (o centro esportivo da UFMG): desce",
+   "poli": [
+    [
+     -325.8,
+     171.5
+    ],
+    [
+     264.0,
+     171.5
+    ],
+    [
+     264.0,
+     2000.0
+    ],
+    [
+     -94.8,
+     2000.0
+    ],
+    [
+     -260.9,
+     612.6
+    ],
+    [
+     -264.0,
+     586.5
+    ],
+    [
+     -309.7,
+     276.6
+    ],
+    [
+     -319.5,
+     210.1
+    ],
+    [
+     -320.8,
+     201.6
+    ],
+    [
+     -321.8,
+     195.4
+    ]
+   ],
+   "frente": [
+    "Avenida Coronel Oscar Paschoal"
+   ],
+   "rumo": "y-"
+  },
+  {
+   "nome": "leste",
+   "nota": "o que fica além da Abrahão Caram (o Mineirinho, o posto, o começo do São José): vem pro oeste",
+   "poli": [
+    [
+     264.0,
+     -67.6
+    ],
+    [
+     295.0,
+     -67.6
+    ],
+    [
+     355.8,
+     -87.0
+    ],
+    [
+     380.5,
+     -95.0
+    ],
+    [
+     453.7,
+     -117.2
+    ],
+    [
+     524.9,
+     -140.1
+    ],
+    [
+     2000.0,
+     -614.2
+    ],
+    [
+     2000.0,
+     171.5
+    ],
+    [
+     264.0,
+     171.5
+    ]
+   ],
+   "frente": [
+    "Avenida Antônio Abrahão Caram"
+   ],
+   "rumo": "x-"
+  },
+  {
+   "nome": "oeste",
+   "nota": "o que fica além da Carlos Luz e da curva dela até a Rei Pelé (o estacionamento da visitante): sobe o que o sul subiu e desliza pela Rei Pelé",
+   "poli": [
+    [
+     -2000.0,
+     -2000.0
+    ],
+    [
+     -172.0,
+     -2000.0
+    ],
+    [
+     -172.0,
+     -167.5
+    ],
+    [
+     -189.8,
+     -167.4
+    ],
+    [
+     -205.6,
+     -163.1
+    ],
+    [
+     -233.2,
+     -152.2
+    ],
+    [
+     -255.5,
+     -137.5
+    ],
+    [
+     -272.5,
+     -120.5
+    ],
+    [
+     -307.6,
+     -74.8
+    ],
+    [
+     -319.0,
+     -58.8
+    ],
+    [
+     -331.6,
+     -36.8
+    ],
+    [
+     -338.8,
+     -18.0
+    ],
+    [
+     -341.6,
+     -8.7
+    ],
+    [
+     -343.8,
+     3.2
+    ],
+    [
+     -343.0,
+     18.7
+    ],
+    [
+     -339.9,
+     58.5
+    ],
+    [
+     -338.0,
+     76.8
+    ],
+    [
+     -330.4,
+     132.1
+    ],
+    [
+     -325.1,
+     171.5
+    ],
+    [
+     -2000.0,
+     171.5
+    ]
+   ],
+   "frente": "*",
+   "depois": "sul",
+   "rumo": "x+",
+   "camada": 1
+  },
+  {
+   "nome": "canto norte",
+   "nota": "o cruzamento da Oscar Paschoal com a Abrahão Caram",
+   "poli": [
+    [
+     264.0,
+     171.5
+    ],
+    [
+     2000.0,
+     171.5
+    ],
+    [
+     2000.0,
+     2000.0
+    ],
+    [
+     264.0,
+     2000.0
+    ]
+   ],
+   "frente": "*",
+   "junto": [
+    {
+     "pedaco": "leste",
+     "eixo": "x"
+    },
+    {
+     "pedaco": "norte",
+     "eixo": "y"
+    }
+   ],
+   "camada": 2
+  },
+  {
+   "nome": "canto leste",
+   "nota": "o cruzamento da Abrahão Caram com a Rei Pelé e a quadra do São José inteira: a beira de cima corre 9 m ao norte da Av. das Palmeiras, e os 22 m que ele anda pro norte a mais que o leste caem no terreno vazio de lá",
+   "poli": [
+    [
+     264.0,
+     -2000.0
+    ],
+    [
+     2000.0,
+     -2000.0
+    ],
+    [
+     2000.0,
+     -614.2
+    ],
+    [
+     524.9,
+     -140.1
+    ],
+    [
+     453.7,
+     -117.2
+    ],
+    [
+     380.5,
+     -95.0
+    ],
+    [
+     355.8,
+     -87.0
+    ],
+    [
+     295.0,
+     -67.6
+    ],
+    [
+     264.0,
+     -67.6
+    ]
+   ],
+   "frente": "*",
+   "junto": [
+    {
+     "pedaco": "leste",
+     "eixo": "x"
+    },
+    {
+     "pedaco": "sul",
+     "eixo": "y"
+    }
+   ],
+   "camada": 2
+  },
+  {
+   "nome": "canto oeste",
+   "nota": "o fim da Oscar Paschoal na Carlos Luz",
+   "poli": [
+    [
+     -2000.0,
+     171.5
+    ],
+    [
+     -325.8,
+     171.5
+    ],
+    [
+     -321.8,
+     195.4
+    ],
+    [
+     -320.8,
+     201.6
+    ],
+    [
+     -319.5,
+     210.1
+    ],
+    [
+     -309.7,
+     276.6
+    ],
+    [
+     -264.0,
+     586.5
+    ],
+    [
+     -260.9,
+     612.6
+    ],
+    [
+     -94.8,
+     2000.0
+    ],
+    [
+     -2000.0,
+     2000.0
+    ]
+   ],
+   "frente": "*",
+   "junto": [
+    {
+     "pedaco": "oeste",
+     "linha": "carlos luz"
+    },
+    {
+     "pedaco": "norte",
+     "eixo": "y"
+    }
+   ],
+   "camada": 2
+  }
+ ],
+ "prolongar": [],
+ "fronteiras": []
+}

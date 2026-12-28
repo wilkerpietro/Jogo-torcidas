@@ -13,7 +13,7 @@
    que cada um vira.
    A metade de baixo é mais apagada, que é onde o boneco aparece na frente.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 const LARG = 12.8, ALTO = 3.25, PX = 100;
 const DESENHO = {

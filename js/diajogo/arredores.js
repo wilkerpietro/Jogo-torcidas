@@ -25,11 +25,22 @@ TO.diaJogo.arredores = (function(){
      todo o resto do combate não precisam saber qual está no ar. */
   let D = TO.dados.cenaArredores;
 
-  const W = D.largura, H = D.altura, CEL = D.celula;
-  const COLS = Math.ceil(W/CEL), ROWS = Math.ceil(H/CEL);
+  /* A CENA PODE SER MAIOR QUE A TELA (dono, 14/11/2026: "deixe os estádios
+     maiores em proporção aos bonecos"): o estádio low-poly vem com o dobro
+     do tamanho (3072 × 2048), a mesma célula. Largura, altura e a malha
+     deixam de ser fixas — `redimensionar` troca tudo quando a cena muda,
+     e quem está de fora lê sempre o valor do momento (A.W, A.H). */
+  let W = D.largura, H = D.altura; const CEL = D.celula;
+  let COLS = Math.ceil(W/CEL), ROWS = Math.ceil(H/CEL);
 
   /* 1 = dá pra pisar. 0 = prédio, muro, canteiro, terreno. */
-  const malha = new Uint8Array(COLS*ROWS);
+  let malha = new Uint8Array(COLS*ROWS);
+  function redimensionar(){
+    const w = D.largura || 1536, h = D.altura || 1024;
+    if(w === W && h === H) return;
+    W = w; H = h; COLS = Math.ceil(W/CEL); ROWS = Math.ceil(H/CEL);
+    malha = new Uint8Array(COLS*ROWS); malhaCorpo = new Uint8Array(COLS*ROWS); memoriaLivre = null;
+  }
 
   let imagem=null, imagemOk=false, imagemErro=false;
 
@@ -83,6 +94,7 @@ TO.diaJogo.arredores = (function(){
   function reconstruir(){
     if(D.mascara) decodificarMascara(D.mascara);
     else construirMalhaDosPoligonos();
+    if(D.copias) paredeDasCopias();
     podarIlhas();            // quintal marcado por engano não é rua
     construirMalhaCorpo();   // onde o corpo cabe, base das rotas
     limparCampos();          // a navegação depende da malha
@@ -364,8 +376,9 @@ TO.diaJogo.arredores = (function(){
     // encurralado de verdade
     if(ent.vx!==undefined){ent.vx*=0.2; ent.vy*=0.2;}
     if(!livrePara(ent.x,ent.y,r)){
-      const p=pontoLivreMaisProximo(ent.x,ent.y,r);
-      ent.x=p.x; ent.y=p.y;
+      /* (sai da parede no passo dele: posto de uma vez no chão livre, o boneco "teleportava" uns 2 a 4 m na tela — 23/12/2026) */
+      const p=pontoLivreMaisProximo(ent.x,ent.y,r), qx=p.x-ent.x, qy=p.y-ent.y, qd=hyp(qx,qy), ps=Math.max(1.5, m*1.8);
+      if(qd<=ps){ ent.x=p.x; ent.y=p.y; } else { ent.x+=qx/qd*ps; ent.y+=qy/qd*ps; }
     }
     return false;
   }
@@ -473,7 +486,7 @@ TO.diaJogo.arredores = (function(){
      célula de asfalto onde o disco não cabe, ele fica a vida inteira
      empurrando o meio-fio, apontando pra uma direção impossível.
      Recalculada junto com a malha. */
-  const malhaCorpo=new Uint8Array(COLS*ROWS);
+  let malhaCorpo=new Uint8Array(COLS*ROWS);
   function construirMalhaCorpo(){
     const r=raioMalha(7);
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)
@@ -653,7 +666,9 @@ TO.diaJogo.arredores = (function(){
           x:g.de.x+vx*t, y:g.de.y+vy*t,
           ux:vx/comp, uy:vy/comp,          // direção da grade
           meia, esp:(g.espessura||10)/2,
-          hpMax:1, hp:1, tremor:0          // hp real vem de P.vidaMureta
+          hpMax:1, hp:1, tremor:0,         // hp real vem de P.vidaMureta
+          /* a porta de sala da sede (`cenaDaSede`): a vida é uma fração da grade, e a bomba derruba */
+          porta:!!g.porta, vida:g.vida||1, nome:g.nome||null
         });
       }
     }
@@ -700,10 +715,43 @@ TO.diaJogo.arredores = (function(){
   /* =======================================================
      DESENHO
      ======================================================= */
+  /* O SEGUNDO ÔNIBUS NA FOTO (23/12/2026): `copias` recorta o contorno do ônibus da foto (`poly`) e pinta de novo
+     noutro lugar (`dx`, `dy`, com `vira` de frente pro outro lado); na malha a cópia é parede, igual ao primeiro */
+  const naCopia = q => { const cx = q.poly.reduce((a,p)=>a+p[0],0)/q.poly.length, cy = q.poly.reduce((a,p)=>a+p[1],0)/q.poly.length, k = q.vira ? -1 : 1;
+    return {cx, cy, k, poly:q.poly.map(([x,y])=>[cx+q.dx+(x-cx)*k, cy+q.dy+(y-cy)*k])}; };
+  function comCopias(img){
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.drawImage(img, 0, 0, W, H);
+    for(const q of D.copias){
+      const {cx, cy, k, poly} = naCopia(q), traco = (l, x=0, y=0) => { c.beginPath(); l.forEach((p,i)=>i ? c.lineTo(p[0]+x, p[1]+y) : c.moveTo(p[0]+x, p[1]+y)); c.closePath(); };
+      c.save(); c.filter = 'blur(6px)'; c.fillStyle = 'rgba(0,0,0,.5)'; traco(poly, q.sombra[0], q.sombra[1]); c.fill(); c.restore();
+      c.save(); traco(poly); c.clip(); c.translate(cx+q.dx, cy+q.dy); c.scale(k, k); c.drawImage(img, -cx, -cy, W, H); c.restore();
+    }
+    return cv;
+  }
+  function paredeDasCopias(){
+    for(const q of D.copias){ const l = naCopia(q).poly;
+      for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const x = (c+0.5)*CEL, y = (r+0.5)*CEL; let d = false;
+        for(let i=0,j=l.length-1;i<l.length;j=i++) if((l[i][1]>y) !== (l[j][1]>y) && x < (l[j][0]-l[i][0])*(y-l[i][1])/(l[j][1]-l[i][1])+l[i][0]) d = !d;
+        if(d) malha[r*COLS+c] = 0; } }
+  }
+  /* a emboscada com mais gente do que cabe num ônibus: a mesma foto com dois */
+  const LOTACAO = 45, DOIS_ONIBUS = {
+    'emb-posto':  {copias:[{poly:[[612,712],[622,706],[1012,706],[1024,716],[1024,802],[1012,810],[622,810],[611,800]], dx:0, dy:-366, vira:true, sombra:[-8,14]}],
+                   saidas:[[1000,456,1],[778,456,1]]},
+    'emb-onibus': {copias:[{poly:[[562,460],[574,447],[900,470],[1000,476],[1001,566],[975,574],[800,560],[572,540],[561,530]], dx:474, dy:0, sombra:[14,22]}],
+                   saidas:[[1124,432,-1],[1354,440,-1]]}
+  };
+  function cenaDaEmboscada(id, gente){
+    /* (a cena feita no Blender já tem os dois ônibus: a caravana grande abre as portas do segundo também) */
+    const D3 = TO.dados.cenas[id]; if(D3 && D3.saidas2){ if(!(gente > LOTACAO)) return id; const n3 = id + '-2'; if(!TO.dados.cenas[n3]) TO.dados.cenas[n3] = Object.assign({}, D3, {id:n3, saidas2:null, saidasOnibus:D3.saidasOnibus.concat(D3.saidas2)}); return n3; }
+    const q = DOIS_ONIBUS[id], base = q && TO.dados.cenas[id]; if(!base || !(gente > LOTACAO)) return id;
+    const novo = id + '-2'; if(!TO.dados.cenas[novo]) TO.dados.cenas[novo] = Object.assign({}, base, {id:novo, base:id, copias:q.copias, saidasOnibus:base.saidasOnibus.concat(q.saidas.map(([x,y,dy])=>({x, y, dx:0, dy})))});
+    return novo;
+  }
   function carregarImagem(){
     if(!D.imagem) return;
     imagem=new Image();
-    imagem.onload =()=>{imagemOk=true;};
+    const esta = imagem; imagem.onload =()=>{ if(imagem !== esta) return; if(D.copias) imagem = comCopias(esta); imagemOk=true; };
     imagem.onerror=()=>{imagemErro=true;};
     imagem.src=D.imagem;
   }
@@ -712,12 +760,12 @@ TO.diaJogo.arredores = (function(){
      jogo continua nos arredores. */
   function usarCena(id, estadio){
     /* (os arredores do estádio que tem os quarteirões de verdade modelados entram no lugar da cena genérica) */
-    /* (a variante de um estádio de dois clubes, `<id>@<mandante>`, cai no estádio se não tiver cena própria) */
     const AR = TO.dados.arredoresReais || {}, reais = AR[estadio] || AR[String(estadio || '').split('@')[0]];
     const nova = (id && id !== 'arredores' && TO.dados.cenas)
       ? TO.dados.cenas[id] : (reais || TO.dados.cenaArredores);
     if(!nova || nova === D) { reconstruir(); return D; }
     D = nova;
+    redimensionar();
     imagem = null; imagemOk = false; imagemErro = false;
     if(D.imagem) carregarImagem();
     reconstruir();
@@ -938,7 +986,7 @@ TO.diaJogo.arredores = (function(){
   carregarImagem();
 
   return {
-    get D(){return D;}, W, H, CEL, COLS, ROWS, malha, usarCena,
+    get D(){return D;}, get W(){return W;}, get H(){return H;}, CEL, get COLS(){return COLS;}, get ROWS(){return ROWS;}, get malha(){return malha;}, usarCena,
     reconstruir, construirMalhaDosPoligonos,
     codificarMascara, decodificarMascara,
     caminhavel, cabe, celulaLivre, cabeCorpo, pontoLivreMaisProximo,
@@ -946,7 +994,7 @@ TO.diaJogo.arredores = (function(){
     /* o editor mexe na lista de bocas sem repintar a malha: refazer a
        cena inteira ali jogaria fora o que o pincel acabou de pintar */
     recarregarFugas(){ fugas = fugasDaMao() || soNaBorda(acharFugas()); return fugas; },
-    mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
+    cenaDaEmboscada, mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
     criarCampo, campoDaEntrada, campoDoPonto, limparCampos, celulasDeGrades,
     celulasDeDiscos,
     montarGrades, barrarGrades,
@@ -966,4 +1014,3 @@ TO.diaJogo.arredores = (function(){
     }
   };
 })();
-

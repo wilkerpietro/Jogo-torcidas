@@ -36,8 +36,8 @@ class Quadro:
         q = self.p(x, y); self.K.cilindro(q[0], q[1], z0 + self.oz, r, h, mat, **kw)
     def bloqueia(self, x0, y0, x1, y1, h):
         self.K.bloqueia([self.p(x0, y0)[:2], self.p(x1, y0)[:2], self.p(x1, y1)[:2], self.p(x0, y1)[:2]], h)
-    def texto(self, txt, x, y, z, tam, mat, prof=0.03):
-        q = self.p(x, y, z); self.K.texto(txt, q[0], q[1], q[2], tam, self.ang, mat, prof)
+    def texto(self, txt, x, y, z, tam, mat, prof=0.03, grosso=0.0):
+        q = self.p(x, y, z); self.K.texto(txt, q[0], q[1], q[2], tam, self.ang, mat, prof, grosso)
     def sub(self, x, y):
         """o quadro de um pedaço do lote (começando em x, y deste)"""
         q = self.p(x, y); return Quadro(self.K, q[0], q[1], self.ang, self.oz)
@@ -56,7 +56,7 @@ def materiais_padrao(MAT):
     M['tijolo'] = MAT('tijolo', 'tijolo', (1, 1, 1), 1.2)
     M['bloco'] = MAT('bloco', 'concreto', (0.78, 0.77, 0.74), 1.6)
     M['concreto'] = MAT('concreto', 'concreto', (1, 1, 1), 2.0)
-    M['laje'] = MAT('laje', 'concreto', (0.82, 0.80, 0.76), 2.0)
+    M['laje'] = MAT('laje', 'reboco', (0.47, 0.46, 0.43), 3.0)      # (o concreto da foto saía quase preto visto de cima)
     M['telha'] = MAT('telha', 'telha', (1, 1, 1), 2.0)
     M['fibro'] = MAT('fibro', 'fibro', (1, 1, 1), 2.0)
     M['enrolar'] = MAT('enrolar', 'enrolar', (0.78, 0.80, 0.82), 2.5, rug=0.6)
@@ -94,6 +94,11 @@ def materiais_padrao(MAT):
     M['laranja'] = MAT('laranja', None, (0.92, 0.38, 0.12), rug=0.5)
     M['palha'] = MAT('palha', None, (0.45, 0.48, 0.22))
     M['folha_esc'] = MAT('folha_esc', 'folha', (0.75, 0.85, 0.7), 2.0)
+    # (a palmeira-azul da ilha da rotatória: o leque azul-prateado e cerado — as nervuras em raio são as lâminas claras
+    # da porta de enrolar, com a UV de cada cunha do leque posta na mão; a textura de folha é verde e o fator do glTF
+    # não passa de 1 —; o tronco liso e cinza, no reboco)
+    M['folha_azul'] = MAT('folha_azul', 'enrolar', (0.86, 1.0, 0.98), 1.0, rug=0.55)
+    M['tronco_cinza'] = MAT('tronco_cinza', 'reboco', (0.30, 0.29, 0.27), 2.5)
     M['isopor'] = MAT('isopor', None, (0.95, 0.95, 0.93))
     M['vidro_cl'] = MAT('vidro_cl', None, (0.45, 0.55, 0.6), rug=0.2)
     M['verde'] = MAT('verde', None, (0.16, 0.40, 0.24), rug=0.6)
@@ -134,6 +139,12 @@ def janela(Q, M, x, z, w, h, grade=True, moldura='aluminio', venez=False):
             Q.caixa(xx, -0.09, z, 0.018, 0.018, h, M['ferro'])
         for zz in (z + 0.05, z + h * 0.5, z + h - 0.05):
             Q.caixa(x, -0.09, zz, w, 0.02, 0.025, M['ferro'])
+    # (28/12/2026: aqui e ali, o ar-condicionado do lado ou embaixo da janela; sai do lugar, sem gastar o sorteio da cena)
+    a, b = Q.p(x, 0)[:2]; s = _sorte(a + z * 7.3, b, 100)
+    if s < 8 and w < 1.7: _na_parede(Q, M, 'ar_condicionado', x + w / 2 + .62, z + .10) if s % 2 else _na_parede(Q, M, 'ar_janela', x, z - .62 - 2.05)
+
+def _na_parede(Q, M, nome, x, z):
+    a, b = Q.p(x, 0)[:2]; por_peca(Q.K, M, nome, a, b, Q.ang - math.pi / 2, oz=Q.oz + z, bloqueia=False)
 
 def porta(Q, M, x, w=0.85, h=2.1, mat='madeira'):
     Q.quad((x - w / 2, -0.012, 0.02), (x + w / 2, -0.012, 0.02), (x + w / 2, -0.012, h), (x - w / 2, -0.012, h), M[mat])
@@ -141,6 +152,7 @@ def porta(Q, M, x, w=0.85, h=2.1, mat='madeira'):
     Q.caixa(x - w / 2 - 0.03, -0.03, 0, 0.06, 0.06, h, M['concreto'])
     Q.caixa(x + w / 2 + 0.03, -0.03, 0, 0.06, 0.06, h, M['concreto'])
     Q.caixa(x, -0.25, 0, w + 0.3, 0.5, 0.12, M['concreto'])                     # o degrau
+    a, b = Q.p(x, 0)[:2]; _sorte(a, b, 100) < 30 and _na_parede(Q, M, 'medidor_luz', x - w / 2 - .46, 0)   # (o padrão da luz)
 
 def enrolar(Q, M, x, w, h=2.6, aberta=0.0, mat='enrolar'):
     """porta de enrolar; `aberta` (0–1): o vão escuro embaixo, a lâmina recolhida em cima"""
@@ -385,43 +397,56 @@ def fio(K, M, a, b, flecha=0.6, n=8):
         t = k / n; p = pa.lerp(pb, t); p.z -= flecha * 4 * t * (1 - t)
         K.tubo(ant, p, 0.012, M['fio'], 3); ant = p
 
-def carro(K, M, x, y, rumo, cor, velho=False, oz=0.0):
-    """o carro popular (4,0 × 1,65 m): a caixa de baixo, a cabine de vidro, as rodas, os faróis"""
-    Q = Quadro(K, x, y, rumo, oz)
-    L, Wd = 4.0, 1.65
-    # (no quadro do carro: x ao comprido, y de lado)
-    Q.caixa(0, 0, 0.32, L, Wd, 0.55, cor)
-    Q.caixa(L / 2 - 0.05, 0, 0.3, 0.12, Wd + 0.04, 0.22, M['preto'])               # para-choques
-    Q.caixa(-L / 2 + 0.05, 0, 0.3, 0.12, Wd + 0.04, 0.22, M['preto'])
-    # a cabine: trapézio de vidro com o teto da cor
-    z0, z1 = 0.87, 1.38
-    b = [(-1.25, -Wd / 2 + 0.05), (0.75, -Wd / 2 + 0.05), (0.75, Wd / 2 - 0.05), (-1.25, Wd / 2 - 0.05)]
-    t = [(-0.95, -Wd / 2 + 0.18), (0.2, -Wd / 2 + 0.18), (0.2, Wd / 2 - 0.18), (-0.95, Wd / 2 - 0.18)]
-    for k in range(4):
-        j = (k + 1) % 4
-        Q.quad((*b[k], z0), (*b[j], z0), (*t[j], z1), (*t[k], z1), M['vidro'])
-    Q.quad(*[(*p, z1) for p in t], cor)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c = Q.p(sx * 1.3, sy * (Wd / 2 - 0.02))
-            d = Q.p(sx * 1.3, sy * (Wd / 2 + 0.2))
-            K.tubo((c[0], c[1], c[2] + 0.3), (d[0], d[1], d[2] + 0.3), 0.3, M['pneu'], 8)
-    for sy in (-0.55, 0.55):
-        Q.caixa(L / 2 + 0.005, sy, 0.62, 0.02, 0.32, 0.14, M['farol'])
-        Q.caixa(-L / 2 - 0.005, sy, 0.62, 0.02, 0.3, 0.12, M['lanterna'])
-    pts = [Q.p(-L / 2, -Wd / 2)[:2], Q.p(L / 2, -Wd / 2)[:2], Q.p(L / 2, Wd / 2)[:2], Q.p(-L / 2, Wd / 2)[:2]]
-    K.bloqueia(pts, 1.4)
+# ---- OS VEÍCULOS (25/12/2026): os da oficina (ferramentas/modelos), no lugar da caixa com rodas ----
+CARROS_NOVOS = ['hatch_popular', 'hatch', 'seda_popular', 'seda', 'suv', 'perua', 'picape_pequena', 'minivan', 'hatch_popular', 'hatch']
+CARROS_VELHOS = ['hatch_velho', 'hatch_popular', 'besouro', 'perua', 'kombi', 'picape_pequena', 'hatch_velho']
+_NA_CENA = {'borracha': 'escuro', 'fresta': 'escuro', 'plastico': 'preto', 'banco': 'preto', 'cromo': 'aluminio', 'metal': 'aluminio', 'espelho': 'aluminio', 'motor': 'ferro', 'plastico_cz': 'ferro_br', 'lataria3': 'vermelho', 'luz_br': 'letreiro_luz', 'azul': 'lona_az'}
+def por_peca(K, M, nome, x, y, rumo, cor=None, cor2=None, oz=0.0, bloqueia=True, esc=None, fuste=0):
+    """qualquer peça do catálogo da oficina; `cor` e `cor2`: os materiais das duas tintas"""
+    import sys, os
+    pasta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'modelos')
+    if pasta not in sys.path: sys.path.append(pasta)
+    import catalogo, materiais
+    d = catalogo.fazer(nome); MAT = K.MAT
+    if esc: e, ez = esc; d = {**d, 'v': [(a * e, b * e, h * ez) for a, b, h in d['v']], 'altura': d['altura'] * ez}   # (`esc`: a planta e a altura; o tronco bloqueia o mesmo)
+    if fuste: d = _podada(d, fuste)
+    prontas = catalogo.CORES_DE.get(nome, (None, None))
+    lin = lambda h: tuple((lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
+    def novo(chave, m, hexa=None):
+        s = materiais.MATERIAIS[m]; return MAT(chave, None, lin(hexa or s['cor']), rug=s['asp'], metal=s.get('met', 0), luz=(*lin(s['luz']), s['forca']) if s.get('luz') else None)
+    def gasta(m, base):
+        """o material com o desgaste, na cor `base` (linear)"""
+        s = materiais.MATERIAIS[m]; tx = 'gasta_' + s['tex']
+        if tx not in MAT.T: MAT.T[tx] = B.textura_gasta(s['tex'])
+        c = (1, 1, 1) if s.get('propria') else tuple(min(1, a / b) for a, b in zip(base, s['media'])); return MAT('g_%s_%s' % (s['tex'], '_'.join('%03d' % round(v * 255) for v in c)) + ('' if s.get('met', 0) < .3 else '_m'), tx, c, 1.0, rug=max(.45, s['asp']), metal=min(.5, s.get('met', 0)))
+    d = {**d, 'gastas': [n for n in d['mats'] if materiais.MATERIAIS[n].get('tex')]}
+    def mapa(m):
+        if m in d['gastas']:
+            t = materiais.MATERIAIS[m].get('tinta'); dado = (cor if t == 1 else cor2) if t else None; h = (prontas[0] if t == 1 else prontas[1]) if t else None
+            if dado is None: return gasta(m, lin(h or materiais.MATERIAIS[m]['cor']))
+            nt = MAT.lista[dado].node_tree.nodes['Principled BSDF'].inputs['Base Color']; return dado if nt.links else gasta(m, tuple(nt.default_value)[:3])
+        t = materiais.MATERIAIS[m].get('tinta')
+        if t:                                               # (as duas tintas: a pedida, a de fábrica ou a do material)
+            c, h = (cor, prontas[0]) if t == 1 else (cor2, prontas[1]); h = h or materiais.MATERIAIS[m]['cor']
+            return c if c is not None else novo(m.rstrip('2') + '_' + h[1:], m, h)
+        if m in ('pecas', 'copa', 'malha', 'led'):
+            if 'pecas' not in MAT.T: MAT.T['pecas'] = B.folha_de_pecas()
+            return MAT(m, 'pecas', (1, 1, 1), None, rug=0.4 if m == 'pecas' else 0.85, alfa=True)
+        k = _NA_CENA.get(m, m)
+        return M[k] if isinstance(M.get(k), int) and k != 'vidro' else novo('p_' + m, m)
+    K.peca(d, x, y, rumo, oz, mapa)
+    if bloqueia:
+        c, s = math.cos(rumo), math.sin(rumo)
+        for pol in d['pegada']: K.bloqueia([(x + a * c - b * s, y + a * s + b * c) for a, b in pol], d['altura'])
 
-def moto(K, M, x, y, rumo, cor, oz=0.0):
-    Q = Quadro(K, x, y, rumo, oz)
-    for sx in (-0.65, 0.65):
-        a = Q.p(sx, -0.05, 0.32); b = Q.p(sx, 0.05, 0.32)
-        K.tubo(a, b, 0.3, M['pneu'], 8)
-    Q.caixa(0, 0, 0.45, 1.1, 0.3, 0.35, cor)
-    Q.caixa(-0.15, 0, 0.8, 0.7, 0.28, 0.1, M['preto'])
-    Q.tubo((0.6, 0, 0.4), (0.45, 0, 1.05), 0.03, M['aluminio'])
-    Q.caixa(0.45, 0, 1.0, 0.08, 0.7, 0.05, M['preto'])
-    K.bloqueia([Q.p(-0.9, -0.3)[:2], Q.p(0.9, -0.3)[:2], Q.p(0.9, 0.3)[:2], Q.p(-0.9, 0.3)[:2]], 1.1)
+def _sorte(x, y, n): return int(abs(math.sin(x * 12.9898 + y * 78.233)) * 43758.5453) % n
+def carro(K, M, x, y, rumo, cor, velho=False, oz=0.0, nome=None):
+    """um carro parado: a carroceria sai do lugar (a mesma rua dá sempre os mesmos carros), ou diga o `nome`"""
+    l = CARROS_VELHOS if velho or _sorte(y, x, 4) == 0 else CARROS_NOVOS
+    por_peca(K, M, nome or l[_sorte(x, y, len(l))], x, y, rumo, cor, M['branco'], oz)
+
+def moto(K, M, x, y, rumo, cor, oz=0.0, nome=None):
+    por_peca(K, M, nome or ('moto', 'motoneta', 'moto', 'moto_entrega')[_sorte(x, y, 4)], x, y, rumo, cor, M['preto'], oz)
 
 def copa(K, M, cx, cy, cz, rr, rnd, n=12, achatar=0.82):
     """A COPA DO VISUAL NOVO: um miolo escuro e menor (pra não ver através) e cartões de folhagem recortada espalhados
@@ -447,39 +472,31 @@ def copa(K, M, cx, cy, cz, rr, rnd, n=12, achatar=0.82):
         K.face(pts, M['folhagem'], uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def arvore(K, M, x, y, h=5.0, r=2.0):
-    import bmesh
-    from mathutils import Matrix
-    K.cilindro(x, y, 0, 0.14, h * 0.6, M['tronco'], lados=6, r2=0.09)
-    if 'folhagem' in M:
-        rnd = random.Random(int(x * 31 + y * 17))
-        for (dx, dy, dz, rr) in ((0, 0, h * 0.75, r), (r * 0.45, -r * 0.3, h * 0.9, r * 0.7), (-r * 0.4, r * 0.35, h * 0.62, r * 0.65)):
-            copa(K, M, x + dx, y + dy, dz, rr, rnd, n=9)
-    for (dx, dy, dz, rr) in (() if 'folhagem' in M else ((0, 0, h * 0.75, r), (r * 0.45, -r * 0.3, h * 0.9, r * 0.7), (-r * 0.4, r * 0.35, h * 0.62, r * 0.65))):
-        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr, matrix=Matrix.Translation((x + dx, y + dy, dz)) @ Matrix.Diagonal((1, 1, 0.8, 1)))
-        fs = set()
-        for v in res['verts']:
-            v.co.x += (random.random() - 0.5) * rr * 0.25; v.co.y += (random.random() - 0.5) * rr * 0.25
-            fs.update(v.link_faces)
-        for f in fs: f.material_index = M['folha']
-    # (o canteiro de terra em volta)
+# AS ÁRVORES (28/12/2026): as da oficina (ferramentas/modelos/arvores.py) no tamanho que a cena pede. A espécie sai do lugar: a mesma rua dá
+# sempre as mesmas árvores. O sorteio `rnd` da cena anda o mesmo tanto que andava com as antigas, pra nada mais mudar de lugar.
+DE_RUA = ['oiti', 'oiti', 'castanhola', 'oiti', 'arvore_magra', 'ipe_amarelo', 'oiti', 'castanhola', 'ipe_rosa', 'arvore_magra']
+DE_PRACA = ['mangueira', 'castanhola', 'mangueira', 'flamboyant', 'mangueira', 'oiti', 'flamboyant', 'castanhola']
+_COPA = {'oiti': (6.7, 2.9), 'castanhola': (7.7, 4.5), 'arvore_magra': (5.5, 2.4), 'arvore_quintal': (5.6, 2.6), 'ipe_amarelo': (8.3, 3.2), 'ipe_rosa': (8.5, 3.4), 'mangueira': (9.9, 5.6), 'flamboyant': (7.7, 5.7)}   # (altura e raio da copa, como saem da oficina)
+CAMERA = 4.3                                                # (a câmera da briga anda a 3,95 m do chão: a copa começa acima dela, senão a folha tampa o jogador)
+def _podada(d, z0):
+    """a árvore de fuste limpo: a copa que desce abaixo de `z0` sobe até lá, e o tronco estica junto"""
+    k = d['mats'].index('copa'); zs = [d['v'][i][2] for f, m in zip(d['f'], d['m']) if m == k for i in f]; a, b = min(zs), max(zs)
+    if a >= z0: return d
+    q = max(.7, (b - z0) / (b - a)); return {**d, 'v': [(x, y, z * z0 / a if z < a else z0 + (z - a) * q) for x, y, z in d['v']]}
+def _plantada(K, M, nome, x, y, h, r):
+    H, R = _COPA[nome]; ez = h / H; e = min(1.35 * ez, max(.72 * ez, r / R)); por_peca(K, M, nome, x, y, _sorte(x, y, 628) / 100, bloqueia=False, esc=(e, ez), fuste=0 if nome == 'arvore_quintal' else CAMERA)
+def _gasta(rnd, n):
+    for _ in range(n): rnd.random()
+def arvore(K, M, x, y, h=5.0, r=2.0, quintal=False):
+    """a árvore de calçada: `h` é a altura pedida e `r` o raio do miolo da copa (a copa toda passa dele um terço); `quintal`: a leve, de quem
+    fica atrás do muro"""
+    _plantada(K, M, 'arvore_quintal' if quintal else DE_RUA[_sorte(x, y, len(DE_RUA))] if h > 4.2 else 'arvore_magra', x, y, h * 1.12, r * 1.4)
     K.quad((x - 0.5, y - 0.5, 0.125), (x + 0.5, y - 0.5, 0.125), (x + 0.5, y + 0.5, 0.125), (x - 0.5, y + 0.5, 0.125), M['terra'])
     K.bloqueia([(x - 0.35, y - 0.35), (x + 0.35, y - 0.35), (x + 0.35, y + 0.35), (x - 0.35, y + 0.35)], h)
 
-def lixeira(K, M, x, y):
-    K.cilindro(x, y, 0, 0.05, 0.9, M['ferro'], lados=4)
-    K.cilindro(x, y, 0.55, 0.25, 0.45, M['plastico_am'], lados=8, r2=0.27)
+def lixeira(K, M, x, y): por_peca(K, M, 'lixeira', x, y, _sorte(x, y, 628) / 100, oz=piso_em(K, x, y))
 
-def sacos_de_lixo(K, M, x, y, n=4):
-    import bmesh
-    from mathutils import Matrix
-    for k in range(n):
-        dx, dy = (random.random() - 0.5) * 1.0, (random.random() - 0.5) * 0.7
-        rr = 0.28 + random.random() * 0.12
-        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr, matrix=Matrix.Translation((x + dx, y + dy, rr * 0.7)) @ Matrix.Diagonal((1, 1, 0.75, 1)))
-        for v in res['verts']:
-            for f in v.link_faces: f.material_index = M['lixo']
-    K.bloqueia([(x - 0.6, y - 0.45), (x + 0.6, y - 0.45), (x + 0.6, y + 0.45), (x - 0.6, y + 0.45)], 0.7)
+def sacos_de_lixo(K, M, x, y, n=4): por_peca(K, M, 'sacos_lixo', x, y, _sorte(x, y, 628) / 100, oz=piso_em(K, x, y))
 
 def entulho(K, M, x, y, rnd):
     for k in range(9):
@@ -488,29 +505,11 @@ def entulho(K, M, x, y, rnd):
     K.bloqueia([(x - 0.9, y - 0.6), (x + 0.9, y - 0.6), (x + 0.9, y + 0.6), (x - 0.9, y + 0.6)], 0.6)
 
 def mesa_de_bar(K, M, x, y, rnd, cadeiras=3):
-    """a mesa de plástico com as cadeiras e as garrafas"""
-    mat = rnd.choice([M['plastico_br'], M['plastico_vm'], M['plastico_am']])
-    K.caixa(x, y, 0.68, 0.7, 0.7, 0.04, mat)
-    for sx in (-0.3, 0.3):
-        for sy in (-0.3, 0.3): K.caixa(x + sx, y + sy, 0, 0.04, 0.04, 0.68, mat)
-    for k in range(3):
-        K.cilindro(x + (k - 1) * 0.15, y + 0.05 * k, 0.72, 0.035, 0.28, M['vidro'] if k else M['lona_vd'], lados=6)
-    for k in range(cadeiras):
-        a = k * 2 * math.pi / cadeiras + rnd.random() * 0.5
-        cx, cy = x + math.cos(a) * 0.65, y + math.sin(a) * 0.65
-        K.caixa(cx, cy, 0.42, 0.45, 0.45, 0.04, mat, rot=a + math.pi / 2)
-        bx, by = x + math.cos(a) * 0.86, y + math.sin(a) * 0.86
-        K.caixa(bx, by, 0.42, 0.45, 0.04, 0.45, mat, rot=a + math.pi / 2)
-        for s in (-0.18, 0.18):
-            for t in (-0.18, 0.18):
-                c, sn = math.cos(a), math.sin(a)
-                K.caixa(cx + c * t - sn * s, cy + sn * t + c * s, 0, 0.035, 0.035, 0.42, mat)
+    """a mesa de plástico com as cadeiras, as garrafas e os copos (ferramentas/modelos/porta.py)"""
+    por_peca(K, M, 'mesa_bar', x, y, rnd.random() * 2 * math.pi, rnd.choice([M['plastico_br'], M['plastico_vm'], M['plastico_am']]), oz=piso_em(K, x, y), bloqueia=False)
     K.bloqueia([(x - 0.9, y - 0.9), (x + 0.9, y - 0.9), (x + 0.9, y + 0.9), (x - 0.9, y + 0.9)], 0.9)
 
-def engradados(K, M, x, y, n=3):
-    for k in range(n):
-        K.caixa(x, y, 0.3 * k, 0.5, 0.35, 0.29, M['plastico_vm'] if k % 2 else M['plastico_am'])
-    K.bloqueia([(x - 0.3, y - 0.2), (x + 0.3, y - 0.2), (x + 0.3, y + 0.2), (x - 0.3, y + 0.2)], 0.3 * n)
+def engradados(K, M, x, y, n=3): por_peca(K, M, 'engradados', x, y, _sorte(x, y, 60) / 100 - .3, oz=piso_em(K, x, y))
 
 def toldo(Q, M, x, w, z, fundo=1.3, mat='lona_az'):
     Q.quad((x - w / 2, 0, z), (x + w / 2, 0, z), (x + w / 2, -fundo, z - 0.5), (x - w / 2, -fundo, z - 0.5), M[mat])
@@ -521,11 +520,7 @@ def placa_de_rua(K, M, x, y, nome, rumo=0.0):
     K.caixa(x, y, 2.55, 0.9, 0.03, 0.25, M['lona_az'], rot=rumo)
     K.texto(nome, x + math.sin(rumo) * 0.02, y - math.cos(rumo) * 0.02, 2.675, 0.13, rumo, M['branco'], 0.005)
 
-def orelhao(K, M, x, y, rumo=0.0):
-    K.cilindro(x, y, 0, 0.05, 1.5, M['ferro'], lados=4)
-    K.cilindro(x, y, 1.3, 0.45, 1.0, M['lona_az'], lados=8, r2=0.38)
-    K.bloqueia([(x - 0.35, y - 0.35), (x + 0.35, y - 0.35), (x + 0.35, y + 0.35), (x - 0.35, y + 0.35)], 2.3)
-
+def orelhao(K, M, x, y, rumo=0.0): por_peca(K, M, 'orelhao', x, y, rumo, M['lona_az'], oz=piso_em(K, x, y))
 
 # ---------------------------------------------------------------------
 # a avenida (a pista do dia de jogo, 22/12/2026)
@@ -547,23 +542,9 @@ def poste_led(K, M, x, y, rumos, h=11.0):
     K.bloqueia([(x - 0.3, y - 0.3), (x + 0.3, y - 0.3), (x + 0.3, y + 0.3), (x - 0.3, y + 0.3)], h)
 
 def palmeira(K, M, x, y, rnd, h=None):
-    """o coqueiro do canteiro: o tronco fino que entorta, a coroa de folhas caídas"""
-    h = h or rnd.uniform(6.5, 9.0)
-    ix, iy = rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6)
-    ant = (x, y, 0.0)
-    for k in range(1, 7):
-        t = k / 6
-        p = (x + ix * t * t, y + iy * t * t, h * t)
-        K.tubo(ant, p, 0.16 - 0.05 * t, M['tronco'], 6); ant = p
-    cx, cy, cz = ant
-    for k in range(9):
-        a = k * 2 * math.pi / 9 + rnd.random() * 0.3
-        ux, uy = math.cos(a), math.sin(a); L = rnd.uniform(2.6, 3.4)
-        vx, vy = -uy * 0.35, ux * 0.35
-        meio = (cx + ux * L * 0.5, cy + uy * L * 0.5, cz + 0.5)
-        ponta = (cx + ux * L, cy + uy * L, cz - 1.2)
-        K.quad((cx, cy, cz), (meio[0] + vx, meio[1] + vy, meio[2]), (meio[0], meio[1], meio[2] + 0.05), (meio[0] - vx, meio[1] - vy, meio[2]), M['folha_esc'])
-        K.quad((meio[0] - vx, meio[1] - vy, meio[2]), (meio[0], meio[1], meio[2] + 0.05), (meio[0] + vx, meio[1] + vy, meio[2]), ponta, M['folha_esc'])
+    """o coqueiro: o anão, o comum ou o alto, conforme a altura"""
+    h = h or rnd.uniform(6.5, 9.0); _gasta(rnd, 20); nome, H = ('coqueiro_anao', 5.2) if h < 5 else ('coqueiro', 9.6) if h < 10.5 else ('coqueiro_alto', 14.2); ez = (h + 1.4) / H
+    por_peca(K, M, nome, x, y, _sorte(x, y, 628) / 100, bloqueia=False, esc=(min(1.1, max(.85, ez)), ez))
     K.bloqueia([(x - 0.3, y - 0.3), (x + 0.3, y - 0.3), (x + 0.3, y + 0.3), (x - 0.3, y + 0.3)], h)
 
 def galpao(Q, M, w, d, cor, rnd, nome=None):
@@ -602,21 +583,13 @@ def abrigo_onibus(K, M, x, y, rumo):
     for sx in (-1.0, 1.0): Q.caixa(sx, 0.5, 0, 0.06, 0.3, 0.42, M['ferro'])
     K.bloqueia([Q.p(-1.5, 0.3)[:2], Q.p(1.5, 0.3)[:2], Q.p(1.5, 0.8)[:2], Q.p(-1.5, 0.8)[:2]], 2.6)
 
-def ambulante(K, M, x, y, rnd):
-    """o ambulante do dia de jogo: o guarda-sol, o isopor, a caixa de bebida e a cadeira"""
-    K.cilindro(x, y, 0, 0.025, 2.1, M['ferro'], lados=4)
-    cores = rnd.sample([M['plastico_vm'], M['plastico_am'], M['lona_az'], M['branco'], M['lona_vd']], 2)
-    n = 8; r = 1.1
-    for k in range(n):
-        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
-        K.face([(x, y, 2.35), (x + r * math.cos(a0), y + r * math.sin(a0), 1.95), (x + r * math.cos(a1), y + r * math.sin(a1), 1.95)], cores[k % 2])
-    K.caixa(x + 0.5, y + 0.2, 0, 0.7, 0.45, 0.5, M['isopor'])
-    K.caixa(x + 0.5, y + 0.2, 0.5, 0.74, 0.49, 0.05, M['lona_az'])
-    engradados(K, M, x - 0.5, y + 0.3, 2)
-    K.caixa(x - 0.3, y - 0.5, 0.42, 0.42, 0.42, 0.04, M['plastico_br'])
-    K.caixa(x - 0.3, y - 0.3, 0.42, 0.42, 0.04, 0.42, M['plastico_br'])
-    K.bloqueia([(x - 0.9, y - 0.8), (x + 0.9, y - 0.8), (x + 0.9, y + 0.6), (x - 0.9, y + 0.6)], 1.0)
+def ambulante(K, M, x, y, rnd, rumo=None, nome=None, cor=None, cor2=None):
+    """o ponto de venda do dia de jogo (ferramentas/modelos/porta.py): espetinho, cerveja, lanche, pipoca, camisa"""
+    por_peca(K, M, nome or ('cerveja', 'espetinho', 'lanche', 'cerveja', 'pipoca')[_sorte(x, y, 5)], x, y, rnd.choice((0.0, math.pi / 2, -math.pi / 2, math.pi)) if rumo is None else rumo, cor, cor2, piso_em(K, x, y))
 
+def piso_em(K, x, y):
+    """a altura do chão já posto naquele ponto (a calçada, o canteiro)"""
+    return max([h for pts, h in K.pisos if B._dentro(x, y, pts)] or [0.0])
 
 # ---------------------------------------------------------------------
 # a praça de bairro (22/12/2026)
@@ -694,72 +667,107 @@ def arbusto_florido(K, M, x, y, r=1.2, h=2.2):
     K.bloqueia([(x - r * 0.6, y - r * 0.6), (x + r * 0.6, y - r * 0.6), (x + r * 0.6, y + r * 0.6), (x - r * 0.6, y + r * 0.6)], h)
 
 def arvore_grande(K, M, x, y, rnd):
-    """a castanhola / a mangueira da praça: o tronco grosso que abre em galhos, a copa larga"""
-    import bmesh
-    from mathutils import Matrix
-    h = rnd.uniform(6.0, 8.5); r = rnd.uniform(2.6, 3.5)
-    K.cilindro(x, y, 0, 0.32, h * 0.45, M['tronco'], lados=7, r2=0.24)
-    for k in range(3):
-        a = k * 2.1 + rnd.random()
-        K.tubo((x, y, h * 0.42), (x + math.cos(a) * r * 0.45, y + math.sin(a) * r * 0.45, h * 0.72), 0.13, M['tronco'], 5)
-    for k in range(6):
-        a = k * 1.25 + rnd.random(); d = r * (0.15 if k == 0 else 0.5)
-        rr = r * rnd.uniform(0.6, 0.8)
-        if 'folhagem' in M:
-            copa(K, M, x + math.cos(a) * d, y + math.sin(a) * d, h * rnd.uniform(0.75, 0.98), rr, rnd, n=11); continue
-        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr,
-                                         matrix=Matrix.Translation((x + math.cos(a) * d, y + math.sin(a) * d, h * rnd.uniform(0.75, 0.98))) @ Matrix.Diagonal((1, 1, 0.82, 1)))
-        fs = set()
-        for v in res['verts']: fs.update(v.link_faces)
-        for f in fs: f.material_index = M['folha']
+    """a árvore de praça: a mangueira, a castanhola, o flamboyant"""
+    h = rnd.uniform(6.0, 8.5); r = rnd.uniform(2.6, 3.5); _gasta(rnd, 285); _plantada(K, M, DE_PRACA[_sorte(x, y, len(DE_PRACA))], x, y, h * 1.15, r * 1.5)
     K.bloqueia([(x - 0.45, y - 0.45), (x + 0.45, y - 0.45), (x + 0.45, y + 0.45), (x - 0.45, y + 0.45)], h)
 
 def quiosque(K, M, x, y, rot, cor, nome='LANCHES'):
-    """o quiosque de lanche da praça: o balcão, a cobertura de telha, o letreiro"""
-    Q = Quadro(K, x, y, rot)
-    Q.caixa(0, 0, 0, 3.0, 2.4, 1.05, cor, mats={'topo': M['branco']})
-    Q.caixa(0, 0.6, 1.05, 3.0, 1.2, 1.4, cor)
-    for sx in (-1.4, 1.4): Q.caixa(sx, -1.0, 1.05, 0.1, 0.1, 1.4, M['madeira'])
-    Q.quad((-1.9, -1.7, 2.6), (1.9, -1.7, 2.6), (1.9, 1.6, 2.95), (-1.9, 1.6, 2.95), M['telha'])
-    Q.quad((1.9, 1.6, 2.95), (-1.9, 1.6, 2.95), (-1.9, 1.6, 2.45), (1.9, 1.6, 2.45), cor)
-    Q.texto(nome, 0, -1.72, 2.45, 0.28, M['vermelho'], 0.03)
-    for k in range(2): mesa_de_bar(K, M, *Q.p(-1.2 + 2.4 * k, -3.0)[:2], random.Random(k + int(x)))
-    K.bloqueia([Q.p(-1.6, -1.3)[:2], Q.p(1.6, -1.3)[:2], Q.p(1.6, 1.3)[:2], Q.p(-1.6, 1.3)[:2]], 3.0)
+    """o quiosque da praça (ferramentas/modelos/mobilia.py), com o nome dele na testeira e duas mesas na frente"""
+    z = piso_em(K, x, y); por_peca(K, M, 'quiosque', x, y, rot - math.pi / 2, cor, oz=z); Q = Quadro(K, x, y, rot, z); Q.texto(nome, 0, -2.04, 2.43, 0.26, M['vermelho'], 0.02)
+    for k in range(2): mesa_de_bar(K, M, *Q.p(-1.2 + 2.4 * k, -3.6)[:2], random.Random(k + int(x)))
 
-def academia(K, M, x, y, rot):
-    """a academia ao ar livre: os aparelhos de cano amarelo e azul"""
-    Q = Quadro(K, x, y, rot)
-    for k, (dx, dy) in enumerate(((-3, 0), (0, 0), (3, 0), (-1.5, 2.5), (1.5, 2.5))):
-        cor = M['amarelo'] if k % 2 else M['lona_az']
-        Q.tubo((dx - 0.4, dy, 0), (dx - 0.4, dy, 1.5), 0.05, cor, 6)
-        Q.tubo((dx + 0.4, dy, 0), (dx + 0.4, dy, 1.5), 0.05, cor, 6)
-        Q.tubo((dx - 0.4, dy, 1.5), (dx + 0.4, dy, 1.5), 0.05, cor, 6)
-        Q.tubo((dx, dy, 1.5), (dx, dy - 0.5, 0.6), 0.04, M['ferro'], 4)
-        Q.caixa(dx, dy - 0.5, 0.45, 0.5, 0.35, 0.05, M['ferro'])
-    K.bloqueia([Q.p(-3.6, -0.8)[:2], Q.p(3.6, -0.8)[:2], Q.p(3.6, 2.9)[:2], Q.p(-3.6, 2.9)[:2]], 1.6)
+def academia(K, M, x, y, rot): por_peca(K, M, 'academia', x, y, rot - math.pi / 2, oz=piso_em(K, x, y))
 
-def parquinho(K, M, x, y, rot):
-    """o parquinho: o escorregador, o balanço e a gangorra, na areia"""
-    Q = Quadro(K, x, y, rot)
-    Q.quad((-4, -3, 0.02), (4, -3, 0.02), (4, 3, 0.02), (-4, 3, 0.02), M['terra'])
-    for sx in (-2.8, -2.0): Q.tubo((sx, -1.5, 0), (sx, -1.5, 1.8), 0.05, M['vermelho'], 6); Q.tubo((sx, -0.8, 0), (sx, -0.8, 1.8), 0.05, M['vermelho'], 6)
-    Q.caixa(-2.4, -1.15, 1.8, 1.0, 0.9, 0.08, M['madeira'])
-    Q.quad((-2.0, -1.5, 1.8), (-2.0, -0.8, 1.8), (0.6, -0.8, 0.3), (0.6, -1.5, 0.3), M['amarelo'])
-    for sx in (1.0, 3.6): Q.tubo((sx, 1.4, 0), (sx, 1.0, 2.4), 0.05, M['lona_az'], 6); Q.tubo((sx, 0.6, 0), (sx, 1.0, 2.4), 0.05, M['lona_az'], 6)
-    Q.tubo((1.0, 1.0, 2.4), (3.6, 1.0, 2.4), 0.05, M['lona_az'], 6)
-    for sx in (1.7, 2.9):
-        Q.tubo((sx - 0.2, 1.0, 2.4), (sx - 0.2, 1.0, 0.5), 0.01, M['ferro'], 3); Q.tubo((sx + 0.2, 1.0, 2.4), (sx + 0.2, 1.0, 0.5), 0.01, M['ferro'], 3)
-        Q.caixa(sx, 1.0, 0.45, 0.5, 0.2, 0.04, M['preto'])
-    K.bloqueia([Q.p(-3.2, -1.8)[:2], Q.p(0.8, -1.8)[:2], Q.p(0.8, -0.5)[:2], Q.p(-3.2, -0.5)[:2]], 2.0)
-    K.bloqueia([Q.p(0.8, 0.4)[:2], Q.p(3.8, 0.4)[:2], Q.p(3.8, 1.6)[:2], Q.p(0.8, 1.6)[:2]], 2.4)
+def parquinho(K, M, x, y, rot): K.vetados.append((x - 4.6, x + 4.6, -y - 4.6, -y + 4.6)); por_peca(K, M, 'parquinho', x, y, rot - math.pi / 2, oz=piso_em(K, x, y))
 
-def trailer_lanche(K, M, x, y, rot):
-    """o trailer amarelo de lanche (a kombi parada da foto), com o toldo aberto"""
-    Q = Quadro(K, x, y, rot)
-    Q.caixa(0, 0, 0.45, 4.2, 2.0, 2.0, M['amarelo'])
-    Q.quad((-1.5, -1.01, 1.3), (1.5, -1.01, 1.3), (1.5, -1.01, 2.1), (-1.5, -1.01, 2.1), M['escuro'])
-    Q.quad((-1.7, -1.0, 2.35), (1.7, -1.0, 2.35), (1.7, -2.2, 2.0), (-1.7, -2.2, 2.0), M['lona_vm'])
-    for sx in (-1.5, 1.5):
-        for sy in (-0.7, 0.7): Q.cilindro(sx, sy, 0, 0.3, 0.45, M['pneu'], lados=8)
-    Q.texto('LANCHES', 0, -1.03, 2.25, 0.25, M['vermelho'], 0.02)
-    K.bloqueia([Q.p(-2.2, -1.1)[:2], Q.p(2.2, -1.1)[:2], Q.p(2.2, 1.1)[:2], Q.p(-2.2, 1.1)[:2]], 2.5)
+def trailer_lanche(K, M, x, y, rot): por_peca(K, M, 'trailer', x, y, rot - math.pi / 2, M['amarelo'], M['branco'], piso_em(K, x, y))
+
+# ---------------------------------------------------------------------
+# a ilha da rotatória do Castelão (22/12/2026)
+# ---------------------------------------------------------------------
+def palmeira_azul(K, M, x, y, rnd, h=None):
+    """A PALMEIRA-AZUL (a palmeira-de-bismarck, Bismarckia nobilis) da ilha da rotatória: no Street View, as copas
+    grandes e prateadas atrás da mureta; no satélite e no drone, as estrelas branco-azuladas de 5 a 7 m. O tronco reto,
+    grosso e cinza (o pé alargado, a bota das bases das folhas velhas embaixo da copa); a copa redonda de 18 a 28 folhas
+    em leque, cada uma um meio-círculo pregueado (8 triângulos: as pregas em ziguezague, a dobra do meio, a borda
+    serrilhada) na ponta de um pecíolo de 1,5 m, saindo do alto do tronco pra todo lado — as de cima em pé, as do meio
+    deitadas, as de baixo caídas. Até ~330 triângulos"""
+    h = h or rnd.uniform(3.0, 6.0)
+    esc = 0.9 + 0.06 * (h - 3.0)                   # (a mais alta é a mais velha: a folha maior)
+    r = rnd.uniform(0.35, 0.45)
+    mt, mf = M['tronco_cinza'], M['folha_azul']
+    zb = h - 0.8                                   # (onde começa a bota)
+    K.cilindro(x, y, 0, r * 1.25, 0.3, mt, lados=7, r2=r, topo=False)
+    K.cilindro(x, y, 0.3, r, zb - 0.3, mt, lados=7, r2=r * 0.94, topo=False)
+    K.cilindro(x, y, zb, r * 1.12, h + 0.25 - zb, mt, lados=7, r2=r * 0.7)
+    n = max(18, min(28, int(round(17 + 3.0 * (h - 3.0) + rnd.uniform(0, 3)))))
+    topo = h
+    for k in range(n):
+        t = (k + 0.5) / n                          # (0: a folha nova, em pé no alto; 1: a velha, caída embaixo)
+        el = math.asin(0.95 - 1.85 * t) + rnd.uniform(-0.1, 0.1)
+        az = k * 2.39996 + rnd.uniform(-0.3, 0.3)  # (o ângulo de ouro: a espiral das folhas)
+        ca, sa = math.cos(az), math.sin(az)
+        S = Vector((x + ca * r * 0.5, y + sa * r * 0.5, h + 0.15 - 0.6 * t))
+        seca = k == n - 1 and rnd.random() < 0.6    # (a mais velha, às vezes, já seca e pendurada rente ao tronco)
+        # (o pecíolo das novas, do alto, é mais curto: o leque delas fecha o miolo da copa visto de cima)
+        pec = esc * rnd.uniform(1.2, 1.5) * min(1.0, 0.45 + 1.4 * t) * (0.5 if seca else 1.0)
+        H = S + Vector((math.cos(el) * ca, math.cos(el) * sa, math.sin(el))) * pec
+        # (o leque dobra pra baixo na ponta do pecíolo e fica de cara pra fora — pouco nas novas, em pé; muito nas
+        # deitadas e nas caídas, que penduram —, e gira um pouco no eixo)
+        se = math.sin(el)
+        alfa = (0.2 + 0.5 * (1 - se) if se > 0 else 0.7 - 0.3 * se) + rnd.uniform(-0.2, 0.2)
+        eb = -1.5 if seca else max(-1.45, el - alfa)
+        u = Vector((math.cos(eb) * ca, math.cos(eb) * sa, math.sin(eb)))
+        v0 = Vector((-sa, ca, 0.0)); w0 = u.cross(v0)
+        g = rnd.uniform(-0.5, 0.5)
+        v = v0 * math.cos(g) + w0 * math.sin(g); w = u.cross(v)
+        R = esc * rnd.uniform(1.6, 2.0) * (0.7 if seca else 1.0); Th = rnd.uniform(1.75, 2.0)
+        vinco = 0.2 + 0.25 * max(0.0, se) + (0.3 if seca else 0.0)   # (a folha nova — e a seca — mais fechada no meio)
+        borda = []
+        for j in range(9):
+            th = -Th + 2 * Th * j / 8; ponta = j % 2 == 0
+            rr = R * (1.0 if ponta else 0.68) * (0.72 + 0.28 * math.cos(th * 0.75))
+            dob = (0.09 if ponta else -0.09) * R + vinco * R * abs(math.sin(th))      # (a prega e a dobra do meio)
+            p = H + (u * math.cos(th) + v * math.sin(th)) * rr + w * dob
+            p.z = max(p.z, 0.1); topo = max(topo, p.z)
+            borda.append(p)
+        m = M['tronco'] if seca else mf
+        # (as nervuras: em cada cunha, as listras da textura correm paralelas à mediana — quase em raio — e emendam
+        # com as da vizinha na borda; ~7 por cunha, uns 11 cm cada na borda)
+        v1 = rnd.random()
+        for j in range(8):
+            vj = v1 + 0.3 * j
+            K.face([H, borda[j], borda[j + 1]], m, uv=[(0.0, vj + 0.15), (1.0, vj), (1.0, vj + 0.3)])
+        K.quad(S - v * 0.05, S + v * 0.05, H + v * 0.035, H - v * 0.035, m,               # o pecíolo
+               uv=[(0.0, v1), (0.0, v1 + 0.02), (1.0, v1 + 0.02), (1.0, v1)])
+    # (o tronco; e, na baixinha, a saia das folhas caídas que chega perto do chão)
+    rb = r + 0.15 + max(0.0, 4.5 - h) * 0.6
+    K.bloqueia([(x - rb, y - rb), (x + rb, y - rb), (x + rb, y + rb), (x - rb, y + rb)], topo)
+
+def moita(K, M, x, y, rnd, r=None):
+    """A MOITA da ilha da rotatória (no satélite, as bolotas verde-escuras entre as palmeiras; no Street View, a touceira
+    atrás da mureta): baixa e densa, de 0,8 a 2 m de altura e 1,5 a 4 m de largura (`r`: a meia largura), de 2 a 4
+    bolotas achatadas de folha verde-escura. No visual novo cada bolota é uma copa() (o miolo escuro e os cartões de
+    folhagem); senão, a icosfera de folha_esc. Até ~150 triângulos"""
+    import bmesh
+    from mathutils import Matrix
+    r = r or rnd.uniform(0.75, 2.0)
+    alt = max(0.8, min(2.0, r * rnd.uniform(0.8, 1.05)))
+    nb = 2 if r < 1.1 else (3 if r < 1.6 else 4)
+    a0 = rnd.random() * 2 * math.pi
+    for k in range(nb):
+        if k == 0: dx = dy = 0.0; rr = r * 0.6; hb = alt
+        else:
+            a = a0 + k * 2 * math.pi / (nb - 1) + rnd.uniform(-0.4, 0.4); d = r * rnd.uniform(0.35, 0.5)
+            dx, dy = math.cos(a) * d, math.sin(a) * d; rr = r * rnd.uniform(0.42, 0.52); hb = alt * rnd.uniform(0.65, 0.85)
+        if 'folhagem' in M:
+            copa(K, M, x + dx, y + dy, max(rr * 0.3, hb - rr * 0.95), rr, rnd, n=8, achatar=0.65)
+            continue
+        res = bmesh.ops.create_icosphere(K.bm, subdivisions=1, radius=rr,
+                                         matrix=Matrix.Translation((x + dx, y + dy, hb - rr * 0.6)) @ Matrix.Diagonal((1, 1, 0.6, 1)))
+        fs = set()
+        for vv in res['verts']:
+            vv.co.x += (rnd.random() - 0.5) * rr * 0.3; vv.co.y += (rnd.random() - 0.5) * rr * 0.3; fs.update(vv.link_faces)
+        for f in fs: f.material_index = M['folha_esc']
+    rb = r * 0.75
+    K.bloqueia([(x - rb, y - rb), (x + rb, y - rb), (x + rb, y + rb), (x - rb, y + rb)], alt)

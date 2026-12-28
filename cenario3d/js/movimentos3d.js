@@ -26,7 +26,7 @@
    o deslocamento no chão vai junto só quando `noLugar` é falso — no
    jogo quem anda é o disco do combate, e o clipe só mexe o corpo.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
 const ALTO = new THREE.Vector3(0, 1, 0);

@@ -25,7 +25,7 @@
    Cada peça é um OBJETO pro recorte em ladrilhos (`ladrilhos3d.js`): o
    poste vira uma haste de longe; o resto, que é miúdo, some.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { ATLAS } from './modelos_atlas.js?v=dd907bc762';
 import { Construtor, METRO, lerp } from './construtor3d.js?v=dd907bc762';
 

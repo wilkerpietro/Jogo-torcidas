@@ -102,8 +102,9 @@
       andava a um terço e o pé patinava), e o passo de cada um começa
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=dd907bc762';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=dd907bc762';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2543,6 +2544,14 @@ let escalaDoTabuleiro = () => 1;
   }
   /* FALAR EM PÉ: o presidente com a palavra, de frente pra roda — o peso
      numa perna, uma mão na cintura, a outra abrindo pros diretores. */
+  /* A FESTA: os dois braços no alto segurando o papel do mosaico ou o pano do bandeirão (festas_cena.js marca `d.festaPose`) */
+  function erguerPose(p, f, t, tipo){
+    parado(p, f, t);
+    const w = t*3.4 + f.fase, b = tipo === 'bandeirao' ? Math.sin(w) : 0.25*Math.sin(w*0.6);
+    p.ombro = [-2.95 + 0.12*b, -2.95 - 0.12*b]; p.cotovelo = [-0.12, -0.12];
+    p.ombroZ = [0.16, 0.16]; p.maoZ = [0, 0]; p.punho = [0, 0]; p.pulso = [-0.3, -0.3];
+    p.olhaX = -0.35; p.inclina = -0.05; p.y += tipo === 'bandeirao' ? 0.6*Math.max(0, b) : 0;
+  }
   function falarEmPe(p, f, t){
     parado(p, f, t);
     const w = t*2.4 + f.fase;
@@ -2633,7 +2642,7 @@ let escalaDoTabuleiro = () => 1;
     const s = 'pm|'+i;
     pm._b3 = {sem:s, fase:frac(s+'f')*6.28, yaw:frac(s+'y')*6.28,
       pele:PELE[dado(s+'p',PELE.length)], calca:'#4d525d', cabelo:'#111', tenis:'#111',
-      bermuda:false, listras:0, tipoCabeca:'bone', corBone:'#8b93a5', barba:frac(s+'bb')<0.3,
+      bermuda:false, listras:0, tipoCabeca:'bone', barba:frac(s+'bb')<0.3,
       camisa:'#8b94a5', faixa:'#747a86', escala:1.06, largo:1.08, corBone:'#8b93a5', varianteForcada:null,
       estilo: estiloDe(s, false),
       ladoSoco:1, ataque:null, pausa:0.3, combo:0, impacto:null, olhaTras:0, tGesto:0, gesto:0,
@@ -2862,6 +2871,7 @@ let escalaDoTabuleiro = () => 1;
       else if(d.apanhou > 0 && !andando){ cobrirSe(p, f, t); rapidez = 16; f.ataque = null; }
       else if(naLuta){ passoDeBriga(p, f, vel, dt, t); rapidez = 16; f.ataque = null; }
       else if(d.hostil > 0 && !andando && !corre){ guarda(p, f, ti); rapidez = 12; f.ataque = null; }
+      else if(!andando && d.festaPose){ erguerPose(p, f, t, d.festaPose); rapidez = 7; f.ataque = null; f.provoca = null; }
       else if(!andando && d.linha==='retaguarda' && !J.paz && !leve){ torcer(p, f, t, dt); rapidez = 9; f.ataque = null; }
       else { f.ataque = null; rapidez = andando ? 14 : jeito ? 8 : 5; }
       if(d.esquivou > 0) esquivar(p, f, d);
@@ -3295,6 +3305,13 @@ let escalaDoTabuleiro = () => 1;
   const MED_INST = { surdo:{r:0.25, h:0.46, y:0.92, frente:0.36, lado:0, deita:0.45},
                      caixa:{r:0.17, h:0.15, y:1.0, frente:0.3, lado:0, deita:0.55},
                      repique:{r:0.14, h:0.32, y:1.02, frente:0.2, lado:-0.2, deita:1.0} };
+  const PECAS_INST = ['surdo', 'caixa', 'repique'];
+  let semBateria = false;
+  /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
+     o cilindro) */
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=dd907bc762')
+    .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
+    .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
                          && !(d.fugindo || d._cacando || d.fugaBomba) && !d.preso;
   const _bT = new THREE.Vector3(), _bB = new THREE.Vector3(), _bL = new THREE.Vector3(), _bO = new THREE.Vector3();
@@ -3314,6 +3331,16 @@ let escalaDoTabuleiro = () => 1;
       const pele = new THREE.Mesh(new THREE.CylinderGeometry(md.r*m*1.03, md.r*m*1.03, md.h*m*0.12, 14), mp);
       pele.position.y = md.h*m*0.5;
       g.add(casco, pele);
+      /* o instrumento modelado (pecas3d.js: o surdo, a caixa e o repique) no lugar do cilindro liso, assim que baixa. Na peça o fundo
+         está na origem e a pele em cima; aqui o centro do casco é o do grupo */
+      if(PECAS_INST.includes(ins.tipo)) pecasDaBateria().then(P=>{
+        if(!P || c.inst !== g) return;
+        const novo = P.peca(ins.tipo, {cor: ins.cor || '#c0392b', escala: m});
+        novo.position.y = -(P.PECAS[ins.tipo].altura || md.h)*m*0.5;
+        novo.traverse(o=>{ o.castShadow = false; });
+        g.remove(casco, pele); mc.dispose(); mp.dispose(); casco.geometry.dispose(); pele.geometry.dispose();
+        g.add(novo);
+      });
       g.position.set(md.lado*m, md.y*m, md.frente*m);
       g.rotation.x = -md.deita;
       g.userData.tipo = ins.tipo;
@@ -3626,7 +3653,7 @@ let escalaDoTabuleiro = () => 1;
   function pedirSimplificador(){
     if(simplificadorPedido) return;
     simplificadorPedido = true;
-    import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_simplifier.module.js')
+    import('../../js/lib/meshoptimizer-0.20.0/meshopt_simplifier.module.js')
       .then(m => m.MeshoptSimplifier.ready.then(()=>{ simplificador = m.MeshoptSimplifier; }))
       .catch(err => console.warn('o simplificador do boneco não veio (fica a miniatura): '+(err && err.message)));
   }
@@ -4231,6 +4258,11 @@ void main() {`)
     efeitosDaPM(J, dt);
     atualizarParticulas(dt);
     gradesDeFerro(J.grades);
+    /* o mosaico, o bandeirão, os trapos e o papel picado em 3D (festas_cena.js): o boneco antigo chamava, e este não tinha herdado a chamada (28/12/2026) */
+    const FS = TO.diaJogo.festas;
+    if(FS && FS.atualizar3d){ try{ FS.atualizar3d(scene, J, dt, THREE); }catch(e){ if(!FS._avisou){ FS._avisou = true; console.warn('festas3d: ' + (e && e.message)); } } }
+    /* a fumaça e os fogos da torcida no jogo assistido (pirotecnia3d.js) */
+    try{ quadroDaPirotecnia(scene, J, J.assistir ? TO.diaJogo.combate.cenaDaPirotecnia(J) : null); }catch(e){ console.warn('pirotecnia: ' + (e && e.message)); }
   }
 
   /* =======================================================
@@ -4262,24 +4294,18 @@ void main() {`)
     }
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
-      const g = G(), grupo = new THREE.Group();
-      const peca = (cor, sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(g.caixa, mat(cor)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); grupo.add(m); return m; };
-      peca('#e8e4dc', 24, 9, 50, 0, 8.5, 0);       // a carroceria
-      peca('#1e3a2c', 24.4, 4, 50.4, 0, 8, 0);      // a faixa verde
-      peca('#e8e4dc', 22, 8, 26, 0, 17, -2);        // a cabine
-      peca('#10161a', 22.4, 5, 22, 0, 17.5, -2);    // os vidros
-      for(const [x, z] of [[-11, 15], [11, 15], [-11, -15], [11, -15]]) peca('#141414', 3, 7, 7, x, 3.5, z);
-      const luzes = [peca('#dc463c', 8, 2.4, 4, -5, 22.2, -2), peca('#508ceb', 8, 2.4, 4, 5, 22.2, -2)];
-      luzes[0].material = new THREE.MeshBasicMaterial({color:'#dc463c'}); luzes[1].material = new THREE.MeshBasicMaterial({color:'#508ceb'});
-      scene.add(grupo); carroPM = {grupo, luzes};
+      const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
+      import('./pecas3d.js?v=dd907bc762').then(async P => {
+        P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
+        const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
+      }).catch(e => console.error('a viatura não veio:', e));
     }
     if(carroPM){
-      if(!tem){ scene.remove(carroPM.grupo); carroPM.luzes.forEach(l => l.material.dispose()); carroPM = null; }
+      if(!tem){ scene.remove(carroPM.grupo); carroPM = null; }
       else {
         const q = pos(v.x, v.y), e = escalaDeCima/1.25;
         carroPM.grupo.position.set(q.x, q.y, q.z); carroPM.grupo.rotation.y = rumoDoTabuleiro(Math.sin(v.rumo), Math.cos(v.rumo)); carroPM.grupo.scale.setScalar(e);
-        const pisca = Math.sin(J.t*9) > 0;
-        carroPM.luzes[0].material.color.set(pisca ? '#ff4a3c' : '#3a1512'); carroPM.luzes[1].material.color.set(pisca ? '#12233a' : '#5a9cff');
+        if(carroPM.pecas) carroPM.pecas.giroflex(carroPM.carro, J.t);
       }
     }
   }

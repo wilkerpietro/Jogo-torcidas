@@ -972,6 +972,25 @@ visitante (`visitante1`, `visitante2`, `visitante3`). `torcidas` fixa uma torcid
 setor (os ids estão em `cenario3d/js/jogo.js`, procure por
 `"clubeId": "<clube>"`).
 
+O TÚNEL é a saída do bonde do jogador na briga da arquibancada (o botão de sair
+só acende com o líder nele), não o túnel dos jogadores (24/12/2026, "PORTÃO
+SELADO" no teste das cenas). `tunelMandante` vale se cai DENTRO de `mandante1`
+(e `tunelVisitante` dentro de `visitante`); fora do setor, o gerador põe o
+túnel no meio dele. A boca é a do anel em que o 1º escalão está (no estádio de
+dois níveis, a do lance de cima, se o bonde está lá), entre as que caem dentro
+do setor; sem boca ali, o fundo daquele anel. O assado confere com a conta do
+jogo: "túnel ao alcance do 1º escalão: os dois".
+
+O BONDE NO MEIO DO LANCE (25/12/2026). `jogo.fracao` conta do contorno de dentro
+ao de fora do anel, com a passagem e o fosso incluídos; a faixa do escalão
+pendura na beira de frente do lance em que o bonde caiu. No lance raso, uma
+fração do meio cai na primeira fileira, e a faixa fica em cima do bonde ou
+atrás dele. Nos arredores, quem cruza o portão senta numa fila só, de costas
+pro campo (bancada.html, `assentosDe`). O assado avisa: "bonde na beira do
+lance: nenhum" é o certo; se listar escalões, suba a fração deles até o bonde
+ficar no meio do lance (o Moisés Lucarelli: a visitante de 0.62–0.78 pra
+0.74–0.83).
+
 As GRADES DOS ESCANTEIOS nascem sozinhas (uma por canto, pela linha mais
 curta de chão perto do canto, fora dos setores das torcidas). Confira na
 briga de teste se nenhuma ficou num lugar estranho; `gradesCanto: false`
@@ -1020,6 +1039,217 @@ trecho `passagem` no mesmo ângulo fecha o chão.
 4. `ARREDORES=1 FICHA=... CONF=... node ferramentas/estadios/assar.js` pra conferir; sem `FICHA`, com `SO=<id>`, grava no jogo.
    A linha tem de terminar em "caminho até o portão: todos".
 Procure a lista de portões e setores do estádio ANTES; o que a fonte não disser (o ponto na fachada), diga que é seu.
+
+**Sem as marcas do dono** (dono, 24/12/2026: os 31 estádios das fotos dele, "fachada e arredores com a máxima precisão"): a
+ficha leva as marcas dela mesma, no formato da prancheta (`marcas_do_dono.mjs`), tiradas do satélite, do mapa e das fotos —
+
+```js
+marcas: { rumo: <o norte da ficha>, centro: [lat, lon], pontos: [{ k: 'entrada', de: '<clube>', u, v }, { k: 'chegada', de: 'visitante', u, v }, ...],
+          corte: [[u, v], [u, v], [u, v], [u, v]] },
+ajusteArredores: { ... }   // o que seria a linha de AJUSTES (arredores_marcas.mjs) do estádio
+```
+
+com `rumo` igual ao `norte` da ficha e o `.osm.mjs` baixado com o mesmo centro e o mesmo norte. As do dono, onde houver,
+mandam. Pra vários estádios ao mesmo tempo, cada cópia do repositório serve noutra porta: `PORTA=8801 node .../assar.js`.
+
+**O PADRÃO DO MAPA** (dono, 25/12/2026: "agora os arredores são somente próximos ao estádio nas ruas imediatamente próximas"; e, com o
+contorno riscado na cena da Vila Belmiro: "Deixe o mapa da vila Belmiro assim com essa calda oeste sendo o ponto de spawn do visitante, pra
+você ter uma ideia de como é o padrão que eu quero pros demais"). A Vila Belmiro é o modelo:
+- O mapa são as ruas que encostam no estádio, com a primeira fileira de casas do outro lado, mais um pedaço curto das ruas que chegam
+  nelas (uns 40 m) e UMA CAUDA: 80 a 100 m de uma rua só, por onde a visitante chega. As outras torcidas chegam pelas pontas curtas.
+- Na ficha do estádio, em `ajusteArredores`: `limite: [[u, v], …]` (o contorno, no quadro da cena: fora dele a cena escurece, ninguém anda e
+  nada nasce), `quadro: { u0, u1, v0, v1 }` (o retângulo da imagem, uns 10 m além do contorno), `chegadaEm: { mandante: [[u, v] × até 3],
+  visitante: [[u, v] × 3] }` (a visitante na ponta da cauda) e `portaoEm: { 'VISITANTE': [u, v], … }` (a placa, fora de cima da arquibancada).
+- `miolo: true` enche o meio das quadras com casas de fundo e árvores: a casa medida só tem de ser a que dá pra rua.
+- Dentro do contorno não fica casa inventada na beira da rua: toda casa, todo muro e toda calçada saem da foto.
+- A BORDA FECHADA (dono, 25/12/2026: "todas as cenas terão cavaletes e grades que limitarão as cenas nas respectivas bordas pro jogador entender que dali não passa"): em cada rua que o
+  contorno corta, uma fila de gradil e cavalete de calçada a calçada, a uns 85 cm pra dentro da linha, com a passagem das torcidas livre nos pontos de chegada. As peças estão prontas em
+  `cenario3d/js/pecas3d.js` (`gradil_leve`, `gradil`, `cavalete`, `cavalete_placa`, `barreira`, `cone`); os veículos, a polícia e os ambulantes também. Vale refazer nas cenas já entregues.
+
+**MEDIR PELA FAIXA** (o jeito da Vila Belmiro, 25/12/2026; troca o passo 1 e a leitura casa a casa daqui de baixo). A casa não é mais lida
+foto por foto: a rua inteira é desenrolada numa régua só, e as fichas se escrevem direto em metros. São uns 60 a 80 panoramas por estádio (88
+pedaços cada: 24 no zoom 3 e 64 no zoom 4).
+1. OS PANORAMAS: `casas_fotos.py procurar <id> PASTA_SV SAIDA --pontos="u,v;u,v;…" --raio=9`, um ponto a cada 10 m no meio de cada rua de
+   dentro do contorno (e uns 15 m pra fora dele).
+2. AMARRAR: `casas_fotos.py alinhar … --sem-desvio --todos [--fixo="n:du,dv;…"]`. Os panoramas são nivelados e amarrados uns nos outros pelos
+   pontos que dois ou mais enxergam (`panoramas_amarrados.py`), e a rede inteira é presa no satélite. O erro bom é uma mediana de 0,05°. O
+   grupo que o log disser solto, ou com o meio-fio fora do lugar, leva uma amarra em `--fixo` (o panorama e o desvio certo): achar com
+   `provas` (o mesmo chão visto por dois panoramas) e `horizonte`.
+3. CONFERIR O CHÃO: `casas_fotos.py mosaico … --px=15 --quadro=u0,v0,u1,v1 --saida=…`: a rua de cima. A linha pintada passa de um panorama pro
+   outro sem degrau, e o meio-fio bate com o satélite. Daí se leem as linhas dos muros.
+4. A FAIXA: `casas_fotos.py faixa … --linha="u,v u,v …" --saida=… [--fundo=13 --rua=6.5 --teto=9.5 --px=40 --de= --ate= --passo=24]`. A linha é o pé
+   dos muros de um lado da rua, SEMPRE da esquerda pra direita de quem olha as casas (ao contrário sai espelhado). A folha tem, na mesma
+   régua `s`: o telhado no satélite (y pra dentro), a calçada vista de cima (y negativo), a fachada no plano em que ela está (o programa
+   varre a distância da parede e escreve: `térreo · 28.9–32.9: +4.8`) e o muro no plano do muro. Se o muro não está em y = 0, refazer com
+   `--recuo="muro:0:62:-1"`: lido no plano errado, o s sai até meio metro fora. `--so-chao` faz só a calçada, `--troca="a:b:n"` põe outro panorama.
+5. AS FICHAS em Python, com `casas/regua.py` (`casa(n, linha, s0, s1, nota, formato, cores, janelas, verde, muro, portoes, itens)`), tudo em s, y e
+   z lidos na folha. O exemplo inteiro, com o chão, está em `arredores/fontes/estadio-vila-belmiro/` (`monta.sh` grava os .json e confere).
+   A fonte de cada estádio fica em `arredores/fontes/<id>/`. A esquina enviesada: `quina(n, p1, p2, …)` nos pontos do mapa.
+6. O CHÃO no mesmo Python (`vila_chao.py`): `fio` e `muro` em `s:y`, os trechos, os rebaixos, as ruas (`meio`: o eixo entre os dois fios), a
+   pintura, os itens e a fiação. Conferir com `casas/sobre.py <id> mosaico.jpg quadro px saida.jpg`: o fio desenhado cai em cima do da foto.
+7. `node casas/conferir.mjs <id>` sem aviso, `python3 casas/cruza.py <id>` sem casa dentro da outra, e a foto contra o jogo:
+   `casas_fotos.py baixar` (guarda a foto de frente de cada casa), `casas_fotos.py jogo … PASTA --casas=…` (em pastas SEPARADAS quando forem
+   dois ao mesmo tempo: um apaga a do outro) e `python3 -I ferramentas/blender/folha_casas.py FOTOS PASTA folha.jpg casas…`. Olhar casa por casa e corrigir a ficha, pelo menos
+   duas rodadas.
+8. Assar (`ARREDORES=1 SO=<id> CONF=<pasta> node ferramentas/estadios/assar.js`; o log termina em "caminho até o portão: todos") e testar no jogo:
+   `node ferramentas/estadios/testar_cena.mjs <id>` (as duas torcidas entram; 0 com falha).
+O estádio também se confere na faixa: as linhas das calçadas dele dão a posição da fachada, e a ficha dele se acerta por elas (o satélite
+não olha a prumo; a arquibancada alta aparece uns metros fora do pé).
+
+**As casas, uma por uma, no passo a passo** (dono, 25/12/2026: "o formato antigo das casas dos modelos antigos do estádio e do
+mapa 3d que existia devem ser descartados pra serem refeitos do zero com o passo a passo que citei acima": "primeiro o
+formato das casas, depois as cores, depois as janelas, depois a vegetação na frente [...], depois o acabamento como grades,
+portões e etc", a calçada "de forma fidedigna, eu quero o máximo de realismo", e "replicar os itens da calçada: postes,
+bueiros, meio-fios, e quaisquer outros detalhes que estejam na calçada"). O motor é a pasta `ferramentas/estadios/casas/`;
+tudo o que ele sabe desenhar está em `casas/CARDAPIO.md` (gerado por `node ferramentas/estadios/casas/mostruario.js 8799
+<pasta>`, que também desenha cada item numa casinha — olhar as folhas antes de descrever as casas).
+
+1. AS FOTOS. `streetview.py` baixa os panoramas das ruas da 1ª fileira (um ponto a cada 15 m; com `SV_CONTADOR=<contador da
+   sessão>`: a cota do dia é uma só) e o satélite. A casa que o mapa não tem vai desenhada pelo satélite em
+   `arredores/<id>.contornos.json` (`contornos.py`). Depois, O ALINHAMENTO, antes de ler qualquer medida:
+   `casas_fotos.py alinhar <id> <pasta do Street View> <arquivo de fotos>`. A posição que o Google dá do carro erra até uns 6 m, e o
+   erro muda ao longo da rua. O programa compara o chão que cada panorama vê, posto de cima, com o satélite e com o chão dos
+   panoramas vizinhos, e grava `desvios.json`; todos os comandos daqui pra frente usam o carro no lugar certo. Conferir com
+   `casas_fotos.py mosaico ... --quadro=u0,v0,u1,v1 --px=9 --mapa --saida=<arq>`: o chão da rua inteira de cima, com os panoramas
+   por cima do satélite. A linha pintada e o meio-fio têm de passar de um panorama pro outro sem degrau; onde não passam (rua na
+   sombra, curva), achar o lugar com `horizonte` (abaixo) ou no olho e refazer com `--fixo="40:-2.2,-3;41:-2.1,0"` (o número do
+   panorama e o desvio em metros). Depois:
+   `python3 ferramentas/blender/casas_fotos.py baixar <id> <pasta do Street View> <arquivo de fotos>` guarda, por casa, a
+   foto de frente, de quina dos dois lados, da calçada (olhando pra baixo) e o satélite de perto; e
+   `casas_fotos.py medidas <id> ...` faz, por casa, a `prancha_a.jpg` — a planta do satélite com a rua embaixo e a régua em
+   metros, e a fachada RETIFICADA (como uma foto de frente sem perspectiva) no plano da parede e no plano do muro, também
+   com a régua — e a `prancha_b.jpg` (as quatro fotos). As fotos do Google ficam só no arquivo de trabalho, nunca no
+   repositório.
+2. A FICHA, uma casa por vez, olhando as duas pranchas. "Você vai observar o espaço da casa, o tamanho da área da casa, o
+   formato do telhado, de acordo com o Google Maps, para poder modelar o tamanho e a altura dela. E o resto, você vai
+   desenhar [...] de acordo com as imagens do Street View" (dono). As medidas em metros são as da régua da planta: x da
+   ponta esquerda da parede da frente (a linha vermelha), pra direita de quem olha da rua; y pro fundo (na frente da parede
+   é negativo); z do chão. A ficha vai em `arredores/<id>.casa_a_casa.json`, gravada por
+   `python3 ferramentas/estadios/casas/gravar.py <id> <fichas>.json <arquivo de fotos>` (que põe junto a parede da frente e a
+   câmera das leituras); a chave é o número do prédio no `.osm.mjs` (as desenhadas vêm depois das do mapa).
+3. `aproximar_arredores.py <id>` (com `pedacos: []` quando nada anda) grava o mapa de perto, com o `id` de cada prédio, e
+   `perto: true` no `ajusteArredores` faz a cena ler ele. O prédio sem ficha sai por um modelo pelo tamanho e pelo tipo do
+   mapa; o lote onde o mapa não tem casa, por um modelo de casa de rua (`casas/modelos.mjs`).
+4. CONFERIR: primeiro `node ferramentas/estadios/casas/conferir.mjs <id> [casas]`, sem desenhar nada: diz a casa que não monta, a janela que
+   não achou parede, o muro ou a planta de nome errado, a parede que passa pra cima da calçada, a peça de meio-fio longe do
+   meio-fio e o item que caiu no asfalto. Zerar os avisos antes de desenhar. Depois `casas_fotos.py jogo <id> <pasta do Street View> <arquivo de fotos> <saída> --partes=1,2 [--antes=<pasta>]` põe a
+   cena do jogo na mesma câmera de cada foto e monta as folhas foto × jogo, 3 casas por folha. Corrigir a ficha até a casa
+   do jogo ser a da foto. `PARTES` (no ambiente do `vistas.js`) desenha só as partes pedidas.
+5. O PRÉDIO ALTO: o satélite não olha a prumo, e o telhado de um prédio de 10 andares sai uns 8 m fora do pé dele. O quanto é por metro
+   de altura vai em `inclinacao` no `.chao.json` (medir num prédio que mostra a fachada de um lado: o deslocamento do alto ÷ a
+   altura), e as casas medidas no telhado voltam sozinhas pro lugar do chão. Prédio de 4 andares pra cima: conferir com
+   `casas_fotos.py horizonte ... --panos=37,38 --de=0 --ate=110`, a faixa do horizonte com a direção em graus — dois panoramas que
+   veem a mesma quina dão o lugar dela, e o ângulo do alto dá a altura. Medido assim, `prumo: true` na ficha da casa.
+Faltando no cardápio o que uma casa tem, o cardápio cresce (o módulo da parte e `cardapio.mjs`), não a casa vira outra.
+
+A RÉGUA DIRETA: as peças de `verde` e `acabamento` se leem na elevação (x e z lidos na foto retificada, e o programa acha o lugar). Quando a
+medida vem do mosaico, do satélite ou da faixa do horizonte, a peça diz `regua: true`: `x`, `y` na régua da planta e a altura de
+verdade (`h`, ou `topo` com `b: 0`), sem passar pela foto; o muro que dobra a esquina vai em pedaços com `ate: [x, y]`. Da faixa do
+horizonte: o ponto está no cruzamento da direção com a linha que se conhece (a do muro, a da parede), e a altura é
+2,5 + distância × tangente do ângulo. Pra passar de (u, v) pra planta: x é o quanto andou da ponta esquerda da `frente` pra direita
+de quem olha da rua, y o quanto entrou no terreno.
+
+PARTE 1, O FORMATO (`formato`; `casas/formato.mjs` e `casas/telhado.mjs`):
+- `corpo`: a planta em retângulos `[x0, x1, y0, y1]`, medidos na beira do telhado no satélite (a parede entra o beiral); a
+  união deles é a casa — em L, em T, cada telhado se encaixa no outro. Um retângulo com `h`, `andares` ou `telhado` próprios
+  (`{ "x0":…, "x1":…, "y0":…, "y1":…, "h":…, "telhado":… }`) é uma parte de outra altura. Sem `corpo`, vale o contorno do
+  mapa. Outras plantas: `circulo: [x, y, raio]`, `contorno_xy: [[x, y], …]` (o terreno torto), `giro: [graus, x, y]` (a casa
+  torta em relação à rua: o corpo gira em volta do ponto), `chanfro: {canto, m}` (a esquina cortada). `contorno_da: "parede"`
+  na casa: a medida já é a da parede (o prédio de laje sem beiral). `vazio: true`: o quintal sem casa.
+- `andares`, `pe` (o andar, piso a piso) ou `h` (a parede toda), `base` (o porão alto) e `niveis`, um por andar de baixo pra
+  cima: `h`, `recuo` (pra dentro da frente), `balanco` (pra fora, de `x0` a `x1`), `de`/`ate` ou `x0`/`x1` (só uma parte da
+  largura), `fundo` (só a parte da frente), `entra: {x0, x1, m, viga, colunas}` (a garagem ou a varanda aberta embaixo do
+  mesmo telhado), `sobra` (o que o andar de cima não cobre: um telhado `{forma…}`; ou `terraco`: o guarda-corpo),
+  `pilotis`, `arcada`.
+- `telhado`: `forma` (as 25 do cardápio: duas, quatro, tres, uma, piramide, borboleta, serra, mansarda, holandes,
+  meio_quadril, desencontrado, arco, curvo, cone, cupula, laje, laje_aba, embutido, terraco, laje_coberta…), `cumeeira`
+  paralela | travessa (à rua), `cumeeira_em` (0 a 1: fora do meio), `caimento` em % (barro 28 a 35, fibrocimento 8 a 15, metal
+  4 a 10), `beiral`, `beiral_oitao`, `testeira`, `telha` (o material: ceramica, colonial, romana, portuguesa, concreto,
+  shingle, fibro, metal, sanduiche, policarbonato, vidro, palha), `cai` (da uma água: frente, fundo, esq, dir), `vezes` (duas
+  águas em fila), `peitoril` (da laje e do terraço), `guarda`, e em cima dele `chamine`, `claraboia`, `trapeira`, `lanternim`,
+  `calha`.
+- `platibanda`: `forma` (reta, escalonada, frontao, curva, ondulada, recortada, balaustrada, cobogo, cornija, ameias), `h`,
+  `de`/`ate`.
+- `volumes`: o que sai do corpo (`t`): garagem, varanda (o alpendre; `telhado: "continua"` segue o da casa), sacada
+  (`andares: [1, 9]` repete no prédio), torre, bay, marquise, cobertura (reta, curva, arco, duas), tenda, escada, caracol,
+  degraus, rampa, pergolado, arrimo, guarita, edicula, puxadinho, caixa_escada, caixa_torre, caixa. As colunas têm nove tipos e
+  o guarda-corpo, oito.
+A altura sai da fachada retificada: o que se lê no plano da parede (y = 0) vale na parede; a peça mais pra trás ou mais pra
+frente se corrige pela distância da câmera: z = 2,5 + (z lido − 2,5) × (distância da peça ÷ distância do plano).
+
+PARTE 2, AS CORES (`cores`; `casas/cores.mjs`, `casas/materiais.mjs`, `casas/texturas/`): cada parte por um texto, a superfície e a
+cor — "tijolo", "reboco palha", "#e6dab9", "tijolo pintado branco gelo", "pedra irregular #b39a78", "ripado" —, com um dos 75
+nomes da PALETA (as tintas de fachada mais comuns) ou o hex tirado da foto, à luz do sol e não na sombra:
+- `parede`, `parede2`, `lados`, `fundo`, `andares: {"0": …}` (o andar de outra cor), `volumes: {"0": …, "torre": …}` (os volumes,
+  pela ordem ou pelo tipo), `telha` (um dos 30 da TELHAS_COR: barro, barro limo, romana, amianto encardido, galvanizada,
+  sanduiche branca, laje, manta aluminizada…), `capa` (a cumeeira), `testeira`, `forro`, `platibanda`, `marquise`, `coluna`,
+  `guarda`, `grade`, `rufo`, `laje`, `base`, `chamine`, `escada`, `madeira`.
+- `barrado: {h, cor}`; `faixas: [{x0, x1, z0, z1, cor, relevo, lado}]` (o friso, o painel de pedra ou de ripado, a testa).
+- `manchas`: limpa | leve | media | forte — o respingo no pé e o escorrido de cima: a foto diz.
+`solo`: a altura do pé da casa na elevação retificada, quando o terreno é mais alto que a rua (a cena é plana: as alturas lidas
+descontam isso). As medidas de `faixas` e das janelas vão como se leem na `elevacao.jpg`; `casas/leitura.mjs` as leva pro
+plano da parede de verdade (a parede lida mais pra trás da régua sai maior, a mais na frente, menor).
+
+PARTE 3, AS JANELAS E AS PORTAS (`janelas`; `casas/janelas.mjs`): uma lista, cada peça com `t` (um dos 32 tipos de janela ou dos 24
+de porta do cardápio) e os cantos dela como se leem na `elevacao.jpg`: `x0, x1, z0, z1` (ou `x, w, z, h`). O vão é aberto na
+parede de verdade, com 12 cm de fundo.
+- Onde: na parede da frente que a leitura acerta; `em` (o y da planta) escolhe outra mais no fundo ou mais na frente, `volume`
+  a de um volume (o número ou o tipo), `lado: "esq" | "dir" | "fundo"` (x em m da quina da frente). `cru: true`: medidas da
+  própria parede, em m da ponta esquerda e do chão do andar (sem a correção da foto).
+- Várias: `n` e `ate` (o x0 da última) em fila; `sobe: {n, dz}` repete pra cima — no prédio, um andar (dz como se lê na elevação).
+- Como: `folhas`, `linhas`, `forma` (reta, arco, abatido, redonda, ogiva, meia_lua), `bandeira`, `aberta`, `vidro` (9),
+  `esquadria` (12), `grade` (7) e `cor_grade`, `moldura` (8, ou `{t, cor}`), `peitoril`, `cortina`, `ar`, `floreira`, `cor` (da
+  porta e da veneziana; com "madeira" no texto, de madeira; só a cor, pintada).
+O DESVIO DA FOTO (`dx`): a posição do panorama do Google erra até uns 4 m. Comparar os cantos da parede lidos na elevação com os
+medidos no satélite: `dx` = o do satélite − o lido (já no plano da parede). Ele anda as leituras todas da casa e a câmera das
+folhas foto × jogo.
+As casas inventadas e as do mapa ganham as janelas sozinhas (`janelasInventadas`): a porta, as janelas de um estilo só, a porta de
+enrolar ou a vitrine na loja, as janelas de cada andar no prédio.
+
+ONDE FICA O QUE SE LÊ NO PLANO DO MURO (partes 4 a 7; `casas/leitura.mjs`, `lugar`): as plantas, os muros, os portões e os postes se
+leem na `elevacao_muro.jpg`. O `b` de cada um é o z lido no PÉ dele, onde toca o chão: a câmera está a 2,5 m do chão, então o pé
+diz a distância (b = 0 está no plano do muro; b > 0, mais pra dentro do terreno; b < 0, mais pra rua). Com ele, o x, a largura
+lida (`lw`) e o alto lido (`topo`) saem na escala certa. No lugar do `b` pode ir o `y` da planta; os dois juntos quando o terreno
+é mais alto que a rua (`y` diz onde, `b` diz o chão). `plano: "fachada"` quando a leitura é da `elevacao.jpg`. O que a conta
+poria no meio da rua fica na beira de dentro da calçada.
+
+PARTE 4, A VEGETAÇÃO (`verde`; `casas/verde.mjs`): a lista, cada planta com `t` (um dos 74 tipos do cardápio) e o lugar.
+- Uma: `x`, `b` (ou `y`), `h`, `w`, `cor`, `flor`, `tronco` (o diâmetro), `troncos`, `rala` (0,4 a 1: a copa com vãos), `torto`,
+  `hastes`, `vaso` (barro, cimento, branco, preto), `z0` (em cima da laje ou do muro).
+- Em fila: `x0`, `x1`, com `topo` ou `h` e `w` de fundo (a cerca viva, a moreia, a grama, o mato); `ao_fundo`, a fila que vai pro
+  fundo do terreno. A trepadeira (hera, unha-de-gato, primavera) cobre a face do muro: o mesmo `b` do muro.
+- As árvores do satélite (`arvoresEmOrdem`) viram árvores de folha, e a do satélite sai onde a ficha já pôs a da foto.
+
+PARTE 5, O ACABAMENTO (`acabamento`; `casas/acabamento.mjs`): `muro` (a frente do terreno em trechos, cada um com `t`, `x0`, `x1`, `b`
+ou `y`, `topo`; `topo2` pra testa inclinada; `ate_y` ou `ate` pra lateral; `pilares`, `base`, `capa`, `topo_t` — concertina, cerca
+elétrica, cacos, lanças, telhinha, um só ou uma lista —, `faixa`, `vao` pra porta), `portoes` (20 tipos; a ripa na diagonal de Santos:
+`diagonal`, com `folhas`, `ripa`, `passo`, `chapa` de 0 a 1 e `baixo`; `fixo: true` no que não rebaixa o meio-fio) e `itens` (o número da casa, o relógio de luz,
+o interfone, a caixa de correio, o toldo, o letreiro, o split, a antena, o padrão, as placas solares, a pichação…), presos no muro,
+na casa (`no: "casa"`) ou no telhado (`no: "telhado"`). Marca e nome de verdade não entram: o letreiro sai com letras genéricas.
+
+PARTE 6, A CALÇADA E A RUA (`casas/chao.mjs`): uma ficha só pra vizinhança toda, `arredores/<id>.chao.json`, tudo em (u, v) da cena. Lê-se
+no `mosaico` de perto, sem o mapa (`--px=32`, uns 45 × 30 m por recorte: um metro tem 32 pontos, dá pra ver a pedrinha):
+- `ruas: { "Nome": [{ eixo, larg }] }`: o asfalto de verdade (a linha do meio e de fio a fio) no lugar do que o mapa diz; as duas pistas
+  de uma avenida com canteiro são duas entradas.
+- `calcadas`: uma por quadra e lado. `fio`: a beira do asfalto, ponto a ponto (na esquina, de metro em metro); `muro`: a linha de
+  dentro, o pé dos muros (ou `larg`); `trechos`, na ordem do fio: `{ piso, ate: [u, v], cor, cor2, mato, jardim, cor_fio, mancha, giro, k }` (`k`: a escala do desenho) —
+  um por casa, que é quem faz a calçada: 41 pisos no cardápio (a portuguesa lisa, em ondas, de andorinhas, em triângulos, com
+  moldura…, o paver em espinha, o bloquete, o ladrilho hidráulico, o cimento velho, a brita, as placas na grama…). `mato`: de 0 a
+  1,5. `jardim`: a faixa de terra no pé do muro, em metros, onde vão as plantas da ficha da casa. `rebaixos`: `[[a, b], …]`; na frente
+  de cada portão de carro das fichas ele nasce sozinho. `cor_fio`: caiado, branco, amarelo, amarelo_branco, cimento, granito,
+  quebrado, nenhum. `fundo: 0` do lado que não tem quintal.
+- `canteiros` (`pol`, `piso`), `remendos` (`pol`, `piso` ou `cor`; `alto: true` em cima da calçada) e `pintura` (15 tipos: a dupla amarela, a
+  tracejada, a faixa de pedestre `de`/`ate`/`n`/`larg`, a retenção, a palavra no chão com `topo`, as vagas, o zebrado…).
+O muro, o portão e o que se prende neles, nas fichas das casas, vão sozinhos pra linha `muro` da calçada: o raio da foto que passa
+pela peça encontra a linha. `y` na peça só pro muro recuado mais de 1,2 m. As ruas que a ficha não mede ganham calçada pelo
+mapa, cada lote com o piso dele.
+
+PARTE 7, OS ITENS DA CALÇADA (`casas/rua.mjs`): `itens` no mesmo `.chao.json`, `{ t, u, v, … }`, um por um, no lugar do pé de cada um no
+mosaico: 66 tipos — o poste (`placa: "AV. TAL|100 - 200"`, `caixas`, `cruz`, `trafo`, `luz`, `inclina`, `pe: false` sem a cal), as placas
+de trânsito, o semáforo, a boca de lobo e a grelha (vão sozinhas pro meio-fio), as tampas, o cesto de lixo, o container (`na_rua:
+true`), a gola de árvore, o canteiro de mureta, o banco, o orelhão, o piso tátil, os blocos de concreto, a árvore da calçada
+(`planta`, com `de`)… `rumo: [du, dv]`: pra onde olha a frente (sem dizer, pra rua). `fios`: os postes ligados pela fiação, na ordem
+(`telefone`: quantos cabos embaixo; `alta: false` no poste só de luz).
 
 ## O que conferir antes de entregar
 

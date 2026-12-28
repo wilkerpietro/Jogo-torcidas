@@ -33,6 +33,7 @@
    longe); as torres de luz.
    AS TORCIDAS (escolha minha): a Comando Alvinegro no lance de baixo da tribuna,
    onde está a torcida na foto do dono; a visitante atrás do gol da esquerda. */
+import { MURO, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const PRETO = '#26272a', PRETO2 = '#303135', BRANCO = '#ecece8', BRANCO2 = '#dcdcd7';
@@ -105,6 +106,7 @@ export default {
         { de: A(58, -49.5), ate: 360, tipo: 'vazio' }] }
   ],
   fachada: { cor: BRANCO },
+  laminas: Array.from({ length: 15 }, (_, i) => ({ de: [76.6, -36.4 + i * 5.2], ate: [77.6, -36.4 + i * 5.2], esp: 0.7, cor: i % 2 ? '#2c2f33' : '#e3e1da', perfil: [[0.4, 5.6], [1.4, 5.6], [2.2, 8], [6, 12.2], [5.2, 12.6], [1.2, 9]] })),
   refletores: [[61, 52, 32], [-62, 52, 30], [-58, -80, 32], [64, -80, 32]],
   blocos: [
     /* a caixa branca das cabines, no alto da lateral maior, por cima da base do triângulo */
@@ -122,19 +124,24 @@ export default {
     { u: TRIB0 + 5.2, v: 53.4, w: 10.4, d: 10.2, h: 6, cor: BRANCO }, { u: TRIB1 - 5.2, v: 53.4, w: 10.4, d: 10.2, h: 6, cor: BRANCO },
     /* o fundo da de trás do gol, pra avenida: a fila de vãos escuros no alto e as placas embaixo */
     { u: 76.25, v: 0, w: 0.3, d: 76, h: 1.6, y: 7.4, cor: '#3a3d42' },
-    ...Array.from({ length: 16 }, (_, i) => ({ u: 76.3, v: -37.5 + 5 * i, w: 0.5, d: 0.5, h: 11.2, cor: BRANCO })),
-    ...['#d9d9d4', '#c9c0a8', '#e9e9e4', '#b9b6ad', '#d9d9d4', '#c9c0a8', '#e9e9e4', '#b9b6ad'].map((c, i) => ({ u: 76.4, v: -33 + 9.4 * i, w: 0.25, d: 8, h: 2.6, y: 3.6, cor: c }))
+    /* (das fotos da rua, 28/12/2026) a avenida: as lojas no térreo com a testeira de cor lisa, a janela em fita, a laje do degrau e os braços em V, um branco e um
+       preto; na rua de baixo, o prédio branco de três andares com as lojas */
+    ...PAINEIS([78.6, -38], [78.6, 38], { n: 10, vao: 0.05, y: 0, h: 2.8, cores: ['#33383d', '#c9c4b8', '#2b2e33', '#3a4046', '#a9a49a'] }), ...PAINEIS([78.8, -38], [78.8, 38], { n: 10, vao: 0.03, y: 2.9, h: 1.3, cores: ['#3f6fb0', '#2f3237', '#c9b98a', '#b8423d', '#e6e4dc', '#4d8a5c', '#d9d5ca', '#2f3237'] }), { u: 77.4, v: 0, w: 2.4, d: 77, h: 5.8, cor: '#e6e4dd' }, ...PAINEIS([78.65, -37], [78.65, 37], { n: 16, vao: 0.25, y: 4.5, h: 1, cor: '#4d565d' }), { u: 77.8, v: 0, w: 3.4, d: 77, h: 0.5, y: 8.3, cor: '#cfccc2' },
+    ...PAINEIS([57, -77.2], [-49, -77.2], { n: 15, vao: 0.12, y: 0, h: 3, cores: ['#3a3f45', '#5f5348', '#2f3439', '#b9b4a8', '#454b51'] }), ...PAINEIS([57, -77.2], [-49, -77.2], { n: 15, vao: 0.03, y: 3.1, h: 0.9, cores: ['#d9d5ca', '#b65a7a', '#e9e7e0', '#4f7fa8', '#d9d5ca', '#c9a85a'] }), ...[5.4, 9.4].flatMap(y => PAINEIS([57, -76.9], [-49, -76.9], { n: 22, vao: 0.4, y, h: 1.5, cor: '#4f555b' })), ...[4.2, 8.2, 12].map(y => ({ u: 4, v: -76.9, w: 108, d: 1.4, h: 0.4, y, cor: '#d9d6cd' }))
   ],
   /* a câmera das aéreas do dono: do alto do prédio da avenida, com a lateral maior à esquerda */
   vista: [132, 54, 10, 0, 0, -8],
   entorno: [
-    { tipo: 'rua', de: [94, -170], ate: [94, 170], larg: 18 }, { tipo: 'rua', de: [-170, -92], ate: [170, -92], larg: 10 },
-    { tipo: 'rua', de: [-170, 62], ate: [60, 102], larg: 9 }, { tipo: 'casas', u: -40, v: 76, nu: 6, nv: 1, passo: 14 },
-    { tipo: 'predio', u: -86, v: -30, w: 24, d: 50, h: 9, cor: '#b9b6ad' }, { tipo: 'predio', u: -90, v: 30, w: 26, d: 40, h: 8, cor: '#c9c3b2' },
-    { tipo: 'predio', u: 70, v: 80, w: 26, d: 30, h: 12, cor: '#d9d9d3' }, { tipo: 'predio', u: -10, v: -114, w: 60, d: 26, h: 10, cor: '#d4d7d9' },
-    { tipo: 'predio', u: 128, v: 30, w: 30, d: 60, h: 48, cor: '#cfd0c8' }, { tipo: 'predio', u: 124, v: -40, w: 26, d: 50, h: 18, cor: '#a9c0c0' }
+    /* o centro de Caruaru em volta, pelo satélite de perto (26/12/2026): a rua em diagonal de cima, a avenida de canteiro da direita, a rua de baixo e as casas coladas */
+    { tipo: 'ruas', cor: '#716d69', lista: [[9, [[-220, 14], [-120, 38], [-62, 60], [0, 88], [80, 118]]], [10, [[83, -200], [83, 200]]], [10, [[99, -200], [99, 200]]], [12, [[-66, -86], [220, -84]]], [7, [[-122, 38], [-104, -40], [-94, -110], [-90, -170]]], [6, [[-69, 60], [-66, 170]]], [6, [[-160, 160], [-132, 60], [-122, 38]]], [7, [[99, 86], [220, 84]]], [7, [[-220, -46], [-104, -50]]]] },
+    { tipo: 'predio', u: -84, v: -60, w: 24, d: 40, h: 9, cor: '#b3aa9b', cor2: '#d9d3c6' }, { tipo: 'predio', u: 66, v: 82, w: 24, d: 42, h: 9, cor: '#d3cfc8', cor2: '#c2bdb1' }, { tipo: 'predio', u: 160, v: 34, w: 28, d: 70, h: 14, cor: '#cfc7b2', cor2: '#d9d3c6' }, { tipo: 'predio', u: 120, v: 20, w: 12, d: 44, h: 8, cor: '#77736e', cor2: '#c2bdb1' }, { tipo: 'predio', u: -48, v: -116, w: 20, d: 46, h: 8, cor: '#a09c96', cor2: '#c2bdb1' }, { tipo: 'predio', u: -28, v: -116, w: 18, d: 46, h: 9, cor: '#57534f', cor2: '#c2bdb1' }, { tipo: 'predio', u: -8, v: -116, w: 20, d: 46, h: 5, cor: '#a89f92', cor2: '#c2bdb1' }, { tipo: 'predio', u: 17, v: -108, w: 22, d: 28, h: 8, cor: '#ecebe8', cor2: '#c2bdb1' }, { tipo: 'predio', u: 56, v: -104, w: 24, d: 16, h: 7, cor: '#c9c6bf', cor2: '#c2bdb1' }, { tipo: 'predio', u: -118, v: 98, w: 36, d: 22, h: 8, cor: '#c0b5a2', cor2: '#d9d3c6', giro: 10 }, { tipo: 'predio', u: 122, v: 100, w: 30, d: 20, h: 9, cor: '#dedbd3', cor2: '#c2bdb1' },
+    { tipo: 'casas', u: -90, v: 78, nu: 2, nv: 1, passo: 12 }, { tipo: 'casas', u: -26, v: 66, nu: 2, nv: 1, passo: 12 }, { tipo: 'casas', u: -88, v: 112, nu: 2, nv: 4, passo: 13 }, { tipo: 'casas', u: -14, v: 122, nu: 6, nv: 3, passo: 13 }, { tipo: 'casas', u: -150, v: 100, nu: 1, nv: 5, passo: 13 }, { tipo: 'casas', u: -146, v: 20, nu: 3, nv: 1, passo: 13 }, { tipo: 'casas', u: -88, v: 6, nu: 2, nv: 5, passo: 13 }, { tipo: 'casas', u: -134, v: -8, nu: 3, nv: 4, passo: 13 }, { tipo: 'casas', u: -130, v: -76, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -140, v: -122, nu: 5, nv: 2, passo: 13 }, { tipo: 'casas', u: 124, v: -42, nu: 3, nv: 4, passo: 13 }, { tipo: 'casas', u: 130, v: -112, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: 136, v: 126, nu: 4, nv: 2, passo: 13 },
+    { tipo: 'arvores', u: 91, v: 100, w: 5, d: 60, n: 10 }, { tipo: 'arvores', u: 91, v: 24, w: 4, d: 60, n: 9 }, { tipo: 'arvores', u: 91, v: -110, w: 5, d: 60, n: 9 }, { tipo: 'arvores', u: -76, v: -112, w: 18, d: 40, n: 18 }, { tipo: 'arvores', u: 119, v: -12, w: 14, d: 14, n: 5 }, { tipo: 'arvores', u: 36, v: -106, w: 10, d: 24, n: 7 }, { tipo: 'arvores', u: -60, v: 52, w: 8, d: 8, n: 2 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): são portões de loja no meio do comércio (dono, 28/12/2026; as placas
+     nas fotos da rua de novembro de 2025): a casa 1, a avenida, debaixo da placa do estádio; a casa 2, a rua de cima, o portão das cativas; a visitante, a rua de baixo. Pra sessão dos arredores */
+  entradas: { rumo: 66.3, centro: [-8.278611, -35.972996], meioDoCampo: [1.5, 0], pontos: [{ k: 'entrada', de: 'central', u: 80, v: 1.7 }, { k: 'entrada', de: 'central', u: -17.5, v: 76.5 }, { k: 'entrada', de: 'visitante', u: 47, v: -79 }] },
   jogo: { mandante1: [72, 102], mandante2: [255, 285], mandante3: [-18, 18], visitante: [164, 196], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.2, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.4, mandante2: 0.5, mandante3: 0.5, visitante1: 0.66, visitante2: 0.68, visitante3: 0.66 },
           torcidas: { comando_alvinegro: 'mandante1' } }
 };

@@ -232,15 +232,15 @@ TO.i18n.registrar({
   'Bote na casa de piscina': {es:'Golpe a la casa quinta', en:'Pool house raid'},
   'Marcar o bote no bar': {es:'Agendar el golpe al bar', en:'Schedule the bar raid'},
   'Marcar o bote': {es:'Agendar el golpe', en:'Schedule the raid'},
-  'Prestígio até ±10 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · ganando, R$ 60 por defensor + 22% de la caja · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · win: R$ 60 per defender + 22% of the takings · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a faixa, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos el trapo, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the banner gives extra prestige · Relationship −26 (lose: −18)'},
-  'Prestígio até ±10 · tomando a bandeira, prestígio a mais · Relação −26 (perdendo, −18)':
-    {es:'Prestigio hasta ±10 · si les quitamos la bandera, prestigio extra · Relación −26 (perdiendo, −18)',
-     en:'Prestige up to ±10 · taking the flag gives extra prestige · Relationship −26 (lose: −18)'},
+  'Prestígio até ±20 · ganhando, R$ 60 por defensor + 22% do caixa · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · ganando, R$ 60 por defensor + 22% de la caja · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · win: R$ 60 per defender + 22% of the takings · Relationship −20 (lose: −17)'},
+  'Prestígio até ±20 · tomando a faixa, prestígio a mais · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · si les quitamos el trapo, prestigio extra · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · taking the banner gives extra prestige · Relationship −20 (lose: −17)'},
+  'Prestígio até ±20 · tomando a bandeira, prestígio a mais · Relação −20 (perdendo, −17)':
+    {es:'Prestigio hasta ±20 · si les quitamos la bandera, prestigio extra · Relación −20 (perdiendo, −17)',
+     en:'Prestige up to ±20 · taking the flag gives extra prestige · Relationship −20 (lose: −17)'},
   'Prestígio −1 · Moral −1': {es:'Prestigio −1 · Moral −1', en:'Prestige −1 · Morale −1'},
   'Hoje é o dia, chefe: o bar da {nome} tá cheio deles. O bonde desce e leva o caixa.':
     {es:'Hoy es el día, jefe: el bar de la {nome} está lleno de ellos. La banda baja y se lleva la caja.',

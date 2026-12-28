@@ -111,6 +111,9 @@ export default {
     /* à esquerda (sul): o pátio e os prédios */
     { tipo: 'estacionamento', u: -128, v: 30, w: 26, d: 60, cheio: 0.3 }, { tipo: 'predio', u: -128, v: -22, w: 22, d: 26, h: 7, cor: '#bfc4c6' }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha no satélite de perto e nas fotos da rua de 2022 a 2025): a casa 1, o portão verde do muro do sul; a casa 2, a escadaria da concha; a
+     visitante, o portão do muro do norte. Pra sessão dos arredores */
+  entradas: { rumo: 2, centro: [-16.011357, -48.061742], meioDoCampo: [-3, 2.5], pontos: [{ k: 'entrada', de: 'gama', u: -108, v: 20 }, { k: 'entrada', de: 'gama', u: 11, v: 123 }, { k: 'entrada', de: 'visitante', u: 126, v: -2 }] },
   jogo: { mandante1: [160, 200], mandante2: [235, 305], mandante3: [60, 120], visitante: [-22, 22], tunelMandante: 180, tunelVisitante: 0, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.6, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { ira_jovem_do_gama: 'mandante1' } }

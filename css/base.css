@@ -127,8 +127,8 @@ input[type=checkbox],input[type=radio]{background:initial;border:initial}
 /* PAINEL POR CIMA DO FEED, EM QUALQUER LARGURA.
    A tela principal é o feed, e todo o resto é painel por cima dele. A
    casca do painel — o fundo escuro, a caixa, o cabeçalho com a seção, os
-   números e o × — é a do planejamento desde 10/10/2026 (a mesma do jogo
-   3D) e mora inteira em css/telas.css. */
+   números e o × — é a do planejamento desde 07/10/2026 e mora inteira
+   em css/telas.css (a página, a barra e os títulos de dentro). */
 .titulo-pagina{
   font-family:var(--titulo);font-size:19px;font-weight:700;
   letter-spacing:.13em;text-transform:uppercase;

@@ -40,7 +40,7 @@
    O MUNDO DA ESTRADA: s é o metro da viagem (o x do mundo), l o metro
    pra direita dela (o z do mundo); O é o mundo no metro 0 da pista.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import * as K from './detalhe3d.js?v=dd907bc762';
 import { montarCaravana, cenaDaCaravana, PLANOS, ESCALA, quantosOnibus, chaoDeLonge, posteDeRede, fiosEntre, cerca, faixaPintada, capim } from './caravana3d.js?v=dd907bc762';
 

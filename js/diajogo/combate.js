@@ -200,6 +200,7 @@ TO.diaJogo.combate = (function(){
   }
 
   const RAIO_BOMBA = 92;   // raio de dano da bomba, em px de cena
+  const MIOLO_BOMBA = 46;  // o círculo do meio (3,5 m), onde ela machuca muito mais
   class Projetil{
     constructor(x,y,ax,ay,tipo,lado){
       this.x=x; this.y=y; this.ox=x; this.oy=y; this.tipo=tipo; this.lado=lado;
@@ -236,9 +237,12 @@ TO.diaJogo.combate = (function(){
 
   function criarEstado(cfg){
     cfg=cfg||{};
+    /* a faixa que andou com o bonde na cena passada volta pro lugar da cena (`abrirEspacoNaArquibancada`) */
+    if(D && D._faixasOrig){ D.faixas = D._faixasOrig; D._faixasOrig = null; }
     /* campo de fluxo é geometria da cena que estava no ar. Trocar de
        cena sem limpar faz o bonde de 'mandante1' andar pro spawn da
        cena anterior, que na nova é dentro de um prédio. */
+    A.limparCampos();
     for(const k in camposSpawn) delete camposSpawn[k];
     cacheFuga = {versao:-1, lista:null};
     const J={
@@ -253,6 +257,15 @@ TO.diaJogo.combate = (function(){
       /* cena combinada não tem projétil de lado nenhum: nem pedra, nem
          bomba, nem braço automático (decisão do dono, 17/08/2026) */
       semArmas: !!cfg.semArmas,
+      /* a nossa invasão furtiva (23/11/2026): a casa dorme, o barulho acorda */
+      furtiva: !!cfg.furtiva, barulho:0,
+      /* OS TRÊS COMANDOS (23/11/2026, ver `darComando`): nas brigas o
+         presidente vai sozinho e o jogador só manda — pra cima, segura ou
+         corre. O assalto, a furtiva, a reunião e a arquibancada de assistir
+         continuam como eram */
+      comandos: cfg.comandos != null ? !!cfg.comandos
+              : !(cfg.reuniao || cfg.assistir || cfg.furtiva || /^assalto/.test(D.id || '')),
+      comando:null, comandoEm:0,
       bombas: bombasDaCena(cfg),
       bombasIniciais: bombasDaCena(cfg),
       /* do outro lado também tem quem junte pedra: sem isso a briga é
@@ -300,6 +313,13 @@ TO.diaJogo.combate = (function(){
          quem a desmonta é o fim da partida ou a tensão que estoura (aí
          abre a cena de briga de verdade, em tela cheia). */
       assistir: !!cfg.assistir,
+      /* A FESTA DE ANIVERSÁRIO (23/11/2026): todo mundo do mesmo lado,
+         dançando; a cena não acaba sozinha — só pelo botão ou quando a
+         briga entre aliadas (`brigaFesta`, que vira uma delas pro outro
+         lado) termina */
+      festaAniv: !!cfg.festaAniv, brigaFesta: null,
+      /* a cena sem polícia (a invasão de sede: ninguém chama a PM pra dentro da sede) */
+      semPM: !!cfg.semPM,
       config_perfilRival: cfg.perfilRival || null,
       /* fichas prontas pro lado deles (a zona deles na casa de piscina):
          cada grupo tira a sua fatia, na ordem, em vez de cada spawn
@@ -308,6 +328,8 @@ TO.diaJogo.combate = (function(){
       /* onde a briga cai: arredores do estádio, praça ou rua. Muda o
          tamanho do bonde rival e a pressa da PM (GDD §12). */
       local: cfg.local || 'arredores',
+      /* a hora da briga, em minutos do dia (o relógio e a luz da cena): a do evento, quando quem abre a cena sabe */
+      horaIni: typeof cfg.horaIni === 'number' ? cfg.horaIni : undefined,
       efetivoRival: cfg.efetivoRival || P.efetivoRival,
       /* Quem de fato chegou na esplanada, vindo do mapa da cidade: cada
          bonde traz o efetivo que sobrou da caminhada e a cor da torcida.
@@ -324,14 +346,14 @@ TO.diaJogo.combate = (function(){
       versaoGrades:0,
       /* cena com gatilho começa dormindo: quem defende está dentro e
          ainda não sabe de nada. Sem gatilho, tudo acordado, como sempre. */
-      acordou: !D.gatilho,
+      acordou: !D.gatilho && !cfg.festaAniv && !cfg.furtiva,       // (na festa cada um fica no seu lugar até a briga)
       /* nos arredores o humor não é da cena, é de cada bonde */
       bondes:{}
     };
 
-    for(const g of J.grades){ g.hpMax=P.vidaGrade; g.hp=P.vidaGrade; }
+    for(const g of J.grades){ g.hpMax=P.vidaGrade*(g.vida||1); g.hp=g.hpMax; }
     /* a reunião não tem PM (a praça tem posto; a roda não) */
-    if(!cfg.reuniao) for(const p of D.pmPostos) J.policiais.push(new Policial(p));
+    if(!cfg.reuniao && !cfg.festaAniv) for(const p of D.pmPostos) J.policiais.push(new Policial(p));
 
     /* ---- povoa cada spawn ----
        Com escalação, cada disco É um membro: nome, força, defesa e moral
@@ -392,8 +414,16 @@ TO.diaJogo.combate = (function(){
           /* a escolta da aliada na linha do dia (`colado`, 13/10/2026)
              chega junto com a gente: nasce no portão do nosso bonde,
              não num ponto à parte */
+          /* A TORCIDA QUE TEM LUGAR CERTO (dono, 14/11/2026, o mapa de setores
+             da Ilha do Retiro: a Jovem na Sede, a Gang da Ilha na Central): a
+             cena diz o setor de cada uma (`setorDaTorcida`); as outras ocupam
+             os setores que sobram, na ordem de sempre. */
           let k = 0;
-          fila.forEach(b=> grupos.push({s: b.colado ? ordem[0] : ordem[k++ % ordem.length], bonde:b,
+          const lugarCerto = D.setorDaTorcida || null, dono = new Map();
+          if(lugarCerto) for(const b of fila){ const sp = lugarCerto[b.id] && ordem.find(s=>s.id === lugarCerto[b.id]); if(sp && ![...dono.values()].includes(sp)) dono.set(b, sp); }
+          const livres = ordem.filter(s=>![...dono.values()].includes(s));
+          const proximo = () => livres.length ? livres[k++ % livres.length] : ordem[k++ % ordem.length];
+          fila.forEach(b=> grupos.push({s: b.colado ? ordem[0] : (dono.get(b) || proximo()), bonde:b,
                                         qtd:Math.max(1, Math.round(b.n))}));
         }
       } else {
@@ -454,8 +484,10 @@ TO.diaJogo.combate = (function(){
        nosso portão, e a escalação só decide se ele tem NOME e ficha.
        Conferido com escalação vazia: líder existe e anda. */
     /* a grade de isolamento anda conforme o tamanho do visitante */
-    if(D.id && /^estadio-/.test(D.id)) ajustarIsolamento(J, grupos);
-    for(const g of grupos)
+    if(D.id && /^estadio-/.test(D.id)){ abrirEspacoNaArquibancada(J, grupos); ajustarIsolamento(J, grupos); }
+    /* (no estádio o nosso bonde senta primeiro: é o lugar dele que manda) */
+    const ordemNasc = D.id && /^estadio-/.test(D.id) && grupoLider ? [grupoLider, ...grupos.filter(g => g !== grupoLider)] : grupos;
+    for(const g of ordemNasc)
       nascerGrupo(J, g, fichas.get(g) || [], g === grupoLider, nomes);
 
     /* =======================================================
@@ -555,9 +587,50 @@ TO.diaJogo.combate = (function(){
                             ? 'visitante' : 'mandante'] || null;
     conferirPortoes(J);
     J.faixas = montarFaixas(J, cfg);
+    /* O MATERIAL NO ARMÁRIO (a invasão de sede, 23/11/2026): a faixa ou a
+       bandeira guardada nas tomadas é a peça de quem invade — eles mandam
+       quem tira (uma bandeira, um; uma faixa, dois) e quem sai com ela
+       corre pra rua (`D.faixaAbrigo`); chegar lá é levar. Quem defende
+       derruba o portador e a peça fica */
+    if(cfg.materialArmario && D.armario){
+      const m = cfg.materialArmario, o = TO.mundo.torcida(m.torcidaId) || {id:m.torcidaId, nome:m.nome};
+      const PAT = TO.patrimonio, bandeira = m.tipo === 'bandeira';
+      const F = {tipo:bandeira ? 'bandeira' : 'faixa', lado:'visitante', spawn:null, torcidaId:o.id, nome:m.nome || o.nome, nossa:!!m.nossa,
+                 cores:TO.mundo.coresDaTorcida ? TO.mundo.coresDaTorcida(o) : {}, x:D.armario.x, y:D.armario.y,
+                 w:bandeira ? 19 : 40, h:19, dir:null, estado:'exposta', equipe:[], portador:null, equipeN:bandeira ? 1 : 2,
+                 semente:U.rng() * 6.28, tChegou:null, tEscolha:0, tomadaPor:null, variante:m.variante || 0, subsede:null,
+                 img:PAT && PAT.imagemDaFaixaObj ? PAT.imagemDaFaixaObj(o, bandeira ? 'bandeira' : 'faixa', m.variante || 0) : null,
+                 doArmario:true};
+      F.base = {x:F.x, y:F.y};
+      J.faixas.push(F);
+      J.faixa = J.faixa || F;
+    }
     /* `J.faixa` continua apontando pra faixa de quem defende (a
        primeira): é o nome que a ponte e os testes conhecem */
     J.faixa = J.faixas[0] || null;
+    /* A ARQUIBANCADA VIVA (`vidaDaArquibancada`): no estádio, cada torcida
+       ganha o puxador, a bateria, os bandeirões e o canto */
+    if(/^estadio/.test(D.id || '') && !cfg.arredores) vidaDaArquibancada(J);
+    /* A FURTIVA: quem está na sede dorme sentado (o vigia perto do portão,
+       os outros lá dentro); dos nossos, um tira a peça do armário e, com
+       três, outro abre o cofre (`cofreiro`); com dois, o cofre é do líder */
+    if(J.furtiva){
+      const lugares = D.dormir || [];
+      J.discos.filter(d=>d.lado==='mandante').forEach((d, i)=>{
+        const l = lugares[i]; if(!l) return;
+        const q = A.cabe(l.x, l.y, d.r||7) ? l : (A.pontoLivreMaisProximo(l.x, l.y, d.r||7) || l);
+        d.x = q.x; d.y = q.y; d.sentado = true; d.dormindo = true; d.guarda = true;
+        if(typeof l.rumo === 'number') d.rumo = l.rumo;
+      });
+      for(const F of J.faixas) if(F.doArmario) F.equipeN = 1;
+      if(D.cofre){
+        const q = A.cabe(D.cofre.x, D.cofre.y, 8) ? D.cofre : A.pontoLivreMaisProximo(D.cofre.x, D.cofre.y, 8);
+        if(q) J.cofre = {x:q.x, y:q.y};
+        const nossos = J.discos.filter(d=>d.lado==='visitante' && !d.lider);
+        if(J.cofre && nossos.length >= 2) nossos[nossos.length - 1].cofreiro = true;
+      }
+      J.cofreT = 0; J.dinheiroCom = null;
+    }
     /* A REUNIÃO É SÓ NOSSA (22/09/2026): na praça a cena tem portão do
        outro lado e nasceria rival; na roda não há rival nem PM */
     if(cfg.reuniao){
@@ -571,6 +644,9 @@ TO.diaJogo.combate = (function(){
        em C e tirava da cena quem não coube. As cadeiras são da cena; a
        roda é da reunião. */
     if(cfg.reuniao && D.cadeiras && D.cadeiras.length) sentarNaRoda(J);
+    if(J.comandos) J.comando = comandoInicial(J);
+    J.semBote = !!(cfg.tutorial || cfg.faixaDefensor === 'nos' || cfg.semBote || (cfg.ruaLivre && cfg.ruaLivre.nosAtacamos === false));
+    if(J.comandos) prepararDescida(J);
     return J;
   }
 
@@ -742,6 +818,160 @@ TO.diaJogo.combate = (function(){
   }
 
   /* =======================================================
+     A TORCIDA GRANDE ABRE ESPAÇO (dono, 18/11/2026: "Se a torcida for
+     grande demais pro tamanho destinado a ela, as demais torcidas
+     afastam pro lado e inclusive a grade visitante pode afastar
+     também"). Antes de alguém nascer, cada bonde vira um trecho do
+     alambrado (`s` da `frente`): o meio é o ponto dele e a largura é a
+     do bloco que ele forma sozinho, sem grade e sem vizinho. O NOSSO
+     bonde não sai do lugar. Quem está em cima dele vai pro lado, e o
+     empurrão passa adiante, de vizinho em vizinho. A divisória da
+     visitante que fica dentro do nosso trecho anda até a beira dele, e
+     a visitante recua junto. Visitante maior que o curral abre as duas
+     divisórias. Ninguém é empurrado pra fora do degrau: o ponto novo
+     anda até achar arquibancada. A faixa de quem andou vai junto.
+     ======================================================= */
+  function abrirEspacoNaArquibancada(J, grupos){
+    const Fr = frenteDaCena(), Aq = arquibancadaDaCena();
+    if(!Fr || !Aq || !grupos.length) return;
+    const L = Fr.L, mod = v => ((v % L) + L) % L;
+    const dif = (a, b) => { const x = mod(a - b); return x > L/2 ? x - L : x; };
+    const VAO = 40, PASSO = 18;
+    /* a largura de cada bloco, sozinho */
+    const gradesAntes = J.grades; J.grades = [];
+    const itens = [];
+    try{
+      for(const g of grupos){
+        const o = Fr.proj(g.s.x, g.s.y); if(!o) continue;
+        const lug = lugaresNaArquibancada(J, g.s, Math.max(1, g.qtd || 0), new Set(), () => '', [PASSO]) || [];
+        let w = PASSO/2;
+        for(const p of lug){ const q = Fr.proj(p.x, p.y); if(q) w = Math.max(w, Math.abs(dif(q.s, o.s)) + PASSO/2); }
+        itens.push({g, c:o.s, c0:o.s, d:Math.max(PASSO, o.d), w, nosso:!!(g.bonde && g.bonde.nossa), vis:g.s.lado === 'visitante'});
+      }
+    } finally { J.grades = gradesAntes; }
+    if(!itens.length) return;
+    /* as duas divisórias da visitante, como pontos do alambrado */
+    const divs = [];
+    for(const id of [...new Set((J.grades || []).filter(m => /^div_v/.test(m.grade || '')).map(m => m.grade))]){
+      const ms = J.grades.filter(m => m.grade === id);
+      const cx = ms.reduce((a, m) => a + m.x, 0) / ms.length, cy = ms.reduce((a, m) => a + m.y, 0) / ms.length;
+      const o = Fr.proj(cx, cy); if(o) divs.push({id, c:o.s, c0:o.s, ms});
+    }
+    const visSp = D.spawns.filter(sp => sp.lado === 'visitante').map(sp => Fr.proj(sp.x, sp.y)).filter(Boolean);
+    const lado = dv => { if(!visSp.length) return 1; const m = visSp.reduce((a, o) => a + dif(o.s, dv.c0), 0); return m >= 0 ? 1 : -1; };
+    for(const dv of divs) dv.sv = lado(dv);
+    /* as grades de escanteio: não separam lado nenhum, só seguram a passagem; a que cai no nosso trecho vai pra beira dele */
+    const cantos = [];
+    for(const id of [...new Set((J.grades || []).filter(m => /^canto_/.test(m.grade || '')).map(m => m.grade))]){
+      const ms = J.grades.filter(m => m.grade === id);
+      const cx = ms.reduce((a, m) => a + m.x, 0) / ms.length, cy = ms.reduce((a, m) => a + m.y, 0) / ms.length;
+      const o = Fr.proj(cx, cy); if(o) cantos.push({id, c:o.s, c0:o.s, ms});
+    }
+    const perto = (it, dv) => Math.abs(dif(it.c, dv.c)) < L/4;
+    /* o ponto novo tem de cair em degrau: anda no mesmo sentido até achar — sem passar de divisória da visitante
+       (Vila Belmiro, 25/12/2026, o teste das cenas: o curral da visitante, colado no vão sem arquibancada do prédio da
+       esquina, não cabia o bonde; empurrada pra dentro do vão, a visitante andava pra frente até achar degrau, passava
+       por cima da divisória dela e nascia no lance do outro lado do canto, fora do curral). Batendo numa divisória
+       antes de achar degrau, procura pro outro lado; sem degrau nenhum, fica onde estava */
+    const temDegrau = it => { const p = Fr.em(it.c, it.d); return Fr.temArquibancada(it.c) && (Aq.ok(p.x, p.y) || Aq.perto(p.x, p.y, 40)); };
+    const assentar = (it, sentido) => {
+      const ini = it.c, bs = divs.map(dv => dv.c);
+      /* (alguma divisória entre `ini` e `ate`, andando no sentido `sen`?) */
+      const cruza = (ate, sen) => { const y = mod((ate - ini) * sen); return bs.some(b => { const x = mod((b - ini) * sen); return x > 0 && x <= y; }); };
+      for(const sen of [sentido, -sentido]){
+        it.c = ini;
+        for(let k = 0; k < 30; k++){
+          if(temDegrau(it)) return;
+          const prox = mod(it.c + sen*PASSO);
+          if(cruza(prox, sen)) break;
+          it.c = prox;
+        }
+      }
+      it.c = it.c0;
+    };
+    const empurrar = (it, alvo, sentido) => { it.c = mod(alvo); it.mexeu = true; assentar(it, sentido); };
+    /* a visitante maior que o curral: as divisórias abrem pros dois lados */
+    if(divs.length === 2){
+      const vis = itens.filter(it => it.vis);
+      const precisa = vis.reduce((a, it) => a + 2*it.w, 0) + VAO*(vis.length + 1);
+      const [a, b] = divs, de = a.sv > 0 ? a : b, ate = de === a ? b : a;
+      const tem = mod(ate.c - de.c);
+      if(vis.length && precisa > tem){ const sobra = (precisa - tem)/2; de.c = mod(de.c - sobra); ate.c = mod(ate.c + sobra); de.mexeu = ate.mexeu = true; }
+    }
+    /* a divisória dentro do NOSSO trecho anda até a beira dele */
+    const nosso = itens.find(it => it.nosso);
+    if(nosso) for(const dv of divs){
+      if(!perto(nosso, dv)) continue;
+      const x = dif(nosso.c, dv.c) * dv.sv;           // >0: o nosso bloco está do lado da visitante
+      const dentro = nosso.vis ? -x + nosso.w + VAO/2 : x + nosso.w + VAO/2;
+      if(dentro > 0.5){ dv.c = mod(dv.c + (nosso.vis ? -dv.sv : dv.sv) * dentro); dv.mexeu = true; }
+    }
+    if(nosso) for(const cg of cantos){
+      const x = dif(cg.c, nosso.c);
+      if(Math.abs(x) < nosso.w + VAO/2){ cg.c = mod(nosso.c + (x >= 0 ? 1 : -1) * (nosso.w + VAO/2)); cg.mexeu = true; }
+    }
+    /* A CASCATA: do nosso bloco pros dois lados, cada vizinho começa onde o anterior acaba (mais o vão); a divisória é
+       barreira — quem vem depois dela começa do outro lado, e quem não cabe antes dela fica espremido ali */
+    if(nosso){
+      for(const sentido of [1, -1]){
+        const rel = x => dif(x, nosso.c) * sentido;
+        const fila = itens.filter(it => it !== nosso && rel(it.c) > 0).map(it => ({it, r:rel(it.c)}))
+          .concat(divs.map(dv => ({dv, r:rel(dv.c)})).filter(e => e.r > 0))
+          .sort((a, b) => a.r - b.r);
+        let livre = nosso.w + VAO;
+        for(let k = 0; k < fila.length; k++){
+          const e = fila[k];
+          if(e.dv){ livre = Math.max(livre, e.r + VAO/2); continue; }
+          const it = e.it;
+          if(e.r - it.w >= livre){ livre = e.r + it.w + VAO; continue; }
+          let r = livre + it.w;
+          /* (a próxima divisória segura: ninguém atravessa pro lado do outro) */
+          const prox = fila.slice(k + 1).find(f => f.dv);
+          if(prox && r + it.w > prox.r - VAO/2) r = Math.max(e.r, prox.r - VAO/2 - it.w);
+          if(r >= L/2 - it.w) r = Math.max(e.r, L/2 - it.w);
+          if(r > e.r + 0.5){ empurrar(it, nosso.c + sentido*r, sentido); e.r = rel(it.c); }
+          livre = e.r + it.w + VAO;
+        }
+      }
+    }
+    /* o bonde que andou nasce no ponto novo, e a faixa dele vai junto */
+    const faixas = D.faixas ? Object.assign({}, D.faixas) : null;
+    let faixaMudou = false;
+    const movida = new Set();
+    for(const it of itens){
+      if(!it.mexeu || Math.abs(dif(it.c, it.c0)) < 4) continue;
+      let p = Fr.em(it.c, it.d);
+      if(!Aq.ok(p.x, p.y)){ const q = Aq.perto(p.x, p.y, 80); if(q) p = {x:q.x, y:q.y, nx:p.nx, ny:p.ny}; }
+      it.g.s = Object.assign({}, it.g.s, {x:Math.round(p.x), y:Math.round(p.y)});
+      const fx = faixas && faixas[it.g.s.id];
+      if(fx && !movida.has(it.g.s.id)){
+        movida.add(it.g.s.id);
+        const ds = dif(it.c, it.c0), em = (x, y) => { const o = Fr.proj(x, y), q = Fr.em(o.s + ds, o.d); return q; };
+        const q = em(fx.x, fx.y), nf = Object.assign({}, fx, {x:Math.round(q.x), y:Math.round(q.y), dir:[+(-q.nx).toFixed(3), +(-q.ny).toFixed(3)]});
+        if(fx.de){ const r = em(fx.de[0], fx.de[1]); nf.de = [Math.round(r.x), Math.round(r.y)]; }
+        if(fx.ate){ const r = em(fx.ate[0], fx.ate[1]); nf.ate = [Math.round(r.x), Math.round(r.y)]; }
+        faixas[it.g.s.id] = nf; faixaMudou = true;
+      }
+    }
+    if(faixaMudou){ D._faixasOrig = D.faixas; D.faixas = faixas; }
+    /* a divisória que andou: os mesmos módulos, na mesma fundura, no ponto novo */
+    let gradeMudou = false;
+    for(const dv of divs.concat(cantos)){
+      const ds = dif(dv.c, dv.c0);
+      if(!dv.mexeu || Math.abs(ds) < 4) continue;
+      const novos = dv.ms.map(m => { const o = Fr.proj(m.x, m.y), q = Fr.em(o.s + ds, o.d), q2 = Fr.em(o.s + ds, o.d + 1);
+        let ux = q2.x - q.x, uy = q2.y - q.y; const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
+        if(ux*m.ux + uy*m.uy < 0){ ux = -ux; uy = -uy; }
+        return Object.assign({}, m, {x:q.x, y:q.y, ux, uy, movida:true}); });
+      J.grades = J.grades.filter(m => m.grade !== dv.id).concat(novos);
+      gradeMudou = true;
+    }
+    if(gradeMudou) J.versaoGrades = (J.versaoGrades || 0) + 1;
+    J.espacoAberto = itens.filter(it => it.mexeu).map(it => ({id:it.g.s.id, ds:Math.round(dif(it.c, it.c0))}))
+      .concat(divs.concat(cantos).filter(dv => dv.mexeu).map(dv => ({id:dv.id, ds:Math.round(dif(dv.c, dv.c0))})));
+  }
+
+  /* =======================================================
      A GRADE DE ISOLAMENTO ANDA (dono, 11/10/2026: "é possível a grade
      se ajustar de acordo com o tamanho do visitante? Isso resolveria o
      problema"). Como no estádio de verdade, o isolamento é móvel: antes
@@ -864,13 +1094,176 @@ TO.diaJogo.combate = (function(){
     J.versaoGrades = (J.versaoGrades || 0) + 1;
   }
 
+  /* A LINHA DO ALAMBRADO (dono, 17/11/2026, com prints do Barradão e de
+     um anel curvo: "o alinhamento da posição das torcidas não fica de
+     acordo com a arquibancada nem a faixa fica estendida no
+     alambrado"). A cena do estádio low-poly traz `frente`: a beira da
+     arquibancada de baixo, do lado do campo, em pixels ([x0,y0,x1,y1…],
+     de 2 em 2 graus). Dela saem as coordenadas da arquibancada: `s`
+     corre ao longo do alambrado e `d` é a distância dele pra trás, pro
+     fundo. Uma fileira é uma curva de `d` constante. */
+  let _frente = null;
+  /* A VARIAÇÃO COM A LINHA VELHA (28/12/2026): `estadio-x@clube` é o mesmo estádio com os lados trocados. Quando a base é refeita e a variação
+     não (o Castelão do Ceará e o do clássico), a linha dela passa por dentro do gramado; a foto é a mesma, e vale a linha da base */
+  let _linha = null;
+  function linhaDaCena(){
+    const id = String(D.id || '');
+    /* (a cena seguinte pode vir no mesmo objeto `D`: a chave é o nome e a linha dela) */
+    if(_linha && _linha.id === id && _linha.crua === D.frente) return _linha;
+    _linha = {id, crua:D.frente, F:D.frente, velha:false};
+    const b = id.includes('@') && (TO.dados.estadiosLowPoly || {})[id.split('@')[0]], B = b && b.cena && b.cena.frente;
+    if(Array.isArray(B) && Array.isArray(D.frente) && (B.length !== D.frente.length || B.some((v, i) => Math.abs(v - D.frente[i]) > 24))) _linha = {id, crua:D.frente, F:B, sem:b.cena.frenteSem, velha:true};
+    return _linha;
+  }
+  function frenteDaCena(){
+    const Li = linhaDaCena(), F = Li.F;
+    if(!Array.isArray(F) || F.length < 12) return null;
+    if(_frente && _frente.fonte === F) return _frente;
+    const n = F.length / 2, P = [];
+    for(let i = 0; i < n; i++) P.push([F[2*i], F[2*i+1]]);
+    let cx = 0, cy = 0;
+    for(const p of P){ cx += p[0]; cy += p[1]; }
+    cx /= n; cy /= n;
+    const S = [0];
+    for(let i = 0; i < n; i++){ const a = P[i], b = P[(i+1)%n]; S.push(S[i] + Math.hypot(b[0]-a[0], b[1]-a[1])); }
+    const L = S[n] || 1;
+    /* a normal de cada trecho, pra fora (pro fundo da arquibancada), e
+       a dos vértices, média das duas vizinhas: a fileira sai lisa */
+    const NS = [];
+    for(let i = 0; i < n; i++){
+      const a = P[i], b = P[(i+1)%n];
+      let nx = b[1]-a[1], ny = -(b[0]-a[0]); const q = Math.hypot(nx, ny) || 1; nx /= q; ny /= q;
+      if(nx*((a[0]+b[0])/2 - cx) + ny*((a[1]+b[1])/2 - cy) < 0){ nx = -nx; ny = -ny; }
+      NS.push([nx, ny]);
+    }
+    const NV = P.map((_, i) => { const a = NS[(i-1+n)%n], b = NS[i], x = a[0]+b[0], y = a[1]+b[1], q = Math.hypot(x, y) || 1; return [x/q, y/q]; });
+    const trecho = s => {
+      s = ((s % L) + L) % L;
+      let lo = 0, hi = n - 1;
+      while(lo < hi){ const m = (lo + hi + 1) >> 1; if(S[m] <= s) lo = m; else hi = m - 1; }
+      return [lo, (s - S[lo]) / ((S[lo+1] - S[lo]) || 1)];
+    };
+    /* o ponto da fileira `d` na altura `s` do alambrado, e a normal ali */
+    const em = (s, d) => {
+      const [i, t] = trecho(s), a = P[i], b = P[(i+1)%n], na = NV[i], nb = NV[(i+1)%n];
+      let nx = na[0] + (nb[0]-na[0])*t, ny = na[1] + (nb[1]-na[1])*t; const q = Math.hypot(nx, ny) || 1; nx /= q; ny /= q;
+      return {x:a[0] + (b[0]-a[0])*t + nx*(d||0), y:a[1] + (b[1]-a[1])*t + ny*(d||0), nx, ny};
+    };
+    /* onde um ponto cai: `s` no alambrado e `d` pra trás dele */
+    const proj = (x, y) => {
+      let m = null;
+      for(let i = 0; i < n; i++){
+        const a = P[i], b = P[(i+1)%n], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1;
+        const t = Math.max(0, Math.min(1, ((x-a[0])*dx + (y-a[1])*dy) / l2)), px = a[0] + dx*t, py = a[1] + dy*t, dd = (x-px)**2 + (y-py)**2;
+        if(!m || dd < m.dd) m = {dd, s:S[i] + t*Math.sqrt(l2), d:(x-px)*NS[i][0] + (y-py)*NS[i][1]};
+      }
+      return m;
+    };
+    /* os trechos sem arquibancada (`frenteSem`, os pontos da linha em
+       que a bancada não achou degrau): ali ninguém senta */
+    const sem = new Set((Li.velha ? Li.sem : D.frenteSem) || []);
+    const temArquibancada = s => { const i = trecho(s)[0]; return !sem.has(i) && !sem.has((i+1)%n); };
+    _frente = {fonte:F, L, em, proj, temArquibancada, cx, cy};
+    return _frente;
+  }
+  /* OS LUGARES DO BONDE NAS FILEIRAS. As fileiras são as curvas
+     paralelas ao alambrado, uma a cada `passo`, e uma delas passa pelo
+     ponto do bonde; na fileira os lugares vão de `passo` em `passo`,
+     medidos na própria curva (no anel curvo, a fileira de trás é mais
+     comprida). Enche do ponto do bonde pra fora, mais ao longo da
+     arquibancada do que pro fundo, só em chão andável, sem cruzar grade
+     e sem lugar já tomado; o passo aperta (18 a 10) até caber, como na
+     enchente de antes. Cena sem `frente` usa a enchente (`lugaresNoSetor`). */
+  /* ONDE SE SENTA (dono, 18/11/2026: "Ainda existem estádios vazando
+     torcedor pra fora da arquibancada"): a cena do estádio traz a máscara
+     da arquibancada (`arquibancada: {cel, mascara}`, o degrau e os blocos
+     retos, sem a grama em volta do campo nem os corredores). O chão
+     andável deixava o bloco grande escorrer pra grama do campo e pra fora
+     da ponta do lance. */
+  let _arq = null;
+  function arquibancadaDaCena(){
+    const A0 = D.arquibancada;
+    if(!A0 || !A0.mascara) return null;
+    if(_arq && _arq.fonte === A0) return _arq;
+    const cel = A0.cel || 16, linhas = A0.mascara.split(';'), C = Math.ceil(A.W / cel), R = linhas.length;
+    const m = new Uint8Array(C * R);
+    linhas.forEach((l, y) => { let x = 0, v = 0; for(const n of l.split(',').map(Number)){ if(v) m.fill(1, y*C + x, y*C + x + n); x += n; v ^= 1; } });
+    const ok = (x, y) => { const c = Math.floor(x / cel), r = Math.floor(y / cel); return c >= 0 && r >= 0 && c < C && r < R && !!m[r*C + c]; };
+    /* o degrau mais perto de um ponto (o miolo da célula), até `max` px */
+    const perto = (x, y, max) => {
+      const c0 = Math.floor(x / cel), r0 = Math.floor(y / cel), k = Math.ceil(max / cel);
+      let melhor = null, bd = Infinity;
+      for(let r = r0 - k; r <= r0 + k; r++) for(let c = c0 - k; c <= c0 + k; c++){
+        if(c < 0 || r < 0 || c >= C || r >= R || !m[r*C + c]) continue;
+        const px = (c + 0.5) * cel, py = (r + 0.5) * cel, dd = (px - x)**2 + (py - y)**2;
+        if(dd < bd && A.caminhavel(px, py)){ bd = dd; melhor = {x:px, y:py}; }
+      }
+      return melhor && bd <= max*max ? melhor : null;
+    };
+    _arq = {fonte:A0, ok, perto};
+    return _arq;
+  }
+  function lugaresNaArquibancada(J, s, qtd, ocupados, chave, passos, soChao){
+    const Fr = frenteDaCena();
+    let Aq = soChao ? null : arquibancadaDaCena();
+    /* o ponto do bonde fora do degrau (no corredor, na grama da frente, na
+       geral): o bloco parte do degrau mais perto, até 150 px; sem degrau
+       por perto, vale o chão andável, como antes */
+    if(Aq && !Aq.ok(s.x, s.y)){
+      const q = Aq.perto(s.x, s.y, 150);
+      if(q) s = Object.assign({}, s, {x:q.x, y:q.y}); else Aq = null;
+    }
+    if(!Fr) return null;
+    const o = Fr.proj(s.x, s.y);
+    if(!o || o.d <= 0) return null;
+    const grade = (x, y) => A.atravessaGrade && J.grades && J.grades.length && A.atravessaGrade(s.x, s.y, x, y, J.grades);
+    let melhor = null;
+    for(const passo of (passos || [18, 16, 14, 12, 10])){
+      const alcance = Math.max(300, Math.sqrt(qtd) * passo * 2.2);
+      const cands = [];
+      const m0 = Math.ceil((passo*0.6 - o.d) / passo), m1 = Math.floor(alcance / passo);
+      for(let m = m0; m <= m1; m++){
+        const d = o.d + m*passo;
+        /* anda na fileira pros dois lados a partir da altura do bonde,
+           de 2 em 2 px de alambrado, e marca um lugar a cada `passo` */
+        for(const lado of [1, -1]){
+          let ant = Fr.em(o.s, d), acum = 0, alvo = lado > 0 ? 0 : passo;
+          if(lado > 0 && Fr.temArquibancada(o.s)) cands.push({x:ant.x, y:ant.y, u:0, v:m*passo});
+          for(let t = 2; t <= alcance * 1.6 && Math.abs(acum) <= alcance; t += 2){
+            const p = Fr.em(o.s + lado*t, d);
+            acum += Math.hypot(p.x - ant.x, p.y - ant.y); ant = p;
+            if(acum >= alvo + (lado > 0 ? passo : 0)){ alvo += passo;
+              if(Fr.temArquibancada(o.s + lado*t)) cands.push({x:p.x, y:p.y, u:lado*acum, v:m*passo}); }
+          }
+        }
+      }
+      /* mais largo que fundo: o bloco abre ao longo da arquibancada */
+      cands.sort((a, b) => (a.u*a.u + 1.7*a.v*a.v) - (b.u*b.u + 1.7*b.v*b.v));
+      const fora = [];
+      for(const q of cands){
+        if(fora.length >= qtd) break;
+        if(q.x < 4 || q.y < 4 || q.x > A.W-4 || q.y > A.H-4) continue;
+        if(!A.caminhavel(q.x, q.y) || (Aq && !Aq.ok(q.x, q.y)) || ocupados.has(chave(q)) || grade(q.x, q.y)) continue;
+        fora.push({x:q.x, y:q.y});
+      }
+      if(!melhor || fora.length > melhor.length) melhor = fora;
+      if(fora.length >= qtd) break;
+    }
+    if(!melhor || !melhor.length) return null;
+    for(let i = melhor.length, n = melhor.length; i < qtd; i++) melhor.push(melhor[i % n]);
+    return melhor;
+  }
   /* os lugares do bonde dentro do setor dele: enchente a partir do spawn
      no passo dado, só por chão andável, sem cruzar grade de pé e sem
      cair em lugar já tomado; o passo aperta até caber */
-  function lugaresNoSetor(J, s, qtd, ocupados, chave){
+  function lugaresNoSetor(J, s, qtd, ocupados, chave, passos){
+    /* (no estádio com a máscara da arquibancada a enchente só anda no
+       degrau, a partir do degrau mais perto do bonde — 18/11/2026) */
+    let Aq = arquibancadaDaCena();
+    if(Aq && !Aq.ok(s.x, s.y)){ const q = Aq.perto(s.x, s.y, 150); if(q) s = Object.assign({}, s, {x:q.x, y:q.y}); else Aq = null; }
     const origem = A.caminhavel(s.x, s.y) ? {x:s.x, y:s.y} : A.pontoLivreMaisProximo(s.x, s.y, 7);
     let melhor = null;
-    for(const passo of [18, 16, 14, 12, 10]){
+    for(const passo of (passos || [18, 16, 14, 12, 10])){
       const vistos = new Set(), fila = [origem], fora = [];
       const k = q => `${Math.round(q.x/passo)}|${Math.round(q.y/passo)}`;
       vistos.add(k(origem));
@@ -886,7 +1279,7 @@ TO.diaJogo.combate = (function(){
           if(vistos.has(kr)) continue;
           vistos.add(kr);
           if(r.x < 4 || r.y < 4 || r.x > A.W-4 || r.y > A.H-4) continue;
-          if(!A.caminhavel(r.x, r.y)) continue;
+          if(!A.caminhavel(r.x, r.y) || (Aq && !Aq.ok(r.x, r.y))) continue;
           if(A.atravessaGrade(q.x, q.y, r.x, r.y, J.grades)) continue;
           /* a grade nem sempre fecha o setor de ponta a ponta (sobra vão
              no pé da escada, na mureta): sem esta régua a enchente
@@ -988,8 +1381,9 @@ TO.diaJogo.combate = (function(){
        atravessa grade de pé, na ordem da distância (o bloco continua
        junto); se o setor não comporta todo mundo no passo de 18, o passo
        aperta (16, 14, 12, 10) — torcida espremida, mas no lugar dela. */
-    const lugares = (J.grades && J.grades.some(m => m.hp > 0) && A.atravessaGrade)
-      ? lugaresNoSetor(J, s, qtd, ocupados, chave) : null;
+    const lugares = lugaresNaArquibancada(J, s, qtd, ocupados, chave)
+      || ((J.grades && J.grades.some(m => m.hp > 0) && A.atravessaGrade)
+      ? lugaresNoSetor(J, s, qtd, ocupados, chave) : null);
     for(let i=0;i<qtd;i++){
       let p = lugares && lugares[i] ? lugares[i] : A.pontoLivreMaisProximo(x0 + (i%cols)*PASSO,
                                     y0 + Math.floor(i/cols)*PASSO, 7);
@@ -1077,7 +1471,8 @@ TO.diaJogo.combate = (function(){
       nascidos.push(d);
     }
     J.total[s.lado] += qtd;
-    repartirLinhas(nascidos, meu);
+    /* (nos três comandos a pedra nossa também é automática: o nosso bonde ganha braços, como o deles) */
+    repartirLinhas(nascidos, meu && !J.comandos);
   }
 
   /* =======================================================
@@ -1176,10 +1571,17 @@ TO.diaJogo.combate = (function(){
     if(J.fase!=='ativo' && J.fase!=='comemorando') return;
     J.t+=dt;
     J._quadro = (J._quadro||0) + 1;
+    /* a cena de rua começa andando: com briga armada e o rival longe, o presidente parte pra cima (1 s depois de abrir,
+       pra dar tempo de ver a cena). Fora: arredores, estádio, bancada e reunião */
+    if(!J._partidaVista && J.t >= 1 && J.fase==='ativo'){
+      J._partidaVista = true;
+      if(!J.paz && !J.reuniao && D.id && D.id !== 'arredores' && !/^estadio/.test(D.id) && !D.assentos && !D.marchaAoInimigo) partir(J);
+    }
     refazerGrade(J);      // uma vez por quadro, antes de qualquer busca
     if(J.fase==='comemorando'){
       moverDiscos(J,dt);
       separar(J);
+      correrLonge(J,dt);
       if(J.t >= J.comemorarAte) J.fase = 'acabando';
       return;
     }
@@ -1197,9 +1599,14 @@ TO.diaJogo.combate = (function(){
     let t0 = PF ? performance.now() : 0;
     const marca = PF ? nome => { const t = performance.now(); PF[nome] = (PF[nome]||0) + (t - t0); t0 = t; } : null;
     destravarEncalhados(J, dt);
+    if(!J._comecou && J.fase==='ativo'){ J._comecou = true; comecoDaBriga(J); }
+    conferirEspera(J);
+    if(J.fase==='ativo'){ cuidarDoBote(J); cuidarDaDescida(J); }
     conferirGatilho(J);
+    conferirBarulho(J, dt); conferirCofre(J, dt);
     conferirBondes(J);
     conferirLinhas(J);
+    passoDaOnda(J);
     if(PF) marca('conferir');
     moverLider(J,dt,teclas,podeControlar);
     moverDiscos(J,dt);
@@ -1208,7 +1615,7 @@ TO.diaJogo.combate = (function(){
     passoPM(J,dt); passoMoral(J,dt);
     if(PF) marca('moverPoliciais');
     iaLuta(J,dt); if(PF) marca('iaLuta');
-    socorrer(J,dt); conferirAgarroes(J); iaChamar(J);
+    socorrer(J,dt); passoAperto(J); conferirAgarroes(J); marcarAlvoDoLider(J); iaChamar(J);
     if(PF) marca('socorro+agarrao+chamar');
     atualizarFaixas(J,dt);
     if(J.postura==='faixa' && J.t - (J._tCaca||0) > 1.5){ J._tCaca = J.t; repartirCacadores(J); }
@@ -1223,10 +1630,11 @@ TO.diaJogo.combate = (function(){
     iaRecuo(J);
     if(PF) marca('arremesso+clima+carga+pressao+recuo');
     separar(J);
+    correrLonge(J,dt);
     if(PF) marca('separar');
     checarDebandada(J);
     conferirEntrada(J);
-    conferirFim(J);
+    conferirFim(J); conferirNoitePresa(J);
     if(PF) marca('debandada+entrada+fim');
   }
 
@@ -1239,13 +1647,20 @@ TO.diaJogo.combate = (function(){
      vão livre mais próximo, ou na boca do próprio spawn.
      ======================================================= */
   function destravarEncalhados(J, dt){
+    /* (quem voltou pra rua anda até ela: de uma vez, pulava até 9 m na tela — 23/12/2026) */
+    for(const d of J._voltando || []){
+      const q = d._praRua; if(!q) continue;
+      const qx = q.x - d.x, qy = q.y - d.y, qd = hyp(qx, qy), ps = 170*dt;
+      if(qd <= ps || !d.vivo){ if(d.vivo){ d.x = q.x; d.y = q.y; } d._praRua = null; } else { d.x += qx/qd*ps; d.y += qy/qd*ps; }
+    }
     J.tDestravar = (J.tDestravar || 0) + dt;
     if(J.tDestravar < 1) return;
+    J._voltando = J.discos.filter(d => d._praRua);
     J.tDestravar = 0;
     for(const d of J.discos){
-      if(!d.vivo || A.caminhavel(d.x, d.y)) continue;
+      if(!d.vivo || d._praRua || A.caminhavel(d.x, d.y)) continue;
       const q = A.pontoLivreMaisProximo(d.x, d.y, d.r || 7);
-      if(A.caminhavel(q.x, q.y)){ d.x = q.x; d.y = q.y; continue; }
+      if(A.caminhavel(q.x, q.y)){ if(J.t < 0.5){ d.x = q.x; d.y = q.y; } else { d._praRua = q; J._voltando.push(d); } continue; }
       const s = D.spawns.find(x=>x.id===d.spawn) ||
                 D.spawns.find(x=>x.lado===d.lado);
       if(s){ d.x = s.x; d.y = s.y; }
@@ -1260,7 +1675,7 @@ TO.diaJogo.combate = (function(){
      fim só vinha se o jogador andasse até a saída, o que
      deixava o vencedor sozinho no cenário sem nada pra fazer.
      ======================================================= */
-  const dePe = (J,lado)=> J.discos.filter(d=>d.lado===lado && d.vivo).length;
+  const dePe = (J,lado)=> J.discos.filter(d=>d.lado===lado && d.vivo).length + (J.aBordo && lado===ladoDoJogador(J) ? J.aBordo.length : 0);
   /* quem este disco escolta: o portador da faixa do lado dele, quando a
      cena tem abrigo (casa de piscina), a faixa está na mão, o lado dele
      está em menor número e não há inimigo a 110 px — com inimigo em
@@ -1409,6 +1824,9 @@ TO.diaJogo.combate = (function(){
        portão é uma decisão, e decisão que o disco desobedece no quadro
        seguinte não é decisão nenhuma */
     if(d.entrando) return false;
+    /* na furtiva, com a casa dormindo, ninguém sai batendo: a pancada acorda */
+    if(J.furtiva && !J.acordou) return false;
+    if(d.tocaia || d.surpreso > J.t || (J.passa && distraido(J, d))) return false;
     if(d.doJogador) return true;
     const b=J.bondes[d.spawn];
     if(!b) return !J.paz;
@@ -1457,11 +1875,37 @@ TO.diaJogo.combate = (function(){
     if(!J.paz && !brigando && J.caidos.mandante+J.caidos.visitante===0) J.paz=true;
   }
 
+  /* A BRIGA NA FESTA (23/11/2026): a aliada que parte pra cima vira o
+     outro lado da cena, e a festa vira briga de verdade — quem estava
+     dançando para, e a cena passa a acabar como toda briga acaba */
+  function brigaNaFesta(J, spawnA, spawnV){
+    if(!J || !J.festaAniv || J.brigaFesta || J.fase !== 'ativo') return false;
+    const deles = J.discos.filter(d=>d.spawn === spawnA && d.vivo);
+    if(!deles.length) return false;
+    for(const d of deles){ d.lado = 'visitante'; d.guarda = false; }
+    /* quem briga é a agressora, a vítima e o nosso bonde (que entrou pra
+       separar); o público e as outras aliadas param de dançar e assistem
+       do lugar (a guarda só segura enquanto a casa não "acorda") */
+    for(const d of J.discos){
+      d.jeito = null;
+      if(d.spawn === spawnV || d.doJogador) d.guarda = false;
+    }
+    J.total = {mandante:J.discos.filter(d=>d.lado === 'mandante' && !d.guarda).length, visitante:deles.length};
+    J.brigaFesta = {agressora:spawnA, vitima:spawnV, t:J.t};
+    J.paz = false; J.semAnel = false;
+    /* (nos três comandos o nosso bonde entra pra separar: pra cima) */
+    if(J.comandos) J.comando = 'pracima';
+    logar(J, _t('Briga na festa: o camarote partiu pra cima do outro.'), 'r');
+    return true;
+  }
+
   function conferirFim(J){
     if(J.fase!=='ativo') return;
     /* a reunião não acaba por briga: acaba pelo botão de encerrar
        (22/09/2026) */
     if(J.reuniao) return;
+    /* a festa sem briga também não (o botão de encerrar a fecha) */
+    if(J.festaAniv && !J.brigaFesta) return;
     /* Nos arredores o fim é outro e é mais simples: acabou quando o
        presidente entrou pelo portão. Lá não se toma nada de ninguém —
        o que se faz é chegar e entrar, e depois disso não há mais cena
@@ -1514,7 +1958,8 @@ TO.diaJogo.combate = (function(){
   function comemorar(J, lado){
     acabar(J, lado);
     J.fase = 'comemorando';
-    J.comemorarAte = J.t + TEMPO_DE_COMEMORAR;
+    /* (e o último que saiu correndo chega no ponto dele: até 3 s a mais) */
+    J.comemorarAte = J.t + Math.max(TEMPO_DE_COMEMORAR, Math.min(TEMPO_DE_COMEMORAR + 3, correndoAinda(J) + 1));
     for(const d of J.discos){
       if(!d.vivo || d.lado !== lado) continue;
       d.comemorando = true; d.entrando = false; d.recuando = false;
@@ -1546,6 +1991,17 @@ TO.diaJogo.combate = (function(){
      (dados/cena_arredores.js), o contorno saiu, e no lugar dele ficou o
      `conferirPortoes()` lá embaixo, que grita quando uma cena sela um
      portão. */
+  /* quantos px de rua o último dos que vão entrar ainda tem até o portão dele */
+  function caminhoMaisLongo(J){
+    let m = 0;
+    for(const d of J.discos){
+      if(!d.vivo || !d.entrando) continue;
+      const campo = A.campoDaEntrada(d.entrada, J.grades, J.versaoGrades);
+      const v = campo && campo.dist && campo.dist[Math.floor(d.y/A.CEL)*A.COLS + Math.floor(d.x/A.CEL)];
+      if(v < Infinity && v*A.CEL > m) m = v*A.CEL;
+    }
+    return m;
+  }
   function mandarEntrar(J){
     if(J.fase !== 'ativo' || J.entrando) return 0;
     let n = 0;
@@ -1557,7 +2013,9 @@ TO.diaJogo.combate = (function(){
     if(!n) return 0;
     J.entrando = true;
     /* (no mapa com o estádio no meio a caminhada é mais comprida: o prazo de escape é maior) */
-    J.entrarAte = J.t + (D.assentos ? 150 : TEMPO_DE_ENTRAR);
+    /* (e o prazo cresce com a rua: na cena 3D, a 13 px por metro, a mesma caminhada é de 1,5 a 4 vezes mais longa: 60 pessoas
+       levaram 141 s no mapa do Castelão, e um bonde grande passaria dos 150 s ainda andando) */
+    J.entrarAte = J.t + (D.assentos ? Math.max(150, 60 + 1.5*caminhoMaisLongo(J)/P.velocidade) : TEMPO_DE_ENTRAR);
     logar(J, _t('Ordem de entrar: todo mundo pro portão.'), 'v');
     aviso(J, _t('TODO MUNDO PRO PORTÃO'), '#d9a441');
     return n;
@@ -1583,7 +2041,10 @@ TO.diaJogo.combate = (function(){
        ordem de entrar: o bonde inteiro vai atrás, sem botão. Só não vale
        com rival por perto (220 px) — passar correndo pelo portão no meio
        da briga não é desistir dela; aí a ordem continua sendo do botão. */
-    if(!J.entrando && J.fase === 'ativo' && D.assentos && !J.reuniao){
+    /* (só com o jogador levando o líder: no PRA CIMA quem anda é o piloto, e o caminho até o rival que passa em cima do nosso
+       portão recolhia o bonde inteiro sem briga — 25/12/2026, visto no Ary de Oliveira e Souza) */
+    const noPiloto = comandosAtivos(J) && J.comando === 'pracima' && J.t - (J._maoNoLider ?? -99) > SOLTO_PILOTO;
+    if(!J.entrando && J.fase === 'ativo' && D.assentos && !J.reuniao && !noPiloto){
       const l = J.discos.find(d=>d.lider && d.vivo);
       const e = l && (D.entradas.find(x=>x.id===l.entrada) || null);
       if(e && U.dist(l.x,l.y,e.x,e.y) < (e.raio||34)+8 &&
@@ -1667,39 +2128,96 @@ TO.diaJogo.combate = (function(){
   /* ---------- líder ---------- */
   function moverLider(J,dt,teclas,podeControlar){
     const l=J.discos.find(d=>d.lider&&d.vivo);
-    if(!l||l.fugindo||l.entrando||!podeControlar) return;
+    /* (nos três comandos o presidente anda sozinho — menos com o dedo no
+       joystick, ver O JOYSTICK DE VOLTA, abaixo) */
+    const auto = comandosAtivos(J);
+    if(!l||l.fugindo||l.entrando||!(podeControlar||auto)) return;
     if(l.segurando||l.seguradoPor||l.derrubado>0){ l.vx=l.vy=0; return; }
+    /* O JOYSTICK DE VOLTA (dono, 13/12/2026: "quando o rival dá o comando
+       de chamar eu fico em desvantagem porque não tenho isso mais. Acho que
+       voltar com o joystick controlando o líder e jogar bombas é o melhor
+       caminho mas deixando os 3 botões"; "sem bater, isso vai automático").
+       Nos três comandos o joystick (ou o WASD) anda com o presidente; o
+       golpe continua sozinho. Solto o direcional por `SOLTO_PILOTO`
+       segundos, o piloto volta a mandar nele pela ordem do momento */
+    if(auto){
+      const v = vetorDoJogador(teclas);
+      if(v){ J._maoNoLider = J.t; andarLider(J, l, v.x, v.y, dt, 1); return; }
+      if(J.t - (J._maoNoLider ?? -99) < SOLTO_PILOTO){
+        l.vx = l.vy = 0;
+        const m = inimigoMaisPerto(J, l);
+        if(m && m.d < 260 && l.viraPara == null && !l.ataque) l.viraPara = rumoPara(l, m.o);
+        return;
+      }
+      const q = pilotarLider(J, l);
+      if(q) andarLider(J, l, q.x, q.y, dt, q.fator || 1, q.olha);
+      else { l.vx = l.vy = 0; }
+      return;
+    }
     let dx=0,dy=0;
     /* A CENA 3D MANDA UM VETOR, NÃO TECLAS. Lá o W é "pra onde a câmera
        olha", e quem sabe pra onde a câmera olha é o renderizador — ele
-       já converte pro eixo da cena e entrega aqui. Sem vetor, as
-       teclas valem no eixo do mapa, como sempre. */
-    if(teclas.vetor){ dx=teclas.vetor.x; dy=teclas.vetor.y; }
+       já converte pro eixo da cena e entrega aqui (o teclado e a bola de
+       controle, ponte.js `vetorDaCena`). Sem vetor, as teclas valem no
+       eixo do mapa, como sempre.
+       O VETOR MANDA SOZINHO (07/10/2026): as teclas cruas eram somadas por
+       cima dele, e com a câmera girada o líder andava torto — no meio do
+       caminho entre a câmera e o mapa —, ou de lado, com a câmera de
+       costas pro norte do mapa (as duas direções se anulavam e sobrava o
+       resto). */
     /* A BOLA DE CONTROLE (pedido do dono, 22/08/2026): no celular a
        direção não sai mais de quatro botões, sai de um vetor livre —
        qualquer ângulo, e não só os oito da cruz. Quando o vetor existe
        é ele que manda; o teclado segue exatamente como estava. */
     const eixo = teclas.eixo;
-    if(eixo && (eixo.x || eixo.y)){ dx = eixo.x; dy = eixo.y; }
+    if(teclas.vetor){ dx=teclas.vetor.x; dy=teclas.vetor.y; }
+    else if(eixo && (eixo.x || eixo.y)){ dx = eixo.x; dy = eixo.y; }
     else {
       if(teclas['a']||teclas['arrowleft'])  dx--;
       if(teclas['d']||teclas['arrowright']) dx++;
       if(teclas['w']||teclas['arrowup'])    dy--;
       if(teclas['s']||teclas['arrowdown'])  dy++;
     }
-    const m=hyp(dx,dy);
+    let m=hyp(dx,dy);
+    /* PARTIR PRA CIMA (dono, 18/11/2026: "minha torcida deve também ter a opção de partir pra cima do rival e não ficar
+       esperando"): sem comando do jogador, o líder anda sozinho até o rival e o bonde vem na formação; qualquer toque no
+       direcional devolve o comando */
+    if(m) J.partindo = null;
+    else if(J.partindo){ const q = rumoDaPartida(J, l); if(q){ dx = q.x; dy = q.y; m = hyp(dx,dy); } }
     if(!m) return;
+    andarLider(J, l, dx, dy, dt, 1);
+  }
+  /* o direcional do jogador agora (o vetor da cena 3D, a bola ou as teclas), ou nada */
+  const SOLTO_PILOTO = 2;
+  function vetorDoJogador(teclas){
+    if(!teclas) return null;
+    let x = 0, y = 0;
+    const eixo = teclas.eixo;
+    if(teclas.vetor){ x = teclas.vetor.x; y = teclas.vetor.y; }
+    else if(eixo && (eixo.x || eixo.y)){ x = eixo.x; y = eixo.y; }
+    else {
+      if(teclas['a']||teclas['arrowleft'])  x--;
+      if(teclas['d']||teclas['arrowright']) x++;
+      if(teclas['w']||teclas['arrowup'])    y--;
+      if(teclas['s']||teclas['arrowdown'])  y++;
+    }
+    return hyp(x, y) > 0.01 ? {x, y} : null;
+  }
+  function andarLider(J, l, dx, dy, dt, fator, olha){
+    const m = hyp(dx,dy);
+    if(!m || l.tocaia) return;
+    l.firma = null;
     /* o jogador corre atrás no mesmo passo de quem foge — a mesma
        regra dos discos, e pelo mesmo motivo (ver `inimigoFugindo`) */
     const cacando = J.discos.some(o=>o.vivo && o.fugindo && inimigos(l.lado,o.lado));
     /* A DEFESA SAIU DO JOGO (dono, 16/10/2026). No meio do golpe o pé
        planta: anda a 35% até o braço voltar */
-    const v = P.velocidade * (cacando ? 1.25 : 1) * (l.ataque ? 0.35 : 1) * (l.gas > J.t ? 0.6 : 1);
+    const v = P.velocidade * (cacando ? 1.25 : 1) * (l.ataque ? 0.35 : 1) * (l.gas > J.t ? 0.6 : 1) * fator;
     const px=l.x, py=l.y;
     A.mover(l, dx/m*v*dt, dy/m*v*dt);
     A.barrarGrades(l,J.grades);
     const mx=l.x-px, my=l.y-py;
-    if(hyp(mx,my) > v*dt*0.2){ girarRumo(l, Math.atan2(mx,my), dt, GIRO_ANDANDO); l.viraPara=null; }
+    if(hyp(mx,my) > v*dt*0.2){ girarRumo(l, olha ? rumoPara(l, olha) : Math.atan2(mx,my), dt, GIRO_ANDANDO); l.viraPara=null; }
   }
 
   /* ---------- slots de formação ---------- */
@@ -1739,9 +2257,160 @@ TO.diaJogo.combate = (function(){
      invasão pelos fundos pegaria todo mundo de costas pra
      sempre. Os dois juntos cobrem os dois casos.
      ======================================================= */
+  /* =======================================================
+     A ARQUIBANCADA VIVA (dono, 23/11/2026: "veja como era a animação dos
+     bonecos no estádio 3d com bandeira, bateria, etc, pra trazer pro nosso
+     jogo também"). É a do dia de jogo do jogo 3D (o `arquibancada.js` que
+     saiu com a cidade 3D, 28/09/2026), agora na cena do estádio. Em cada
+     setor, a torcida que está nele ganha os papéis:
+     - o PUXADOR: o da frente, no meio, de COSTAS pro jogo e de frente pra
+       ela, regendo o canto (`reger`);
+     - a BATERIA: `BATERIA_POR_NIVEL` pelo nível da sede (de 2 no ponto de
+       encontro a 12 no complexo), no máximo um quarto da torcida, os do
+       meio dela: surdo nos três de dez do meio, repique nos dois das
+       pontas, caixa no resto, com o instrumento no corpo (bonecos3);
+     - os BANDEIRÕES DE BAMBU: pano de 4 × 4 m num bambu de 6 m, um a cada
+       dez (de 1 a 4), espalhados no fundo do setor, no balanço do oito
+       (`mastro`, o pano de verdade em bonecos3);
+     - o resto CANTA JUNTO (`jeito: 'arquibancada'`): palma, braço, pulo,
+       no tempo da bateria da torcida (`gestoParam`).
+     Todo mundo olha pro campo, menos o puxador. Na briga e na correria o
+     boneco larga o gesto e o instrumento some (bonecos3 cuida disso). */
+  const BATERIA_POR_NIVEL = [2, 3, 4, 6, 8, 10, 12];
+  function nivelDaSedeDe(id){
+    const E = TO.estado && TO.estado.E;
+    if(E && E.torcida && id === E.torcida.id) return E.torcida.sedeNivel || 0;
+    const t = E && TO.relacoes && TO.relacoes.mundo ? TO.relacoes.mundo(E)[id] : null;
+    const o = TO.mundo && TO.mundo.torcida ? TO.mundo.torcida(id) : null;
+    return Math.round(t && t.sede != null ? t.sede : (o && o.sedeNivel) || 1);
+  }
+  function vidaDaArquibancada(J){
+    const meioX = (A.W || 1536) / 2, meioY = (A.H || 1024) / 2;
+    const porSpawn = new Map();
+    for(const d of J.discos){ if(!d.vivo || d.lider) continue; if(!porSpawn.has(d.spawn)) porSpawn.set(d.spawn, []); porSpawn.get(d.spawn).push(d); }
+    for(const [sid, gente] of porSpawn){
+      const b = J.setores && J.setores[sid];
+      if(!b || gente.length < 3) continue;
+      const s = D.spawns.find(x=>x.id === sid) || gente[0];
+      /* a frente do setor e o rumo do campo: a faixa da cena (a normal dela aponta pro campo); sem faixa, o meio da cena */
+      const fx = D.faixas && D.faixas[sid];
+      let nx, ny, ox, oy;
+      if(fx && fx.dir){ nx = fx.dir[0]; ny = fx.dir[1]; ox = fx.x; oy = fx.y; }
+      else { nx = meioX - s.x; ny = meioY - s.y; const q = hyp(nx, ny) || 1; nx /= q; ny /= q; ox = s.x + nx*80; oy = s.y + ny*80; }
+      const px = -ny, py = nx;
+      const fundo = d => (ox - d.x)*nx + (oy - d.y)*ny;          // quanto atrás da frente
+      const lado = d => (d.x - ox)*px + (d.y - oy)*py;            // pro lado, ao longo da frente
+      const cx = gente.reduce((a, d)=>a + lado(d), 0) / gente.length;
+      const campo = Math.atan2(nx, ny), costas = Math.atan2(-nx, -ny);
+      /* o canto da torcida: o mesmo ritmo e a mesma fase pra todo mundo dela */
+      const h = [...String(b.id || sid)].reduce((a, c)=>Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+      const canto = {ritmo: 4.9 + (h % 100) / 100 * 1.3, fase: (h % 628) / 100};
+      const livre = new Set(gente);
+      /* o puxador: o mais da frente, perto do meio */
+      const pux = gente.slice().sort((a, c)=>(fundo(a) + 0.35*Math.abs(lado(a) - cx)) - (fundo(c) + 0.35*Math.abs(lado(c) - cx)))[0];
+      if(pux){ pux.papel = 'puxador'; pux.jeito = 'puxador'; pux.gestoParam = canto; pux.rumoPapel = costas; livre.delete(pux); }
+      /* a bateria: os do meio, uma fileira atrás do puxador */
+      const nB = Math.min(BATERIA_POR_NIVEL[U.limitar(nivelDaSedeDe(b.id), 0, 6)], Math.floor(gente.length / 4));
+      if(nB > 0){
+        const prof = gente.map(fundo).sort((a, c)=>a - c), f0 = prof[Math.floor(prof.length * 0.25)];
+        const bat = [...livre].sort((a, c)=>(Math.abs(lado(a) - cx) + Math.abs(fundo(a) - f0)) - (Math.abs(lado(c) - cx) + Math.abs(fundo(c) - f0))).slice(0, nB);
+        bat.sort((a, c)=>Math.abs(lado(a) - cx) - Math.abs(lado(c) - cx));
+        const corCasco = luzDeCor(b.cor) > 175 ? (b.cor2 || '#1a1a1a') : (b.cor || '#1a1a1a');
+        bat.forEach((d, i)=>{
+          const fr = i / Math.max(1, bat.length);
+          const tipo = fr < 0.3 ? 'surdo' : fr >= 0.8 ? 'repique' : 'caixa';
+          d.papel = 'bateria'; d.instrumento = {tipo, cor:corCasco}; d.gestoForcado = tipo; d.jeito = 'arquibancada'; d.gestoParam = canto; d.rumoPapel = campo;
+          livre.delete(d);
+        });
+      }
+      /* os bandeirões: no fundo, espalhados ao longo do setor */
+      /* (torcida visitante não leva bandeirão — dono, 23/11/2026; o puxador, a bateria e o canto ela leva) */
+      const visitante = (b.lado || gente[0].lado) === 'visitante';
+      const nBd = gente.length >= 8 && !visitante ? U.limitar(Math.round(gente.length / 10), 1, 4) : 0;
+      if(nBd){
+        const prof = gente.map(fundo).sort((a, c)=>a - c), fMeio = prof[Math.floor(prof.length * 0.5)];
+        const atras = [...livre].filter(d=>fundo(d) >= fMeio).sort((a, c)=>lado(a) - lado(c));
+        for(let k = 0; k < nBd && atras.length; k++){
+          const d = atras[Math.min(atras.length - 1, Math.floor((k + 0.5) * atras.length / nBd))];
+          if(!livre.has(d)) continue;
+          d.papel = 'bandeirao'; d.jeito = 'arquibancada'; d.gestoForcado = 'mastro';
+          d.gestoParam = {ritmo:canto.ritmo, fase:canto.fase, a:0};
+          d.bandeirao = {cor:b.cor || '#c0392b', cor2:b.cor2 || '#f2f2f2', cor3:b.cor3 || null, sigla:b.sigla || '', id:b.id || sid, j:k,
+                         /* (o balanço um pouco mais lento e mais curto que o do jogo 3D: visto de cima, o de 0,9 rad em 2,6 s
+                            virava um borrão — os 20 quadros de 23/11/2026) */
+                         periodo: 3.3 + (h % 7) / 10 + k * 0.17, amp: 0.58 + ((h >> 3) % 15) / 100, fase:(k * 1.9 + canto.fase) % 6.28};
+          d.rumoPapel = campo; livre.delete(d);
+        }
+      }
+      /* o resto canta junto, olhando pro campo */
+      for(const d of livre){ d.papel = 'canta'; d.jeito = 'arquibancada'; d.gestoParam = canto; d.rumoPapel = campo; }
+    }
+  }
+  const luzDeCor = hex => { const v = parseInt(String(hex || '#888888').replace('#', '').slice(0, 6), 16) || 0; return ((v >> 16) & 255)*0.299 + ((v >> 8) & 255)*0.587 + (v & 255)*0.114; };
+  /* O BARULHO (a furtiva, 23/11/2026): a casa dorme até o barulho passar
+     de 100. Soma: porta apanhando (5/s por quem bate), pedra (30), bomba (150), e
+     andar colado em quem dorme (70/s a menos de 34 px; 25/s a menos de
+     60). Abaixa sozinho (4/s). Quem dorme e apanha acorda na hora. */
+  function conferirBarulho(J, dt){
+    if(!J.furtiva || J.acordou) return;
+    const dormem = J.discos.filter(d=>d.vivo && d.dormindo);
+    for(const a of J.discos){
+      if(!a.vivo || a.lado!=='visitante' || a.sumiu) continue;
+      for(const z of dormem){
+        const q = U.dist(a.x,a.y,z.x,z.y);
+        if(q < 34) J.barulho += dt*70; else if(q < 60) J.barulho += dt*25;
+      }
+    }
+    J.barulho = Math.max(0, J.barulho - dt*4);
+    J.alerta = Math.min(99, J.barulho);
+    const apanhou = dormem.some(d=>d.hp < d.hpMax);
+    if(J.barulho < 100 && !apanhou) return;
+    J.acordou = true; J.acordouPor = 'barulho'; J.acordouEm = J.t;
+    for(const d of J.discos){ d.guarda = false; if(d.dormindo){ d.dormindo = false; d.sentado = false; } }
+    logar(J, _t('O vigia acordou!'), 'r');
+    aviso(J, _t('O VIGIA ACORDOU'), 'r');
+  }
+  /* O COFRE: quem dos nossos ficar 4 s em cima dele abre e pega o dinheiro
+     (o líder também). Quem pega, se não é o líder, corre pra rua; caído
+     ou preso no caminho, o dinheiro fica */
+  const COFRE_ABRIR = 4;
+  function conferirCofre(J, dt){
+    if(!J.furtiva || !J.cofre || J.dinheiroSaiu || J.dinheiroPerdeu) return;
+    const h = J.dinheiroCom;
+    if(!h){
+      const em = J.discos.find(d=>d.vivo && d.lado==='visitante' && !d.noChao && U.dist(d.x,d.y,J.cofre.x,J.cofre.y) < 20);
+      if(!em){ J.cofreT = Math.max(0, J.cofreT - dt); return; }
+      J.cofreT += dt; if(J.furtiva) J.barulho += dt*6;
+      if(J.cofreT < COFRE_ABRIR) return;
+      J.dinheiroCom = em; em.comDinheiro = true; em.cofreiro = false;
+      logar(J, _t('{quem} abriu o cofre e pegou o dinheiro.', {quem:em.nome || _t('Um dos nossos')}), 'a');
+      return;
+    }
+    if(h.caido || h.preso){ J.dinheiroPerdeu = true; h.comDinheiro = false; J.dinheiroCom = null; logar(J, _t('O dinheiro do cofre ficou pra trás.'), 'r'); fimDaFurtiva(J); return; }
+    const ab = D.faixaAbrigo;
+    if(!h.lider && ab && U.dist(h.x,h.y,ab.x,ab.y) < (ab.raio||40)){
+      J.dinheiroSaiu = true; h.comDinheiro = false; h.vivo = false; h.sumiu = true;
+      logar(J, _t('O dinheiro do cofre já tá na rua.'), 'a');
+      fimDaFurtiva(J);
+    }
+  }
+  /* a furtiva acaba sozinha quando não falta mais nada: a peça saiu (ou
+     ficou de vez) e o cofre também */
+  function fimDaFurtiva(J){
+    if(!J.furtiva || J.fase !== 'ativo') return;
+    const F = (J.faixas || []).find(f=>f.doArmario);
+    const faltaPeca = F && F.estado !== 'fora' && F.estado !== 'tomada';
+    const faltaCofre = J.cofre && !J.dinheiroSaiu && !J.dinheiroPerdeu && !(J.dinheiroCom && J.dinheiroCom.lider);
+    if(faltaPeca || faltaCofre) return;
+    /* o líder com o dinheiro na mão: a saída é dele, pelo portão */
+    if(J.dinheiroCom && J.dinheiroCom.lider) return;
+    acabar(J, 'visitante');
+    if(J.acabou) J.acabou.motivo = _t('saímos da sede com o que dava');
+  }
   function conferirGatilho(J){
     if(J.acordou) return;
     const g=D.gatilho;
+    if(!g) return;                       // (a festa: sem gatilho, quem acorda a casa é a briga)
     const atacantes=J.discos.filter(d=>d.vivo && d.lado===(g.lado||'mandante'));
     let por=null;
     /* dois jeitos de a cena declarar o gatilho, porque são duas
@@ -1766,9 +2435,16 @@ TO.diaJogo.combate = (function(){
       if(!d.vivo || !d.guarda) continue;
       if(inimigoAlcancavel(J,d,170)){ por='visao'; break; }
     }
+    /* (parado na esquina em SEGURA, ninguém percebia ninguém e a cena não acabava: uma hora alguém olha pra trás) */
+    if(!por && J.comandos && !J.furtiva && !J.paz && J.t > 45) por='tempo';
     if(!por) return;
     J.acordou=true; J.acordouPor=por; J.acordouEm=J.t;
     for(const d of J.discos) d.guarda=false;
+    /* (quem viu de longe vem pra cima; sem a ordem, levantava e ia embora pela esquina) */
+    if(por==='tempo'){
+      const eles = J.vemPraCima = OUTRO_LADO[g.lado||'mandante'];
+      for(const id of new Set(J.discos.filter(d=>d.lado===eles).map(d=>d.spawn))) J.bondes[id] = Object.assign(J.bondes[id] || {id}, {humor:'atacar', agirEm:0});
+    }
     logar(J, g.aviso ? _t(g.aviso) : _t('a casa acordou'), 'r');
     aviso(J, g.aviso ? _t(g.aviso) : _t('A CASA ACORDOU'), 'r');
   }
@@ -1810,7 +2486,7 @@ TO.diaJogo.combate = (function(){
     for(let i=0;i<ds.length;i++){
       const o = ds[i];
       o._ord = i;
-      if(!o.vivo) continue;
+      if(!o.vivo || o.tocaia) continue;      // (o escondido no bote: ninguém acha)
       const k = (((o.x/CELULA)|0)+GRADE_FOLGA)*GRADE_K + (((o.y/CELULA)|0)+GRADE_FOLGA);
       let l = g.get(k); if(!l){ l=[]; l.porLado={}; g.set(k,l); }
       l.push(o);
@@ -1938,6 +2614,26 @@ TO.diaJogo.combate = (function(){
     for(let k=1;k<n;k++) if(!A.caminhavel(x1+(x2-x1)*k/n, y1+(y2-y1)*k/n)) return false;
     return true;
   }
+  /* a mesma visada com a largura do CORPO (25/12/2026): a linha fina passava rente à quina do quiosque da praça, o líder ia
+     reto e ficava empurrando a parede a briga inteira, com o bonde esperando atrás dele. O fim da linha (24 px) não conta: ali
+     já é o rival, que pode estar encostado num muro */
+  function passagemLivre(x1,y1,x2,y2){
+    const D = U.dist(x1,y1,x2,y2), n = Math.max(1, Math.ceil(D/8));
+    for(let k=1;k<n && D*k/n < D-24;k++) if(!A.cabe(x1+(x2-x1)*k/n, y1+(y2-y1)*k/n, 7)) return false;
+    return true;
+  }
+  /* a célula com caminho mais perto (até 6), sem atravessar grade de pé */
+  function saidaDoGradil(J, campo, d){
+    const CEL=A.CEL, c0=Math.floor(d.x/CEL), r0=Math.floor(d.y/CEL); let bom=null, md=1e9;
+    for(let dr=-6;dr<=6;dr++) for(let dc=-6;dc<=6;dc++){
+      const q=dc*dc+dr*dr, c=c0+dc, r=r0+dr;
+      if(q>=md || c<0 || r<0 || c>=A.COLS || r>=A.ROWS || !(campo.dist[r*A.COLS+c]<Infinity)) continue;
+      const x=(c+0.5)*CEL, y=(r+0.5)*CEL;
+      if(A.atravessaGrade(d.x, d.y, x, y, J.grades)) continue;
+      md=q; bom=[x,y];
+    }
+    return bom;
+  }
   /* a rota até o líder: um campo só, refeito quando ele muda de quadra
      (48 px) ou quando uma grade cai */
   function campoDoLider(J, lider){
@@ -1951,7 +2647,592 @@ TO.diaJogo.combate = (function(){
   }
 
   /* ---------- discos ---------- */
+  /* =======================================================
+     A BRIGA EM BLOCO (dono, 22/12/2026)
+     "Como a torcida organizada briga em conjunto, não pode ficar algo tão
+     disperso. Os bonecos podem tomar decisão por si só. Mas a decisão de
+     recuar, de atacar, de ir para cima, normalmente na briga ela ocorre em
+     conjunto."
+     Fora do estádio, nas brigas dos três comandos, são duas camadas:
+       · O BONDE decide junto (`passoDaOnda`): os dois se chocam, um cede e
+         recua em bloco uns metros, de frente pro outro, se junta e volta.
+         Caiu um dos fortes, o bonde sente: ou parte pra cima pra revidar,
+         ou recua pra se reposicionar. Correr de vez é a debandada de sempre;
+       · CADA UM decide o detalhe (`passoDaLuta`): mede a distância de guarda
+         alta, anda de lado em volta do rival, entra com uma sequência e sai.
+     No estádio e nos arredores (dono, 22/12/2026: "Entram também, inclusive
+     as brigas dentro do estádio") o começo e a provocação são os de sempre: a
+     briga em bloco vale quando a provocação já virou soco, e só pra quem está
+     brigando naquele foco (`naOnda`) — tem mais de um setor na mesma cena.
+     A sede por dentro, o assalto e a furtiva continuam como eram.
+     ======================================================= */
+  const ONDA = {choque:[5,9], abre:[2.2,3.6], volta:4, vao:78, sente:6};
+  const LUTA = {raio:84, maximo:2};
+  function emBloco(J){
+    return comandosAtivos(J) && !J.paz && !J.furtiva && J.fase==='ativo' && !!D.id && D.id !== 'arredores' &&
+           !/^estadio/.test(D.id) && !D.assentos && !D.marchaAoInimigo && !D.portasQuebram && !D.faixaAbrigo;
+  }
+  /* as cenas largas: arquibancada, arredores, a invasão e as brigas do caminho e da estrada, onde o encontro já tem
+     jeito próprio (na cidade 3D elas chegam como `invasao@3d`, `arredores@3d`: vale a cena, não o nome). O foco é onde os socos estão saindo (`marcarFoco`) */
+  const FOCO = {raio:300, dura:8};
+  function cenaLarga(J){
+    /* (noite de paz: a etiqueta volta sozinha enquanto ninguém cai; com soco saindo, é briga) */
+    const socos = !!J._foco && J.t - J._foco.em < FOCO.dura;
+    return comandosAtivos(J) && (!J.paz || socos) && !J.furtiva && J.fase==='ativo' && !emBloco(J) && !D.portasQuebram && !D.faixaAbrigo;
+  }
+  function marcarFoco(J, x, y){
+    if(!J._socoEm || J.t - (J._contatoEm||0) > 12) J._socoEm = J.t;      // o começo deste trecho de briga
+    J._contatoEm = J.t;
+    const f = J._foco;
+    if(!f || J.t - f.em > 2){ J._foco = {x, y, em:J.t}; return; }
+    if(U.dist2(f.x, f.y, x, y) > FOCO.raio*FOCO.raio) return;      // outro setor: não puxa este
+    f.x += (x - f.x)*0.1; f.y += (y - f.y)*0.1; f.em = J.t;
+  }
+  const naOnda = (J, d) => !J._larga || (d.hostil > 0 && !!J._foco && U.dist2(d.x, d.y, J._foco.x, J._foco.y) < FOCO.raio*FOCO.raio);
+  /* o começo: quem foi procurar a briga vai pra cima; quem foi atacado vem
+     também se tem gente parecida, e com menos gente espera em bloco, os
+     fortes na frente. `J.nosAtacamos` falso: quem começou foram eles, e eles
+     vêm mesmo menores. Bar, sede e casa (gatilho de lugar) seguem no susto */
+  /* (em SEGURA os dois ficavam se olhando até o fim da noite: passados uns segundos, quem esperava vem — 23/12/2026) */
+  const PARECIDO = 0.8, ESPERA_ATE = 230, ESPERA_DURA = 14;
+  /* =======================================================
+     O BOTE (dono, 23/12/2026: "planejaria somente a forma e o sinal, a divisão é sempre meio a meio")
+     Seis formas de atacar, só quando a briga é nossa:
+       · junto   — todo mundo de uma vez, como sempre foi;
+       · pontas  — meio bonde de cada lado do rival, que fica sem ter pra onde recuar;
+       · tocaia  — metade briga, metade escondida até o sinal;
+       · esquina — o bonde inteiro escondido; o rival vem andando sem saber;
+       · rabeira — deixa passar e pega os últimos; a frente deles demora a voltar;
+       · bomba   — abre com até duas bombas e só depois avança (a polícia vem antes).
+     O sinal é do jogador (o botão AGORA) ou sai sozinho na hora boa. A surpresa dura pouco (`SUSTO`): cedo
+     demais ela passa antes do choque, tarde demais eles veem.
+     `d.tocaia`: escondido e parado, fora da grade (ninguém acha ele). `d.turma` 1: a outra metade.
+     ======================================================= */
+  const BOTES = [
+    {id:'junto',   nome:'Todo mundo de uma vez', nota:'força total no choque, sem surpresa'},
+    {id:'pontas',  nome:'Duas pontas',           nota:'metade de cada lado: eles não têm pra onde recuar, mas cada metade é menor', meio:true},
+    {id:'tocaia',  nome:'Tocaia',                nota:'metade briga e metade entra no sinal; até lá você está em menor número', meio:true, sinal:true},
+    {id:'esquina', nome:'Esquina',               nota:'todo mundo escondido esperando eles passarem; alguém pode ver antes', sinal:true},
+    {id:'rabeira', nome:'Pegar a rabeira',       nota:'deixa passar e pega os últimos; a frente deles volta logo', sinal:true},
+    {id:'bomba',   nome:'Bomba primeiro',        nota:'abre com bomba e depois avança; gasta estoque e a polícia vem antes', bomba:true}
+  ];
+  const SUSTO = {esquina:2.2, rabeira:1.1, tocaia:1.6, pontas:2.2}, ARRANCA = 1.45, BOTE_MIN = 6, BOTE_MEIO = 10;
+  const VIU_DE = {esquina:62, rabeira:40};
+  /* a cena aceita bote: rua, praça, pista e a briga do caminho, com a gente atacando */
+  function cabeBote(J){
+    if(!J || J.bote || J._comecou || J.t > 0 || !comandosAtivos(J) || J.paz || J.furtiva || J.semBote || J.nosAtacamos === false) return false;
+    if(!D.id || /^(arredores|estadio|treta|emb-|bar|ct|sede|subsede|festa|casa|comercio|invasao)/.test(String(D.base || D.id)) || /^(arredores|estadio|invasao|emb-|treta|bar)/.test(D.id)) return false;
+    if(D.assentos || D.portasQuebram || D.faixaAbrigo || D.saidasOnibus || (D.gatilho && !D.gatilho.perto)) return false;
+    const nos = J.discos.filter(d=>d.doJogador).length, eles = J.discos.length - nos;
+    return nos >= BOTE_MIN && eles >= BOTE_MIN && J.discos.some(d=>d.lider);
+  }
+  /* o que impede esta forma agora (texto), ou nada */
+  function travaDoBote(J, id){
+    const f = BOTES.find(x=>x.id === id); if(!f) return _t('não existe');
+    if(f.meio && J.discos.filter(d=>d.doJogador).length < BOTE_MEIO) return _t('precisa de {n} no bonde', {n:BOTE_MEIO});
+    if(f.bomba && (J.semArmas || !(J.bombas > 0))) return _t('não tem bomba');
+    return '';
+  }
+  const meioDe = l => ({x:l.reduce((a,d)=>a+d.x,0)/(l.length||1), y:l.reduce((a,d)=>a+d.y,0)/(l.length||1)});
+  /* (px de caminho até o alvo do campo) */
+  const distNo = (campo, x, y) => { const c = Math.floor(x/A.CEL), r = Math.floor(y/A.CEL); const v = c<0||r<0||c>=A.COLS ? undefined : campo.dist[r*A.COLS+c]; return v === undefined ? Infinity : v*A.CEL; };
+  /* os pontos do caminho de (x,y) até o alvo do campo, de 16 em 16 px */
+  function caminhoNo(campo, x, y){
+    const pts = [];
+    for(let i=0; i<140; i++){ pts.push({x, y}); const c = campo.passo(x, y); if(c.semRota || !(c.dx || c.dy)) break; x += c.dx*16; y += c.dy*16; if(hyp(campo.alvo.x-x, campo.alvo.y-y) < 20) break; }
+    return pts;
+  }
+  /* um lugar perto de `q`, entre `de` e `ate` px do caminho, que os pontos de `vista` não enxergam e onde cabe gente */
+  function pontoEscondido(q, pts, vista, de, ate, campo){
+    const r = A.raioMalha(8); let melhor = null, nota = -1e9;
+    for(let raio = de; raio <= ate + 60; raio += 22) for(let i=0; i<20; i++){
+      const a = i*Math.PI/10, x = q.x + Math.cos(a)*raio, y = q.y + Math.sin(a)*raio;
+      if(!A.livrePara(x, y, r) || distNo(campo, x, y) === Infinity) continue;
+      let mp = 1e9; for(const p of pts) mp = Math.min(mp, U.dist(p.x, p.y, x, y));
+      if(mp < de*0.8 || mp > ate) continue;
+      let ve = 0; for(const p of vista) if(A.livre(p.x, p.y, x, y)) ve++;
+      let esp = 0; for(let k=0;k<8;k++){ const b = k*Math.PI/4; if(A.livrePara(x+Math.cos(b)*34, y+Math.sin(b)*34, r)) esp++; }
+      const n = -ve/(vista.length||1)*3 + Math.min(esp,6)*0.16 - Math.abs(mp - (de+ate)/2)/(ate-de+1)*0.5;
+      if(n > nota){ nota = n; melhor = {x, y, visto: ve/(vista.length||1)}; }
+    }
+    return melhor;
+  }
+  /* o grupo inteiro em volta de um ponto, sem atravessar parede (enchente de 18 em 18 px) */
+  function porGrupo(grupo, x, y, evita){
+    const q0 = A.livrePara(x, y, A.raioMalha(7)) ? {x, y} : A.pontoLivreMaisProximo(x, y, 7), fila = [q0], ja = new Set(['0|0']), lug = [];
+    q0.i = 0; q0.j = 0;
+    while(fila.length && lug.length < grupo.length){
+      fila.sort((a,b)=>(a.i*a.i+a.j*a.j)-(b.i*b.i+b.j*b.j)); const p = fila.shift(); lug.push(p);
+      for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const i = p.i+di, j = p.j+dj, k = i+'|'+j; if(ja.has(k)) continue; ja.add(k);
+        const nx = q0.x+i*18, ny = q0.y+j*18; if(!A.livrePara(nx, ny, A.raioMalha(7)) || !A.livre(p.x, p.y, nx, ny)) continue;
+        if(evita && evita(nx, ny)) continue;
+        fila.push({x:nx, y:ny, i, j});
+      }
+    }
+    if(lug.length < grupo.length*0.8) return false;
+    grupo.forEach((d,i)=>{ const l = lug[i] || lug[lug.length-1]; d.x = l.x; d.y = l.y; d.vx = d.vy = 0; });
+    return true;
+  }
+  /* o lugar deixa? Arma, olha e desfaz (a tela de escolha apaga o que não cabe na cena) */
+  function lugarDaForma(J, forma){
+    const T = J._testeBote = J._testeBote || {}; if(forma in T) return T[forma];
+    const g = J.discos.map(d=>[d, d.x, d.y, d.vx, d.vy, d.tocaia, d.turma, d.rumo, d.viraPara, d._lat]);
+    armarBote(J, forma, 'auto', true); const ok = !!(J.bote && J.bote.forma === forma);
+    J.bote = J.passa = null; J._chamaAntes = 0; for(const [d,x,y,vx,vy,a,b,c,e,f] of g) Object.assign(d, {x, y, vx, vy, tocaia:a, turma:b, rumo:c, viraPara:e, _lat:f});
+    return T[forma] = ok;
+  }
+  /* põe a forma escolhida na cena, antes do primeiro passo. Se o lugar não deixa, vai todo mundo junto */
+  function armarBote(J, forma, sinal, teste){
+    if(!cabeBote(J)) return false;
+    if(travaDoBote(J, forma)) forma = 'junto';
+    const nosso = ladoDoJogador(J), dele = OUTRO_LADO[nosso];
+    const nos = J.discos.filter(d=>d.lado === nosso), eles = J.discos.filter(d=>d.lado === dele);
+    const N = meioDe(nos), R = meioDe(eles), l = nos.find(d=>d.lider);
+    const B = J.bote = {forma, sinal: sinal === 'auto' ? 'auto' : 'mando', fase:'solto', duas:false, em:0};
+    const junto = porque => { B.forma = 'junto'; B.fase = 'solto'; for(const d of nos){ d.tocaia = false; d.turma = 0; } if(porque && !teste) aviso(J, porque, '#f0d68a'); return true; };
+    if(forma === 'junto') return true;
+    if(forma === 'bomba'){ B.fase = 'mira'; J._chamaAntes = 5; return true; }
+    /* meio a meio, com os fortes repartidos; o presidente fica na primeira metade */
+    const fila = nos.slice().sort((a,b)=>(b.lider?1:0)-(a.lider?1:0) || (b.forca+b.defesa)-(a.forca+a.defesa));
+    const um = fila.filter((d,i)=>i%4 === 0 || i%4 === 3), dois = fila.filter(d=>!um.includes(d));
+    const cN = A.criarCampo(N.x, N.y, A.celulasDeGrades(J.grades)), cR = A.criarCampo(R.x, R.y, A.celulasDeGrades(J.grades));
+    if(distNo(cN, R.x, R.y) === Infinity && caminhoNo(cN, R.x, R.y).length < 6) return junto(_t('Aqui não dá: vai todo mundo junto'));
+    if(forma === 'pontas'){
+      const dNR = U.dist(N.x, N.y, R.x, R.y) || 1, ux = (R.x-N.x)/dNR, uy = (R.y-N.y)/dNR; let m = null, nota = -1e9;
+      /* do outro lado deles, a uma distância parecida com a da primeira metade */
+      const quer = U.limitar(dNR*0.8, 260, 620);
+      for(let raio = 220; raio <= 640; raio += 30) for(let i=0;i<24;i++){
+        const a = i*Math.PI/12, x = R.x+Math.cos(a)*raio, y = R.y+Math.sin(a)*raio;
+        if(!A.livrePara(x, y, A.raioMalha(8))) continue;
+        const c = caminhoNo(cR, x, y), anda = c.length*16; if(hyp(c[c.length-1].x-R.x, c[c.length-1].y-R.y) > 60) continue;
+        const op = Math.cos(a)*ux + Math.sin(a)*uy; if(op < 0.1) continue;
+        const n = Math.min(op, 0.7)*2 + (A.livre(x, y, R.x, R.y) ? 0 : 0.6) - Math.abs(anda-quer)/220; if(n > nota){ nota = n; m = {x, y}; }
+      }
+      const antes = dois.map(d=>[d.x, d.y]);
+      if(!m || !porGrupo(dois, m.x, m.y, (x,y)=>U.dist(x,y,R.x,R.y) < 150)){ dois.forEach((d,i)=>{ d.x = antes[i][0]; d.y = antes[i][1]; }); return junto(_t('Aqui não dá pra cercar: vai todo mundo junto')); }
+      for(const d of dois){ d.turma = 1; d.tocaia = true; }
+      B.fase = 'espera'; B.sinal = 'auto'; B.lugar = {x:R.x, y:R.y};
+    } else if(forma === 'tocaia'){
+      const pts = caminhoNo(cR, N.x, N.y), q = pts[Math.min(pts.length-1, Math.round(pts.length*0.46))];
+      const e = pontoEscondido(q, pts, pts.slice(Math.round(pts.length*0.5)), 70, 190, cR), antes = dois.map(d=>[d.x, d.y]);
+      if(!e || !porGrupo(dois, e.x, e.y)){ dois.forEach((d,i)=>{ d.x = antes[i][0]; d.y = antes[i][1]; }); return junto(_t('Aqui não tem onde esconder: vai todo mundo junto')); }
+      for(const d of dois){ d.turma = 1; d.tocaia = true; }
+      B.fase = 'espera'; B.lugar = {x:e.x, y:e.y};
+    } else {
+      /* eles andam sem saber: pra onde a gente estava, ou pro destino deles na briga do caminho */
+      const ent = D.id === 'caminhada@3d' ? (D.entradas||[]).find(x=>x.lado === dele) : null;
+      const alvo = ent && hyp(ent.x-R.x, ent.y-R.y) > 330 ? A.criarCampo(ent.x, ent.y, A.celulasDeGrades(J.grades)) : cN;
+      const pts = caminhoNo(alvo, R.x, R.y); if(pts.length < 14) return junto(_t('Aqui não tem onde esconder: vai todo mundo junto'));
+      /* (o melhor lugar do caminho inteiro: a primeira esquina que esconde; na rua reta, a da nossa ponta) */
+      const rab = forma === 'rabeira', antes = nos.map(d=>[d.x, d.y]), cand = [];
+      const perto = (x,y)=>pts.some(p=>U.dist2(p.x,p.y,x,y) < (rab ? 78*78 : 58*58)) || U.dist(x,y,R.x,R.y) < 190;
+      for(const f of rab ? [0.42, 0.5, 0.6] : [0.42, 0.55, 0.68, 0.8, 0.9]){
+        const iq = Math.min(pts.length-4, Math.max(13, Math.round(pts.length*f))), q = pts[iq];
+        const e = pontoEscondido(q, pts, pts.slice(Math.max(0, iq-32), Math.max(3, iq-5)), rab ? 100 : 76, rab ? 230 : 190, alvo);
+        /* (vale o bonde inteiro escondido, não só o meio dele: atrás de um carro só não serve) */
+        if(e && e.visto < 0.6 && porGrupo(fila, e.x, e.y, perto)){
+          const de = pts.slice(Math.max(0, iq-30), Math.max(4, iq-6)).filter((_,k)=>k%3 === 0); let ve = 0;
+          for(const d of fila) for(const p of de) if(A.livre(p.x, p.y, d.x, d.y)) ve++;
+          cand.push({q, iq, lug:fila.map(d=>[d.x, d.y]), ve:ve/(fila.length*(de.length||1)), f});
+        }
+      }
+      cand.sort((a,b)=>(a.ve + a.f*0.15) - (b.ve + b.f*0.15));
+      const cq = cand[0] && cand[0].ve < 0.34 ? cand[0] : null;
+      if(!cq){ nos.forEach((d,i)=>{ d.x = antes[i][0]; d.y = antes[i][1]; }); return junto(_t('Aqui não tem onde esconder: vai todo mundo junto')); }
+      fila.forEach((d,i)=>{ d.x = cq.lug[i][0]; d.y = cq.lug[i][1]; });
+      const q = cq.q;
+      /* longe demais ninguém fica esperando: eles já começam a uns 8 segundos dali */
+      if(cq.iq > 32) porGrupo(eles, pts[cq.iq-32].x, pts[cq.iq-32].y);
+      for(const d of nos) d.tocaia = true;
+      B.fase = 'espera'; B.lugar = {x:q.x, y:q.y}; B.falta = distNo(alvo, q.x, q.y);
+      /* eles vêm em coluna, cada um na sua raia */
+      const R2 = meioDe(eles), c = alvo.passo(R2.x, R2.y);
+      for(const d of eles) d._lat = U.limitar((d.x-R2.x)*-c.dy + (d.y-R2.y)*c.dx, -44, 44);
+      J.passa = {lado:dele, campo:alvo, vel:0.95};
+      /* alguém pode avisar: o olheiro pago no dia corta o risco */
+      const E = TO.estado && TO.estado.E, pago = !!(E && E.campana && E.data && E.campana.pagoAbs === E.data.absoluto);
+      if(U.rng() < (pago ? 0.06 : 0.2)) B.avisaEm = 150 + U.rng()*70;
+    }
+    for(const d of nos) if(d.tocaia) d.rumo = Math.atan2(R.x-d.x, R.y-d.y);
+    if(l && l.tocaia) l.viraPara = null;
+    return true;
+  }
+  /* o sinal: quem estava escondido pula, e quem estava perto leva o susto. `visto`: eles viram antes, sem susto */
+  function soltarBote(J, visto){
+    const B = J.bote; if(!B || B.fase !== 'espera' || J.fase !== 'ativo') return false;
+    const nosso = ladoDoJogador(J), eles = J.discos.filter(d=>d.lado !== nosso && d.vivo), sai = J.discos.filter(d=>d.tocaia);
+    B.fase = 'solto'; B.em = J.t; B.visto = !!visto;
+    for(const d of sai){ d.tocaia = false; d.hostil = 4; if(!visto){ d.furia = J.t + 4; d.arranca = J.t + 3; } d.respirou = false; }
+    if(B.forma === 'tocaia' || B.forma === 'pontas') B.duas = sai.length > 2;
+    const vai = J.passa; J.passa = null;
+    /* (vendo gente dos dois lados, eles param e se fecham: as metades chegam juntas) */
+    if(B.forma === 'pontas' && !J._contatoEm) J.espera = OUTRO_LADO[nosso];
+    if(!visto){
+      const dur = SUSTO[B.forma]; let alvo = eles;
+      if(B.forma === 'rabeira' && vai){
+        /* os da frente seguem andando mais um pouco, sem ver */
+        const f = eles.slice().sort((a,b)=>distNo(vai.campo,a.x,a.y) - distNo(vai.campo,b.x,b.y));
+        const frente = f.filter(d=>distNo(vai.campo,d.x,d.y) < B.falta + 2).slice(0, Math.floor(f.length*0.6));
+        for(const d of frente) d._segue = J.t + U.entre(2, 3.2);
+        J.passa = frente.length ? vai : null; alvo = f.filter(d=>!frente.includes(d));
+      }
+      for(const d of alvo) if(sai.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 330*330)){ d.surpreso = J.t + dur + 2.2; d.susto = dur*U.entre(0.8, 1.15); }
+    }
+    if(comandosAtivos(J) && J.comando === 'segura') darComando(J, 'pracima');
+    aviso(J, visto ? _t('ELES VIRAM A GENTE!') : B.forma === 'pontas' ? _t('A OUTRA METADE TÁ VINDO!') : _t('AGORA!'), visto ? '#d9705f' : '#f0d68a');
+    logar(J, visto ? _t('Eles viram o bonde antes da hora.') : _t('O bonde escondido saiu pra cima.'), visto ? 'a' : 'r');
+    return true;
+  }
+  /* de olho no bote: a hora do sinal sozinho, quem viu, a bomba da abertura e as duas metades que se juntaram */
+  function cuidarDoBote(J){
+    const B = J.bote; if(!B || B.forma === 'junto') return;
+    const nosso = ladoDoJogador(J);
+    if(J.passa && B.fase === 'solto' && !J.discos.some(d=>d._segue > J.t && d.vivo)) J.passa = null;
+    if(B.fase === 'espera'){
+      if(emFuga(J) || J.debandou[nosso]){ for(const d of J.discos) d.tocaia = false; J.passa = null; B.fase = 'solto'; return; }
+      if(J.t < (B.olha||0)) return; B.olha = J.t + 0.1;
+      const esc = J.discos.filter(d=>d.tocaia && d.vivo), eles = J.discos.filter(d=>d.lado !== nosso && d.vivo && !d.fugindo);
+      if(!esc.length || !eles.length){ soltarBote(J, true); return; }
+      if(B.forma === 'pontas'){
+        /* as duas metades chegam juntas: a de trás vem correndo, e sai quando o tempo dela (pelo caminho) é o da frente */
+        const c = meioDe(eles), F = A.campoDoPonto('cerco:'+Math.round(c.x/64)+':'+Math.round(c.y/64), c.x, c.y, J.grades, J.versaoGrades);
+        const perto = l => { let q = 1e9; for(const a of l) q = Math.min(q, distNo(F, a.x, a.y)); return q; };
+        const a = perto(J.discos.filter(d=>d.lado === nosso && !d.tocaia && d.vivo)), b = perto(esc);
+        if(J._contatoEm || b < 110 || (b-90)/(P.velocidade*1.1) >= (a-ESPERA_ATE)/P.velocidade - 1){ soltarBote(J); for(const o of esc) o.arranca = J.t + 14; }
+        return;
+      }
+      if(B.forma === 'tocaia'){
+        const luta = J._contatoEm ? (B.brigou = B.brigou || J.t) : 0, fora = J.discos.filter(d=>d.lado === nosso && !d.tocaia), pe = fora.filter(d=>d.vivo).length;
+        if(luta && (J.t - luta > (B.sinal === 'auto' ? 3 : 30) || pe < fora.length*0.5)) soltarBote(J);
+        else if(eles.some(d=>esc.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 28*28 && A.livre(o.x,o.y,d.x,d.y)))) soltarBote(J);
+        return;
+      }
+      let md = 1e9; for(const d of eles) for(const o of esc){ const q = U.dist2(o.x,o.y,d.x,d.y); if(q < md && (q > 40000 || A.livre(o.x,o.y,d.x,d.y))) md = q; }
+      md = Math.sqrt(md);
+      const passou = eles.filter(d=>distNo(J.passa.campo,d.x,d.y) < B.falta).length/eles.length;
+      if(B.avisaEm && md < B.avisaEm){ soltarBote(J, true); return; }
+      if(B.sinal === 'auto' && (B.forma === 'esquina' ? md < 92 || passou >= 0.4 : passou >= 0.5)){ soltarBote(J); return; }
+      if(md < VIU_DE[B.forma]) soltarBote(J, true);
+      else if(passou > 0.97) soltarBote(J, B.forma === 'esquina');
+      return;
+    }
+    if(B.fase === 'mira'){
+      const l = J.discos.find(d=>d.lider && d.vivo); if(!l || !(J.bombas > 0) || J._contatoEm){ B.fase = 'solto'; if(J.comando === 'segura') J.comando = 'pracima'; J.postura = 'massacrar'; return; }
+      const eles = J.discos.filter(d=>d.lado !== nosso && d.vivo); let m = null, q = 0, md = 1e9;
+      for(const a of eles){ const e = U.dist(a.x,a.y,l.x,l.y); md = Math.min(md, e); if(e > P.alcanceBomba || e < RAIO_BOMBA + 12 || !A.livre(l.x,l.y,a.x,a.y)) continue;
+        let n = 0; for(const o of eles) if(U.dist2(o.x,o.y,a.x,a.y) < 70*70) n++; if(n > q){ q = n; m = a; } }
+      /* (eles vêm: a gente espera; eles esperam: a gente chega até o alcance) */
+      J.comando = J.espera && md > P.alcanceBomba*0.9 ? 'pracima' : 'segura';
+      if(m && (q >= Math.min(5, eles.length*0.3) || md < 130)){
+        const dx = m.x-l.x, dy = m.y-l.y, z = hyp(dx,dy)||1;
+        for(let k=0; k<2 && J.bombas>0; k++){
+          const s0 = k ? 62*(U.rng()<0.5?-1:1) : 0, n0 = J.projeteis.length; J.cdBombaAte = 0;
+          arremessar(J, 'bomba', {x:m.x - dy/z*s0, y:m.y + dx/z*s0}); const b = J.projeteis[J.projeteis.length-1];
+          if(J.projeteis.length > n0) b.pavio = 0.45 + k*0.25;
+        }
+        J.alerta = Math.min(100, J.alerta + 10); B.fase = 'voa'; B.em = J.t; logar(J, _t('Bomba nossa.'), 'r');
+      }
+      return;
+    }
+    if(B.fase === 'voa' && J.t - B.em > 1.7){ B.fase = 'solto'; if(J.comando === 'segura') darComando(J, 'pracima'); }
+    if(B.duas && J.t >= (B.olha||0)){
+      B.olha = J.t + (B.pegou || B.forma !== 'pontas' ? 0.5 : 0.15);
+      const v = t => J.discos.filter(d=>d.lado === nosso && d.vivo && !d.fugindo && (d.turma||0) === t), a = v(0), b = v(1);
+      const p = meioDe(a), q = meioDe(b);
+      /* (nas duas pontas, quem é pego pelas costas leva o susto quando a outra metade encosta) */
+      if(B.forma === 'pontas' && !B.pegou){
+        const eles = J.discos.filter(d=>d.lado !== nosso && d.vivo && !d.fugindo);
+        if(eles.some(d=>b.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 90*90))){
+          B.pegou = true; for(const o of b){ o.furia = J.t + 5; o.arranca = J.t + 1.5; }
+          for(const d of eles) if(b.some(o=>U.dist2(o.x,o.y,d.x,d.y) < 190*190)){ d.surpreso = J.t + 3.5; d.susto = SUSTO.pontas*U.entre(0.8, 1.15); }
+        }
+      }
+      if(a.length < 3 || b.length < 3 || (J._contatoEm && U.dist(p.x,p.y,q.x,q.y) < 95) || J.aparta){ B.duas = false; for(const d of J.discos) d.turma = 0; if(J.onda) J.onda.G = null; }
+    }
+  }
+  /* as duas metades em cima: o lado de lá não tem pra onde recuar */
+  const cercados = (J, lado) => !!(J.bote && J.bote.duas && J.onda && J.onda.G && lado !== ladoDoJogador(J));
+  /* o rival que anda sem saber de nada */
+  const distraido = (J, d) => !!(J.passa && d.lado === J.passa.lado && (J.bote.fase === 'espera' || d._segue > J.t) && !(d.apanhou > 0) && !d.fugindo);
+  function passear(J, d, dt){
+    const F = J.passa.campo; let c = F.passo(d.x, d.y); const o = d._lat || 0;
+    if(!c.semRota && Math.abs(o) > 4){ const x = d.x + c.dy*o, y = d.y - c.dx*o; if(A.livrePara(x, y, 1)){ const k = F.passo(x, y); if(!k.semRota && (k.dx||k.dy)) c = k; } }
+    const perto = hyp(F.alvo.x-d.x, F.alvo.y-d.y) < 50, v = c.semRota || perto ? 0 : P.velocidade*J.passa.vel;
+    d.vx += (c.dx*v - d.vx)*Math.min(1, dt*5); d.vy += (c.dy*v - d.vy)*Math.min(1, dt*5);
+    A.mover(d, d.vx*dt, d.vy*dt); A.barrarGrades(d, J.grades);
+    if(v) girarRumo(d, Math.atan2(d.vx, d.vy), dt, GIRO_ANDANDO);
+    d._ramo = 'passeia'; d._alvo = null; d.hostil = 0;
+  }
+
+  /* =======================================================
+     A DESCIDA DO ÔNIBUS (dono, 23/12/2026: "os membros descendo de duas saídas do ônibus e os rivais jogando
+     pedra logo inicialmente, como um ataque a ônibus normalmente ocorre")
+     A cena diz as portas (`D.saidasOnibus`, duas por ônibus). Quem ainda está dentro fica em `J.aBordo`, fora
+     da cena, e sai um por porta; quem desce firma em bloco na frente da porta. Eles tacam pedra de longe, no
+     ônibus e em quem desce, e só avançam quando a maioria já desceu.
+     ======================================================= */
+  /* (`sangue`: os segundos de sangue quente de quem desceu. Neles a pancada entra 25% mais fraca, ou o que a cena mandar em `D.sangue`: no posto, metade) */
+  const DESCE = {dura:7, passo:0.62, pedra:[2, 3.4], dano:15, maximo:42, sangue:15, alcance:310};
+  function prepararDescida(J){
+    const portas = D.saidasOnibus; if(!portas || !portas.length || J.paz || J.assistir || J.reuniao) return;
+    const lado = ladoDoJogador(J), nos = J.discos.filter(d=>d.lado === lado); if(lado !== 'visitante' || !nos.length) return;
+    nos.sort((a,b)=>(b.lider?1:0)-(a.lider?1:0) || (b.forca+b.defesa)-(a.forca+a.defesa));
+    const S = J.descida = {em:0, prox:portas.map((_,i)=>i*0.2), fila:0, passo:Math.min(DESCE.passo, DESCE.dura/Math.max(1, nos.length/portas.length)), total:nos.length, pedras:0, livre:false, cd:new Map()};
+    J.aBordo = nos; J.discos = J.discos.filter(d=>d.lado !== lado);
+    /* onde o bonde firma: perto da porta mais próxima deles, com a largura que a tropa pede */
+    const R = meioDe(J.discos.filter(d=>d.lado !== lado)), pt = portas.slice().sort((a,b)=>U.dist2(a.x,a.y,R.x,R.y) - U.dist2(b.x,b.y,R.x,R.y));
+    S.larg = U.limitar(Math.round(Math.sqrt(nos.length*1.6)), 5, 11);
+    const m = pt[1] || pt[0]; S.x = pt[0].x*0.75 + m.x*0.25; S.y = pt[0].y*0.75 + m.y*0.25 + pt[0].dy*(20 + S.larg*11.5);
+    /* (a cena pode dizer o lugar: no posto, o pátio aberto na frente do ônibus, e não o corredor das bombas) */
+    if(D.firmaEm){ S.x = D.firmaEm.x; S.y = D.firmaEm.y; }
+    { const q = U.dist(R.x,R.y,S.x,S.y)||1; S.ex = (R.x-S.x)/q; S.ey = (R.y-S.y)/q; }
+    for(let i=0; i<portas.length && J.aBordo.length; i++) descerUm(J, i);
+    const c = meioDe(J.discos.filter(d=>d.lado === lado)); for(const d of J.discos) if(d.lado !== lado) d.rumo = Math.atan2(c.x-d.x, c.y-d.y);
+    aviso(J, _t('PEDRA NO ÔNIBUS! O bonde tá descendo'), '#d9705f'); S.avisou = false;
+  }
+  function descerUm(J, i){
+    const S = J.descida, p = D.saidasOnibus[i], d = J.aBordo.shift(), k = S.fila++; if(!d) return;
+    const q = A.pontoLivreMaisProximo(p.x + (U.rng()-0.5)*8, p.y, 7), larg = S.larg, c0 = k%larg, col = (c0%2 ? 1 : -1)*Math.ceil(c0/2), fil = Math.floor(k/larg);
+    d.x = q.x; d.y = q.y; d.vx = p.dx*50; d.vy = p.dy*50; d.rumo = Math.atan2(p.dx, p.dy);
+    /* (um bloco só, na frente das portas, de cara pra eles: a primeira fila é a dos fortes) */
+    d.firma = A.pontoLivreMaisProximo(S.x - S.ex*fil*23 - S.ey*col*23, S.y - S.ey*fil*23 + S.ex*col*23, 7);
+    S.prox[i] = J.t + S.passo*U.entre(0.8, 1.2); J.discos.push(d);
+  }
+  function cuidarDaDescida(J){
+    const S = J.descida; if(!S || S.acabou) return;
+    const lado = ladoDoJogador(J), foge = emFuga(J) || J.debandou[lado];
+    D.saidasOnibus.forEach((_,i)=>{ if(J.aBordo.length && (foge || J.t >= S.prox[i])) descerUm(J, i); });
+    if(foge) while(J.aBordo.length) descerUm(J, J.aBordo.length % D.saidasOnibus.length);
+    /* a ordem do jogador (tocar de novo no Pra cima, ou o Corre) solta quem já desceu */
+    if(!S.livre && (foge || S.solta || J._contatoEm || (!J.aBordo.length && J.t > S.prox[0] + 0.4))){
+      S.livre = true; for(const d of J.discos){ d.firma = null; if(d.lado === lado) d.furia = d.sangue = J.t + DESCE.sangue; }      // (apanharam de pedra: entram de sangue quente)
+      if(!foge){ aviso(J, _t('ELES VÊM PRA CIMA!'), '#d9705f'); }
+    }
+    if(S.livre && !J.aBordo.length) S.acabou = true;
+    if(S.livre || J.semArmas) return;
+    /* a pedrada: por cima dos carros, parte no vidro e parte em quem desce */
+    const nos = J.discos.filter(d=>d.lado === lado && d.vivo), portas = D.saidasOnibus;
+    for(const b of J.discos){
+      if(b.lado === lado || !b.vivo || S.pedras >= DESCE.maximo) continue;
+      if(!S.cd.has(b)) S.cd.set(b, J.t + 0.3 + U.rng()*2); if(J.t < S.cd.get(b)) continue;
+      S.cd.set(b, J.t + U.entre(DESCE.pedra[0], DESCE.pedra[1]));
+      const gente = nos.length && U.rng() < 0.45, o = gente ? nos[Math.floor(U.rng()*nos.length)] : portas[Math.floor(U.rng()*portas.length)];
+      const x = o.x + U.entre(gente ? -26 : -90, gente ? 26 : 90), y = o.y + (gente ? U.entre(-26, 26) : -o.dy*26);
+      if(U.dist(b.x,b.y,x,y) > 580) continue;
+      const p = new Projetil(b.x, b.y, x, y, 'pedra', b.lado); p.alto = true; p.vidro = !gente; J.projeteis.push(p); S.pedras++; J.armas[b.lado].pedra++;
+      b.arremesso = {t:0.55, tipo:'pedra'}; b.viraPara = rumoPara(b, {x, y}); b.hostil = 4;
+    }
+  }
+
+  function comecoDaBriga(J){
+    if(!emBloco(J) || (D.gatilho && !D.gatilho.perto)){ if(J.bote && J.bote.forma !== 'junto') J.acordou = true; return; }
+    const nosso = ladoDoJogador(J), dele = OUTRO_LADO[nosso];
+    const deles = J.discos.filter(d=>d.lado===dele && d.vivo), nossos = J.discos.filter(d=>d.lado===nosso && d.vivo);
+    if(!deles.length || !nossos.length) return;
+    const alvo = (nossos.find(d=>d.lider) || nossos[0]).spawn;
+    for(const id of new Set(deles.map(d=>d.spawn)))
+      J.bondes[id] = Object.assign(J.bondes[id] || {id}, {humor:'atacar', agirEm:0, alvo});
+    for(const d of deles) d.guarda = false;
+    J.acordou = true;
+    /* (no bote de esquina ou de rabeira eles nem sabem: vêm andando) */
+    if(J.passa) return;
+    const vem = J.nosAtacamos === false || deles.length >= nossos.filter(d=>!d.tocaia).length*PARECIDO;
+    if(!vem) J.espera = dele;
+    logar(J, vem ? _t('Eles vieram pra cima.') : _t('Eles estão em menor número e esperam em bloco.'), 'a');
+    /* os fortes na frente: os mesmos lugares, trocados entre eles */
+    const cx = nossos.reduce((a,d)=>a+d.x,0)/nossos.length, cy = nossos.reduce((a,d)=>a+d.y,0)/nossos.length;
+    const lugar = deles.map(d=>({x:d.x, y:d.y, q:U.dist2(d.x,d.y,cx,cy)})).sort((a,b)=>a.q-b.q);
+    const fila = deles.slice().sort((a,b)=>(a.linha==='frente'?0:1)-(b.linha==='frente'?0:1) || (b.forca+b.defesa)-(a.forca+a.defesa));
+    if(new Set(deles.map(d=>d.spawn)).size === 1)
+      fila.forEach((d,i)=>{ d.x = lugar[i].x; d.y = lugar[i].y; });
+  }
+  function conferirEspera(J){
+    if(!J.espera) return;
+    const eles = J.discos.filter(d=>d.lado===J.espera && d.vivo), nos = J.discos.filter(d=>d.lado!==J.espera && d.vivo);
+    if(J._contatoEm || J.caidos[J.espera] || J.debandou[J.espera] || J.debandou[OUTRO_LADO[J.espera]] || eles.some(d=>d.apanhou>0) ||
+       eles.some(d=>nos.some(o=>U.dist2(o.x,o.y,d.x,d.y) < ESPERA_ATE*ESPERA_ATE))) J.espera = null;
+    else if(J.t > ESPERA_DURA && J.comando !== 'pracima'){
+      J.espera = null;
+      for(const d of eles) d.hostil = Math.max(d.hostil || 0, 2);
+      aviso(J, _t('ELES VIERAM PRA CIMA!'), '#d9705f'); logar(J, _t('Eles cansaram de esperar e vieram pra cima.'), 'a');
+    }
+  }
+  /* a foto da linha de cada lado, quatro vezes por segundo: o meio da frente,
+     quantos estão de pé e a força somada, e o eixo da briga (de nós pra eles) */
+  function medirLinhas(J){
+    const O = J.onda, L = {}, G = J.bote && J.bote.duas ? {x:0, y:0, n:0} : null;
+    for(const lado of ['mandante','visitante']) L[lado] = {x:0, y:0, n:0, pe:0, forca:0};
+    for(const d of J.discos){
+      if(!d.vivo || d.fugindo || d.sumiu || d.preso || d.tocaia || !naOnda(J,d)) continue;
+      const l = L[d.lado]; l.pe++; l.forca += (d.forca + d.defesa)*(0.4 + 0.6*d.hp/(d.hpMax||1));
+      if(d.linha!=='frente' || d.derrubado>0 || d.comFaixa) continue;
+      if(G && d.turma){ G.x += d.x; G.y += d.y; G.n++; continue; }
+      l.x += d.x; l.y += d.y; l.n++;
+    }
+    for(const lado in L){ const l = L[lado], a = O.L && O.L[lado];
+      if(!l.n){ if(a){ l.x = a.x; l.y = a.y; } continue; }
+      l.x /= l.n; l.y /= l.n;
+      if(a && U.dist(a.x,a.y,l.x,l.y) < 90){ l.x = a.x + (l.x-a.x)*0.45; l.y = a.y + (l.y-a.y)*0.45; }
+    }
+    O.L = L; O.G = null;
+    if(G && G.n){ const r = L[OUTRO_LADO[ladoDoJogador(J)]]; G.x /= G.n; G.y /= G.n; G.pe = G.n*2; const q = hyp(r.x-G.x, r.y-G.y)||1; G.ex = (r.x-G.x)/q; G.ey = (r.y-G.y)/q; G.dist = q; O.G = G; }
+    const dx = L.visitante.x - L.mandante.x, dy = L.visitante.y - L.mandante.y, q = hyp(dx,dy);
+    O.dist = q;
+    /* de longe o eixo é o dos dois bondes; no bolo, com as linhas misturadas, vale o que vinha valendo */
+    if(q > 14){
+      /* (no bolo o rumo entre os dois meios não diz nada: gira bem devagar) */
+      const k = O.ex==null || !J._contatoEm ? 1 : q < 110 ? 0.03 : Math.min(0.4, q/400);
+      let ex = (O.ex||0)*(1-k) + dx/q*k, ey = (O.ey||0)*(1-k) + dy/q*k; const m = hyp(ex,ey)||1;
+      O.ex = ex/m; O.ey = ey/m;
+      if(!J._contatoEm || O.e0 == null) O.e0 = {x:O.ex, y:O.ey};      // o rumo da chegada: quem veio de onde
+    }
+    /* e nunca de través: numa rua, os dois recuam cada um pra uma ponta, não pra uma calçada (22/12/2026) */
+    if(O.ex != null && J._contatoEm && J.t >= (O.eixoEm||0)){
+      O.eixoEm = J.t + 1;
+      const e = eixoComEspaco((L.mandante.x + L.visitante.x)/2, (L.mandante.y + L.visitante.y)/2, O.ex, O.ey, O.e0);
+      O.ex = e.x; O.ey = e.y;
+    }
+  }
+  /* o rumo da briga puxado pra onde os dois lados têm chão pra recuar: dezesseis rumos, o mais parecido com o que
+     vinha (`ex`,`ey`, de nós pra eles) entre os que têm espaço. De través, quem fica de que lado sai da chegada */
+  function eixoComEspaco(x, y, ex, ey, e0){
+    const r = A.raioMalha(8), ALEM = 312;
+    if(!A.livrePara(x, y, r)){ const q = A.pontoLivreMaisProximo(x, y, 8); x = q.x; y = q.y; }
+    const vai = (dx, dy) => { let t = 0; while(t < ALEM && A.livrePara(x + dx*(t+26), y + dy*(t+26), r)) t += 26; return t; };
+    let melhor = {x:ex, y:ey}, nota = Math.min(vai(ex, ey), vai(-ex, -ey))/ALEM + 0.55;
+    for(let i = 0; i < 8; i++){
+      const a = i*Math.PI/8, dx = Math.cos(a), dy = Math.sin(a), n = Math.min(vai(dx, dy), vai(-dx, -dy))/ALEM + 0.5*Math.abs(dx*ex + dy*ey);
+      if(n > nota){ nota = n; melhor = {x:dx, y:dy}; }
+    }
+    let s = melhor.x*ex + melhor.y*ey; if(Math.abs(s) < 0.5 && e0) s = melhor.x*e0.x + melhor.y*e0.y;
+    return s < 0 ? {x:-melhor.x, y:-melhor.y} : melhor;
+  }
+  function passoDaOnda(J){
+    J._larga = cenaLarga(J);
+    J._viva = emBloco(J) || (J._larga && !!J._foco && J.t - J._foco.em < FOCO.dura);
+    /* (a onda é dos dois bondes inteiros: com a PM no meio ou com um lado correndo, fica só a luta de cada um) */
+    if(!J._viva || J.aparta || J.debandou.mandante || J.debandou.visitante){ if(J.onda){ J.onda.fase = 'longe'; J.onda.cede = null; J.onda.L = null; } return; }
+    const O = J.onda || (J.onda = {fase:'longe', ate:0, cede:null, L:null, sentiu:{}, n:0});
+    /* (`!O.L`: a onda que apagou e voltou dentro do mesmo quarto de segundo ficava sem a foto das linhas, e a cena quebrava — 23/12/2026) */
+    if(!O.L || J.t >= (O.mede||0)){ O.mede = J.t + 0.25; medirLinhas(J); }
+    const L = O.L, poucos = L.mandante.pe < 4 || L.visitante.pe < 4;
+    const contato = J._larga ? J._foco.em : J._contatoEm || 0, tocou = contato && J.t - contato < 0.6;
+    if(O.fase === 'longe'){ if(tocou){ O.fase = 'choque'; O.ate = J.t + U.entre(ONDA.choque[0], ONDA.choque[1]); } return; }
+    if(O.fase === 'choque'){
+      if(J.t < O.ate) return;
+      if(poucos || !tocou){ O.ate = J.t + 1.5; if(!tocou){ O.fase = 'longe'; } return; }
+      const m = L.mandante.forca, v = L.visitante.forca;
+      abrirOnda(J, U.rng() < U.limitar(0.5 + (v-m)/(v+m||1)*0.9, 0.2, 0.8) ? 'mandante' : 'visitante');
+      return;
+    }
+    if(O.fase === 'abre' && J.t >= O.ate){
+      /* juntou, volta: os dois partem de novo, em bloco */
+      O.fase = 'volta'; O.cede = null; O.ate = J.t + ONDA.volta; O.n++;
+    }
+    if(O.fase === 'volta' && (J.t >= O.ate || contato > O.ate - ONDA.volta + 0.3)) O.fase = 'longe';
+  }
+  function abrirOnda(J, lado){
+    const O = J.onda, L = O.L, outro = OUTRO_LADO[lado];
+    /* (cercado nas duas pontas não recua: a briga segue no bolo) */
+    if(cercados(J, lado)){ O.fase = 'choque'; O.cede = null; O.ate = J.t + U.entre(3, 5); return; }
+    O.fase = 'abre'; O.cede = lado; O.ate = J.t + U.entre(ONDA.abre[0], ONDA.abre[1]);
+    /* quem ficou por cima: aperta atrás, ou firma no lugar e provoca (em SEGURA, o nosso firma) */
+    O.aperta = !(outro === ladoDoJogador(J) && J.comando === 'segura') && U.rng() < U.limitar(0.35 + (L[outro].forca/(L[lado].forca||1) - 1)*0.8, 0.15, 0.75);
+    logar(J, lado === ladoDoJogador(J) ? _t('O nosso bonde recuou junto e se reposiciona.') : _t('Eles recuaram em bloco.'), 'a');
+  }
+  /* CAIU UM FORTE, O BONDE SENTE (dono, 22/12/2026): tenta revidar logo; se
+     não consegue, recua pra se reposicionar. Quem está mais fraco revida menos */
+  function sentirQueda(J, d){
+    const O = J.onda;
+    if(!J._viva || !O || !O.L || J.aparta || d.linha!=='frente' || !naOnda(J,d) || O.fase==='abre' || J.t < (O.sentiu[d.lado]||0)) return;
+    const L = O.L, l = L[d.lado], o = L[OUTRO_LADO[d.lado]];
+    let soma = 0, n = 0; for(const x of J.discos) if(x.lado===d.lado){ soma += x.forca + x.defesa; n++; }
+    if(!d.lider && d.forca + d.defesa < soma/n*1.05) return;
+    if(l.pe < 4 || o.pe < 4) return;
+    O.sentiu[d.lado] = J.t + ONDA.sente;
+    const meu = d.lado === ladoDoJogador(J);
+    if(cercados(J, d.lado) || U.rng() < U.limitar(0.5 + (l.forca/(o.forca||1) - 1)*0.5, 0.25, 0.75)){
+      for(const x of J.discos) if(x.lado===d.lado && x.vivo && !x.fugindo && naOnda(J,x)){ x.hesita = 0; if(x.linha==='frente') x.furia = Math.max(x.furia||0, J.t + 3); x.hostil = Math.max(x.hostil, 3); x._luta = null; }
+      O.fase = 'choque'; O.cede = null; O.ate = J.t + U.entre(3.5, 6);
+      aviso(J, meu ? _t('Caiu um forte nosso: o bonde foi pra cima!') : _t('Caiu um forte deles: eles vieram pra cima!'), meu ? '#f0d68a' : '#d9705f');
+    } else {
+      abrirOnda(J, d.lado);
+      aviso(J, meu ? _t('Caiu um forte nosso: o bonde recua') : _t('Caiu um forte deles: eles recuam'), meu ? '#d9705f' : '#7fc2a0');
+    }
+  }
+  /* o passo do BONDE neste instante: {dx, dy, vel} em bloco, ou nada (cada um na sua luta) */
+  function passoDoBloco(J, d){
+    const O = J.onda;
+    if(!J._viva || !O || !O.L || O.ex==null || O.fase!=='abre' || !naOnda(J,d)) return null;
+    if(d.turma && O.G){ if(d.lado !== O.cede) return d.linha==='retaguarda' ? null : {dx:0, dy:0, vel:0}; return O.G.dist >= ONDA.vao ? {dx:0, dy:0, vel:0} : {dx:-O.G.ex, dy:-O.G.ey, vel:0.92}; }
+    const sg = d.lado==='mandante' ? -1 : 1;                 // pra trás, longe do outro lado
+    if(d.lado === O.cede){
+      /* aberto o vão, firma de frente; colado, recua — todo mundo no mesmo passo */
+      if(O.dist >= ONDA.vao + (O.aperta ? 30 : 0)) return {dx:0, dy:0, vel:0};
+      return {dx:sg*O.ex, dy:sg*O.ey, vel:0.92};
+    }
+    if(d.linha==='retaguarda') return null;
+    /* quem firma não corre atrás; quem aperta segue em bloco, um passo atrás */
+    if(!O.aperta || O.dist < 52) return {dx:0, dy:0, vel:0};
+    return {dx:-sg*O.ex, dy:-sg*O.ey, vel:0.62};
+  }
+  /* O LUGAR DA RETAGUARDA NO BLOCO: atrás da própria linha de frente, sempre
+     o mesmo — quem dita o ritmo é a frente, e o fundo anda com ela. (Antes cada
+     um sorteava um lugar novo a cada 3 a 8 s: era o vai e volta sem motivo.) */
+  function lugarNoBloco(J, d, visto){
+    const O = J.onda, G = d.turma && O && O.G, l = G || (O && O.L && O.L[d.lado]);
+    if(!J._viva || !l || !l.n || O.ex==null || !naOnda(J,d)) return null;
+    if(visto && U.dist2(d.x,d.y,visto.x,visto.y) < 48*48) return {x:d.x, y:d.y};
+    if(d._bloco===undefined){
+      const h = Math.imul((d._ord||0)+7, 2654435761)>>>0;
+      d._bloco = {atras: d.arremessador ? 58 + h%24 : 32 + h%58, lado: ((h>>>8)%1000)/500 - 1};
+    }
+    const sg = G || d.lado==='mandante' ? -1 : 1, larg = Math.max(34, Math.min(120, 11*Math.sqrt(l.pe)*1.6)), ex = G ? G.ex : O.ex, ey = G ? G.ey : O.ey;
+    let x = l.x + sg*ex*d._bloco.atras - ey*d._bloco.lado*larg, y = l.y + sg*ey*d._bloco.atras + ex*d._bloco.lado*larg;
+    if(!A.livrePara(x,y,A.raioMalha(d.r))){ const q = A.pontoLivreMaisProximo(x,y,d.r); x = q.x; y = q.y; }
+    return {x, y};
+  }
+  /* A LUTA DE CADA UM: {x, y, vel} do passo de agora. `entra` vai em cima e bate
+     (`iaLuta` só solta a mão nesta fase), `sai` dá um passo atrás de guarda alta,
+     `mede` anda de lado em volta do rival. No máximo dois entram no mesmo */
+  function passoDaLuta(J, d, o, q){
+    let l = d._luta;
+    const brio = d.hesita > J.t ? 0.05 : (d.furia > J.t || d.chamado > J.t) ? 1 : U.limitar(((d.forca||8) + (d.moral||12))/36, 0.2, 0.9);
+    const vida = d.hp/(d.hpMax||1);
+    const nova = (f, ate) => { l = d._luta = {f, ate:J.t+ate, alvo:o, sg:U.rng()<0.5?-1:1, g0:d.golpesDados, n:1 + Math.floor(U.rng()*(1.4 + brio*2.6))}; };
+    if(!l || J.t - (l.visto||J.t) > 0.5) nova(U.rng() < 0.45 + brio*0.4 ? 'entra' : 'mede', U.entre(0.2, 0.6) + 1);
+    l.visto = J.t;
+    if(l.alvo !== o){ l.alvo = o; }
+    const chao = o.derrubado>0 || !!o.seguradoPor;
+    if(l.f==='entra'){
+      if(d.golpesDados - l.g0 >= l.n && !d.ataque && !chao) nova('sai', U.entre(0.28, 0.55) + (vida<0.4 ? 0.25 : 0));
+      else if(J.t > l.ate + 1.4 && !d.ataque) nova('mede', U.entre(0.3, 0.7));
+    } else if(l.f==='sai'){
+      if(J.t > l.ate) nova('mede', U.entre(0.25, 0.9)*(1.35 - brio*0.7)*(vida<0.4 ? 1.4 : 1));
+    } else if(J.t > l.ate || chao || (o._luta && o._luta.f==='sai' && U.rng() < 0.05*brio)){
+      if((o._emCima||0) < (o.lider && o.doJogador && comandosAtivos(J) ? 1 : LUTA.maximo + (chao ? 1 : 0))){   /* (no presidente, um por vez: é duelo) */ nova('entra', 0.4); o._emCima = (o._emCima||0) + 1; }
+      else { l.ate = J.t + U.entre(0.25, 0.5); l.sg = -l.sg; }
+    }
+    const ux = (d.x-o.x)/q, uy = (d.y-o.y)/q, al = alcanceDe(d,o);
+    if(l.f==='entra') return q > al*0.8 ? {x:o.x, y:o.y, vel:1.45} : {x:d.x, y:d.y, vel:0};
+    if(l.f==='sai'){
+      if(q > al+20) return {x:d.x, y:d.y, vel:0};
+      return {x:d.x + ux*40 - uy*l.sg*14, y:d.y + uy*40 + ux*l.sg*14, vel:0.95};
+    }
+    /* de lado, na distância de guarda; companheiro no caminho, troca de lado */
+    const e = (d._edx||0)*-uy + (d._edy||0)*ux;
+    if(Math.abs(e) > 0.35) l.sg = e > 0 ? 1 : -1;
+    const longe = al + 9, k = q > longe+6 ? -1 : q < longe-4 ? 0.8 : 0;
+    return {x:d.x + (-uy*l.sg + ux*k)*40, y:d.y + (ux*l.sg + uy*k)*40, vel: k<0 ? 0.95 : 0.5};
+  }
+
   function moverDiscos(J,dt){
+    /* quantos estão entrando em cada um neste quadro (`passoDaLuta`) */
+    if(J._viva){
+      for(const d of J.discos) d._emCima = 0;
+      for(const d of J.discos){ const l = d._luta; if(l && l.f==='entra' && d.vivo && l.alvo && J.t - (l.visto||0) < 0.3) l.alvo._emCima = (l.alvo._emCima||0) + 1; }
+    }
     /* quem já tem inimigo ao alcance neste quadro. Sai de graça daqui,
        onde a busca já é feita, e é o que `checarDebandada` usa pra
        saber se um lado chegou perto o bastante pra ver o tamanho do
@@ -1972,13 +3253,62 @@ TO.diaJogo.combate = (function(){
     const lider = J.discos.find(d=>d.lider&&d.vivo);
     /* formação é coisa do SEU bonde. Os outros escalões — inclusive os do
        mesmo clube — têm portão próprio e vão sozinhos. */
-    const meus  = J.discos.filter(d=>d.doJogador&&d.vivo&&!d.lider);
+    const meus  = J.discos.filter(d=>d.doJogador&&d.vivo&&!d.lider&&!d.turma);
+    if(J.bote && J.bote.duas && J.t >= (J.bote.mira||0)){
+      J.bote.mira = J.t + 0.6; const c = meioDe(J.discos.filter(d=>d.vivo && d.lado !== ladoDoJogador(J) && !d.fugindo)), q = A.pontoLivreMaisProximo(Math.round(c.x/48)*48, Math.round(c.y/48)*48, 8);
+      J.onda = J.onda || {fase:'longe', ate:0, cede:null, L:null, sentiu:{}, n:0}; J.onda.alvoDaTurma = {x:Math.round(q.x), y:Math.round(q.y)};
+    }
     let dirX=0, dirY=-1;
     if(lider){
       const c=A.campoDaEntrada(lider.entrada,J.grades,J.versaoGrades).passo(lider.x,lider.y);
       if(c.dx||c.dy){dirX=c.dx;dirY=c.dy;}
     }
     const sl=slots(J.form, Math.max(meus.length,1), dirX, dirY);
+    /* NA ARQUIBANCADA A FORMAÇÃO SEGUE AS FILEIRAS (dono, 17/11/2026: "o
+       alinhamento da posição das torcidas não fica de acordo com a
+       arquibancada"). Com o líder num degrau, a formação é a mesma, mas
+       desenhada nas coordenadas da arquibancada: a frente dela é o campo,
+       o lado corre ao longo do alambrado e cada linha de trás é uma
+       fileira de trás — curva junto no anel curvo. Fora da arquibancada
+       (na grama, no corredor) volta a ser a de sempre, apontada pro
+       caminho do líder. */
+    /* Na arquibancada o seguidor não vai pra uma vaga da formação: ele
+       senta. Os lugares saem das fileiras em volta do líder (a mesma
+       régua do nascimento, a 19 px — o disco tem 18, e a vaga da formação,
+       16,5, fazia um empurrar o outro e o bloco tremer), refeitos quando
+       o líder anda um lugar. */
+    let slArq = null;
+    if(lider && meus.length){
+      const Fr = frenteDaCena();
+      const o = Fr && Fr.proj(lider.x, lider.y);
+      /* (na arquibancada: pela linha do alambrado, ou — nos estádios de
+         blocos retos, fora dos anéis — pela máscara do degrau) */
+      const Aq = arquibancadaDaCena();
+      const noDegrau = Aq ? Aq.ok(lider.x, lider.y) : false;
+      if((o && o.d > 4 && o.d < 420 && Fr.temArquibancada(o.s)) || noDegrau){
+        const k = Math.round(lider.x/19) + '|' + Math.round(lider.y/19) + '|' + meus.length + '|' + J.form;
+        if(!J._sentados || J._sentados.k !== k){
+          const lug = lugaresNaArquibancada(J, {x:lider.x, y:lider.y}, meus.length + 1, new Set(), () => '', [19, 17, 15])
+            || (arquibancadaDaCena() ? lugaresNoSetor(J, {x:lider.x, y:lider.y}, meus.length + 1, new Set(), () => '', [19, 17, 15]) : null);
+          const ls = lug ? lug.filter(q => U.dist2(q.x, q.y, lider.x, lider.y) > 12*12).slice(0, meus.length) : null;
+          /* cada um pega o lugar livre mais perto dele, do mais perto do
+             líder pro mais longe: pela ordem da lista, um atravessava o
+             bloco pra chegar no lugar dele e travava nos já sentados */
+          let porDisco = null;
+          if(ls){
+            porDisco = new Map(); const livre = ls.slice();
+            for(const m of meus.slice().sort((a, b) => U.dist2(a.x, a.y, lider.x, lider.y) - U.dist2(b.x, b.y, lider.x, lider.y))){
+              let bi = -1, bd = Infinity;
+              for(let j = 0; j < livre.length; j++){ const dd = U.dist2(livre[j].x, livre[j].y, m.x, m.y); if(dd < bd){ bd = dd; bi = j; } }
+              if(bi < 0) break;
+              porDisco.set(m, livre.splice(bi, 1)[0]);
+            }
+          }
+          J._sentados = {k, porDisco};
+        }
+        slArq = J._sentados.porDisco;
+      }
+    }
 
     const PF = J._perfil ? (J._tempos = J._tempos || {}) : null;
     let tq = 0;
@@ -2033,7 +3363,7 @@ TO.diaJogo.combate = (function(){
       /* o presidente segue no teclado enquanto a cena corre: só provoca
          quando o jogador o deixa parado (o bonecos3 olha `andando`) */
       if(d.lider && J.fase !== 'comemorando' && !d.entrando && !d.fugindo){
-        d.comemorando = !!venceu[d.lado]; continue;
+        d.comemorando = !!venceu[d.lado] || !!d._provocando; continue;
       }
       if(J.fase === 'comemorando' || (venceu[d.lado] && !d.fugindo && !d.entrando &&
          !d.comFaixa && !d.faixaIndo &&
@@ -2052,6 +3382,7 @@ TO.diaJogo.combate = (function(){
       const recua = d.fugindo || recuando(J, d.lado);
 
       let ax,ay, usarCampo=false, campo=null, ramo=null, escolta=null, cf=null, gp=null;
+      d._sentando = false;
       d._olhaPara=null;
 
       /* de guarda: fica no posto. Sem isto o dono do bar sai andando
@@ -2073,7 +3404,45 @@ TO.diaJogo.combate = (function(){
          meio da troca de socos: é assim que bomba abre roda. */
       const fuga = fugirDaBomba(J, d);
       d.fugaBomba = fuga ? fuga.bomba : null;
-      if(fuga){
+      let luta = null, bloco = null;
+      /* O BOTE: o escondido fica parado, o distraído vem andando, o que levou o susto trava */
+      if(d.tocaia && !d.fugindo){ d.vx = d.vy = 0; d._ramo='tocaia'; d._alvo=null; if(J.bote.lugar && d.viraPara==null) d.viraPara = rumoPara(d, J.bote.lugar); continue; }
+      if(J.passa && !fuga && distraido(J, d)){ passear(J, d, dt); continue; }
+      if(d.surpreso > J.t && !fuga && !d.fugindo){
+        /* (o relógio do susto só corre com a gente em cima dele) */
+        if(d.susto && inimigoAlcancavel(J, d, 46)){ d.surpreso = J.t + d.susto; d.susto = 0; }
+        d._ramo='susto'; d._alvo=null; d.vx*=0.8; d.vy*=0.8; A.mover(d, d.vx*dt, d.vy*dt);
+        if(d.surpreso - J.t < 0.7){ const v = inimigoAlcancavel(J, d, 200); if(v) d.viraPara = rumoPara(d, v); }
+        continue;
+      }
+      /* A DESCIDA DO ÔNIBUS: quem desceu firma na frente da porta; eles tacam pedra parados */
+      if(J.descida && !J.descida.livre && !fuga && !d.fugindo){
+        /* (eles param na distância da pedra: quem nasceu mais longe chega até lá) */
+        const porta = d.firma ? null : J.descida;
+        const q = d.firma || (d.lado !== ladoDoJogador(J) && U.dist(porta.x,porta.y,d.x,d.y) > DESCE.alcance ? porta : null), dx = q ? q.x-d.x : 0, dy = q ? q.y-d.y : 0, m = hyp(dx,dy), v = q && m > 7 ? P.velocidade*1.15 : 0;
+        if(q || d.lado !== ladoDoJogador(J)){
+          d.vx += ((m?dx/m:0)*v - d.vx)*Math.min(1, dt*8); d.vy += ((m?dy/m:0)*v - d.vy)*Math.min(1, dt*8);
+          A.mover(d, d.vx*dt, d.vy*dt); d._ramo = q ? 'desce' : 'apedreja'; d._alvo=null;
+          if(v) girarRumo(d, Math.atan2(dx,dy), dt, GIRO_ANDANDO); else if(q && d.viraPara==null){ const o = inimigoMaisPerto(J, d); if(o) d.viraPara = rumoPara(d, o.o); }
+          d.hostil = Math.max(d.hostil, 1); continue;
+        }
+      }
+      /* (os que esperam em menor número: parados, em bloco, de frente pro nosso bonde) */
+      if(J.espera === d.lado && !fuga && !d.fugindo && !d.socorrendo && !d.faixaIndo && !d.comFaixa){
+        d._ramo='espera'; d._alvo=null; d.vx*=0.7; d.vy*=0.7; A.mover(d, d.vx*dt, d.vy*dt);
+        if(lider && !d.ataque) d.viraPara = rumoPara(d, lider);
+        d.hostil = Math.max(d.hostil, 0.5);
+        continue;
+      }
+      if(!fuga && !d.fugindo && !recua && !d.socorrendo && !d.faixaIndo && !d.comFaixa && !d.comDinheiro && !d.cacaFaixa && !d.entrando) bloco = passoDoBloco(J, d);
+      if(bloco){
+        /* O BONDE CEDE OU FIRMA JUNTO: o mesmo passo pra todos, de frente pro rival */
+        const v = inimigoAlcancavel(J, d, 130) || (d._vistoLongo && d._vistoLongo.vivo ? d._vistoLongo : null);
+        ramo='bloco'; d._olhaPara = v || {x:d.x + (d.lado==='mandante'?1:-1)*J.onda.ex*50, y:d.y + (d.lado==='mandante'?1:-1)*J.onda.ey*50};
+        ax = d.x + bloco.dx*60; ay = d.y + bloco.dy*60; luta = bloco; d._luta = null;
+        d.hostil = Math.max(d.hostil, 1);
+        if(v && !v.fugindo){ J.encostou[d.lado]=true; J.encostou[v.lado]=true; }
+      } else if(fuga){
         ax = d.x + fuga.dx*140; ay = d.y + fuga.dy*140; ramo='bomba';
         d.acomodado=false; d.melhorDist=undefined; d.semGanho=0;
       } else if(d.socorrendo && d.socorrendo.vivo && d.socorrendo.noChao){
@@ -2087,6 +3456,16 @@ TO.diaJogo.combate = (function(){
           continue;
         }
         ax=c.x; ay=c.y;
+      } else if(d.cofreiro && J.cofre && !J.dinheiroCom && !J.dinheiroPerdeu && !d.fugindo && !d.noChao){
+        /* O COFRE (a furtiva): vai até ele e fica abrindo (`conferirCofre`) */
+        const cf=J.cofre; ramo='cofre'; d._olhaPara=null;
+        if(U.dist(d.x,d.y,cf.x,cf.y) < 12){
+          d.vx*=0.7; d.vy*=0.7; A.mover(d, d.vx*dt, d.vy*dt);
+          d._ramo='cofre'; d._alvo=null;
+          continue;
+        }
+        campo = A.campoDoPonto('cofre', cf.x, cf.y, J.grades, J.versaoGrades);
+        usarCampo = true;
       } else if(d.faixaIndo && d.faixaIndo.estado==='recolhendo' && !d.fugindo && !d.noChao){
         /* A FAIXA: vai até ela e fica ali tirando (ver atualizarFaixa).
            `d.faixaIndo` é a própria faixa — no estádio há uma por lado */
@@ -2100,7 +3479,7 @@ TO.diaJogo.combate = (function(){
            bar e ficava oscilando a 60 px da faixa (correção, 09/09/2026) */
         campo = A.campoDoPonto('faixa:'+F.torcidaId+':'+F.tipo, F.x, F.y, J.grades, J.versaoGrades);
         usarCampo = true;
-      } else if(d.comFaixa && !d.fugindo && D.faixaAbrigo){
+      } else if((d.comFaixa || d.comDinheiro) && !d.fugindo && D.faixaAbrigo){
         /* O ABRIGO DA FAIXA (casa de piscina, 21/09/2026): a cena diz
            onde a peça se esconde — o depósito da casa — e quem a tirou
            corre pra lá e fica, em vez de acompanhar o bonde. Pra tomar
@@ -2208,6 +3587,10 @@ TO.diaJogo.combate = (function(){
         /* debandada é fuga, não recuo: corre até sumir da tela. */
         const rota = rotaDeFuga(J, d);
         const destino = rota && rota.destino;
+        /* CERCADO PELA PM E PELA GRADE (28/12/2026): sem volta possível, quem foge empurrava o cordão até o fim dos tempos e a briga não
+           acabava. Oito segundos sem sair de um raio de 40 px, e a linha deixa passar por 4 s (`separar`) */
+        if(!d._fugaDe || U.dist(d.x, d.y, d._fugaDe.x, d._fugaDe.y) > 40) d._fugaDe = {x:d.x, y:d.y, t:J.t};
+        else if(J.t - d._fugaDe.t > 8){ d._furaPM = J.t + 4; d._fugaDe = null; }
         if(destino){
           /* 46 px de folga: no gargalo do portão dez discos convergem
              pro mesmo ponto e não cabem todos dentro do raio marcado —
@@ -2215,14 +3598,17 @@ TO.diaJogo.combate = (function(){
           const perto = Math.max(destino.raio||34, 46);
           if(U.dist(d.x,d.y,destino.x,destino.y) < perto){
             /* nos arredores fugir é entrar: some pro estádio, e é isso
-               que o placar de quem entrou tem de contar */
-            if(destino.entrada) entrarNoEstadio(J,d); else sumir(J,d);
+               que o placar de quem entrou tem de contar. Nas outras
+               cenas a entrada de origem é só a boca por onde o bonde
+               veio: quem foge por ela corre (`sumir`, QUEM CORRE NÃO
+               SOME) — antes ele "entrava" ali e sumia da rua */
+            if(destino.entrada && fugaPelaEntrada()) entrarNoEstadio(J,d); else sumir(J,d);
             continue;
           }
           campo = rota.campo; usarCampo=true;
         } else {
           const s=D.spawns.find(x=>x.id===d.spawn)||D.spawns[0];
-          campo = campoDoSpawn(s); usarCampo=true;
+          campo = campoDoSpawn(s, J, d); usarCampo=true;
         }
       } else if(d.entrando){
         /* ORDEM DE ENTRAR: cada um pro SEU portão.
@@ -2255,10 +3641,53 @@ TO.diaJogo.combate = (function(){
         if(achou){ campo = A.campoDoPonto('escolta:'+qx+':'+qy, qx, qy, J.grades, J.versaoGrades); usarCampo=true; }
         else { ax=escolta.x; ay=escolta.y; }
         ramo='escolta-faixa';
+      } else if(J.aparta && J.aparta.meio && !recua && (J.comandos ? separado(J, d) && !d.comFaixa && !d.faixaIndo : tregua(J) && !d.doJogador)){
+        /* A POLÍCIA APARTA: quem não é do bonde do jogador se afasta da
+           linha da PM, pro lado dele, e fica lá de frente pra ela.
+           Nos três comandos, os dois lados — e quem fica na ponta é o
+           braço (a pedra tem de chegar do outro lado) e, de quem pressiona,
+           a linha de frente; o resto fica atrás, provocando */
+        const mp = J.aparta.meio, sg = d.lado === 'mandante' ? 1 : -1;
+        const jaFoi = ((d.x - mp.x)*mp.nx + (d.y - mp.y)*mp.ny) * sg;
+        const pr = J.aparta.pressiona;
+        const fica = !J.comandos ? APARTA.dist
+                   : d.arremessador ? APARTA.pontaBraco
+                   : (pr && pr[d.lado] && d.linha === 'frente') ? APARTA.pontaFrente : APARTA.dist;
+        /* (o braço quase sem folga: a 60–76 px da linha, a pedra de 170 px chega no braço de lá) */
+        const posto = fica + (J.comandos ? J.aparta.abre || 0 : 0) + (d.arremessador && J.comandos ? ((d._ord||0) % 3) * 8 : ((d._ord||0) % 5) * 12);
+        /* (nos três comandos quem ficou longe demais volta pro posto: os dois
+           lados se encaram, e a pedra do braço chega do outro lado) */
+        const longe = J.comandos && jaFoi > posto + (d.arremessador ? 20 : 80);
+        if(jaFoi >= posto && !longe){
+          d.vx*=0.8; d.vy*=0.8; A.mover(d, d.vx*dt, d.vy*dt); A.barrarGrades(d,J.grades);
+          d._ramo='apartado'; d._alvo=null;
+          d.rumo = Math.atan2(mp.x - d.x, mp.y - d.y);
+          if(J.comandos && !d.arremesso) d.comemorando = true;
+          continue;
+        }
+        const pra = longe ? -sg : sg;
+        ax = d.x + pra*mp.nx*140; ay = d.y + pra*mp.ny*140; ramo='apartado';
+        /* (o alvo anda junto com ele: sem isto o passo desistia em 0,8 s, como de um alvo inalcançável) */
+        d.acomodado=false; d.melhorDist=undefined; d.semGanho=0;
+      } else if(recua && D.assentos && !d.doJogador && (gp = vadiagem(J, d))){
+        /* O RIVAL QUE RECUA VADIA (dono, 17/11/2026: "Quando um rival recuar, ele não recua pro seu ponto de spawn, fica
+           vadiando em alguma área ao redor do estádio, é visualmente feio eles agrupados recuados sem fazer nada"): no mapa
+           com o estádio, o bonde dele vai pra um canto em volta do estádio, longe da briga, e lá cada um anda pro seu
+           lugar, espalhado; de tempos em tempos o canto muda */
+        ramo = 'vadia';
+        if(U.dist(d.x, d.y, gp.x, gp.y) < 150){ ax = gp.x + d._vad.dx; ay = gp.y + d._vad.dy; }
+        else { campo = gp.campo; usarCampo = true; }
       } else if(recua){
-        // recuo mandado pelo jogador: volta pro próprio spawn e espera
+        /* O RECUO EM CONJUNTO (dono, 23/11/2026: "o rival deve recuar em
+           conjunto para um ponto só, mas sem estar tão agrupado, fica
+           visualmente feio"): o bonde volta junto pro ponto dele (o
+           spawn), e cada um para no seu lugar de uma roda larga atrás do
+           ponto (`lugarNoRecuo`), em vez de todo mundo empilhado nele.
+           Longe, vai pelo campo; perto e com a vista livre, direto pro lugar */
         const s=D.spawns.find(x=>x.id===d.spawn)||D.spawns[0];
-        campo = campoDoSpawn(s); usarCampo=true;
+        const lg=lugarNoRecuo(J, d, s);
+        if(U.dist(d.x,d.y,lg.x,lg.y) < 170 && A.livre(d.x,d.y,lg.x,lg.y)){ ax=lg.x; ay=lg.y; ramo='recuo'; }
+        else { campo = campoDoSpawn(s, J, d); usarCampo=true; }
       } else if(d.cacaFaixa && J.postura==='faixa' && (cf = alvoDaFaixa(J, d))){
         /* TOMAR A FAIXA (16/10/2026): passa pela briga do meio sem parar
            e vai em quem segura a peça; de perto, direto nele, de longe
@@ -2306,8 +3735,10 @@ TO.diaJogo.combate = (function(){
         }
         /* quem protege o material não sai caçando: só o que chegar perto */
         const protege = J.postura==='proteger' && d.doJogador;
-        if(!alvo && !J.paz && agressivo(J,d) && !protege)
+        if(!alvo && !J.paz && agressivo(J,d) && !protege && !separado(J,d))
           alvo = buscaLonga(J,d, 240, '_alvoLongo');
+        /* (com a PM apartando, o bonde do jogador só responde a quem está em cima dele) */
+        if(separado(J,d) && alvo && U.dist2(d.x,d.y,alvo.x,alvo.y) > 55*55) alvo = null;
         if(alvo && !alvo.fugindo){
           J.encostou[d.lado]=true; J.encostou[alvo.lado]=true;
         }
@@ -2345,30 +3776,44 @@ TO.diaJogo.combate = (function(){
         const retaguarda = d.linha==='retaguarda' && !d._cacando && !J.paz && agressivo(J,d);
         const visto = retaguarda ? (alvo || buscaLonga(J,d,RAIO_VISTA_RETAGUARDA,'_vistoLongo')) : null;
         if(retaguarda && visto && !visto.fugindo){
-          const q = postoDaRetaguarda(J, d, visto);
+          const q = lugarNoBloco(J, d, visto) || postoDaRetaguarda(J, d, visto);
           ax=q.x; ay=q.y; ramo='retaguarda'; d._olhaPara=visto;
         }
-        else if(alvo && agressivo(J,d)){ ax=alvo.x; ay=alvo.y; }
+        else if(alvo && agressivo(J,d)){
+          ax=alvo.x; ay=alvo.y;
+          /* (com a PM no meio, quem vai no rival passa pelo vão do cordão) */
+          const vb = viaBrecha(J, d, ax, ay); if(vb){ ax = vb[0]; ay = vb[1]; }
+          else if(J._viva && !alvo.fugindo){
+            const q = U.dist(d.x,d.y,ax,ay) || 1;
+            if(q < LUTA.raio){ luta = passoDaLuta(J, d, alvo, q); ax = luta.x; ay = luta.y; ramo = 'luta'; d._olhaPara = alvo; }
+          }
+        }
+        /* A OUTRA METADE DO BOTE: vai no rival pelo lado dela, não atrás do presidente */
+        else if(d.turma && J.bote && J.bote.duas && J.comando==='pracima' && (gp = J.onda && J.onda.alvoDaTurma)){
+          campo = A.campoDoPonto('turma:'+gp.x+':'+gp.y, gp.x, gp.y, J.grades, J.versaoGrades); usarCampo = true; ramo='turma';
+        }
         /* PROTEGER O MATERIAL: sem ninguém em cima, volta pra roda da peça */
         else if(protege && (gp = pontoDeGuarda(J, d))){ ax=gp.x; ay=gp.y; ramo='guarda-material'; }
         /* veio pra brigar e não tem ninguém por perto: vai até onde o
            rival está. Sem isto ele só ficava disposto — andava pro
            próprio portão e a hostilidade não encontrava ninguém. */
-        else if(agressivo(J,d) && meuBonde && meuBonde.alvo){
+        else if(agressivo(J,d) && meuBonde && meuBonde.alvo && !separado(J,d)){
           const s=D.spawns.find(x=>x.id===meuBonde.alvo);
-          if(s){ campo=campoDoSpawn(s); usarCampo=true; }
+          if(s){ campo=campoDoSpawn(s, J, d); usarCampo=true; }
         }
         /* o seu bonde te segue sempre, com ou sem briga no ar: ele não
            tem programação própria, ele tem você */
         else if(d.doJogador && lider){
           const i=meus.indexOf(d), s=sl[i<0?0:i]||{x:0,y:0};
+          const qa = slArq && slArq.get(d);
+          d._sentando = !!qa;
           /* O slot é geometria pura e pode cair em cima de prédio, ou
              fora da cena quando o líder está colado numa borda. Nesse
              caso puxa pro ponto válido mais perto.
              Só nesse caso: pontoLivreMaisProximo devolve CENTRO DE
              CÉLULA, então puxar sempre faria vários seguidores mirarem
              exatamente o mesmo ponto, empilhando e se empurrando. */
-          ax=lider.x+s.x; ay=lider.y+s.y;
+          ax = qa ? qa.x : lider.x+s.x; ay = qa ? qa.y : lider.y+s.y;
           if(!A.livrePara(ax,ay,A.raioMalha(d.r))){
             const q=A.pontoLivreMaisProximo(ax,ay,d.r);
             ax=q.x; ay=q.y;
@@ -2401,19 +3846,38 @@ TO.diaJogo.combate = (function(){
         }
         /* na bancada ninguém espera o rival vir: vai-se por cima da
            grade, que é a única coisa entre um setor e o outro */
-        else if(D.marchaAoInimigo && agressivo(J,d) && setorInimigo(J,d)){
+        else if((D.marchaAoInimigo === true || D.marchaAoInimigo === d.lado || J.vemPraCima === d.lado) && agressivo(J,d) && setorInimigo(J,d)){
           const s=setorInimigo(J,d);
           campo=A.campoDoPonto('setor:'+s.id, s.x, s.y, J.grades, J.versaoGrades);
           usarCampo=true;
         } else {
           campo=A.campoDaEntrada(d.entrada,J.grades,J.versaoGrades); usarCampo=true;
           const e=D.entradas.find(x=>x.id===d.entrada);
-          if(e && U.dist(d.x,d.y,e.x,e.y)<(e.raio||34)){ entrarNoEstadio(J,d); continue; }
+          if(e && U.dist(d.x,d.y,e.x,e.y)<(e.raio||34)){
+            /* SETOR NÃO É PORTA. Nos arredores o destino é o portão:
+               quem chega entra no estádio e sai da cena, e é isso que
+               `entrarNoEstadio` faz. Mas numa cena em que a
+               ARQUIBANCADA é o cenário, quem chega no setor não tem
+               pra onde sair — ele ocupa o lugar e fica. A cena marca
+               isso na própria entrada (`fica`); sem a marca vale o de
+               sempre, e os arredores não mudam em nada.
+               Quem ficou continua contando como "entrou" no placar,
+               para de empurrar pro centro do setor e segue de pé,
+               disponível pra briga — os ramos de inimigo vêm antes
+               deste, então basta o rival chegar. */
+            if(!e.fica){ entrarNoEstadio(J,d); continue; }
+            if(!d.noSetor){ d.noSetor=true; J.entraram[d.lado]=(J.entraram[d.lado]||0)+1; }
+            d._ramo='no setor'; d._alvo=null;
+            d.vx*=0.80; d.vy*=0.80;
+            A.mover(d, d.vx*dt, d.vy*dt);
+            continue;
+          }
         }
       }
 
       if(PF) marca('md:decisao');
       // rastro de diagnóstico: qual decisão e qual alvo, por disco
+      d.passoDeLuta = luta ? J.t : -9;
       d._ramo = ramo || (recua?'recuo' : usarCampo?'campo' : (d.doJogador&&lider)?'formacao':'inimigo');
       d._alvo = usarCampo?null:[Math.round(ax),Math.round(ay)];
 
@@ -2439,6 +3903,29 @@ TO.diaJogo.combate = (function(){
           }
           const al=campo.alvo, falta=al ? hyp(al.x-d.x, al.y-d.y) : 1e9;
           let o=d._raia*Math.min(1, Math.max(0, (falta-60)/150));
+          /* QUEM NÃO GANHA CAMINHO LARGA A RAIA (25/12/2026): numa quina, o ponto sem o desvio e o ponto com ele mandam pra lados
+             opostos, e o disco ia e vinha no mesmo lugar até o prazo da entrada — um só segurava a cena dos arredores por 150 s.
+             Dois segundos sem encurtar o caminho, e ele segue a linha do campo por quatro */
+          if(campo.dist){
+            const v=campo.dist[Math.floor(d.y/A.CEL)*A.COLS+Math.floor(d.x/A.CEL)];
+            if(v===Infinity){
+              /* ENCOSTADO NO GRADIL, fora do campo: a célula boa mais perto pode ser a do outro lado dele, e o disco empurrava a
+                 grade a noite toda. Um segundo assim, e ele procura a saída do lado em que está (`saidaDoGradil`); se ali não há
+                 caminho, é que o aperto o fez atravessar: volta pro último ponto bom por onde passou */
+              if(d._foraEm===undefined) d._foraEm=J.t;
+              else if(J.t-d._foraEm>1){
+                const s=saidaDoGradil(J, campo, d);
+                if(s){ const sd=hyp(s[0]-d.x, s[1]-d.y)||1; c={dx:(s[0]-d.x)/sd, dy:(s[1]-d.y)/sd}; }
+                else if(d._bomX!==undefined && J.t-d._foraEm>3 && A.caminhavel(d._bomX, d._bomY)){ d.x=d._bomX; d.y=d._bomY; d._foraEm=undefined; }
+                d._semRaiaAte=J.t+4;
+              }
+            } else {
+              d._foraEm=undefined; d._bomX=d.x; d._bomY=d.y;
+              if(d._campoDe!==campo.alvo || d._perto===undefined || v<d._perto-2){ d._campoDe=campo.alvo; d._perto=v; d._pertoEm=J.t; }
+              else if(J.t-d._pertoEm>2){ d._semRaiaAte=J.t+4; d._perto=v; d._pertoEm=J.t; }
+            }
+            if(J.t<(d._semRaiaAte||0)) o=0;
+          }
           if(Math.abs(o)>3 && campo.dist){
             /* (parede, gradil e grade de pé são células sem distância no próprio campo:
                é por elas que se sabe se um lado está tapado, sem varrer as grades) */
@@ -2461,7 +3948,11 @@ TO.diaJogo.combate = (function(){
            vira alvo. Enquanto houver volta, o campo já mandou dar a volta. */
         if(c.semRota){
           let g=null, md=1e9;
-          for(const x of J.grades){
+          /* na sede, a porta que importa é a do caminho, e até ela se vai
+             pelo corredor (`rumoAtePorta`), não em linha reta pela parede */
+          const pt = D.portasQuebram && campo.alvo ? rumoAtePorta(J, d, campo.alvo) : null;
+          if(pt){ dirx=pt.dx; diry=pt.dy; }
+          else for(const x of J.grades){
             if(x.hp<=0 || x.tipo==='fila') continue;
             const dd=U.dist(d.x,d.y,x.x,x.y);
             if(dd<md){md=dd;g=x;}
@@ -2471,18 +3962,25 @@ TO.diaJogo.combate = (function(){
             dirx=gx/gd; diry=gy/gd;
           }
         }
-        if(recua && !d.fugindo){
+        if(recua && !d.fugindo && ramo !== 'vadia'){
           const s=D.spawns.find(x=>x.id===d.spawn);
           if(s && U.dist(d.x,d.y,s.x,s.y)<40){dirx=0;diry=0;}
         }
+      } else if(luta){
+        /* (o passo da briga já vem pronto: sem a folga de chegada nem a desistência) */
+        const ddx=ax-d.x, ddy=ay-d.y, dist=hyp(ddx,ddy);
+        d.acomodado=false; d.melhorDist=undefined; d.semGanho=0; d.travado=0;
+        if(dist > 1 && luta.vel){ dirx=ddx/dist; diry=ddy/dist; } else { dirx=0; diry=0; }
       } else {
         const ddx=ax-d.x, ddy=ay-d.y, dist=hyp(ddx,ddy)||1;
         /* Histerese: chega com 9, só volta a andar depois de 22. Sem as
            duas soleiras ele oscila em cima do limite — para com 8, a
            separação empurra pra 10, anda de novo — e é isso que faz o
            bonde inteiro parecer inquieto parado no lugar. */
-        if(d.acomodado && dist>22) d.acomodado=false;
-        if(dist<=9) d.acomodado=true;
+        /* (sentando na fileira, chega no lugar: com 9 de folga a fileira saía torta) */
+        const sentando = d._sentando && !ramo;
+        if(d.acomodado && dist>(sentando ? 12 : 22)) d.acomodado=false;
+        if(dist<=(sentando ? 3 : 9)) d.acomodado=true;
         if(d.acomodado){
           dirx=0; diry=0; d.melhorDist=undefined; d.semGanho=0;
         } else {
@@ -2507,7 +4005,7 @@ TO.diaJogo.combate = (function(){
       /* (quem é do bonde do jogador e ficou pra trás aperta o passo até alcançar o líder: os dois andam na mesma
          velocidade, e sem isso quem saiu atrasado chegava na briga depois de o líder já ter caído sozinho) */
       const alcancando = d.doJogador && lider && !d.lider && !d.entrando && !recua && U.dist2(d.x,d.y,lider.x,lider.y) > 100*100;
-      const vel=P.velocidade*(d.fugindo||d._cacando||d.fugaBomba?1.25:recua?1.15:passeio?0.5:alcancando?1.22:1);
+      const vel=P.velocidade*(d.lider && d.fugindo && J.fugaBloco ? fatorDoPresidente(J, d) : 1)*(d.fugindo||d._cacando||d.fugaBomba?1.25:d.arranca>J.t?ARRANCA:luta?luta.vel*(d.ataque?0.45:1):ramo==='vadia'?(U.dist(d.x,d.y,(gp||d).x,(gp||d).y)<150?0.45:0.9):recua?1.15:passeio?0.5:alcancando?1.22:1);
       if(!dirx && !diry && d.acomodado){
         /* Chegou: para de verdade. Deixar o steering rodando com alvo
            a 8 px mantém micromovimento que, com 60 discos na tela,
@@ -2521,9 +4019,11 @@ TO.diaJogo.combate = (function(){
            com 60 deles na tela isso vira inquietação visível. */
         d.vx*=0.70; d.vy*=0.70;
         if(hyp(d.vx,d.vy)<3.5){d.vx=0; d.vy=0;}
+        if(luta && d._olhaPara && !d.ataque) d.viraPara = rumoPara(d, d._olhaPara);
       } else {
-        d.vx += (dirx*vel-d.vx)*Math.min(1,dt*6);
-        d.vy += (diry*vel-d.vy)*Math.min(1,dt*6);
+        const pega = luta ? 11 : 6;          // na luta o pé responde na hora
+        d.vx += (dirx*vel-d.vx)*Math.min(1,dt*pega);
+        d.vy += (diry*vel-d.vy)*Math.min(1,dt*pega);
       }
       if(PF) marca('md:direcao');
       const px=d.x, py=d.y;
@@ -2544,7 +4044,7 @@ TO.diaJogo.combate = (function(){
       /* Rede de segurança: se nem deslizando nem contornando ele saiu
          do lugar, larga o steering e vai direto pela célula que o campo
          de fluxo aponta. Melhor andar torto que ficar parado na borda. */
-      if(andou){ d.travado=0; }
+      if(andou || luta){ d.travado=0; }
       else {
         d.travado=(d.travado||0)+dt;
         if(d.travado>0.45){
@@ -2566,8 +4066,10 @@ TO.diaJogo.combate = (function(){
             d.travado = 0.5;
           }
           if(d.travado>2.0){
-            const q=A.pontoLivreMaisProximo(d.x,d.y,d.r);
-            d.x=q.x; d.y=q.y; d.vx=d.vy=0; d.travado=0;
+            /* (escorrega até o chão livre, no passo dele: o pulo de uma vez aparecia na tela — 23/12/2026) */
+            const q=A.pontoLivreMaisProximo(d.x,d.y,d.r), qx=q.x-d.x, qy=q.y-d.y, qd=hyp(qx,qy), ps=Math.max(vel, 70)*1.3*dt;
+            if(qd<=ps){ d.x=q.x; d.y=q.y; d.travado=0; } else { d.x+=qx/qd*ps; d.y+=qy/qd*ps; }
+            d.vx=d.vy=0;
           }
         }
       }
@@ -2665,8 +4167,38 @@ TO.diaJogo.combate = (function(){
     if(d.vagoParado || d.vagoX===undefined){ d.vagoX=d.x; d.vagoY=d.y; }
   }
 
+  /* O LUGAR DE CADA UM NO RECUO: uma roda em volta do ponto, empurrada pra
+     trás dele (o lado longe do inimigo), com o raio crescendo com o bonde
+     (de 60 a 220 px); os lugares saem em espiral (ângulo de ouro), um por
+     disco, e caem no chão livre mais perto. Refeita a cada recuo novo
+     (20 s), que o inimigo muda de lado */
+  function lugarNoRecuo(J, d, s){
+    const L = d._recuoLugar;
+    if(L && L.sid === s.id && J.t - L.t < 20) return L;
+    const meus = J.discos.filter(x=>x.vivo && x.spawn === d.spawn && !x.sumiu);
+    const n = Math.max(1, meus.length), k = Math.max(0, meus.indexOf(d));
+    const R = U.limitar(20*Math.sqrt(n), 60, 220);
+    /* o lado de trás: do meio do inimigo pro ponto */
+    let ix = 0, iy = 0, ni = 0;
+    for(const x of J.discos) if(x.vivo && inimigos(x.lado, d.lado)){ ix += x.x; iy += x.y; ni++; }
+    let ux = 0, uy = 0;
+    if(ni){ ux = s.x - ix/ni; uy = s.y - iy/ni; const q = hyp(ux, uy) || 1; ux /= q; uy /= q; }
+    const ang = k*2.39996, r = R*Math.sqrt((k + 0.5)/n);
+    let x = s.x + ux*R*0.45 + Math.cos(ang)*r, y = s.y + uy*R*0.45 + Math.sin(ang)*r;
+    const raio = d.r || 7;
+    if(!A.cabe(x, y, raio)){ const q = A.pontoLivreMaisProximo(x, y, raio); if(q){ x = q.x; y = q.y; } else { x = s.x; y = s.y; } }
+    d._recuoLugar = {sid:s.id, t:J.t, x, y};
+    return d._recuoLugar;
+  }
   const camposSpawn={};
-  function campoDoSpawn(s){
+  /* A ROTA CONTA COM AS GRADES DE PÉ (28/12/2026, a sessão dos arredores, no Maracanã): sem elas, o bonde que vinha brigar passava rente à
+     fachada, dava na grade da fila do portão e ficava ali empurrando. Onde a grade fecha tudo e não há volta, vale a rota sem elas,
+     como antes: o bonde vai na grade e quebra */
+  function campoDoSpawn(s, J, d){
+    if(J && J.grades && J.grades.length){
+      const c = A.campoDoPonto('spawn:'+s.id+':'+Math.round(s.x)+':'+Math.round(s.y), s.x, s.y, J.grades, J.versaoGrades);
+      if(!c.passo(d.x, d.y).semRota) return c;
+    }
     if(!camposSpawn[s.id]) camposSpawn[s.id]=A.criarCampo(s.x,s.y);
     return camposSpawn[s.id];
   }
@@ -2736,12 +4268,21 @@ TO.diaJogo.combate = (function(){
       cacheFuga = {versao:J.versaoGrades, ate:J.t + 1.2, lista:null, saidaDe:null};
     if(!cacheFuga.lista){
       const bloq = A.celulasDeGrades(J.grades);
-      const comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, bloq);
+      const comPM = cacheFuga.comPM || (cacheFuga.comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, bloq));
       cacheFuga.lista = A.fugas.map(f=>({f, chave:f.x+'|'+f.y,
         desvia:A.criarCampo(f.x, f.y, comPM),
         campo: A.criarCampo(f.x, f.y, bloq)}));
     }
     return cacheFuga.lista;
+  }
+
+  /* o caminho até o portão `e` com a PM viva de parede; vale o mesmo 1,2 s das outras bocas */
+  function desvioProPortao(J, e){
+    if(cacheFuga.versao !== J.versaoGrades || J.t > cacheFuga.ate)
+      cacheFuga = {versao:J.versaoGrades, ate:J.t + 1.2, lista:null, saidaDe:null};
+    const p = cacheFuga.portao || (cacheFuga.portao = {});
+    if(!cacheFuga.comPM) cacheFuga.comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, A.celulasDeGrades(J.grades));
+    return p[e.id] || (p[e.id] = A.criarCampo(e.x, e.y, cacheFuga.comPM));
   }
 
   /* QUEM CORRE, CORRE PRO LADO CONTRÁRIO AO DE QUEM ESTÁ VINDO
@@ -2845,9 +4386,20 @@ TO.diaJogo.combate = (function(){
   function rotaDeFuga(J, d){
     /* O PONTO DE FUGA É O SPAWN (pedido do dono, 09/09/2026): quem
        debanda corre pra entrada por onde chegou, em toda cena; só cai
-       nas outras bocas se dali não houver rota */
+       nas outras bocas se dali não houver rota.
+       NO ESTÁDIO É O VOMITÓRIO MAIS PERTO (o dono, 28/09/2026): a cena
+       que marca `fugaNaMaisPerto` (a invasão do jogo 3D, invasao.js, com
+       os vomitórios como pontos de fuga) pula a entrada de origem e a
+       boca do lado: cada um corre pro ponto mais perto dele que não passa
+       por dentro do inimigo */
+    /* O BONDE CORRE JUNTO (os três comandos, 23/11/2026: "a fuga tá
+       esquisita"): cada um pela saída do seu spawn espalhava o bonde em
+       três direções. Na ordem CORRE é uma saída só, a que o presidente
+       pegaria (`darComando`), pra quem tiver rota até ela */
+    const fb = J.fugaBloco;
+    if(fb && d.doJogador && !fb.campo.passo(d.x,d.y).semRota) return fb;
     const ini = centroDoInimigo(J, d.lado);
-    {
+    if(!D.fugaNaMaisPerto){
       const e = D.entradas.find(x=>x.id===d.entrada) ||
                 D.entradas.find(x=>x.lado===d.lado);
       /* a entrada de origem continua sendo a primeira escolha — mas só
@@ -2858,15 +4410,21 @@ TO.diaJogo.combate = (function(){
          portão do estádio segue valendo — ali sumir é entrar no jogo */
       const naPonta = e && (fugaPelaEntrada() || e.x <= 60 || e.y <= 60 ||
                             e.x >= A.W - 60 || e.y >= A.H - 60);
-      if(naPonta && rumoAoInimigo(d.x, d.y, e, ini) < FUGA_PRA_CIMA){
-        const c = A.campoDaEntrada(e.id, J.grades, J.versaoGrades);
+      /* NO MAPA COM O ESTÁDIO, QUEM CORRE VAI PRO PORTÃO DELE (dono, 17/11/2026: "o 'eles correram' deve ser eles fugindo pro
+         portão deles, entrando na arquibancada"): mesmo com a briga no caminho, o campo dá a volta nela; só sem rota é que
+         cai nas outras bocas */
+      if(naPonta && (D.assentos || rumoAoInimigo(d.x, d.y, e, ini) < FUGA_PRA_CIMA)){
+        /* (e dá a volta na PM, como as outras bocas: sem isso um fugitivo ficava pra sempre empurrando o cordão, e a briga não acabava,
+           28/12/2026) */
+        let c = desvioProPortao(J, e);
+        if(c.passo(d.x,d.y).semRota) c = A.campoDaEntrada(e.id, J.grades, J.versaoGrades);
         if(!c.passo(d.x,d.y).semRota)
           return {destino:{x:e.x, y:e.y, raio:e.raio||34, entrada:e.id}, campo:c};
       }
     }
     const evita = (d.fugaEvita && d.fugaEvita.ate > J.t) ? d.fugaEvita.chave : null;
     /* a boca do MEU lado primeiro: é o que separa as duas debandadas */
-    const minha = saidasPorLado(J)[d.lado] || null;
+    const minha = D.fugaNaMaisPerto ? null : (saidasPorLado(J)[d.lado] || null);
     const acha = (qualCampo, pulaEvitada, soDoLado, soContraria)=>{
       let melhor=null, md=Infinity;
       for(const o of camposDeFuga(J)){
@@ -2892,14 +4450,90 @@ TO.diaJogo.combate = (function(){
     if(r) d._fugaChave = r.chave;
     return r;
   }
+  /* O PRESIDENTE NO MEIO DO BONDE QUE CORRE: com gente demais na frente
+     dele, ele aperta o passo; com quase todo mundo atrás, segura um pouco */
+  function fatorDoPresidente(J, l){
+    if(J.t < (J._fpEm || 0)) return J._fp || 1;
+    J._fpEm = J.t + 0.5;
+    const ds = J.fugaBloco.destino, dl = U.dist2(l.x, l.y, ds.x, ds.y);
+    let frente = 0, n = 0;
+    for(const d of J.discos) if(d.doJogador && d.vivo && d.fugindo && !d.lider){ n++; if(U.dist2(d.x, d.y, ds.x, ds.y) < dl) frente++; }
+    J._fp = !n ? 1 : frente/n > 0.6 ? 1.15 : frente/n < 0.35 ? 0.88 : 1;
+    return J._fp;
+  }
   /* usada pelos testes e pelo editor: só o destino, sem o campo */
   function alvoDeFuga(J, d){ const r=rotaDeFuga(J,d); return r && r.destino; }
+  /* O CANTO EM QUE O BONDE RECUADO VADIA (17/11/2026): um por bonde (um campo de rota só), escolhido entre pontos de chão a
+     300 a 700 px de onde o bonde está, do lado contrário ao da briga e o mais longe dela; troca a cada 10 a 16 s. Cada um
+     tem o seu lugar em volta do canto (até 110 px), que também muda de vez em quando: é isso que espalha o bolo. */
+  function vadiagem(J, d){
+    J.vadia = J.vadia || {};
+    const ini = centroDoInimigo(J, d.lado);
+    let v = J.vadia[d.spawn];
+    if(!v || J.t > v.ate){
+      const meus = J.discos.filter(o=>o.vivo && o.spawn===d.spawn);
+      const cx = meus.reduce((q,o)=>q+o.x,0)/(meus.length||1), cy = meus.reduce((q,o)=>q+o.y,0)/(meus.length||1);
+      let melhor = null, mq = -Infinity;
+      for(let k=0;k<48;k++){
+        const a = Math.random()*Math.PI*2, r = 300 + Math.random()*400, x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r;
+        if(x < 40 || y < 40 || x > A.W-40 || y > A.H-40 || !A.caminhavel(x, y)) continue;
+        const longe = ini ? U.dist(x, y, ini.x, ini.y) : r, contra = ini ? ((x-cx)*(cx-ini.x) + (y-cy)*(cy-ini.y)) / ((r||1)*(U.dist(cx,cy,ini.x,ini.y)||1)) : 0;
+        const q = longe + contra*120;
+        if(q > mq){ mq = q; melhor = {x, y}; }
+      }
+      if(!melhor) return null;
+      const qx = Math.round(melhor.x/64)*64, qy = Math.round(melhor.y/64)*64;
+      const campo = A.campoDoPonto('vadia:'+qx+':'+qy, qx, qy, J.grades, J.versaoGrades);
+      if(campo.passo(d.x, d.y).semRota) return null;
+      v = J.vadia[d.spawn] = {x:qx, y:qy, campo, ate: J.t + 10 + Math.random()*6};
+    }
+    if(!d._vad || J.t > d._vad.ate){
+      for(let k=0;k<12;k++){ const a = Math.random()*Math.PI*2, r = 20 + Math.random()*90, dx = Math.cos(a)*r, dy = Math.sin(a)*r;
+        if(A.caminhavel(v.x+dx, v.y+dy)){ d._vad = {dx, dy, ate: J.t + 4 + Math.random()*5}; break; } }
+      if(!d._vad || J.t > d._vad.ate) d._vad = {dx:0, dy:0, ate: J.t + 3};
+    }
+    return v;
+  }
 
+  /* QUEM CORRE SOME DE NOVO (dono, 23/11/2026: "os bonecos quando correm
+     devem voltar a sumir do mapa, essa ideia de se espalhar não ficou
+     legal"). De 07/10 até aqui, quem chegava na boca de fuga seguia
+     correndo uns 290 a 500 px pra fora da briga (`d.longe`) e parava lá,
+     virado pra ela — e o bonde que correu ficava espalhado pelo mapa.
+     Agora, chegou na boca, sai da cena: `sumiu`, a conta dos `sumiram` e o
+     fim, como antes de 07/10. (`correrLonge` fica pra quem ainda tiver
+     `d.longe`; ninguém novo ganha um.) */
+  const LONGE = {de:290, ate:500, vel:90};
   function sumir(J,d){
     if(d.sumiu) return;
-    d.sumiu=true; d.vx=d.vy=0;
+    d.sumiu=true;
     J.sumiram[d.lado]=(J.sumiram[d.lado]||0)+1;
+    d.vx=d.vy=0;
   }
+  /* quem saiu correndo da briga segue até o ponto dele e para lá, virado pra ela */
+  function correrLonge(J,dt){
+    for(const d of J.discos){
+      const L = d.longe;
+      if(!L || L.parado) continue;
+      const passo = Math.min(L.resta, LONGE.vel*dt);
+      /* (pela física: parede, gradil e grade de pé seguram; quem ficou sem
+         ter pra onde ir para ali mesmo, virado pra briga) */
+      const ax = d.x, ay = d.y;
+      A.mover(d, L.vx/LONGE.vel*passo, L.vy/LONGE.vel*passo);
+      A.barrarGrades(d, J.grades);
+      d.rumo = Math.atan2(L.vx, L.vy);
+      L.resta -= passo;
+      L.preso = hyp(d.x-ax, d.y-ay) < passo*0.3 ? (L.preso||0) + dt : 0;
+      if(L.preso > 0.35) L.resta = 0;
+      if(L.resta <= 1e-3){
+        L.parado = true; d.vx = d.vy = 0; d.fugindo = false;
+        const c = centroDoInimigo(J, d.lado);
+        if(c) d.rumo = Math.atan2(c.x - d.x, c.y - d.y);
+      }
+    }
+  }
+  /* quanto falta (s) pro último que corre parar */
+  const correndoAinda = J => J.discos.reduce((m,d)=>d.longe && !d.longe.parado ? Math.max(m, d.longe.resta/LONGE.vel) : m, 0);
 
   /* ---------- polícia ---------- */
   function procurandoConflito(J,d){
@@ -2917,8 +4551,15 @@ TO.diaJogo.combate = (function(){
       p.cooldown=Math.max(0,p.cooldown-dt);
       p.golpe=Math.max(0,(p.golpe||0)-dt);   // o cassetete, só pra cena de perto
       let ax,ay,vel=54;
+      if(p.arremesso && (p.arremesso.t -= dt) <= 0) p.arremesso = null;
 
-      if(p.carga){
+      if(p.dupla && p.dupla.fase !== 'posto'){
+        /* A DUPLA (23/12/2026): corre da borda até a distância de arremesso; quem joga para, o outro ainda dá uns passos na frente */
+        const G = J.viatura.duplas, st = p.arremesso ? null : G.campo.passo(p.x, p.y);
+        if(!st || p.dupla.fase === 'joga' && p === p.dupla.pms[0]){ ax = p.x; ay = p.y; }
+        else { ax = p.x + st.dx*40; ay = p.y + st.dy*40; vel = p.dupla.fase === 'joga' ? 34 : DUPLA.vel*(p.ritmo||1); }
+        p.postoX = ax; p.postoY = ay;
+      } else if(p.carga){
         /* O ALVO DA CARGA É REFEITO A CADA 15 QUADROS (medição de
            17/09/2026): a conta varre todos os discos hostis com uma
            vizinhança cada — por policial, por quadro. Um quarto de
@@ -2948,17 +4589,20 @@ TO.diaJogo.combate = (function(){
           if(d.hp<=0) prender(J,d);
           break;
         }
-      } else if(buracos.length){
+      } else if(buracos.length && !(p.aparta && J.aparta)){
         let alvo=buracos[0], md=1e9;
         for(const b of buracos){const dd=U.dist(b.x,b.y,p.x,p.y); if(dd<md){md=dd;alvo=b;}}
         ax=alvo.x; ay=alvo.y; vel=64;
       } else {
         /* o posto anda com a linha (degraus 2 e 3) e vira o bloco quando
            a PM está acuada */
-        const av = J.pmAvanco || 0, dir = J.pmDir;
-        const ex = J.pmAcuada && J.pmBloco ? J.pmBloco.x + (p.postoX-J.pmBloco.x)*0.25 : p.postoX + (dir ? dir.x*av : 0);
-        const ey = J.pmAcuada && J.pmBloco ? J.pmBloco.y + (p.postoY-J.pmBloco.y)*0.25 : p.postoY + (dir ? dir.y*av : 0);
-        const guia = J.pmAcuada ? 34 : 80;
+        /* (quem veio apartar fica na vaga dele, na linha do meio: sai dela só
+           uns passos, pra quem chega procurando briga) */
+        const noMeio = !!(p.aparta && J.aparta);
+        const av = noMeio ? 0 : (J.pmAvanco || 0), dir = J.pmDir;
+        const ex = noMeio ? p.postoX : J.pmAcuada && J.pmBloco ? J.pmBloco.x + (p.postoX-J.pmBloco.x)*0.25 : p.postoX + (dir ? dir.x*av : 0);
+        const ey = noMeio ? p.postoY : J.pmAcuada && J.pmBloco ? J.pmBloco.y + (p.postoY-J.pmBloco.y)*0.25 : p.postoY + (dir ? dir.y*av : 0);
+        const guia = noMeio ? 44 : J.pmAcuada ? 34 : 80;
         let perto=null, pd=1e9;
         for(const d of porPerto(J,p.x,p.y,80)){
           if(!procurandoConflito(J,d)) continue;
@@ -2979,34 +4623,37 @@ TO.diaJogo.combate = (function(){
             perto.apanhou=0.5; p.golpe=0.3; levouDe(J, perto, p);
             if(perto.hp<=0) prender(J,perto);
           }
-        } else if(p.algema && !J.pmAcuada){
+        } else if(p.algema && !J.pmAcuada && !(noMeio && J.comandos && U.dist(p.algema.d.x, p.algema.d.y, ex, ey) > 40)){
           /* ninguém pra enfrentar: vai algemar quem ficou no chão */
           ax=p.algema.d.x; ay=p.algema.d.y; vel=64;
         } else {
-          ax=ex; ay=ey+(av>4||J.pmAcuada ? 0 : Math.sin(J.t*0.55+p.giro)*26); vel=av>4?52:42;
+          ax=ex; ay=ey+(av>4||J.pmAcuada||noMeio ? 0 : Math.sin(J.t*0.55+p.giro)*26); vel=noMeio?(p.dupla && U.dist(p.x,p.y,ex,ey)<36 ? 46 : 112):av>4?52:42;
+          if(p.arremesso){ ax=p.x; ay=p.y; }
         }
       }
 
+      /* empacou há pouco: contorna pelo campo de rota em vez de insistir na reta (23/12/2026) */
+      if(p.volta){
+        const st = p.volta.ate > J.t && U.dist2(ax, ay, p.volta.x, p.volta.y) < 120*120 ? p.volta.campo.passo(p.x, p.y) : null;
+        if(st && (st.dx || st.dy) && U.dist2(ax, ay, p.x, p.y) > 30*30){ ax = p.x + st.dx*40; ay = p.y + st.dy*40; } else p.volta = null;
+      }
       const dx=ax-p.x, dy=ay-p.y, dist=hyp(dx,dy)||1;
       if(dist>6){
+        const p0x=p.x, p0y=p.y;
         p.vx=dx/dist*vel; p.vy=dy/dist*vel;
-        const andou=A.mover(p, p.vx*dt, p.vy*dt);
+        A.mover(p, p.vx*dt, p.vy*dt);
         A.barrarGrades(p, J.grades);
-        // empacou tentando alcançar algo inalcançável: volta pro posto
-        p.travado = andou ? 0 : (p.travado||0)+dt;
-        if(p.travado>1.0){
-          const v=A.pontoLivreMaisProximo(p.postoX,p.postoY,p.r);
-          const bx=v.x-p.x, by=v.y-p.y, bd=hyp(bx,by)||1;
-          A.mover(p, bx/bd*vel*dt, by/bd*vel*dt);
-          if(p.travado>2.5){p.x=v.x; p.y=v.y; p.travado=0;}
-        }
+        /* empacou tentando alcançar algo inalcançável: dá a volta; nem assim, fica onde está
+           (antes voltava pro posto de uma vez, e o policial "teleportava" na tela) */
+        p.travado = hyp(p.x-p0x, p.y-p0y) > vel*dt*0.2 ? 0 : (p.travado||0)+dt;
+        if(p.travado>0.6 && J.t >= (p.voltaEm||0)){ p.voltaEm = J.t + 2; p.travado = 0; p.volta = voltaDaPM(J, ax, ay); }
       } else {p.vx=p.vy=0; p.travado=0;}
     }
     const vv=J.policiais.filter(p=>p.vivo);
     for(let i=0;i<vv.length;i++)for(let j=i+1;j<vv.length;j++){
       const a=vv[i],b=vv[j],dx=b.x-a.x,dy=b.y-a.y;
       const d=hyp(dx,dy)||0.01, min=a.r+b.r;
-      if(d<min){const e=(min-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*e;a.y-=ny*e;b.x+=nx*e;b.y+=ny*e;}
+      if(d<min){const e=(min-d)/2,nx=dx/d,ny=dy/d;A.empurrar(a,-nx*e,-ny*e);A.empurrar(b,nx*e,ny*e);}
     }
   }
 
@@ -3090,10 +4737,20 @@ TO.diaJogo.combate = (function(){
            !d.fugindo && d.atordoado<=0 && !d.fugaBomba && !d.entrando && !d.preso &&
            !(d.gas > J.t) && !(d.hesita > J.t && !d.lider);
   }
-  function bater(J,d,tipo){
+  /* `mao`: o jogador apertou BATER (22/12/2026, o dono: "a gente deve voltar com o comando de bater"). Nos três comandos
+     o golpe da mão mira sozinho, como antes de eles existirem; sem apertar, o presidente segue batendo no piloto */
+  function bater(J,d,tipo,mao){
+    if(!d) return false;
+    if(mao){
+      if(J.aperto){ J._maoNoGolpe = J.t; apertarSequencia(J); return true; }
+      /* (sem rival por perto não soca o ar: o golpe planta o pé, e o presidente chegava atrasado na briga) */
+      if(comandosAtivos(J) && !d.segurando && !porPerto(J, d.x, d.y, 60).some(o=>o.vivo && inimigos(d.lado,o.lado) && U.dist2(d.x,d.y,o.x,o.y) < 60*60)) return false;
+      J._maoNoGolpe = J.t;
+    }
     /* o jogador apertou de novo com o braço ainda indo: guarda o golpe
        pro fim deste (a sequência sai sem buraco) */
-    if(d.lider && d.doJogador && d.ataque && d.ataque.tipo!=='agarrar' && d.ataque.t > d.ataque.impacto*0.5){ d.filaGolpe = true; return false; }
+    const manual = d.lider && d.doJogador && (mao || !comandosAtivos(J));
+    if(manual && d.ataque && d.ataque.tipo!=='agarrar' && d.ataque.t > d.ataque.impacto*0.5){ d.filaGolpe = true; return false; }
     if(!podeBater(J,d)) return false;
     const pf = perfilDe(d);
     /* segurando alguém: o golpe é a joelhada nele, e sempre entra */
@@ -3104,8 +4761,10 @@ TO.diaJogo.combate = (function(){
       return true;
     }
     /* o boneco do jogador mira sozinho: vira pro inimigo mais perto ao
-       alcance e o golpe entra (ver `alvoDoJogador`) */
-    const meu = d.lider && d.doJogador;
+       alcance e o golpe entra (ver `alvoDoJogador`). No piloto dos três
+       comandos ele é um disco como os outros: golpe na frente, braço no
+       tempo de todo mundo */
+    const meu = manual;
     const b = meu ? alvoDoJogador(J,d) : alvoNaFrente(J,d);
     if(meu && b) d.rumo = rumoPara(d,b);
     if(!tipo) tipo = (pf.chuta && U.rng() < d.chutador && !(b && b.derrubado>0)) ? 'chute' : 'soco';
@@ -3122,6 +4781,17 @@ TO.diaJogo.combate = (function(){
      sempre que for bater em alguém"): o inimigo de pé mais perto até
      1,8 vez o alcance, de qualquer lado — o boneco vira pra ele no
      ato. Sem ninguém de pé, quem está no chão. */
+  /* A MÃO DO JOGADOR VALE (o teste de 23/12/2026: parado, batendo ou chamando, as brigas davam quase no mesmo): o golpe do
+     botão pesa mais, derrubar um rival levanta o bonde, e quem atende ao CHAMAR bate mais e aguenta mais por uns segundos */
+  const MAO = {dano:2.0, furia:4.5, raio:190}, CHAMADO = {bate:1.35, leva:0.82, dura:7};
+  function presidenteDerrubou(J, l){
+    let n = 0;
+    for(const d of J.discos){
+      if(d === l || d.lado !== l.lado || !d.vivo || d.fugindo || d.derrubado > 0 || U.dist2(d.x, d.y, l.x, l.y) > MAO.raio*MAO.raio) continue;
+      d.furia = Math.max(d.furia || 0, J.t + MAO.furia); d.hesita = 0; d.hostil = Math.max(d.hostil || 0, 3); n++;
+    }
+    if(n > 1) aviso(J, _t('VOCÊ DERRUBOU UM: O BONDE CRESCEU!'), '#f0d68a');
+  }
   const ALCANCE_JOGADOR = 1.8;
   function alvoDoJogador(J, a){
     let melhor=null, md=1e9, chao=null, mc=1e9;
@@ -3130,9 +4800,75 @@ TO.diaJogo.combate = (function(){
       const q=U.dist(a.x,a.y,b.x,b.y);
       if(q>alcanceDe(a,b)*ALCANCE_JOGADOR) continue;
       if(b.derrubado>0){ if(q<mc){ mc=q; chao=b; } continue; }
-      if(q<md){ md=q; melhor=b; }
+      /* (quem está por um fio vem antes: a barrinha baixa chama — 22/12/2026) */
+      const v = q + 16*b.hp/(b.hpMax||1) - (naFrente(a,b) ? 8 : 0);
+      if(v<md){ md=v; melhor=b; }
     }
     return melhor || chao;
+  }
+  /* =======================================================
+     O APERTO: OS BOTÕES EM SEQUÊNCIA (dono, 22/12/2026)
+     "Como acontece no GTA [...] quando o jogador é estrangulado por um NPC
+     e ele tem que apertar quadrado em sequência [...] para poder derrubar um
+     rival ou então levantar rápido." E: "podem acontecer até 3 vezes numa
+     mesma briga em momentos tensos".
+       · soltar    — agarraram o presidente: soltou, o rival vai pro chão;
+       · levantar  — ele caiu: levanta na hora;
+       · derrubar  — ele pegou um rival por um fio: apertou tudo, derrubou.
+     O bonde segue a ordem que tinha, e durante o aperto o presidente leva 40%
+     do dano. Sem apertar nada, vale o que o jogo já fazia. Só nas brigas em
+     bloco, no estádio inclusive.
+     ======================================================= */
+  const APERTO = {max:3, folga:8, soltar:{precisa:9, dur:2.6}, levantar:{precisa:6, dur:2.0}, derrubar:{precisa:10, dur:2.6}};
+  function abrirAperto(J, l, tipo, rival){
+    if(J.aperto || (J.apertos||0) >= APERTO.max || J.t < (J._apertoEm||0) || !J._viva || emFuga(J)) return false;
+    const c = APERTO[tipo];
+    J.apertos = (J.apertos||0) + 1;
+    J.aperto = {tipo, l, rival:rival||null, feitos:0, precisa:c.precisa, dur:c.dur, desde:J.t, ate:J.t + c.dur};
+    return true;
+  }
+  function apertarSequencia(J){
+    const a = J.aperto; if(!a) return false;
+    a.feitos++; a.ultimo = J.t; a.l.tremor = Math.min(3, a.l.tremor + 0.6);
+    if(a.feitos >= a.precisa) fecharAperto(J, true);
+    return true;
+  }
+  function aoChao(J, d, dur){
+    if(d.seguradoPor) soltar(J, d.seguradoPor);
+    if(d.segurando) soltar(J, d);
+    d.derrubadoDur = d.derrubado = dur; d.quedas++; d.ataque = null; d.vx = d.vy = 0; d.linha = 'frente';
+  }
+  function fecharAperto(J, venceu){
+    const a = J.aperto; if(!a) return;
+    J.aperto = null; J._apertoEm = J.t + APERTO.folga;
+    const l = a.l, r = a.rival;
+    if(a.tipo === 'soltar'){
+      if(l.seguradoPor) soltar(J, l.seguradoPor);
+      if(venceu){ if(r && r.vivo){ r.caiuDe = l; aoChao(J, r, 1.6); } l.cdBater = J.t; aviso(J, _t('SE SOLTOU!'), '#7fc2a0'); }
+    } else if(a.tipo === 'levantar'){
+      if(venceu){ l.noChao = false; l.derrubado = Math.min(l.derrubado, 0.25); l.cdBater = J.t + 0.25; aviso(J, _t('DE PÉ!'), '#7fc2a0'); }
+    } else {
+      if(l.segurando) soltar(J, l);
+      if(!r || !r.vivo) return;
+      if(venceu){ r.caiuDe = l; tombo(J, l, r); derrubar(J, r); aviso(J, _t('DERRUBOU!'), '#7fc2a0'); }
+      else { /* escapou: empurra o presidente e abre um passo */
+        r.cdBater = J.t; l.cdBater = J.t + 0.6; l.apanhou = 0.35; l.tremor = 4; aviso(J, _t('Ele escapou'), '#d9705f'); }
+    }
+  }
+  function passoAperto(J){
+    const a = J.aperto; if(!a) return;
+    const l = a.l;
+    if(!l.vivo || l.fugindo || J.fase !== 'ativo'){ if(l.segurando) soltar(J, l); J.aperto = null; return; }
+    if(a.rival && !a.rival.vivo){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
+    if(a.tipo === 'soltar' && !l.seguradoPor){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
+    if(a.tipo === 'levantar' && !(l.derrubado > 0)){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
+    if(J.t >= a.ate) fecharAperto(J, false);
+  }
+  /* o rival que o golpe da mão pega agora: a barra dele fica marcada */
+  function marcarAlvoDoLider(J){
+    if(((J._quadro||0) % 4) !== 0) return;
+    const l = J.discos.find(d=>d.lider && d.doJogador && d.vivo);
+    J.alvoDoLider = J.aperto ? J.aperto.rival : l && !l.fugindo ? alvoDoJogador(J, l) : null;
   }
   /* A DEFESA SAIU DO JOGO (dono, 16/10/2026: "tirando a opção de
      defender do jogo"): ninguém mais bloqueia, esquiva ou dá
@@ -3155,7 +4891,7 @@ TO.diaJogo.combate = (function(){
   }
   function agarrar(J,d){
     if(!podeAgarrar(J,d)) return false;
-    const meu = d.lider && d.doJogador;
+    const meu = d.lider && d.doJogador && !comandosAtivos(J);
     let b = meu ? alvoDoJogador(J,d) : alvoNaFrente(J,d,true);
     if(b && b.derrubado>0) b = null;
     if(!b || b.seguradoPor || b.segurando) return false;
@@ -3181,7 +4917,8 @@ TO.diaJogo.combate = (function(){
     a.rumo = rumoPara(a,b);
     b.ataque = null; b.defendendo = 0; b.linha = 'frente'; b.hostil = 3; a.hostil = 3;
     b.viraPara = rumoPara(b,a); levouDe(J, b, a); atacado(J,b);
-    if(b.lider) aviso(J,_t('Te agarraram — o bonde solta'),'#d9705f');
+    if(b.lider && b.doJogador && abrirAperto(J, b, 'soltar', a)) a.seguraAte = J.aperto.ate + 0.1;
+    else if(b.lider) aviso(J,_t('Te agarraram — o bonde solta'),'#d9705f');
   }
   function soltar(J,a){
     const b = a.segurando; if(!b) return;
@@ -3213,12 +4950,16 @@ TO.diaJogo.combate = (function(){
     for(const d of meus){
       if(d===quem || d.derrubado>0 || d.preso) continue;
       const p = 0.25 + U.limitar((d.moral||12)/20, 0, 1)*0.6;
-      if(U.rng() < p){ atenderam++; d.chamado = J.t + 5; d.linha = 'frente'; d.hostil = Math.max(d.hostil, 3); d.respirou = false; }
+      if(U.rng() < p){ atenderam++; d.chamado = J.t + (lado === ladoDoJogador(J) ? CHAMADO.dura : 5); if(J._viva && d.linha === 'retaguarda') d._voltaPraTras = true; d.linha = 'frente'; d.hostil = Math.max(d.hostil, 3); d.respirou = false; }
     }
     const outro = OUTRO_LADO[lado];
     const inimigosVista = J.discos.filter(d=>d.lado===outro && d.vivo && !d.fugindo && U.dist(d.x,d.y,quem.x,quem.y) < 300).length;
     const recuou = atenderam + 1 > inimigosVista && inimigosVista > 0;
-    if(recuou) J.recuoChamado[outro] = J.t + 2.5;
+    /* (na briga em bloco quem cede recua junto e de frente, de guarda alta: virar as costas
+       2,5 s a cada chamado decidia a briga sozinho — 0 de 10 na praça, medido em 22/12/2026) */
+    const O = J.onda;
+    if(recuou && J._viva && O && O.L && !J.aparta){ if(O.fase !== 'abre'){ abrirOnda(J, outro); O.aperta = true; } }
+    else if(recuou) J.recuoChamado[outro] = J.t + 2.5;
     const nosso = lado === ladoDoJogador(J);
     if(nosso) aviso(J, recuou ? _t('CHAMOU! {n} atenderam · o rival recua', {n:atenderam})
                               : _t('CHAMOU! {n} atenderam', {n:atenderam}), recuou ? '#7fc2a0' : '#f0d68a');
@@ -3226,8 +4967,200 @@ TO.diaJogo.combate = (function(){
     logar(J, nosso ? _t('Chamou: {n} de {total} atenderam.', {n:atenderam, total:meus.length-1}) : _t('O rival chamou o bonde dele.'), nosso ? 'r' : 'pm');
     return {atenderam, recuou};
   }
+  /* PARTIR PRA CIMA NO COMEÇO DA CENA (dono, 18/11/2026: "O boneco já avança pra cima do rival logo no início da cena"):
+     com o rival longe, o líder anda sozinho (`rumoDaPartida`) até encostar ou até o jogador mexer no direcional, e o bonde
+     vem na formação. Nada de botão: a cena já começa andando. */
+  const LONGE_PRA_PARTIR = 300;
+  function inimigoMaisPerto(J, l){
+    let melhor = null, md = Infinity;
+    for(const o of J.discos){ if(!o.vivo || o.fugindo || o.preso || o.entrando || o.tocaia || !inimigos(l.lado, o.lado)) continue;
+      const q = U.dist2(l.x, l.y, o.x, o.y); if(q < md){ md = q; melhor = o; } }
+    return melhor ? {o:melhor, d:Math.sqrt(md)} : null;
+  }
+  function podePartir(J){
+    if(!J || J.fase !== 'ativo' || J.reuniao || J.recuando || J.partindo) return false;
+    const l = J.discos.find(d=>d.lider && d.vivo && d.doJogador);
+    if(!l || l.fugindo || l.entrando) return false;
+    const m = inimigoMaisPerto(J, l);
+    return !!m && m.d > LONGE_PRA_PARTIR;
+  }
+  function partir(J){
+    if(!podePartir(J)) return false;
+    J.partindo = {desde:J.t};
+    for(const d of J.discos) if(d.doJogador && d.vivo && !d.lider){ d.linha = d.linha === 'retaguarda' ? d.linha : 'frente'; d.hostil = Math.max(d.hostil||0, 2); }
+    logar(J, _t('O bonde partiu pra cima.'), 'r');
+    return true;
+  }
+  function rumoDaPartida(J, l){
+    const m = inimigoMaisPerto(J, l);
+    if(!m || m.d < 110 || J.recuando || J.fase !== 'ativo'){ J.partindo = null; return null; }
+    const o = m.o;
+    if(!A.atravessaGrade(l.x, l.y, o.x, o.y, J.grades) && passagemLivre(l.x, l.y, o.x, o.y)) return {x:o.x - l.x, y:o.y - l.y};
+    const qx = Math.round(o.x/64)*64, qy = Math.round(o.y/64)*64, c0 = J._campoPartida;
+    let campo = c0 && c0.qx === qx && c0.qy === qy && c0.v === J.versaoGrades ? c0.campo : null;
+    if(!campo){ let px = qx, py = qy; if(!A.caminhavel(px, py)){ const q = A.pontoLivreMaisProximo(o.x, o.y, 7); px = q.x; py = q.y; }
+      campo = A.criarCampo(px, py, A.celulasDeGrades(J.grades)); J._campoPartida = {qx, qy, v:J.versaoGrades, campo}; }
+    const c = campo.passo(l.x, l.y);
+    if(c.semRota || !(c.dx || c.dy)){ J.partindo = null; return null; }
+    return {x:c.dx, y:c.dy};
+  }
+  /* =======================================================
+     OS TRÊS COMANDOS (dono, 23/11/2026: "e se a dinamica da briga virar
+     algo que só tem tres botoes: pra cima, segura e corre? fica algo que
+     eu não controlo, igual football manager, eu só planejo tudo e assisto
+     dando os comandos com os botões")
+     Nas brigas — rua, praça, arredores, estádio, a invasão na marra e a
+     briga da festa — o presidente não anda no teclado: vai sozinho, bate
+     sozinho em quem estiver ao alcance, e o bonde inteiro segue a ordem
+     do momento:
+       · PRA CIMA — o presidente anda até o rival mais perto, pelo caminho
+         (grade no meio, ele vai nela e o bonde quebra); o bonde massacra e
+         os nossos braços tacam pedra — e bomba quando o rival junta gente;
+       · SEGURA — o presidente para onde está; o bonde fecha em volta da
+         faixa e de quem caiu (a postura Proteger), só bate em quem chega,
+         e os braços tacam pedra de longe;
+       · CORRE — o bonde inteiro corre junto, pela MESMA saída (a que o
+         presidente pegaria). Não tem volta.
+     Com a PM no meio ninguém anda pra cima dela: cada lado fica do seu,
+     provocando e tacando pedra, e quem está em PRA CIMA procura o vão do
+     cordão (`acharBrecha`). O assalto e a invasão furtiva continuam no
+     controle do líder (decisão do dono).
+     ======================================================= */
+  const COMANDOS = ['pracima', 'segura', 'corre'];
+  function comandosAtivos(J){
+    return !!(J && J.comandos && !J.reuniao && !J.assistir && !(J.festaAniv && !J.brigaFesta));
+  }
+  /* a ordem com que a cena abre: na rua a briga já é o motivo de estar ali
+     (o bonde parte pra cima, como antes); nos arredores, na arquibancada e
+     na noite de paz, segura — partir é decisão do jogador */
+  function comandoInicial(J){
+    if(J.paz) return 'segura';
+    if(D.marchaAoInimigo) return (D.marchaAoInimigo === true || D.marchaAoInimigo === J.ladoNosso) ? 'pracima' : 'segura';
+    if(!D.id || D.id === 'arredores' || /^estadio/.test(D.id) || D.assentos) return 'segura';
+    return 'pracima';
+  }
+  function darComando(J, c){
+    if(!comandosAtivos(J) || J.fase !== 'ativo' || !COMANDOS.includes(c)) return false;
+    /* (na espera do bote e na descida do ônibus, Pra cima é o sinal) */
+    if(c === 'pracima' && J.t > 0){
+      if(J.bote && J.bote.fase === 'espera' && J.bote.forma !== 'tocaia') return soltarBote(J);
+      if(J.descida && !J.descida.livre){ J.descida.solta = true; return true; }
+    }
+    /* correr não tem volta: o bonde já virou as costas */
+    if(J.comando === 'corre' || emFuga(J) || J.debandou[ladoDoJogador(J)] || c === J.comando) return false;
+    J.comando = c; J.comandoEm = J.t;
+    J.recuando = false; J.partindo = null;
+    const meus = J.discos.filter(d => d.doJogador && d.vivo && !d.lider);
+    if(c === 'pracima'){
+      J.postura = 'massacrar';
+      J.paz = false;
+      repartirCacadores(J);
+      for(const d of meus){ d.hostil = Math.max(d.hostil || 0, 2); d.respirou = false; }
+      aviso(J, _t('PRA CIMA!'), '#f0d68a');
+      logar(J, _t('Ordem: pra cima.'), 'r');
+    } else if(c === 'segura'){
+      J.postura = 'proteger';
+      repartirCacadores(J);
+      aviso(J, _t('SEGURA!'), '#7fc2a0');
+      logar(J, _t('Ordem: segura — o bonde fecha e só responde.'), 'r');
+    } else {
+      /* a saída do bonde é uma só: a que o presidente pegaria */
+      const l = J.discos.find(d => d.lider && d.vivo && d.doJogador);
+      J.fugaBloco = null;
+      const r = l ? rotaDeFuga(J, l) : null;
+      if(r && r.campo) J.fugaBloco = {destino:r.destino, campo:r.campo, chave:r.chave};
+      mandarFugir(J);
+    }
+    return true;
+  }
+  /* o presidente no piloto: pra onde ele anda agora (nada: fica parado) */
+  function pilotarLider(J, l){
+    l._provocando = false;
+    if(l.tocaia || l.firma || l.surpreso > J.t) return null;
+    const ap = J.aparta;
+    /* A PM NO MEIO: cada um do seu lado, de frente pra linha, provocando */
+    if(ap && ap.meio && separado(J, l)){
+      const mp = ap.meio, sg = l.lado === 'mandante' ? 1 : -1;
+      const jaFoi = ((l.x - mp.x)*mp.nx + (l.y - mp.y)*mp.ny) * sg;
+      if(jaFoi < (J.comando === 'pracima' ? 100 : APARTA.dist) + (ap.abre || 0)) return {x:sg*mp.nx, y:sg*mp.ny};
+      l._provocando = true;
+      if(!l.ataque) l.viraPara = Math.atan2(mp.x - l.x, mp.y - l.y);
+      return null;
+    }
+    const m = inimigoMaisPerto(J, l);
+    l.passoDeLuta = -9;
+    const olha = o => { l.passoDeLuta = J.t; l._olha = o; if(l.viraPara == null && !l.ataque) l.viraPara = rumoPara(l, o); };
+    const bl = m && passoDoBloco(J, l);
+    if(bl){ l._luta = null; olha(m.o); return bl.vel ? {x:bl.dx, y:bl.dy, fator:bl.vel, olha:m.o} : null; }
+    if(m && J._viva && m.d < LUTA.raio && (J.comando === 'pracima' || m.d < 45) && visadaLivre(l.x, l.y, m.o.x, m.o.y)){
+      const p = passoDaLuta(J, l, m.o, m.d || 1); olha(m.o);
+      const dx = p.x - l.x, dy = p.y - l.y;
+      return p.vel && hyp(dx,dy) > 1 ? {x:dx, y:dy, fator:p.vel, olha:m.o} : null;
+    }
+    if(J.comando !== 'pracima'){
+      if(m && m.d < 260 && l.viraPara == null && !l.ataque) l.viraPara = rumoPara(l, m.o);
+      return null;
+    }
+    if(!m) return null;
+    const o = m.o;
+    /* no contato, para: quem bate é `iaLuta`, como em todo disco */
+    if(m.d < alcanceDe(l, o)*1.05){ if(l.viraPara == null && !l.ataque) l.viraPara = rumoPara(l, o); return null; }
+    let ax = o.x, ay = o.y;
+    const vb = viaBrecha(J, l, ax, ay); if(vb){ ax = vb[0]; ay = vb[1]; }
+    /* não vai sozinho na frente: com o bonde muito atrás, espera ele chegar */
+    let sx = 0, sy = 0, n = 0;
+    for(const d of J.discos) if(d.doJogador && d.vivo && !d.lider && !d.fugindo){ sx += d.x; sy += d.y; n++; }
+    const atras = n ? U.dist(l.x, l.y, sx/n, sy/n) : 0;
+    const fator = m.d < 150 ? 1 : atras > 170 ? 0.55 : atras > 115 ? 0.85 : 1;
+    if(!A.atravessaGrade(l.x, l.y, ax, ay, J.grades) && passagemLivre(l.x, l.y, ax, ay)) return {x:ax - l.x, y:ay - l.y, fator};
+    /* pelo caminho, com as grades de pé; sem rota, pelo caminho sem elas:
+       ele vai na grade, e quem encosta nela quebra (`contatos`) */
+    const qx = Math.round(ax/64)*64, qy = Math.round(ay/64)*64, c0 = J._campoCmd;
+    let campo = c0 && c0.qx === qx && c0.qy === qy && c0.v === J.versaoGrades ? c0.campo : null;
+    if(!campo){
+      let px = qx, py = qy;
+      if(!A.caminhavel(px, py)){ const q = A.pontoLivreMaisProximo(ax, ay, 7); px = q.x; py = q.y; }
+      campo = A.criarCampo(px, py, A.celulasDeGrades(J.grades));
+      if(campo.passo(l.x, l.y).semRota) campo = A.criarCampo(px, py, null);
+      J._campoCmd = {qx, qy, v:J.versaoGrades, campo};
+    }
+    const c = campo.passo(l.x, l.y);
+    if(c.semRota || !(c.dx || c.dy)) return {x:ax - l.x, y:ay - l.y, fator};
+    return {x:c.dx, y:c.dy, fator};
+  }
+  /* QUEM ESTÁ GANHANDO (a barra de cima, nos três comandos): de −1 (eles
+     por cima) a +1 (nós). A conta é a fração de cada lado que ainda está
+     de pé na briga — o bonde de 30 que perdeu 5 está melhor que o de 10
+     que perdeu 5 —, mais a faixa tomada e quem correu */
+  function balancaDaBriga(J){
+    const eu = ladoDoJogador(J), ele = OUTRO_LADO[eu];
+    const pe = {mandante:0, visitante:0};
+    for(const d of J.discos)
+      if(d.vivo && !d.fugindo && !d.sumiu && !(J.festaAniv && d.guarda)) pe[d.lado]++;
+    if(J.aBordo) pe[eu] += J.aBordo.length;
+    const fr = l => Math.min(1, pe[l] / Math.max(1, J.total[l] || 0));
+    let s = (fr(eu) - fr(ele)) * 1.5;
+    for(const F of (J.faixas || [])) if(F.estado === 'tomada') s += F.lado === eu ? -0.3 : 0.3;
+    if(J.debandou[ele]) s += 0.35;
+    if(J.debandou[eu]) s -= 0.35;
+    return U.limitar(s, -1, 1);
+  }
+  /* o meio da briga, pra câmera: entre o presidente e o rival mais perto */
+  function frenteDaBriga(J){
+    const l = J.discos.find(d => d.lider && d.vivo && d.doJogador);
+    if(!l) return null;
+    const m = inimigoMaisPerto(J, l);
+    if(m && m.d < 420) return {x:(l.x + m.o.x)/2, y:(l.y + m.o.y)/2};
+    return {x:l.x, y:l.y};
+  }
   function iaChamar(J){
     const ladoIA = OUTRO_LADO[ladoDoJogador(J)];
+    /* em bloco: quem atendeu ao chamado volta pro fundo quando ele acaba (ficava na frente até o fim, e em lugar
+       aberto o rival cercava o nosso lado), e o rival só chama depois de a briga pegar, não na chegada */
+    if(J._viva){
+      for(const d of J.discos) if(d._voltaPraTras && d.chamado < J.t){ d._voltaPraTras = false; if(d.vivo && !d.fugindo && !(d.inimigoPerto < 40)) d.linha = 'retaguarda'; }
+      if(!J._contatoEm){ J._iaChamaEm = J.t + U.entre(6, 10); return; }
+    }
     if(J.t < (J._iaChamaEm||8)) return;
     J._iaChamaEm = J.t + U.entre(4, 7);
     const deles = J.discos.filter(d=>d.lado===ladoIA && d.vivo && !d.fugindo);
@@ -3238,11 +5171,13 @@ TO.diaJogo.combate = (function(){
   }
 
   function acertar(J,a,b){
+    /* (a mão entre os dois lados: é o que a linha da PM mede pra fechar a cena separada) */
+    if(a.lado !== b.lado) marcarFoco(J, b.x, b.y);
     const chute = !!(a.ataque && a.ataque.tipo==='chute');
     const joelhada = !!(a.ataque && a.ataque.tipo==='joelhada');
     /* no chão não se defende — e quem apanha no chão fica lá */
     if(b.derrubado>0){
-      b.hp -= Math.max(1,(a.forca*U.entre(0.8,1.2))-b.defesa*0.5)*P.dano*0.55*2.6;
+      b.hp -= Math.max(1,(a.forca*U.entre(0.8,1.2))-b.defesa*0.5)*P.dano*0.55*2.6*(J.aperto && J.aperto.l===b ? 0.4 : 1);
       b.apanhou=0.35; b.tremor=Math.min(6,b.tremor+2.4); b.sozinho=0; b.noChaoQuieto=0;
       /* O BONECO DO JOGADOR SEMPRE LEVANTA EM 1 S (régua do dono,
          06/09/2026), mesmo apanhando no chão: o soco lá embaixo machuca,
@@ -3259,19 +5194,19 @@ TO.diaJogo.combate = (function(){
     const guardando = J.postura==='proteger' && b.doJogador && !b.lider;
     const bruto=(a.forca*U.entre(0.8,1.2))-b.defesa*0.5;
     const dano = Math.max(1,bruto)*P.dano*0.55*DANO_SEM_DEFESA*(b.fugindo?1.6:1)*(chute?1.3:1)
-                 *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t?1.1:1)*(guardando?0.8:1)
-                 *(a.furia>J.t?1.15:1)*(b.gargalo?0.85:1);
+                 *(joelhada?1.5:1)*(b.seguradoPor?1.8:1)*(b.segurando?1.3:1)*(b.cercado && !b.gargalo?1.3:1)*(a.chamado>J.t ? (a.doJogador ? CHAMADO.bate : 1.1) : 1)*(b.chamado>J.t && b.doJogador ? CHAMADO.leva : 1)*(a.ataque && a.ataque.meu ? MAO.dano : 1)*(guardando?0.8:1)
+                 *(a.furia>J.t?1.15:1)*(b.surpreso>J.t?1.3:1)*(b.sangue>J.t?(D.sangue||0.75):1)*(b.gargalo?0.85:1)*(J.aperto && J.aperto.l===b ? 0.4 : 1);
     b.hp-=dano;
     som(J, chute || joelhada ? 'chute' : 'soco');
     if(chute && (a.lider || b.lider)) tremerCamera(J, 0.45);
     /* quem segura só larga com pancada grande (14+) */
-    if(b.segurando && dano >= 14) soltar(J,b);
+    if(b.segurando && dano >= 14 && !(J.aperto && (J.aperto.l === b || J.aperto.rival === b))) soltar(J,b);
     b.tremor=Math.min(6,b.tremor+2.4); b.apanhou=0.35; levouDe(J, b, a);
     /* O CORPO SENTE (dono, 16/10/2026): o golpe empurra quem apanha pra
        trás — soco um passo curto, chute mais —, menos quem está preso
        num agarrão */
     if(!b.seguradoPor && !b.segurando){
-      const q = U.dist(a.x,a.y,b.x,b.y)||1, k = (chute ? 9 : joelhada ? 0 : 4) * (b.hp>0 ? 1 : 1.5);
+      const q = U.dist(a.x,a.y,b.x,b.y)||1, k = (chute ? 9 : joelhada ? 0 : J._viva ? 6 : 4) * (b.hp>0 ? 1 : 1.5);
       if(k){ A.mover(b, (b.x-a.x)/q*k, (b.y-a.y)/q*k); A.barrarGrades(b,J.grades); }
     }
     /* o chute derruba de 50% a 75% das vezes (menos em quem tem defesa) */
@@ -3281,6 +5216,8 @@ TO.diaJogo.combate = (function(){
       b.derrubadoDur = b.derrubado = U.entre(QUEDA_MIN, QUEDA_MAX);
       b.quedas++; b.ataque=null; b.defendendo=0; b.esquivou=0; b.vx=b.vy=0;
       b.caiuDe = a; b.linha='frente'; atacado(J,b);
+      if(b.lider && b.doJogador && J.t - Math.max(J._maoNoGolpe ?? -99, J._maoNoLider ?? -99) < 6 && abrirAperto(J, b, 'levantar'))
+        b.derrubadoDur = b.derrubado = APERTO.levantar.dur + 0.1;
       return;
     }
     /* o contato chegou até a retaguarda: agora ele está na briga */
@@ -3292,7 +5229,12 @@ TO.diaJogo.combate = (function(){
       b.agarrado=(b.agarrado||0)+0.7;
       if(b.agarrado>=1.2 && b.hp>0) derrubar(J,b);
     }
-    if(b.hp<=0){ tombo(J,a,b); derrubar(J,b); }
+    if(b.hp<=0){ tombo(J,a,b); derrubar(J,b); if(a.ataque && a.ataque.meu && comandosAtivos(J)) presidenteDerrubou(J, a); }
+    else if(a.lider && a.doJogador && a.ataque && a.ataque.meu && comandosAtivos(J) && !b.fugindo && !b.seguradoPor && !b.segurando && !a.seguradoPor &&
+            b.hp < b.hpMax*0.45 && abrirAperto(J, a, 'derrubar', b)){
+      a.segurando = b; b.seguradoPor = a; a.seguraAte = J.aperto.ate + 0.1; b.ataque = null; a.ataque = null; a.golpe = 0;
+      a.rumo = rumoPara(a,b); b.viraPara = rumoPara(b,a);
+    }
   }
 
   function levantar(J,c){
@@ -3391,13 +5333,20 @@ TO.diaJogo.combate = (function(){
         if(q <= alcanceDe(d,d._alvoFaixa)*1.3){ perto = d._alvoFaixa; md = q; }
       }
       d.inimigoPerto = perto ? md : 999; d.aliadosPerto = aliados;
-      if(d.lider) continue;
+      /* (nos três comandos o presidente bate sozinho, como qualquer um) */
+      if(d.lider && !comandosAtivos(J)) continue;
+      /* (com a mão do jogador no BATER, ou num aperto, o presidente não bate sozinho) */
+      if(d.lider && d.doJogador && (J.aperto || J.t - (J._maoNoGolpe ?? -99) < 2)) continue;
       if(d.fugindo || d.atordoado>0 || d.derrubado>0 || d.fugaBomba || d.entrando) continue;
       if(!agressivo(J,d)) continue;
+      if(maoNoBolso(J,d)) continue;
       /* RECUADO BATE DE COSTAS (correção do dono, 27/08/2026): recuar
          reposiciona, não desarma. O recuado não vai atrás de golpe —
          mas quem COLAR nele leva o soco normal. */
       if(recuando(J, d.lado) && !(perto && md <= alcanceDe(d,perto))) continue;
+      /* A BRIGA EM BLOCO: a mão sai na hora de entrar; medindo, saindo ou recuando com o bonde, só responde a quem bateu */
+      if(J._viva && d._luta && d._luta.f!=='entra' && J.t - d._luta.visto < 0.3 && !(d.apanhou>0) && !d.cercado && !d.segurando) continue;
+      if(J._viva && J.onda && J.onda.fase==='abre' && naOnda(J,d) && !(d.apanhou>0) && !d.segurando) continue;
       /* o portador da faixa também não caça: só bate em quem colar */
       if(d.comFaixa && !(perto && md <= alcanceDe(d,perto))) continue;
       if(!perto) continue;
@@ -3412,7 +5361,7 @@ TO.diaJogo.combate = (function(){
         /* só tem gente no chão na frente: uns vão em cima, outros esperam */
         if(perto.derrubado>0 && !alvoNaFrente(J,d,true) && U.rng() > d.pisoteia){ d.cdBater = J.t + U.entre(0.3, 0.6); continue; }
         /* respira: a cada `folego` golpes, meio segundo a um em guarda */
-        if(d.golpesDados>0 && d.golpesDados % d.folego === 0 && !d.respirou && !(d.chamado > J.t) && !d.segurando){
+        if(d.golpesDados>0 && d.golpesDados % d.folego === 0 && !d.respirou && !(d.chamado > J.t) && !d.segurando && !J._viva){
           d.respirou = true; d.cdBater = J.t + U.entre(0.45, 1.0); continue;
         }
         d.respirou = false;
@@ -3456,22 +5405,32 @@ TO.diaJogo.combate = (function(){
           const cansado = a.hp < a.hpMax*0.3 ? 0.14 : 0;
           a.cdBater=J.t+cansado+(at.meu ? (at.tipo==='chute'?CD_CHUTE*0.6:0.06) : (at.tipo==='chute'?CD_CHUTE:CD_GOLPE)+U.rng()*0.2);
           /* o Q apertado no meio do golpe fica guardado e sai em seguida */
-          if(at.meu && a.filaGolpe){ a.filaGolpe=false; a.cdBater=J.t; bater(J,a); }
+          if(at.meu && a.filaGolpe){ a.filaGolpe=false; a.cdBater=J.t; bater(J,a,null,true); }
         }
       }
       if(a.fugindo||a.atordoado>0||a.derrubado>0||a.fugaBomba) continue;
       if(recuando(J, a.lado)) continue;
 
       const bate = agressivo(J,a);
-      if(bate || a.entrando) for(const g of J.grades){
+      if(bate || a.entrando || (J.furtiva && !J.acordou && a.lado==='visitante')) for(const g of J.grades){
         if(g.hp<=0 || g.tipo==='fila') continue;   // fila não quebra
         if(U.dist(g.x,g.y,a.x,a.y)>a.r+g.meia+4) continue;
         g.hp-=a.forca*P.dano*dt*1.6;
         g.tremor=Math.min(5,g.tremor+0.5); a.hostil=3.5;
+        /* a porta da sede que não cede na mão: quem tem bomba manda uma
+           (`bombaNaPorta`: um de trás joga, quem bate sai de perto) */
+        if(g.porta && g.hp>0) bombaNaPorta(J, g, a, dt);
+        /* arrombar porta de madrugada faz barulho */
+        if(J.furtiva) J.barulho += dt*5;
         if(g.hp<=0){
-          g.hp=0; J.versaoGrades++; J.alerta=Math.min(100,J.alerta+13);
-          logar(J,_t('Um módulo da grade foi ao chão.'),'pm');
-          romperCordao(J);
+          g.hp=0; J.versaoGrades++;
+          /* (a porta da sede não é cordão de PM: não chama a tropa) */
+          if(g.porta) logar(J,_t('Arrombaram a porta: {nome}.', {nome:g.nome||''}),'pm');
+          else {
+            J.alerta=Math.min(100,J.alerta+13);
+            logar(J,_t('Um módulo da grade foi ao chão.'),'pm');
+            romperCordao(J);
+          }
         }
       }
 
@@ -3532,7 +5491,7 @@ TO.diaJogo.combate = (function(){
     if(d.segurando) soltar(J,d);
     if(d.seguradoPor) soltar(J,d.seguradoPor);
     J.caidos[d.lado]++;
-    abaloDaQueda(J, d); som(J, 'queda');
+    abaloDaQueda(J, d); sentirQueda(J, d); som(J, 'queda');
     if(d.lider) tremerCamera(J, 1);
     /* a cascata de moral saiu junto com a moral da briga (decisão do
        dono): cada caído derrubava o lado dele e subia o outro, e era
@@ -3599,6 +5558,378 @@ TO.diaJogo.combate = (function(){
     return {pts, total:p.s};
   }
   const temPM = J => J.policiais.some(p => p.vivo);
+  /* A POLÍCIA APARTA (dono, 14/11/2026: "quando a polícia chega na briga, as
+     torcidas tendem a se apartar e ficarem longes uma da outra, e os
+     policiais que chegam tentam ficar no meio tentando controlar pra que não
+     briguem. Se a situação apaziguar e parar de ter hostilidade, encerra a
+     cena"). O reforço (a viatura, ou os PMs a pé dentro do setor) não entra
+     mais em carga: faz uma linha no meio, entre o centro de um lado e o do
+     outro (`J.aparta.meio`), e bate de cassetete só em quem chega nela
+     procurando briga. Quem não é do bonde do jogador se afasta da linha até
+     `dist` px do lado dele e fica; o bonde do jogador larga a caça e volta
+     pra formação — quem decide se a briga continua é o presidente: enquanto
+     ele bate (`J._liderHostil`), os dois lados brigam como sempre. Passados
+     `calma` segundos sem ninguém hostil (a hostilidade de cada um dura 3 s
+     depois do último golpe), a cena fecha: "a polícia apartou a briga".
+     Nos arredores não vale: lá a cena acaba no portão. */
+  const APARTA = {dist:150, calma:5, vao:44, pmsMin:3, pmsMax:12, porPm:50,
+                  /* (os três comandos) a distância de quem fica na ponta: o braço mais perto, pra pedra chegar do outro lado */
+                  pontaBraco:60, pontaFrente:95,
+                  /* A DISPERSÃO (dono, 22/12/2026: a PM "dispersa mais" com efeito moral, e a briga encerra quando não há mais
+                     distância pra arremessar; no lugar dos 35 s de 23/11). `segura`: o tempo da pedrada por cima da linha antes
+                     de ela avançar; `abre`: px por segundo que cada lado cede; `gas`: o intervalo do efeito moral; `bombas`: quantas
+                     no mínimo e no `maximo`; `alem`: o quanto os mais perto dos dois lados passam do alcance do braço (a bomba, que vai mais
+                     longe que a pedra); `teto`: sem espaço pra afastar mais, fecha assim mesmo */
+                  segura:9, abre:8, gas:3.2, bombas:3, maximo:6, alem:20, teto:26, metade:320};
+  /* QUANDO A VIATURA É CHAMADA (dono, 22/12/2026: a PM entra "quando a briga demora ou tem ferido demais"): `dura`
+     segundos de soco, ou `feridos` de cada cem no chão (e no mínimo `minimo`). Era já no primeiro caído */
+  const CHAMA_PM = {dura:16, feridos:0.12, minimo:4, de:10, ate:16};      // e de `de` a `ate` segundos pra chegar
+  function brigaEscalou(J){
+    const total = (J.total.mandante||0) + (J.total.visitante||0);
+    if(J.caidos.mandante + J.caidos.visitante >= Math.max(Math.min(CHAMA_PM.minimo, total), total*CHAMA_PM.feridos)) return true;
+    return !!J._socoEm && J.t - J._socoEm >= CHAMA_PM.dura - (J._chamaAntes||0) && J.t - J._contatoEm < 3;
+  }
+  /* a linha de parede a parede: até onde dá pra andar, dos dois lados do meio (em campo aberto, até `metade`) */
+  function larguraDaLinha(mp){
+    const r = A.raioMalha(8), vai = sg => {
+      let t = 0; while(t < APARTA.metade && A.livrePara(mp.x - mp.ny*sg*(t+13), mp.y + mp.nx*sg*(t+13), r)) t += 13;
+      return t; };
+    return {de:-vai(-1), ate:vai(1)};
+  }
+  /* o eixo dos dois lados: na briga em bloco, o que ela vinha medindo (no bolo, a conta das frentes não tem direção) */
+  function meioDaBriga(J){
+    let cm = centroDoInimigo(J, 'visitante'), cv = centroDoInimigo(J, 'mandante');
+    /* (nos três comandos a linha fica entre as FRENTES, não entre os
+       centros: o bonde mais espalhado tinha o centro mais longe, a
+       linha andava pro lado dele, ele recuava de novo — e a PM ia
+       empurrando um lado até a parede) */
+    if(J.comandos && cm && cv){ const fm = frenteDoLado(J, 'mandante', cv), fv = frenteDoLado(J, 'visitante', cm); if(fm && fv){ cm = fm; cv = fv; } }
+    if(!cm || !cv) return null;
+    const q = hyp(cm.x - cv.x, cm.y - cv.y) || 1, O = J.onda;
+    const m = {x:(cm.x + cv.x)/2, y:(cm.y + cv.y)/2, nx:(cm.x - cv.x)/q, ny:(cm.y - cv.y)/q};
+    if(J.comandos){
+      if(O && O.ex != null){ m.nx = -O.ex; m.ny = -O.ey; }
+      const e = eixoComEspaco(m.x, m.y, -m.nx, -m.ny, O && O.e0); m.nx = -e.x; m.ny = -e.y;
+    }
+    return m;
+  }
+  /* A PM DISPERSA (nos três comandos, com a linha formada): a linha vira duas, cada uma leva um lado; o efeito moral cai
+     na frente deles, alternando; e quando nada mais alcança o outro lado, a cena fecha */
+  function dispersar(J, ap, vivos){
+    /* (com um lado já correndo não há o que separar: a cena acaba pela fuga, como sempre) */
+    if((J.debandou.mandante || J.debandou.visitante) && J.t - ap.desde < 45) return;
+    const socou = J.t - (J._contatoEm||-9) < 2;
+    if(ap.fase !== 'dispersa'){
+      if(J.t - ap.quietoDesde < APARTA.segura) return;
+      ap.fase = 'dispersa'; ap.dispersaEm = J.t; ap.abre = 0; ap.gasEm = J.t; ap.gasLado = balancaDaBriga(J) >= 0 ? ladoDoJogador(J) : OUTRO_LADO[ladoDoJogador(J)];
+      aviso(J, _t('A PM vai dispersar os dois lados'), '#5fa87d'); logar(J, _t('A PM vai dispersar os dois lados.'), 'pm'); som(J, 'apito');
+    }
+    if(!socou) ap.abre = Math.min(APARTA.metade, ap.abre + APARTA.abre*0.5);
+    ap.vaoDosLados = vaoEntreLados(J, ap.meio);
+    const mp = ap.meio, fm = frenteDoLado(J, 'mandante', mp), fv = frenteDoLado(J, 'visitante', mp);
+    if(fm && fv){
+      if(J.t >= ap.gasEm && vivos.length && (ap.gases||0) < APARTA.maximo){
+        const lado = ap.gasLado, f = lado === 'mandante' ? fm : fv, sg = lado === 'mandante' ? 1 : -1;
+        /* (um passo antes da frente: a nuvem empurra pra trás, e não pro outro lado) */
+        const x = f.x - sg*mp.nx*26, y = f.y - sg*mp.ny*26;
+        let de = null, md = 1e9;
+        for(const p of vivos){ if(p.caido || p.atordoado > 0) continue; const q = U.dist(p.x, p.y, x, y); if(q < md){ md = q; de = p; } }
+        if(de && md < GAS.alcance) { jogarGas(J, de, x, y); ap.gases = (ap.gases||0) + 1; }
+        ap.gasLado = OUTRO_LADO[lado]; ap.gasEm = J.t + APARTA.gas;
+      }
+    }
+    if(J.entrando || emFuga(J) || socou) return;
+    const longe = !fm || !fv || (ap.vaoDosLados >= P.alcanceBomba + APARTA.alem && (ap.gases||0) >= (J.viatura.duplas ? 2 : APARTA.bombas));
+    if(!longe) ap.longeDesde = null; else if(ap.longeDesde == null) ap.longeDesde = J.t;
+    if((longe && J.t - ap.longeDesde >= 1.5) || J.t - ap.dispersaEm >= APARTA.teto) encerrarSeparada(J);
+  }
+  /* a distância, através da linha, entre os mais perto de cada lado */
+  function vaoEntreLados(J, mp){
+    const v = {mandante:[], visitante:[]};
+    for(const d of J.discos) if(d.vivo && !d.sumiu && !d.fugindo && !(d.derrubado > 0) && v[d.lado]) v[d.lado].push(((d.x - mp.x)*mp.nx + (d.y - mp.y)*mp.ny) * (d.lado === 'mandante' ? 1 : -1));
+    const perto = l => { const a = v[l].sort((x, y) => x - y); return a.length ? a[Math.floor((a.length-1)*0.2)] : 999; };   // (um ou outro preso num canto não segura a cena)
+    return perto('mandante') + perto('visitante');
+  }
+  function jogarGas(J, de, x, y){
+    /* (o braço arma, e a lata sai no meio do arremesso) */
+    const sai = J.t + 0.28;
+    J.gases.push({x, y, ox:de.x, oy:de.y, r:GAS.raio, nasce:sai, estoura:sai + GAS.pavio, ate:sai + GAS.pavio + GAS.dura, estourou:false});
+    de.arremesso = {t:0.55}; de.rumo = Math.atan2(x - de.x, y - de.y); J.cdGas = J.t + GAS.cd; J.gasJogados = (J.gasJogados || 0) + 1;
+  }
+  const apartaVale = () => !fugaPelaEntrada() && !D.semApartar;
+  /* =======================================================
+     A PM CHEGA DE DOIS EM DOIS (dono, 23/12/2026: "A mecânica da polícia
+     deve ser menos robotizada chegando dois policiais por vez, de alguma
+     borda do mapa, arremessando bomba pra controlar"). Nos três comandos
+     a guarnição não aparece mais inteira num ponto só: cada dupla entra
+     correndo por uma borda, para a uma distância de arremesso, um dos dois
+     joga o efeito moral na confusão, e aí os dois vão pro meio. A
+     separação (`J.aparta`) só começa quando a primeira bomba estoura.
+       `entre`: os segundos entre uma dupla e a seguinte; `joga`: a que
+       distância da briga ela para; `teto`: o máximo correndo; `perto`: o
+       caminho mínimo da borda até a briga (não brota em cima dela);
+       `corrida`: ela é chamada esse tanto antes, pra bomba cair na hora em que a viatura chegava */
+  const DUPLA = {entre:[1.6, 4.4], vel:118, joga:[150, 230], teto:18, perto:300, minimo:3, erro:22, corrida:6};
+  /* o campo de rota de quem empacou, dividido por quem vai pro mesmo canto (criar um por policial pesava) */
+  function voltaDaPM(J, x, y){
+    const q = A.pontoLivreMaisProximo(x, y, 12), L = J._voltasPM || (J._voltasPM = []);
+    let v = L.find(o => o.ver === J.versaoGrades && U.dist2(o.x, o.y, q.x, q.y) < 60*60);
+    if(!v){ v = {x:q.x, y:q.y, ver:J.versaoGrades, campo:A.criarCampo(q.x, q.y, A.celulasDeGrades(J.grades))}; L.push(v); if(L.length > 10) L.shift(); }
+    return {x:v.x, y:v.y, campo:v.campo, ate:J.t + 5};
+  }
+  function campoDaPM(J, G, c){
+    G.x = c.x; G.y = c.y; G.campoEm = J.t + 2.5;
+    G.campo = A.criarCampo(c.x, c.y, A.celulasDeGrades(J.grades));
+  }
+  /* as bordas por onde dá pra chegar na briga, com o tamanho do caminho */
+  function bordasDaPM(G, reserva){
+    const CEL = A.CEL, COLS = A.COLS, os = [];
+    const poe = l => { for(const s of l){
+      if(!s) continue;
+      const q = A.pontoLivreMaisProximo(s.x, s.y, 12), v = G.campo.dist && G.campo.dist[Math.floor(q.y/CEL)*COLS + Math.floor(q.x/CEL)];
+      if(v === undefined || v === Infinity || os.some(o => U.dist2(o.x, o.y, q.x, q.y) < 60*60)) continue;
+      os.push({x:q.x, y:q.y, longe:v*CEL});
+    } };
+    poe([].concat(D.tropaEm || [], A.fugas || []));
+    if(os.length < 2) poe([].concat(D.pmPostos || [], D.spawns || []));
+    if(!os.length) return [{x:reserva.x, y:reserva.y, longe:0}];
+    os.sort((a, b) => a.longe - b.longe);
+    const bons = os.filter(o => o.longe >= DUPLA.perto);
+    if(!bons.length) return os.slice(-1);
+    /* (a borda do outro lado do mundo deixava a dupla chegar com a briga acabada) */
+    const ate = Math.max(900, bons[0].longe*1.6);
+    return bons.filter(o => o.longe <= ate);
+  }
+  function chamarDuplas(J, v, quantas, c){
+    const G = v.duplas = {lista:[], faltam:quantas, total:quantas, proxEm:J.t, ultima:null};
+    campoDaPM(J, G, c);
+    G.bordas = v.rota ? [{x:v.x, y:v.y, longe:0}] : bordasDaPM(G, v);
+  }
+  function entraDupla(J, v, G){
+    /* nunca duas seguidas pela mesma borda, e de preferência por uma que ainda não foi usada */
+    let ops = G.bordas.filter(b => b !== G.ultima); if(!ops.length) ops = G.bordas;
+    const menos = Math.min(...ops.map(b => b.vezes||0)); ops = ops.filter(b => (b.vezes||0) === menos);
+    /* (a primeira vem por uma das duas mais perto: é ela que começa a separar) */
+    const b = ops[Math.floor(U.rng()*(G.lista.length ? ops.length : Math.min(2, ops.length)))]; b.vezes = (b.vezes||0) + 1; G.ultima = b;
+    const du = {fase:'vem', desde:J.t, joga:U.entre(DUPLA.joga[0], DUPLA.joga[1]), giro:U.entre(0, 7), n:U.entre(16, 36)*(G.lista.length % 2 ? 1 : -1), t:U.entre(-9, 9), torta:U.entre(-14, 14), pms:[]};
+    for(let i = 0; i < 2; i++){
+      const q = A.pontoLivreMaisProximo(b.x + U.entre(-14, 14), b.y + (i ? 16 : -16), 10), pm = new Policial(q);
+      pm.daViatura = true; pm.dupla = du; pm.ritmo = i ? U.entre(0.88, 0.95) : 1;
+      J.policiais.push(pm); du.pms.push(pm);
+    }
+    G.lista.push(du); G.faltam--; G.proxEm = J.t + U.entre(DUPLA.entre[0], DUPLA.entre[1]); v.pms = (v.pms||0) + 2;
+  }
+  /* onde a bomba da dupla cai: no bolo, se estão se pegando; separados, na frente de quem está mais em cima da linha */
+  function alvoDaDupla(J, G, de){
+    const ap = J.aparta, mp = ap && ap.meio;
+    if(mp && J.t - (J._contatoEm||-9) >= 2){
+      const fm = frenteDoLado(J, 'mandante', mp), fv = frenteDoLado(J, 'visitante', mp);
+      const perto = f => f ? Math.abs((f.x - mp.x)*mp.nx + (f.y - mp.y)*mp.ny) : 1e9;
+      const f = perto(fm) <= perto(fv) ? fm : fv, sg = f === fm ? 1 : -1;
+      return f && {x:f.x - sg*mp.nx*26, y:f.y - sg*mp.ny*26};
+    }
+    let alvo = null, nota = 0;
+    for(const d of J.discos){
+      if(!procurandoConflito(J, d) || U.dist(d.x, d.y, de.x, de.y) > GAS.alcance) continue;
+      let n = 0; for(const o of porPerto(J, d.x, d.y, GAS.raio)) if(procurandoConflito(J, o)) n++;
+      if(n > nota){ nota = n; alvo = d; }
+    }
+    return alvo || (U.dist(G.x, G.y, de.x, de.y) < GAS.alcance ? G : null);
+  }
+  function passoDuplas(J, v){
+    const G = v.duplas;
+    if(!G || J.fase !== 'ativo') return;
+    const correndo = J.debandou.mandante || J.debandou.visitante;
+    /* (com um lado já correndo, quem está na rua termina; ninguém mais entra) */
+    if(G.faltam > 0 && !correndo && J.t >= G.proxEm) entraDupla(J, v, G);
+    if(J.t >= G.campoEm && G.lista.some(d => d.fase === 'vem')){
+      const c = (J.aparta && J.aparta.meio) || centroDaBriga(J);
+      if(c && U.dist(c.x, c.y, G.x, G.y) > 80) campoDaPM(J, G, c); else G.campoEm = J.t + 0.5;
+    }
+    for(const du of G.lista){
+      if(du.fase === 'posto') continue;
+      const os = du.pms.filter(p => p.vivo && !(p.atordoado > 0));
+      if(!os.length) continue;
+      if(du.fase === 'vem'){
+        const p = os[0];
+        if(U.dist(p.x, p.y, G.x, G.y) > du.joga && J.t - du.desde < DUPLA.teto) continue;
+        du.fase = 'joga'; du.ate = J.t + 1.3;
+        const a = alvoDaDupla(J, G, p);
+        if(a) jogarGas(J, p, a.x + U.entre(-DUPLA.erro, DUPLA.erro), a.y + U.entre(-DUPLA.erro, DUPLA.erro));
+      } else if(J.t >= du.ate){
+        du.fase = 'posto'; for(const p of du.pms){ p.aparta = true; p.postoX = p.x; p.postoY = p.y; }
+        if(!J.aparta){ J.aparta = {desde:J.t, calmoDesde:J.t, meio:null}; v.noMeio = true; }
+        J._pmPensa = 0;
+      }
+    }
+  }
+  /* COM A PM NO MEIO, A MÃO FICA NO BOLSO: só bate quem acabou de apanhar
+     (legítima defesa) — e o bonde do jogador, se o presidente seguir
+     batendo (`J._liderHostil`: é ele quem decide se a briga continua).
+     Medido na praça, 50 × 55: sem isto os dois lados se afastavam trocando,
+     e caíam mais 13 nos dez segundos depois de a viatura chegar. */
+  /* (a trégua é dos dois lados ou de nenhum: enquanto o presidente bate, a
+     rival briga como sempre — senão ela ficaria parada apanhando) */
+  /* (nos três comandos o presidente é piloto automático: quem decide se a
+     briga continua é a ordem e o vão no cordão, não o soco dele) */
+  const tregua = J => !!J.aparta && (J.comandos || !J._liderHostil);
+  function maoNoBolso(J, d){
+    if(J.comandos ? !separado(J, d) : (!tregua(J) || d.lider)) return false;
+    /* (o revide puxava outro revide, e com muita gente a troca não acabava mais: com a linha no meio, só um em cada três segundos) */
+    if(J.comandos && J.t - J.aparta.desde > 3 && ((d._ord||0) + Math.floor(J.t)) % 3) return true;
+    return !(d.apanhou > 0);
+  }
+  /* =======================================================
+     A PM SEPARA DE VERDADE (dono, 23/11/2026: "A presença da polícia deve
+     separar de verdade as torcidas e uma ir pra cada lado, tentando
+     hostilidade ainda, se a policia der espaço, e arremessando bombas e
+     pedras de longe"). Nos três comandos, com a linha da PM no meio:
+       · os DOIS lados (o nosso também) recuam pro seu lado da linha e
+         ficam ali, de frente, provocando; os braços ficam na ponta
+         (`pontaBraco`) e seguem tacando pedra e bomba por cima da PM;
+       · quem PRESSIONA (o nosso em PRA CIMA; o deles quando está maior)
+         fica mais perto da linha e procura o VÃO: um trecho da linha sem
+         PM firme no posto — entre dois PMs longe um do outro, ou na ponta
+         da linha, se ali dá pra passar (`acharBrecha`). Achou, quem está
+         perto do vão passa por ele e a briga volta ali; quem está do
+         outro lado perto do vão se defende;
+       · passados `segura` segundos sem ninguém se pegar na mão, ela DISPERSA
+         (`dispersar`): afasta os dois com efeito moral, e quando o braço não
+         alcança mais a cena fecha: "a polícia separou", e quem sai por cima
+         é quem a barra diz (`balancaDaBriga`).
+     ======================================================= */
+  /* a frente de um lado: a média dos seus oito mais perto do centro do outro */
+  function frenteDoLado(J, lado, alvo){
+    const os = [];
+    for(const d of J.discos) if(d.vivo && !d.sumiu && !d.fugindo && d.lado === lado) os.push([U.dist2(d.x, d.y, alvo.x, alvo.y), d]);
+    if(!os.length) return null;
+    os.sort((a, b) => a[0] - b[0]);
+    const k = Math.min(8, os.length);
+    let x = 0, y = 0;
+    for(let i = 0; i < k; i++){ x += os[i][1].x; y += os[i][1].y; }
+    return {x:x/k, y:y/k};
+  }
+  function ladoDaLinha(J, d){
+    const mp = J.aparta && J.aparta.meio;
+    if(!mp) return 0;
+    return ((d.x - mp.x)*mp.nx + (d.y - mp.y)*mp.ny) * (d.lado === 'mandante' ? 1 : -1);
+  }
+  function naBrecha(J, d){
+    const ap = J.aparta, b = ap && ap.brecha;
+    /* quem já passou pro lado de lá está na briga, com ou sem vão */
+    /* (com a linha fechada ele volta pro lado dele: ficava lá brigando, e a PM quase nunca separava) */
+    if(ap && ap.meio && ladoDaLinha(J, d) < -14) return true;
+    /* e quem está com um desses em cima se defende: um só que atravessava ficava batendo no meio do bonde parado, ninguém o
+       derrubava, e cada soco dele zerava o relógio da PM — a briga não acabava (28/12/2026, 2 em 160 no Alfredo Jaconi) */
+    if(ap && ap.meio){
+      const o = d._vizinhos && d._vizinhos.perto;
+      if(o && o.vivo && ladoDaLinha(J, o) < -14 && U.dist2(d.x, d.y, o.x, o.y) < 70*70) return true;
+    }
+    if(!b || !ap.pressiona) return false;
+    if(ladoDaLinha(J, d) < -14) return true;
+    const q = U.dist2(d.x, d.y, b.x, b.y);
+    /* de quem pressiona, vão o presidente e a linha de frente (a
+       retaguarda e os braços ficam do lado de cá); do outro lado, quem
+       está perto do vão se defende */
+    if(ap.pressiona[d.lado]) return (d.lider || d.linha === 'frente') && q < 170*170;
+    return q < 140*140;
+  }
+  const separado = (J, d) => tregua(J) && !(J.comandos && naBrecha(J, d));
+  /* o caminho até o alvo cruza a linha da PM longe do vão? vai pelo vão */
+  function viaBrecha(J, d, ax, ay){
+    const ap = J.aparta, mp = ap && ap.meio, b = ap && ap.brecha;
+    if(!J.comandos || !mp || !b) return null;
+    const s0 = (d.x - mp.x)*mp.nx + (d.y - mp.y)*mp.ny, s1 = (ax - mp.x)*mp.nx + (ay - mp.y)*mp.ny;
+    if(s0*s1 > 0 || Math.abs(s0) < 14) return null;
+    const k = s0/(s0 - s1), cx = d.x + (ax - d.x)*k, cy = d.y + (ay - d.y)*k;
+    if(U.dist2(cx, cy, b.x, b.y) < 28*28) return null;
+    return [b.x, b.y];
+  }
+  /* quem está empurrando a linha: o nosso lado na ordem PRA CIMA; o deles
+     quando está bem maior (e não recuando) */
+  function pressionaLinha(J, lado){
+    if(lado === ladoDoJogador(J)) return J.comando === 'pracima';
+    if(recuando(J, lado)) return false;
+    const eles = dePe(J, lado), nos = dePe(J, OUTRO_LADO[lado]);
+    return eles >= 3 && eles >= nos*1.15;
+  }
+  /* O VÃO: na linha (as coordenadas ao longo dela), os PMs firmes no posto;
+     vão é onde dois vizinhos ficaram a mais de 52 px, ou a ponta da linha
+     quando ali é chão livre (a rua mais larga que o cordão). O vão que já
+     estava aberto continua sendo o mesmo enquanto existir, pra ninguém
+     ficar indo e voltando entre dois */
+  function acharBrecha(J, vivos){
+    const ap = J.aparta, mp = ap.meio, tx = -mp.ny, ty = mp.nx;
+    const ts = [];
+    for(const p of vivos){
+      if(!p.aparta || p.atordoado > 0 || p.caido) continue;
+      if(U.dist(p.x, p.y, p.postoX, p.postoY) > 30) continue;
+      ts.push((p.x - mp.x)*tx + (p.y - mp.y)*ty);
+    }
+    ts.sort((a, b) => a - b);
+    const cands = [];
+    if(!ts.length || ap.fase === 'dispersa') return null;
+    else {
+      for(let i = 1; i < ts.length; i++) if(ts[i] - ts[i-1] > (J.viatura.duplas ? 84 : 52)) cands.push((ts[i] + ts[i-1])/2);
+      /* (a linha vai de parede a parede: a ponta só é vão se a PM não deu pra fechar a rua) */
+      if(ap.larg && !ap.fechada){ if(ts[0] - ap.larg.de > 60) cands.push(ts[0] - 36); if(ap.larg.ate - ts[ts.length-1] > 60) cands.push(ts[ts.length - 1] + 36); }
+    }
+    const ok = [];
+    for(const t of cands){
+      if(Math.abs(t) > 280) continue;
+      const x = mp.x + tx*t, y = mp.y + ty*t;
+      if(!A.livrePara(x, y, A.raioMalha(8))) continue;
+      ok.push({x, y, t});
+    }
+    if(!ok.length) return null;
+    const v = ap.brecha;
+    if(v){ const mesma = ok.find(c => U.dist2(c.x, c.y, v.x, v.y) < 50*50); if(mesma) return {x:mesma.x, y:mesma.y, desde:v.desde}; }
+    ok.sort((a, b) => Math.abs(a.t) - Math.abs(b.t));
+    return {x:ok[0].x, y:ok[0].y, desde:J.t};
+  }
+  /* o vão é curto e raro: 4 s aberto, no máximo dois por briga, e a PM fecha por 8 (ficava aberto metade do tempo, e com 30 ou 40
+     de cada lado a briga seguia igual com a PM no meio) */
+  function vaoDaLinha(J, ap, vivos){
+    if(ap.brecha && J.t - ap.brecha.desde > 4){ ap.fechadoAte = J.t + 8; return null; }
+    if(J.t < (ap.fechadoAte||0) || (!ap.brecha && (ap.vaos||0) >= 2)) return null;
+    const antes = ap.brecha, b = acharBrecha(J, vivos);
+    if(b && antes) b.desde = antes.desde;
+    if(b && !antes) ap.vaos = (ap.vaos||0) + 1;
+    return b;
+  }
+  function encerrarSeparada(J){
+    if(J.fase !== 'ativo') return;
+    const eu = ladoDoJogador(J), s = balancaDaBriga(J);
+    const vence = s > 0.1 ? eu : s < -0.1 ? OUTRO_LADO[eu] : null;
+    J.fase = 'acabando';
+    /* (sem ninguém por cima é empate de verdade: o desempate por caídos dava "derrota" a quem tinha um a mais no chão — 23/12/2026) */
+    J.acabou = {lado:null, venceu: vence === 'mandante', empatou: !vence,
+                correram:false, apartada:true, separada:true, balanca:s,
+                tranquila: J.caidos.mandante + J.caidos.visitante === 0,
+                motivo: vence === eu ? _t('a polícia separou, e a gente saiu por cima')
+                      : vence ? _t('a polícia separou, e eles saíram por cima')
+                      : _t('a polícia separou a briga, sem ninguém por cima')};
+    aviso(J, _t('A polícia separou a briga'), '#5fa87d');
+    logar(J, J.acabou.motivo, 'pm');
+  }
+  /* A NOITE NÃO FICA PRESA (23/12/2026): dois minutos sem ninguém se encostar nem cair, com os dois lados em pé — um setor que
+     não chega no outro, dois bondes se olhando —, e a polícia manda todo mundo embora */
+  const PRESA = 120;
+  function conferirNoitePresa(J){
+    if(J.fase !== 'ativo' || !J.comandos || J.paz || J.furtiva || J.reuniao || J.entrando) return;
+    const k = J.caidos.mandante + J.caidos.visitante + '|' + (J._contatoEm || 0) + '|' + J.discos.reduce((n, d) => n + (d.vivo ? 1 : 0), 0);
+    if(k !== J._presaK){ J._presaK = k; J._presaEm = J.t; return; }
+    if(J.t - J._presaEm > PRESA) encerrarApartada(J);
+  }
+  function encerrarApartada(J){
+    if(J.fase !== 'ativo') return;
+    J.fase = 'acabando';
+    J.acabou = {lado:null, venceu: J.caidos.visitante > J.caidos.mandante, empatou: J.caidos.visitante === J.caidos.mandante, correram:false, apartada:true,
+                tranquila: J.caidos.mandante + J.caidos.visitante === 0,
+                motivo:_t('a polícia apartou a briga')};
+    aviso(J, _t('A polícia apartou a briga'), '#5fa87d');
+    logar(J, J.acabou.motivo, 'pm');
+  }
   function som(J, nome){ (J.sons = J.sons || []).push(nome); if(J.sons.length > 24) J.sons.shift(); }
   function tremerCamera(J, forca){ J.tremorCam = Math.max(J.tremorCam || 0, forca); }
   /* o meio da confusão: a média de quem está procurando conflito */
@@ -3623,11 +5954,17 @@ TO.diaJogo.combate = (function(){
     let f = Math.min(havia, 3);
     if(!vivos.length) f = 0;
     else if(J.rompido && J.t <= (J.cargaAte || 0)) f = 4;
-    else if(J.viatura && J.viatura.chegou && J.t <= J.viatura.ate) f = 4;
+    else if(J.viatura && J.viatura.chegou && !J.viatura.duplas && J.t <= J.viatura.ate && !J.aparta) f = 4;
     else {
       while(f < 3 && J.alerta >= PM_SOBE[f]) f++;
       while(f > 0 && J.alerta < PM_DESCE[f-1]) f--;
     }
+    /* NA BRIGA EM BLOCO DA RUA (22/12/2026) a dupla de ronda só apita e pede reforço: bomba e avanço, só com a briga
+       escalada (antes a bomba caía 5 s depois do choque). No estádio e nos arredores a PM já está em peso: segue como era */
+    if(f > 1 && f < 4 && emBloco(J) && !(J.viatura && J.viatura.chegou)) f = 1;
+    if(f > 1 && f < 4 && J.comandos && (J.aparta || J.viatura && J.viatura.duplas)) f = 1;      // (separando, o efeito moral é o da dispersão)
+    /* (o que a PM fez de verdade, pro jornal: o degrau mais alto) */
+    if(f > (J.pmFaseMax || 0)) J.pmFaseMax = f;
     if(f !== havia){
       J.pmFase = f;
       if(f > havia && f < 4){
@@ -3641,6 +5978,59 @@ TO.diaJogo.combate = (function(){
       J._pmPensa = J.t + 0.5;
       const c = centroDaBriga(J);
       J._nHostis = c ? c.n : 0;
+      if(J.aparta){
+        const ap = J.aparta;
+        /* (dispersando, o meio fica onde está: cada lado se afasta dele) */
+        const novo = ap.fase === 'dispersa' && ap.meio ? null : meioDaBriga(J);
+        if(novo && ap.meio && ap.formada && J.comandos){ novo.nx = ap.meio.nx; novo.ny = ap.meio.ny; }      // formada, a linha não gira mais
+        /* (o meio anda devagar: a linha não corre atrás de cada passo dos grupos) */
+        if(novo) ap.meio = ap.meio ? {x:ap.meio.x + (novo.x - ap.meio.x)*0.25, y:ap.meio.y + (novo.y - ap.meio.y)*0.25, nx:novo.nx, ny:novo.ny} : novo;
+        /* (nunca dentro de um muro: a linha inteira ia parar num ponto só) */
+        if(ap.meio && J.comandos && !A.livrePara(ap.meio.x, ap.meio.y, A.raioMalha(8))){ const q = A.pontoLivreMaisProximo(ap.meio.x, ap.meio.y, 8); ap.meio.x = q.x; ap.meio.y = q.y; }
+        if(ap.meio){
+          const os = vivos.filter(p => p.aparta);
+          if(J.comandos && J.viatura.duplas){
+            /* (as duplas espalhadas no meio, cada uma num passo diferente, e não mais um cordão reto) */
+            const ds = J.viatura.duplas.lista.filter(d => d.fase === 'posto' && d.pms.some(p => p.vivo)), k = ds.length;
+            const L = ap.larg = larguraDaLinha(ap.meio), larg = L.ate - L.de, passo = Math.min(APARTA.vao*2, larg/Math.max(1, k));
+            ap.fechada = passo*k >= larg - 1; const meioT = ap.fechada ? (L.de + L.ate)/2 : U.limitar(0, L.de + passo*k/2, L.ate - passo*k/2);
+            const tx = -ap.meio.ny, ty = ap.meio.nx, noT = d => (d.pms[0].x + d.pms[1].x)*tx + (d.pms[0].y + d.pms[1].y)*ty;
+            const sai = ap.fase === 'dispersa' ? 14 + ap.abre*0.6 : 0;
+            ds.sort((a, b) => noT(a) - noT(b)).forEach((d, i) => {
+              /* dispersando, cada dupla leva um lado */
+              const lado = i % 2 ? 1 : -1, t = meioT + (i - (k - 1)/2)*passo + d.t + Math.sin(J.t*0.4 + d.giro)*7;
+              const n = sai*lado + d.n*(sai ? 0.4 : 1) + Math.sin(J.t*0.31 + d.giro*2)*8;
+              d.pms.forEach((p, m) => {
+                const sm = m ? 1 : -1, tt = t + sm*Math.min(11, passo*0.3), nn = n + sm*d.torta;
+                const q = A.pontoLivreMaisProximo(ap.meio.x + tx*tt + ap.meio.nx*nn, ap.meio.y + ty*tt + ap.meio.ny*nn, p.r);
+                p.postoX = q.x; p.postoY = q.y;
+                /* de costas um pro outro, cada um de olho num bonde; dispersando, os dois pro lado que levam */
+                const olha = sai ? lado : sm; p.rumo = Math.atan2(ap.meio.nx*olha, ap.meio.ny*olha);
+              });
+            });
+          } else os.forEach((p, i) => {
+            const t = (i - (os.length - 1)/2) * 26;
+            const q = A.pontoLivreMaisProximo(ap.meio.x - ap.meio.ny*t, ap.meio.y + ap.meio.nx*t, p.r);
+            p.postoX = q.x; p.postoY = q.y;
+          });
+        }
+        { const pres = J.discos.find(d => d.lider && d.doJogador && d.vivo); J._liderHostil = !!(pres && pres.hostil > 0); }
+        /* (a calma só conta com a linha da PM formada no meio — ou 12 s
+           depois de ela chegar, se alguém ficou preso no caminho) */
+        const naLinha = vivos.filter(p => p.aparta), noPosto = naLinha.filter(p => U.dist(p.x, p.y, p.postoX, p.postoY) < 45).length;
+        const formada = ap.formada = ap.formada && J.comandos || J.t - ap.desde > 12 || noPosto > 0 && noPosto >= naLinha.length*(J.comandos ? 0.7 : 1) && (!J.viatura.duplas || naLinha.length >= Math.min(J.viatura.duplas.total, 3)*2);
+        if(J.comandos){
+          /* (os três comandos: a pedra por cima da PM não conta — o relógio
+             zera com a mão, e com a linha ainda se formando) */
+          ap.pressiona = {mandante:pressionaLinha(J, 'mandante'), visitante:pressionaLinha(J, 'visitante')};
+          ap.brecha = ap.meio && formada && (ap.pressiona.mandante || ap.pressiona.visitante) ? vaoDaLinha(J, ap, vivos) : null;
+          if(!formada || ap.quietoDesde == null) ap.quietoDesde = J.t;
+          ap.quietoDesde = Math.max(ap.quietoDesde, J._contatoEm || 0);
+          if(ap.meio && formada) dispersar(J, ap, vivos);
+        }
+        else if(J._nHostis > 0 || !formada) ap.calmoDesde = J.t;
+        else if(J.t - ap.calmoDesde >= APARTA.calma && !J.entrando) encerrarApartada(J);
+      }
       let px = 0, py = 0, n = 0;
       for(const p of vivos){ if(p.hpMax >= 380 || p.daViatura) continue; px += p.postoX; py += p.postoY; n++; }
       if(n && c){
@@ -3650,7 +6040,7 @@ TO.diaJogo.combate = (function(){
         let perto = 0;
         for(const d of J.discos) if(procurandoConflito(J, d) && U.dist(d.x, d.y, px, py) < 170) perto++;
         const acuada = !J.rompido && !J.tropaVeio && !(J.viatura && J.viatura.chegou) && perto >= 10 && perto >= n*5;
-        if(acuada && !J.pmAcuada){ aviso(J, _t('A PM fechou em bloco e pediu reforço'), '#5fa87d'); logar(J, _t('Em minoria, a PM fechou em bloco e pediu reforço.'), 'pm'); }
+        if(acuada && !J.pmAcuada){ J.pmAcuou = true; aviso(J, _t('A PM fechou em bloco e pediu reforço'), '#5fa87d'); logar(J, _t('Em minoria, a PM fechou em bloco e pediu reforço.'), 'pm'); }
         J.pmAcuada = acuada; J.pmBloco = {x:px, y:py};
       } else { J.pmDir = null; J.pmAcuada = false; }
     }
@@ -3676,9 +6066,7 @@ TO.diaJogo.combate = (function(){
       if(alvo){
         let de = vivos[0], md = 1e9;
         for(const p of vivos){ const q = U.dist(p.x, p.y, alvo.x, alvo.y); if(q < md){ md = q; de = p; } }
-        J.gases.push({x:alvo.x, y:alvo.y, ox:de.x, oy:de.y, r:GAS.raio, nasce:J.t, estoura:J.t + GAS.pavio,
-                      ate:J.t + GAS.pavio + GAS.dura, estourou:false});
-        de.golpe = 0.3; J.cdGas = J.t + GAS.cd;
+        jogarGas(J, de, alvo.x, alvo.y);
       } else J.cdGas = J.t + 1;
     }
     for(const g of J.gases){
@@ -3723,9 +6111,11 @@ TO.diaJogo.combate = (function(){
     }
     /* ---- a viatura: o relógio da briga ---- */
     const caidos = J.caidos.mandante + J.caidos.visitante;
-    if(!J.viatura && !J.paz && (f >= 1 || caidos >= 1))
-      J.viatura = {chamadaEm:J.t, chegaEm:J.t + U.entre(VIATURA.de, VIATURA.ate), chegou:false, avisou:false};
+    /* (no gatilho antigo ficam as cenas sem os três comandos) */
+    if(!J.viatura && !J.paz && !J.festaAniv && !J.semPM && (J.comandos ? brigaEscalou(J) : f >= 1 || caidos >= 1))
+      J.viatura = {chamadaEm:J.t, chegaEm:J.t + (J.comandos ? U.entre(CHAMA_PM.de, CHAMA_PM.ate) - (apartaVale() ? DUPLA.corrida : 0) : U.entre(VIATURA.de, VIATURA.ate)), chegou:false, avisou:false};
     const v = J.viatura;
+    if(v && v.duplas) passoDuplas(J, v);
     if(v && !v.chegou){
       if(!v.avisou && v.chegaEm - J.t <= 10){ v.avisou = true; aviso(J, D.semRecuoPM ? _t('O reforço da PM está chegando') : _t('Sirene: a viatura está chegando'), '#e0b040'); logar(J, _t('Dá pra ouvir a sirene: a viatura está chegando.'), 'pm'); som(J, 'sirene'); }
       /* A VIATURA VEM PELA RUA E PARA PERTO DA BRIGA (16/11/2026, o dono na
@@ -3770,14 +6160,36 @@ TO.diaJogo.combate = (function(){
         v.andando = false;
         /* dentro do setor não entra carro: é o reforço a pé */
         v.aPe = !!D.semRecuoPM;
-        for(let i = 0; i < VIATURA.pms; i++){
-          const pm = new Policial({x:v.x, y:v.y});
-          const q = A.pontoLivreMaisProximo(v.x + U.entre(-40, 40), v.y + U.entre(-40, 40), 10);
-          pm.x = q.x; pm.y = q.y; pm.carga = true; pm.daViatura = true;
-          J.policiais.push(pm);
+        /* (pra apartar vem mais gente quanto maior a briga: de 3 a 8) */
+        const aparta = apartaVale();
+        let dePeAgora = 0;
+        for(const d of J.discos) if(d.vivo && !d.fugindo && !d.entrou) dePeAgora++;
+        /* (nos três comandos, os que fecham a passagem: um a cada `vao` px da largura) */
+        const mb = aparta && J.comandos ? meioDaBriga(J) : null, lb = mb && larguraDaLinha(mb);
+        const nPms = aparta ? U.limitar(Math.max(APARTA.pmsMin + Math.round(dePeAgora/APARTA.porPm), lb ? Math.ceil((lb.ate - lb.de)/APARTA.vao) : 0), APARTA.pmsMin, APARTA.pmsMax) : VIATURA.pms;
+        const emDuplas = aparta && J.comandos;
+        if(emDuplas){
+          /* (sem a rota do carro, a viatura fica fora da cena: ela brotava parada na boca da rua) */
+          v.semCarro = !v.rota; v.pms = 0; v.noMeio = false;
+          chamarDuplas(J, v, Math.max(DUPLA.minimo, Math.ceil(nPms/2)), mb || c);
+        } else {
+          for(let i = 0; i < nPms; i++){
+            const pm = new Policial({x:v.x, y:v.y});
+            const q = A.pontoLivreMaisProximo(v.x + U.entre(-40, 40), v.y + U.entre(-40, 40), 10);
+            pm.x = q.x; pm.y = q.y; pm.carga = !aparta; pm.aparta = aparta; pm.daViatura = true;
+            J.policiais.push(pm);
+          }
+          if(aparta){ J.aparta = {desde:J.t, calmoDesde:J.t, meio:null}; J._pmPensa = 0; }
+          v.pms = nPms; v.noMeio = aparta;
         }
-        J.alerta = Math.max(J.alerta, 85);
-        aviso(J, v.aPe ? _t('O reforço da PM entrou') : _t('A viatura chegou'), '#5fa87d'); som(J, 'sirene');
+        J.alerta = Math.max(J.alerta, aparta ? 60 : 85);
+        aviso(J, emDuplas ? _t('A PM chegou jogando bomba')
+                        : aparta ? (v.aPe ? _t('O reforço da PM entrou pra apartar') : _t('A viatura chegou pra apartar'))
+                        : v.aPe ? _t('O reforço da PM entrou') : _t('A viatura chegou'), '#5fa87d'); som(J, 'sirene');
+        if(emDuplas) logar(J, _t('A PM chegou: os policiais entram de dois em dois, cada dupla por um lado, jogando efeito moral.'), 'pm');
+        else if(aparta) logar(J, v.aPe ? _t('O reforço da PM entrou no setor: {n} PMs no meio, apartando os dois lados.', {n:nPms})
+                                  : _t('A viatura chegou: {n} PMs desceram e ficaram no meio, apartando os dois lados.', {n:nPms}), 'pm');
+        else
         logar(J, v.aPe ? _t('O reforço da PM entrou no setor: {n} PMs dispersando os dois lados.', {n:VIATURA.pms})
                        : _t('A viatura chegou: {n} PMs desceram dispersando os dois lados.', {n:VIATURA.pms}), 'pm');
       }
@@ -3957,7 +6369,7 @@ TO.diaJogo.combate = (function(){
     J.fracPM=frac;
     if(frac>0.35&&!J.recuando){
       J.sobPressao+=dt;
-      if(!J.avisouPM&&J.sobPressao>1.2){
+      if(!J.avisouPM&&J.sobPressao>1.2&&!(J.aparta&&J.comandos)){      // (separando, ela está mesmo encostada)
         J.avisouPM=true;
         aviso(J,_t('PM em cima do seu bonde'),'#5fa87d');
         logar(J,_t('A PM encostou no seu pessoal. R pra recuar.'),'pm');
@@ -3979,6 +6391,19 @@ TO.diaJogo.combate = (function(){
        0×0 (medido: 0 caídos em 17 s, 8 corridas). Lá a PM continua
        carregando e prendendo; o que ela não faz é cancelar a briga. */
     if(D.semRecuoPM) return;
+    /* COM A PM SEPARANDO, O RIVAL NÃO RECUA SOZINHO (dono, 23/11/2026: "faz
+       o rival não recuar sozinho quando a PM separa"). Nos três comandos,
+       com a linha no meio, quem afasta cada lado é a PM: o rival fica no
+       lado dele da linha, provocando e tacando pedra, em vez de voltar pro
+       ponto de onde veio — e o recuo que já estava correndo quando ela
+       chegou é cancelado. Correr por baixas (a debandada) continua valendo */
+    if(J.comandos && J.aparta){
+      if(J.recuoVisitante){ J.recuoVisitante = false; logar(J, _t('Com a PM no meio, os visitantes ficaram do lado deles.'), 'pm'); }
+      return;
+    }
+    /* NEM DA DUPLA DE RONDA, NA BRIGA EM BLOCO DA RUA (22/12/2026): só o rival virava as costas, 9 s ou mais, apanhando de
+       graça; onde a ronda ficava perto (rua) a gente ganhava parado, e onde ficava longe (praça) perdia */
+    if(J.comandos && emBloco(J)){ J.recuoVisitante = false; return; }
     if(!J.recuoVisitante && J.alerta>78 && sob>0.22){
       J.recuoVisitante=true; J.recuoVisitanteAte=J.t+9;
       logar(J,_t('Os visitantes recuaram.'),'pm');
@@ -3994,7 +6419,7 @@ TO.diaJogo.combate = (function(){
       p.t+=dt;
       if(p.parada===null){
         p.x+=p.vx*dt; p.y+=p.vy*dt;
-        const bateu = p.t>0.07 && p.t<p.dur && !A.caminhavel(p.x,p.y);
+        const bateu = !p.alto && p.t>0.07 && p.t<p.dur && !A.caminhavel(p.x,p.y);
         if(bateu && p.tipo==='pedra'){p.morto=true;continue;}
         if(!bateu && p.t<p.dur) continue;
         if(p.tipo==='bomba'){
@@ -4007,20 +6432,29 @@ TO.diaJogo.combate = (function(){
 
       const alvos=J.discos.filter(d=>d.vivo&&inimigos(p.lado,d.lado));
       if(p.tipo==='pedra'){
+        if(p.vidro){ som(J,'pedra'); continue; }
         for(const d of alvos) if(U.dist(d.x,d.y,p.x,p.y)<32){
-          d.hp-=22*P.dano; d.tremor=5; d.apanhou=0.4; d.linha='frente'; atacado(J,d); som(J,'pedra');
+          d.hp-=(p.alto ? DESCE.dano : 22)*P.dano; d.tremor=5; d.apanhou=0.4; d.linha='frente'; atacado(J,d); som(J,'pedra');
           if(J.t - d.frenteEm > 0.4) d.viraPara = Math.atan2(p.x-d.x, p.y-d.y);
           if(d.hp<=0) derrubar(J,d); break;
         }
-        for(const g of J.grades) if(g.hp>0&&g.tipo!=='fila'&&U.dist(g.x,g.y,p.x,p.y)<26){g.hp-=30;g.tremor=4;break;}
+        if(J.furtiva) J.barulho += 30;
+        for(const g of J.grades) if(g.hp>0&&g.tipo!=='fila'&&U.dist(g.x,g.y,p.x,p.y)<26){g.hp-=30;g.tremor=4;
+          /* (a porta da sede que cai na pedra abre o caminho na hora) */
+          if(g.porta && g.hp<=0){ g.hp=0; J.versaoGrades++; logar(J,_t('Arrombaram a porta: {nome}.', {nome:g.nome||''}),'pm'); }
+          break;}
       } else {
         p.explosao=0; som(J,'bomba'); tremerCamera(J,1);
+        /* OS DOIS CÍRCULOS (dono, 22/12/2026: "a bomba deve dar bastante dano mesmo [...] dois diâmetros de dano, sendo que
+           o central dá mais"): no miolo a pancada é forte e a pessoa fica tonta; em volta, até o raio, machuca menos */
         for(const d of alvos){
           const dist=U.dist(d.x,d.y,p.x,p.y);
           if(dist<RAIO_BOMBA){
-            d.hp-=(58-dist*0.4)*P.dano; d.atordoado=1.1; d.tremor=6; d.apanhou=0.5; d.linha='frente'; atacado(J,d);
-            const a=Math.atan2(d.y-p.y,d.x-p.x);
-            d.vx=Math.cos(a)*150; d.vy=Math.sin(a)*150;
+            const meio = dist < MIOLO_BOMBA;
+            d.hp-=(meio ? 95 - dist*0.45 : 34 - (dist-MIOLO_BOMBA)*0.25)*P.dano;
+            d.atordoado = Math.max(d.atordoado||0, meio ? 1.1 : 0.6); d.tremor=6; d.apanhou=0.5; if(meio || !J._viva) d.linha='frente'; atacado(J,d);
+            const a=Math.atan2(d.y-p.y,d.x-p.x), k = meio ? 150 : 90;
+            d.vx=Math.cos(a)*k; d.vy=Math.sin(a)*k;
             if(d.hp<=0) derrubar(J,d);
           }
         }
@@ -4029,10 +6463,15 @@ TO.diaJogo.combate = (function(){
           const dist=U.dist(g.x,g.y,p.x,p.y);
           if(g.hp>0&&dist<RAIO_BOMBA){
             g.hp-=110-dist*0.6; g.tremor=5;
-            if(g.hp<=0){g.hp=0; J.versaoGrades++; J.alerta=Math.min(100,J.alerta+13); romperCordao(J);}
+            /* a porta de sala não aguenta bomba do lado dela */
+            if(g.porta && dist<RAIO_BOMBA*0.75) g.hp=0;
+            if(g.hp<=0){g.hp=0; J.versaoGrades++;
+              if(g.porta) logar(J,_t('A bomba arrancou a porta: {nome}.', {nome:g.nome||''}),'pm');
+              else { J.alerta=Math.min(100,J.alerta+13); romperCordao(J); }}
           }
         }
         J.alerta=Math.min(100,J.alerta+16);
+        if(J.furtiva) J.barulho += 150;
       }
     }
     for(const p of J.projeteis) if(p.morto&&p.explosao!==undefined) p.explosao+=dt;
@@ -4078,6 +6517,7 @@ TO.diaJogo.combate = (function(){
      por algumas dezenas por disco. */
   const VIZ_SEP=[[1,0],[-1,1],[0,1],[1,1]];
   let _baldes=[], _bCol=0, _bLin=0, _bCel=0;
+  const _usados=[];
   function baldesDeSeparacao(t, raioMax){
     const cel=Math.max(16, raioMax*2+2);
     const nc=Math.ceil(D.largura/cel)+1, nr=Math.ceil(D.altura/cel)+1;
@@ -4085,11 +6525,17 @@ TO.diaJogo.combate = (function(){
       _bCel=cel; _bCol=nc; _bLin=nr;
       _baldes=new Array(nc*nr);
       for(let i=0;i<_baldes.length;i++) _baldes[i]=[];
-    } else for(let i=0;i<_baldes.length;i++) _baldes[i].length=0;
+      _usados.length=0;
+    } else for(const i of _usados) _baldes[i].length=0;
+    /* (só os baldes com gente: num mapa de estádio são dezenas de milhares, e varrer todos era um terço do tempo do quadro) */
+    _usados.length=0;
     for(const d of t){
       const c=U.limitar((d.x/cel)|0,0,nc-1), r=U.limitar((d.y/cel)|0,0,nr-1);
-      _baldes[r*nc+c].push(d);
+      const b=_baldes[r*nc+c];
+      if(!b.length) _usados.push(r*nc+c);
+      b.push(d);
     }
+    _usados.sort((a,b)=>a-b);   // a mesma ordem de antes: linha a linha
     return _baldes;
   }
 
@@ -4098,9 +6544,8 @@ TO.diaJogo.combate = (function(){
     for(const d of t){ d._edx=0; d._edy=0; }
     const baldes=baldesDeSeparacao(t, J._raioMax||8);
     const nc=_bCol, nr=_bLin;
-    for(let r=0;r<nr;r++) for(let c=0;c<nc;c++){
-      const aqui=baldes[r*nc+c];
-      if(!aqui.length) continue;
+    for(const u of _usados){
+      const r=(u/nc)|0, c=u-r*nc, aqui=baldes[u];
       for(let i=0;i<aqui.length;i++){
         const a=aqui[i];
         for(let j=i+1;j<aqui.length;j++) resolverPar(a, aqui[j]);
@@ -4116,6 +6561,7 @@ TO.diaJogo.combate = (function(){
        está só de passagem — desviar dela é o que faz o posto importar */
     const pms=J.policiais.filter(p=>p.vivo);
     for(const a of t) for(const p of pms){
+      if(a._furaPM > J.t && a.fugindo) break;         // o fugitivo cercado passa pela linha
       const dx=a.x-p.x, dy=a.y-p.y, min=a.r+p.r;
       const q2=dx*dx+dy*dy;
       if(q2 >= (min-FOLGA)*(min-FOLGA)) continue;     // longe: nem raiz
@@ -4205,6 +6651,7 @@ TO.diaJogo.combate = (function(){
   function checarDebandada(J){
     const meuLado = ladoDoJogador(J);
     const pe = {mandante:dePe(J,'mandante'), visitante:dePe(J,'visitante')};
+    pe[meuLado] -= J.discos.filter(d=>d.tocaia && d.vivo).length;      // (eles não contam quem está escondido)
     for(const lado of ['mandante','visitante']){
       if(J.debandou[lado]) continue;
       const total=J.total[lado], caidos=J.caidos[lado];
@@ -4317,6 +6764,7 @@ TO.diaJogo.combate = (function(){
     J.debandouPor[meu] = 'ordem';
     (J.correuEm=J.correuEm||{})[meu]=J.correuEm[meu]??J.t;
     J.fugaOrdenada = true;
+    if(J.comandos) J.comando = 'corre';
     /* recuo ligado junto da fuga só atrapalha: são duas ordens de andar
        pra trás no mesmo bonde, e a fuga é a que vale */
     J.recuando = false;
@@ -4389,17 +6837,31 @@ TO.diaJogo.combate = (function(){
     if(J.t < (J.cdBraco._varredura||0)) return;
     J.cdBraco._varredura = J.t + 0.15;   // seis olhadas por segundo bastam
 
+    /* OS NOSSOS BRAÇOS TAMBÉM (os três comandos, 23/11/2026): sem o líder
+       no teclado não há quem jogue a pedra nossa — o nosso bonde ganhou
+       braços (`repartirLinhas`) e eles jogam pela mesma régua da IA, com
+       as bombas que a gente levou. Em PRA CIMA e em SEGURA; correndo, não.
+       E com a PM no meio a pedra segue voando por cima dela: é a
+       hostilidade de longe que sobra a quem foi separado. */
+    const nosso = OUTRO_LADO[ladoIA];
+    const lados = comandosAtivos(J) && !emFuga(J) ? [ladoIA, nosso] : [ladoIA];
+    if(J.cdBraco[nosso] == null) J.cdBraco[nosso] = J.t + 6;
+    for(const lado of lados){
+    const daIA = lado === ladoIA;
     let alvos=null;
     for(const b of J.discos){
-      if(b.lado!==ladoIA || !b.arremessador || !b.vivo || b.fugindo || b.fugaBomba) continue;
+      if(b.lado!==lado || !b.arremessador || !b.vivo || b.fugindo || b.fugaBomba || b.tocaia || b.firma || (J.descida && !J.descida.livre)) continue;
       if(b.atordoado>0 || b.derrubado>0 || J.t < (b.cdBracoAte||0)) continue;
       if(!agressivo(J,b)) continue;
+      /* (com a PM no meio ninguém joga pedra nem bomba de longe — menos
+         nos três comandos, em que a pedra por cima da linha é o que sobra) */
+      if(!J.comandos && maoNoBolso(J,b)) continue;
       if(b.guarda && !J.acordou) continue;
       /* já está no contato: usa a mão, não a pedra */
       if(b.linha==='frente' && inimigoAlcancavel(J,b,40)) continue;
       if(!alvos){
-        alvos=J.discos.filter(d=>d.vivo && inimigos(ladoIA,d.lado) && !d.fugindo);
-        if(!alvos.length) return;
+        alvos=J.discos.filter(d=>d.vivo && inimigos(lado,d.lado) && !d.fugindo && !d.tocaia);
+        if(!alvos.length) break;
       }
 
       /* bomba automática é só da IA: a nossa bomba é decisão do
@@ -4407,7 +6869,12 @@ TO.diaJogo.combate = (function(){
          juntos no raio — e nunca em cima do próprio pé. Uma por vez
          por lado: `cdBraco[lado]` é o intervalo entre bombas do lado. */
       let melhor=null, maior=0;
-      if(J.bombasRival>0 && J.t >= (J.cdBraco[ladoIA]||0)) for(const a of alvos){
+      /* (na sede, a bomba deles é pra porta: `bombaNaPorta`) */
+      /* (a bomba nossa é do jogador, no botão: o nosso braço só taca pedra — O JOYSTICK DE VOLTA, 13/12/2026) */
+      /* BOMBA PUXA BOMBA (22/12/2026): na briga em bloco o rival joga a primeira quando quer, e depois uma por uma: a
+         segunda dele só depois da nossa segunda. Cada bomba sem resposta valia uns 40 pontos de chance, e quem guardava as suas perdia por isso */
+      const paiol = !daIA || (J._viva && J.armas[lado].bomba >= Math.max(1, J.armas[nosso].bomba)) ? 0 : J.bombasRival;
+      if(paiol>0 && !D.bombaSoNaPorta && J.t >= (J.cdBraco[lado]||0)) for(const a of alvos){
         const da=U.dist(b.x,b.y,a.x,a.y);
         if(da > P.alcanceBomba*0.6 || da < RAIO_BOMBA*0.8) continue;
         if(!A.livre(b.x,b.y,a.x,a.y)) continue;
@@ -4429,9 +6896,10 @@ TO.diaJogo.combate = (function(){
 
       /* mira torta: ele erra mais que o jogador, e erro de bomba é o
          que impede que um único braço decida a briga sozinho */
-      const erro = tipo==='bomba' ? 34 : 22;
+      /* (na briga em bloco a bomba deles sai mais torta: com o miolo forte, a mira de 34 px acertava o meio do bonde sempre) */
+      const erro = tipo==='bomba' ? (J._viva ? 62 : 34) : 22;
       const ax = alvo.x + U.entre(-erro,erro), ay = alvo.y + U.entre(-erro,erro);
-      if(tipo==='bomba'){ J.bombasRival--; J.cdBraco[ladoIA] = J.t + P.cdBomba*1.5; }
+      if(tipo==='bomba'){ if(daIA) J.bombasRival--; else J.bombas--; J.cdBraco[lado] = J.t + P.cdBomba*1.5; }
       /* cada braço tem a cadência dele, bem mais lenta que a do jogador:
          com três tacando, o lado da IA soma uma pedra a cada 2,5 s.
          Medido na bancada: com 2,4–3,6× eram 20 pedras por briga contra
@@ -4444,9 +6912,72 @@ TO.diaJogo.combate = (function(){
       J.projeteis.push(new Projetil(b.x,b.y,ax,ay,tipo,b.lado));
       if(tipo==='bomba'){
         J.alerta=Math.min(100,J.alerta+10);
-        logar(J,_t('Bomba deles.'),'a');
+        logar(J,daIA ? _t('Bomba deles.') : _t('Bomba nossa.'),daIA ? 'a' : 'r');
       }
     }
+    }
+  }
+  /* O CAMINHO ATÉ A PORTA FECHADA (a sede, 23/11/2026). Sem rota até o
+     destino, quem está na sede vai à porta que fica no caminho: de cada
+     porta de pé, o ponto da frente do lado de cá (o que o campo dele
+     alcança) e o de lá; a escolhida é a de menor caminho até a frente
+     mais o caminho do lado de lá até o destino (com as portas abertas). Até a frente segue o campo;
+     colado nela, vai reto na folha (e bate) */
+  function rumoAtePorta(J, d, alvo){
+    let melhor=null, mc=Infinity;
+    /* o campo até o destino como se toda porta estivesse aberta (um por destino) */
+    const kz=Math.round(alvo.x)+':'+Math.round(alvo.y), cs=(J._semPortas=J._semPortas||{});
+    const semPortas=cs[kz] || (cs[kz]=A.criarCampo(alvo.x, alvo.y, null));
+    for(const g of J.grades){
+      if(g.hp<=0 || !g.porta) continue;
+      const nx=-g.uy, ny=g.ux, off=g.esp+14;
+      for(const sg of [1,-1]){
+        const fx=g.x+nx*off*sg, fy=g.y+ny*off*sg;
+        const c=A.campoDoPonto('porta:'+g.grade+':'+sg, fx, fy, J.grades, J.versaoGrades);
+        const i=Math.floor(d.y/A.CEL)*A.COLS+Math.floor(d.x/A.CEL);
+        const dc=c.dist ? c.dist[i] : Infinity;
+        if(!(dc<Infinity)) continue;
+        /* (do lado de lá até o destino, pelo caminho com as portas abertas) */
+        const lx=g.x-nx*off*sg, ly=g.y-ny*off*sg;
+        const dl=semPortas.dist[Math.floor(ly/A.CEL)*A.COLS+Math.floor(lx/A.CEL)];
+        const custo=dc*A.CEL + (dl<Infinity ? dl*A.CEL : 4*U.dist(lx, ly, alvo.x, alvo.y));
+        if(custo<mc){ mc=custo; melhor={g, c, fx, fy}; }
+      }
+    }
+    if(!melhor) return null;
+    const {g, c, fx, fy}=melhor;
+    if(U.dist(d.x,d.y,fx,fy) > 18){
+      const p=c.passo(d.x,d.y);
+      if(!p.semRota && (p.dx||p.dy)) return {dx:p.dx, dy:p.dy};
+    }
+    const gx=g.x-d.x, gy=g.y-d.y, gd=hyp(gx,gy)||1;
+    return {dx:gx/gd, dy:gy/gd};
+  }
+  /* A BOMBA NA PORTA (a sede, 23/11/2026): o lado da IA, depois de uns
+     segundos de pancada numa porta de sala, manda uma bomba nela se ainda
+     tem no paiol. Joga quem está de 60 a 170 px da porta e a vê; sem
+     ninguém nessa distância, segue na mão */
+  function bombaNaPorta(J, g, a, dt){
+    const ladoIA = (J.ladoNosso||'mandante')==='mandante' ? 'visitante' : 'mandante';
+    if(a.lado!==ladoIA || J.semArmas || !(J.bombasRival>0)) return;
+    g.apanhando=(g.apanhando||0)+dt;
+    if(g.apanhando<2.5 || J.t<(J.cdBraco[ladoIA]||0)) return;
+    let quem=null, md=1e9;
+    for(const b of J.discos){
+      if(b.lado!==ladoIA || !b.vivo || b.fugindo || b.atordoado>0 || b.derrubado>0) continue;
+      const dd=U.dist(b.x,b.y,g.x,g.y);
+      if(dd<60 || dd>170 || !A.livre(b.x,b.y,g.x,g.y)) continue;
+      if(Math.abs(dd-110)<md){ md=Math.abs(dd-110); quem=b; }
+    }
+    if(!quem) return;
+    g.apanhando=0;
+    J.bombasRival--; J.cdBraco[ladoIA]=J.t+P.cdBomba*1.5;
+    quem.cdBracoAte=J.t+P.cdBomba*2.2; quem.hostil=4.0; quem.arremesso={t:0.55, tipo:'bomba'};
+    quem.viraPara=rumoPara(quem, g);
+    J.armas[quem.lado].bomba++;
+    J.projeteis.push(new Projetil(quem.x,quem.y,g.x,g.y,'bomba',quem.lado));
+    J.alerta=Math.min(100,J.alerta+10);
+    logar(J,_t('Bomba deles na porta.'),'a');
   }
   function alternarRecuo(J){
     if(J.fase!=='ativo'||emFuga(J)) return;
@@ -4487,7 +7018,7 @@ TO.diaJogo.combate = (function(){
     const tx=d.tremor?(Math.random()-0.5)*d.tremor*0.3:0;
     const ty=d.tremor?(Math.random()-0.5)*d.tremor*0.3:0;
     const x=d.x+tx, y=d.y+ty;
-    if(!d.vivo){
+    if(!d.vivo && !d.naArquibancada){
       if(d.entrou) return;
       c.globalAlpha=d.preso?.5:.33;
       c.fillStyle='#000'; c.beginPath(); c.ellipse(x,y,d.r,d.r*.6,0,0,7); c.fill();
@@ -4593,6 +7124,7 @@ TO.diaJogo.combate = (function(){
       c.strokeStyle=`rgba(226,80,40,${0.3+0.4*k})`;
       c.beginPath(); c.arc(p.x,p.y,RAIO_BOMBA,0,7); c.stroke(); c.setLineDash([]);
       c.fillStyle=`rgba(226,80,40,${0.05+0.08*k})`; c.fill();
+      c.beginPath(); c.arc(p.x,p.y,MIOLO_BOMBA,0,7); c.fillStyle=`rgba(226,40,30,${0.12+0.16*k})`; c.fill();
       c.fillStyle='rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(p.x,p.y+3,6,3,0,0,7); c.fill();
       c.fillStyle='#c8562f'; c.beginPath(); c.arc(p.x,p.y-2,7,0,7); c.fill();
       if(Math.sin(p.t*(30+k*70))>0){
@@ -4633,11 +7165,30 @@ TO.diaJogo.combate = (function(){
      meio a meio; no estádio, faixa E bandeira lado a lado — e TODO
      setor de toda torcida presente estende as suas. */
   const CHANCE_BANDEIRA = {bar:0.7, praca:0.5, casa:0.5};
+  /* A CENA DA FOTO QUE A CENA 3D FAZ (conserto de 29/09/2026, a varredura
+     2D × 3D): a faixa olhava só o id da cena, e as cenas do jogo 3D têm o
+     id delas ('caminhada@3d', 'invasao@3d') — a briga da concentração e a
+     invasão da arquibancada ficavam sem faixa, e ninguém tomava nem
+     perdia faixa nelas. O `base` da cena 3D diz qual cena da foto ela faz
+     ('praca' na concentração, 'estadio' na invasão; 'rua' na pista, que
+     no jogo de feed também não tem faixa) */
+  function cenaDaFaixa(){
+    const id = D.id || '', b = D.base || '';
+    if(/^estadio-/.test(id) || b === 'estadio') return 'estadio';
+    if(/^bar(@|$)/.test(id) || b === 'bar') return 'bar';
+    if(/^casa-piscina/.test(id)) return 'casa';
+    if(CENAS_FAIXA.test(id) || b === 'praca') return 'praca';
+    return null;
+  }
   function montarFaixas(J, cfg){
-    if(!cfg || !D.id || !CENAS_FAIXA.test(D.id)) return [];
+    const cena = cenaDaFaixa();
+    if(!cfg || !cena) return [];
+    /* (a cena 3D diz onde a faixa pendura; a que não diz — a invasão pelo
+       corredor, debaixo da arquibancada — não tem onde estender) */
+    if(D.tres && !(D.faixas && Object.keys(D.faixas).length)) return [];
     const PAT = TO.patrimonio, E = TO.estado && TO.estado.E;
     if(!PAT || !E) return [];
-    const estadio = /^estadio-/.test(D.id);
+    const estadio = cena === 'estadio';
     const fora = [];
     if(estadio){
       /* um par por SETOR: cada bonde com torcida conhecida estende */
@@ -4657,6 +7208,7 @@ TO.diaJogo.combate = (function(){
         if(fx) fora.push(fx);
         if(bd) fora.push(bd);
       }
+      estenderNoAlambrado(fora);
       /* a de quem defende primeiro (a ponte e os testes olham J.faixa) */
       const def = cfg.faixaDefensor === 'eles' ? OUTRO_LADO[meu] : meu;
       fora.sort((x,y)=>(x.lado===def?0:1)-(y.lado===def?0:1) || (x.tipo==='faixa'?0:1)-(y.tipo==='faixa'?0:1));
@@ -4679,7 +7231,8 @@ TO.diaJogo.combate = (function(){
       const lado = q === 'nos' ? meu : outro;
       const id = q === 'nos' ? E.torcida.id : cfg.rivalId;
       if(!id) continue;
-      const chave = D.id === 'bar' ? 'bar' : D.id === 'casa-piscina' ? 'casa' : 'praca';
+      /* (o bar do jogo 3D é 'bar@3d', no bar de verdade do mapa: a mesma chance da foto) */
+      const chave = cena === 'bar' ? 'bar' : cena === 'casa' ? 'casa' : 'praca';
       const querBandeira = U.rng() < (CHANCE_BANDEIRA[chave] || 0);
       const ordemTipos = querBandeira ? ['bandeira','faixa'] : ['faixa','bandeira'];
       for(const tipo of ordemTipos){
@@ -4688,6 +7241,202 @@ TO.diaJogo.combate = (function(){
       }
     }
     return fora;
+  }
+  /* A FAIXA PREENCHE O ALAMBRADO (dono, 28/12/2026: "que as faixas preencham os espaços da forma que está disposto na imagem de referência"):
+     as artes são as de sempre; em volta da faixa principal (a que se toma), as outras da torcida vão emendadas uma na outra, da mesma altura, até
+     a torcida encher a parte dela do setor. `F.linha` são essas: só desenho, e saem do alambrado junto com a principal. */
+  function encherOSetor(g, Fr){
+    const PAT = TO.patrimonio, EMENDA = 3, BEIRA = 6;
+    if(!PAT || !PAT.imagemDaFaixaObj) return false;
+    const donos = [];
+    for(const p of g.pecas.sort((x, y) => x.u - y.u)){
+      let d = donos.find(q => q.id === p.F.torcidaId);
+      if(!d) donos.push(d = {id:p.F.torcidaId, faixa:null, band:null, d:p.d});
+      if(p.F.tipo === 'bandeira') d.band = p.F; else d.faixa = p.F;
+    }
+    if(!donos.some(d => d.faixa)) return false;
+    const T = trechoLiso(Fr, g), cada = (T.comp - 2*BEIRA) / donos.length;
+    donos.forEach((q, i) => {
+      const larg = cada - (donos.length > 1 ? 8 : 0), ini = T.ini + BEIRA + cada*i + (cada - larg)/2;
+      const pecas = [];
+      if(q.faixa){
+        const F = q.faixa, o = F.nossa ? TO.estado.E.torcida : (TO.mundo.torcida(F.torcidaId) || {id:F.torcidaId, nome:F.nome});
+        /* a altura de todas é a da principal; com o setor curto, encolhe tudo junto */
+        const alt = F.h, item = (img, f) => ({F:f || null, img, w: alt * (img.width / img.height), h:alt});
+        const meio = F.img && F.img.width ? item(F.img, F) : {F, img:F.img, w:F.w, h:F.h};
+        pecas.push(meio);
+        let soma = meio.w;
+        if(q.band){ pecas.push({F:q.band, img:q.band.img, w:Math.min(q.band.w, alt*1.15), h:Math.min(q.band.h, alt*1.15)}); soma += pecas[1].w + EMENDA; }
+        const n = PAT.quantasArtes ? PAT.quantasArtes(o) : 3, v0 = typeof F.variante === 'number' ? F.variante : 0;
+        for(let k = 1; k < 16 && soma < larg; k++){
+          const img = PAT.imagemDaFaixaObj(o, 'faixa', (v0 + k) % Math.max(1, n));
+          if(!img || !img.width) break;
+          const it = item(img), falta = larg - soma;
+          if(it.w > falta * 1.7 && soma > larg * 0.8) break;
+          if(k % 2) pecas.push(it); else pecas.unshift(it);
+          soma += it.w + EMENDA;
+        }
+        const e = Math.min(1.12, larg / soma);
+        for(const p of pecas){ p.w *= e; p.h *= e; }
+        F.linha = [];
+      } else pecas.push({F:q.band, img:q.band.img, w:q.band.w, h:q.band.h});
+      const tot = pecas.reduce((t, p) => t + p.w, 0) + EMENDA * (pecas.length - 1);
+      let s = ini + Math.max(0, (larg - tot)/2);
+      for(const p of pecas){
+        const meioS = s + p.w/2, L = lugarNaFrente(Fr, meioS, q.d); s += p.w + EMENDA;
+        const alvo = p.F || {tipo:'faixa', img:p.img};
+        Object.assign(alvo, L, {w:p.w, h:Math.max(6, p.h)});
+        alvo.trilho = trilhoNoAlambrado(Fr, meioS, q.d, alvo.w, alvo.h);
+        if(p.F) p.F.base = {x:p.F.x, y:p.F.y}; else q.faixa.linha.push(alvo);
+      }
+    });
+    return true;
+  }
+  /* O PEDAÇO DO SETOR EM QUE O ALAMBRADO É CONTÍNUO: na quina de alguns estádios (o Castelão) a linha da frente faz um degrau, e a faixa
+     emendada ali saía atravessada na escada. O setor se parte onde a linha quebra, vira pro lado de fora ou não tem arquibancada; vale o
+     pedaço da torcida ou, se ele for curto demais, o mais comprido perto dela */
+  function trechoLiso(Fr, g){
+    const PASSO = 12, meio = U.limitar(g.pecas.reduce((q, p) => q + p.u, 0) / g.pecas.length, 0, g.comp), partes = [];
+    let ini = 0, fora = 0, u = 0, ant = Fr.em(g.ini, 0);
+    while(u < g.comp){
+      const v = Math.min(g.comp, u + PASSO), q = Fr.em(g.ini + v, 0), andou = Math.hypot(q.x - ant.x, q.y - ant.y);
+      const giro = Math.abs(Math.atan2(ant.nx*q.ny - ant.ny*q.nx, ant.nx*q.nx + ant.ny*q.ny));
+      /* (no anel, andando, o campo fica do lado de dentro da curva: a normal abre junto com o passo) */
+      const praFora = (q.x - ant.x)*(q.nx - ant.nx) + (q.y - ant.y)*(q.ny - ant.ny) < 0;
+      fora = praFora ? fora + giro : Math.max(0, fora - giro);
+      /* (o muro que entra pelo vão da escada corre de dentro pra fora do estádio: não é frente de arquibancada) */
+      const rx = q.x - Fr.cx, ry = q.y - Fr.cy, radial = Math.abs((q.x - ant.x)*rx + (q.y - ant.y)*ry) / ((andou * hyp(rx, ry)) || 1) > 0.94;
+      if(radial || giro > 0.35 || fora > 0.25 || andou < (v - u)*0.8 || !Fr.temArquibancada(g.ini + v)){ if(u > ini) partes.push([ini, u]); ini = v; fora = 0; }
+      u = v; ant = q;
+    }
+    if(g.comp > ini) partes.push([ini, g.comp]);
+    let bons = partes.filter(p => p[1] - p[0] >= 80);
+    if(!bons.length) bons = partes.filter(p => p[1] - p[0] >= 36).sort((a, b) => (b[1]-b[0]) - (a[1]-a[0])).slice(0, 1);
+    if(!bons.length) return g;
+    const longe = p => meio < p[0] ? p[0] - meio : meio > p[1] ? meio - p[1] : 0;
+    const m = bons.sort((a, b) => (longe(a) - (a[1]-a[0])*0.5*(longe(a) > 0)) - (longe(b) - (b[1]-b[0])*0.5*(longe(b) > 0)))[0];
+    return {ini:g.ini + m[0], comp:m[1] - m[0]};
+  }
+  /* A CENA PRA PIROTECNIA (28/12/2026): a mesma, com as pontas de cada setor no trecho contínuo do alambrado e o rumo do campo medido ali. A fila
+     de fumaça e de fogos ia de ponta a ponta do setor e, no Castelão, passava da quina. Nos três estádios genéricos, dos clubes de fora do
+     Brasil, não há linha nem pontas: valem as da própria faixa */
+  function cenaDaPirotecnia(J){
+    if(J._cenaPiro && J._cenaPiro.de === D && J._cenaPiro.id === D.id) return J._cenaPiro.cena;
+    const Fr = frenteDaCena(), faixas = Object.assign({}, D.faixas);
+    for(const k of Object.keys(faixas)){
+      const f = faixas[k];
+      if(!f || !f.dir) continue;
+      if(Fr && f.de && f.ate){
+        const g = setorNaLinha(Fr, f), T = trechoLiso(Fr, {ini:g.ini, comp:g.comp, pecas:[{u:g.u}]});
+        /* a fila é reta: abre do ponto da torcida pros lados enquanto a curva não passa de uns 45 graus */
+        let u = U.limitar(g.ini + g.u - T.ini, 0, T.comp), a = u, b = u;
+        const giro = (x, y) => { const p = Fr.em(T.ini + x, 0), q = Fr.em(T.ini + y, 0); return Math.abs(Math.atan2(p.nx*q.ny - p.ny*q.nx, p.nx*q.nx + p.ny*q.ny)); };
+        for(let andou = true; andou;){ andou = false;
+          if(a > 0 && giro(Math.max(0, a - 10), b) < 0.8){ a = Math.max(0, a - 10); andou = true; }
+          if(b < T.comp && giro(a, Math.min(T.comp, b + 10)) < 0.8){ b = Math.min(T.comp, b + 10); andou = true; } }
+        const p = Fr.em(T.ini + a, 0), q = Fr.em(T.ini + b, 0), m = Fr.em(T.ini + (a + b)/2, 0);
+        faixas[k] = Object.assign({}, f, {de:[p.x, p.y], ate:[q.x, q.y], dir:[-m.nx, -m.ny]});
+      } else if(!f.de || !f.ate){
+        const l = (f.len || 150)/2, n = hyp(f.dir[0], f.dir[1]) || 1, tx = -f.dir[1]/n*l, ty = f.dir[0]/n*l;
+        faixas[k] = Object.assign({}, f, {de:[f.x - tx, f.y - ty], ate:[f.x + tx, f.y + ty]});
+      }
+    }
+    J._cenaPiro = {de:D, id:D.id, cena:Object.assign({}, D, {faixas})};
+    return J._cenaPiro.cena;
+  }
+  /* o trecho do setor na linha do alambrado, no sentido que contém o ponto da torcida (`u`, a distância dele até o começo) */
+  function setorNaLinha(Fr, lug){
+    const mod = v => ((v % Fr.L) + Fr.L) % Fr.L;
+    const o = Fr.proj(lug.x, lug.y), a = Fr.proj(lug.de[0], lug.de[1]).s, b = Fr.proj(lug.ate[0], lug.ate[1]).s;
+    let ini = a, comp = mod(b - a);
+    if(mod(o.s - a) > comp){ ini = b; comp = mod(a - b); }
+    /* (torcida no anel de cima: o ponto dela pode cair fora das pontas, e o sentido que o contém é a volta inteira no campo) */
+    let u = mod(o.s - ini);
+    if(comp > Fr.L*0.6){ ini = ini === a ? b : a; comp = Fr.L - comp; const e = mod(o.s - ini); u = e - comp < Fr.L - e ? comp : 0; }
+    /* (com a linha velha, o ponto da faixa também é velho: ela vai pro muro) */
+    return {ini, comp, u, d:linhaDaCena().velha ? 7 : o.d};
+  }
+  /* o ponto `s` da frente da arquibancada, a direção do campo e a curva do alambrado ali: o centro do círculo por três pontos dele; reta (raio
+     enorme) fica sem `arco` */
+  function lugarNaFrente(Fr, s, d){
+    const q = Fr.em(s, d), r = {x:q.x, y:q.y, dir:[-q.nx, -q.ny], arco:null};
+    const a = Fr.em(s - 60, 0), b = Fr.em(s, 0), c = Fr.em(s + 60, 0);
+    const den = 2 * (a.x*(b.y - c.y) + b.x*(c.y - a.y) + c.x*(a.y - b.y));
+    if(Math.abs(den) > 1e-6){
+      const a2 = a.x*a.x + a.y*a.y, b2 = b.x*b.x + b.y*b.y, c2 = c.x*c.x + c.y*c.y;
+      const ux = (a2*(b.y - c.y) + b2*(c.y - a.y) + c2*(a.y - b.y)) / den, uy = (a2*(c.x - b.x) + b2*(a.x - c.x) + c2*(b.x - a.x)) / den;
+      const R = Math.hypot(ux - b.x, uy - b.y);
+      /* (o centro tem de ficar do lado do campo) */
+      if(R < 1400 && (ux - b.x)*r.dir[0] + (uy - b.y)*r.dir[1] > 0) r.arco = [ux, uy];
+    }
+    return r;
+  }
+  /* AS PEÇAS ESTENDIDAS NO ALAMBRADO (dono, 17/11/2026: "nem a faixa
+     fica estendida no alambrado"). Com a linha do alambrado da cena
+     (`frente`), cada peça segue a curva dele: rumo pela normal do
+     alambrado (antes era o rumo do centro, e a faixa entortava perto do
+     canto), deitada na curva quando o alambrado curva (`arco`, o centro
+     da curva) e lado a lado com as outras do mesmo setor — no setor
+     visitante com três escalões, as três faixas e as bandeiras caíam
+     umas por cima das outras. Quando não cabem no trecho do setor (de
+     `de` a `ate`), todas encolhem na mesma proporção. */
+  function estenderNoAlambrado(pecas){
+    const Fr = frenteDaCena();
+    if(!Fr || !pecas.length) return;
+    const VAO = 10;
+    const grupos = new Map();
+    for(const F of pecas){
+      const lug = F.spawn && D.faixas && D.faixas[F.spawn];
+      if(!lug || !lug.de || !lug.ate) continue;
+      const {ini, comp, u, d} = setorNaLinha(Fr, lug);
+      const k = Math.round(ini) + '|' + Math.round(comp);
+      if(!grupos.has(k)) grupos.set(k, {ini, comp, pecas:[]});
+      grupos.get(k).pecas.push({F, u:u + (F.tipo === 'bandeira' ? 0.5 : 0), d});
+    }
+    for(const g of grupos.values()){
+      if(encherOSetor(g, Fr)) continue;
+      const ps = g.pecas.sort((x, y) => x.u - y.u);
+      const total = ps.reduce((t, p) => t + p.F.w, 0) + VAO * (ps.length - 1);
+      const cabe = Math.max(40, g.comp - 16);
+      const k = Math.min(1, cabe / total);
+      if(k < 1) for(const p of ps){ p.F.w = Math.round(p.F.w * k); p.F.h = Math.max(6, Math.round(p.F.h * k)); }
+      const tot = total * k;
+      const faixas = ps.filter(p => p.F.tipo !== 'bandeira'), base = faixas.length ? faixas : ps;
+      const meio = base.reduce((t, p) => t + p.u, 0) / base.length;
+      let u = Math.max(8, Math.min(g.comp - 8 - tot, meio - tot/2));
+      for(const p of ps){
+        const F = p.F, sc = g.ini + u + F.w/2;
+        u += F.w + VAO;
+        const q = Fr.em(sc, p.d);
+        F.x = q.x; F.y = q.y; F.dir = [-q.nx, -q.ny];
+        /* a curva do alambrado ali: o centro do círculo por três pontos
+           dele; reta (raio enorme) fica sem `arco` */
+        const a = Fr.em(sc - 60, 0), b = Fr.em(sc, 0), c = Fr.em(sc + 60, 0);
+        const den = 2 * (a.x*(b.y - c.y) + b.x*(c.y - a.y) + c.x*(a.y - b.y));
+        F.arco = null;
+        if(Math.abs(den) > 1e-6){
+          const a2 = a.x*a.x + a.y*a.y, b2 = b.x*b.x + b.y*b.y, c2 = c.x*c.x + c.y*c.y;
+          const ux = (a2*(b.y - c.y) + b2*(c.y - a.y) + c2*(a.y - b.y)) / den, uy = (a2*(c.x - b.x) + b2*(a.x - c.x) + c2*(b.x - a.x)) / den;
+          const R = Math.hypot(ux - b.x, uy - b.y);
+          /* (o centro tem de ficar do lado do campo) */
+          if(R < 1400 && (ux - b.x)*F.dir[0] + (uy - b.y)*F.dir[1] > 0) F.arco = [ux, uy];
+        }
+        F.trilho = trilhoNoAlambrado(Fr, sc, p.d, F.w, F.h);
+        F.base = {x:F.x, y:F.y};
+      }
+    }
+  }
+  /* EXATAMENTE NA FRENTE DO ALAMBRADO (dono, 28/12/2026: "tem que ficar exatamente à frente do alambrado"). A linha `frente` é a face do muro do
+     lado do campo: a borda de cima do pano encosta nela e o pano pende pro gramado, ponto a ponto pela linha. (O arco de três pontos abria uma
+     fresta que crescia na curva.) No anel de cima, onde o ponto da torcida fica longe da linha, vale a paralela que passa por ele. Só desenho:
+     o lugar da faixa no jogo (F.x, F.y) é o de sempre */
+  function trilhoNoAlambrado(Fr, s, d, w, h){
+    /* (quantas fatias: uma no reto; na curva, uma a cada 2 graus e pouco de giro) */
+    let giro = 0, ant = Fr.em(s - w/2, 0);
+    for(let u = 6; u <= w; u += 6){ const q = Fr.em(s - w/2 + u, 0); giro += Math.abs(ant.nx*q.ny - ant.ny*q.nx); ant = q; }
+    const N = Math.max(1, Math.min(Math.ceil(w/6), Math.ceil((giro - 0.01)/0.04))), face = Math.abs(d) < 24 ? 0 : d - 8, pts = [];
+    for(let i = 0; i <= N; i++){ const q = Fr.em(s - w/2 + w*i/N, face - h/2 - 0.5); pts.push([q.x, q.y, q.nx, q.ny]); }
+    return pts;
   }
   /* monta UMA peça (faixa ou bandeira) de uma torcida num lado/setor;
      null se a torcida não tem a peça */
@@ -4780,7 +7529,7 @@ TO.diaJogo.combate = (function(){
     peneirarEquipe(F);
     const n = F.equipeN || 2;
     const cands = J.discos.filter(d=>d.lado===F.lado && (!F.spawn || d.spawn===F.spawn) && d.vivo && !d.lider && !d.fugindo &&
-      d.derrubado<=0 && !d.noChao && !d.entrando && !d.sumiu && !d.faixaIndo && !d.comFaixa && !F.equipe.includes(d))
+      d.derrubado<=0 && !d.noChao && !d.entrando && !d.sumiu && !d.faixaIndo && !d.comFaixa && !d.cofreiro && !d.comDinheiro && !F.equipe.includes(d))
       .sort((a,b)=>U.dist2(a.x,a.y,F.x,F.y)-U.dist2(b.x,b.y,F.x,F.y));
     while(F.equipe.length < n && cands.length) F.equipe.push(cands.shift());
     for(const d of F.equipe) d.faixaIndo = F;
@@ -4830,6 +7579,24 @@ TO.diaJogo.combate = (function(){
       const p = F.portador;
       if(!p) { F.estado='exposta'; return; }
       F.x = p.x; F.y = p.y;
+      /* a saída que encerra (a invasão de sede): o portador chegou na rua com a peça */
+      const ab = D.faixaAbrigo;
+      if(ab && ab.encerra && F.doArmario && !p.caido && !p.preso && J.fase === 'ativo' && U.dist(p.x, p.y, ab.x, ab.y) < (ab.raio || 40)){
+        J.materialSaiu = true;
+        /* na furtiva quem saiu some na rua e a cena segue, se ainda falta o cofre */
+        if(J.furtiva){
+          logar(J, F.tipo === 'bandeira' ? _t('Saíram com a bandeira da {nome}.', {nome:F.nome})
+                                         : _t('Saíram com a faixa da {nome}.', {nome:F.nome}), 'a');
+          p.comFaixa=false; p.vivo=false; p.sumiu=true; F.estado='fora'; F.portador=null;
+          fimDaFurtiva(J);
+          return;
+        }
+        logar(J, F.tipo === 'bandeira' ? _t('Saíram com a bandeira da {nome}.', {nome:F.nome})
+                                       : _t('Saíram com a faixa da {nome}.', {nome:F.nome}), 'a');
+        acabar(J, F.lado);
+        if(J.acabou) J.acabou.motivo = F.tipo === 'bandeira' ? _t('saíram com a bandeira') : _t('saíram com a faixa');
+        return;
+      }
       /* `vivo` é falso também pra quem SAIU pelo túnel — e quem saiu
          levou a peça. Só entrega quem cai ferido ou preso. */
       if(p.caido || p.preso){
@@ -4936,10 +7703,35 @@ TO.diaJogo.combate = (function(){
      do pano foram testadas e reprovadas — a faixa fica lisa; o que dá
      naturalidade é acompanhar a curva do alambrado */
   const caidaDoPano = () => () => 0;
+  /* o pano em fatias por cima da linha do alambrado (`trilhoNoAlambrado`): a sombra, a beira escura e o pano */
+  function desenharNoTrilho(c, F){
+    const P = F.trilho, N = P.length - 1, h = F.h;
+    const img = (F.img && (F.img.naturalWidth || F.img.width)) ? F.img : null;
+    const iw = img ? (img.naturalWidth || img.width) : 0, ih = img ? (img.naturalHeight || img.height) : 0;
+    /* a leitura corre da esquerda pra direita de quem olha do campo */
+    const a = P[0], b = P[N], vira = (b[0]-a[0])*(-a[3]) + (b[1]-a[1])*a[2] < 0;
+    const fatias = f => { for(let i = 0; i < N; i++){
+      const p = P[i], q = P[i+1], k = vira ? N-1-i : i, fw = Math.hypot(q[0]-p[0], q[1]-p[1]);
+      c.save(); c.translate((p[0]+q[0])/2, (p[1]+q[1])/2); c.rotate(Math.atan2(p[3]+q[3], p[2]+q[2]) + Math.PI/2); f(k, fw); c.restore(); } };
+    const sil = img ? silhuetaDe(img) : null, pw = iw/N;
+    /* a fatia passa `m` px de cada lado pra não abrir emenda, e a arte passa junto: só esticar picotava as letras */
+    const fatia = (fonte, k, fw, y, m) => { if(!fonte){ c.fillRect(-fw/2 - m, y, fw + 2*m, h); return; }
+      const e = m/(fw || 1)*pw, x0 = Math.max(0, k*pw - e), x1 = Math.min(iw, (k+1)*pw + e);
+      c.drawImage(fonte, x0, 0, x1 - x0, ih, -fw/2 + (x0 - k*pw)/pw*fw, y, (x1 - x0)/pw*fw, h); };
+    c.save(); c.globalAlpha = 0.5; c.fillStyle = '#000';
+    fatias((k, fw) => fatia(sil, k, fw, -h/2 + 2.5, 0));
+    c.restore();
+    c.fillStyle = (F.cores && F.cores.cor) || '#555';
+    fatias((k, fw) => fatia(img, k, fw, -h/2, N > 1 ? 0.6 : 0));
+  }
   function desenharFaixa(c, J, F){
     if(!F || F.estado==='tomada') return;
+    /* as emendadas em volta da principal */
+    if(F.linha && F.estado==='exposta') for(const v of F.linha)
+      desenharFaixa(c, J, Object.assign({}, F, v, {linha:null}));
     const bandeira = F.tipo === 'bandeira';
     let N = bandeira ? 10 : 28;
+    if(F.estado==='exposta' && F.trilho){ desenharNoTrilho(c, F); return; }
     if((F.estado==='exposta' || F.estado==='recolhendo') && F.arco && F.dir){
       /* CURVADA NO ALAMBRADO: a grade é um arco com centro em `arco`;
          o topo da faixa fica na grade e o corpo pende pro campo (pra
@@ -5064,7 +7856,7 @@ TO.diaJogo.combate = (function(){
      (12/11/2026): do chão, valem com ou sem os bonecos por cima */
   function desenharPM2(c, J){
     const v = J.viatura;
-    if(v && (v.chegou || v.andando) && !v.aPe){
+    if(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro){
       c.save(); c.translate(v.x, v.y); c.rotate(-v.rumo);
       c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(-13, -24, 28, 50);
       c.fillStyle='#e8e4dc'; c.fillRect(-12, -25, 24, 48);
@@ -5079,6 +7871,7 @@ TO.diaJogo.combate = (function(){
       c.fillStyle = g; c.beginPath(); c.arc(v.x, v.y, 70, 0, 7); c.fill();
     }
     for(const g of (J.gases || [])){
+      if(J.t < g.nasce) continue;
       if(J.t < g.estoura){
         /* a lata no ar, do PM ao alvo */
         const k = (J.t - g.nasce)/(g.estoura - g.nasce);
@@ -5099,18 +7892,19 @@ TO.diaJogo.combate = (function(){
     }
   }
 
-  return {FORMACOES, Disco, criarEstado, passo, desenhar, reforcar, fimDaFaixa, fimDasFaixas, recolherAntesDeFugir,
+  return {cenaDaPirotecnia,_lugaresNaArquibancada: lugaresNaArquibancada, _lugaresNoSetor: lugaresNoSetor, FORMACOES, Disco, criarEstado, passo, desenhar, reforcar, brigaNaFesta, fimDaFaixa, fimDasFaixas, recolherAntesDeFugir,
           /* o simulador precisa das MESMAS fichas que a cena geraria:
              simular não pode dar ao rival um bonde diferente */
           fichasDoPerfil, fichasDaZona,
-          naFrente, rumoPara, RAIO_BOMBA, podeArremessar, bater, defender, DUR_GOLPE, CAIDO_FICA, CAIDO_SOME,
-          soltarDefesa, agarrar, podeAgarrar, chamar, perfilDe, CD_CHAMAR,
+          naFrente, rumoPara, RAIO_BOMBA, MIOLO_BOMBA, podeArremessar, bater, defender, DUR_GOLPE, CAIDO_FICA, CAIDO_SOME,
+          soltarDefesa, agarrar, podeAgarrar, chamar, partir, perfilDe, CD_CHAMAR,
           ladoDoJogador, ladoDeles, OUTRO_LADO,
           arremessar, alternarRecuo, noPortao, entrarNoEstadio,
           restaCd, logar, aviso, nivelMoral, romperCordao, conferirGatilho,
           iaArremesso, alvoDeFuga, conferirFim, dePe, agressivo, atacado,
           mandarEntrar, mandarFugir, emFuga, conferirPortoes,
           POSTURAS, NOME_POSTURA, alternarPostura, repartirCacadores,
-          passoPM, algemar, centroDaBriga, GAS, VIATURA};
+          passoPM, algemar, centroDaBriga, GAS, VIATURA,
+          /* os três comandos (23/11/2026) */
+          apertarSequencia, APERTO, COMANDOS, comandosAtivos, darComando, BOTES, cabeBote, travaDoBote, lugarDaForma, armarBote, soltarBote, balancaDaBriga, frenteDaBriga, APARTA, ALCANCE_BOMBA:()=>P.alcanceBomba};
 })();
-

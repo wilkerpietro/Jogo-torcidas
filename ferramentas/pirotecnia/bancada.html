@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Bancada da pirotecnia</title>
+<!-- A pirotecnia fora do jogo: ?noite=1 (padrão) ou 0, ?t=segundos (avança e para, pra foto), ?vista=campo|cima. O show recomeça sozinho. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#q{position:fixed;left:8px;top:8px;color:#fff;font:13px monospace}</style><canvas id="c"></canvas><div id="q"></div>
+<script type="module">
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js'; import { criarPirotecnia } from '../../cenario3d/js/pirotecnia3d.js';
+const Q = new URLSearchParams(location.search), noite = Q.get('noite') !== '0', R = new THREE.WebGLRenderer({ canvas: c, antialias: true }), cena = new THREE.Scene(); R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); cena.background = new THREE.Color(noite ? '#04060b' : '#86b8e6');
+const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .5, 400); Q.get('vista') === 'cima' ? (cam.position.set(30, 62, 60), cam.lookAt(0, 6, -20)) : (cam.position.set(0, 9, 62), cam.lookAt(0, 15, -20));
+cena.add(new THREE.HemisphereLight('#dfe8ff', '#556', noite ? .5 : 2.4)); const chao = (w, h, x, y, z, cor, rx = -Math.PI / 2) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); m.rotation.x = rx; cena.add(m); return m; };
+for (let i = 0; i < 12; i++) chao(160, 8, 0, 0, 60 - i * 8, i % 2 ? '#4d8a3a' : '#437c33'); chao(120, 34, 0, 8.4, -45, '#6d1a1c', -1.05); chao(110, 1.6, 0, .8, -29.8, '#8c1015', 0);
+const P = criarPirotecnia({ M: 1, ...(noite ? { ceu: '#4a5058', sol: '#6d6a66' } : {}) }); cena.add(P.grupo);
+const X = i => -28 + i * 8, Z = -28, roteiro = [[0, () => { for (let i = 0; i < 8; i++) { P.chafariz(X(i), 0, Z, { dura: 9 }); } P.fumaca(X(0), 0, Z - .5, '#d01028', { dura: 13 }); P.fumaca(X(1) + 3, 0, Z - .5, '#20242a', { dura: 13 }); P.fumaca(X(3) + 2, 0, Z - .5, '#d01028', { dura: 13 }); P.fumaca(X(5), 0, Z - .5, '#20242a', { dura: 13 }); P.fumaca(X(7), 0, Z - .5, '#ff6a84', { dura: 12 }); }],
+  [1.5, () => { P.leque(X(2), 0, Z); P.leque(X(5), 0, Z); P.bomba(X(0), 0, Z - 6, ['#ff2848'], { alto: 34 }); }], [2.6, () => [1, 3, 5, 7].forEach(i => P.leque(X(i), 0, Z, { n: 3 }))], [3.4, () => { P.bomba(X(4), 0, Z - 6, ['#ffffff', '#ffd23c'], { alto: 36 }); }], [4.3, () => [0, 2, 4, 6].forEach(i => P.leque(X(i), 0, Z, { n: 4 }))],
+  [5, () => { for (let i = 0; i < 8; i++) P.leque(X(i), 0, Z, { n: 2, cor: '#ff1c30' }); P.bomba(X(2), 0, Z - 6, ['#ff2848', '#ffd23c'], { alto: 38 }); }], [6.2, () => { for (let i = 0; i < 8; i += 2) P.leque(X(i), 0, Z, { n: 4 }); for (let i = 1; i < 8; i += 2) P.leque(X(i), 0, Z, { n: 2, cor: '#ff1c30' }); P.bomba(X(6), 0, Z - 6, ['#ff2848'], { alto: 33 }); }]];
+let t = 0, k = 0; const passo = dt => { while (k < roteiro.length && t >= roteiro[k][0]) roteiro[k++][1](); P.quadro(dt); t += dt; if (t > 24) { t = 0; k = 0; } };
+window.foto = seg => { while (t < seg) passo(1 / 60); R.render(cena, cam); R.render(cena, cam); q.textContent = ''; return P.conta; };
+if (!Q.has('t')) { let a = performance.now(), n = 0, s = a; R.setAnimationLoop(h => { passo((h - a) / 1000); a = h; R.render(cena, cam); if (++n, h - s > 1000) { q.textContent = n + ' quadros/s ' + JSON.stringify(P.conta); n = 0; s = h; } }); } window.pronto = true;
+</script>

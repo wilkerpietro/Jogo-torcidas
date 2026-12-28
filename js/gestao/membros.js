@@ -242,7 +242,7 @@ TO.membros = (function(){
   function garantirPresidente(E){
     if(!E || !E.membros) return null;
     const atual = E.presidenteId != null ? E.membros.find(m=>m.id === E.presidenteId) : null;
-    if(atual){ atual.presidente = true; return atual; }
+    if(atual){ atual.presidente = true; atual.filial = null; return atual; }
     return nomearPresidente(E, '');
   }
   const presidente = E => (E && E.membros || []).find(m=>m.id === E.presidenteId) || null;
@@ -566,7 +566,8 @@ TO.membros = (function(){
     const teto = tetoDe(m);
     const faltaF = Math.max(0, teto - m.forca  - m.fracForca);
     const faltaD = Math.max(0, teto - m.defesa - m.fracDefesa);
-    const falta  = Math.max(faltaF, faltaD);
+    /* (o resto de conta com vírgula — 0,0000000000000004 — não é treino que falta) */
+    const falta  = Math.max(faltaF, faltaD) < 0.005 ? 0 : Math.max(faltaF, faltaD);
     return {teto, faltaF, faltaD,
             /* 0,15 é o ganho médio por sessão */
             sessoes: falta ? Math.ceil(falta/0.15) : 0,

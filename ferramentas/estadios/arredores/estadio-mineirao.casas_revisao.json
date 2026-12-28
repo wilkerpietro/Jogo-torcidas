@@ -1,0 +1,22 @@
+{
+"58":{"n":4,"terreo":"pilotis","parede":"#e6e7e4","parede2":"#6d6f73","onde2":"janelas","nota":"3 andares sobre o pilotis, na esquina da Palmeiras: branco com os painéis cinza das janelas","fonte":"foto"},
+"26":{"n":2,"terreo":"muro","parede":"#c9c7c2","parede2":"#b9a888","onde2":"muro","nota":"o salão atrás do muro alto de pedra com ameias e o portão de madeira em arco","fonte":"foto"},
+"18":{"n":1,"terreo":"garagem","parede":"#eeeeec","parede2":"#a68d6e","onde2":"terreo","nota":"branco com a parte de baixo de pedra, o portão da garagem cinza","fonte":"foto"},
+"52":{"n":1,"terreo":"loja","parede":"#d2d3d4","parede2":"#b23a3a","onde2":"metade","nota":"loja de fachada de chapa cinza com o letreiro grande; a ponta sul, outra loja, é vermelha","fonte":"foto"},
+"12":{"n":1,"terreo":"loja","parede":"#e6e4df","parede2":"#b5322d","onde2":"metade","nota":"lojas térreas, uma de parede vermelha, e o portão do estacionamento","fonte":"foto"},
+"20":{"n":4,"terreo":"muro","parede":"#e3e3df","parede2":"#8f8f8c","onde2":"muro","nota":"prédio branco de 4 andares, telhado de barro, atrás do muro cinza com a garagem","fonte":"foto"},
+"21":{"n":4,"terreo":"garagem","parede":"#f1efea","nota":"branco, varandas de grade branca e janelas em arco, os portões da garagem em arco; pérgola no terraço","fonte":"foto"},
+"55":{"n":1,"terreo":"grade","parede":"#eeede8","nota":"térreo comprido branco atrás da grade preta","fonte":"foto"},
+"22":{"n":1,"terreo":"grade","parede":"#6e9c5b","parede2":"#7a4a30","onde2":"janelas","nota":"casa verde de portas e janelas marrons, atrás de um pinheiro","fonte":"foto"},
+"30":{"n":1,"terreo":"garagem","parede":"#d3b48b","parede2":"#7b5338","onde2":"portao","nota":"muro bege com os portões de madeira da garagem","fonte":"foto"},
+"32":{"n":1,"terreo":"grade","parede":"#e2ded6","nota":"tapada pela árvore florida","fonte":"arvore"},
+"19":{"n":2,"terreo":"grade","parede":"#e2ded4","nota":"atrás da árvore grande, portão cinza","fonte":"arvore"},
+"29":{"n":2,"terreo":"grade","parede":"#efe5d3","parede2":"#6b4a33","onde2":"janelas","nota":"sobrado creme com varanda e janelas em arco, grade branca trabalhada","fonte":"foto"},
+"27":{"n":1,"terreo":"muro","parede":"#efede8","nota":"casa térrea de telhado de barro atrás do muro branco","fonte":"foto"},
+"24":{"n":1,"terreo":"grade","parede":"#e6dfcf","parede2":"#2e5b3c","onde2":"muro","nota":"casa térrea comprida de telhado de barro, grade verde","fonte":"foto"},
+"57":{"n":2,"terreo":"grade","parede":"#c7ae8a","nota":"sobrado de pedra com varanda, atrás da árvore","fonte":"arvore"},
+"56":{"n":2,"terreo":"grade","parede":"#e7e4dc","nota":"atrás da árvore, portão cinza","fonte":"arvore"},
+"54":{"n":1,"terreo":"garagem","parede":"#ddd8cc","fonte":"arvore"},
+"28":{"n":1,"terreo":"grade","parede":"#ede6d6","parede2":"#2e5b3c","onde2":"muro","nota":"casa térrea de telhado de barro, grade verde-escura","fonte":"foto"},
+"31":{"n":1,"terreo":"muro","parede":"#b9b5ab","nota":"atrás do muro com concertina; a foto de longe mostra o galpão do lado","fonte":"satelite"}
+}

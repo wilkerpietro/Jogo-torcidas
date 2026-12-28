@@ -36,6 +36,9 @@ TO.diaJogo.ponte = (function(){
      sendo a de cima, e um canvas WebGL transparente por cima dela põe
      boneco no lugar do disco. */
   let tres=false, T=null, dtQuadro=0.016, bonecos=false;
+  /* o renderizador veio de quem montou (o palco na cidade, no jogo 3D):
+     quando a cena fecha, ele sai junto (`parar`) */
+  let externo=false;
   let aoTerminar=null;
   /* chamado a cada quadro enquanto a cena roda: quem monta a cena usa
      isso pra continuar o relógio da rua e mandar pra cá o bonde que
@@ -61,8 +64,15 @@ TO.diaJogo.ponte = (function(){
     let local = (opc.config||{}).local;
     tres = !!opc.tres || /-3d$/.test(String(local||''));
     if(tres){
-      T = TO.diaJogo.tres;
+      /* O PALCO NA CIDADE (jogo 3D, 27/09/2026): quem monta pode trazer o
+         próprio renderizador — a reunião na sala da sede, a briga na casa
+         de veraneio —, com o mesmo contrato do tres.js (montar, desenhar,
+         vetorDoTeclado, trocarCamera, limparDeCima) */
+      if(externo && T && T !== opc.renderizador && T.limparDeCima){ try{ T.limparDeCima(); }catch(e){ registrarErro('palco', e); } }
+      T = opc.renderizador || TO.diaJogo.tres;
+      externo = !!opc.renderizador;
       if(!T || !T.montar(cv, opc.sobre || document.getElementById('djSobre'))){
+        externo = false;
         /* sem WebGL: a mesma briga, vista de cima */
         tres = false; T = null;
         local = String(local||'').replace(/-3d$/, '');
@@ -94,7 +104,12 @@ TO.diaJogo.ponte = (function(){
     }
     if(tres && cv) cv.classList.remove('sobre-gl');
 
-    A.usarCena(local, (opc.config||{}).estadioLP);
+    const nossaGente = (((opc.config||{}).bondes||[]).find(b=>b.nossa)||{}).n || 0;
+    A.usarCena(A.cenaDaEmboscada(local, nossaGente), (opc.config||{}).estadioLP);
+    /* O CENÁRIO EM 3D (a casa de festas, 23/11/2026): as peças com altura
+       entram na cena dos bonecos; as outras cenas tiram o que estava */
+    { const B3 = TO.diaJogo.bonecos3;
+      if(B3 && B3.cenario) B3.cenario(bonecos && T === B3 ? String(local || '') : null, A.D); }
     montarBotoes();
     atualizarBotaoVelocidade();
     acharHudDeBancada();
@@ -125,7 +140,10 @@ TO.diaJogo.ponte = (function(){
     if(cfg) config=cfg;
     J = C.criarEstado(config); mira=null;
     TO.diaJogo.J = J;
+    pausado = false; corrArmadaEm = -9; escolhendo = false; document.body.classList.remove('no-bote'); perguntarBote();
+    if(!velocidadesDe().includes(velocidade)){ velocidade = 1; atualizarBotaoVelocidade(); }
     atualizarBotoes();
+    atualizarComandos();
   }
 
   /* =======================================================
@@ -144,8 +162,12 @@ TO.diaJogo.ponte = (function(){
      dobro de CPU de simulação e a física fica idêntica à de 1×.
      ======================================================= */
   let velocidade = 1;
-  const velocidades = [1, 2];
+  /* (nos três comandos tem 4× e pausa: o jogador assiste e manda, e a
+     briga de trezentos é comprida) */
+  const velocidadesDe = () => (J && C.comandosAtivos(J)) ? [1, 2, 4] : [1, 2];
+  let pausado = false;
   function alternarVelocidade(){
+    const velocidades = velocidadesDe();
     velocidade = velocidades[(velocidades.indexOf(velocidade)+1) % velocidades.length];
     atualizarBotaoVelocidade();
     return velocidade;
@@ -188,25 +210,63 @@ TO.diaJogo.ponte = (function(){
      buffer WebGL cresceu até estourar o iPhone. Quem esconde o palco
      chama `parar`; e o próprio laço se desliga se a briga acabou e o
      canvas saiu da tela. `montar` religa. */
-  function parar(){ rodando=false; }
+  function parar(){
+    rodando=false;
+    /* O PALCO NA CIDADE SAI COM A CENA (jogo 3D, 28/09/2026): a reunião
+       na sala da sede ficava montada depois de encerrada — a vida da sede
+       parada e os discos da reunião na cidade. Quem fecha a cena chama
+       `parar`; o palco desmonta (a câmera e a vida voltam) */
+    if(externo && T && T.limparDeCima){ try{ T.limparDeCima(); }catch(e){ registrarErro('palco', e); } }
+    externo=false;
+  }
   function cenaSumiu(){
     return !!(J && J.fase==='fim' && cv && !cv.getClientRects().length);
+  }
+  /* A MÁQUINA LENTA (o dono, jogando o jogo 3D num navegador sem placa de
+     vídeo — "Microsoft Basic Render Driver", 1 a 3 quadros por segundo):
+     o passo da briga segue de no máximo 0,05 s — ninguém teleporta —, mas
+     o quadro longo dá até 4 passos, e a briga anda perto do tempo de
+     verdade (antes, a 1 quadro por segundo, ela andava 20 vezes mais
+     devagar e parecia não sair do lugar). A aba que perdeu o foco volta
+     sem salto grande: no máximo 0,2 s de uma vez */
+  const PASSO_MAX = 0.05, PASSOS_MAX = 4;
+  /* A BOLA DE CONTROLE NA CENA 3D (o dono, 07/10/2026: "o controle de andar
+     em algumas cenas de briga não faz sentido. O boneco não vai na direção
+     apontada pelo joystick"). A bola é a TELA — pra cima é pra onde a
+     câmera olha, a direita é a direita dela — e ia crua pro tabuleiro, que
+     só por acaso coincide com a tela: quando a câmera abre alinhada com a
+     cena e ninguém gira ela. Na rua que corre torta na tela, ou com a
+     câmera girada, o líder andava pra outro lado (52° de câmera girada
+     davam 46 a 57° de erro). Quem passa da tela pro tabuleiro é o mesmo
+     `deltaDaTela` do arrasto da bomba; sem ele (o palco da reunião), a
+     bola segue crua, como no jogo de cima. */
+  function vetorDaCena(){
+    const ex = teclas.eixo;
+    if(ex && (ex.x || ex.y) && T.deltaDaTela){
+      const q = T.deltaDaTela(ex.x, ex.y), m = Math.hypot(q.x, q.y);
+      return m ? {x:q.x/m, y:q.y/m} : null;
+    }
+    return T.vetorDoTeclado(teclas);
   }
   function quadro(agora){
     if(!rodando) return;
     if(cenaSumiu()){ rodando=false; return; }
-    let dt=(agora-ant)/1000; ant=agora;
-    if(dt>0.05) dt=0.05;           // aba que perdeu foco não teleporta ninguém
-    dtQuadro=dt;
+    const bruto=Math.max(0, (agora-ant)/1000); ant=agora;
+    const passos=Math.max(1, Math.min(PASSOS_MAX, Math.ceil(bruto/PASSO_MAX - 1e-9)));
+    const dt=Math.min(PASSO_MAX, bruto/passos);
+    dtQuadro=dt*passos;
     try{
-      /* na cena de perto o WASD é relativo à câmera: o renderizador resolve */
-      teclas.vetor = (tres && T) ? T.vetorDoTeclado(teclas) : null;
-      if(J && !ED.ativo){
-        for(let i=0; i<velocidade; i++) C.passo(J,dt,teclas,true);
+      /* na cena de perto o WASD é relativo à câmera: o renderizador resolve
+         (e a bola de controle também — `vetorDaCena`) */
+      teclas.vetor = (tres && T) ? vetorDaCena() : null;
+      /* (o cenário 3D ainda está chegando: a briga espera por ele, em vez de começar no vazio — 23/12/2026) */
+      if(J && !ED.ativo && !pausado && !escolhendo && !(tres && T && T.carregando && T.carregando())){
+        for(let p=0; p<passos && !(J.acabou && J.fase==='acabando'); p++)
+          for(let i=0; i<velocidade; i++) C.passo(J,dt,teclas,true);
         /* a rua não para porque a briga começou: quem ainda estava andando
            chega no meio dela */
         if(aCadaQuadro)
-          for(const b of (aCadaQuadro(dt*velocidade, J) || [])) C.reforcar(J, b);
+          for(const b of (aCadaQuadro(dt*passos*velocidade, J) || [])) C.reforcar(J, b);
       }
       /* a briga pode acabar sozinha: um lado sem ninguém de pé. Quem
          decide isso é o combate; aqui só se abre a tela. */
@@ -245,6 +305,12 @@ TO.diaJogo.ponte = (function(){
      ======================================================= */
   let zoom=1;
   const ZOOM_MAX=5;
+  /* CENA MAIOR QUE A TELA (estádio low-poly com o dobro do tamanho,
+     14/11/2026): o `zoom` continua contado na régua da cena comum — em 1×
+     o boneco aparece do tamanho de sempre, e a cena grande já abre com a
+     câmera seguindo o líder. `kMundo` é quantas vezes a cena é maior; a
+     rodinha (ou a pinça) afasta até 1/kMundo, que é o estádio inteiro. */
+  const kMundo = () => Math.max(1, (A.W || 1536) / 1536);
   /* MAIS PERTO (pedido do dono, 08/09/2026): com a briga refinada nos
      bonecos, 2,4× já não deixava ler quem bate em quem. 3,4× no celular;
      o teto sobe junto pra pinça ainda ter pra onde ir. */
@@ -278,7 +344,7 @@ TO.diaJogo.ponte = (function(){
     if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
     /* preencher: o zoom mínimo é o que faz a menor razão alcançar a maior */
     const enche = Math.max(w/A.W, h/A.H) / Math.min(w/A.W, h/A.H);
-    zoom = U.limitar(Math.max(zoom, ZOOM_CELULAR, enche), 1, ZOOM_MAX);
+    zoom = U.limitar(Math.max(zoom, ZOOM_CELULAR, enche/kMundo()), 1/kMundo(), ZOOM_MAX);
   }
   function focoDoZoom(){
     if(!J) return null;
@@ -297,10 +363,27 @@ TO.diaJogo.ponte = (function(){
     return J.discos.find(d=>d.lado===meu&&d.vivo) || null;
   }
 
+  /* A CÂMERA NOS TRÊS COMANDOS segue a linha de frente — o meio entre o
+     presidente e o rival mais perto —, devagar, e não o líder: o jogador
+     assiste a briga, não o boneco dele */
+  let focoCmd = null;
+  function focoDaCamera(){
+    if(J && C.comandosAtivos(J)){
+      const f = C.frenteDaBriga(J);
+      if(f){
+        if(!focoCmd || focoCmd.J !== J) focoCmd = {J, x:f.x, y:f.y};
+        const k = Math.min(1, (dtQuadro || 0.016)*2.5);
+        focoCmd.x += (f.x - focoCmd.x)*k; focoCmd.y += (f.y - focoCmd.y)*k;
+        return focoCmd;
+      }
+    }
+    return focoDoZoom();
+  }
   function ajustar(c,alvo,W,H){
-    const s=Math.min(alvo.width/W, alvo.height/H)*zoom;
+    const zz=Math.max(1, zoom*kMundo());   /* (zoom afastado numa cena grande não encolhe a cena comum que vier depois) */
+    const s=Math.min(alvo.width/W, alvo.height/H)*zz;
     let cx=W/2, cy=H/2;
-    if(zoom>1){ const f=focoDoZoom(); if(f){cx=f.x; cy=f.y;} }
+    if(zz>1){ const f=focoDaCamera(); if(f){cx=f.x; cy=f.y;} }
     /* o ponto de foco vai pro centro do canvas, mas a câmera não passa
        da borda da cena: encostou no canto, o foco sai do centro */
     let ox=alvo.width/2 - cx*s, oy=alvo.height/2 - cy*s;
@@ -503,10 +586,20 @@ TO.diaJogo.ponte = (function(){
          onde ela cai.
      Esc cancela. Fora do alcance o ponto é puxado pra borda do
      alcance, que aparece tracejada em volta do líder. A cena de perto
-     (3D) continua jogando direto: lá a mira em arco não faz sentido
-     de cima pra baixo.
+     do tres.js continua jogando direto.
+
+     NA CIDADE (o jogo 3D, o dono, 28/09/2026: "Adicione uma forma de
+     mirar a bomba com o mouse no 3d"): o palco que sabe achar o ponto
+     do tabuleiro debaixo do cursor (`T.pontoDaTela`) ganha a mesma
+     mira — 3 (ou o BOMBA) abre, o alvo anda no chão com o mouse, o
+     clique na cidade joga, 3 de novo joga, Esc ou o botão direito
+     cancela. Quem desenha a mira no chão é o palco (lê `ponte.mira`);
+     no pad, o arrasto do BOMBA vira pro rumo da câmera
+     (`T.deltaDaTela`).
      ======================================================= */
   let mira=null;   // {x,y, arrasto:{x0,y0,mexeu}|null}
+  /* o palco da cidade mira com o mouse (sem ele, a cena de perto joga direto) */
+  const miraNoPalco = ()=> tres && T && typeof T.pontoDaTela === 'function';
   const liderVivo = ()=> J && J.discos.find(d=>d.lider&&d.vivo);
   function pontoAdiante(l){
     const a=P.alcanceBomba*0.55;
@@ -519,7 +612,7 @@ TO.diaJogo.ponte = (function(){
   }
   function abrirMira(arrasto){
     if(!J) return false;
-    if(tres){ C.arremessar(J,'bomba'); return false; }
+    if(tres && !miraNoPalco()){ C.arremessar(J,'bomba'); return false; }
     if(!C.podeArremessar(J,'bomba')){
       C.aviso(J, J.bombas<=0 ? _t('Sem bomba na mochila.') : _t('Bomba recarregando.'), '#e0b040');
       return false;
@@ -556,6 +649,7 @@ TO.diaJogo.ponte = (function(){
     c.fillStyle=`rgba(226,80,40,${0.10+0.08*puls})`;
     c.beginPath(); c.arc(mira.x,mira.y,raio,0,7); c.fill();
     c.lineWidth=2; c.strokeStyle=`rgba(255,120,70,${0.7+0.3*puls})`; c.stroke();
+    c.fillStyle=`rgba(226,40,30,${0.22+0.10*puls})`; c.beginPath(); c.arc(mira.x,mira.y,C.MIOLO_BOMBA||46,0,7); c.fill(); c.stroke();
     c.strokeStyle='rgba(255,220,90,.95)'; c.lineWidth=1.5;
     c.beginPath(); c.moveTo(mira.x-7,mira.y-7); c.lineTo(mira.x+7,mira.y+7);
     c.moveTo(mira.x+7,mira.y-7); c.lineTo(mira.x-7,mira.y+7); c.stroke();
@@ -632,13 +726,19 @@ TO.diaJogo.ponte = (function(){
      sobra de um lado só.
      ======================================================= */
   let faixaChave = null;
+  /* (as duas medidas perguntam ao navegador o tamanho das coisas; quatro vezes por segundo basta, e na hora quando a janela muda) */
+  let mediuFaixaEm = 0, mediuPadEm = 0;
   function medirFaixa(){
+    const agora = performance.now();
+    if(faixaChave && agora - mediuFaixaEm < 250) return;
+    mediuFaixaEm = agora;
     const f = $('djFaixa');
     if(!f || !f.clientWidth) return;
     const pl = $('djPlacar');
     /* a conta só é refeita quando muda o que ela mede: a largura da
        faixa ou o texto do placar (nome novo, número que encolheu) */
-    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}`;
+    const bz = $('djBalanca');
+    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}|${bz && !bz.hidden ? bz.textContent : ''}`;
     if(chave === faixaChave) return;
     faixaChave = chave;
     /* MEDIR É PERGUNTAR QUANTO PRECISA, e não quanto está ocupando: em
@@ -677,6 +777,9 @@ TO.diaJogo.ponte = (function(){
      nome. Mede uma vez por largura. */
   let rotulosChave = null;
   function ajustarRotulosDoPad(){
+    const agora = performance.now();
+    if(rotulosChave && agora - mediuPadEm < 250) return;
+    mediuPadEm = agora;
     const pad = $('djPad');
     if(!pad || pad.hidden || !pad.clientWidth) return;
     const bts = [...pad.querySelectorAll('.pad-acoes .pad-bt')];
@@ -700,11 +803,19 @@ TO.diaJogo.ponte = (function(){
     const el=id=>$(id);
 
     if(el('djRelogio')){
-      const m=18*60+Math.floor(J.t*0.6);
+      /* a hora da cena: a da cidade, no palco 3D (`horaIni`, em minutos do
+         dia, que o palco põe); nas cenas da foto, a noite de sempre, às 18h */
+      const h0 = typeof J.horaIni === 'number' ? J.horaIni : typeof D.horaIni === 'number' ? D.horaIni : 18*60;
+      const m=(h0+Math.floor(J.t*0.6))%1440;
       el('djRelogio').textContent=
         `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
     }
     if(el('djBarraAlerta')) el('djBarraAlerta').style.width=J.alerta+'%';
+    /* na furtiva a barra é o barulho (o que acorda a casa), não a PM */
+    { const ra = el('djAlerta') && el('djAlerta').querySelector('.rot');
+      if(ra){ const t = J.furtiva ? (J.acordou ? _t('ACORDOU') : _t('BARULHO')) : 'PM'; if(ra.textContent !== t) ra.textContent = t; }
+      /* sem PM na cena (a sede, a festa) a barra da PM some: ali ela não mede nada */
+      const ba = el('djAlerta'); if(ba){ const some = J.semPM && !J.furtiva; if(ba.style.display !== (some ? 'none' : '')) ba.style.display = some ? 'none' : ''; } }
     if(el('djBarraPressao')){
       const bp=Math.min(100,J.sobPressao/P.aguentaPM*100);
       el('djBarraPressao').style.width=bp+'%';
@@ -722,14 +833,19 @@ TO.diaJogo.ponte = (function(){
     if(btP && !J.semArmas){const r=C.restaCd(J,'pedra'); btP.disabled=r>0;
       btP.firstChild.textContent=(r>0?_t('Pedra {s}s', {s:r.toFixed(1)}):_t('Pedra'))+' ';}
     const btQ=el('djBtBater'); if(btQ) btQ.style.display = '';
+    /* (a câmera só troca no palco 3D que tem duas: a reunião tem uma só) */
+    const btV=el('djBtCamera');
+    if(btV){ const v = tres && T && T.trocarCamera && (T.MODOS||[]).length > 1 ? '' : 'none'; if(btV.style.display !== v) btV.style.display = v; }
     if(btB && !J.semArmas){const r=C.restaCd(J,'bomba'); btB.disabled=J.bombas<=0||r>0;
       btB.firstChild.textContent=(r>0?_t('Bomba {s}s', {s:r.toFixed(1)}):_t('Bomba'))+' ';}
     if(el('djQtdBomba')) el('djQtdBomba').textContent=J.bombas;
 
     atualizarPad();
+    atualizarComandos();
 
     const be=el('djBtEntrar');
-    if(be){
+    if(be) be.style.display = D.semSaida ? 'none' : '';
+    if(be && !D.semSaida){
       const s = D.saida || SAIDA_PADRAO;
       if(entradaDeVerdade()){
         /* nos arredores a ordem vale sempre, inclusive no meio da briga:
@@ -801,9 +917,10 @@ TO.diaJogo.ponte = (function(){
          continua na faixa com zero. Sumir do placar seria a faixa
          contando outra história que a cena.
          ===================================================== */
+      const ladoNosso = C.ladoDoJogador(J) || 'mandante', ladoDeles = ladoNosso === 'mandante' ? 'visitante' : 'mandante';
       const torcidasNaCena = ()=>{
         const fora = [];
-        for(const d of J.discos){
+        for(const d of J.aBordo && J.aBordo.length ? J.discos.concat(J.aBordo) : J.discos){
           const nome = d.torcida || nomeDoLado(d.lado);
           let g = fora.find(x=>x.nome === nome && x.lado === d.lado);
           if(!g) fora.push(g = {nome, lado:d.lado, n:0, total:0,
@@ -814,9 +931,10 @@ TO.diaJogo.ponte = (function(){
           g.total++;
           if(d.vivo) g.n++;
         }
-        /* mandante primeiro, como sempre foi; dentro do lado, o maior */
+        /* a gente primeiro, como na barra NÓS | ELES (era o mandante: jogando fora, o placar e a barra ficavam
+           trocados — 23/12/2026); dentro do lado, o maior */
         return fora.sort((a,b)=>
-          (a.lado==='mandante'?0:1) - (b.lado==='mandante'?0:1) ||
+          (a.lado===ladoNosso?0:1) - (b.lado===ladoNosso?0:1) ||
           b.total - a.total);
       };
       const linhaDoTime = g =>
@@ -825,7 +943,7 @@ TO.diaJogo.ponte = (function(){
           `<span class="pl-n">${g.n}</span></div>`;
       const rodape = [
         `<span class="pl-dado"><i>${_t('caídos')}</i>`+
-        `${J.caidos.mandante}–${J.caidos.visitante}</span>`];
+        `${J.caidos[ladoNosso]}–${J.caidos[ladoDeles]}</span>`];
       /* "entraram" só existe onde há portão pra entrar */
       if(entradaDeVerdade())
         rodape.push(`<span class="pl-dado"><i>${_t('entraram')}</i>${ent}</span>`);
@@ -888,12 +1006,16 @@ TO.diaJogo.ponte = (function(){
     const espera = D.gatilho && !J.acordou && D.gatilho.espera;
     if(n.dica) n.dica.innerHTML = ED.ativo
       ? _t('<kbd>F2</kbd> sair do editor')
+      : C.comandosAtivos(J)
+      ? _t('<kbd>WASD</kbd> líder · <kbd>1</kbd> pra cima · <kbd>2</kbd> segura · <kbd>3</kbd> corre (duas vezes) · <kbd>C</kbd> chamar · <kbd>E</kbd> mira da bomba (clique joga) · <kbd>espaço</kbd> pausa')
       : espera
       ? `<b style="color:var(--ouro)">${_t(espera).toUpperCase()}</b> · `+
         _t('<kbd>WASD</kbd> líder · <kbd>1</kbd>–<kbd>4</kbd> formação')
+      : tres && miraNoPalco()
+      ? _t('<kbd>WASD</kbd> líder (pra onde a câmera olha) · <kbd>Q</kbd> bater · <kbd>F</kbd> agarrar · <kbd>C</kbd> chamar · <kbd>2</kbd> pedra · <kbd>3</kbd> mira da bomba (clique joga) · <kbd>R</kbd> recuar · <kbd>X</kbd> fugir · <kbd>V</kbd> câmera · arrastar gira · roda aproxima')
       : tres
-      ? _t('<kbd>WASD</kbd> líder (pra onde a câmera olha) · <kbd>Q</kbd> bater · <kbd>F</kbd> agarrar · <kbd>2</kbd> pedra · <kbd>3</kbd> bomba · <kbd>R</kbd> recuar · <kbd>X</kbd> fugir · <kbd>C</kbd> câmera · arrastar gira · roda aproxima')
-      : _t('<kbd>WASD</kbd> líder · <kbd>Q</kbd> bater · <kbd>F</kbd> agarrar · <kbd>C</kbd> chamar · <kbd>2</kbd> pedra · <kbd>3</kbd> mira da bomba (clique joga) · <kbd>V</kbd> postura · <kbd>R</kbd> recuar · <kbd>X</kbd> fugir · rodinha = zoom · <kbd>F2</kbd> editor de cena');
+      ? _t('<kbd>WASD</kbd> líder (pra onde a câmera olha) · <kbd>Q</kbd> bater · <kbd>F</kbd> agarrar · <kbd>C</kbd> chamar · <kbd>2</kbd> pedra · <kbd>3</kbd> bomba · <kbd>R</kbd> recuar · <kbd>X</kbd> fugir · <kbd>V</kbd> câmera · arrastar gira · roda aproxima')
+      : _t('<kbd>WASD</kbd> líder · <kbd>Q</kbd> bater · <kbd>F</kbd> agarrar · <kbd>C</kbd> chamar · <kbd>2</kbd> pedra · <kbd>3</kbd> mira da bomba (clique joga) · <kbd>R</kbd> recuar · <kbd>X</kbd> fugir · rodinha = zoom · <kbd>F2</kbd> editor de cena');
   }
 
   /* =======================================================
@@ -918,12 +1040,270 @@ TO.diaJogo.ponte = (function(){
     const liga=(id,fn)=>{const e=$(id); if(e) e.onclick=fn;};
     liga('djBtPedra', ()=>C.arremessar(J,'pedra'));
     liga('djBtBomba', alternarMira);
-    liga('djBtBater', ()=>{ if(J) C.bater(J, liderVivo()); });
+    liga('djBtBater', ()=>{ if(J) C.bater(J, liderVivo(), null, true); });
     liga('djBtRecuar',()=>{C.alternarRecuo(J);atualizarBotoes();});
     liga('djBtPostura',()=>{ if(J && !J.reuniao){ C.alternarPostura(J); atualizarBotoes(); } });
     liga('djBtFugir', mandarCorrer);
+    liga('djBtCamera', trocarCamera3d);
     liga('djVelocidade', alternarVelocidade);
     liga('djBtEntrar', mandarEntrarOuSair);
+  }
+  /* =======================================================
+     OS TRÊS COMANDOS NA TELA (23/11/2026)
+     Nas brigas o painel de baixo vira três botões grandes — Pra cima,
+     Segura, Corre —, a pausa e, nos arredores, a ordem de entrar; na
+     faixa de cima, a barra de quem está ganhando e, com a PM no meio,
+     quantos metros faltam pra ela acabar de afastar os dois (ou o aviso do vão no cordão).
+     Some o resto: bater, pedra, bomba, postura, recuar, fugir e o pad
+     do celular (`#djPalco.comandos`, jogo.css).
+     ======================================================= */
+  let corrArmadaEm = -9;
+  const CORRE_ARMADO = 2200;
+  function montarPainelDeComandos(){
+    const palco = $('djPalco');
+    if(!palco) return null;
+    let p = $('djCmd');
+    if(!p){
+      p = document.createElement('div');
+      p.id = 'djCmd'; p.hidden = true;
+      const bt = (c, rot, tecla) => `<button class="cmd cmd-${c}" data-c="${c}"><span>${rot}</span><small>${tecla}</small></button>`;
+      /* (O JOYSTICK DE VOLTA, 13/12/2026: Chamar e Bomba, as duas ações
+         que o líder guardou; no celular elas ficam no pad, junto da bola) */
+      p.innerHTML = bt('pracima', _t('Pra cima'), '1') + bt('segura', _t('Segura'), '2') + bt('corre', _t('Corre'), '3') +
+                    bt('bater', _t('Bater'), 'Q') + bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') +
+                    bt('pausa', '❚❚', _t('espaço')) + bt('entrar', _t('Entrar pelo portão'), 'enter');
+      p.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(b && b.dataset.c !== 'bater') tocarComando(b.dataset.c); });
+      /* (o bater responde no toque, não na soltura: é ele que se aperta em sequência) */
+      p.addEventListener('pointerdown', e => { const b = e.target.closest('button[data-c="bater"]'); if(b && !b.disabled){ e.preventDefault(); tocarComando('bater'); } });
+      palco.appendChild(p);
+    }
+    const fx = $('djFaixa');
+    if(!$('djBalanca') && fx){
+      const bz = document.createElement('div');
+      bz.id = 'djBalanca'; bz.className = 'fx fx-balanca'; bz.hidden = true;
+      bz.innerHTML = '<span class="rot nos"></span><div class="barra"><i></i></div><span class="rot eles"></span><em class="pm-segura"></em>';
+      fx.insertBefore(bz, $('djPlacar') || null);
+    }
+    return p;
+  }
+  /* as duas cores da barra: a mais forte de cada torcida (branco quase
+     toda torcida tem, e a barra virava uma faixa branca só) e, se der a
+     mesma dos dois lados, a outra cor de quem está do lado de lá */
+  function coresDaBalanca(J, meu){
+    const rgb = c => { const h = String(c || '').replace('#',''); if(!/^[0-9a-f]{6}$/i.test(h)) return null;
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; };
+    const luz = c => { const v = rgb(c); return v ? (v[0]*299 + v[1]*587 + v[2]*114)/1000 : 255; };
+    const perto = (a, b) => { const x = rgb(a), y = rgb(b); return !x || !y || Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]) < 90; };
+    const doLado = l => { const d = J.discos.find(o => (l === meu ? o.lado === meu : o.lado !== meu) && o.cor);
+      const cs = d ? [d.cor, d.cor2, d.cor3].filter(c => rgb(c)) : [];
+      return cs.slice().sort((a, b) => luz(a) - luz(b)); };
+    const n = doLado(meu), e = doLado('eles');
+    const nos = n.find(c => luz(c) < 200) || n[0] || '#d9a441';
+    const eles = e.find(c => luz(c) < 200 && !perto(c, nos)) || e.find(c => !perto(c, nos)) || (perto('#c94f3d', nos) ? '#2a5fa8' : '#c94f3d');
+    return [nos, eles];
+  }
+  function tocarComando(c){
+    if(!J) return;
+    if(c === 'pausa'){ alternarPausa(); return; }
+    if(c === 'entrar'){ if(entradaDeVerdade()) mandarEntrarOuSair(); return; }
+    if(c === 'bater'){ const l = liderVivo(); if(l && !pausado && !C.emFuga(J)) C.bater(J, l, null, true); return; }
+    if(c === 'chamar'){ if(!C.emFuga(J)) C.chamar(J, C.ladoDoJogador(J)); atualizarComandos(); return; }
+    if(c === 'bomba'){ if(!C.emFuga(J)) alternarMira(); atualizarComandos(); return; }
+    if(c === 'corre' && J.comando !== 'corre' && !C.emFuga(J)){
+      /* correr não tem volta: o botão pede o segundo toque */
+      const agora = performance.now();
+      if(agora - corrArmadaEm > CORRE_ARMADO){
+        corrArmadaEm = agora;
+        C.aviso(J, _t('CORRER? Toque de novo pra confirmar'), '#d9705f');
+        atualizarComandos(); return;
+      }
+    }
+    corrArmadaEm = -9;
+    if(C.darComando(J, c) && c === 'corre') marcarFugaNoPad();
+    atualizarComandos();
+  }
+  function alternarPausa(){
+    if(!J || !C.comandosAtivos(J)) return;
+    pausado = !pausado;
+    /* (o aviso fica na tela enquanto o relógio da cena está parado) */
+    if(pausado) C.aviso(J, _t('PAUSA'), '#f0d68a'); else J.avisoAte = J.t + 0.2;
+    atualizarComandos();
+  }
+  /* O APERTO NA TELA: o que fazer, quanto já foi e quanto tempo resta. O cartão inteiro é botão (no celular aperta nele) */
+  function desenharAperto(){
+    const a = J && J.aperto, palco = $('djPalco');
+    let e = $('djAperto');
+    if(!a){ if(e && !e.hidden) e.hidden = true; return; }
+    if(!e){
+      if(!palco) return;
+      e = document.createElement('button'); e.id = 'djAperto'; e.type = 'button';
+      e.innerHTML = '<b></b><span></span><i class="feito"><u></u></i><i class="tempo"><u></u></i>';
+      e.addEventListener('pointerdown', ev => { ev.preventDefault(); if(J && J.aperto && !pausado) C.bater(J, J.aperto.l, null, true); });
+      palco.appendChild(e);
+    }
+    e.hidden = false;
+    if(e._a !== a){
+      e._a = a; e._n = -1;
+      e.children[0].textContent = a.tipo === 'soltar' ? _t('TE AGARRARAM!') : a.tipo === 'levantar' ? _t('VOCÊ CAIU!') : _t('PEGOU ELE!');
+      const pad = $('djPad'), bb = document.querySelector('#djCmd .cmd-bater');
+      /* (o pad existe no PC também: é o dedo se o Bater está no pad ou a tela é de toque) */
+      const dedo = !!(bb && !bb.offsetParent) || !!(window.matchMedia && matchMedia('(hover: none)').matches);
+      /* acima do pad e dos comandos, seja qual for a altura deles */
+      const pr = palco.getBoundingClientRect(), topo = [pad, $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
+      e.style.bottom = Math.round(pr.bottom - topo + (dedo ? 14 : 70)) + 'px';
+      e.children[1].textContent = a.tipo === 'soltar' ? (dedo ? _t('Toque sem parar pra se soltar') : _t('Aperte Q sem parar pra se soltar'))
+        : a.tipo === 'levantar' ? (dedo ? _t('Toque sem parar pra levantar') : _t('Aperte Q sem parar pra levantar'))
+        : (dedo ? _t('Toque sem parar pra derrubar') : _t('Aperte Q sem parar pra derrubar'));
+    }
+    if(e._n !== a.feitos){
+      e._n = a.feitos; e.children[2].firstChild.style.width = Math.min(100, a.feitos/a.precisa*100).toFixed(0) + '%';
+      e.classList.toggle('bate', a.feitos % 2 === 1);
+    }
+    e.children[3].firstChild.style.width = Math.max(0, (a.ate - J.t)/a.dur*100).toFixed(1) + '%';
+  }
+  /* =======================================================
+     COMO VAI SER O BOTE (dono, 23/12/2026): a tela antes da briga que é nossa — a forma e o sinal. O que o plano
+     da semana já disse (`config.bote`) vale sem perguntar; a última escolha abre marcada. A briga espera.
+     ======================================================= */
+  let escolhendo = false, ultimoBote = {forma:'junto', sinal:'mando'};
+  /* o desenho de cada forma: a rua de cima, nós em amarelo e eles em vermelho */
+  const DESENHO_BOTE = (() => {
+    const n = (x,y,w=16,h=16,op=1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#f0d68a" opacity="${op}"/>`;
+    const e = (x,y,w=16,h=16) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d9705f"/>`;
+    const s = d => `<path d="${d}" fill="none" stroke="#f0ede4" stroke-width="2" marker-end="url(#btSeta)"/>`;
+    const v = d => `<path d="${d}" fill="none" stroke="#d9705f" stroke-width="2" stroke-dasharray="4 3"/>`;
+    const casa = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#55524a"/>`;
+    const cx = c => `<svg viewBox="0 0 120 56" aria-hidden="true"><defs><marker id="btSeta" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f0ede4"/></marker></defs><rect width="120" height="56" rx="4" fill="#2b2a27"/>${c}</svg>`;
+    return {
+      junto:   cx(n(12,16,24,24)+e(84,16,24,24)+s('M42 28H76')),
+      pontas:  cx(n(8,20)+n(96,20)+e(50,16,20,24)+s('M28 28H44')+s('M92 28H76')),
+      tocaia:  cx(casa(38,0,34,18)+n(8,30)+n(50,2,14,12,.75)+e(88,26,20,24)+s('M28 38H80')+s('M68 12Q92 10 96 22')),
+      esquina: cx(casa(0,0,34,30)+casa(62,0,58,30)+n(39,4,18,20,.75)+e(90,34)+v('M88 42H20')+s('M48 27V36')),
+      rabeira: cx(casa(0,0,34,30)+casa(62,0,58,30)+n(39,4,18,20,.75)+e(12,35,14,14)+e(30,35,14,14)+e(56,35,14,14)+s('M52 26L60 33')),
+      bomba:   cx(n(8,16,20,24)+e(84,16,24,24)+`<circle cx="84" cy="28" r="17" fill="none" stroke="#e8a04a" stroke-width="2"/><circle cx="84" cy="28" r="8" fill="#e8a04a"/>`+s('M34 20Q56 2 74 20'))
+    };
+  })();
+  function perguntarBote(){
+    const velho = $('djBote'); if(velho) velho.hidden = true;
+    const agora = $('djAgora'); if(agora) agora.hidden = true;
+    if(!C.cabeBote(J)) return;
+    const plano = config.bote;
+    /* (o lugar não deixa a forma do plano: pergunta de novo) */
+    if(plano && plano.forma && !C.travaDoBote(J, plano.forma) && C.lugarDaForma(J, plano.forma)){ C.armarBote(J, plano.forma, plano.sinal); return; }
+    escolhendo = true; document.body.classList.add('no-bote');
+    /* (quem abriu a cena ainda diz quem atacou quem logo depois de montar: a pergunta sai no quadro seguinte) */
+    const este = J;
+    requestAnimationFrame(() => { if(J !== este) return; if(!C.cabeBote(J) || !$('djPalco')){ escolhendo = false; document.body.classList.remove('no-bote'); return; } desenharBote(); });
+  }
+  function desenharBote(){
+    const palco = $('djPalco'); let e = $('djBote');
+    if(!e){
+      e = document.createElement('div'); e.id = 'djBote'; e.setAttribute('role', 'dialog');
+      e.addEventListener('click', ev => {
+        const b = ev.target.closest('button'); if(!b || b.disabled) return;
+        if(b.dataset.f) ultimoBote.forma = b.dataset.f; else if(b.dataset.s) ultimoBote.sinal = b.dataset.s;
+        else { escolherBote(); return; }
+        desenharBote();
+      });
+      palco.appendChild(e);
+    }
+    const travaDaForma = id => C.travaDoBote(J, id) || (C.lugarDaForma(J, id) ? '' : _t('este lugar não deixa'));
+    if(travaDaForma(ultimoBote.forma)) ultimoBote.forma = 'junto';
+    const f = C.BOTES.find(x=>x.id === ultimoBote.forma), rola = e.scrollTop;
+    e.innerHTML = `<h3>${_t('Como vai ser o bote?')}</h3><div class="formas">` + C.BOTES.map(b => { const t = travaDaForma(b.id);
+        return `<button data-f="${b.id}" class="${b.id === f.id ? 'on' : ''}"${t ? ' disabled' : ''}>${DESENHO_BOTE[b.id]}<b>${_t(b.nome)}</b><small>${t || _t(b.nota)}</small></button>`; }).join('') + '</div>' +
+      `<div class="pe">` + (f.sinal ? `<span class="rot">${_t('O sinal')}</span><button data-s="mando" class="${ultimoBote.sinal === 'mando' ? 'on' : ''}">${_t('Eu mando')}</button><button data-s="auto" class="${ultimoBote.sinal === 'auto' ? 'on' : ''}">${_t('Sozinho, na hora boa')}</button>` : '') +
+      `<button class="vai">${_t('Começar')}</button></div>`;
+    e.hidden = false; e.scrollTop = rola;
+  }
+  function escolherBote(){
+    const e = $('djBote'); if(e) e.hidden = true;
+    escolhendo = false; document.body.classList.remove('no-bote'); if(J) C.armarBote(J, ultimoBote.forma, ultimoBote.sinal);
+    ant = performance.now(); atualizarComandos();
+  }
+  /* O SINAL: o botão grande, enquanto tem gente escondida esperando */
+  function desenharAgora(){
+    const B = J && J.bote, mostra = !!(B && B.fase === 'espera' && B.sinal === 'mando' && J.fase === 'ativo' && !escolhendo), palco = $('djPalco');
+    let e = $('djAgora');
+    if(!mostra){ if(e && !e.hidden) e.hidden = true; return; }
+    if(!e){
+      if(!palco) return;
+      e = document.createElement('button'); e.id = 'djAgora'; e.type = 'button';
+      e.addEventListener('pointerdown', ev => { ev.preventDefault(); if(J && !pausado) C.soltarBote(J); });
+      palco.appendChild(e);
+    }
+    if(e._J !== J){
+      e._J = J; const dedo = !!(window.matchMedia && matchMedia('(hover: none)').matches);
+      e.innerHTML = `<b>${_t('AGORA!')}</b><span>${B.forma === 'tocaia' ? _t('solta a outra metade') : B.forma === 'rabeira' ? _t('espera a frente deles passar') : _t('espera eles chegarem perto')}${dedo ? '' : ' · G'}</span>`;
+      const pr = palco.getBoundingClientRect(), topo = [$('djPad'), $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
+      e.style.bottom = Math.round(pr.bottom - topo + 14) + 'px';
+    }
+    if(e.hidden) e.hidden = false;
+  }
+  function atualizarComandos(){
+    if(!J) return;
+    desenharAperto(); desenharAgora();
+    const on = C.comandosAtivos(J);
+    const palco = $('djPalco');
+    if(palco && palco.classList.contains('comandos') !== on) palco.classList.toggle('comandos', on);
+    const p = $('djCmd') || (on ? montarPainelDeComandos() : null);
+    const bz = $('djBalanca');
+    if(p && p.hidden === on) p.hidden = !on;
+    if(bz && bz.hidden === on) bz.hidden = !on;
+    if(!on){ pausado = false; return; }
+    if(!p) return;
+    const meu = C.ladoDoJogador(J);
+    const correu = J.comando === 'corre' || C.emFuga(J) || !!(J.debandou && J.debandou[meu]);
+    const armada = performance.now() - corrArmadaEm < CORRE_ARMADO;
+    for(const b of p.querySelectorAll('button[data-c]')){
+      const c = b.dataset.c, rot = b.firstChild;
+      if(c === 'pausa'){ b.classList.toggle('on', pausado); const t = pausado ? '▶' : '❚❚'; if(rot.textContent !== t) rot.textContent = t; continue; }
+      if(c === 'entrar'){
+        const vale = entradaDeVerdade() && !D.semSaida;
+        if(b.style.display !== (vale ? '' : 'none')) b.style.display = vale ? '' : 'none';
+        b.disabled = !!J.entrando || correu || J.fase !== 'ativo';
+        continue;
+      }
+      if(c === 'bater'){ b.disabled = J.fase !== 'ativo' || correu; continue; }
+      if(c === 'chamar'){
+        const falta = Math.ceil(((J.chamouEm && J.chamouEm[meu]) ?? -99) + C.CD_CHAMAR - J.t);
+        const t = falta > 0 ? _t('{s}s', {s:falta}) : 'C';
+        const sm = b.querySelector('small'); if(sm && sm.textContent !== t) sm.textContent = t;
+        b.disabled = J.fase !== 'ativo' || correu || falta > 0;
+        continue;
+      }
+      if(c === 'bomba'){
+        const r = C.restaCd(J, 'bomba');
+        const t = r > 0 ? _t('{s}s', {s:Math.ceil(r)}) : '×' + J.bombas + ' · E';
+        const sm = b.querySelector('small'); if(sm && sm.textContent !== t) sm.textContent = t;
+        if(b.style.display !== (J.semArmas ? 'none' : '')) b.style.display = J.semArmas ? 'none' : '';
+        b.classList.toggle('on', !!mira);
+        b.disabled = J.fase !== 'ativo' || correu || J.bombas <= 0 || r > 0;
+        continue;
+      }
+      b.classList.toggle('on', J.comando === c || (c === 'corre' && correu));
+      b.classList.toggle('armado', c === 'corre' && armada && !correu);
+      b.disabled = J.fase !== 'ativo' || correu;
+    }
+    if(bz){
+      const s = C.balancaDaBriga(J);
+      const i = bz.querySelector('i');
+      if(i) i.style.width = (50 + s*50).toFixed(1) + '%';
+      if(bz._J !== J){
+        bz._J = J;
+        const cb = coresDaBalanca(J, meu);
+        bz.style.setProperty('--cor-nos', cb[0]);
+        bz.style.setProperty('--cor-eles', cb[1]);
+        bz.querySelector('.nos').textContent = _t('NÓS');
+        bz.querySelector('.eles').textContent = _t('ELES');
+      }
+      const em = bz.querySelector('.pm-segura'), ap = J.aparta;
+      const faltam = ap ? Math.ceil((C.ALCANCE_BOMBA() + C.APARTA.alem - (ap.vaoDosLados||0))/13) : 0;
+      const txt = !ap || ap.quietoDesde == null || J.fase !== 'ativo' ? '' : ap.brecha ? _t('VÃO NO CORDÃO')
+        : ap.fase !== 'dispersa' ? _t('PM NO MEIO')
+        : faltam > 0 ? _t('PM dispersa · faltam {n} m', {n:faltam}) : _t('PM DISPERSA');
+      if(em.textContent !== txt) em.textContent = txt;
+    }
   }
   /* O botão e o ENTER fazem a MESMA coisa.
      Antes o atalho tinha caminho próprio — `noPortao` e encerra —, e
@@ -935,6 +1315,9 @@ TO.diaJogo.ponte = (function(){
     /* a reunião acaba pelo botão de encerrar (fase B): o portão não é
        saída de reunião, e o pad do celular também chega por aqui */
     if(J && J.reuniao) return;
+    /* na festa a saída é o botão da faixa de cima */
+    if(J && J.festaAniv && !J.brigaFesta) return;
+    if(D.semSaida) return;
     const s = D.saida || SAIDA_PADRAO;
     /* NOS ARREDORES O BOTÃO É UMA ORDEM.
        Todo mundo caminha pro próprio portão e a cena fecha quando
@@ -1133,7 +1516,8 @@ TO.diaJogo.ponte = (function(){
   };
 
   const LIMIAR_ESTREITO = 900;
-  const estreito = () => innerWidth <= LIMIAR_ESTREITO;
+  /* (o celular grande deitado passa de 900 px de largura, e caía na tela de computador, sem a bola de andar) */
+  const estreito = () => innerWidth <= LIMIAR_ESTREITO || (innerHeight <= 500 && matchMedia('(pointer: coarse)').matches);
   let padMontado = false;
 
   function montarPad(){
@@ -1203,7 +1587,10 @@ TO.diaJogo.ponte = (function(){
       const a=mira.arrasto, l=liderVivo(); if(!l) return;
       const dx=ev.clientX-a.x0, dy=ev.clientY-a.y0;
       if(Math.hypot(dx,dy)>10) a.mexeu=true;
-      if(a.mexeu) moverMira(l.x+dx*1.5, l.y+dy*1.5);
+      if(!a.mexeu) return;
+      /* na cidade a tela está girada com a câmera: o arrasto vira o rumo dela */
+      const q = miraNoPalco() && T.deltaDaTela ? T.deltaDaTela(dx*1.5, dy*1.5) : {x:dx*1.5, y:dy*1.5};
+      moverMira(l.x+q.x, l.y+q.y);
     });
     const soltaBomba = ev=>{
       if(ev) ev.preventDefault();
@@ -1223,7 +1610,7 @@ TO.diaJogo.ponte = (function(){
     const principais = document.createElement('div');
     principais.className = 'pad-acoes pad-principais';
     principais.append(
-      disparo('q',_t('BATER'), ()=>{ if(J){ const l=liderVivo(); if(l) C.bater(J, l); } }),
+      disparo('q',_t('BATER'), ()=>{ if(J){ const l=liderVivo(); if(l) C.bater(J, l, null, true); } }),
       disparo('f',_t('AGARRAR'),()=>{ if(J){ const l=liderVivo(); if(l) C.agarrar(J, l); } }));
     acoes.append(
       disparo('r',_t('RECUAR'),()=>{ if(J){ C.alternarRecuo(J); atualizarBotoes(); } }),
@@ -1282,6 +1669,12 @@ TO.diaJogo.ponte = (function(){
      mesmo canvas e na mesma janela: com duas cenas abertas, uma tecla
      Q jogava duas pedras, a rodinha dava zoom dobrado e o F2 abria e
      fechava o editor no mesmo aperto (que foi como isto apareceu). */
+  /* a câmera da briga em 3D (o V e o botão "Câmera V" da barra) */
+  function trocarCamera3d(){
+    if(!(tres && T && J && T.trocarCamera)) return;
+    const nm = T.trocarCamera(), md = (T.MODOS||[]).find(m=>m.nome===nm);
+    C.aviso(J, md && md.rot ? md.rot : 'câmera '+nm, '#e0b040');
+  }
   let entradaLigada=false;
   function ligarEntrada(){
     if(entradaLigada) return;
@@ -1290,9 +1683,11 @@ TO.diaJogo.ponte = (function(){
       const k=e.key.toLowerCase();
       teclas[k]=true;
       if(k==='f2'){e.preventDefault(); alternarEditor(); return;}
-      if(k==='c' && tres && T && J){
-        const nm = T.trocarCamera(), md = (T.MODOS||[]).find(m=>m.nome===nm);
-        C.aviso(J, md && md.rot ? md.rot : 'câmera '+nm, '#e0b040'); return; }
+      /* A CÂMERA DO 3D NO V (a varredura 2D × 3D, 29/09/2026): ela ficava
+         no C e roubava o "chamar" — no PC não dava pra chamar pelo
+         teclado, e o botão da tela seguia dizendo "Chamar C". O C volta a
+         chamar, como no jogo de feed */
+      if(k==='v' && tres && T && J){ trocarCamera3d(); return; }
       if(ED.ativo){
         if(k==='[') ED.pincel=Math.max(4,ED.pincel-4);
         if(k===']') ED.pincel=Math.min(80,ED.pincel+4);
@@ -1304,6 +1699,27 @@ TO.diaJogo.ponte = (function(){
       /* na reunião só se anda: bater, chamar, correr, pedra, bomba e o
          ENTER do portão não têm o que fazer numa roda de cadeiras */
       if(J.reuniao) return;
+      if(escolhendo){ if(k==='enter' && $('djBote') && !$('djBote').hidden){ e.preventDefault(); escolherBote(); } return; }
+      if(k==='g' && J.bote && J.bote.fase==='espera'){ if(!pausado) C.soltarBote(J); return; }
+      /* OS TRÊS COMANDOS: 1, 2 e 3 (o 3 duas vezes), espaço pausa; o resto
+         do teclado da briga não vale — o presidente vai sozinho */
+      if(C.comandosAtivos(J)){
+        if(k==='q'){ if(!e.repeat) tocarComando('bater'); }
+        else if(k==='1') tocarComando('pracima');
+        else if(k==='2') tocarComando('segura');
+        else if(k==='3') tocarComando('corre');
+        /* (o joystick de volta, 13/12/2026: o WASD anda com o líder — as
+           teclas já foram marcadas acima —, C chama e E mira a bomba) */
+        else if(k==='c') tocarComando('chamar');
+        else if(k==='e') tocarComando('bomba');
+        else if(k==='escape') cancelarMira();
+        else if(k===' ' || k==='p'){ e.preventDefault(); alternarPausa(); }
+        /* (o Enter também não passa adiante, como o espaço: com um botão do
+           painel em foco o navegador o apertava de novo — o teste das
+           cenas, 24/12/2026) */
+        else if(k==='enter' && entradaDeVerdade()){ e.preventDefault(); mandarEntrarOuSair(); }
+        return;
+      }
       if(k==='r'){C.alternarRecuo(J);atualizarBotoes();}
       /* a postura também no B: no 3D o V é da câmera */
       if(k==='v'||k==='b'){C.alternarPostura(J);atualizarBotoes();}
@@ -1317,6 +1733,19 @@ TO.diaJogo.ponte = (function(){
       if(k==='enter') mandarEntrarOuSair();
     });
     addEventListener('keyup',e=>{ teclas[e.key.toLowerCase()]=false; });
+    /* NA CIDADE, com a mira aberta, o clique na cidade joga a bomba ali —
+       antes de a cidade pegar o clique pra arrastar a câmera (a escuta é
+       na captura) — e o botão direito cancela. O que é do HUD (os
+       botões, o pad) segue com o clique dele */
+    addEventListener('pointerdown',e=>{
+      if(!mira || ED.ativo || !miraNoPalco() || !(e.target instanceof HTMLCanvasElement)) return;
+      if(e.button===2){ e.preventDefault(); e.stopImmediatePropagation(); cancelarMira(); return; }
+      if(e.button!==0) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const q=T.pontoDaTela(e.clientX, e.clientY);
+      if(q) moverMira(q.x, q.y);
+      soltarBomba();
+    }, true);
 
     /* rodinha = zoom. `passive:false` porque sem o preventDefault a
        página rola junto e o zoom vira briga com o scroll. O passo é
@@ -1324,7 +1753,7 @@ TO.diaJogo.ponte = (function(){
        miúdos) andarem na mesma velocidade percebida. */
     cv.addEventListener('wheel',e=>{
       e.preventDefault();
-      zoom=U.limitar(zoom*Math.exp(-e.deltaY*0.0018), 1, ZOOM_MAX);
+      zoom=U.limitar(zoom*Math.exp(-e.deltaY*0.0018), 1/kMundo(), ZOOM_MAX);
     },{passive:false});
 
     ligarPinca();
@@ -1367,8 +1796,12 @@ TO.diaJogo.ponte = (function(){
     });
     addEventListener('pointermove',e=>{
       if(!ED.ativo){
-        if(e.pointerType!=='touch'){ ultimoMouse=paraCena(e); }
-        if(mira && !mira.arrasto && e.pointerType!=='touch') moverMira(ultimoMouse.x, ultimoMouse.y);
+        if(e.pointerType!=='touch'){
+          /* na cidade, o ponto do chão debaixo do cursor (no céu, nenhum) */
+          const q = miraNoPalco() ? T.pontoDaTela(e.clientX, e.clientY) : paraCena(e);
+          if(q) ultimoMouse = q;
+          if(q && mira && !mira.arrasto) moverMira(q.x, q.y);
+        }
         return;
       }
       const p=paraCena(e);
@@ -1410,7 +1843,7 @@ TO.diaJogo.ponte = (function(){
       if(e.pointerType!=='touch' || !dedos.has(e.pointerId)) return;
       dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(dedos.size!==2 || dist0<10) return;
-      zoom=U.limitar(zoom0*afast()/dist0, 1, ZOOM_MAX);
+      zoom=U.limitar(zoom0*afast()/dist0, 1/kMundo(), ZOOM_MAX);
     });
   }
 
@@ -1508,7 +1941,9 @@ TO.diaJogo.ponte = (function(){
        cópia da mesma pergunta, e ela não conhecia o líder. */
     const nossoLado = C.ladoDoJogador(J);
     const outroLado = C.OUTRO_LADO[nossoLado];
-    const ganhamos = nossoLado === 'mandante' ? venceu : !venceu;
+    /* a PM separou sem ninguém por cima: não é vitória nem derrota de lado nenhum */
+    const empatou = !!(J.acabou && J.acabou.empatou);
+    const ganhamos = empatou ? false : nossoLado === 'mandante' ? venceu : !venceu;
     const xpNoite = Math.round(xpBase * (ganhamos?1.5:1));
 
     /* ficha por ficha: é isto que vira Ferido e Preso na gestão */
@@ -1520,7 +1955,7 @@ TO.diaJogo.ponte = (function(){
         caido:d.caido, preso:d.preso, entrou:d.entrou,
         naRua:false,
         xp: xpNoite + (d.entrou?1:0),
-        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : -0.5
+        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : empatou?0 : -0.5
       });
     }
 
@@ -1558,7 +1993,19 @@ TO.diaJogo.ponte = (function(){
         ? J.discos.filter(d => d.junto && (d.caido || d.preso)).length : null,
       rompido:J.rompido,
       entraram:J.entraram,
-      venceu, ganhamos, nossoLado, xpNoite,
+      /* A AÇÃO DA POLÍCIA NA CENA (dono, 14/11/2026: o Futebol e Porrada
+         conta o que a PM fez, "sempre condizente com o que realmente
+         aconteceu"): só fatos que a cena viu — se havia PM, até que degrau
+         ela subiu (1 mandou dispersar, 2 avançou em linha, 3 bomba de
+         efeito moral, 4 carga), quantas bombas jogou, se pediu reforço, se
+         o cordão rompeu e a tropa de choque entrou, se o reforço chegou (de viatura ou a pé),
+         com quantos, se fez linha no meio e se foi ela que acabou a briga */
+      pm: {tinha: J.policiais.length > 0, degrau: J.pmFaseMax || 0, gas: J.gasJogados || 0,
+           acuada: !!J.pmAcuou, choque: !!J.tropaVeio, rompido: !!J.rompido,
+           reforco: !!(J.viatura && J.viatura.chegou), aPe: !!(J.viatura && J.viatura.aPe),
+           pms: (J.viatura && J.viatura.pms) || 0, noMeio: !!(J.viatura && J.viatura.noMeio),
+           apartou: !!(J.acabou && J.acabou.apartada)},
+      venceu, ganhamos, empatou, nossoLado, xpNoite,
       tranquila, correram,
       /* quantos eram de cada lado, pro cartaz poder dizer de que
          tamanho era o bonde que amarelou */
@@ -1574,7 +2021,7 @@ TO.diaJogo.ponte = (function(){
       /* (simétrica desde 10/10/2026: +1 na vitória, −1 na derrota, −2 na
          debandada — o +1/−0,5 deixava a moral subir só de brigar; o
          tamanho da briga multiplica em aplicarResultadoDaNoite) */
-      moralTorcida: ganhamos ? +1
+      moralTorcida: empatou ? 0 : ganhamos ? +1
                   : (J.debandou && J.debandou[nossoLado]) ? -2 : -1,
       /* a faixa (dono, 09/09/2026): tomada ou não, e por quem */
       faixa: C.fimDaFaixa ? C.fimDaFaixa(J, venceu) : null,
@@ -1595,7 +2042,7 @@ TO.diaJogo.ponte = (function(){
       /* e a conta usa ferido SEM o preso, como o simulado: com
          J.caidos cru o preso pesava 1,5 de caído MAIS 2 de preso —
          3,5 por cabeça, e só na cena jogada (24/08/2026) */
-      prestigio: correram ? prestigioDaFuga(J)
+      prestigio: empatou ? 0 : correram ? prestigioDaFuga(J)
         : (U.limitar(Math.round(((J.caidos[outroLado]-J.presosPor[outroLado])*2
                       - (J.caidos[nossoLado]-J.presosPor[nossoLado])*1.5
                       - J.presosPor[nossoLado]*2 + (J.rompido?6:0)) / 3),
@@ -1628,6 +2075,7 @@ TO.diaJogo.ponte = (function(){
     /* mesmas três palavras da tela de relatório do jogo, e nesta ordem:
        ter vencido diz mais que a noite ter sido calma */
     const titulo = r.correram ? _t('ELES CORRERAM')
+                 : r.empatou ? _t('EMPATE')
                  : ganhou ? _t('SAÍMOS POR CIMA')
                  : r.tranquila ? _t('NOITE TRANQUILA') : _t('SAÍMOS POR BAIXO');
     const dado=(rot,val)=>`<div class="dado-cena"><span>${rot}</span><b>${val}</b></div>`;
@@ -1635,7 +2083,7 @@ TO.diaJogo.ponte = (function(){
     const cx=document.createElement('div');
     cx.id='djFim';
     cx.innerHTML=
-      `<div class="cartaz-cena ${r.correram?'neutra':ganhou?'boa':'ruim'}">
+      `<div class="cartaz-cena ${r.correram||r.empatou?'neutra':ganhou?'boa':'ruim'}">
          <h3>${titulo}</h3>
          <div class="dados-cena">
            ${dado(_t('Feridos deles'), r['caidos'+Cap(dele)]||0)}
@@ -1978,11 +2426,23 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
 
   return {montar, parar, novaNoite, encerrar, alternarEditor, gerarArquivo,
           get tres(){ return tres; }, get bonecos(){ return bonecos; },
+          /* quem desenha a cena de perto (o tres.js, ou o palco do jogo 3D) */
+          get renderizador(){ return tres ? T : null; },
+          /* a mira da bomba aberta ({x, y} no tabuleiro, ou null): o palco
+             da cidade desenha ela no chão; e o alcance e o raio de dano (px) */
+          get mira(){ return mira && !ED.ativo ? mira : null; },
+          get alcanceBomba(){ return P.alcanceBomba; },
+          get raioBomba(){ return C.RAIO_BOMBA || 92; },
+          get mioloBomba(){ return C.MIOLO_BOMBA || 46; },
+          abrirMira: ()=>abrirMira(null), soltarBomba, cancelarMira,
           alternarVelocidade,
           get zoom(){return zoom;},
-          set zoom(v){ zoom=U.limitar(+v||1, 1, ZOOM_MAX); },
+          set zoom(v){ zoom=U.limitar(+v||1, 1/kMundo(), ZOOM_MAX); },
           get velocidade(){return velocidade;},
-          set velocidade(v){ velocidade = velocidades.includes(v) ? v : 1;
+          /* (a lista é a do momento — `velocidadesDe` —: o setter lia uma
+             `velocidades` que não existe aqui e o botão Relógio da bancada
+             da chegada caía em ReferenceError; o teste das cenas, 24/12/2026) */
+          set velocidade(v){ velocidade = velocidadesDe().includes(v) ? v : 1;
                              atualizarBotaoVelocidade(); },
           get config(){return config;},
           /* o vetor da bola de controle, pra quem quiser conferir de fora */
@@ -1997,4 +2457,3 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
           get rodando(){return rodando;},
           get J(){return J;}};
 })();
-

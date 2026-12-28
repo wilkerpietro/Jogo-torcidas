@@ -139,9 +139,9 @@ TO.i18n.registrar({
   'Na estrada, rota curta pode cruzar praça de rival — e a caravana vira alvo de emboscada no posto ou na pista. Rota longa e avião custam mais e arriscam menos.':
     {es:'En la ruta, el camino corto puede cruzar territorio rival, y la caravana se vuelve blanco de emboscada en la estación de servicio o en la calle. El camino largo y el avión cuestan más y arriesgan menos.',
      en:'On the road, a short route can cross rival turf — and the convoy becomes an ambush target at the petrol station or on the road. The long route and flying cost more and risk less.'},
-  'O prestígio de uma briga vai até ±10 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.':
-    {es:'El prestigio de una pelea llega hasta ±10 por noche, contado por los caídos y presos de cada lado. Hacer correr al rival sin pelea da de 1 a 6.',
-     en:"A fight's prestige goes up to ±10 a night, counted by the fallen and jailed on each side. Making the rival run without a fight gives 1 to 6."},
+  'O prestígio de uma briga vai até ±20 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.':
+    {es:'El prestigio de una pelea llega hasta ±20 por noche, contado por los caídos y presos de cada lado. Hacer correr al rival sin pelea da de 1 a 6.',
+     en:"A fight's prestige goes up to ±20 a night, counted by the fallen and jailed on each side. Making the rival run without a fight gives 1 to 6."},
   'Vencer em menor número vale mais: o prestígio da vitória é multiplicado pela razão dos efetivos, de 0,5× (esmagando) a 2× (de zebra).':
     {es:'Ganar en inferioridad vale más: el prestigio de la victoria se multiplica por la razón de efectivos, de 0,5× (aplastando) a 2× (dando la sorpresa).',
      en:'Winning outnumbered is worth more: the prestige of a win is multiplied by the headcount ratio, from 0.5× (steamrolling) to 2× (as the underdog).'},

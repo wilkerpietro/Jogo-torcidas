@@ -131,6 +131,9 @@ export default {
     /* em cima à direita: a avenida; embaixo à direita: o pátio de asfalto */
     { tipo: 'rua', de: [40, 132], ate: [172, 40], larg: 16 }, { tipo: 'estacionamento', u: 95, v: -140, w: 110, d: 50, cheio: 0.04 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha no satélite de perto e nas fotos da rua de 2024 e 2026): a casa 1, o portão das bilheterias do nordeste; a casa 2, o portão vermelho de
+     trás da tribuna; a visitante, o lado do sudoeste. Pra sessão dos arredores */
+  entradas: { rumo: 48.1, centro: [-15.8361206, -48.0806513], meioDoCampo: [-2.5, 9.5], pontos: [{ k: 'entrada', de: 'brasiliense', u: 137, v: -6 }, { k: 'entrada', de: 'brasiliense', u: -0.5, v: 93.5 }, { k: 'entrada', de: 'visitante', u: -134, v: 32 }] },
   jogo: { mandante1: [-28, 26], mandante2: [255, 285], mandante3: [78, 104], visitante: [162, 208], tunelMandante: 0, tunelVisitante: 180, folgaPM: 3,
           fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { faccao_brasiliense: 'mandante1' } }

@@ -46,7 +46,7 @@ TO.i18n.registrar({
   'Na pista':       {es:'En la calle', en:'On the road'},
   'Nos arredores':  {es:'En los alrededores', en:'Around the stadium'},
   'Ir pra Guerra':  {es:'Ir a la guerra', en:'Go to war'},
-  'a briga vale até ±10 de prestígio': {es:'la pelea vale hasta ±10 de prestigio', en:'the fight is worth up to ±10 prestige'},
+  'a briga vale até ±20 de prestígio': {es:'la pelea vale hasta ±20 de prestigio', en:'the fight is worth up to ±20 prestige'},
 
   /* ---------- 3. o ataque sofrido ---------- */
   'Invadiram nosso bar! A {nome} tá na porta quebrando tudo.':
@@ -76,11 +76,11 @@ TO.i18n.registrar({
   'Segurando, Moral +1,5 · Prestígio +3,5; perdendo, Moral −3 · Prestígio −3,5':
     {es:'Aguantando, Moral +1,5 · Prestigio +3,5; perdiendo, Moral −3 · Prestigio −3,5',
      en:'Holding, Morale +1.5 · Prestige +3.5; losing, Morale −3 · Prestige −3.5'},
-  'ninguém desce: Moral −3 · Prestígio −3,5 · Relação −6':
-    {es:'nadie baja: Moral −3 · Prestigio −3,5 · Relación −6',
-     en:'nobody goes down: Morale −3 · Prestige −3.5 · Relationship −6'},
-  'levam R$ 60 por invasor + 10% do caixa':
-    {es:'se llevan R$ 60 por invasor + 10% de la caja', en:'they take R$ 60 per raider + 10% of the cash'},
+  'ninguém desce: Moral −15 · Prestígio −3,5 · Relação −13':
+    {es:'nadie baja: Moral −15 · Prestigio −3,5 · Relación −13',
+     en:'nobody goes down: Morale −15 · Prestige −3.5 · Relationship −13'},
+  'levam até R$ 2.400 da gaveta + 22% do caixa':
+    {es:'se llevan hasta R$ 2.400 del cajón + 22% de la caja', en:'they take up to R$ 2,400 from the till + 22% of the cash'},
 
   /* ---------- 3b. o calendário do trimestre ---------- */
   'Zona {zona} marcou uma treta em {bairro} contra a {rival}, {valor} de cada lado, bora pro problema?':
@@ -143,9 +143,9 @@ TO.i18n.registrar({
     {es:'{rival} se le vino encima a {aliado} acá en nuestra ciudad, y nuestros {n} de la escolta están con ellos. ¿Nos metemos?',
      en:'{rival} have jumped {aliado} here in our city — and our {n} escort lads are with them. Are we getting involved?'},
   'Entrar na briga': {es:'Meterse en la pelea', en:'Join the fight'},
-  'Relação +10 com o aliado · o prestígio da noite (até ±10) vai pra ele':
-    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±10) es para él',
-     en:"Relationship +10 with the ally · the night's prestige (up to ±10) goes to them"},
+  'Relação +10 com o aliado · o prestígio da noite (até ±20) vai pra ele':
+    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±20) es para él',
+     en:"Relationship +10 with the ally · the night's prestige (up to ±20) goes to them"},
   '−{n} de relação com o aliado': {es:'−{n} de relación con el aliado', en:'−{n} relationship with the ally'},
   /* ---------- 5 e 6. o placar e o resumo do dia ---------- */
   '(ida)':   {es:'(ida)',   en:'(1st leg)'},

@@ -213,6 +213,8 @@ TO.i18n.registrar({
   'nos arredores do estádio': {es:'en los alrededores del estadio', en:'around the stadium'},
 
   /* ---------- jogar ou simular ---------- */
+  'O clima ficou tenso na arquibancada, vamos ter que reagir.':
+    {es:'El clima se puso tenso en la tribuna, vamos a tener que reaccionar.', en:'Things got tense in the stands, we have to react.'},
   'Descer abre a cena e você comanda o bonde. Simular roda o duelo na hora — as consequências são as mesmas.':
     {es:'Bajar abre la escena y tú comandas a la banda. Simular resuelve el duelo al instante — las consecuencias son las mismas.',
      en:'Going down opens the scene and you lead the crew. Simulate settles the fight instantly — the consequences are the same.'},
@@ -313,6 +315,41 @@ TO.i18n.registrar({
   'Dinheiro': {es:'Plata', en:'Money'},
   'Sem consequência além dos feridos.': {es:'Sin consecuencias aparte de los heridos.', en:'No consequences beyond the injured.'},
   'Consequências': {es:'Consecuencias', en:'Consequences'},
+
+  /* ---------- o dia de jogo na cidade em 3D (dia3d.js) e a invasão da nossa torcida ---------- */
+  'montando o dia na cidade': {es:'armando el día en la ciudad', en:'setting up the day in the city'},
+  'a caminho · na cidade': {es:'en camino · en la ciudad', en:'on the way · in the city'},
+  'as torcidas entrando no estádio': {es:'las barras entrando al estadio', en:'the crews filing into the stadium'},
+  'Invadir o setor deles?': {es:'¿Invadir su sector?', en:'Storm their section?'},
+  'só a nossa torcida decide': {es:'solo nuestra barra decide', en:'only our crew decides'},
+  'A arquibancada ferveu. A {rival} está do outro lado do isolamento da PM: a nossa torcida pode quebrar a grade e invadir, ou ficar no lugar. Simular roda o duelo na hora — as consequências são as mesmas.':
+    {es:'La tribuna hierve. {rival} está del otro lado del cordón de la policía: nuestra barra puede romper la reja e invadir, o quedarse en su lugar. Simular resuelve el duelo al instante — las consecuencias son las mismas.',
+     en:'The stands are boiling. {rival} is on the other side of the police buffer: our crew can break the fence and storm in, or stay put. Simulate settles the fight on the spot — same consequences.'},
+  'Invadir pela arquibancada': {es:'Invadir por la tribuna', en:'Storm across the stand'},
+  'Invadir pelo corredor': {es:'Invadir por el pasillo', en:'Storm through the concourse'},
+  'Simular a invasão': {es:'Simular la invasión', en:'Simulate the charge'},
+  'Ficar no lugar': {es:'Quedarse en su lugar', en:'Stay put'},
+
+  /* ---------- o jogo 3D sem feed: a decisão no balão ---------- */
+  'Responda o recado do balão — o tempo está parado.': {es:'Responde el recado del globo — el tiempo está detenido.', en:'Answer the message in the bubble — time is stopped.'},
+
+  /* ---------- a casca das telas do menu: os números do cabeçalho (07/10/2026) ---------- */
+  'Aptos': {es:'Aptos', en:'Fit'},
+  'Feridos · presos': {es:'Heridos · presos', en:'Injured · jailed'},
+  'Hoje': {es:'Hoy', en:'Today'},
+  'Próximo jogo': {es:'Próximo partido', en:'Next match'},
+  'Campanha': {es:'Campaña', en:'Record'},
+  'Não lidas': {es:'Sin leer', en:'Unread'},
+  'Vagas usadas': {es:'Ranuras usadas', en:'Slots used'},
+  'Último save': {es:'Último guardado', en:'Last save'},
+  'Navegador': {es:'Navegador', en:'Browser'},
+  'grava': {es:'guarda', en:'saving'},
+  'não grava': {es:'no guarda', en:'not saving'},
+  'Cofre de saves': {es:'Caja de guardados', en:'Save vault'},
+  '{n} de {t}': {es:'{n} de {t}', en:'{n} of {t}'},
+  '{v}V {e}E {d}D': {es:'{v}G {e}E {d}P', en:'{v}W {e}D {d}L'},
+  /* (a do planejamento, que tinha ficado sem) */
+  'Aptos pro estádio': {es:'Aptos para el estadio', en:'Fit for the stadium'},
 
   /* ---------- salvar ---------- */
   'NÃO SALVOU · {motivo}': {es:'NO SE GUARDÓ · {motivo}', en:'NOT SAVED · {motivo}'},

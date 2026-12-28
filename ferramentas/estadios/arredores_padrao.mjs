@@ -41,6 +41,9 @@
    recortar a mais), `pisos` (pisos a mais, desenhados), `entorno`, `px`.
    ========================================================= */
 import { colunasDe, raioDe } from './estadio_lowpoly.mjs';
+/* (dono, 28/12/2026: "vamos refazer apenas os arredores escolhidos em 16/11, os demais vai ser somente um arredor padrão pra
+   todos": quem está nesta lista fica no padrão mesmo que a ficha tenha `marcas` e o mapa das ruas. Fora dos 21, só o Brinco de
+   Ouro e o Presidente Vargas, que já estavam feitos) */
 /* QUEM TEM os arredores padrão. O Centro-Oeste entrou estádio a estádio; o Sul e o Sudeste entraram de uma vez (dono,
    16/11/2026: "Pode aplicar esse padrão aos demais estádios do sul e sudeste que já fizemos, fora os que são diferenciados").
    Os diferenciados não entram aqui: levam `arredores` na própria ficha, com as ruas e as casas do lugar de verdade
@@ -50,7 +53,7 @@ import { colunasDe, raioDe } from './estadio_lowpoly.mjs';
 export const COM_PADRAO = new Set([
   /* o Centro-Oeste */
   'estadio-dutrinha', 'estadio-arena-pantanal', 'estadio-serejao', 'estadio-bezerrao', 'estadio-jonas-duarte',
-  'estadio-antonio-accyoly',
+  'estadio-antonio-accyoly', 'estadio-oba',
   /* o Rio Grande do Sul */
   'estadio-alfredo-jaconi', 'estadio-centenario', 'estadio-colosso-da-lagoa', 'estadio-bento-freitas', 'estadio-boca-do-lobo',
   'estadio-passo-dareia',
@@ -59,7 +62,7 @@ export const COM_PADRAO = new Set([
   /* o Paraná */
   'estadio-vila-capanema', 'estadio-do-cafe', 'estadio-germano-kruger', 'estadio-willie-davids',
   /* São Paulo */
-  'estadio-caninde', 'estadio-moises-lucarelli', 'estadio-brinco-de-ouro', 'estadio-ulrico-mursa', 'estadio-anacleto-campanella',
+  'estadio-caninde', 'estadio-moises-lucarelli', 'estadio-ulrico-mursa', 'estadio-anacleto-campanella',
   'estadio-bruno-daniel', 'estadio-primeiro-de-maio', 'estadio-jayme-cintra', 'estadio-nabi-abi-chedid', 'estadio-santa-cruz',
   'estadio-alfredo-de-castilho', 'estadio-maiao', 'estadio-novelli-junior', 'estadio-jorge-ismael-de-biasi', 'estadio-limeirao',
   'estadio-barao-de-serra-negra',
@@ -82,7 +85,7 @@ export const COM_PADRAO = new Set([
   /* o Rio Grande do Norte */
   'estadio-frasqueirao', 'estadio-nogueirao', 'estadio-arena-das-dunas',
   /* o Ceará */
-  'estadio-presidente-vargas', 'estadio-junco', 'estadio-romeirao',
+  'estadio-junco', 'estadio-romeirao',
   /* o Maranhão e o Piauí */
   'estadio-castelao-ma', 'estadio-albertao', 'estadio-frei-epifanio'
 ]);
@@ -106,12 +109,14 @@ export function solidoDe(ficha, borda) {
        dava coluna nenhuma — o anel de cima do Arruda ficava fora do sólido e o chão dos arredores entrava nele. Os arredores
        padrão ficam com o sólido de antes: mudar o sólido mexe nos portões, e no Santa Cruz o funil da visitante fechou) */
     if (borda) for (let a = t.de; a <= t.ate; a += 3) { const r = raioDe(a, t.fora || anel.fora); pts.push([Math.cos(a * RAD) * r, Math.sin(a * RAD) * r]); } }
-  for (const b of ficha.blocos || []) { if ((b.h || 0) + (b.y || 0) < 1 || b.cobertura) continue; const g = (b.giro || 0) * RAD, c = Math.cos(g), s = Math.sin(g);
+  /* (`casco: false` no bloco ou no telhado: fica fora do sólido — as rampas e os acessos compridos do Maracanã, que saem 100 m
+     do estádio e fechariam a esplanada inteira no casco) */
+  for (const b of ficha.blocos || []) { if ((b.h || 0) + (b.y || 0) < 1 || b.cobertura || b.casco === false) continue; const g = (b.giro || 0) * RAD, c = Math.cos(g), s = Math.sin(g);
     for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) pts.push([b.u + x * b.w * c + z * b.d * s, b.v + x * b.w * s - z * b.d * c]); }
   /* (as arquibancadas retas avulsas, os telhados em polígono e as passarelas também são estádio) */
   for (const r of ficha.retas || []) { const g = r.ang * RAD, o = [Math.cos(g), Math.sin(g)], tg = [-Math.sin(g), Math.cos(g)];
     for (const [x, y] of [[-r.comp / 2, 0], [r.comp / 2, 0], [r.comp / 2, r.prof], [-r.comp / 2, r.prof]]) pts.push([r.u + tg[0] * x + o[0] * y, r.v + tg[1] * x + o[1] * y]); }
-  for (const tl of ficha.telhados || []) for (const q of tl.pontos || []) pts.push([q[0], q[1]]);
+  for (const tl of ficha.telhados || []) if (tl.casco !== false) for (const q of tl.pontos || []) pts.push([q[0], q[1]]);
   for (const q of ficha.passarelas || []) for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) pts.push([q.u + x * q.w, q.v + z * q.d]);
   for (const k of ficha.conchas || []) for (let t = 0; t < 360; t += 6) pts.push([k.cu + k.a * Math.cos(t * RAD), k.cv + (k.lado === -1 ? -1 : 1) * Math.abs(k.b * Math.sin(t * RAD))]);
   for (const r of ficha.refletores || []) pts.push([r[0], r[1]]);
@@ -163,6 +168,9 @@ export function arredoresPadrao(ficha) {
       const alvo = [Math.cos(ang * RAD) * 400, Math.sin(ang * RAD) * 400], a2 = Math.atan2(alvo[1] - sv, alvo[0] - su) / RAD, g = beira(a2), n = portoes.length + 1;
       portoes.push({ n, nome: id === 'visitante' ? 'PORTÃO ' + n + ' · VISITANTE' : 'PORTÃO ' + n, u: +g[0].toFixed(1), v: +g[1].toFixed(1), dir: [-Math.cos(a2 * RAD), -Math.sin(a2 * RAD)], larg: 9, cor: id === 'visitante' ? '#7a2f2f' : '#1f6a45' }); entradaDe[id] = n; } }
   const portao = n => portoes.find(g => g.n === n);
+  /* (o setor de canto num estádio largo: a direção do setor corria quase ao longo da parede, e o funil saía atravessado e se fechava
+     sozinho — o Barão de Serra Negra e o Germano Krüger, 28/12/2026. Aí o portão vira de frente pra rua) */
+  if (!o.portoes) for (const g of portoes) { const n = noContorno(sDe(g.u, g.v)).n; if (-(g.dir[0] * n[0] + g.dir[1] * n[1]) < 0.5) g.dir = [-n[0], -n[1]]; }
   /* as aberturas do gradil: uma na frente de cada entrada usada */
   const usadas = [...new Set(Object.values(entradaDe))].map(n => { const g = portao(n), s = sDe(g.u, g.v); return { n, g, s, c: noContorno(s) }; });
   const ABRE = 7, dist = (a, b) => { const d = Math.abs(a - b) % P; return Math.min(d, P - d); };

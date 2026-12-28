@@ -140,9 +140,9 @@ TO.i18n.registrar({
   'Roda o duelo sem abrir a cena. As consequências são as mesmas.':
     {es:'Resuelve el duelo sin abrir la escena. Las consecuencias son las mismas.',
      en:'Runs the fight without opening the scene. Same consequences.'},
-  'Ninguém desceu. <span class="ruim">Moral −3 · Prestígio −3,5 · Relação −6</span>':
-    {es:'Nadie bajó. <span class="ruim">Moral −3 · Prestigio −3,5 · Relación −6</span>',
-     en:'Nobody went down. <span class="ruim">Morale −3 · Prestige −3.5 · Relationship −6</span>'},
+  'Ninguém desceu. <span class="ruim">Moral −15 · Prestígio −3,5 · Relação −13</span>':
+    {es:'Nadie bajó. <span class="ruim">Moral −15 · Prestigio −3,5 · Relación −13</span>',
+     en:'Nobody went down. <span class="ruim">Morale −15 · Prestige −3.5 · Relationship −13</span>'},
   'duelo simulado · a linha espera': {es:'duelo simulado · la línea espera', en:'simulated fight · the line waits'},
   'cena aberta · a linha espera':    {es:'escena abierta · la línea espera', en:'scene open · the line waits'},
   'Saímos por cima.':  {es:'Salimos ganando.',   en:'We came out on top.'},

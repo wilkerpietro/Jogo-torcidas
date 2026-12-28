@@ -1,0 +1,5 @@
+{"sobre": "A 1ª fileira da Fonte Nova que o mapa não tem, desenhada pelo satélite (2 px/m) e pela rua: o galpão branco de portão de enrolar na esquina do trecho de baixo da Anfrísia Santiago (o telhado comprido que segue atrás dele fica abaixo da rua, na descida pro vale, e não entra) e a fachada velha de um andar com o portão de garagem, na beira oeste da Ladeira da Fonte das Pedras, entre a rua e o trilho do metrô.",
+ "predios": [
+  {"pts": [[38, -137], [48, -137], [48, -150], [38, -150]], "tipo": "industrial"},
+  {"pts": [[-151, -82], [-156, -63], [-165, -66], [-160, -84]], "tipo": "yes"}
+ ]}

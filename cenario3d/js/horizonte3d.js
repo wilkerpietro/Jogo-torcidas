@@ -19,7 +19,7 @@
      os prédios, a caixa d'água alta) da cor da névoa, sempre à mesma
      distância da câmera. À noite, as luzinhas das janelas.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
 /* o miúdo que não se vê a mais de 45 m */
 const MIUDO = /^(ferro|ferro_br|aluminio|plastico_\w+|vermelho|laranja|lixo|isopor|farol|lanterna|lampada|flor|verde_gasto|amarelo|tela|pneu)$/;

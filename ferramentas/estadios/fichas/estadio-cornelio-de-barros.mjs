@@ -28,6 +28,7 @@
    AS TORCIDAS (escolha minha): a da casa no meio da lateral grande, com o apoio
    na mesma lateral e na arquibancada baixa do lado da torre (pra os três
    portões não ficarem colados no mesmo lado); a visitante atrás do gol. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const AZUL = '#a9b9cf', AZUL2 = '#9cadc4', CLARO = '#cdd2d8', CLARO2 = '#c0c6cd', CREME = '#e6dca6', BRANCO = '#eeeeea', CELESTE = '#8fb4dc', TIJOLO = '#b0705a';
@@ -87,6 +88,9 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-30, 66, 26], [28, 66, 26], [-28, -49, 24], [22, -49, 24]],
   blocos: [
+    /* A RUA (fotos da rua, 05/2024): nas costas da lateral de cima, o paredão cru de blocos com as vigas de concreto, os vãos e o cobogó, e as portas claras no térreo; na rua de baixo, o muro
+       creme com o portão de ferrugem */
+    ...PAINEIS([-56, 68.4], [16, 68.4], { n: 14, y: 4.4, h: 2.4, vao: 0.16, cores: ['#5a5650', '#8f8a80', '#5a5650', '#7d786f'], esp: 0.3 }), ...MURAR([[-59.8, -47.9], [57, -48.2]], 3.4, [[3.4, '#d9c6a2']], { pilar: [9, '#c9b591'], portoes: [[44, -48, 5, '#7d3f33', 3.2]] }),
     /* EMBAIXO: o muro branco de barra azul, a torre das cabines e os bancos de reserva */
     ...MURO([[-59.5, -47.6], [57, -47.6]], 4.4, BRANCO), ...MURO([[-59.5, -47.85], [57, -47.85]], 1.1, CELESTE),
     { u: -3, v: -44.6, w: 6.2, d: 6.2, h: 11, cor: BRANCO },
@@ -103,12 +107,17 @@ export default {
   /* a câmera da aérea de dia do dono: do alto, do lado da torre, olhando a lateral */
   vista: [-46, 58, -108, 6, 0, 8],
   entorno: [
-    { tipo: 'rua', de: [-170, 84], ate: [170, 84], larg: 10 }, { tipo: 'rua', de: [-76, -170], ate: [-76, 170], larg: 10 },
-    { tipo: 'rua', de: [-170, -62], ate: [170, -62], larg: 9 }, { tipo: 'arvores', u: -92, v: -10, w: 14, d: 50, n: 7 },
-    { tipo: 'casas', u: 0, v: 74, nu: 9, nv: 1, passo: 14 }, { tipo: 'casas', u: 0, v: -78, nu: 10, nv: 1, passo: 14 },
-    { tipo: 'arvores', u: 92, v: 0, w: 20, d: 70, n: 16 }, { tipo: 'casas', u: 100, v: -50, nu: 2, nv: 2, passo: 15 }
+    /* em volta, pelo satélite de perto (26/12/2026): a praça da esquerda, as ruas tortas, as casas de telha coladas e o mato do fundo do vale */
+    { tipo: 'ruas', cor: '#7d766c', lista: [[8, [[-110, -44], [-84, 24], [-62, 76], [-58, 104], [-48, 150]]], [8, [[-190, 80], [-110, 118], [-58, 108], [20, 76], [70, 78], [128, 86], [220, 96]]], [8, [[-120, -30], [-70, -52], [58, -57], [116, -74], [146, -104], [200, -150]]], [7, [[130, 84], [134, 20], [122, -76]]], [8, [[-190, 10], [-124, -40], [-40, -100], [0, -130], [30, -170]]], [7, [[-126, -44], [-150, -110], [-170, -170]]], [6, [[-58, 60], [-10, 66], [18, 76]]]] },
+    { tipo: 'piso', pts: [[-76, 48], [-64, 50], [-64, -40], [-92, -34], [-82, 14]], padrao: 'liso', cor: '#a8987f' }, { tipo: 'grama', u: 30, v: -108, w: 110, d: 44, cor: '#7f7a4a' }, { tipo: 'grama', u: 84, v: 6, w: 28, d: 70, cor: '#5f7a42' }, { tipo: 'grama', u: 50, v: 126, w: 160, d: 40, cor: '#4f7a3c' }, { tipo: 'grama', u: 160, v: -90, w: 60, d: 100, cor: '#557a3f' }, { tipo: 'piso', pts: [[136, 74], [176, 74], [170, 10], [140, 20]], padrao: 'liso', cor: '#a8987f' }, { tipo: 'piso', pts: [[152, 50], [166, 50], [166, 28], [152, 28]], padrao: 'liso', cor: '#c5bfb0' },
+    { tipo: 'casas', u: 22, v: 60, nu: 5, nv: 1, passo: 11 }, { tipo: 'casas', u: 92, v: 60, nu: 5, nv: 1, passo: 13 }, { tipo: 'casas', u: 34, v: 96, nu: 5, nv: 2, passo: 12 }, { tipo: 'casas', u: 112, v: 104, nu: 6, nv: 1, passo: 13 }, { tipo: 'predio', u: -42, v: 88, w: 22, d: 24, h: 10, cor: '#ece7da', cor2: '#c9c2b2', giro: 6 }, { tipo: 'casas', u: -16, v: 84, nu: 2, nv: 1, passo: 14 }, { tipo: 'casas', u: -30, v: 126, nu: 2, nv: 2, passo: 14 }, { tipo: 'casas', u: -94, v: 92, nu: 3, nv: 2, passo: 13 }, { tipo: 'casas', u: -110, v: 136, nu: 4, nv: 2, passo: 13 }, { tipo: 'casas', u: -112, v: 40, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -140, v: 6, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -148, v: 60, nu: 2, nv: 2, passo: 13 },
+    { tipo: 'casas', u: -48, v: -70, nu: 2, nv: 1, passo: 13 }, { tipo: 'casas', u: -16, v: -72, nu: 4, nv: 1, passo: 13 }, { tipo: 'casas', u: 42, v: -74, nu: 1, nv: 2, passo: 13 }, { tipo: 'casas', u: 76, v: -86, nu: 1, nv: 2, passo: 13 }, { tipo: 'casas', u: 112, v: -98, nu: 4, nv: 2, passo: 12 }, { tipo: 'casas', u: 98, v: -36, nu: 4, nv: 3, passo: 12 }, { tipo: 'casas', u: 142, v: -24, nu: 2, nv: 7, passo: 12 }, { tipo: 'casas', u: 112, v: 20, nu: 2, nv: 3, passo: 13 }, { tipo: 'predio', u: -86, v: -58, w: 32, d: 12, h: 5, cor: '#b2714f', cor2: '#d9d3c6', giro: -24 }, { tipo: 'casas', u: -106, v: -84, nu: 2, nv: 3, passo: 13 }, { tipo: 'predio', u: -70, v: -104, w: 22, d: 34, h: 8, cor: '#d6cfbf', cor2: '#c9c2b2', giro: -28 }, { tipo: 'casas', u: -20, v: -136, nu: 3, nv: 1, passo: 14 },
+    { tipo: 'arvores', u: -76, v: -8, w: 14, d: 66, n: 14 }, { tipo: 'arvores', u: 89, v: 14, w: 20, d: 66, n: 26 }, { tipo: 'arvores', u: 26, v: 122, w: 100, d: 30, n: 48 }, { tipo: 'arvores', u: 110, v: 126, w: 60, d: 26, n: 26 }, { tipo: 'arvores', u: 60, v: -110, w: 60, d: 16, n: 18 }, { tipo: 'arvores', u: 0, v: -90, w: 90, d: 8, n: 16 }, { tipo: 'arvores', u: -44, v: -96, w: 16, d: 14, n: 6 }, { tipo: 'arvores', u: -58, v: -122, w: 14, d: 22, n: 7 }, { tipo: 'arvores', u: 150, v: 70, w: 22, d: 14, n: 7 }, { tipo: 'arvores', u: -146, v: 34, w: 24, d: 14, n: 8 }, { tipo: 'arvores', u: 164, v: -100, w: 40, d: 60, n: 26 }, { tipo: 'arvores', u: 112, v: -8, w: 14, d: 14, n: 5 }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, a praça da esquerda; a casa 2, a rua de cima, no canto da lateral grande; a
+     visitante, a rua de baixo, no canto da arquibancada do gol. Pra sessão dos arredores */
+  entradas: { rumo: 147.5, centro: [-8.0760372, -39.119397], meioDoCampo: [-10, -2], pontos: [{ k: 'entrada', de: 'salgueiro', u: -66, v: 0 }, { k: 'entrada', de: 'salgueiro', u: -30, v: 68 }, { k: 'entrada', de: 'visitante', u: 60, v: -50 }] },
   jogo: { mandante1: [92, 118], mandante2: [224, 254], mandante3: [48, 72], visitante: [-20, 20], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.5, mandante2: 0.8, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
           torcidas: { jovem_do_salgueiro: 'mandante1', furia_jovem_ypiranga: 'mandante1' } }
 };

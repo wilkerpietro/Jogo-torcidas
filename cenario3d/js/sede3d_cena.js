@@ -17,7 +17,7 @@
    À NOITE (a invasão furtiva) a luz da cena baixa e as lâmpadas das
    salas ficam acesas, poucas: quem entra no escuro enxerga pouco.
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { montarSede } from './sede3d.js?v=dd907bc762';
 import { ATLAS } from './modelos_atlas.js?v=dd907bc762';
 import * as K from './detalhe3d.js?v=dd907bc762';

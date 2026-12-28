@@ -28,7 +28,7 @@ TO.mapaPlanta = (function(){
   const D = () => TO.dominio;
   const E = () => TO.estado && TO.estado.E;
   const MB = () => TO.mapaBrasil;
-  const IMG = c => (window.__EMBUTIDOS && window.__EMBUTIDOS[c]) || c;
+  const IMG = TO.imagem;
   const P = cid => (TO.dados && TO.dados.plantas && TO.dados.plantas[cid]) || null;
 
   /* o que fica guardado entre um redesenho do painel e outro: a imagem
@@ -177,7 +177,7 @@ TO.mapaPlanta = (function(){
     if(!im){
       im = new Image();
       im.decoding = 'async';
-      im.src = IMG('img/mapas/' + cid + '.webp');
+      im.src = IMG((TO.semFeed ? '../' : '') + 'img/mapas/' + cid + '.webp');
       imagens.set(cid, im);
     }
     if(!im.complete){

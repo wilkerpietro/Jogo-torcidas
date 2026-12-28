@@ -102,7 +102,7 @@
       andava a um terço e o pé patinava), e o passo de cada um começa
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=dd907bc762';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
@@ -2501,7 +2501,7 @@ let escalaDoTabuleiro = () => 1;
     const s = 'pm|'+i;
     pm._b3 = {sem:s, fase:frac(s+'f')*6.28, yaw:frac(s+'y')*6.28,
       pele:PELE[dado(s+'p',PELE.length)], calca:'#4d525d', cabelo:'#111', tenis:'#111',
-      bermuda:false, listras:0, tipoCabeca:'bone', corBone:'#8b93a5', barba:frac(s+'bb')<0.3,
+      bermuda:false, listras:0, tipoCabeca:'bone', barba:frac(s+'bb')<0.3,
       camisa:'#8b94a5', faixa:'#747a86', escala:1.06, largo:1.08, corBone:'#8b93a5', varianteForcada:null,
       estilo: estiloDe(s, false),
       ladoSoco:1, ataque:null, pausa:0.3, combo:0, impacto:null, olhaTras:0, tGesto:0, gesto:0,
@@ -3197,7 +3197,7 @@ let escalaDoTabuleiro = () => 1;
   function pedirSimplificador(){
     if(simplificadorPedido) return;
     simplificadorPedido = true;
-    import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_simplifier.module.js')
+    import('../../js/lib/meshoptimizer-0.20.0/meshopt_simplifier.module.js')
       .then(m => m.MeshoptSimplifier.ready.then(()=>{ simplificador = m.MeshoptSimplifier; }))
       .catch(err => console.warn('o simplificador do boneco não veio (fica a miniatura): '+(err && err.message)));
   }

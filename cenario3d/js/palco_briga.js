@@ -21,7 +21,7 @@
    faixa estendida no muro (e enrolada no ombro de quem pegou) e o
    círculo do objetivo no chão.
    ========================================================= */
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+const THREE_URL = '../../js/lib/three-0.160.0/three.module.min.js';
 
 /* as duas câmeras (V troca — o C é o chamar, como no jogo de feed): perto do líder e a casa inteira do alto (m e rad) */
 const VISTAS = { perto: { dist: 21, el: 1.1 }, alto: { dist: 44, el: 1.3 } };

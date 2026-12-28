@@ -10,8 +10,9 @@
    Um ANEL SÓ, estreito (8,5 m, nove degraus), em retângulo de cantos redondos,
    levantado do chão (o pé do degrau fica a uns 3 m, em cima de um muro com as
    portas), em volta de um pátio de TERRA com o gramado no meio:
-   · EM CIMA, a lateral dos LETREIROS pintados no degrau: EXTINCHAMAS em
-     vermelho no amarelo, CACIM em branco no verde, EXTINCHAMAS de novo;
+   · EM CIMA, a lateral dos LETREIROS pintados no degrau, vermelho no amarelo,
+     branco no verde e vermelho no amarelo de novo (nas fotos são anúncios: o texto
+     aqui é da cidade, que marca não se copia);
    · À ESQUERDA, a curva de trás do gol com o degrau em blocos alternados,
      vermelhos e de concreto, em cima do muro branco de barra vermelha;
    · À DIREITA, a outra curva, de concreto, com um pedaço verde no canto de cima;
@@ -25,6 +26,7 @@
    AS TORCIDAS (escolha minha): a da casa no meio da lateral dos letreiros, com
    apoio na curva da esquerda e no concreto de baixo; a visitante na curva da
    direita. */
+import { MURO as MURAR, PAINEIS } from '../fachada.mjs';
 const RAD = Math.PI / 180;
 const A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
 const CONC = '#c4c1b8', CONC2 = '#b8b5ac', BRANCO = '#efefea', AMARELO = '#e6c01f', VERMELHO = '#c4302a', VERDE = '#1f8a4c', TELHA = '#c2573a', TERRA = '#b79a6c', ESCURO = '#3a3632';
@@ -32,6 +34,7 @@ const CONC = '#c4c1b8', CONC2 = '#b8b5ac', BRANCO = '#efefea', AMARELO = '#e6c01
 const I = { a: 83, b: 54, r: 22 }, F = { a: 91.5, b: 62.5, r: 30.5 };
 /* AS LETRAS pintadas no degrau, numa grade de 7 linhas: cada casa da grade é um lugar (75 cm) de um degrau */
 const LETRA = {
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
   E: ['####', '#...', '#...', '###.', '#...', '#...', '####'], X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
   T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], I: ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
   N: ['#...#', '##..#', '##..#', '#.#.#', '#..##', '#..##', '#...#'], C: ['.###', '#...', '#...', '#...', '#...', '#...', '.###'],
@@ -76,11 +79,11 @@ export default {
         { de: A(83, -32) - 360, ate: A(83, 32), ...DEGRAU },
         { de: A(83, 32), ate: A(61, 54), ...DEGRAU, corredor: 0, pinta: (x, y, rnd) => x < 0.3 ? VERDE : null },
         /* EM CIMA, a lateral dos letreiros */
-        { de: A(61, 54), ate: A(15, 54), ...PINTADO(AMARELO), celula: 0.64, passoFileira: 1.04, pinta: LETREIRO('EXTINCHAMAS', 62, 1, VERMELHO) },
+        { de: A(61, 54), ate: A(15, 54), ...PINTADO(AMARELO), celula: 0.64, passoFileira: 1.04, pinta: LETREIRO('MOSSORO', 62, 2, VERMELHO) },
         { de: A(15, 54), ate: A(12, 54), ...PINTADO(BRANCO) },
-        { de: A(12, 54), ate: A(-12, 54), ...PINTADO(VERDE), pinta: LETREIRO('CACIM', 34, 2, BRANCO) },
+        { de: A(12, 54), ate: A(-12, 54), ...PINTADO(VERDE), pinta: LETREIRO('RN', 34, 3, BRANCO) },
         { de: A(-12, 54), ate: A(-15, 54), ...PINTADO(BRANCO) },
-        { de: A(-15, 54), ate: A(-61, 54), ...PINTADO(AMARELO), celula: 0.64, passoFileira: 1.04, pinta: LETREIRO('EXTINCHAMAS', 62, 1, VERMELHO) },
+        { de: A(-15, 54), ate: A(-61, 54), ...PINTADO(AMARELO), celula: 0.64, passoFileira: 1.04, pinta: LETREIRO('MOSSORO', 62, 2, VERMELHO) },
         /* À ESQUERDA: os blocos alternados, vermelhos e de concreto */
         { de: A(-61, 54), ate: A(-83, 32), ...DEGRAU, corredor: 0, pinta: BLOCOS(4) },
         { de: A(-83, 32), ate: A(-83, -32), ...DEGRAU, corredor: 0, pinta: BLOCOS(6) },
@@ -95,6 +98,10 @@ export default {
   fachada: { cor: BRANCO },
   refletores: [[-46, 50, 24], [46, 50, 24], [-24, -51, 24], [26, -51, 24]],
   blocos: [
+    /* A RUA (foto da rua, 10/2024): dos dois lados da entrada, as torres de pastilha azul-escura com o cobogó em cima e a lâmina rosa; entre elas, os corredores abertos, a testeira com o nome
+       e o portão de grade; pros lados, a parede branca com as janelinhas em fita */
+    ...[-7.4, 10.4].map(u => ({ u, v: -71.6, w: 5.6, d: 4.4, h: 10.4, cor: '#25276e' })), ...[-7.4, 10.4].map(u => ({ u, v: -73.9, w: 4.4, d: 0.3, h: 1.4, y: 7.6, cor: '#9a9a8e' })), { u: 10.4, v: -74, w: 0.9, d: 0.5, h: 5.2, y: 5.2, cor: '#d98a86' }, { u: 1.5, v: -72.6, w: 12.4, d: 0.5, h: 1.3, y: 3.6, cor: '#3b3f86' }, { u: 1.5, v: -72.95, w: 0.2, d: 10.6, h: 1, y: 3.75, giro: -90, cor: '#3b3f86', texto: 'ESTÁDIO MUNICIPAL|MANOEL LEONARDO NOGUEIRA', textoFace: true, corTexto: '#f1f2f4', textoAltura: 0.38, textoLargura: 0.86 },
+    ...[[-10.4, -17], [13.4, 20]].flatMap(([a, b]) => PAINEIS([a, -70.3], [b, -70.3], { n: 2, y: 2.9, h: 0.8, vao: 0.2, cor: '#5b6a78', esp: 0.3 })), { u: -14, v: -70.2, w: 7, d: 0.3, h: 6.6, cor: '#dfe3ee' }, { u: 17, v: -70.2, w: 7, d: 0.3, h: 6.6, cor: '#dfe3ee' },
     /* o PRÉDIO da entrada: as paredes azuis com a faixa branca, o telhado cinza e a marquise pra rua */
     { u: 1.5, v: -61.5, w: 37, d: 17, h: 6.6, cor: '#3d58a8' }, { u: 1.5, v: -61.5, w: 37.2, d: 17.2, h: 1.1, y: 4.6, cor: BRANCO },
     { u: 1.5, v: -61.5, w: 38.6, d: 18.6, h: 0.45, y: 6.6, cor: '#b3b6b8' },
@@ -110,12 +117,17 @@ export default {
   /* a câmera das duas fotos de drone do dono: do alto, por cima do prédio da entrada, olhando os letreiros */
   vista: [0, 78, -150, 0, 0, 6],
   entorno: [
-    { tipo: 'rua', de: [-180, -84], ate: [180, -84], larg: 10 }, { tipo: 'rua', de: [-106, -180], ate: [-106, 180], larg: 10 },
-    { tipo: 'rua', de: [106, -180], ate: [106, 180], larg: 9 }, { tipo: 'casas', u: 0, v: -106, nu: 12, nv: 1, passo: 16 },
-    { tipo: 'casas', u: -128, v: 0, nu: 1, nv: 10, passo: 16 }, { tipo: 'quadra', u: 20, v: 92, w: 70, d: 44, cor: '#c2a878' },
-    { tipo: 'arvores', u: -96, v: 20, w: 8, d: 90, n: 6 }
+    /* em volta, pelo satélite de perto (26/12/2026; nele o estádio já está demolido, só o entulho no formato da arquibancada: fica o das fotos do dono) */
+    { tipo: 'ruas', cor: '#77716c', lista: [[16, [[-220, 112], [-60, 124], [110, 136], [220, 146]]], [7, [[-109, 118], [-103, -78], [-100, -140]]], [8, [[107, 134], [101, -78], [104, -118]]], [8, [[-160, -78], [104, -78]]], [8, [[-220, -142], [0, -128], [220, -108]]], [7, [[104, 58], [220, 60]]], [7, [[102, -34], [220, -32]]], [6, [[-156, 100], [-154, -80]]]] },
+    { tipo: 'piso', pts: [[-92, 108], [98, 124], [98, 76], [-92, 70]], padrao: 'liso', cor: '#ad9670' }, { tipo: 'piso', pts: [[-88, 104], [-50, 106], [-50, 84], [-88, 82]], padrao: 'liso', cor: '#a39a8b' }, { tipo: 'grama', u: 78, v: 92, w: 36, d: 28, cor: '#8f8a5c' }, { tipo: 'grama', u: -134, v: -14, w: 38, d: 26, cor: '#76794c' },
+    { tipo: 'casas', u: -132, v: 40, nu: 3, nv: 4, passo: 13 }, { tipo: 'casas', u: -132, v: -48, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -168, v: 20, nu: 1, nv: 9, passo: 13 }, { tipo: 'casas', u: 138, v: 84, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: 138, v: 12, nu: 4, nv: 5, passo: 13 }, { tipo: 'casas', u: 138, v: -56, nu: 4, nv: 3, passo: 13 }, { tipo: 'casas', u: -76, v: -100, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: -14, v: -100, nu: 3, nv: 3, passo: 13 }, { tipo: 'casas', u: 34, v: -98, nu: 2, nv: 3, passo: 13 }, { tipo: 'casas', u: 82, v: -96, nu: 3, nv: 2, passo: 13 }, { tipo: 'casas', u: -116, v: 88, nu: 1, nv: 2, passo: 13 },
+    { tipo: 'predio', u: 150, v: 118, w: 13, d: 30, h: 24, cor: '#e3e0d6', cor2: '#c9c5ba' }, { tipo: 'predio', u: 144, v: -94, w: 56, d: 28, h: 8, cor: '#a7a39c', cor2: '#c9c5ba', giro: 6 }, { tipo: 'predio', u: -136, v: -100, w: 28, d: 20, h: 6, cor: '#c9c2b4', cor2: '#b9b2a2' }, { tipo: 'predio', u: 12, v: 106, w: 13, d: 3, h: 3.4, cor: '#e9e9e6', cor2: '#c9ccd0', giro: -24 },
+    { tipo: 'arvores', u: -97, v: 66, w: 6, d: 64, n: 12 }, { tipo: 'arvores', u: 100, v: 10, w: 4, d: 120, n: 13 }, { tipo: 'arvores', u: -20, v: 116, w: 70, d: 7, n: 7 }, { tipo: 'arvores', u: 40, v: 121, w: 40, d: 6, n: 5 }, { tipo: 'arvores', u: 130, v: 112, w: 20, d: 24, n: 13 }, { tipo: 'arvores', u: 150, v: 24, w: 30, d: 50, n: 14 }, { tipo: 'arvores', u: -134, v: -66, w: 24, d: 12, n: 7 }, { tipo: 'arvores', u: -142, v: -116, w: 40, d: 24, n: 13 }, { tipo: 'arvores', pts: [[-24, 73, 6], [74, 66, 6], [90, 62, 6], [84, -82, 4], [-56, -96, 7], [-26, -86, 5], [62, -110, 6], [-66, -124, 6]] }
   ],
+  /* AS TRÊS ENTRADAS (metros do meio do campo; leitura minha): a casa 1, o prédio da entrada, na rua de baixo; a casa 2, o terreno de cima, entre o estádio e
+     a avenida; a visitante, a rua da direita. Pra sessão dos arredores */
+  entradas: { rumo: 126.4, centro: [-5.1854405, -37.3570911], meioDoCampo: [0, 0], pontos: [{ k: 'entrada', de: 'potiguar', u: 2, v: -76 }, { k: 'entrada', de: 'potiguar', u: 0, v: 72 }, { k: 'entrada', de: 'visitante', u: 98, v: 0 }] },
   jogo: { mandante1: [76, 104], mandante2: [166, 194], mandante3: [226, 244], visitante: [-16, 16], tunelMandante: 262, tunelVisitante: 278, folgaPM: 3,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.55, visitante3: 0.45 },
+          fracao: { mandante1: 0.85, mandante2: 0.87, mandante3: 0.85, visitante1: 0.87, visitante2: 0.88, visitante3: 0.87 },
           torcidas: { furia_jovem_baraunas: 'mandante1', imperio_vermelho: 'mandante1' } }
 };
