@@ -69,8 +69,9 @@ const BEI_SUL = [[-531.9, -111.8], [-275.7, -122.7], [-169.9, -129.4], [-118, -1
      quadro girado): do outro lado das outras avenidas é a UFMG, o Mineirinho e a mata, sem casa, e ao norte da Palmeiras
      é um terreno vazio */
 const MIN_GIRO = 28 * RAD, minDoGiro = ([x, y]) => [Math.round((x * Math.cos(MIN_GIRO) - y * Math.sin(MIN_GIRO)) * 10) / 10, Math.round((x * Math.sin(MIN_GIRO) + y * Math.cos(MIN_GIRO)) * 10) / 10];
-const MIN_LIMITE = [[-240, -225], [175, -225], [175, -246], [270, -246], [270, 225], [-240, 225]].map(minDoGiro);
-const MIN_SAO_JOSE = [[196, -50], [200, -54.1], [260.8, -73.5], [285.5, -81.6], [358.7, -103.8], [429.8, -126.6], [900, -270], [900, -900], [196, -900]].map(minDoGiro);
+const MIN_LIMITE = [[-215, 200], [206, 200], [216, 190], [216, -42], [250, -42], [250, -205], [176, -205], [176, -192], [-40, -192], [-70, -225], [-190, -225], [-215, -150]].map(minDoGiro);   /* (o mapa no padrão novo, 28/12/2026: a beira de fora de cada avenida, a primeira fileira do São José e o estacionamento em que a visitante chega) */
+/* o estacionamento da visitante, do outro lado da Carlos Luz, já andado com ela */
+const MIN_PATIO = [[-166, -112], [-172, -180], [-160, -232], [-104, -250], [-35, -225], [5, -192], [22, -181], [-6, -183], [-32, -181], [-64, -172], [-100, -152], [-138, -126]];
 const caixaDe = pts => ({ u0: Math.min(...pts.map(p => p[0])), u1: Math.max(...pts.map(p => p[0])), v0: Math.min(...pts.map(p => p[1])), v1: Math.max(...pts.map(p => p[1])) });
 
 /* O QUE CADA ESTÁDIO TEM DE DIFERENTE (as respostas do dono, 17/11/2026) */
@@ -152,7 +153,7 @@ export const AJUSTES = {
   /* Mineirão (dono, 23/12/2026, com a foto aérea das placas solares): o Mineirinho em pé (o mapa só tem o contorno dele, e a
      casa do mapa sai rasa debaixo da cúpula), a mata da UFMG do lado sudeste sem casas dentro, os canteiros verdes da esplanada
      e as árvores do satélite em volta */
-  'estadio-mineirao': { perto: true, quadro: caixaDe(MIN_LIMITE), limite: MIN_LIMITE, lotesSo: [MIN_SAO_JOSE],
+  'estadio-mineirao': { perto: true, quadro: caixaDe(MIN_LIMITE), limite: MIN_LIMITE, lotesSo: [[[0, 0], [1, 0], [1, 1]]], pisos: [{ pts: MIN_PATIO, cor: '#77736b' }],
     predios: { 'Estádio Jornalista Felipe Drummond': { h: 0.3 } }, reservas: [...MATA_AR, ...MIN_VERDES],
     entorno: [{ ...MINEIRINHO, w: 2 * MINEIRINHO.r, d: 2 * MINEIRINHO.r },
       ...MATA_AR.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#5f7f4f' })), ...MIN_VERDES.map(pts => ({ tipo: 'piso', pts, padrao: 'liso', cor: '#7f9a5f' })),
