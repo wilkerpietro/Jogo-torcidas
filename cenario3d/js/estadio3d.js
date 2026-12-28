@@ -14,8 +14,8 @@
    Entra pela porta de sempre (`TO.jogo3d.palcoDe`), só com `config.assistir`. `?estadio3d=0` no endereço desliga.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { pirotecniaDoJogo } from './pirotecnia3d.js?v=dd907bc762';
-import { PROC } from './briga3d.js?v=dd907bc762';
+import { pirotecniaDoJogo } from './pirotecnia3d.js?v=42f7a56241';
+import { PROC } from './briga3d.js?v=42f7a56241';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
@@ -242,13 +242,15 @@ function criarPalco(B) {
 /* ---------- a porta ---------- */
 window.TO = window.TO || {}; let palco = null; const TJ = TO.jogo3d = TO.jogo3d || {};
 const ligado = () => { if (Q.get('estadio3d') === '0') return false; return true; };
-const carregado = import('./bonecos3_cena.js?v=dd907bc762&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) B.cfg.nivelLeve = true; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
+const carregado = import('./bonecos3_cena.js?v=42f7a56241&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) B.cfg.nivelLeve = true; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
 /* aqui se assiste: os comandos da briga (o teclado do celular) não aparecem */
 { const s = document.createElement('style'); s.textContent = '#djPalco.assistindo .dj-pad{display:none !important}#djPalco.assistindo.com-pad #djPrincipal{height:auto}'; document.head.appendChild(s); }
 const antes = TJ.palcoDe;
 TJ.palcoDe = (local, config) => {
   const LP = (TO.dados && TO.dados.estadiosLowPoly) || {};
-  if (palco && config && config.assistir && LP[local] && ligado()) { palco.id = String(local); return { renderizador: palco, local, falhou() { console.warn('o estádio em 3D não montou: a cena de cima'); } }; }
+  /* (a festa comprada que ainda não existe aqui dentro — o mosaico, o bandeirão, os trapos, o papel picado — abre na vista de cima, onde ela aparece) */
+  const soDeCima = config && (config.festas || []).some(f => /^(mosaico|mosaico3d|bandeirao|trapos|papel)$/.test(f));
+  if (palco && config && config.assistir && !soDeCima && LP[local] && ligado()) { palco.id = String(local); return { renderizador: palco, local, falhou() { console.warn('o estádio em 3D não montou: a cena de cima'); } }; }
   return antes ? antes(local, config) : null;
 };
 TJ.estadio3d = { pronto: carregado, fazerEstadio, paredeEm, get palco() { return palco; } };

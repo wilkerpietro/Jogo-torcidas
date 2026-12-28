@@ -2173,7 +2173,7 @@
     simularProxima = false;
     try{
       montarCena({canvas:$('djPrincipal'),
-        config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true,
+        config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true, festas:d.festas || [],
                 bondes:B.bondes, efetivoRival:B.deles, local:B.local, faixaDefensor:'ambos',
                 rivalId:B.rivalId, semArmas:true, bombas:0},
         aoTerminar:()=>{}});

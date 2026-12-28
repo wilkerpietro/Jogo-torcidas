@@ -1,0 +1,59 @@
+# O que está pendente no jogo
+
+Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no jogo já junto. Quem resolver, risca. A sessão dos estádios ainda não tinha respondido quando isto foi escrito.
+
+## 1. Espera o dono
+
+1. **Promoção.** Quem perde força pra sempre (sequela, ou passar dos 35) nunca mais é promovido, porque a promoção pede a força máxima do cargo. Passar a valer a força máxima daquela pessoa?
+2. **Invadir a sede "na marra" sem material lá dentro** sempre dá errado, porque o cofre nunca vem. Tirar a opção, ou a vitória leva o cofre?
+3. **Campeão do Equador**: hoje é o líder da primeira fase; o documento de formatos diz hexagonal final.
+4. **Clube de fora com dois jogos na mesma hora**, quando a copa do país cai na semana da continental. Mudar as datas da copa do país?
+5. **Fugir da defesa** custa o mesmo que descer e perder. É pra ser mais barato?
+6. **O bonde que vem brigar** agora chega no rival e às vezes larga o portão no meio da entrada. Ficou briga demais?
+7. **O cordão da PM fecha a passagem** em muitos estádios: o ataque derruba uma grade e recua. É regra, ou é pra dar pra passar?
+8. **Preços da pirotecnia** (escolha da sessão dos modelos): fumaça colorida R$ 5.000 e +5%; show de fogos R$ 15.000 e +9%.
+9. **O assento sem encosto** da foto que ele mandou: em que estádios?
+10. **O degrau pintado sem cadeira**: a pintura ficou, porque ali a cor é do degrau.
+11. **As imagens "RWT · mobiliário aprovado"** são de um projeto dele? Com os arquivos dos modelos dá pra usar direto.
+12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
+
+## 2. Por sessão
+
+**Motor**
+- A junção da `claude/luta-dinamica` em cea2fc50, que contém as camisas (o dono disse sim em 28/12). Em andamento.
+- A hora do jogo pra cena assistida (hoje o estádio por dentro abre sempre de dia). O público previsto da partida também.
+- Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
+- A câmera e o toque na rua em ladeira, depois da medida num celular.
+- Ler linha a linha `combate.js`, `ponte.js` e `bonecos3*.js`, depois da luta.
+- Uma pessoa presa na chegada do Serra Dourada com 670 pessoas (medir de novo).
+
+**Modelos**
+- Estádio por dentro: o mosaico, o bandeirão, os trapos e o papel picado (com um deles comprado, a partida abre na vista de cima); a vista junto da torcida (10 a 12 quadros sem placa) e girar a câmera (6 a 8); a espera de uns 5 s nos
+  três maiores; os jogadores e a bola; a briga na arquibancada, que segue de cima.
+- No Mineirão a faixa sai picada, em letras soltas; na Vila Belmiro ela não aparece.
+- Do pedido das quatro imagens: interior de loja e oficina com porta que abre, e gente sentada.
+- `grade_janela` nas cenas; `modelos-inventario.md` está velho em cinco linhas.
+
+**Arredores**
+- As fotos da rua em 20 dos 23 realistas (começa em 29/12, pelo Castelão). Até lá a fachada é inventada.
+- **As 102 cenas de fora mostram o estádio no desenho antigo**, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim
+  Portugal, Lacerdão, Mineirão e Serejão.
+- O modelo 3D da chegada em 21 dos 23. O modo sem placa já foi medido no Castelão (16,5) e no Maracanã (15): pode seguir.
+- As ladeiras de nove estádios, com a altitude das fotos.
+
+**Estádios**
+- **O quarteirão de verdade dentro dos 23 arredores realistas**: ali o piso é liso. A sessão dos arredores espera por ele.
+- O espaço da pirotecnia marcado nas fichas (`pedido-espaco-da-pirotecnia.md`). Hoje é calculado, e fica curto na Arena do Grêmio, no Allianz Parque, na Vila Belmiro e na visitante do Mineirão.
+- As cadeiras ruidosas (`pedido-cadeiras-sem-ruido.md`).
+- A linha `frente` da Vila Belmiro, que passa no meio das cadeiras; as três variações do Castelão (`@ceara` e os clássicos), que ficaram velhas.
+- A chegada ao portão 2 da Arena MRV; a ponta da passarela do Mineirão pro Mineirinho (a rua é dos arredores).
+
+## 3. Ninguém tinha pegado
+
+- **73 das 281 peças prontas não aparecem em lugar nenhum.** As de porta de estádio (ambulância, van, micro-ônibus, ônibus do choque, viatura hatch, cavalaria, guichê, placas de portão, toldo, marquise) e as de dentro (placar eletrônico, torres de luz,
+  corrimão, divisória de setor, rede) vão pra sessão dos **estádios**. Bandeira, surdo, repique e megafone, pro **motor**. A lista inteira está no diário, em "O que a sessão dos demais modelos fez".
+- **Os 248 clubes de fora do Brasil jogam em três fotos de estádio iguais.**
+- **Os 71 estádios de arredor padrão não têm plano de 3D na chegada**: lá a briga segue de cima.
+- **O mapa desenhado de Goiânia** ainda mostra o estádio velho, sem nome, e não mostra a Serrinha nem o OBA.
+- **As letras vêm do Google**: sem elas o jogo abre com a letra do aparelho.
+- **Nada foi medido num celular de verdade.**
