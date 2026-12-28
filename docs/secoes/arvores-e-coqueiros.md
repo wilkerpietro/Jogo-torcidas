@@ -27,6 +27,12 @@ O sorteio da cena anda o mesmo tanto de antes: só as árvores mudam.
   `P.por_peca(K, M, 'mangueira', x, y, rumo, esc=(planta, altura))`.
 - **Estádios**: na chave `pecas`, pelo nome. Pra ver as de rua, basta trazer `pecas.webp`, `pecas3d.js` e `dados/pecas3d/` juntos (a folha de texturas mudou de novo).
 
-**Conferido.** As peças vistas no three.js. Três cenas de prova (praça do campinho, bar da lagoa, rua do bairro) abertas no jogo, sem erro, com a ficha idêntica à de antes. As 52 cenas estão sendo refeitas e ainda não foram publicadas.
+**A copa acima da câmera.** A câmera da briga anda a 3,95 m do chão. Na primeira leva a copa descia até uns 3 m e a folha tampava o jogador em cinco cenas. Agora, nas cenas, ela começa em 4,3 m e o
+tronco estica junto (`_podada`, no `pecas.py`), como árvore de rua podada. As dos quintais ficam como são.
 
-**Falta.** Medir os quadros no celular. A noite não foi vista com as árvores novas.
+**Conferido.** As 46 cenas refeitas no Blender e as 52 versões abertas no jogo, sem erro no console. A ficha de combate (máscara, alturas, pontos) é idêntica à de antes nas 52. Quatro brigas simuladas,
+duas vezes cada: todas terminam e ninguém fica preso. A noite foi vista em quatro cenas, com a versão de copa baixa.
+
+**Peso.** Os modelos das cenas somam 73 MB; eram 58. É o preço da copa nova, uns 0,3 MB por cena pra quem joga.
+
+**Falta.** Medir os quadros no celular.
