@@ -171,8 +171,11 @@ window.assarArredores = async function (id) {
   const prep = preparar(ficha); window.LOTES = prep.lotes.map(l => ({ u: +l.u.toFixed(2), v: +l.v.toFixed(2), w: +l.w.toFixed(2), d: +l.d.toFixed(2), nx: +l.nx.toFixed(3), ny: +l.ny.toFixed(3), tipo: l.tipo }));
   /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
-  const { scene, cena, coberturas } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
-    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
+  /* (o estádio é o de agora, como na cena de dentro: o gramado cortado, a cadeira de verdade no degrau de concreto, a beira do campo e a fachada da rua — 28/12/2026) */
+  /* (a cerca que a fachada põe no pátio não entra: nesta cena o chão de andar é o do mapa, e a torcida passaria por dentro dela) */
+  const fR0 = comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES) || (await import('./dentro.mjs')).comDentro(ficha), fR = Object.assign({}, fR0, { pecas: (fR0.pecas || []).filter(q => !/^(cerca|gradil|portao|catraca|onibus|palmeira|poste|mastros|guiches)/.test(q[0]) || Math.hypot(q[1], q[2]) < 62) }); await carregarPecas(THREE, [fR]); await prepararGramado(THREE, fR, solDe(ficha));
+  const { scene, cena, coberturas } = montar(Object.assign({}, fR, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+    telhados: (fR.telhados || []).filter(t => t.arredores !== false), blocos: (fR.blocos || []).filter(b => b.arredores !== false) }));
   const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo);
   /* (a trincheira do túnel: o plano de baixo de tudo também se abre nela) */
   if (prep.chao && prep.chao.ch.trincheira) { const l = []; cena.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 1400) l.push(o); }); for (const o of l) { o.parent.add(chaoAberto(THREE, bocaDaTrincheira(prep.chao.ch.trincheira), [-700, -700, 700, 700], o.material, o.position.y)); o.parent.remove(o); } } await texturasDasCasas();
