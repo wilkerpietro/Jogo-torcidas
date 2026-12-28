@@ -803,6 +803,8 @@ TO.patrimonio = (function(){
   }
   /* quanto a faixa k é mais comprida que alta (a arte, sem a margem do
      pano) — null: a gerada, que cada cena põe na proporção dela */
+  /* quantas artes diferentes a torcida tem (as do dono, ou os três dizeres da gerada): o alambrado inteiro usa todas */
+  const quantasArtes = o => { const r = faixaReal(o, 0); return r ? r.n : 3; };
   const proporcaoDaFaixa = (o, variante) => { const r = faixaReal(o, variante); return r ? r.proporcao : null; };
   /* a tira carrega uma vez por torcida (a cena, o Patrimônio e a loja
      pedem juntos) */
@@ -1185,7 +1187,7 @@ TO.patrimonio = (function(){
   }
 
   return {textoDaFaixaDaSubsede, temFaixaDaSubsede, filialDe, FAIXA, BANDEIRA, faixasDe, bandeirasDe, imagemDaFaixa, imagemDaBandeira, imagemDaFaixaObj, dizerDaFaixa, faixasIA,
-          faixaReal, proporcaoDaFaixa,
+          faixaReal, proporcaoDaFaixa, quantasArtes,
           SEDE, TETO, PONTO, FABRICA, FILIAL,
           filiaisDe, temFilialEm, cidadesCandidatas,
           linhas, opcoes, comprar,

@@ -104,6 +104,7 @@
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=dd907bc762';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=dd907bc762';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2418,6 +2419,14 @@ let escalaDoTabuleiro = () => 1;
   }
   /* FALAR EM PÉ: o presidente com a palavra, de frente pra roda — o peso
      numa perna, uma mão na cintura, a outra abrindo pros diretores. */
+  /* A FESTA: os dois braços no alto segurando o papel do mosaico ou o pano do bandeirão (festas_cena.js marca `d.festaPose`) */
+  function erguerPose(p, f, t, tipo){
+    parado(p, f, t);
+    const w = t*3.4 + f.fase, b = tipo === 'bandeirao' ? Math.sin(w) : 0.25*Math.sin(w*0.6);
+    p.ombro = [-2.95 + 0.12*b, -2.95 - 0.12*b]; p.cotovelo = [-0.12, -0.12];
+    p.ombroZ = [0.16, 0.16]; p.maoZ = [0, 0]; p.punho = [0, 0]; p.pulso = [-0.3, -0.3];
+    p.olhaX = -0.35; p.inclina = -0.05; p.y += tipo === 'bandeirao' ? 0.6*Math.max(0, b) : 0;
+  }
   function falarEmPe(p, f, t){
     parado(p, f, t);
     const w = t*2.4 + f.fase;
@@ -2728,6 +2737,7 @@ let escalaDoTabuleiro = () => 1;
       else if(f.provoca){ provocar(p, f, t, dt); rapidez = 10; f.ataque = null; }
       else if(d.apanhou > 0 && !andando){ cobrirSe(p, f, t); rapidez = 16; f.ataque = null; }
       else if(d.hostil > 0 && !andando && !corre){ guarda(p, f, ti); rapidez = 12; f.ataque = null; }
+      else if(!andando && d.festaPose){ erguerPose(p, f, t, d.festaPose); rapidez = 7; f.ataque = null; f.provoca = null; }
       else if(!andando && d.linha==='retaguarda' && !J.paz && !leve){ torcer(p, f, t, dt); rapidez = 9; f.ataque = null; }
       else { f.ataque = null; rapidez = andando ? 14 : jeito ? 8 : 5; }
       if(d.esquivou > 0) esquivar(p, f, d);
@@ -3989,6 +3999,11 @@ void main() {`)
     efeitosDaPM(J, dt);
     atualizarParticulas(dt);
     gradesDeFerro(J.grades);
+    /* o mosaico, o bandeirão, os trapos e o papel picado em 3D (festas_cena.js): o boneco antigo chamava, e este não tinha herdado a chamada (28/12/2026) */
+    const FS = TO.diaJogo.festas;
+    if(FS && FS.atualizar3d){ try{ FS.atualizar3d(scene, J, dt, THREE); }catch(e){ if(!FS._avisou){ FS._avisou = true; console.warn('festas3d: ' + (e && e.message)); } } }
+    /* a fumaça e os fogos da torcida no jogo assistido (pirotecnia3d.js) */
+    try{ quadroDaPirotecnia(scene, J, J.assistir ? TO.diaJogo.combate.cenaDaPirotecnia(J) : null); }catch(e){ console.warn('pirotecnia: ' + (e && e.message)); }
   }
 
   /* =======================================================
