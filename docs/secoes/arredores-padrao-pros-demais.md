@@ -11,4 +11,4 @@
 
 **O Serra Dourada** não foi mexido: o dono mandou deixar pra lá, e nenhum clube manda nele.
 
-**Conferido**: as 70 com 0 falhas e caminho livre até o portão. No jogo, os oito que voltaram pro padrão passaram com 0 falha; os outros 62 ainda estão sendo jogados.
+**Conferido**: as 70 cenas com 0 falhas na gravação e caminho livre até o portão, e as 70 jogadas no teste, com 0 falha.
