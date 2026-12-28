@@ -22850,6 +22850,16 @@ e as fileiras saem tortas. A altura de cada um foi medida e corrigida na `jogo.f
 Junco, Lacerdão, Marizão e Joia da Princesa. No Junco o chão de passagem corria por baixo da arquibancada das cabines e o jogo tomava o fundo dela pela frente; agora ele para
 no pé dela. As vinte cenas testadas de novo, com 0 falha.
 
+## Os testes deixam de depender do jsDelivr (28/12/2026)
+
+**O que houve.** O jogo baixa o Three.js do jsDelivr. Neste dia ele respondeu 403 (o desafio do Cloudflare pra máquina de nuvem) a 3 de 6 pedidos seguidos, e a bateria caiu de 26 pra 22
+testes passando, sem defeito nenhum no jogo: a cena de briga não abria.
+
+**O que mudou.** `ferramentas/cdn_local.mjs` guarda, na pasta temporária da máquina, uma cópia do `three` e do `meshoptimizer` tirada do registro do npm, e entrega à página o que ela pede ao
+jsDelivr. O `testar.mjs` e o `testar_cena.mjs` usam sozinhos. Se a cópia não baixar, o pedido segue pro jsDelivr como antes.
+
+**O que falta.** Isso é só pros testes. No jogo publicado o Three.js continua vindo de fora: está em `pedidos-ao-motor.md`.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
