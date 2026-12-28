@@ -22858,7 +22858,104 @@ testes passando, sem defeito nenhum no jogo: a cena de briga não abria.
 **O que mudou.** `ferramentas/cdn_local.mjs` guarda, na pasta temporária da máquina, uma cópia do `three` e do `meshoptimizer` tirada do registro do npm, e entrega à página o que ela pede ao
 jsDelivr. O `testar.mjs` e o `testar_cena.mjs` usam sozinhos. Se a cópia não baixar, o pedido segue pro jsDelivr como antes.
 
-**O que falta.** Isso é só pros testes. No jogo publicado o Three.js continua vindo de fora: está em `pedidos-ao-motor.md`.
+**No mesmo dia:** a sessão do motor pôs o Three.js, o meshoptimizer e o Draco dentro do repositório, e o `cdn_local.mjs` perdeu a função e saiu.
+
+## O jogo sem depender de site de fora (28/12/2026)
+
+O pedido, de quem junta os ramos: o Three.js, o simplificador de malha e o decodificador do Draco vinham do `cdn.jsdelivr.net`, que em 28/12 recusou metade dos pedidos da nuvem. Sem eles nenhuma cena de briga abria.
+
+**O que mudou.** Os cinco arquivos estão em `js/lib/`, cópias sem mudança do npm (o pacote do Three.js conferido pela assinatura dele), cada um com a licença: Three.js e meshoptimizer, MIT; Draco, Apache 2.0. `js/lib/LEIA-ME.md` diz o que é cada um. Os 29
+arquivos que os usavam apontam pra lá por caminho relativo. A versão está no nome da pasta e o endereço vai sem `?v=`: com ele, o navegador carregaria dois Three.js. Não há `importmap`.
+
+**Conferido.** O jogo servido numa subpasta, como no GitHub Pages, com todo site de fora barrado, no computador e num celular simulado: abre o menu, começa a partida e abre a briga em 3D, sem erro. O tamanho baixado não muda: são os mesmos arquivos (235 KB
+comprimidos até a primeira briga). O `testar.mjs` agora barra e reprova qualquer pedido a site de fora, menos a fonte da letra.
+
+**O que ainda vem de fora:** as letras, do Google Fonts. Sem elas o jogo abre com a letra do aparelho. **Pro ramo da luta:** quatro arquivos novos dele importam o Three.js do jsDelivr (`horizonte3d.js`, `leve3d.js`, `panos3d.js`, `paredes3d.js`) e precisam do endereço local, senão a cena carrega dois.
+
+## A briga que não acabava com a PM no meio (28/12/2026)
+
+O pedido, de quem junta os ramos: uma vez em três, a cena do Alfredo Jaconi no teste não terminava em 7 minutos, com 29 dos nossos e 19 deles de pé.
+
+**A causa.** Não era o estádio. Com a PM separando os dois lados, a cena fecha depois de 35 segundos sem ninguém se pegar na mão. Um rival atravessava a linha e ficava batendo sozinho no meio do nosso bonde. A trégua manda quem está separado não bater, então quase
+ninguém revidava, ele não caía, e cada soco dele zerava o relógio. Pode acontecer em qualquer cena em que a PM aparta, dos dois lados.
+
+**O que mudou.** Quem tem um desses em cima (a menos de 70 px, uns 5 m) se defende. Quem está longe dele continua separado, como manda a regra de 23/11/2026.
+
+**A medida**, 160 brigas de 30 contra 30 no Alfredo Jaconi, com as mesmas sementes antes e depois:
+
+| | Antes | Depois |
+|---|---|---|
+| Não acabaram em 5 minutos | 2 | 0 |
+| Duração do meio | 125 s | 97 s |
+| Nós por cima | 158 | 159 |
+
+**Pro dono saber:** a balança não mudou nesse teste, mas a briga com a PM no meio acaba uns 30 segundos antes, porque o rival perdido no nosso lado agora cai.
+
+## A borda dos arredores fechada com cavaletes e grades (28/12/2026)
+
+**O pedido.** Do dono, em 25/12: "todas as cenas terão cavaletes e grades que limitarão as cenas nas respectivas bordas pro jogador entender que dali não passa". Faltava nos arredores.
+
+**Como ficou.** `ferramentas/estadios/borda.mjs` anda pelo contorno (`limite`) e, onde se pisa até a beira, põe a fila a 85 cm dela. Na boca de rua: barreira laranja e branca, cavalete e gradil, com a placa RUA FECHADA no meio. Na beira comprida: gradil com um
+cavalete de placa a cada cinco. As peças são as de `cenario3d/js/pecas3d.js`. Vale sozinho pra todo estádio que tem `limite`; `semBorda: true` no ajuste desliga.
+
+**Só mostra, não muda o andar**: a máscara já acabava no contorno.
+
+**Conferido**: as 12 cenas dos sete estádios do padrão novo gravadas de novo, com 0 falha e caminho livre; no jogo, os sete com 0 falha (os clássicos e o Ceará em casa, só pelo caminho).
+
+## Brinco de Ouro recortado no padrão novo dos arredores (28/12/2026)
+
+**O pedido.** Recortar o Brinco de Ouro no desenho da Vila Belmiro. Em 28/12 o dono confirmou: "se o brinco de ouro não estiver na lista mas se voce ja tiver produzindo, pode deixar".
+
+**Como ficou**
+- O quadro foi de 427 × 357 m pra 418 × 326 m, a 6,8 px por metro. O contorno (`limite` na ficha) pega as quatro ruas do quarteirão, a primeira fileira e a cauda da visitante na Avenida Guarani, pro leste.
+- As duas chegadas da visitante vieram uns 20 m pra dentro, na mesma avenida.
+- A Princesa d'Oeste, que ainda era a do mapa, foi medida no satélite: as duas pistas, a praça comprida do meio, as travessias, a calçada do muro do clube e as palmeiras. A fonte é `arredores/fontes/estadio-brinco-de-ouro/princesa.py`.
+- As casas e as outras três ruas continuam as medidas pelo Street View.
+
+**Conferido**: 67 casas, 0 falhas, "caminho até o portão: todos"; no jogo, 82 de 82 da casa e 13 de 14 da visitante. **Falta**: a Princesa d'Oeste pelas fotos da rua.
+
+## Romeirão refeito, com a reforma: a lona branca, a cadeira verde em tudo (28/12/2026)
+
+**Por quê:** era o último estádio com a ficha genérica (retângulo, rumo 90), de antes da reforma. Icasa e Iguatu jogam nele.
+
+**O que mudou** (`ferramentas/estadios/fichas/estadio-romeirao.mjs`; a ficha velha saiu do `fichas.mjs`):
+
+- **O rumo certo é 358,9**, com o norte à direita. As medidas são do satélite de perto; as cores, de um panorama de 2022 tirado do gramado e das fotos da rua de maio de 2026.
+- **Um anel de um lance**, de quinas redondas, com 34 setores entre escadas brancas largas. Todos têm a cadeira verde-oliva, atrás dos gols também. As bocas ficam onde o satélite mostra.
+- **As duas coberturas de lona branca**, em dez gomos arredondados cada, com a viga treliçada na beira e os mastros em V por trás.
+- **Em cima do oeste**, o segundo lance raso, a faixa de vidro das cabines e as duas torres de escada.
+- **Por fora:** o muro branco de pilastras e cobogó na rua do leste, o anel aberto sobre pilares e a esplanada das catracas no sul, a caixa amarela, as salas e a escadaria na avenida do norte, o estacionamento grande no oeste; a vizinhança pelo satélite.
+- **As três entradas:** a casa pela esplanada do sul (-96; -4) e pela escadaria da avenida (104; -44); a visitante pela praça do noroeste (82; 90).
+
+**Correção do dono, no mesmo dia:** "essa variação de cor de arquibancada do romeirão é desatualizado, é quando estavam instalando cadeiras no estádio, agora todo o estádio tem essa cadeira de cor verde". A primeira versão tinha setores marrons, sem cadeira, copiados do panorama de 2022; saíram todos.
+
+**A curva:** "corrija a curva do romeirão, tá com uns trechos brancos", com duas fotos de dentro. A escada da quina abria em leque, de 1,7 m na frente pra uns 8 m atrás; agora tem a mesma largura de ponta a ponta. Pelas mesmas fotos: as escadas mais estreitas, a faixa verde-escura em volta do gramado (estava cinza) e os dois túneis de parede branca das quinas do leste.
+
+**Estimado:** as alturas (pela foto do gramado) e o que a lona esconde. As torcidas são escolha minha: a da casa no fundo do sul, a visitante no do norte.
+
+**Falta:** a cena de fora do Romeirão ainda é a do estádio antigo; é da sessão dos arredores regravar.
+
+## A festa de aniversário com as peças modeladas (28/12/2026)
+
+**O pedido.** "Siga com a festa de aniversário e as árvores e coqueiros."
+
+**O que estava errado.** A arena era de blocos lisos: o bar, o espetinho e o banheiro eram caixas, o sofá do camarote saía com a textura trocada, e uma treliça baixa na
+frente do palco passava por cima da banda.
+
+**O que mudou.** As peças são da oficina (`ferramentas/modelos/festa.py`) e o `festa3d.js` monta com elas, na mesma planta e nas mesmas alturas (palco 1,8 m, tablado 2,2 m, camarote 3 m).
+- **Palco**: piso em placas, saia, bateria, amplificadores, mesa do DJ, microfones, retornos, cabos, caixas penduradas e grades de graves. A treliça da frente subiu: a banda aparece.
+- **Bares**: tenda nas cores da torcida, com o balcão pra fora dela, pra se ver as garrafas de cima.
+- **Camarote**: deque de tábua, guarda-corpo aberto nas duas escadas, sofás, mesas altas com balde de gelo, plantas.
+- **Mesa do bolo** (peça nova na planta, `bolo`): bolo de três andares com velas, doces e arco de balões, com os anos na toalha. Bloqueia o caminho como as outras peças.
+- **Pórtico** com arco de balões. Muro, postes, telões e torre de som refeitos. O espetinho, a catraca, o gradil, a mesa e os banheiros são os que já existiam na rua.
+- **Nome e cores da torcida**: continuam pintados na hora. Continua sem jogo de luz e sem lâmpada pendurada, como o dono pediu em 23/11.
+- **Luz da noite**: de 0,72 pra 0,84, porque as peças sumiam no escuro.
+
+Saiu a pasta `cenario3d/modelos/festa/` (o combinado antigo de um `.glb` por peça, que nunca teve peça nenhuma).
+
+**Conferido.** A festa aberta no jogo com duas torcidas (Mancha Azul e Aliança), em cinco pontos da arena, sem erro no console. A briga no meio da festa, simulada com três torcidas, termina (25 a 34 s) e ninguém entra na mesa do bolo. O pacote foi montado de novo (`montar.mjs --conferir` passa).
+
+**Falta.** Medir os quadros no celular.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair

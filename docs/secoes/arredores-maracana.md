@@ -17,7 +17,6 @@
   assados de novo.**
 - `casas/chao.mjs`: `agua: true` na trincheira.
 - `assar.js`: pedir um estádio leva as variantes dele junto. Antes elas ficavam pra trás em silêncio, com a escala antiga em cima da imagem nova.
-- `assar.js` e `vistas.js` usam a cópia local da biblioteca 3D (`cdn_local.mjs`), como os testes. A falha de rede do jsDelivr derrubava a assada.
 
 **Estimado, até as fotos da rua**: a fundura do canal (3,6 m), o tamanho das árvores e a fachada de cada prédio, que é inventada em cima da leitura. Falta o guarda-corpo do canal.
 
