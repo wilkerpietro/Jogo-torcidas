@@ -36,6 +36,7 @@
    com o estacionamento em cima, a esplanada do sul com as tendas, as árvores das encostas.
    AS TORCIDAS (escolha minha, sem mapa de setores): a Bamor atrás do gol do norte, a Terror Tricolor ao lado dela; a
    visitante no canto do sudeste, embaixo, onde está a torcida de fora na foto de jogo do dono. */
+import { beiraDoCampo, guardaCorpo } from '../dentro.mjs';
 const RAD = Math.PI / 180;
 /* o azul claro (verde-água) dos níveis de baixo e de cima, e o azul mais fechado do anel do meio, o único de tom diferente
    (dono, 16/11/2026: "só o anel central da arena fonte nova tem arquibancada com tom diferente do azul claro predominante") */
@@ -172,11 +173,13 @@ export default {
     /* os telões pendurados perto da passarela: o grande no norte e o do sul */
     { u: -66, v: 0, w: 1.4, d: 14.5, h: 10, y: 22, cor: '#17181c', cobertura: true }, { u: -65.2, v: 0, w: 0.2, d: 13.3, h: 8.8, y: 22.6, cor: '#2b3550', cobertura: true },
     { u: 66, v: 0, w: 1.2, d: 10.5, h: 6.5, y: 25, cor: '#17181c', cobertura: true },
-    /* os bancos de reserva, do lado oeste, encostados no degrau da frente */
-    { u: -13, v: -39.8, w: 15, d: 2.2, h: 2.2, cor: '#e9eaf0' }, { u: 13, v: -39.8, w: 15, d: 2.2, h: 2.2, cor: '#e9eaf0' },
     /* a fileira de tendas brancas na beira da esplanada do sul (o satélite e as fotos de fora) */
     ...Array.from({ length: 11 }, (_, i) => ({ u: 131.5, v: -27 + i * 7, w: 5.6, d: 5.6, h: 3.4, cor: '#f2f2ee', casco: false }))
   ],
+  /* A BEIRA DO CAMPO com as peças da sessão dos modelos (dono, 28/12/2026, o primeiro estádio a receber): os dois bancos do lado oeste, as traves com rede, as placas de LED do nosso jogo, o
+     guarda-corpo de vidro na frente dos dois anéis de cima e o corrimão das escadas */
+  pecas: [...beiraDoCampo({ muro: [64.5, 41, 18], bancos: { lado: -1, u: [-13, 13] }, cores: ['#1f4fa3', '#c8302a'] }), ...guardaCorpo(C(19), AB2, 360 - AB2, 11.5), ...guardaCorpo(C(30.3), AB2, 360 - AB2, 20.4)],
+  corrimaos: true,
   /* a câmera da foto de dentro de 2013: do gramado, olhando o lado aberto */
   vista: [-12, 1.7, 0, 100, 20, 0, 50],
   /* em volta, na cena de dentro: o que o satélite mostra no quadro (as ruas e as áreas do OpenStreetMap) */
