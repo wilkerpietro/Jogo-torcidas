@@ -47,3 +47,5 @@ Giulite Coutinho, Nogueirão, Zinho de Oliveira, Souza (Tuna), Cornélio de Barr
 - As fachadas ainda vão ser refeitas pelo Street View, começando pelo Albertão.
 
 **Avisado às 13:02 UTC de 28/12**: o Romeirão foi refeito (rumo 358,9) e a Arena Pantanal, o Rei Pelé e o Independência ganharam as três entradas. Quando o ramo dos estádios entrar no do jogo, **gravar de novo as cenas do padrão** (o Romeirão com certeza; o aviso do assento some junto).
+
+**Avisado às 14:03 UTC de 28/12**: gravar de novo a Fonte Nova (cadeiras todas azuis) quando o ramo dos estádios entrar no do jogo, e as do padrão: Lacerdão, Conselheiro Galvão e Joaquim Portugal (entradas novas), Arena Pantanal e Bernardo Rubinger (um nome de patrocínio que saiu).
