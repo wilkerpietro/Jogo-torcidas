@@ -2173,7 +2173,7 @@
     simularProxima = false;
     try{
       montarCena({canvas:$('djPrincipal'),
-        config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true,
+        config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true, festas:d.festas || [],
                 bondes:B.bondes, efetivoRival:B.deles, local:B.local, faixaDefensor:'ambos',
                 rivalId:B.rivalId, semArmas:true, bombas:0},
         aoTerminar:()=>{}});
@@ -2430,6 +2430,8 @@
           festaNaArquibancada(nosso ? 'nos' : 'eles', 4);
           /* gol nosso com papel picado no estoque do jogo: chove de novo */
           if(nosso && palcoEmbutido && TO.diaJogo.festas) TO.diaJogo.festas.gol(TO.diaJogo.J);
+          /* e quem fez o gol acende a fumaça (e os fogos, se comprou): pirotecnia3d.js */
+          if(palcoEmbutido && TO.diaJogo.J) TO.diaJogo.J.golPiro = {nosso, n:((TO.diaJogo.J.golPiro || {}).n || 0) + 1};
         }
       }
       pintarPlacar(vistos.filter(x=>x.lado==='c').length,

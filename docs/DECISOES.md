@@ -23558,6 +23558,276 @@ Na qualidade alta, o trabalho por quadro caiu 41% no Castelão e 38% no Maracan�
 
 **O que falta.** Os números no PC do dono e num celular. Uma briga nos arredores empaca e não acaba em umas 4 de cada 52 vezes (o teste "arredores do estádio"): foi pros pedidos do motor.
 
+## Pirotecnia da torcida e as faixas enchendo o alambrado (28/12/2026)
+
+**O pedido.** O dono mandou duas imagens de referência: "Quero adicionar esse nível de pirotecnia no jogo. Quero que as faixas das torcidas fiquem no estilo dessa faixa dos imbatíveis." E explicou depois:
+"minha ideia não é criar todas as faixas do zero, mas que as faixas preencham os espaços da forma que está disposto na imagem de referência".
+
+**A pirotecnia** (`cenario3d/js/pirotecnia3d.js`)
+- **Fumaça colorida** em movimento: sai do chão, sobe em rolos, gira, cresce, o vento leva e ela se desfaz. O relevo vem de uma folha de 8 tufos feita aqui (`ferramentas/pirotecnia/fumaca.py`, 66 KB), com a luz de três
+  lados gravada: a mesma folha serve pra qualquer cor e hora.
+- **Chafariz de faísca, leque de cometas e bomba de cor** (a cor de fora e a do miolo). O fogo clareia a fumaça perto dele.
+- **No jogo assistido**: toda torcida com 15 ou mais no setor acende duas ou três fumaças nas cores dela na entrada do time, de graça. Quem faz gol acende de novo.
+- **Na loja, em Festa na arquibancada** (os preços e o bônus são decisão nossa, pra ajustar): *Fumaça colorida*, R$ 5.000, +5% (o setor inteiro); *Show de fogos*, R$ 15.000, +9% (o show todo).
+- Na câmera de cima, o que sobe reto na arquibancada lateral vira um risco só: por isso os fogos saem inclinados pro campo, e o vento leva a fumaça pro gramado, sem tapar a torcida nem a faixa.
+- Bancada pra ver e mexer: `ferramentas/pirotecnia/bancada.html` (`?noite=0`, `?vista=cima`).
+
+- **Encostada na arquibancada** (o dono: "deixe a pirotecnia mais próxima à arquibancada"): 40 px do alambrado na cena de cima (eram 60) e 1,3 m da parede no estádio em 3D (`estadio-por-dentro-3d.md`).
+
+**As faixas**: nenhuma arte mudou. Em volta da faixa principal vão as outras artes da mesma torcida, emendadas e da mesma altura, com a bandeira no meio, até encher a parte dela do setor. As emendadas são só desenho: a
+que se toma continua sendo a principal, e as outras saem do alambrado junto com ela.
+
+**Pedido pra sessão do motor.** `git apply ferramentas/modelos/pedidos/pirotecnia_e_faixas.patch` e `node ferramentas/montar.mjs`. Mexe em `bonecos3_cena.js` (a chamada por quadro), `combate.js` (`encherOSetor`),
+`patrimonio.js` (`quantasArtes`), `festas.js` (os dois itens), `main.js` (o gol) e a tradução. **Sem ele nada disso aparece no jogo.**
+
+**Visto no caminho, pro motor.** As festas em 3D (`festas_cena.js`, `atualizar3d`) não rodam no jogo atual: quem as chamava era o `js/diajogo/bonecos3.js`, que ficou fora do pacote. O mosaico, o bandeirão e os trapos caem no
+desenho em 2D.
+
+**Conferido.** Com o pedido aplicado, no fluxo do jogo (jogo novo, até a partida): Barradão, Castelão e Allianz Parque, sem falha; faixas enchendo o setor reto e o curvo. Pacote e páginas: 8 de 8. A conta por
+quadro com o show cheio leva 1,5 ms nesta máquina.
+
+**Falta.** Medir no celular (ali o número de grãos já cai pra menos da metade). Uma briga no estádio até tomarem a faixa, vista na tela. Fumaça na rua e na concentração. A câmera de dentro do campo, como na referência: a do
+jogo é de cima e mostra menos do espetáculo.
+
+## A pirotecnia no jogo, a festa em 3D de volta e a briga que não acabava (28/12/2026)
+
+**O pedido do dono**: aplicar `ferramentas/modelos/pedidos/pirotecnia_e_faixas.patch` e rodar `node ferramentas/montar.mjs`, com o aviso de que o mosaico, o bandeirão e os trapos em 3D não rodavam no jogo atual.
+
+### O remendo
+
+Juntei o ramo dos modelos (um commit à frente) e apliquei. O que ele faz está em `pirotecnia-e-faixas.md`.
+
+**As faixas exatamente na frente do alambrado** (dono, no mesmo dia: "tá torto claramente, no castelão"; "tem que ficar exatamente à frente do alambrado"). Em `js/diajogo/combate.js`:
+- `trechoLiso`: no Castelão o setor passa da quina, onde a linha do alambrado faz um degrau, e duas faixas emendadas saíam atravessadas na escada. O enchimento agora para onde a linha quebra, vira pro lado de fora ou não tem arquibancada.
+- `trilhoNoAlambrado` e `desenharNoTrilho`: a faixa era desenhada num arco aproximado, 3 px longe do muro, e a fresta crescia na curva. Agora a borda de cima encosta na face do muro (a linha `frente` da cena) ponto a ponto, inclusive na curva. O lugar da faixa
+  no jogo, de onde ela é tomada, não mudou.
+- `cenaDaPirotecnia`: a fila de fumaça e de fogos usa o mesmo trecho contínuo e não passa mais da quina.
+
+**O espaço da pirotecnia em todos os estádios** (dono, no mesmo dia: "em todos os estádios o espaço de pirotecnia está colocado?"). Não estava:
+- Os três estádios genéricos (`estadio-10`, `-20`, `-40`), onde jogam os 248 clubes de fora do Brasil, não tinham as pontas do setor, e nada acendia. Agora valem as pontas da própria faixa.
+- O Castelão com mando do Ceará e o do clássico (três variações `estadio-castelao@...`) têm a linha do muro velha, por dentro do gramado. A foto é a mesma da base, e o jogo passa a usar a linha da base (`linhaDaCena`).
+- No Mineirão a faixa e a fila subiam pelo vão da escada, onde o muro entra na arquibancada. Esse pedaço não conta mais como frente.
+- A fila é reta: na curva, ela para antes de cortar por dentro do campo.
+
+**Conferido.** As 105 cenas de estádio têm o espaço nos 628 setores. Faixa da casa contra a foto, uma a uma, em 93 estádios: certas em 92; a Vila Belmiro é o caso abaixo. Na tela, com a pirotecnia acesa: Castelão e duas variações, Mineirão, Maracanã,
+Vila Belmiro e o genérico de 40 mil. A fumaça fica entre o muro e o campo e não tapa as faixas.
+
+### A festa em 3D voltou
+
+**A causa.** Quem chamava `atualizar3d` (`festas_cena.js`) era o boneco antigo. O boneco novo (`bonecos3_cena.js`) não herdou a chamada, nem a pose de braços erguidos, e a festa caía no desenho plano.
+
+**O que mudou.** O boneco novo chama a festa a cada quadro, passa a biblioteca 3D pra ela e tem a pose de volta. O mosaico, o mosaico 3D, o bandeirão, os trapos e o papel picado aparecem em 3D, como o dono pediu em 11/10/2026.
+
+**Conferido** no Castelão, na montagem do jogo assistido, com cinco festas compradas: as 90 pessoas do setor de braços erguidos, sem erro no console.
+
+### A briga nos arredores que não acabava
+
+Apareceu na bateria. Não veio deste remendo.
+
+**A causa.** Quem fugia pro portão empurrava o cordão da PM pra sempre, e a briga não acabava. As outras saídas já davam a volta na PM (regra de 24/08); a do portão, criada em 17/11, não.
+
+**O que mudou** (`rotaDeFuga`, `desvioProPortao`, `separar`):
+- A fuga pro portão dá a volta na PM.
+- Quem fica 8 segundos sem sair do lugar, cercado por PM e grade, passa pela linha.
+
+**Medido**, brigas nos arredores do Allianz Parque, sem desenho:
+
+| | brigas | sem fim | nove em cada dez acabam em até |
+|---|---|---|---|
+| antes | 28 | 5 | 420 s (o limite do teste) |
+| só com a volta na PM | 35 | 3 | 204 s |
+| com as duas mudanças | 38 | 0 | 158 s |
+
+### O que falta
+
+- **Pra sessão dos estádios:**
+  - Vila Belmiro: a linha `frente` da cena passa no meio das cadeiras, uns 30 px pra trás do muro da foto, e a faixa sai em cima delas.
+  - Castelão: refazer as três variações (`@ceara`, `@fortaleza@ceara`, `@ceara@fortaleza`), que ficaram com a linha e os pontos das faixas de antes da base nova.
+- O espaço é curto (menos de 80 px) em setores da Arena do Grêmio, do Allianz Parque, da Vila Belmiro e na visitante do Mineirão: a pirotecnia acende, mais apertada.
+- A velocidade num celular de verdade, com a festa cheia.
+- Uma briga no estádio até tomarem a faixa, vista na tela.
+
+## O que a sessão do motor fez (25 a 28/12/2026)
+
+**Na mesma noite, a sessão principal juntou tudo:** o que está abaixo como "só no ramo" (a pirotecnia, as faixas no alambrado, as festas em 3D, a briga que não acabava, o estádio por dentro em 3D) entrou no jogo. O que falta está em `docs/PENDENCIAS.md`.
+
+Levantamento pedido pela sessão principal em 28/12/2026. "No jogo" quer dizer no ramo principal, em 7d94fb16, sem parâmetro no endereço. O jogo é `cenario3d/jogo.html`.
+
+### O que se vê jogando
+
+| O que foi feito | Commit ou arquivo | Onde se vê | No jogo? |
+|---|---|---|---|
+| O jogo abre mais leve: 3,4 MB até o menu, eram 8,9 | 6cbc807 | O menu; na aba de rede do navegador, os escudos descem só quando aparecem | sim (medido em 25/12) |
+| A loja vendida por dívida entra uma vez no caixa, não duas | 38797c0 | O caixa, depois de 30 dias no vermelho com loja | sim |
+| A caixa de 5 bombas tem os 15% de desconto do galpão | 38797c0 | A compra de bombas, com galpão: R$ 1.700 | sim |
+| O botão de fugir da defesa diz o que o jogo cobra (Moral −15, Relação −13) | 38797c0 | O cartão de ataque ao bar ou à sede | sim (só o texto mudou) |
+| A segunda viagem da semana é cobrada (R$ 2.400 a R$ 3.500) | c219277 | O caixa, em semana com dois jogos fora | sim |
+| O relatório da semana fecha com o caixa | c219277 | O fechamento da semana | sim |
+| A festa de aniversário marcada no próprio dia acontece, no dia seguinte | c219277 | Marcar a festa no dia do aniversário | sim |
+| O presidente não vai mais embora quando abre subsede em outra cidade | c219277 | Abrir subsede e ver o presidente nas cenas | sim |
+| Os botões de atacar bar, briga de bairro e briga de rua dizem o número certo | c219277 | Os cartões de ataque | sim |
+| Clube de fora não ganha mais título falso na fase prévia da Sul-Americana | c219277 | A sala de títulos, jogando com clube de fora | sim |
+| Mais uns 15 defeitos da auditoria (jornal, tabelas, almanaque, final em país errado) | c219277; a lista está no diário, "A auditoria do código, terminada" | Vários | sim |
+| A briga na praça do quiosque termina: o líder ficava preso na quina | 1a705c5 | `?cena3d=praca-c`; no jogo, briga na praça | sim |
+| Na chegada ao estádio, ninguém fica preso no gradil | 6cbc807, a2d93e1 | Dia de jogo, chegada ao estádio com torcida grande | sim, menos uma pessoa no Serra Dourada |
+| O PRA CIMA não recolhe o bonde no próprio portão | a2d93e1 | Briga nos arredores do Ary de Oliveira e Souza | sim |
+| O botão "Entrar pelo portão" cabe no celular em pé | a2d93e1 | Chegada ao estádio, no celular | sim |
+| Goiás na Serrinha e Vila Nova no OBA; o Serra Dourada saiu dos dados | 4b13e7e | A agenda e a partida dos dois | sim; o mapa desenhado de Goiânia ainda mostra o estádio velho, sem nome |
+| O surdo, a caixa e o repique modelados na mão da bateria | 4b13e7e | A bateria na arquibancada ou na concentração | sim |
+| O Paysandu manda na Curuzu; o Re-Pa segue no Mangueirão | 6137cc7 | A agenda e a partida do Paysandu | sim |
+| A briga abre sem depender do site de fora que recusava pedidos | 8e7d4ac, `js/lib/` | Qualquer briga | sim; só as letras vêm do Google |
+| A briga com a PM no meio acaba | 8e7d4ac | Briga nos arredores do Alfredo Jaconi | sim |
+| A praia e o metrô entram no sorteio das brigas de bairro | 67c1cec (o remendo é da sessão dos modelos) | Briga na praça em cidade com praia ou metrô; direto: `?cena3d=bairro-praia-a`, `?cena3d=bairro-metro-a` | sim |
+| Sem 3D, a praia e o metrô abrem com a foto de cima, não com o fundo cinza | 67c1cec | As mesmas brigas, com o 3D desligado | sim |
+| A onda da praia anda | 1ac25f7 (o remendo e o `ondas3d.js` são da sessão dos modelos) | `?cena3d=bairro-praia-a` | sim |
+| O bonde que vem brigar dá a volta nas grades | b23dbe8 | Ataque nos arredores do Castelão ou do Maracanã | sim; onde o cordão da PM fecha tudo, ele ainda não chega |
+| O 3D baixa a qualidade sozinho quando não anda | b23dbe8 | Briga em 3D num aparelho lento | sim, em celular e em PC com placa. No PC sem placa quem vale é o modo `processador`, da sessão principal |
+| A fumaça, os chafarizes, os cometas e a bomba de cor no jogo assistido | d6c39a9 (da sessão dos modelos), ligado em 412f510 | Dia de jogo, a partida na arquibancada; mais, com "Fumaça colorida" ou "Show de fogos" da loja | **não**: só no meu ramo |
+| As faixas enchem o alambrado, encostadas no muro, também na curva | 412f510 | A partida na arquibancada; veja o Castelão com o Fortaleza | **não**: só no meu ramo. Lá, falta a Vila Belmiro |
+| O espaço da pirotecnia em todos os estádios, com os três genéricos, o Castelão do Ceará e o Mineirão | 7d5ca00 | A partida na arquibancada, com clube de fora do Brasil ou com o Ceará | **não**: só no meu ramo |
+| O mosaico, o mosaico 3D, o bandeirão, os trapos e o papel picado de volta em 3D | 412f510 | A partida na arquibancada, com a festa comprada em "Festa na arquibancada" | **não**: só no meu ramo. No jogo de hoje saem planos |
+| A briga nos arredores que não acabava: quem foge não empurra mais a PM pra sempre | 412f510 | Briga nos arredores do Allianz Parque | **não**: só no meu ramo |
+
+### O que não se vê jogando
+
+| O que foi feito | Commit ou arquivo | Onde se confere | No jogo? |
+|---|---|---|---|
+| O gerador do pacote; o código do jogo voltou a ser editado na fonte | dd80aaf, `ferramentas/montar.mjs` | `node ferramentas/montar.mjs --conferir` | sim (ferramenta) |
+| Os testes num comando só, em uns 3 minutos | 38797c0, `ferramentas/testar.mjs` | `node ferramentas/testar.mjs` | sim (ferramenta) |
+| O estádio que o jogo escreve é o da cena que abre, conferido em todos os clubes | 6137cc7 | `node ferramentas/testar.mjs regras` | sim (teste) |
+| Uma cena de estádio em 3D não derruba mais as outras brigas | a2d93e1 | Os arredores do Castelão abrem em 3D | sim |
+| O medidor de quadros por segundo | 67c1cec | `?quadros=1` | em parte: só com o parâmetro, de propósito |
+| O livro do jogo explica como o pacote é montado | 4b13e7e, `docs/LIVRO-DO-JOGO.md` | O livro | sim (documento) |
+| A junção de teste do ramo da luta | 6b6225a; no diário, "O ramo da luta: a junção de teste" | Foi feita numa cópia que não subiu | não: espera o sim do dono, e o resultado ficou velho |
+
+### O que foi trocado ou desfeito depois
+
+- **A rota com as grades:** a sessão principal fez a dela no mesmo dia (e685c40) e juntou as duas em b91ae66. O jogo tem a versão junta.
+- **A queda da qualidade** ganhou por cima o modo `processador`, da sessão principal (e7dd518). Os meus níveis continuam pra celular e PC com placa.
+- **O Paysandu na Curuzu** trocou uma ordem do dono de novembro (os dois no Mangueirão), com o sim dele em 26/12.
+- **A primeira versão das faixas no Castelão**, com duas atravessadas na escada, foi corrigida antes de subir.
+
+## O que a sessão dos demais modelos fez (25 a 28/12/2026)
+
+**Na mesma noite, a sessão principal juntou tudo:** o que está abaixo como "só no ramo" (a pirotecnia, as faixas no alambrado, as festas em 3D, a briga que não acabava, o estádio por dentro em 3D) entrou no jogo. O que falta está em `docs/PENDENCIAS.md`.
+
+Levantado em 28/12/2026 contra o ramo do jogo em 7d94fb16. "Sim" é o que o jogador encontra jogando ali, sem nada no endereço. As cenas de briga se abrem direto com `cenario3d/jogo.html?cena3d=NOME` e uma briga qualquer.
+
+| O que foi feito | Commit ou arquivo | Onde se vê | No jogo? |
+|---|---|---|---|
+| Inventário do que era caixa e cilindro | 4eb93592, `modelos-inventario.md` | documento | não se aplica; cinco linhas envelheceram |
+| Carros (13) e motos (3) | a3a6f1ec | nas ruas, praças e na pista: `rua-a`, `pista` | sim |
+| Viatura da PM | a3a6f1ec | briga com ferido, de 26 a 36 s depois | sim (o motor ligou) |
+| Van, micro-ônibus, caminhão, ambulância, ônibus do choque, viatura hatch, cavalo | a3a6f1ec | em lugar nenhum | não: nenhuma cena usa |
+| Barracas, ambulantes e a porta do estádio (gradil, catraca, tenda de revista, banheiro) | a3a6f1ec, 7be808e0 | cenas de rua; em volta do estádio, na foto de dentro dele | sim nas ruas; em parte nos estádios (os 91 com quarteirão medido na ficha) |
+| Faixa, bandeirão, bandeira, bateria, surdo, repique, sinalizador e guarda-chuva como peça | a3a6f1ec | em lugar nenhum | não: o boneco usa os dele |
+| Rua a/b/c, praça a/b/c e pista refeitas | a3a6f1ec, 9bae8215 | `rua-a` … `praca-c`, `pista` | sim |
+| Bairro popular: bar da lagoa, becos, pracinha, três de cada | 9537783d | `bairro-f2-a`, `bairro-f3-a`, `bairro-f4-a` (b, c) | sim |
+| Bairro médio, bairro nobre, rua média, rua nobre, porta do CT, casa de piscina | 65808945, 9bae8215 | `bairro-m1-a`, `bairro-n1-a`, `rua-media-a`, `rua-nobre-a`, `ct-a`, `casa-piscina-a` | sim |
+| Cavaletes e grades fechando a borda das cenas | 7be808e0, 9bae8215 | a ponta da rua em qualquer cena acima | sim |
+| 43 peças de rua, praça e barraca | 7be808e0 | `praca-a`, `bairro-m2-a`, `bairro-n2-b` | sim, a maior parte |
+| Quadra, campo e parquinho sem barraca em cima | 616790fb | `bairro-m1-a`, `bairro-n1-b` | sim |
+| 49 peças pras frentes dos estádios | ed5fa25f | fachadas, na chegada e na foto de cima | em parte: portões numerados, placas, torres de luz e guichê não entraram |
+| Festa de aniversário com peças modeladas | cda82487, `festa3d.js` | a festa anual da torcida | sim |
+| 15 árvores e coqueiros | cda82487, c0781afc, 9823329a | todas as cenas de rua | sim, menos cinco (lista abaixo) |
+| Copa das árvores acima da câmera | a070d9d6 | idem | sim |
+| Praia (3) e metrô (3) como cena de briga | b97996c9 | sorteio de briga, em cidade com praia ou metrô; `bairro-praia-a`, `bairro-metro-a` | sim (o motor pôs no sorteio) |
+| Cadeira normal (concha) e recolhível | b97996c9 | arquibancada dos estádios, na foto de dentro | sim, nas versões leves |
+| Assento sem encosto | 37d6c518 | em lugar nenhum | não: falta o dono dizer em que estádio |
+| Dentro do estádio: bancos, traves, placas do jogo, alambrados | b69ba377 | a beira do campo, na foto de dentro | em parte: placar eletrônico, cobertura de banco avulsa, corrimão avulso, rede e divisória não entraram |
+| Gramado novo | 6954bee0, `gramado3d.js` | o campo de todos os estádios | sim (a sessão dos estádios encaixou) |
+| Acabamento gasto nas peças | b28dcefd, d0c9efdf | de perto, em qualquer cena de rua; é discreto | sim |
+| Praia com morro, prédio alto, posto de alvenaria, ducha | b28dcefd, d0c9efdf | `bairro-praia-a`, `-b`, `-c` | sim |
+| Onda andando | b28dcefd, `ondas3d.js` | as três praias | sim (o motor ligou); de cima, na foto, não anda |
+| Ponto de ônibus, placa de rua, medidor de luz, ar-condicionado de janela, carrinho de mate | b28dcefd, d0c9efdf | `bairro-metro-a` (ponto e placa), fachadas de rua (ar e medidor), `bairro-praia-a` | sim |
+| Grade de janela | b28dcefd | em lugar nenhum | não: nenhuma cena usa |
+| Fumaça, chafariz, cometas e bomba de cor | d6c39a91, 54d41617, `pirotecnia3d.js` | a partida, na entrada do time e no gol; dois itens na loja | não: ligado só no ramo do motor (412f5103), e ali sem o ajuste de encostar na arquibancada |
+| Faixas da torcida emendadas no alambrado | d6c39a91, `pirotecnia_e_faixas.patch` | a partida e a briga no estádio | não: só no ramo do motor |
+| Estádio por dentro em 3D | 132b505b, `estadio3d.js` | a partida | não: falta só a importação no `jogo2d.js` (`estadio_por_dentro_3d.patch`); o modo sem placa ficou pronto às 21:24 UTC |
+| Conferidor dos espaços de pirotecnia | 54d41617 | ferramenta | não se aplica |
+| Cadeiras sem ruído | 370d12d2, `cadeiras_sem_ruido.patch` | a foto dos estádios | não: pedido à sessão dos estádios, de hoje |
+
+### As peças do catálogo
+
+**Como foi contado.** Nas 52 cenas, rodei os geradores anotando cada peça posta (6 mil e tantas colocações). Nos estádios, vale o que as fichas pedem, com o quarteirão: não conferi foto por foto se cada imagem publicada já é a da
+ficha de agora. Na festa, na borda dos arredores e na viatura, pelo código.
+
+- **Existem 281. Alguma cena usa 208**: 131 nas ruas, 114 nos estádios, 17 na festa (há repetição entre elas).
+- **Ninguém usa 73** (o `soltas-modelos.md` dizia umas 47, por uma busca de nome no código: valem estas):
+  - **veículos e polícia**: `ambulancia`, `caminhao`, `cavalo`, `choque_onibus`, `furgao`, `micro`, `van`, `viatura_hatch`;
+  - **torcida**: `bandeira`, `bandeira_estampa`, `bandeirao`, `bateria`, `faixa`, `guarda_chuva`, `megafone`, `repique`, `sinalizador`, `surdo`, `trofeu`;
+  - **estádio**: `alambrado_barra`, `cobertura_banco`, `corrimao`, `divisoria_setor`, `guiche`, `placa_arquibancada`, `placa_bilheteria`, `placa_entrada`, `placa_imprensa`, `placa_portao_1` a `placa_portao_8`, `placa_saida`, `placa_socios`,
+    `placar_eletronico`, `portao_alambrado`, `quebra_onda`, `rede_protecao`, `torre_concreto`, `torre_luz`, `torre_trelica`;
+  - **cadeiras**: `assento_baixo`, `assento_baixo_leve`, `cadeira_concha`, `cadeira_recolhivel_aberta`, `cadeira_recolhivel_fechada`, `cadeira_recolhivel_fechada_leve`;
+  - **fachada e rua**: `bicicletario_baixo`, `braco_luz`, `caixa`, `caixa_dagua`, `concertina`, `grade_janela`, `marquise_telha`, `mesa_bistro`, `placa_pare`, `porta_enrolar`, `porta_enrolar_aberta`, `semaforo`, `toldo_lona`;
+  - **verde e praia**: `arvore_gola`, `arvore_ripas`, `bambus`, `bananeira`, `coqueiro_anao`, `moita`, `moita_florida`, `chuveirao`, `posto_salva`.
+
+### Feito e depois trocado
+
+- `posto_salva` (de madeira) e `chuveirao` deram lugar ao posto de alvenaria e à ducha.
+- A primeira posição da pirotecnia, mais pra dentro do campo, foi trocada por uma encostada na arquibancada.
+- Uma letra nova pras faixas foi começada e largada antes de entrar: o dono queria as artes dele, só emendadas.
+- As cenas de rua foram publicadas quatro vezes; vale a de d0c9efdf.
+
+## O que a sessão dos arredores fez, e o que já está no jogo (28/12/2026, 21:25 UTC)
+
+Conferido contra o ramo do jogo (7d94fb16): meu ramo não tem nada a mais que ele, fora este arquivo e o `soltas-arredores.md`. "Sim" quer dizer que os arquivos que o jogo carrega estão lá; eu não abri a página publicada pra jogar.
+
+#### 1. As entregas gerais
+
+| entrega | commit ou arquivo | onde se vê | no jogo? |
+|---|---|---|---|
+| Padrão novo do mapa: só as ruas que encostam no estádio, com contorno e cauda da visitante | cdc671c a 47b4516; `arredores_marcas.mjs` | a chegada ao estádio, nos 23 realistas | sim |
+| Os outros 71 no arredor padrão, regravados | d835268, e8f1a57 | a chegada nos outros estádios | sim. Os que tinham rua do mapa, do jeito antigo (Heriberto Hülse, Ressacada, OBA e outros), perderam as ruas deles, por decisão do dono |
+| Borda fechada com cavaletes e grades | ce5fcad; `borda.mjs` | a ponta de toda rua do mapa | sim |
+| Casas mais leves: janela chapada, fundo simples | d835268, 7cd3f36; `casas/janelas.mjs` | não se nota: metade a um terço dos triângulos | sim |
+| Canal com água e trincheira | `casas/chao.mjs` | Arruda, Maracanã, Castelão | sim |
+| Castelão e Maracanã em 3D na chegada | a24e8ca, b2a29c4; `leve3d.mjs`, `publicar3d.js` | a briga nos arredores com o 3D ligado | em parte: 2 dos 23; sem medida em celular nem no modo `processador`. Em PC sem placa a briga abre na vista de cima (b91ae66), e o 3D só aparece pra quem liga |
+| Pórtico com o nome em cada portão | b2a29c4 | só no 3D dos dois | em parte (os mesmos dois) |
+| Página de teste no celular | 38fa801; `ferramentas/estadios/teste3d.html` | não é do jogo: é um link de teste | não, de propósito |
+| A rota do bonde contorna as grades | e685c40; `js/diajogo/combate.js` | a visitante que vem brigar chega na briga | sim. O motor fez a mesma correção em b23dbe8; vale a que ficou na junção |
+| Medida do desnível das ruas | 6a9f54b; `arredores-desnivel.md` | em lugar nenhum: as ruas são planas | não: é só medida e plano |
+| Testador: `--palco3d` e a conduta de cada bonde | a24e8ca, e685c40 | ferramenta | não é do jogo |
+
+**Feito e depois trocado**
+- A lista dos 41 estádios realistas (7ce72c6) valeu por minutos e voltou aos 21 (ce5fcad).
+- O quarteirão do estádio no Presidente Vargas foi feito aqui e passou pra sessão dos estádios (2d6277b).
+- O nome da rua escrito no asfalto continua na foto de cima, mas saiu do modelo 3D.
+
+**O que o jogador ainda vê de velho**: a cena de fora de todos os 94 mostra o estádio com o campo liso, a cadeira e o degrau antigos. O gramado e as cadeiras novas estão só na cena de dentro.
+
+#### 2. Estádio por estádio
+
+Nos 23, o contorno e a cauda no padrão novo estão no jogo. "Satélite" são ruas e calçadas medidas no satélite de 7 cm. "Inventada" é a fachada: o lugar e o tamanho da casa vêm do mapa, e onde há um número entre parênteses, essas casas nem no mapa existem.
+
+| estádio | ruas e calçadas | casas | entradas | 3D | falta |
+|---|---|---|---|---|---|
+| Vila Belmiro | foto da rua | lidas na foto (feito na sessão principal) | dono | não | 3D |
+| Presidente Vargas | foto da rua | lidas na foto | leitura | não | os últimos retoques, 3D |
+| Brinco de Ouro | foto; a Princesa d'Oeste, satélite | lidas na foto | leitura | não | a Princesa d'Oeste pela foto, a ladeira, 3D |
+| Castelão | satélite | lidas em parte: forma e telhado; fachada inventada | dono | **sim** | fotos |
+| Maracanã | satélite | inventada | dono; no Fla-Flu, a da visitante é leitura | **sim** | fotos, guarda-corpo do canal |
+| Mineirão | satélite | inventada | dono | não | fotos, ladeira, passarela, 3D |
+| Beira-Rio | satélite | lidas em parte: andares e cores da Padre Cacique | dono | não | fotos, 3D |
+| Nilton Santos | satélite | inventada (136) | dono | não | fotos, 3D |
+| São Januário | satélite | inventada (75) | dono | não | fotos, 3D |
+| Arena MRV | satélite | inventada (42) | dono | não | fotos, ladeira, uma escada inventada, 3D |
+| Independência | satélite | inventada (quase todas) | leitura | não | fotos, ladeira, 3D |
+| Morumbi | satélite | inventada (180) | dono; a do nordeste andou pra dentro | não | fotos, ladeira, 3D |
+| Allianz Parque | satélite | inventada | dono | não | fotos, 3D |
+| Neo Química Arena | satélite | quase não há casa | dono | não | fotos, ladeira, 3D |
+| Arena do Grêmio | satélite | inventada | dono | não | fotos, 3D |
+| Arena da Baixada | satélite; duas ruas debaixo das árvores, estimadas | inventada | dono | não | fotos, 3D |
+| Couto Pereira | satélite | inventada (138) | dono | não | fotos, ladeira, 3D |
+| Ilha do Retiro | satélite | inventada | dono | não | fotos, 3D |
+| Arruda | satélite | inventada (49) | dono | não | fotos, 3D |
+| Aflitos | satélite | inventada | dono | não | fotos, 3D |
+| Barradão | satélite | inventada (só as do clube) | dono | não | fotos, ladeira, 3D |
+| Fonte Nova | satélite | inventada | dono | não | fotos, ladeira, viaduto sem grossura, 3D |
+| Mangueirão | satélite | quase não há casa | dono | não | fotos, 3D; testar jogando com mando do Paysandu |
+
+As **chegadas** (onde a torcida nasce) são do dono, mas em vários estádios vieram pra dentro do contorno novo, na mesma rua ou do mesmo lado: Maracanã, São Januário, Arena MRV, Allianz, Neo Química, Baixada, Couto Pereira, Arruda, Aflitos, Fonte Nova, Castelão e Mangueirão.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
