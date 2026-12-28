@@ -477,12 +477,15 @@ class Construtor:
     def peca(self, d, x, y, rumo, z=0.0, mapa=None):
         """a peça pronta da oficina (ferramentas/modelos) no lugar dela; `mapa(nome do material)` → o índice na cena"""
         c, s = math.cos(rumo), math.sin(rumo); vs = [self.bm.verts.new((x + a * c - b * s, y + a * s + b * c, z + h)) for a, b, h in d['v']]
-        ms = [mapa(n) for n in d['mats']]; folha = d['mats'].index('pecas') if 'pecas' in d['mats'] else -1
+        ms = [mapa(n) for n in d['mats']]; folha = [i for i, n in enumerate(d['mats']) if n in ('pecas', 'copa')]
         for q, m, uv, nn in zip(d['f'], d['m'], d['uv'], d['n']):
             try: f = self.bm.faces.new([vs[i] for i in q])
             except ValueError: continue                      # (a mesma face duas vezes)
             f.material_index = ms[m]; f.smooth = True; self.normais[f] = [(a * c - b * s, a * s + b * c, h) for a, b, h in nn]
-            if m == folha: self.uvpronta[f] = uv
+            if m in folha: self.uvpronta[f] = uv
+            if d['mats'][m] == 'copa':                       # (o cartão da copa vale dos dois lados com a MESMA luz: as costas são outra face, um dedo atrás — o jogo desenha todo material dos dois lados)
+                f.normal_update(); w = f.normal * .008
+                g = self.bm.faces.new([self.bm.verts.new(vs[i].co - w) for i in reversed(q)]); g.material_index = ms[m]; g.smooth = True; self.normais[g] = self.normais[f][::-1]; self.uvpronta[g] = uv[::-1]
 
     def quad(self, p0, p1, p2, p3, mat, uv=None): return self.face([p0, p1, p2, p3], mat, uv)
 
@@ -675,6 +678,9 @@ def variar_chao():
 
 def foto_de_cima(caminho, amostras=24, noite=False):
     """a foto da cena de cima (1536 × 1024), como a de drone das cenas antigas"""
+    # (na foto de cima a copa ganha um pouco de luz própria: o Cycles escurece o cartão que tem a normal emprestada do volume. O modelo já saiu)
+    cp = bpy.data.materials.get('copa')
+    if cp: nt = cp.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Base Color'].links and nt.links.new(b.inputs['Base Color'].links[0].from_socket, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .45
     variar_chao()
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('cima'); cam.type = 'ORTHO'; cam.ortho_scale = W

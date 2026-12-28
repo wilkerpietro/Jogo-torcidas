@@ -209,6 +209,70 @@ def capas():                                                # as capas da banca:
     return im
 cel('capas', 256, 128, capas)
 
+# ---- a fachada do estádio (28/12/2026) ----
+for k in range(1, 9): texto('portao%d' % k, 'PORTÃO %d' % k, 256, 64, BR, AZ, 'n', .12)
+texto('saida', 'SAÍDA', 256, 64, BR, VD, 'n', .12); texto('socios', 'SÓCIOS', 256, 64, BR, AZ, 'n', .12); texto('imprensa', 'IMPRENSA', 256, 64, PT, BR, 'n', .12); texto('arquibancada', 'ARQUIBANCADA', 330, 56, BR, AZ)
+def folhas():                                               # o ramo de folhas da copa, recortado
+    im, d = nova(256, 256, (60, 96, 44, 0)); R = random.Random(11)
+    for _ in range(330):
+        a, r = R.random() * 6.283, abs(R.gauss(0, .24)) * 256; x, y = 128 + r * math.cos(a), 128 + r * math.sin(a)
+        if not (12 < x < 244 and 12 < y < 244): continue
+        g, L, W = R.random() * 6.283, R.uniform(7, 12), R.uniform(3, 4.6); t = R.uniform(.72, 1.2) * (1.12 - .4 * y / 256); c = tuple(min(255, int(k * t)) for k in (74, 118, 50)); q = lambda u, v: ((x + u * math.cos(g) - v * math.sin(g)) * S, (y + u * math.sin(g) + v * math.cos(g)) * S)
+        d.polygon([q(-L, 0), q(-L * .3, W), q(L * .5, W * .7), q(L, 0), q(L * .5, -W * .7), q(-L * .3, -W)], fill=(*c, 255)); d.line([q(-L, 0), q(L, 0)], fill=(*[int(k * .8) for k in c], 255), width=S)
+    return im
+cel('folhas_copa', 256, 256, folhas)
+def palma():                                                # a folha da palmeira: a nervura e as lâminas pros dois lados
+    im, d = nova(256, 96, (70, 110, 50, 0)); R = random.Random(3); d.line((0, 48 * S, 252 * S, 48 * S), fill=(132, 128, 70, 255), width=3 * S)
+    for k in range(46):
+        x = 8 + k * 5.2; L = 42 * math.sin(math.pi * min(1, .18 + k / 52)) ** .6
+        for s in (-1, 1): t = R.uniform(.8, 1.15); d.polygon([(x * S, 46 * S), ((x + 5) * S, 50 * S), ((x + 15) * S, (48 + s * L) * S)], fill=(int(78 * t), int(122 * t), int(54 * t), 255))
+    return im
+cel('folha_palma', 256, 96, palma)
+
+# ---- a festa e as árvores (28/12/2026) ----
+texto('bar', 'BAR', 256, 64, BR, VM, 'n', .12)
+def ramagem(cores, n, L, W, esp=.24, semente=11, fina=False):
+    """o cartão da copa: as folhas (ou as flores) juntas no meio e ralas na borda, mais escuras embaixo"""
+    def fn():
+        im, d = nova(256, 256, (*cores[0], 0)); R = random.Random(semente)
+        for _ in range(n):
+            a, r = R.random() * 6.283, abs(R.gauss(0, esp)) * 256; x, y = 128 + r * math.cos(a), 128 + r * math.sin(a)
+            if not (14 < x < 242 and 14 < y < 242): continue
+            g, l, w = R.random() * 6.283, R.uniform(*L), R.uniform(*W); t = R.uniform(.74, 1.18) * (1.12 - .4 * y / 256); c = tuple(min(255, int(k * t)) for k in cores[R.randrange(len(cores))]); q = lambda u, v: ((x + u * math.cos(g) - v * math.sin(g)) * S, (y + u * math.sin(g) + v * math.cos(g)) * S)
+            d.polygon([q(-l, 0), q(-l * .3, w), q(l * .5, w * .7), q(l, 0), q(l * .5, -w * .7), q(-l * .3, -w)], fill=(*c, 255)); fina or d.line([q(-l, 0), q(l, 0)], fill=(*[int(k * .8) for k in c], 255), width=S)
+        return im
+    return fn
+cel('folhas_esc', 256, 256, ramagem([(44, 82, 38), (54, 94, 40), (38, 70, 34), (92, 112, 48)], 300, (9, 16), (2.6, 4.2), semente=4))
+cel('flor_ipe', 256, 256, ramagem([(244, 196, 24), (250, 212, 48), (226, 168, 14)], 380, (5, 9), (4, 6.5), semente=5, fina=True))
+cel('flor_rosa', 256, 256, ramagem([(214, 96, 150), (228, 128, 176), (188, 70, 126)], 380, (5, 9), (4, 6.5), semente=6, fina=True))
+cel('flor_flamb', 256, 256, ramagem([(206, 48, 20), (224, 74, 26), (178, 32, 18), (70, 108, 44)], 360, (5, 10), (3, 6), semente=7, fina=True))
+def seca():
+    im = palma().convert('RGBA'); r, g, b, a = im.split(); return Image.merge('RGBA', (g.point(lambda v: min(255, int(v * 1.25))), g.point(lambda v: int(v * .92)), g.point(lambda v: int(v * .52)), a))
+cel('folha_seca', 256, 96, seca)
+def banana():                                               # a folha da bananeira: larga, com a nervura clara e os rasgos do vento
+    im, d = nova(256, 96, (96, 140, 58, 0)); R = random.Random(8); m = 48
+    for k in range(60):
+        x = 6 + k * 4.05; L = 44 * math.sin(math.pi * min(1, .10 + k / 66)) ** .5
+        for s in (-1, 1): t = R.uniform(.86, 1.1); (R.random() > .13) and d.polygon([(x * S, m * S), ((x + 4.6) * S, m * S), ((x + 9) * S, (m + s * L) * S), ((x + 4) * S, (m + s * L * R.uniform(.93, 1)) * S)], fill=(int(98 * t), int(142 * t), int(58 * t), 255))
+    d.line((0, m * S, 250 * S, m * S), fill=(176, 190, 110, 255), width=4 * S); return im
+cel('folha_bana', 256, 96, banana)
+
+# ---- a praia e o metrô (28/12/2026) ----
+texto('metro', 'METRÔ', 256, 52, BR, None); texto('bilhetes', 'BILHETES', 224, 44, BR, None); texto('est_central', 'ESTAÇÃO CENTRAL', 420, 60, BR, None); texto('terminal', 'CENTRO', 200, 26, (255, 170, 40, 255), PT)
+texto('salva', 'GUARDA-VIDAS', 330, 46, BR, None); texto('barraca', 'BARRACA DO MAR', 420, 60, (250, 236, 200, 255), (24, 92, 112, 255)); texto('picole', 'PICOLÉ', 224, 68, VM, None)
+cel('card_praia', 224, 160, cardapio('NA AREIA', [('Coco', '8'), ('Peixe frito', '45'), ('Caldinho', '10'), ('Cadeira', '15')], (24, 92, 112, 255), (250, 236, 200, 255)))
+def proximo():
+    im, d = nova(256, 56, (12, 12, 13, 255)); escreve(d, 'PRÓXIMO TREM', 8 * S, 4 * S, 170 * S, 27 * S, (255, 170, 40, 255), 'e'); escreve(d, '3 MIN', 8 * S, 29 * S, 100 * S, 53 * S, (255, 170, 40, 255), 'e'); escreve(d, 'CENTRO', 150 * S, 29 * S, 248 * S, 53 * S, (120, 220, 110, 255), 'e'); return im
+cel('proximo', 256, 56, proximo)
+def mapa_linha():                                           # o mapa de linhas: três cores e os pontos, sem nome nenhum
+    im, d = nova(224, 112, BR); L = (((16, 70), (90, 70), (130, 40), (208, 40)), ((40, 16), (110, 54), (110, 98)), ((150, 14), (150, 60), (200, 96)))
+    for pts, c in zip(L, ((22, 82, 160, 255), (196, 40, 34, 255), (34, 130, 74, 255))):
+        d.line([(x * S, y * S) for x, y in pts], fill=c, width=6 * S, joint='curve')
+        for (a, b), (e, f) in zip(pts, pts[1:]):
+            for t in (0, .5, 1): x, y = (a + (e - a) * t) * S, (b + (f - b) * t) * S; d.ellipse((x - 5 * S, y - 5 * S, x + 5 * S, y + 5 * S), fill=c); d.ellipse((x - 3 * S, y - 3 * S, x + 3 * S, y + 3 * S), fill=BR)
+    return im
+cel('mapa_linha', 224, 112, mapa_linha)
+
 def pacote():
     ordem = sorted(celulas, key=lambda c: (-c[2], -c[1])); folha = Image.new('RGBA', (N, N), (128, 128, 128, 0)); mapa = {}; x = y = 8; alt = 0; g = 8
     for nome, w, h, fn in ordem:

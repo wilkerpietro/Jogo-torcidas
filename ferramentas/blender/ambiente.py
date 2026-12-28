@@ -46,7 +46,11 @@ ENCOSTO = {
     'popular': ['obra', 'barraca_frutas', 'sofa_velho', 'cadeiras_calcada', 'barraca_pastel', 'pneus', 'carroca', 'container_lixo', 'cachorro', 'capelinha', 'bicicleta', 'geladeira_velha', 'barraca_milho', 'vaso', 'placa_vende', 'carrinho_mao', 'barraca_churros', 'armario_telefone', 'chaveiro', 'banco_madeira'],
     'medio': ['banca_jornal', 'canteiro', 'barraca_flores', 'container_lixo', 'bicicletario', 'chaveiro', 'banco_madeira', 'hidrante', 'barraca_acai', 'caixa_correio', 'vaso', 'reciclagem', 'armario_telefone', 'ponto_taxi', 'barraca_celular', 'cachorro', 'placa_proibido', 'bicicleta', 'bike_cafe', 'orelhao'],
     'comercio': ['banca_jornal', 'barraca_celular', 'chaveiro', 'barraca_brinquedos', 'barraca_churros', 'reciclagem', 'barraca_acai', 'bicicletario', 'barraca_pastel', 'container_lixo', 'barraca_flores', 'caixa_correio', 'vaso', 'barraca_coco', 'orelhao', 'banco_madeira']}
+ENCOSTO['praia'] = ['barraca_coco', 'reciclagem', 'barraca_milho', 'bicicletario', 'barraca_acai', 'banco_madeira', 'carrinho_picole', 'container_lixo', 'barraca_pastel', 'cachorro', 'vaso', 'bicicleta']
+ENCOSTO['estacao'] = ['banca_jornal', 'barraca_celular', 'maquina_bilhete', 'barraca_churros', 'reciclagem', 'banco_estacao', 'barraca_pastel', 'orelhao', 'bicicletario', 'caixa_correio', 'barraca_flores', 'vaso', 'hidrante', 'banco_madeira']
 ABERTO = {
+    'praia': ['guarda_sol_praia', 'carrinho_picole', 'barraca_coco', 'guarda_sol_praia', 'pranchas', 'guarda_sol_praia', 'barraca_milho'],
+    'estacao': ['barraca_brinquedos', 'vaso', 'barraca_milho', 'relogio_praca', 'canteiro', 'bike_cafe', 'bebedouro'],
     'popular': ['barraca_coco', 'mesa_xadrez', 'barraca_churros', 'pneus', 'busto', 'barraca_brinquedos', 'cachorro', 'barraca_milho'],
     'medio': ['pergolado', 'relogio_praca', 'mesa_xadrez', 'bike_cafe', 'mesa_pingue', 'canteiro', 'bebedouro', 'palco', 'busto', 'barraca_brinquedos', 'reciclagem', 'barraca_coco'],
     'comercio': ['relogio_praca', 'canteiro', 'bike_cafe', 'barraca_brinquedos', 'vaso', 'barraca_milho', 'bebedouro']}

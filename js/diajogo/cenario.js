@@ -1305,7 +1305,7 @@ TO.diaJogo.cenario = (function(){
     /* a pegada das peças (sem placa de vídeo é o que fica) */
     const COR = {tapume:'#2a2a30', palco:'#141418', telao:'#0e0e12', gradil:'#9aa0a6', 'torre-som':'#3a3a40',
                  'tenda-bar':'#b52c2c', 'camarote-alto':'#2e2a2c', escada:'#55555c',
-                 'banheiro-quimico':'#2a64b8', espetinho:'#a8a8ac', catraca:'#7d8186'};
+                 'banheiro-quimico':'#2a64b8', espetinho:'#a8a8ac', catraca:'#7d8186', bolo:'#d9c9a0'};
     for(const p of D.pecas || []){
       const k = COR[p.tipo]; if(!k) continue;
       c.fillStyle = k; c.fillRect(p.x, p.y, p.w, p.h);
