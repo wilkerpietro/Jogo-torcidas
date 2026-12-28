@@ -25,3 +25,12 @@ As árvores somam de 10% a 30% de triângulos e quase nenhuma chamada. A diferen
 
 **Pra medir num celular de verdade:** abrir o jogo com `?quadros=1` no fim do endereço (`.../cenario3d/jogo.html?quadros=1`). No canto de cima aparecem os quadros por segundo, a cena, a média e o pior segundo. Junto com `&cena3d=bairro-n1-a` ele escolhe a variação. Abaixo de 30 na média, o
 primeiro corte é desligar a sombra sozinho no aparelho lento. Não mexi nisso sem a medida.
+
+## A onda da praia anda (28/12/2026)
+
+O pedido do dono: aplicar `praia_e_metro_no_sorteio.patch` e `ondas_da_praia.patch`, do ramo dos modelos. O primeiro já estava aplicado, igual. O segundo entrou com o arquivo que ele usa (`cenario3d/js/ondas3d.js`), copiado sem mudança do ramo deles.
+
+**O que se vê agora e depois.** As praias que estão no jogo só têm a espuma da beira, e é ela que sobe e desce a areia. As ondas que quebram estão nos modelos novos das três praias, no ramo `claude/torcidas-modelos`: aparecem quando ele for junto. Não copiei os modelos pra cá porque a
+ficha das cenas (`cenas_blender.js`) é um arquivo só e daria conflito na junção.
+
+**Conferido.** Numa junção de teste, que não subiu, os dois ramos se juntam sem conflito, e nas três praias novas a beira e as duas turmas de onda andam, sem erro no console.
