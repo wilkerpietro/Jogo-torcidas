@@ -2923,6 +2923,10 @@ TO.diaJogo.combate = (function(){
         /* debandada é fuga, não recuo: corre até sumir da tela. */
         const rota = rotaDeFuga(J, d);
         const destino = rota && rota.destino;
+        /* CERCADO PELA PM E PELA GRADE (28/12/2026): sem volta possível, quem foge empurrava o cordão até o fim dos tempos e a briga não
+           acabava. Oito segundos sem sair de um raio de 40 px, e a linha deixa passar por 4 s (`separar`) */
+        if(!d._fugaDe || U.dist(d.x, d.y, d._fugaDe.x, d._fugaDe.y) > 40) d._fugaDe = {x:d.x, y:d.y, t:J.t};
+        else if(J.t - d._fugaDe.t > 8){ d._furaPM = J.t + 4; d._fugaDe = null; }
         if(destino){
           /* 46 px de folga: no gargalo do portão dez discos convergem
              pro mesmo ponto e não cabem todos dentro do raio marcado —
@@ -3582,12 +3586,21 @@ TO.diaJogo.combate = (function(){
       cacheFuga = {versao:J.versaoGrades, ate:J.t + 1.2, lista:null, saidaDe:null};
     if(!cacheFuga.lista){
       const bloq = A.celulasDeGrades(J.grades);
-      const comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, bloq);
+      const comPM = cacheFuga.comPM || (cacheFuga.comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, bloq));
       cacheFuga.lista = A.fugas.map(f=>({f, chave:f.x+'|'+f.y,
         desvia:A.criarCampo(f.x, f.y, comPM),
         campo: A.criarCampo(f.x, f.y, bloq)}));
     }
     return cacheFuga.lista;
+  }
+
+  /* o caminho até o portão `e` com a PM viva de parede; vale o mesmo 1,2 s das outras bocas */
+  function desvioProPortao(J, e){
+    if(cacheFuga.versao !== J.versaoGrades || J.t > cacheFuga.ate)
+      cacheFuga = {versao:J.versaoGrades, ate:J.t + 1.2, lista:null, saidaDe:null};
+    const p = cacheFuga.portao || (cacheFuga.portao = {});
+    if(!cacheFuga.comPM) cacheFuga.comPM = A.celulasDeDiscos(J.policiais.filter(p=>p.vivo), 12, A.celulasDeGrades(J.grades));
+    return p[e.id] || (p[e.id] = A.criarCampo(e.x, e.y, cacheFuga.comPM));
   }
 
   /* QUEM CORRE, CORRE PRO LADO CONTRÁRIO AO DE QUEM ESTÁ VINDO
@@ -3719,7 +3732,10 @@ TO.diaJogo.combate = (function(){
          portão deles, entrando na arquibancada"): mesmo com a briga no caminho, o campo dá a volta nela; só sem rota é que
          cai nas outras bocas */
       if(naPonta && (D.assentos || rumoAoInimigo(d.x, d.y, e, ini) < FUGA_PRA_CIMA)){
-        const c = A.campoDaEntrada(e.id, J.grades, J.versaoGrades);
+        /* (e dá a volta na PM, como as outras bocas: sem isso um fugitivo ficava pra sempre empurrando o cordão, e a briga não acabava,
+           28/12/2026) */
+        let c = desvioProPortao(J, e);
+        if(c.passo(d.x,d.y).semRota) c = A.campoDaEntrada(e.id, J.grades, J.versaoGrades);
         if(!c.passo(d.x,d.y).semRota)
           return {destino:{x:e.x, y:e.y, raio:e.raio||34, entrada:e.id}, campo:c};
       }
@@ -5474,6 +5490,7 @@ TO.diaJogo.combate = (function(){
        está só de passagem — desviar dela é o que faz o posto importar */
     const pms=J.policiais.filter(p=>p.vivo);
     for(const a of t) for(const p of pms){
+      if(a._furaPM > J.t && a.fugindo) break;         // o fugitivo cercado passa pela linha
       const dx=a.x-p.x, dy=a.y-p.y, min=a.r+p.r;
       const q2=dx*dx+dy*dy;
       if(q2 >= (min-FOLGA)*(min-FOLGA)) continue;     // longe: nem raiz
@@ -6149,6 +6166,108 @@ TO.diaJogo.combate = (function(){
     }
     return fora;
   }
+  /* A FAIXA PREENCHE O ALAMBRADO (dono, 28/12/2026: "que as faixas preencham os espaços da forma que está disposto na imagem de referência"):
+     as artes são as de sempre; em volta da faixa principal (a que se toma), as outras da torcida vão emendadas uma na outra, da mesma altura, até
+     a torcida encher a parte dela do setor. `F.linha` são essas: só desenho, e saem do alambrado junto com a principal. */
+  function encherOSetor(g, Fr){
+    const PAT = TO.patrimonio, EMENDA = 3, BEIRA = 6;
+    if(!PAT || !PAT.imagemDaFaixaObj) return false;
+    const donos = [];
+    for(const p of g.pecas.sort((x, y) => x.u - y.u)){
+      let d = donos.find(q => q.id === p.F.torcidaId);
+      if(!d) donos.push(d = {id:p.F.torcidaId, faixa:null, band:null, d:p.d});
+      if(p.F.tipo === 'bandeira') d.band = p.F; else d.faixa = p.F;
+    }
+    if(!donos.some(d => d.faixa)) return false;
+    const T = trechoLiso(Fr, g), cada = (T.comp - 2*BEIRA) / donos.length;
+    donos.forEach((q, i) => {
+      const larg = cada - (donos.length > 1 ? 8 : 0), ini = T.ini + BEIRA + cada*i + (cada - larg)/2;
+      const pecas = [];
+      if(q.faixa){
+        const F = q.faixa, o = F.nossa ? TO.estado.E.torcida : (TO.mundo.torcida(F.torcidaId) || {id:F.torcidaId, nome:F.nome});
+        /* a altura de todas é a da principal; com o setor curto, encolhe tudo junto */
+        const alt = F.h, item = (img, f) => ({F:f || null, img, w: alt * (img.width / img.height), h:alt});
+        const meio = F.img && F.img.width ? item(F.img, F) : {F, img:F.img, w:F.w, h:F.h};
+        pecas.push(meio);
+        let soma = meio.w;
+        if(q.band){ pecas.push({F:q.band, img:q.band.img, w:Math.min(q.band.w, alt*1.15), h:Math.min(q.band.h, alt*1.15)}); soma += pecas[1].w + EMENDA; }
+        const n = PAT.quantasArtes ? PAT.quantasArtes(o) : 3, v0 = typeof F.variante === 'number' ? F.variante : 0;
+        for(let k = 1; k < 16 && soma < larg; k++){
+          const img = PAT.imagemDaFaixaObj(o, 'faixa', (v0 + k) % Math.max(1, n));
+          if(!img || !img.width) break;
+          const it = item(img), falta = larg - soma;
+          if(it.w > falta * 1.7 && soma > larg * 0.8) break;
+          if(k % 2) pecas.push(it); else pecas.unshift(it);
+          soma += it.w + EMENDA;
+        }
+        const e = Math.min(1.12, larg / soma);
+        for(const p of pecas){ p.w *= e; p.h *= e; }
+        F.linha = [];
+      } else pecas.push({F:q.band, img:q.band.img, w:q.band.w, h:q.band.h});
+      const tot = pecas.reduce((t, p) => t + p.w, 0) + EMENDA * (pecas.length - 1);
+      let s = ini + Math.max(0, (larg - tot)/2);
+      for(const p of pecas){
+        const meioS = s + p.w/2, L = lugarNaFrente(Fr, meioS, q.d); s += p.w + EMENDA;
+        const alvo = p.F || {tipo:'faixa', img:p.img};
+        Object.assign(alvo, L, {w:p.w, h:Math.max(6, p.h)});
+        alvo.trilho = trilhoNoAlambrado(Fr, meioS, q.d, alvo.w, alvo.h);
+        if(p.F) p.F.base = {x:p.F.x, y:p.F.y}; else q.faixa.linha.push(alvo);
+      }
+    });
+    return true;
+  }
+  /* O PEDAÇO DO SETOR EM QUE O ALAMBRADO É CONTÍNUO, a partir do ponto da torcida: na quina de alguns estádios (o Castelão) a linha da frente
+     faz um degrau, e a faixa emendada ali saía atravessada na escada. Para onde ela quebra, vira pro lado de fora ou não tem arquibancada */
+  function trechoLiso(Fr, g){
+    const PASSO = 12, meio = g.pecas.reduce((q, p) => q + p.u, 0) / g.pecas.length;
+    const ate = sinal => {
+      let u = meio, fora = 0, ant = Fr.em(g.ini + u, 0);
+      while(sinal > 0 ? u < g.comp : u > 0){
+        const v = Math.max(0, Math.min(g.comp, u + sinal*PASSO)), q = Fr.em(g.ini + v, 0);
+        const giro = Math.asin(Math.max(-1, Math.min(1, ant.nx*q.ny - ant.ny*q.nx)));
+        /* (no anel, andando, o campo fica do lado de dentro da curva: a normal gira no mesmo sentido do passo) */
+        const praFora = (q.x - ant.x)*(q.nx - ant.nx) + (q.y - ant.y)*(q.ny - ant.ny) < 0;
+        fora = praFora ? fora + Math.abs(giro) : Math.max(0, fora - Math.abs(giro));
+        if(Math.abs(giro) > 0.35 || fora > 0.12 || !Fr.temArquibancada(g.ini + v)) break;
+        u = v; ant = q;
+      }
+      return u;
+    };
+    const a = ate(-1), b = ate(1);
+    return b - a >= 80 ? {ini:g.ini + a, comp:b - a} : g;
+  }
+  /* A CENA PRA PIROTECNIA (28/12/2026): a mesma, com as pontas de cada setor no trecho contínuo do alambrado. A fila de fumaça e de fogos ia de
+     ponta a ponta do setor e, no Castelão, passava da quina */
+  function cenaDaPirotecnia(J){
+    if(J._cenaPiro && J._cenaPiro.de === D) return J._cenaPiro.cena;
+    const Fr = frenteDaCena(), faixas = Object.assign({}, D.faixas);
+    if(Fr) for(const k of Object.keys(faixas)){
+      const f = faixas[k];
+      if(!f || !f.de || !f.ate) continue;
+      const mod = v => ((v % Fr.L) + Fr.L) % Fr.L, o = Fr.proj(f.x, f.y), a = Fr.proj(f.de[0], f.de[1]).s, b = Fr.proj(f.ate[0], f.ate[1]).s;
+      let ini = a, comp = mod(b - a);
+      if(mod(o.s - a) > comp){ ini = b; comp = mod(a - b); }
+      const T = trechoLiso(Fr, {ini, comp, pecas:[{u:mod(o.s - ini)}]}), p = Fr.em(T.ini, 0), q = Fr.em(T.ini + T.comp, 0);
+      faixas[k] = Object.assign({}, f, {de:[p.x, p.y], ate:[q.x, q.y]});
+    }
+    J._cenaPiro = {de:D, cena:Object.assign({}, D, {faixas})};
+    return J._cenaPiro.cena;
+  }
+  /* o ponto `s` da frente da arquibancada, a direção do campo e a curva do alambrado ali: o centro do círculo por três pontos dele; reta (raio
+     enorme) fica sem `arco` */
+  function lugarNaFrente(Fr, s, d){
+    const q = Fr.em(s, d), r = {x:q.x, y:q.y, dir:[-q.nx, -q.ny], arco:null};
+    const a = Fr.em(s - 60, 0), b = Fr.em(s, 0), c = Fr.em(s + 60, 0);
+    const den = 2 * (a.x*(b.y - c.y) + b.x*(c.y - a.y) + c.x*(a.y - b.y));
+    if(Math.abs(den) > 1e-6){
+      const a2 = a.x*a.x + a.y*a.y, b2 = b.x*b.x + b.y*b.y, c2 = c.x*c.x + c.y*c.y;
+      const ux = (a2*(b.y - c.y) + b2*(c.y - a.y) + c2*(a.y - b.y)) / den, uy = (a2*(c.x - b.x) + b2*(a.x - c.x) + c2*(b.x - a.x)) / den;
+      const R = Math.hypot(ux - b.x, uy - b.y);
+      /* (o centro tem de ficar do lado do campo) */
+      if(R < 1400 && (ux - b.x)*r.dir[0] + (uy - b.y)*r.dir[1] > 0) r.arco = [ux, uy];
+    }
+    return r;
+  }
   /* AS PEÇAS ESTENDIDAS NO ALAMBRADO (dono, 17/11/2026: "nem a faixa
      fica estendida no alambrado"). Com a linha do alambrado da cena
      (`frente`), cada peça segue a curva dele: rumo pela normal do
@@ -6175,6 +6294,7 @@ TO.diaJogo.combate = (function(){
       grupos.get(k).pecas.push({F, u:mod(o.s - ini) + (F.tipo === 'bandeira' ? 0.5 : 0), d:o.d});
     }
     for(const g of grupos.values()){
+      if(encherOSetor(g, Fr)) continue;
       const ps = g.pecas.sort((x, y) => x.u - y.u);
       const total = ps.reduce((t, p) => t + p.F.w, 0) + VAO * (ps.length - 1);
       const cabe = Math.max(40, g.comp - 16);
@@ -6201,9 +6321,22 @@ TO.diaJogo.combate = (function(){
           /* (o centro tem de ficar do lado do campo) */
           if(R < 1400 && (ux - b.x)*F.dir[0] + (uy - b.y)*F.dir[1] > 0) F.arco = [ux, uy];
         }
+        F.trilho = trilhoNoAlambrado(Fr, sc, p.d, F.w, F.h);
         F.base = {x:F.x, y:F.y};
       }
     }
+  }
+  /* EXATAMENTE NA FRENTE DO ALAMBRADO (dono, 28/12/2026: "tem que ficar exatamente à frente do alambrado"). A linha `frente` é a face do muro do
+     lado do campo: a borda de cima do pano encosta nela e o pano pende pro gramado, ponto a ponto pela linha. (O arco de três pontos abria uma
+     fresta que crescia na curva.) No anel de cima, onde o ponto da torcida fica longe da linha, vale a paralela que passa por ele. Só desenho:
+     o lugar da faixa no jogo (F.x, F.y) é o de sempre */
+  function trilhoNoAlambrado(Fr, s, d, w, h){
+    /* (quantas fatias: uma no reto; na curva, uma a cada 2 graus e pouco de giro) */
+    let giro = 0, ant = Fr.em(s - w/2, 0);
+    for(let u = 6; u <= w; u += 6){ const q = Fr.em(s - w/2 + u, 0); giro += Math.abs(ant.nx*q.ny - ant.ny*q.nx); ant = q; }
+    const N = Math.max(1, Math.min(Math.ceil(w/6), Math.ceil((giro - 0.01)/0.04))), face = Math.abs(d) < 24 ? 0 : d - 8, pts = [];
+    for(let i = 0; i <= N; i++){ const q = Fr.em(s - w/2 + w*i/N, face - h/2 - 0.5); pts.push([q.x, q.y, q.nx, q.ny]); }
+    return pts;
   }
   /* monta UMA peça (faixa ou bandeira) de uma torcida num lado/setor;
      null se a torcida não tem a peça */
@@ -6470,10 +6603,35 @@ TO.diaJogo.combate = (function(){
      do pano foram testadas e reprovadas — a faixa fica lisa; o que dá
      naturalidade é acompanhar a curva do alambrado */
   const caidaDoPano = () => () => 0;
+  /* o pano em fatias por cima da linha do alambrado (`trilhoNoAlambrado`): a sombra, a beira escura e o pano */
+  function desenharNoTrilho(c, F){
+    const P = F.trilho, N = P.length - 1, h = F.h;
+    const img = (F.img && (F.img.naturalWidth || F.img.width)) ? F.img : null;
+    const iw = img ? (img.naturalWidth || img.width) : 0, ih = img ? (img.naturalHeight || img.height) : 0;
+    /* a leitura corre da esquerda pra direita de quem olha do campo */
+    const a = P[0], b = P[N], vira = (b[0]-a[0])*(-a[3]) + (b[1]-a[1])*a[2] < 0;
+    const fatias = f => { for(let i = 0; i < N; i++){
+      const p = P[i], q = P[i+1], k = vira ? N-1-i : i, fw = Math.hypot(q[0]-p[0], q[1]-p[1]);
+      c.save(); c.translate((p[0]+q[0])/2, (p[1]+q[1])/2); c.rotate(Math.atan2(p[3]+q[3], p[2]+q[2]) + Math.PI/2); f(k, fw); c.restore(); } };
+    const sil = img ? silhuetaDe(img) : null, pw = iw/N;
+    /* a fatia passa `m` px de cada lado pra não abrir emenda, e a arte passa junto: só esticar picotava as letras */
+    const fatia = (fonte, k, fw, y, m) => { if(!fonte){ c.fillRect(-fw/2 - m, y, fw + 2*m, h); return; }
+      const e = m/(fw || 1)*pw, x0 = Math.max(0, k*pw - e), x1 = Math.min(iw, (k+1)*pw + e);
+      c.drawImage(fonte, x0, 0, x1 - x0, ih, -fw/2 + (x0 - k*pw)/pw*fw, y, (x1 - x0)/pw*fw, h); };
+    c.save(); c.globalAlpha = 0.5; c.fillStyle = '#000';
+    fatias((k, fw) => fatia(sil, k, fw, -h/2 + 2.5, 0));
+    c.restore();
+    c.fillStyle = (F.cores && F.cores.cor) || '#555';
+    fatias((k, fw) => fatia(img, k, fw, -h/2, N > 1 ? 0.6 : 0));
+  }
   function desenharFaixa(c, J, F){
     if(!F || F.estado==='tomada') return;
+    /* as emendadas em volta da principal */
+    if(F.linha && F.estado==='exposta') for(const v of F.linha)
+      desenharFaixa(c, J, Object.assign({}, F, v, {linha:null}));
     const bandeira = F.tipo === 'bandeira';
     let N = bandeira ? 10 : 28;
+    if(F.estado==='exposta' && F.trilho){ desenharNoTrilho(c, F); return; }
     if((F.estado==='exposta' || F.estado==='recolhendo') && F.arco && F.dir){
       /* CURVADA NO ALAMBRADO: a grade é um arco com centro em `arco`;
          o topo da faixa fica na grade e o corpo pende pro campo (pra
@@ -6633,7 +6791,7 @@ TO.diaJogo.combate = (function(){
     }
   }
 
-  return {_lugaresNaArquibancada: lugaresNaArquibancada, _lugaresNoSetor: lugaresNoSetor, FORMACOES, Disco, criarEstado, passo, desenhar, reforcar, brigaNaFesta, fimDaFaixa, fimDasFaixas, recolherAntesDeFugir,
+  return {cenaDaPirotecnia,_lugaresNaArquibancada: lugaresNaArquibancada, _lugaresNoSetor: lugaresNoSetor, FORMACOES, Disco, criarEstado, passo, desenhar, reforcar, brigaNaFesta, fimDaFaixa, fimDasFaixas, recolherAntesDeFugir,
           /* o simulador precisa das MESMAS fichas que a cena geraria:
              simular não pode dar ao rival um bonde diferente */
           fichasDoPerfil, fichasDaZona,
