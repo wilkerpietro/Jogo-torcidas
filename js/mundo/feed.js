@@ -364,7 +364,7 @@ TO.feed = (function(){
     if(m.kind === 'rodada' && d.nosso) card = cartazDoJogo(d.nosso, E.torcida.clubeId);
     else if(m.kind === 'confronto' && d.a && d.b){
       const a = d.a, b = d.b;
-      const empate = !d.ganhamos && (a.caidos||0) === (b.caidos||0) && ((a.caidos||0) || (b.caidos||0) || (a.n||0));
+      const empate = !!d.empatou || !d.ganhamos && (a.caidos||0) === (b.caidos||0) && ((a.caidos||0) || (b.caidos||0) || (a.n||0));
       card = cartazDaBriga(a, b, empate ? null : !!d.ganhamos, NOMES_CENA[d.cena] || 'na rua',
                            d.cena || 'rua', d.bairro || '');
     }
@@ -2082,7 +2082,7 @@ TO.feed = (function(){
       const res = TO.diaJogo.simular.rodar({config:{
         escalacao: c.membros, efetivoRival: deles,
         bondes:[{nossa:true, lado:'mandante', n:c.n}]}});
-      if(!res.prestigio) res.prestigio = res.ganhamos ? 1 : -1;
+      if(!res.prestigio && !res.empatou) res.prestigio = res.ganhamos ? 1 : -1;
       TO.membros.aplicarResultadoDaNoite(E, res);
       TO.acoes.fecharCena(E, {acao:'defender', alvo:{
         torcidaId:rival.id, nome:rival.nome, tipo:'caravana',
@@ -2229,7 +2229,7 @@ TO.feed = (function(){
     _t('Pra ir à guerra, marque o ataque na semana: o olheiro diz em quantos bondes o rival sai e por onde. Emboscar na ida pega o bonde deles quebrado em pedaços.'),
     _t('O olheiro erra: a confiança da leitura cai quando o rival está cauteloso e quando ele se divide em muitos bondes. Rival num bonde só é tudo ou nada.'),
     _t('Na estrada, rota curta pode cruzar praça de rival — e a caravana vira alvo de emboscada no posto ou na pista. Rota longa e avião custam mais e arriscam menos.'),
-    _t('O prestígio de uma briga vai até ±10 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.'),
+    _t('O prestígio de uma briga vai até ±20 por noite, contado pelos caídos e presos de cada lado. Fazer o rival correr sem briga rende de 1 a 6.'),
     _t('Vencer em menor número vale mais: o prestígio da vitória é multiplicado pela razão dos efetivos, de 0,5× (esmagando) a 2× (de zebra).'),
     _t('Nas brigas do mundo o favorito é efetivo × ficha média — e vence 70% das vezes. A zebra acontece, e quem ganha por baixo leva mais prestígio e moral.'),
     _t('Caixa no vermelho derruba a moral toda semana, pra você e pra qualquer torcida do mundo. Moral baixa esvazia a saída e piora a briga.'),
@@ -5786,7 +5786,8 @@ TO.feed = (function(){
     const p = PL().plano(E);
     const hoje = E.data.dia;
     const f = PL().efetivoDoAtaque(E);
-    const bombas = p.bombas || 0;
+    /* a mochila leva o estoque inteiro (`bombasDaCena`): o cartão dizia "0 bombas" e a briga abria com 4 */
+    const bombas = Math.max(p.bombas || 0, (E.estoque || {}).bombas || 0);
     const nota = _tn(bombas, '{vao} dos nossos · {n} bomba', '{vao} dos nossos · {n} bombas', {vao:f.vao});
 
     /* O DIA DO NOSSO JOGO É DO ITINERÁRIO (régua do dono, 20/08/2026).
@@ -6423,7 +6424,7 @@ TO.feed = (function(){
                aliados: a.estimativa},
         botoes:[
           {id:'entrar', rot:_t('Entrar na briga'), acao:'cena-escolta',
-           nota:comDominio(_t('Relação +10 com o aliado · o prestígio da noite (até ±10) vai pra ele'), pv.linha)},
+           nota:comDominio(_t('Relação +10 com o aliado · o prestígio da noite (até ±20) vai pra ele'), pv.linha)},
           {id:'fora',   rot:_t('Ficar de fora'),   acao:'abandonar-escolta',
            nota:_t('−{n} de relação com o aliado', {n:TO.relacoes.REL.largarAliado})}
         ]
@@ -6672,7 +6673,7 @@ TO.feed = (function(){
     E.ultimaBriga = E.data.absoluto || 0;
     /* o placar de brigas do ano dos dois lados (pedido do dono,
        20/08/2026): é o saldo que aparece no ranking */
-    if(TO.relacoes.anotarBriga){
+    if(TO.relacoes.anotarBriga && !d.empatou){
       TO.relacoes.anotarBriga(E, E.torcida.id, !!d.ganhamos);
       const outro = (d.b || {}).torcidaId;
       if(outro && outro !== E.torcida.id)
@@ -6695,7 +6696,7 @@ TO.feed = (function(){
        com o mesmo tanto de ferido — era anunciada como vitória DELES.
        A conta é a mesma que o Futebol e Porrada usa pra decidir a
        manchete, e agora as duas dizem a mesma coisa. */
-    const empatou = !d.ganhamos && (a.caidos||0) === (b.caidos||0) &&
+    const empatou = !!d.empatou || !d.ganhamos && (a.caidos||0) === (b.caidos||0) &&
                     ((a.caidos||0) || (b.caidos||0) || (a.n||0));
     /* O DOMÍNIO DO BAIRRO (o dono, 30/09/2026): quem ganhou soma na barra
        do bairro da briga e quem perdeu perde ali (js/mundo/dominio.js).
@@ -6734,7 +6735,8 @@ TO.feed = (function(){
       const R = TO.relacoes;
       if(R.anotarDividaIA){
         const devia = !!R.dividaIA(E, d.torcidaId, E.torcida.id);
-        if(d.ganhamos && devia){
+        if(d.empatou){ /* ninguém deve nada a ninguém */ }
+        else if(d.ganhamos && devia){
           R.quitarDividaIA(E, d.torcidaId, E.torcida.id);
           if(d.cobranca && R.mover){
             R.mover(E, d.torcidaId, 'moral', -R.VINGANCA_FRUSTRADA.moral);
@@ -6848,7 +6850,7 @@ TO.feed = (function(){
       /* O NÚMERO DA EDIÇÃO É CARIMBADO NA HORA: jornal velho não muda
          de número. Se fosse contado no desenho, a briga de janeiro
          apareceria com o número de dezembro. */
-      dados:{torcidaId:d.torcidaId, ganhamos:!!d.ganhamos,
+      dados:{torcidaId:d.torcidaId, ganhamos:!!d.ganhamos, empatou:!!empatou,
              edicao: (E.brigasNossasTotal = (E.brigasNossasTotal || 0) + 1),
              cena, bairro:(ondeDom && ondeDom.b && ondeDom.b.nome) || (d.local && d.local.bairro) || '',
              dominio: d.dominio ? {cid:d.dominio.cid, bairro:d.dominio.bairro.id, tid:d.dominio.tid,

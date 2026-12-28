@@ -298,7 +298,7 @@ import { gerarProposta, MAPAS, MAPA_DO_PORTE, RUA, LONGE_DO_ESTADIO_M, cisaoDaPr
 import { montarSede, nivelQueCabe } from './js/sede3d.js?v=1524fa5d44';
 import { onibus as onibusDetalhe, juntar as juntarDetalhe } from './js/detalhe3d.js?v=1524fa5d44';
 import { montarLoteDeVeraneio, plantaDoLote, festaNoMundo, noMundoDoLote, cenaDaFesta, detalheDaCasaDaFesta } from './js/veraneio3d.js?v=1524fa5d44';
-import { montarCaravana, cenaDaCaravana } from './js/caravana3d.js?v=1524fa5d44';
+import { montarCaravana, cenaDaCaravana, quantosOnibus } from './js/caravana3d.js?v=1524fa5d44';
 import { montarEstacao, montarTunel, montarCarro, TREM } from './js/metro3d.js?v=1524fa5d44';
 import { montarShopping, montarDelegacia, montarPraca, montarIgreja, montarEscola, montarHospital } from './js/equip3d.js?v=1524fa5d44';
 import { montarEquipAntigo, TIPOS_ANTIGOS } from './js/equip_antigo3d.js?v=1524fa5d44';
@@ -9292,14 +9292,14 @@ function apiDoCenario() {
        jogo 3D): o palco à parte, num canto vazio do mundo (a 2,5 km da
        praça, pro noroeste), com a peça montada (o grupo, pra pôr e tirar da
        cena do cenário) e a briga (o tabuleiro no mundo e a máscara) */
-    palcoDaCaravana(tipo) {
+    palcoDaCaravana(tipo, gente = 0) {
       if (!['emb-posto', 'emb-onibus'].includes(tipo)) return null;
-      const cache = PALCOS_CARAVANA[tipo];
+      const op = { onibus: quantosOnibus(gente) }, cache = PALCOS_CARAVANA[tipo + op.onibus];
       if (cache) return cache;
       const O = [Math.round(MUNDO.x0 - 2500 * M) + (tipo === 'emb-onibus' ? -3000 : 0), Math.round(MUNDO.y0 - 2500 * M)];
       /* (a peça detalhada, js/diajogo/caravana3d.js com o kit de detalhe3d.js: já vem juntada por material) */
-      const g = montarCaravana(tipo, O);
-      return (PALCOS_CARAVANA[tipo] = { grupo: g, briga: cenaDaCaravana(tipo, O) });
+      const g = montarCaravana(tipo, O, op);
+      return (PALCOS_CARAVANA[tipo + op.onibus] = { grupo: g, briga: cenaDaCaravana(tipo, O, op) });
     },
     brigaNaFesta() {
       const V = PROP && PROP.veraneio;

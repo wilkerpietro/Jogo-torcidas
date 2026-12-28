@@ -544,7 +544,7 @@ TO.porrada = (function(){
     const apartou = !!(pm && pm.apartou) && !d.semResistencia;
     /* (apartada com a mesma conta dos dois lados não tem vencedor, mesmo
        que a régua da cena tenha dado o desempate pra um deles) */
-    const empate = houveBriga && fA === fB && (!ganhamos || apartou);
+    const empate = houveBriga && (!!d.empatou || fA === fB && (!ganhamos || apartou));
     const venc = d.semResistencia ? b : empate ? null : (ganhamos ? a : b);
     const perd = d.semResistencia ? a : empate ? null : (ganhamos ? b : a);
 
@@ -680,7 +680,7 @@ TO.porrada = (function(){
          08/09/2026): uma linha por briga, sempre à vista */
       nossasOutras: (d.outrasNossas || []).map(x=>{
         const xa = x.a || {}, xb = x.b || {};
-        const emp = !x.ganhamos && (xa.caidos||0) === (xb.caidos||0);
+        const emp = !!x.empatou || !x.ganhamos && (xa.caidos||0) === (xb.caidos||0);
         return {
           onde: ondeDe(x),
           a:{nome:xa.nome, id:xa.id, n:xa.n||0, feridos:xa.caidos||0, presos:xa.presos||0},

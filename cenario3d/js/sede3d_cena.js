@@ -207,6 +207,18 @@ export function cenarioDaSede(D) {
     else placaNoMundo(g, p, texturaPlaca(p.texto, p.tinta, p.fundo, p.larg / p.alt, p.tipo === 'faixa'), false, corte);
   }
   raiz.add(g);
+  /* A REUNIÃO (jogo.js, `cenaDaReuniao`): as cadeiras de plástico brancas da diretoria, em C no pátio */
+  if (D.cadeiras && D.cadeiras.length) {
+    const c = new THREE.Group(), br = K.fosco('#e9e8e2');
+    for (const k of D.cadeiras) {
+      const q = new THREE.Group();
+      q.add(K.caixa(0.42, 0.04, 0.42, br, 0, 0.42, 0), K.caixa(0.42, 0.44, 0.04, br, 0, 0.44, -0.21));
+      for (const x of [-0.18, 0.18]) for (const z of [-0.18, 0.18]) q.add(K.caixa(0.04, 0.42, 0.04, br, x, 0, z));
+      for (const x of [-0.21, 0.21]) q.add(K.caixa(0.04, 0.03, 0.4, br, x, 0.62, 0), K.caixa(0.04, 0.2, 0.04, br, x, 0.43, 0.17));
+      q.scale.setScalar(PX); q.position.set(k.x, chao, k.y); q.rotation.y = k.rumo || 0; c.add(q);
+    }
+    raiz.add(K.juntar(c, 'cadeiras'));
+  }
   /* A NOITE (a furtiva): além da luz baixa, um véu azul-escuro por cima de
      tudo — a sede, a rua e os bonecos — como a madrugada vista de cima */
   if (D.noite) {

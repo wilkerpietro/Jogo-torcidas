@@ -656,7 +656,7 @@ TO.dados.cenas = (function(){
        segue carregando e prendendo; o que ela não faz é cancelar a
        emboscada. */
     espalharBonde:'visitante', semFugaPorMinoria:true, marchaAoInimigo:true,
-    semRecuoPM:true,
+    semRecuoPM:true, saidasOnibus:[{x:639, y:672, dx:0, dy:-1}, {x:858, y:672, dx:0, dy:-1}], firmaEm:{x:480, y:640}, sangue:0.5,
     saida:{perto:'Voltar pro ônibus', longe:'Ônibus (leve o líder)',
            feito:'a torcida voltou pro ônibus e a caravana seguiu',
            dica:'Leve o líder de volta pro ônibus.'},
@@ -672,7 +672,8 @@ TO.dados.cenas = (function(){
       {id:'ent_mandante',  rot:'PISTA',  lado:'mandante',  x:40,   y:900, raio:48, dir:[-1,0]},
       {id:'ent_visitante', rot:'ÔNIBUS', lado:'visitante', x:1496, y:880, raio:48, dir:[1,0]}
     ],
-    pmPostos:[{x:120, y:500}, {x:1380, y:880}]
+    /* (a dupla de ronda longe de quem ataca: ela estava no caminho deles e acabava com a emboscada aos 3 s) */
+    pmPostos:[{x:1400, y:500}, {x:1380, y:880}]
   });
 
   /* emboscada 2: a estrada com o ônibus parado no meio da pista */
@@ -680,7 +681,7 @@ TO.dados.cenas = (function(){
     id:'emb-onibus', nome:'Estrada', local:'Na estrada, pista fechada',
     /* mesma razão do posto: na pista não há cordão de onde recuar */
     espalharBonde:'visitante', semFugaPorMinoria:true, marchaAoInimigo:true,
-    semRecuoPM:true,
+    semRecuoPM:true, saidasOnibus:[{x:650, y:432, dx:0, dy:-1}, {x:880, y:432, dx:0, dy:-1}],
     saida:{perto:'Voltar pro ônibus', longe:'Ônibus (leve o líder)',
            feito:'a torcida voltou pro ônibus e a caravana seguiu',
            dica:'Leve o líder de volta pro ônibus.'},
@@ -696,7 +697,7 @@ TO.dados.cenas = (function(){
       {id:'ent_mandante',  rot:'PISTA OESTE', lado:'mandante',  x:40,   y:512, raio:48, dir:[-1,0]},
       {id:'ent_visitante', rot:'PISTA LESTE', lado:'visitante', x:1496, y:512, raio:48, dir:[1,0]}
     ],
-    pmPostos:[{x:400, y:470}, {x:1100, y:540}]
+    pmPostos:[{x:1490, y:330}, {x:1490, y:720}]
   });
 
   /* Os três estádios, com os SETORES das imagens do dono (estadio
@@ -1148,6 +1149,7 @@ TO.dados.cenas = (function(){
     }
     return {cadeiras, presidente:{x:R(xp), y:R((y0+y1)/2), rumo:Math.atan2(-1, 0)}};
   }
+  TO.dados.cadeirasEmC = cadeirasEmC;
   const SEDE_SAIDA = {perto:'Sair da sede', longe:'Portão da rua (leve o líder)',
                       feito:'a reunião acabou',
                       dica:'A reunião acaba pelo botão de encerrar.'};
@@ -1850,7 +1852,7 @@ TO.dados.cenaDaSede = function(o){
     largura:W, altura:H, celula:CEL, imagem:null,
     poligonos:{caminhavel:[{rot:'chão', pontos:[[0, 0], [W, 0], [W, H], [0, H]]}], bloqueio:blocos.map(retangulo)},
     blocos, enfeites:[], varais:[], grades, pmPostos:[], portasQuebram:grades.length > 0,
-    sede, sedeNoTabuleiro:T, vizinhos, noite:!!o.noite, nivelSede:nivel, lugares,
+    sede, sedeNoTabuleiro:T, vizinhos, patioDaSede:(([a, b], [c, d])=>({x0:a, y0:b, x1:c, y1:d}))(tb(patio.x0, patio.z0), tb(patio.x1, patio.z1)), noite:!!o.noite, nivelSede:nivel, lugares,
     /* o armário das tomadas: é a ele que quem invade vai */
     armario:{x:alvo[0], y:alvo[1]},
     /* a saída com o material: a rua. Quem chega nela com a peça na mão levou */
@@ -1901,6 +1903,44 @@ TO.dados.cenaDaSede = function(o){
     if(pres){ const [x, y] = centro(pres); D.cofre = {x, y}; }
   }
   TO.dados.cenas['sede-cena'] = D;
+  return D;
+};
+
+/* A REUNIÃO NA SEDE DE VERDADE (23/12/2026, o dono: "Pegue os modelos das
+   sedes que existem no jogo que tinha o mapa 3d"): o pátio é o do prédio
+   do mapa, o mesmo da invasão, e não mais a foto. As cadeiras vão em C no
+   maior vão livre de móvel do pátio; o que ainda cair em cima de um móvel
+   escorrega pro lugar livre mais perto. `o`: o da cenaDaSede */
+TO.dados.cenaDaReuniao = function(o){
+  const antes = TO.dados.cenas['sede-cena'], D = TO.dados.cenaDaSede ? TO.dados.cenaDaSede(o) : null;
+  if(!D || !TO.dados.cadeirasEmC){ if(antes) TO.dados.cenas['sede-cena'] = antes; return null; }
+  const P = D.patioDaSede, moveis = D.blocos.filter(b=>b.tipo !== 'vizinho');
+  const livre = (x, y, f)=>x > P.x0 + f && x < P.x1 - f && y > P.y0 + f && y < P.y1 - f && !moveis.some(b=>x > b.x - f && x < b.x + b.w + f && y > b.y - f && y < b.y + b.h + f);
+  /* o retângulo do pátio com menos móvel dentro, do maior pro menor */
+  let melhor = null;
+  for(const [w, h] of [[250, 200], [220, 180], [190, 170], [165, 160], [150, 145]]) for(let x = P.x0 + 6; x + w <= P.x1 - 6; x += 8) for(let y = P.y0 + 6; y + h <= P.y1 - 6; y += 8){
+    const c = TO.dados.cadeirasEmC(x, y, x + w, y + h), n = c.cadeiras.concat([c.presidente]).filter(k=>!livre(k.x, k.y, 8)).length;
+    const nota = n * 100 - w * h / 1000 + Math.abs(x + w / 2 - (P.x0 + P.x1) / 2) / 40;
+    if(!melhor || nota < melhor.nota) melhor = {nota, c};
+  }
+  if(!melhor) melhor = {c:TO.dados.cadeirasEmC(P.x0, P.y0, P.x1, P.y1)};
+  const postos = [], poe = k=>{
+    for(let r = 0; r < 160; r += 4) for(let a = 0; a < 16; a++){
+      const x = k.x + Math.cos(a * Math.PI / 8) * r, y = k.y + Math.sin(a * Math.PI / 8) * r;
+      if(livre(x, y, 8) && !postos.some(q=>Math.hypot(q.x - x, q.y - y) < 17)){ const n = Object.assign({}, k, {x:Math.round(x), y:Math.round(y)}); postos.push(n); return n; }
+      if(!r) break;
+    }
+    return null;
+  };
+  D.presidente = poe(melhor.c.presidente) || melhor.c.presidente;
+  D.cadeiras = melhor.c.cadeiras.map(poe).filter(Boolean);
+  const mx = D.cadeiras.reduce((s, k)=>s + k.x, 0) / D.cadeiras.length, my = D.cadeiras.reduce((s, k)=>s + k.y, 0) / D.cadeiras.length;
+  for(const k of D.cadeiras) k.rumo = Math.atan2(mx - k.x + 20, my - k.y);
+  const S = TO.dados.cenas['sede-' + D.nivelSede] || {};
+  delete D.gatilho; delete D.faixaAbrigo; delete D.marchaAoInimigo;
+  Object.assign(D, {local:S.local || D.local, saida:S.saida || D.saida, semSaida:false, semBocas:true, semMeio:true, tropaChoque:false, reuniao:true,
+    spawns:[{id:'mandante1', rot:'DIRETORIA', lado:'mandante', x:D.presidente.x, y:D.presidente.y, jogador:true, entrada:'portao'}],
+    entradas:[{id:'portao', rot:'PORTÃO DA RUA', lado:'mandante', x:D.entradas[0].x, y:D.entradas[0].y, raio:40, dir:[0, 1]}]});
   return D;
 };
 

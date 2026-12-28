@@ -1425,8 +1425,8 @@ TO.diaJogo.tres = (function(){
 
   function policial(pm, i, J, dt){
     if(!pm._t3) pm._t3 = {yaw:frac('pm|'+i)*6.28, fase:frac('pm|'+i+'f')*6.28, soco:0, olhaTras:0,
-      pele:cor(PELE[dado('pmp'+i,PELE.length)]), calca:cor('#1b2620'), cabelo:cor('#111'),
-      camisa:cor('#233a2c'), faixa:cor('#2d4a38'), bone:true, corBone:cor('#1c2a22'), escala:1.05,
+      pele:cor(PELE[dado('pmp'+i,PELE.length)]), calca:cor('#4d525d'), cabelo:cor('#111'),
+      camisa:cor('#8b94a5'), faixa:cor('#747a86'), bone:true, corBone:cor('#8b93a5'), escala:1.05,
       viuVivo:false, queda:null, caiDeFrente:frac('pmq'+i)<0.5, cobre:true, sem:'pm'+i,
       px:null, pz:null, vx:0, vz:0};
     const f = pm._t3;
@@ -1554,6 +1554,7 @@ TO.diaJogo.tres = (function(){
           soltar(p.x+2.5, 12, p.y, {tipo:'fumo', vy:10, dur:0.5, tam:2, cresce:8, cor:[0.55,0.55,0.55]});
         }
         planos.anel(p.x, 0.7, p.y, raio-2, raio+1, [0.9,0.3,0.15,0.25+0.45*k], 32);
+        { const m = TO.diaJogo.combate.MIOLO_BOMBA || 46; planos.anel(p.x, 0.7, p.y, m-2, m+1, [1,0.2,0.1,0.35+0.5*k], 24); }
         planos.elipse(p.x, 0.45, p.y, 6, 4, [0,0,0,0.28], 6);
         continue;
       }

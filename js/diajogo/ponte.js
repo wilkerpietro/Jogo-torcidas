@@ -104,7 +104,8 @@ TO.diaJogo.ponte = (function(){
     }
     if(tres && cv) cv.classList.remove('sobre-gl');
 
-    A.usarCena(local, (opc.config||{}).estadioLP);
+    const nossaGente = (((opc.config||{}).bondes||[]).find(b=>b.nossa)||{}).n || 0;
+    A.usarCena(A.cenaDaEmboscada(local, nossaGente), (opc.config||{}).estadioLP);
     /* O CENÁRIO EM 3D (a casa de festas, 23/11/2026): as peças com altura
        entram na cena dos bonecos; as outras cenas tiram o que estava */
     { const B3 = TO.diaJogo.bonecos3;
@@ -139,7 +140,7 @@ TO.diaJogo.ponte = (function(){
     if(cfg) config=cfg;
     J = C.criarEstado(config); mira=null;
     TO.diaJogo.J = J;
-    pausado = false; corrArmadaEm = -9;
+    pausado = false; corrArmadaEm = -9; escolhendo = false; document.body.classList.remove('no-bote'); perguntarBote();
     if(!velocidadesDe().includes(velocidade)){ velocidade = 1; atualizarBotaoVelocidade(); }
     atualizarBotoes();
     atualizarComandos();
@@ -258,7 +259,8 @@ TO.diaJogo.ponte = (function(){
       /* na cena de perto o WASD é relativo à câmera: o renderizador resolve
          (e a bola de controle também — `vetorDaCena`) */
       teclas.vetor = (tres && T) ? vetorDaCena() : null;
-      if(J && !ED.ativo && !pausado){
+      /* (o cenário 3D ainda está chegando: a briga espera por ele, em vez de começar no vazio — 23/12/2026) */
+      if(J && !ED.ativo && !pausado && !escolhendo && !(tres && T && T.carregando && T.carregando())){
         for(let p=0; p<passos && !(J.acabou && J.fase==='acabando'); p++)
           for(let i=0; i<velocidade; i++) C.passo(J,dt,teclas,true);
         /* a rua não para porque a briga começou: quem ainda estava andando
@@ -647,6 +649,7 @@ TO.diaJogo.ponte = (function(){
     c.fillStyle=`rgba(226,80,40,${0.10+0.08*puls})`;
     c.beginPath(); c.arc(mira.x,mira.y,raio,0,7); c.fill();
     c.lineWidth=2; c.strokeStyle=`rgba(255,120,70,${0.7+0.3*puls})`; c.stroke();
+    c.fillStyle=`rgba(226,40,30,${0.22+0.10*puls})`; c.beginPath(); c.arc(mira.x,mira.y,C.MIOLO_BOMBA||46,0,7); c.fill(); c.stroke();
     c.strokeStyle='rgba(255,220,90,.95)'; c.lineWidth=1.5;
     c.beginPath(); c.moveTo(mira.x-7,mira.y-7); c.lineTo(mira.x+7,mira.y+7);
     c.moveTo(mira.x+7,mira.y-7); c.lineTo(mira.x-7,mira.y+7); c.stroke();
@@ -734,7 +737,8 @@ TO.diaJogo.ponte = (function(){
     const pl = $('djPlacar');
     /* a conta só é refeita quando muda o que ela mede: a largura da
        faixa ou o texto do placar (nome novo, número que encolheu) */
-    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}`;
+    const bz = $('djBalanca');
+    const chave = `${f.clientWidth}|${pl ? pl.textContent : ''}|${bz && !bz.hidden ? bz.textContent : ''}`;
     if(chave === faixaChave) return;
     faixaChave = chave;
     /* MEDIR É PERGUNTAR QUANTO PRECISA, e não quanto está ocupando: em
@@ -801,7 +805,7 @@ TO.diaJogo.ponte = (function(){
     if(el('djRelogio')){
       /* a hora da cena: a da cidade, no palco 3D (`horaIni`, em minutos do
          dia, que o palco põe); nas cenas da foto, a noite de sempre, às 18h */
-      const h0 = typeof D.horaIni === 'number' ? D.horaIni : 18*60;
+      const h0 = typeof J.horaIni === 'number' ? J.horaIni : typeof D.horaIni === 'number' ? D.horaIni : 18*60;
       const m=(h0+Math.floor(J.t*0.6))%1440;
       el('djRelogio').textContent=
         `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
@@ -913,9 +917,10 @@ TO.diaJogo.ponte = (function(){
          continua na faixa com zero. Sumir do placar seria a faixa
          contando outra história que a cena.
          ===================================================== */
+      const ladoNosso = C.ladoDoJogador(J) || 'mandante', ladoDeles = ladoNosso === 'mandante' ? 'visitante' : 'mandante';
       const torcidasNaCena = ()=>{
         const fora = [];
-        for(const d of J.discos){
+        for(const d of J.aBordo && J.aBordo.length ? J.discos.concat(J.aBordo) : J.discos){
           const nome = d.torcida || nomeDoLado(d.lado);
           let g = fora.find(x=>x.nome === nome && x.lado === d.lado);
           if(!g) fora.push(g = {nome, lado:d.lado, n:0, total:0,
@@ -926,9 +931,10 @@ TO.diaJogo.ponte = (function(){
           g.total++;
           if(d.vivo) g.n++;
         }
-        /* mandante primeiro, como sempre foi; dentro do lado, o maior */
+        /* a gente primeiro, como na barra NÓS | ELES (era o mandante: jogando fora, o placar e a barra ficavam
+           trocados — 23/12/2026); dentro do lado, o maior */
         return fora.sort((a,b)=>
-          (a.lado==='mandante'?0:1) - (b.lado==='mandante'?0:1) ||
+          (a.lado===ladoNosso?0:1) - (b.lado===ladoNosso?0:1) ||
           b.total - a.total);
       };
       const linhaDoTime = g =>
@@ -937,7 +943,7 @@ TO.diaJogo.ponte = (function(){
           `<span class="pl-n">${g.n}</span></div>`;
       const rodape = [
         `<span class="pl-dado"><i>${_t('caídos')}</i>`+
-        `${J.caidos.mandante}–${J.caidos.visitante}</span>`];
+        `${J.caidos[ladoNosso]}–${J.caidos[ladoDeles]}</span>`];
       /* "entraram" só existe onde há portão pra entrar */
       if(entradaDeVerdade())
         rodape.push(`<span class="pl-dado"><i>${_t('entraram')}</i>${ent}</span>`);
@@ -1034,7 +1040,7 @@ TO.diaJogo.ponte = (function(){
     const liga=(id,fn)=>{const e=$(id); if(e) e.onclick=fn;};
     liga('djBtPedra', ()=>C.arremessar(J,'pedra'));
     liga('djBtBomba', alternarMira);
-    liga('djBtBater', ()=>{ if(J) C.bater(J, liderVivo()); });
+    liga('djBtBater', ()=>{ if(J) C.bater(J, liderVivo(), null, true); });
     liga('djBtRecuar',()=>{C.alternarRecuo(J);atualizarBotoes();});
     liga('djBtPostura',()=>{ if(J && !J.reuniao){ C.alternarPostura(J); atualizarBotoes(); } });
     liga('djBtFugir', mandarCorrer);
@@ -1047,7 +1053,7 @@ TO.diaJogo.ponte = (function(){
      Nas brigas o painel de baixo vira três botões grandes — Pra cima,
      Segura, Corre —, a pausa e, nos arredores, a ordem de entrar; na
      faixa de cima, a barra de quem está ganhando e, com a PM no meio,
-     quanto falta pra ela separar de vez (ou o aviso do vão no cordão).
+     quantos metros faltam pra ela acabar de afastar os dois (ou o aviso do vão no cordão).
      Some o resto: bater, pedra, bomba, postura, recuar, fugir e o pad
      do celular (`#djPalco.comandos`, jogo.css).
      ======================================================= */
@@ -1064,9 +1070,11 @@ TO.diaJogo.ponte = (function(){
       /* (O JOYSTICK DE VOLTA, 13/12/2026: Chamar e Bomba, as duas ações
          que o líder guardou; no celular elas ficam no pad, junto da bola) */
       p.innerHTML = bt('pracima', _t('Pra cima'), '1') + bt('segura', _t('Segura'), '2') + bt('corre', _t('Corre'), '3') +
-                    bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') +
+                    bt('bater', _t('Bater'), 'Q') + bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') +
                     bt('pausa', '❚❚', _t('espaço')) + bt('entrar', _t('Entrar pelo portão'), 'enter');
-      p.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(b) tocarComando(b.dataset.c); });
+      p.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(b && b.dataset.c !== 'bater') tocarComando(b.dataset.c); });
+      /* (o bater responde no toque, não na soltura: é ele que se aperta em sequência) */
+      p.addEventListener('pointerdown', e => { const b = e.target.closest('button[data-c="bater"]'); if(b && !b.disabled){ e.preventDefault(); tocarComando('bater'); } });
       palco.appendChild(p);
     }
     const fx = $('djFaixa');
@@ -1098,6 +1106,7 @@ TO.diaJogo.ponte = (function(){
     if(!J) return;
     if(c === 'pausa'){ alternarPausa(); return; }
     if(c === 'entrar'){ if(entradaDeVerdade()) mandarEntrarOuSair(); return; }
+    if(c === 'bater'){ const l = liderVivo(); if(l && !pausado && !C.emFuga(J)) C.bater(J, l, null, true); return; }
     if(c === 'chamar'){ if(!C.emFuga(J)) C.chamar(J, C.ladoDoJogador(J)); atualizarComandos(); return; }
     if(c === 'bomba'){ if(!C.emFuga(J)) alternarMira(); atualizarComandos(); return; }
     if(c === 'corre' && J.comando !== 'corre' && !C.emFuga(J)){
@@ -1120,8 +1129,120 @@ TO.diaJogo.ponte = (function(){
     if(pausado) C.aviso(J, _t('PAUSA'), '#f0d68a'); else J.avisoAte = J.t + 0.2;
     atualizarComandos();
   }
+  /* O APERTO NA TELA: o que fazer, quanto já foi e quanto tempo resta. O cartão inteiro é botão (no celular aperta nele) */
+  function desenharAperto(){
+    const a = J && J.aperto, palco = $('djPalco');
+    let e = $('djAperto');
+    if(!a){ if(e && !e.hidden) e.hidden = true; return; }
+    if(!e){
+      if(!palco) return;
+      e = document.createElement('button'); e.id = 'djAperto'; e.type = 'button';
+      e.innerHTML = '<b></b><span></span><i class="feito"><u></u></i><i class="tempo"><u></u></i>';
+      e.addEventListener('pointerdown', ev => { ev.preventDefault(); if(J && J.aperto && !pausado) C.bater(J, J.aperto.l, null, true); });
+      palco.appendChild(e);
+    }
+    e.hidden = false;
+    if(e._a !== a){
+      e._a = a; e._n = -1;
+      e.children[0].textContent = a.tipo === 'soltar' ? _t('TE AGARRARAM!') : a.tipo === 'levantar' ? _t('VOCÊ CAIU!') : _t('PEGOU ELE!');
+      const pad = $('djPad'), bb = document.querySelector('#djCmd .cmd-bater');
+      /* (o pad existe no PC também: é o dedo se o Bater está no pad ou a tela é de toque) */
+      const dedo = !!(bb && !bb.offsetParent) || !!(window.matchMedia && matchMedia('(hover: none)').matches);
+      /* acima do pad e dos comandos, seja qual for a altura deles */
+      const pr = palco.getBoundingClientRect(), topo = [pad, $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
+      e.style.bottom = Math.round(pr.bottom - topo + (dedo ? 14 : 70)) + 'px';
+      e.children[1].textContent = a.tipo === 'soltar' ? (dedo ? _t('Toque sem parar pra se soltar') : _t('Aperte Q sem parar pra se soltar'))
+        : a.tipo === 'levantar' ? (dedo ? _t('Toque sem parar pra levantar') : _t('Aperte Q sem parar pra levantar'))
+        : (dedo ? _t('Toque sem parar pra derrubar') : _t('Aperte Q sem parar pra derrubar'));
+    }
+    if(e._n !== a.feitos){
+      e._n = a.feitos; e.children[2].firstChild.style.width = Math.min(100, a.feitos/a.precisa*100).toFixed(0) + '%';
+      e.classList.toggle('bate', a.feitos % 2 === 1);
+    }
+    e.children[3].firstChild.style.width = Math.max(0, (a.ate - J.t)/a.dur*100).toFixed(1) + '%';
+  }
+  /* =======================================================
+     COMO VAI SER O BOTE (dono, 23/12/2026): a tela antes da briga que é nossa — a forma e o sinal. O que o plano
+     da semana já disse (`config.bote`) vale sem perguntar; a última escolha abre marcada. A briga espera.
+     ======================================================= */
+  let escolhendo = false, ultimoBote = {forma:'junto', sinal:'mando'};
+  /* o desenho de cada forma: a rua de cima, nós em amarelo e eles em vermelho */
+  const DESENHO_BOTE = (() => {
+    const n = (x,y,w=16,h=16,op=1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#f0d68a" opacity="${op}"/>`;
+    const e = (x,y,w=16,h=16) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d9705f"/>`;
+    const s = d => `<path d="${d}" fill="none" stroke="#f0ede4" stroke-width="2" marker-end="url(#btSeta)"/>`;
+    const v = d => `<path d="${d}" fill="none" stroke="#d9705f" stroke-width="2" stroke-dasharray="4 3"/>`;
+    const casa = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#55524a"/>`;
+    const cx = c => `<svg viewBox="0 0 120 56" aria-hidden="true"><defs><marker id="btSeta" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f0ede4"/></marker></defs><rect width="120" height="56" rx="4" fill="#2b2a27"/>${c}</svg>`;
+    return {
+      junto:   cx(n(12,16,24,24)+e(84,16,24,24)+s('M42 28H76')),
+      pontas:  cx(n(8,20)+n(96,20)+e(50,16,20,24)+s('M28 28H44')+s('M92 28H76')),
+      tocaia:  cx(casa(38,0,34,18)+n(8,30)+n(50,2,14,12,.75)+e(88,26,20,24)+s('M28 38H80')+s('M68 12Q92 10 96 22')),
+      esquina: cx(casa(0,0,34,30)+casa(62,0,58,30)+n(39,4,18,20,.75)+e(90,34)+v('M88 42H20')+s('M48 27V36')),
+      rabeira: cx(casa(0,0,34,30)+casa(62,0,58,30)+n(39,4,18,20,.75)+e(12,35,14,14)+e(30,35,14,14)+e(56,35,14,14)+s('M52 26L60 33')),
+      bomba:   cx(n(8,16,20,24)+e(84,16,24,24)+`<circle cx="84" cy="28" r="17" fill="none" stroke="#e8a04a" stroke-width="2"/><circle cx="84" cy="28" r="8" fill="#e8a04a"/>`+s('M34 20Q56 2 74 20'))
+    };
+  })();
+  function perguntarBote(){
+    const velho = $('djBote'); if(velho) velho.hidden = true;
+    const agora = $('djAgora'); if(agora) agora.hidden = true;
+    if(!C.cabeBote(J)) return;
+    const plano = config.bote;
+    /* (o lugar não deixa a forma do plano: pergunta de novo) */
+    if(plano && plano.forma && !C.travaDoBote(J, plano.forma) && C.lugarDaForma(J, plano.forma)){ C.armarBote(J, plano.forma, plano.sinal); return; }
+    escolhendo = true; document.body.classList.add('no-bote');
+    /* (quem abriu a cena ainda diz quem atacou quem logo depois de montar: a pergunta sai no quadro seguinte) */
+    const este = J;
+    requestAnimationFrame(() => { if(J !== este) return; if(!C.cabeBote(J) || !$('djPalco')){ escolhendo = false; document.body.classList.remove('no-bote'); return; } desenharBote(); });
+  }
+  function desenharBote(){
+    const palco = $('djPalco'); let e = $('djBote');
+    if(!e){
+      e = document.createElement('div'); e.id = 'djBote'; e.setAttribute('role', 'dialog');
+      e.addEventListener('click', ev => {
+        const b = ev.target.closest('button'); if(!b || b.disabled) return;
+        if(b.dataset.f) ultimoBote.forma = b.dataset.f; else if(b.dataset.s) ultimoBote.sinal = b.dataset.s;
+        else { escolherBote(); return; }
+        desenharBote();
+      });
+      palco.appendChild(e);
+    }
+    const travaDaForma = id => C.travaDoBote(J, id) || (C.lugarDaForma(J, id) ? '' : _t('este lugar não deixa'));
+    if(travaDaForma(ultimoBote.forma)) ultimoBote.forma = 'junto';
+    const f = C.BOTES.find(x=>x.id === ultimoBote.forma), rola = e.scrollTop;
+    e.innerHTML = `<h3>${_t('Como vai ser o bote?')}</h3><div class="formas">` + C.BOTES.map(b => { const t = travaDaForma(b.id);
+        return `<button data-f="${b.id}" class="${b.id === f.id ? 'on' : ''}"${t ? ' disabled' : ''}>${DESENHO_BOTE[b.id]}<b>${_t(b.nome)}</b><small>${t || _t(b.nota)}</small></button>`; }).join('') + '</div>' +
+      `<div class="pe">` + (f.sinal ? `<span class="rot">${_t('O sinal')}</span><button data-s="mando" class="${ultimoBote.sinal === 'mando' ? 'on' : ''}">${_t('Eu mando')}</button><button data-s="auto" class="${ultimoBote.sinal === 'auto' ? 'on' : ''}">${_t('Sozinho, na hora boa')}</button>` : '') +
+      `<button class="vai">${_t('Começar')}</button></div>`;
+    e.hidden = false; e.scrollTop = rola;
+  }
+  function escolherBote(){
+    const e = $('djBote'); if(e) e.hidden = true;
+    escolhendo = false; document.body.classList.remove('no-bote'); if(J) C.armarBote(J, ultimoBote.forma, ultimoBote.sinal);
+    ant = performance.now(); atualizarComandos();
+  }
+  /* O SINAL: o botão grande, enquanto tem gente escondida esperando */
+  function desenharAgora(){
+    const B = J && J.bote, mostra = !!(B && B.fase === 'espera' && B.sinal === 'mando' && J.fase === 'ativo' && !escolhendo), palco = $('djPalco');
+    let e = $('djAgora');
+    if(!mostra){ if(e && !e.hidden) e.hidden = true; return; }
+    if(!e){
+      if(!palco) return;
+      e = document.createElement('button'); e.id = 'djAgora'; e.type = 'button';
+      e.addEventListener('pointerdown', ev => { ev.preventDefault(); if(J && !pausado) C.soltarBote(J); });
+      palco.appendChild(e);
+    }
+    if(e._J !== J){
+      e._J = J; const dedo = !!(window.matchMedia && matchMedia('(hover: none)').matches);
+      e.innerHTML = `<b>${_t('AGORA!')}</b><span>${B.forma === 'tocaia' ? _t('solta a outra metade') : B.forma === 'rabeira' ? _t('espera a frente deles passar') : _t('espera eles chegarem perto')}${dedo ? '' : ' · G'}</span>`;
+      const pr = palco.getBoundingClientRect(), topo = [$('djPad'), $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
+      e.style.bottom = Math.round(pr.bottom - topo + 14) + 'px';
+    }
+    if(e.hidden) e.hidden = false;
+  }
   function atualizarComandos(){
     if(!J) return;
+    desenharAperto(); desenharAgora();
     const on = C.comandosAtivos(J);
     const palco = $('djPalco');
     if(palco && palco.classList.contains('comandos') !== on) palco.classList.toggle('comandos', on);
@@ -1143,6 +1264,7 @@ TO.diaJogo.ponte = (function(){
         b.disabled = !!J.entrando || correu || J.fase !== 'ativo';
         continue;
       }
+      if(c === 'bater'){ b.disabled = J.fase !== 'ativo' || correu; continue; }
       if(c === 'chamar'){
         const falta = Math.ceil(((J.chamouEm && J.chamouEm[meu]) ?? -99) + C.CD_CHAMAR - J.t);
         const t = falta > 0 ? _t('{s}s', {s:falta}) : 'C';
@@ -1176,9 +1298,10 @@ TO.diaJogo.ponte = (function(){
         bz.querySelector('.eles').textContent = _t('ELES');
       }
       const em = bz.querySelector('.pm-segura'), ap = J.aparta;
-      const falta = ap && ap.quietoDesde != null && J.fase === 'ativo'
-        ? Math.max(0, Math.ceil(C.APARTA.separada - (J.t - ap.quietoDesde))) : null;
-      const txt = falta == null ? '' : ap.brecha ? _t('VÃO NO CORDÃO') : _t('PM separa em {s}s', {s:falta});
+      const faltam = ap ? Math.ceil((C.ALCANCE_BOMBA() + C.APARTA.alem - (ap.vaoDosLados||0))/13) : 0;
+      const txt = !ap || ap.quietoDesde == null || J.fase !== 'ativo' ? '' : ap.brecha ? _t('VÃO NO CORDÃO')
+        : ap.fase !== 'dispersa' ? _t('PM NO MEIO')
+        : faltam > 0 ? _t('PM dispersa · faltam {n} m', {n:faltam}) : _t('PM DISPERSA');
       if(em.textContent !== txt) em.textContent = txt;
     }
   }
@@ -1393,7 +1516,8 @@ TO.diaJogo.ponte = (function(){
   };
 
   const LIMIAR_ESTREITO = 900;
-  const estreito = () => innerWidth <= LIMIAR_ESTREITO;
+  /* (o celular grande deitado passa de 900 px de largura, e caía na tela de computador, sem a bola de andar) */
+  const estreito = () => innerWidth <= LIMIAR_ESTREITO || (innerHeight <= 500 && matchMedia('(pointer: coarse)').matches);
   let padMontado = false;
 
   function montarPad(){
@@ -1486,7 +1610,7 @@ TO.diaJogo.ponte = (function(){
     const principais = document.createElement('div');
     principais.className = 'pad-acoes pad-principais';
     principais.append(
-      disparo('q',_t('BATER'), ()=>{ if(J){ const l=liderVivo(); if(l) C.bater(J, l); } }),
+      disparo('q',_t('BATER'), ()=>{ if(J){ const l=liderVivo(); if(l) C.bater(J, l, null, true); } }),
       disparo('f',_t('AGARRAR'),()=>{ if(J){ const l=liderVivo(); if(l) C.agarrar(J, l); } }));
     acoes.append(
       disparo('r',_t('RECUAR'),()=>{ if(J){ C.alternarRecuo(J); atualizarBotoes(); } }),
@@ -1575,10 +1699,13 @@ TO.diaJogo.ponte = (function(){
       /* na reunião só se anda: bater, chamar, correr, pedra, bomba e o
          ENTER do portão não têm o que fazer numa roda de cadeiras */
       if(J.reuniao) return;
+      if(escolhendo){ if(k==='enter' && $('djBote') && !$('djBote').hidden){ e.preventDefault(); escolherBote(); } return; }
+      if(k==='g' && J.bote && J.bote.fase==='espera'){ if(!pausado) C.soltarBote(J); return; }
       /* OS TRÊS COMANDOS: 1, 2 e 3 (o 3 duas vezes), espaço pausa; o resto
          do teclado da briga não vale — o presidente vai sozinho */
       if(C.comandosAtivos(J)){
-        if(k==='1') tocarComando('pracima');
+        if(k==='q'){ if(!e.repeat) tocarComando('bater'); }
+        else if(k==='1') tocarComando('pracima');
         else if(k==='2') tocarComando('segura');
         else if(k==='3') tocarComando('corre');
         /* (o joystick de volta, 13/12/2026: o WASD anda com o líder — as
@@ -1814,7 +1941,9 @@ TO.diaJogo.ponte = (function(){
        cópia da mesma pergunta, e ela não conhecia o líder. */
     const nossoLado = C.ladoDoJogador(J);
     const outroLado = C.OUTRO_LADO[nossoLado];
-    const ganhamos = nossoLado === 'mandante' ? venceu : !venceu;
+    /* a PM separou sem ninguém por cima: não é vitória nem derrota de lado nenhum */
+    const empatou = !!(J.acabou && J.acabou.empatou);
+    const ganhamos = empatou ? false : nossoLado === 'mandante' ? venceu : !venceu;
     const xpNoite = Math.round(xpBase * (ganhamos?1.5:1));
 
     /* ficha por ficha: é isto que vira Ferido e Preso na gestão */
@@ -1826,7 +1955,7 @@ TO.diaJogo.ponte = (function(){
         caido:d.caido, preso:d.preso, entrou:d.entrou,
         naRua:false,
         xp: xpNoite + (d.entrou?1:0),
-        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : -0.5
+        moral: d.preso?-4 : d.caido?-3 : ganhamos?+1.5 : empatou?0 : -0.5
       });
     }
 
@@ -1876,7 +2005,7 @@ TO.diaJogo.ponte = (function(){
            reforco: !!(J.viatura && J.viatura.chegou), aPe: !!(J.viatura && J.viatura.aPe),
            pms: (J.viatura && J.viatura.pms) || 0, noMeio: !!(J.viatura && J.viatura.noMeio),
            apartou: !!(J.acabou && J.acabou.apartada)},
-      venceu, ganhamos, nossoLado, xpNoite,
+      venceu, ganhamos, empatou, nossoLado, xpNoite,
       tranquila, correram,
       /* quantos eram de cada lado, pro cartaz poder dizer de que
          tamanho era o bonde que amarelou */
@@ -1892,7 +2021,7 @@ TO.diaJogo.ponte = (function(){
       /* (simétrica desde 10/10/2026: +1 na vitória, −1 na derrota, −2 na
          debandada — o +1/−0,5 deixava a moral subir só de brigar; o
          tamanho da briga multiplica em aplicarResultadoDaNoite) */
-      moralTorcida: ganhamos ? +1
+      moralTorcida: empatou ? 0 : ganhamos ? +1
                   : (J.debandou && J.debandou[nossoLado]) ? -2 : -1,
       /* a faixa (dono, 09/09/2026): tomada ou não, e por quem */
       faixa: C.fimDaFaixa ? C.fimDaFaixa(J, venceu) : null,
@@ -1913,7 +2042,7 @@ TO.diaJogo.ponte = (function(){
       /* e a conta usa ferido SEM o preso, como o simulado: com
          J.caidos cru o preso pesava 1,5 de caído MAIS 2 de preso —
          3,5 por cabeça, e só na cena jogada (24/08/2026) */
-      prestigio: correram ? prestigioDaFuga(J)
+      prestigio: empatou ? 0 : correram ? prestigioDaFuga(J)
         : (U.limitar(Math.round(((J.caidos[outroLado]-J.presosPor[outroLado])*2
                       - (J.caidos[nossoLado]-J.presosPor[nossoLado])*1.5
                       - J.presosPor[nossoLado]*2 + (J.rompido?6:0)) / 3),
@@ -1946,6 +2075,7 @@ TO.diaJogo.ponte = (function(){
     /* mesmas três palavras da tela de relatório do jogo, e nesta ordem:
        ter vencido diz mais que a noite ter sido calma */
     const titulo = r.correram ? _t('ELES CORRERAM')
+                 : r.empatou ? _t('EMPATE')
                  : ganhou ? _t('SAÍMOS POR CIMA')
                  : r.tranquila ? _t('NOITE TRANQUILA') : _t('SAÍMOS POR BAIXO');
     const dado=(rot,val)=>`<div class="dado-cena"><span>${rot}</span><b>${val}</b></div>`;
@@ -1953,7 +2083,7 @@ TO.diaJogo.ponte = (function(){
     const cx=document.createElement('div');
     cx.id='djFim';
     cx.innerHTML=
-      `<div class="cartaz-cena ${r.correram?'neutra':ganhou?'boa':'ruim'}">
+      `<div class="cartaz-cena ${r.correram||r.empatou?'neutra':ganhou?'boa':'ruim'}">
          <h3>${titulo}</h3>
          <div class="dados-cena">
            ${dado(_t('Feridos deles'), r['caidos'+Cap(dele)]||0)}
@@ -2303,6 +2433,7 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
           get mira(){ return mira && !ED.ativo ? mira : null; },
           get alcanceBomba(){ return P.alcanceBomba; },
           get raioBomba(){ return C.RAIO_BOMBA || 92; },
+          get mioloBomba(){ return C.MIOLO_BOMBA || 46; },
           abrirMira: ()=>abrirMira(null), soltarBomba, cancelarMira,
           alternarVelocidade,
           get zoom(){return zoom;},

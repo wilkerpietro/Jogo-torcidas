@@ -44,8 +44,13 @@ async function montarJogo() {
   const doPortal = carregarScript('js/portal.js?v=1524fa5d44').catch(err => console.error('o portal não carregou:', err));
   await Promise.all([estadios, arredores, doJogo, doPortal]);
   ligar();
+  /* as roupas de torcida dos bonecos (22/12/2026): o desenho, o corte, os uniformes dos times e as mascotes, os mesmos arquivos da vitrine
+     (bonecos.html). Descem depois do menu, junto com o boneco, que não monta sem elas */
+  const roupas = Promise.all(['../js/diajogo/camisas_org.js?v=1524fa5d44', '../js/diajogo/roupas3.js?v=1524fa5d44', '../dados/uniformes.js?v=1524fa5d44', '../dados/mascotes.js?v=1524fa5d44']
+    .map(src => carregarScript(src).catch(err => console.error('as roupas não carregaram:', err))));
   /* o boneco das cenas de imagem (os dois níveis afinados, em base64) */
   if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=1524fa5d44').catch(() => {});
+  await roupas;
   await import('./bonecos3_global.js?v=1524fa5d44').catch(err => console.error('o boneco das cenas não carregou:', err));
   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga

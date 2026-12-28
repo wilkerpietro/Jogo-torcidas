@@ -43,11 +43,17 @@
     cofrinho:_t('Abrir o cofrinho'), cofre:_t('Abrir o cofre'), cofreGerencia:_t('Abrir o cofre da gerência'),
     vitrine:_t('Limpar a vitrine'), guiche:_t('Esvaziar o caixa {n}', {n:s.n || ''}), cofreForte:_t('Abrir o cofre-forte')
   })[s.rot] || _t('Pegar');
-  function tabuleiro(alvo){
+  /* a loja feita no Blender tem três variações, com a mesma planta: a operação sorteia uma e fica com ela (`?cena3d=assalto-banco-b` escolhe) */
+  function cenaDaLoja(alvo, id){
+    const vs = Object.keys(TO.dados.cenas).filter(k=>k.indexOf('assalto-' + alvo + '-') === 0).sort();
+    let pedida = null; try{ pedida = new URLSearchParams(location.search).get('cena3d'); }catch(err){}
+    return !vs.length ? 'assalto-' + alvo : vs.includes(pedida) ? pedida : vs[TO.mapa.hash(String(id || '')) % vs.length];
+  }
+  function tabuleiro(alvo, id){
     const d = TO.dados.assaltos && TO.dados.assaltos[alvo];
     const A = TO.diaJogo.arredores;
     if(!d || !A) return null;
-    A.usarCena('assalto-' + alvo);
+    A.usarCena(cenaDaLoja(alvo, id));
     const W = A.W || 1536, H = A.H || 1024, cel = A.CEL || 8;
     const nx = Math.round(W/cel), nz = Math.round(H/cel);
     const anda = new Uint8Array(nx*nz), ve = new Uint8Array(nx*nz), zona = new Uint8Array(nx*nz);
@@ -119,7 +125,7 @@
     const e = TO.estado.E, A = TO.acoes, MOT = TO.assaltoMotor;
     const f = A.fichaDoAssalto(op.alvo, op.n, op.horario), P = A.PERFIL_ASSALTO[op.alvo];
     if(!f || !P) return {erro:'alvo sem perfil'};
-    const T = tabuleiro(op.alvo);
+    const T = tabuleiro(op.alvo, op.id);
     if(!T) return {erro:'a loja não tem tabuleiro'};
     const B3 = TO.diaJogo.bonecos3;
     const nomeLoja = _t(f.a.nome);

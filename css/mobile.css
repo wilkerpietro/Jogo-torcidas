@@ -18,7 +18,7 @@
 /* o ☰, o véu e a gaveta deixaram de existir: a coluna de ícones dentro
    do mapa é a navegação em qualquer largura */
 
-@media (max-width: 900px){
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse){
 
   /* ---------- casca: uma coluna ---------- */
   /* `minmax(0,1fr)` e não `1fr`: com `1fr` o canvas do mapa, que é
@@ -200,6 +200,6 @@
 }
 
 /* a dica de tecla nos rótulos é ruído no celular */
-@media (max-width: 900px){
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse){
   #djComandos .acao-btn b, .form-btn small{ display:none; }
 }

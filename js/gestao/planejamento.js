@@ -514,7 +514,7 @@ TO.planejamento = (function(){
           if(!visitantes.length) continue;
           fora.push({chave:`${comp.id}|${sem}|${j.c}|${j.f}`,
                      casa, vis, comp:comp.nome, dia:j.d || etapa.dia || 6,
-                     visitantes});
+                     hora: TO.competicoes.horaDoJogo(j), visitantes});
         }
       }
     }

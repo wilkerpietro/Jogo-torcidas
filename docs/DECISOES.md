@@ -16472,7 +16472,7 @@ O dono: "e se a dinamica da briga virar algo que só tem tres botoes: pra cima, 
 - **Os nossos braços**: `repartirLinhas` dá arremessadores ao nosso bonde quando há comandos, e `iaArremesso` roda pros dois lados (o nosso gasta `J.bombas`, com 6 s de carência no começo).
 - **A PM separa**: `tregua` vale sempre com a linha no meio (o soco do presidente não a quebra mais); `separado(J, d)` diz quem está preso do seu lado — todos, menos quem está no vão ou já passou pro lado de lá. Os dois lados recuam (braços a 70 px da linha, frente de quem pressiona a 95, o resto a 150), provocam (`comemorando`) e a pedra segue voando (`iaArremesso` não olha mais `maoNoBolso` nos comandos). A linha fica entre as frentes (`frenteDoLado`): entre os centros, o bonde mais espalhado tinha o centro mais longe e a PM ia empurrando um lado até a parede.
 - **O vão (`acharBrecha`, `naBrecha`, `viaBrecha`)**: com algum lado pressionando, a cada meio segundo a PM procura um trecho da linha sem PM firme (a 30 px do posto, de pé); o vão já aberto continua o mesmo enquanto existir. Pressionando, o presidente e a linha de frente (até 480 px) vão pelo vão; quem defende, a 140 px dele, responde. O caminho até o alvo que cruzaria a linha longe do vão passa pelo vão.
-- **O fim (`encerrarSeparada`)**: `APARTA.separada` = 35 s com a linha formada sem mão entre os dois lados (`J._contatoEm`, marcado em `acertar`). Quem sai por cima é quem a barra diz (`balancaDaBriga` > 0,1); `apartada:true` segue pra página do jornal.
+- **O fim (`encerrarSeparada`)**: `APARTA.separada` = 35 s com a linha formada sem mão entre os dois lados (`J._contatoEm`, marcado em `acertar`). Quem sai por cima é quem a barra diz (`balancaDaBriga` > 0,1); `apartada:true` segue pra página do jornal. *(Os 35 s foram trocados em 22/12/2026 pela dispersão: ver "A PM aparta e dispersa".)*
 - **A tela**: `#djCmd` (Pra cima, Segura, Corre, pausa, e Entrar nos arredores) no lugar do painel e do pad; `#djBalanca` na faixa (nossa cor contra a deles, `coresDaBalanca` evita as duas brancas) com "PM separa em Ns" ou "VÃO NO CORDÃO". Teclas 1, 2, 3 (duas vezes), espaço; velocidade 1×, 2× e 4×; pausa. A câmera com zoom segue `frenteDaBriga`.
 - **Medido (rua, 30 × 30)**: o presidente chega no rival em ~12 s; com a PM, os dois lados ficam separados e, em PRA CIMA, ele acha o vão na ponta da linha e a briga volta do outro lado; em SEGURA a cena fecha em 35 s ("a polícia separou"); no CORRE, todo mundo pela mesma saída, o presidente indo de 28/29 à frente dele pra 14/28. No estádio, o presidente atravessa e o bonde quebra 10 módulos da grade.
 
@@ -16832,6 +16832,89 @@ portões, as árvores e os postes, e as grades do jogo (onde se anda, a altura d
 
 O script confere célula a célula que cada bonde chega da saída dele até a entrada: no Castelão, os seis chegam, andando de
 309 a 388 m.
+
+## As camisas de torcida organizada (dono, 22/12/2026)
+
+Pedido do dono: "deixar a CAMISA DOS BONECOS com cara de camisa de TORCIDA ORGANIZADA". Ele mandou fotos de camisas de verdade como referência de estilo (as fotos não entram no repositório). **Estado: prova na vitrine, esperando o dono escolher.** O jogo continua com a camisa de antes (`estudo.camisaOrg = 'nao'`), e nenhuma página do jogo carrega ainda os arquivos novos.
+
+**O que o dono já decidiu**
+
+- **Uniforme do time no meio da torcida:** "alguns bonecos da torcida podem usar o uniforme do time pra não ficar uma padronização chata". A arte veio dele, no zip "uniformes 2027".
+- **Escudo no uniforme:** "os bonecos que vestem camisa do time deve ter o escudo do time no peito". Fica do lado do coração.
+- **Quatro modelos por torcida:** "cada torcida deve ter 4 modelos distintos: 1 moletom, 1 camiseta, 2 camisas normais, fora a camisa do time". Camiseta foi entendida como a regata, sem manga; camisa normal, como a de manga curta.
+- **Calção e calça de torcida:** "modelos de calção e calça pra aplicar".
+- **Todo calção é estilizado:** "os calções devem ser todos estilizados da forma que te mandei podendo ser calção ou calça". Ninguém com camisa de torcida fica de calção liso, nem quem está com o uniforme do time.
+- **Mascotes e outros desenhos:** "quero adicionar mais elementos nos uniformes como foto dos mascotes, outras logos e desenhos pra dar mais profundidade" e "pode virar marca dagua na frente também". Os PNGs vieram dele, em pastas por torcida.
+- **E outras cinco:** a amarela dos três trilhos brancos (Facção Brasiliense, `trilho`), a branca do patch e do medalhão (Fúria Icasiana, `patch`), a vermelha do escudo repetido (Fanáutico, `azulejo`), a branca de ombro preto (Jovem Ponte, `beisebol`) e a branca "Campinas tem dono" (Fúria Independente do Guarani, `tribo`). Também só delas.
+- **Mais cinco fotos do dono:** a azul com o mastro vermelho e o nome empilhado (Jovem Garra, `mastro`), a preta das lanças, corrente e rosto gigante nas costas (Mofi, `correntes`), a polo branca do 43 com louros (Esquadrão Vilanovense, `louros`), a branca camuflada "A União faz a Força" (Força Jovem Goiás, `uniao`) e a regata camuflada do arame farpado (Ira do Gama, `arame`). São só delas: não entram no sorteio das outras, pra não embaralhar as coleções que ele já viu. A do Goiás é a única peça branca de uma torcida verde (`claraNaFoto`), e volta à cor da cena quando a cena troca a cor da torcida.
+- **Nove escudos de clube tinham fundo preto** em vez de transparente (Vila Nova, Sport, Vitória, Sergipe, Sousa, União de Rondonópolis, Ypiranga-RS, XV de Piracicaba e Volta Redonda) e saíam num quadrado na camisa. Os arquivos foram recortados.
+- **As duas listras da TUF:** "camisa da tuf sempre tem as duas listras igual o modelo importado". Vermelha em cima e azul embaixo, em todas as peças e nas mangas (`listras` em `FIXOS`); as costas ficam para o mascote, como na foto.
+- **A calça é uma peça só:** a primeira versão era o calção com uma perneira por baixo, e o dono recusou: "a calça ficou esquisita, como se fossem duas coisas distintas".
+
+**O que falta ele escolher**
+
+- O caminho: 1 (só corte e cores), 2 (só estampa, na camiseta de sempre) ou 3 (os dois).
+- A parte da torcida que vai com o uniforme (`estudo.comUniforme`), de moletom (hoje 16%, em `PARTES`) e de calça (`estudo.comCalca`, hoje 30%).
+
+**Como funciona**
+
+- **Uma textura só pra cena.** O atlas (`ATLAS`, em `js/diajogo/bonecos3.js`) leva o rosto e um pedaço por camisa, com frente e costas. São 30 casas, numa textura de 2048. Uma torcida completa ocupa seis: moletom, regata, duas camisas, o uniforme do time e a parte de baixo, então cabem três torcidas completas na mesma cena e mais umas seis com menos camisas. As últimas dez casas são reservadas: dali em diante cada torcida nova ganha uma camisa e o calção dela, e só repete a camisa. Só com a textura toda ocupada o calção sairia liso. O boneco continua numa malha e numa chamada de desenho.
+- **A camisa não tem UV no GLB**, então ela é projetada de frente e de costas na pose de repouso (`panoProjetado`). Não foi preciso refazer o boneco no Blender. O custo é que, bem na lateral do tronco, o desenho estica: ali só vai cor lisa.
+- **A regata é pintada.** Cavas e decote são pele na textura: o alfa 255 multiplica a cor da pele do boneco e o 128 é a cor do pano, a mesma regra da textura do rosto.
+- **O desenho** está em `js/diajogo/camisas_org.js`, em centímetros, com os dados do jogo: nome, sigla, ano, cores, o brasão de `img/escudos/torcida-<id>.png` e o escudo do clube. São trinta e três modelos de camisa, tirados das fotos: `faixas`, `mascotes`, `arco`, `brasao`, `peito`, `sigla`, `cruz`, `ano`, `numero`, `raglan`, `verticais`, `centro`, `marca`, `tarja`, `emblema`, `fita`, `lema`, `trio`, `retro`, `polo`, `patrulha`, `bloco`, `pichado`, `placa`, `listrada`, `camuflada`, `dupla`, `salpicada`, `medalha`, `coluna`, `fachada`, `letreiro` e `pala`.
+- **Quarenta e três torcidas têm um modelo fixo**, o da foto (`FIXOS`): Remista, Gaviões, Mancha Verde, Independente, Dragões da Real, Leões da TUF, Cearamor, Máfia Vermelha, Garra Alvinegra, Facção Jovem, Inferno Coral, Jovem Sport, Torcida Jovem do Galo, Comando Alvirrubro, Mancha Azul do CSA, Trovão Azul, Bamor, Os Imbatíveis, Young Flu, Força Jovem Vasco, Jovem Fla, Torcida Jovem (Santos), Fúria Jovem Botafogo, Galoucura, Máfia Azul, Os Fanáticos, Império Alviverde, Fúria Independente, Mancha Azul do Avaí, Gaviões Alvinegros, Torcida Jovem do Grêmio, Camisa 12 do Inter e Terror Bicolor. A foto do Cruzeiro é da Comando Guerreiro Eldorado, que não existe no jogo: o modelo dela (`placa`) ficou com a Máfia Azul, do mesmo clube e das mesmas cores, sem a frase da foto. A cor do pano é a do cadastro do jogo, mesmo quando a foto é de outra (a Trovão Azul da foto é branca, a do jogo é azul). Da Força Jovem Vasco, da Torcida Jovem e da Os Fanáticos só veio a frente: as costas são nossas. O "20 anos" da Fúria Jovem é de aniversário: no lugar vai o ano de fundação. Os desenhos de personagem que tomam as costas das camisas de verdade não foram copiados: ali entra o brasão grande. As outras são sorteadas pelo id, e a camisa é a mesma em todo save. A frase das costas é a da foto; sem foto, "AMOR ETERNO" ou o nome da torcida.
+- **A coleção** (`colecaoDe`): o modelo da foto fica no corte da foto (regata ou camisa), e os outros saem do id, sem repetir. Quem veste o quê é sorteado por boneco em `pecaDe`.
+- **Os mascotes** entram por `ferramentas/importar_mascotes.py <pasta>`, que limpa o recorte e grava `img/mascotes/` e a lista `dados/mascotes.js`. São 41 torcidas do Nordeste e do Norte. Cada peça da coleção leva um desenho diferente, enquanto houver: grande nas costas (`destaque`, com contorno pra não sumir no pano e a sombra de outro desenho atrás) e em marca d'água na frente (`molhar`). Sem desenho, ou com a lista vazia, vai o brasão. O desenho 1 da Motofolia ficou de fora: traz um xingamento homofóbico escrito. As 109 imagens entraram no repositório, que é público, por ordem do dono (22/12/2026: "coloque todos os mascotes, eu me responsabilizo"), inclusive as de personagens de terceiros (Taz, Spawn, Chucky, Sideshow Bob).
+- **O moletom** tem quatro modelos, três das fotos: `comando` (o nome descendo pela manga e o brasão tomando as costas, da Fúria Independente), `ninja` (escamas, manga em duas cores e a listra dupla nas costas, da Jovem Sport), `sede` (brasão e escudo no peito, bandeira na manga e o ano no bolso, da Jovem Chape) e `faixa`, nosso. O tronco é a camisa engrossada e a manga é a pele do braço engordada até o punho (`casacoProjetado`). **Sem capuz:** "vamos deixar todos os moletons sem capuz, com capuz ficou feio"; no lugar vai uma gola careca de malha (`golaDoMoletom`), e os cordões saíram junto. O soco-inglês da foto da Chape não foi copiado: no lugar vai só o ano.
+- **O que vai no calção e na calça:** "as calças e calções só tem o nome na lateral e o escudo da torcida na parte inferior da frente da perna direita". Saíram o mascote, o escudo do clube, a sigla de trás, o ano e o desenho da canela. O escudo fica perto da barra no calção e na canela direita na calça (a direita do boneco). O nome curto vai empilhado; o comprido desce deitado, em duas linhas.
+- **A cor do nome da lateral:** "algumas calças estão saindo com o nome da torcida na cor preta igual a JGT". O nome sai numa cor da própria torcida que se leia no painel, a colorida antes da neutra (`corDoNome`). Eram 18 torcidas com preto sem ter preto nas cores. Ficou só a Independente, porque o preto é do letreiro dela.
+- **O mesmo nas camisas:** "corrija os pontos que notou nas fotos e nao mexeu". Preto só em quem tem preto: onde o desenho caía no preto (nome do lado, fita, pergaminho, ano, gola, fio da calça), agora entra a cor colorida da torcida que se lê ali, ou ela escurecida (`tintaEscura`, `aCasa`). Eram 42 peças. Ficam as da Independente (o letreiro) e a da Jovem do Sport (o preto vem da foto). A Facção Brasiliense, amarela e branca, ganhou `escura:'#007A30'`, o verde do escudo; a camisa da foto dela continua com o fio preto.
+- **O calção** tem quatro modelos, que agora só mudam o lado: `nba` (Gang da Ilha: painel com dois fios), `painel` (Independente: painel claro debruado), `praia` (o nome entre dois fios) e `viva` (Terror Bicolor: o lado de outra cor com o vivo em curva). As outras sorteiam pelo id (`calcaoDaTorcida`). Na textura, as costas usam só metade do lugar, porque são lisas, e a outra metade guarda a frente da canela direita (`CANELA_D`).
+- **A calça** usa a mesma estampa do calção. O GLB só tem bermuda: da virilha pra baixo o calção é encostado numa forma lisa (`PERNA_CALCA`), e um tubo com a mesma forma e a mesma estampa segue até o tornozelo (`pernasDaCalca`). Conferida andando, correndo, chutando, socando e sentada.
+- **As letras** (dono, 22/12/2026: "baixe essas fontes pro projeto", com uma lista em três estilos) estão em `css/fontes/`, com o `torcida.css`, e as licenças em `css/fontes/licencas/`. Cada torcida tem uma letra pro nome e outra pro ano (`letra` e `letraAno` em `FIXOS`; as outras sorteiam em `SORTEIO`). A gótica vai com maiúscula só no começo da palavra, porque toda em maiúscula não se lê; a frase miúda fica sempre na Anton. O repositório é público, então só entrou fonte que se pode distribuir:
+
+| Pedida | O que entrou |
+|---|---|
+| Old English Text MT / Cloister Black | Olde English (a primeira é paga; a Cloister Black baixada vem marcada como restrita) |
+| Germanica | ela mesma |
+| Fraktur / Fette Fraktur | UnifrakturCook, que o jogo já tinha |
+| Varsity / College / Jersey M54 | College, com os acentos feitos por `ferramentas/importar_fontes.py`. A Jersey M54 é só pra uso pessoal, a Varsity não diz a licença e a Varsity Team proíbe redistribuir |
+| Octin Sports / Freshmen | nenhuma: a Octin não foi achada no site e a Freshman não tem acento; a College cobre |
+| Impact / Bebas Neue | Bebas Neue; no lugar da Impact, a Anton, que o jogo já tinha |
+| Westwood LET / Revue | nenhuma: são pagas, e não há livre parecida. Depois ele mandou o link da Westwood como "fonte da letra da torcida independente" e disse "pode incluir, eu tomo responsabilidade". O arquivo da fonte não entrou ("Copyright Esselte Letraset", marcada como uso restrito); entrou só o letreiro pronto da Independente, em imagem (`img/letreiros/independente.webp`: o nome e o ano). O resto do texto dela vai na Ultra, livre, com as letras tortas em vermelho e preto (`talhada`) |
+| Urban Jungle / Mostwasted | Mostwasted; no lugar da Urban Jungle (só uso pessoal), a Permanent Marker |
+| Pixo Reto | ela mesma, baixada e ainda sem uso na camisa: não tem número |
+
+- **Os uniformes** são gerados por `ferramentas/importar_uniformes.py <zip>` em `dados/uniformes.js`: só a arte plana, sem sombra nem contorno. São 89 clubes. Dezenove clubes com torcida não estão no zip (America/RJ, Americano, Baraúnas, Central, Fluminense de Feira, Goytacaz, Guarany de Sobral, Mamoré, Noroeste, Paulista, Pelotas, Portuguesa Santista, Ríver, Salgueiro, Santo André, São Caetano, São Raimundo, União Rondonópolis e Ypiranga/PE): a torcida deles vai toda com a da organizada.
+- **A cor do calção e da calça:** na Gang da Ilha e na Independente é preta, como na foto, menos quando a cena já trocou a cor delas por causa de outra torcida igual. As outras seguem a regra de 06/09/2026, também em quem veste o uniforme, porque é ele que separa as torcidas na cena.
+
+**Medido na prova:** na câmera de cima sem zoom, nome e brasão não se leem. O que aparece é o corte da regata, as faixas largas e o uniforme listrado. A estampa aparece com zoom, nas fotos e no troféu.
+
+**Corrigido no caminho:** o boneco que esmaece usa uma cópia do material, e a cópia perdia o ajuste do shader do rosto (`esmaecer`).
+
+**Fonte possível de uniformes, ainda não usada:** o dono pediu os uniformes principais do FootyLogos.com (Séries A, B e D). Foram baixados 42 e entregues a ele, fora do repositório. São texturas de 512 × 512 no molde do Dream League Soccer, com patrocinador e com a marca do site fora das peças; o site avisa que baixar não dá licença de uso. Para o jogo, só o Noroeste cobriria uma falta do zip dele.
+
+**NO JOGO (dono, 22/12/2026: "Vamos colocar tudo no jogo substituindo os bonecos").** As roupas novas entraram no jogo de verdade (`cenario3d/jogo.html`): na briga em terceira pessoa, na cena vista de cima, na multidão leve dos aparelhos sem placa de vídeo e nas fotos dos posts, do troféu e do jornal. A proporção é a da proposta: a coleção da torcida, um em cada cinco com o uniforme do time e três em cada dez de calça.
+
+- **Um arquivo só pros dois bonecos:** `js/diajogo/roupas3.js` (o atlas, o corte na malha e a escolha da peça) serve a vitrine e o jogo. `camisas_org.js` desenha, `roupas3.js` veste. A vitrine saiu igual, pixel a pixel, depois da separação.
+- **De que torcida é o boneco:** o disco do jogo traz o nome (as fotos, o id). A torcida do jogador vale com o nome que ele tiver. Banda, segurança, imprensa e PM não são de torcida e ficam como eram.
+- **O atlas entre as cenas:** cabem umas cinco torcidas; na cena nova, se sobrarem 17 casas ou menos, ele se esvazia e quem estava de pé nasce de novo (`conferirRoupas`).
+- **A cor:** o Three do jogo trabalha em linear; o pano é convertido no desenho (`panoLinear`). A cópia do material (`esmaecer`, que o jogo faz de todo boneco) precisa levar o remendo junto (`copiaDoMaterial`): sem isso a camisa saía na cor da pele.
+- **A multidão leve:** seis formas (regata, camisa ou moletom, com calção ou calça); cada boneco diz em que casa do atlas está a roupa dele. São 16 atributos por vértice, o limite do WebGL: não cabe mais nenhum. O afinador trabalha na malha sem as emendas do pano (`soldado`) e a UV volta depois (`uvDaRoupa`).
+- **As fotos** esperam o escudo e a letra chegarem, até 2,5 s, e saem de novo.
+- **Medido** (sem placa de vídeo, 40 contra 40, briga em 3D): 126 chamadas de desenho antes, 116 a 123 depois; 237 mil triângulos antes, 241 mil depois; a animação igual. A primeira pintura de uma torcida custa uns 30 ms, uma vez por cena. **No celular de verdade ainda não foi medido.**
+- **Os rostos (dono, 22/12/2026: "ficou esquisito os rostos dos bonecos, porque é? parece cena de terror").** Não era a roupa: os dois níveis do boneco do jogo (`cenario3d/dados/boneco_glb.js`) tinham sido simplificados sem olhar o desenho da pele. No de longe, a sobrancelha esticava até a orelha, a pálpebra cobria o olho e a boca abria; no de perto, sobravam lascas de cabelo no olho e na boca, e a mecha do cabelo comprido virava um triângulo gigante. `ferramentas/afinar_cabeca.mjs` refaz a pele, os olhos e os cabelos dos dois níveis a partir do `img/boneco_leve.glb`, com a UV e a normal pesando na conta e uma cota separada pro rosto, a nuca, as mãos e o resto. As mãos em garra saíram junto. A mecha comprida foi pra trás do pescoço.
+- **O cabelo sem buraco (dono, 22/12/2026: "tente resolver esse problema de buraco no cabelo dos bonecos").** O cabelo do modelo é uma casca dupla recortada pela face da malha: a pele furava o topo do raspado, a borda saía em degraus, as entradas eram dois quadrados cortados da testa e o comprido era uma caixa solta com um vão. A mesma ferramenta agora guarda só o lado de fora, corta na linha do cabelo (`linha()`: testa, têmpora e nuca) e desce a borda até dentro da pele. As entradas saem do cabelo curto, em curva, e a mecha do comprido é uma cortina em volta da nuca. Conferido com raios do meio da cabeça pra fora: nenhum ponto de pele por fora do cabelo, nos doze penteados e nos dois níveis. Ficou mais leve que o anterior.
+- **Os cortes de malandro (dono, 22/12/2026: "coloque esses cortes de cabelo de malandro na cabeça dos bonecos", com seis fotos).** `disfarcado` (moicano espetado, nuca comprida, dois riscos), `nevou` (platinado baixo, V na têmpora, dois riscos), `platinado` (crespo claro com a raiz escura), `luzes` (topete grisalho, degradê alto), `mechas` (luzes baixinhas) e `jaca` (pezinho quadrado, degradê baixo). O desenho está em `ferramentas/cortes_malandro.mjs`, que `afinar_cabeca.mjs` chama; o degradê e as luzes vão por vértice (`_MISTURA`: quanto puxa pra pele e pra cor das luzes) e o jogo mistura com as cores de cada boneco, sem textura. Eles são doze das trinta e uma fichas do sorteio (`CABECAS`), e quem cairia no boné ou na bandana, que o modelo do jogo não tem, sai de `jaca`. O sorteio mudou, então o cabelo de todo mundo mudou. As fotos não entraram no repositório. O desenho da têmpora da primeira foto não foi feito.
+- **A farda da PM (dono, 22/12/2026: "refaça o estilo do policial militar", com a foto de um policial de São Paulo).** Saiu o verde com colete limão. Agora: boina cinza com distintivo, camisa cinza-azulada de manga curta, colete cinza com bolsos e "POLÍCIA MILITAR" nas costas, cinto preto com coldre e porta-trecos, calça cinza escura com bolso do lado, presa no coturno. O pano é pintado em `camisas_org.js` (`FARDA`, `COLETE`, `pintarFarda`) e entra no atlas das roupas, em duas casas; o volume é malha em `roupas3.js` (`fardaDe`), fundida no boneco, nos dois níveis e na multidão leve. O rosto do policial da foto não foi usado. É a mesma farda no país inteiro.
+  - **O distintivo é inventado:** resplendor dourado com "PM" num círculo azul. O primeiro era um escudo preto com estrela, e o dono: "a logo da policia ficou parecida a do botafogo". Não voltar a escudo com estrela.
+  - **O escudo de choque** fica em pé e virado pra frente em qualquer pose (antes girava com a mão), é transparente e tem a faixa "POLÍCIA".
+- **As tatuagens (dono, 22/12/2026: "faz as tatuagens de pescoço e braço"; e depois: "tatuagem de florzinha não dá, tem que ser tatuagem mais de malandro").** Nada de flor nem de passarinho. Quatro desenhos de braço (caveira de coroa com relógio, ás de espadas e dados; teia no cotovelo com aranha e arame farpado; "Vida Loka" com cruz e terço; punhal com corrente) e três de pescoço ("Só Deus pode julgar" com cruz de asas; caveira de coroa na nuca com teia dos lados; "Família" com caveiras). Rosto não: ele pediu pescoço e braço. O palhaço ficou de fora: na cadeia ele tem fama de marcar quem matou policial. São pintados por `ferramentas/pintar_tatuagens.mjs` no pedaço da textura da pele que a roupa sempre cobre (`img/pele_tatuada.jpg`, que `afinar_cabeca.mjs` põe no modelo), então não há textura nova; multiplicam o tom da pele, e na pele escura aparecem menos. Cada braço tem 36% de chance e o pescoço 28% (`tatuagensDe`), só em quem é de torcida. O moletom cobre o braço. A multidão leve (o boneco de peças) e a vista de longe não têm tatuagem. Nada de símbolo de torcida nelas, pra não sair na pele do rival.
+- **Os cacos de cor no braço da regata:** quatro triângulos do lado do ombro liam o desenho do tronco; a regra da manga em `panoProjetado` (roupas3.js) agora pega eles.
+- **O caído ficava branco (achado no caminho).** A opacidade do boneco entrava na conta que separa pele de desenho, e quem estava a 30% perdia a cor da pele e do cabelo, sem ficar transparente. Agora ele fica, e pontilhado (`PONTILHADO`): na malha única a transparência comum mostrava o olho e a boca por dentro da cabeça.
+- **Fora:** `index.html?2d`, `desenvolvimento.html` e a cidade 3D (`cenario3d/js/bonecos3.js`), que o jogo não abre mais, seguem com a roupa lisa.
+
+**Pra ver:** `bonecos.html?camisas` (botões dos caminhos, costas, outras torcidas, a coleção de uma torcida, bonde, em movimento, a parte de baixo e a parte com uniforme).
 
 ## O Castelão em 3D pelo Street View e pelas fotos do dono (dono, 22/12/2026)
 
@@ -23919,3 +24002,454 @@ noticiário de brigas entre IAs; materiais/loja (14 itens);
 debandada; ticker; histórico de confrontos como telas; todas as notícias
 antigas (as 9 categorias) — serão recriadas do zero, texto a texto, sob
 crivo.
+
+## A cena que continua até o horizonte (dono, 22/12/2026)
+
+O dono, na foto da rua com a PM: "observe no fundo da imagem que a cena tem um fim claro, gostaria que ela passasse a
+impressão de continuidade mesmo se for necessário ampliar o espaço dela só pra dar essa noção de profundidade".
+
+- **O que era:** a cena do Blender acaba 45 m depois do tabuleiro (a pista, 60 m); no fim da rua era céu.
+- **O bairro em volta** (`cenario3d/js/horizonte3d.js`, `vizinhanca`): a própria cena repetida nos oito lados, montada na
+  hora, sem baixar nada. Emenda sem corte porque as ruas vão retas até a beira e saem no mesmo lugar em que entram. **Cena
+  nova do Blender tem de manter isso:** a rua que toca uma beira tem de tocar a beira oposta no mesmo ponto.
+  - É uma versão leve (20 a 30 mil triângulos por pedaço, contra 67 a 143 mil): sem peça menor que 1,5 m, sem grade nem
+    esquadria, sem a face de baixo, a caixa d'água com cinco lados, e tudo junto em 7 a 13 malhas. Não faz sombra.
+  - Não se anda lá: o tabuleiro, as fugas e os pontos do combate são os mesmos.
+- **O horizonte** (`horizonte`): um anel a 285 m da câmera, que anda com ela, com o morro, os prédios e a bruma na cor da
+  névoa. À noite, as janelas acesas ao longe.
+- **Onde vale:** as três ruas, as três praças e a pista. Os arredores de estádio de verdade (`F.arredores`) ficam como
+  estão: têm tamanho próprio e são de outra frente de trabalho.
+- A câmera passou a enxergar 330 m (eram 260).
+- **Medir no celular:** `cenario3d/teste_briga.html` cai direto numa briga de 20 contra 20 na rua, mostra os quadros por
+  segundo e liga e desliga o bairro do fundo. Não grava save. `?cena3d=rua-b`, `&n=40` e `&qualidade=baixa` mudam o teste.
+- **No iPhone do dono (22/12/2026): 60 quadros por segundo** numa briga de 20 contra 20, com o fundo ligado.
+
+## A câmera mais longe na briga em 3D (dono, 22/12/2026)
+
+- O dono, jogando no celular: "No celular rodou bem, mas deixe a visão mais distante do boneco". A câmera de perto foi de
+  7,2 para 11 m do líder, um pouco mais alta. Vale também no computador. A tecla V (do alto, 26 m) não mudou.
+- **O rival longe deixou de ser um boneco de blocos.** Passando de uns 25 m, no celular, cada um virava um tijolo azul.
+  Agora o boneco inteiro vai até uns 50 m (`cfg.miniEntra`, em briga de até 120) e dali pra lá entra a estátua com a roupa
+  certa (`cfg.estatuas`).
+- **"Os bonecos saíram sem as logos e os desenhos":** só no link de teste do ramo (raw.githack.com), que busca as imagens
+  em outro servidor; o navegador não deixa essa imagem entrar na textura 3D. As camisas e as faixas agora pedem a imagem
+  com `crossOrigin`. No endereço oficial (GitHub Pages) as imagens são do mesmo servidor e isso não acontece.
+- **O bonde todo na tela** (mesmo dia, com o print do computador dele: "preciso que fique mais longe do boneco ainda (dê
+  pra ver o bonde da torcida todo)"). A câmera de perto agora mede até onde vai o bonde em volta do líder, pra trás e pros
+  lados, e recua o que faltar: de 15 até 27 m (`medirBonde`, em briga3d.js). Quem ficou a mais de 22 m do líder não conta.
+  Se a casa do outro lado da rua tapa o bonde, a câmera sobe até ver por cima do telhado (`quantoSobe`).
+  A folha que fica entre a câmera e o bonde some, aos tufos, numa roda em volta dele (`copaQueAbre`): na praça, a copa da
+  árvore tapava o líder.
+
+## O modo leve da briga em 3D, pro computador sem placa de vídeo (dono, 22/12/2026)
+
+- O computador do dono fazia 1 quadro por segundo: ali quem desenha é o processador. Medido aqui do mesmo jeito (desenho no
+  processador, 1680 × 890, 20 contra 20, rua-a): de ~1.250 ms por quadro pra ~75. O que ele viu na prova do meio do
+  caminho foi serrilha ("tente recuperar quadros sem aplicar essa serrilha"), então as beiras continuam suavizadas.
+- **O que muda** (`cenario3d/js/leve3d.js`):
+  - a luz do sol, do céu e dos postes é calculada uma vez, por canto de parede, e o material fica o mais simples possível.
+    Perde-se o relevo do reboco e do tijolo, o reflexo e a sombra das casas (o boneco fica com o disco escuro no pé);
+  - a cena vira poucas malhas, pintadas da rua pra dentro; o ferro curto das grades sai;
+  - o bairro em volta fica em cor lisa, em 3 × 3 blocos por lado, e só se desenha o que a câmera vê antes da névoa;
+  - 7 bonecos inteiros e o resto em peças; 3/4 dos pontos da tela, subindo sozinho até todos se sobrar folga;
+  - à noite, a roda de luz no chão é um desenho, e o boneco tem uma luz só pra ele.
+- **Quem liga:** o jogo, na hora, quando o navegador diz que não há placa de vídeo. Nos outros aparelhos a briga começa no
+  visual completo e desce um nível (alta → média → baixa → leve) se ficar uns 3 segundos abaixo de 22 quadros; abaixo de
+  8, vai direto pro leve. Nunca sobe sozinha. O nível fica guardado por 7 dias. `?qualidade=leve|baixa|media|alta` fixa.
+- **A estátua (o boneco com menos de 15 pontos de altura), em todos os níveis:** as emendas da roupa seguravam o
+  simplificador em até 1.700 triângulos; agora os cantos se juntam numa grade de 5 cm, e ela fica com uns 600.
+- **"Os cabelos bugaram"** (o dono, no mesmo dia, com 14 quadros por segundo no computador dele): o afinamento do boneco de
+  peças deixava errar 3 cm, e o cabelo fica a 2 do couro. A cabeça e o penteado se afinam à parte, com erro de milímetros
+  (`CABECA_TRI`); o corpo voltou ao erro de antes.
+- **A briga debaixo da árvore** (mesmo dia): com a câmera na altura da copa, a folha enchia a tela e o quadro ia de ~115 pra
+  até ~290 ms na praça A. No leve, a folha é dividida em tufos de 5 m, e o tufo bem mais perto da câmera do que o líder
+  nem se desenha (`tufosDeFolha`). Nos outros níveis ela só some no ponto.
+- A página de teste (`cenario3d/teste_briga.html`) mostra o visual em uso ao lado dos quadros por segundo, e o botão
+  "Outra cena" passa pelas três ruas, as três praças e a pista (`?cena3d=praca-a|praca-b|praca-c|pista`).
+
+## Luta mais dinâmica: o estudo e o plano, à espera do ok do dono (22/12/2026)
+
+Pedido do dono: "eu quero dedicar uma sessão pra estudar formas de deixar a luta mais dinamica, que estude videos de brigas de torcidas e como a policia atua pra separar as brigas". **Nada foi programado: aqui só há estudo e proposta.**
+
+**Qual cópia vale:** o combate em uso é o de dentro de `cenario3d/js/jogo.js`. `js/diajogo/combate.js` (a versão 2D antiga, `?2d`) não tem os três comandos nem a PM que separa.
+
+**Visto em imagem** (quadros tirados a cada 0,5 a 4 s; vídeos do Internet Archive, nenhum brasileiro; os títulos de quem postou não são confiáveis):
+- [briga ao lado de um ônibus, 35 s](https://archive.org/details/youtube-tAZSFNVcTsw): começa num bolo só; dos 13 aos 20 s se abre em grupinhos; no fim há um grupo parado e poucos longe dele.
+- [briga de rua, 9 s](https://archive.org/details/youtube-A_KMyM0DWUQ): fumaça, poucos na frente avançando e a maioria atrás.
+- [polícia num corredor de estádio, Rostov](https://archive.org/details/youtube-WW8VuBWAqv0): a tropa entra junta e abre um vazio no meio da multidão em poucos segundos.
+- [Buenos Aires, 2014](https://archive.org/details/youtube-bzwLQo1HtO4): fileiras de polícia de um lado ao outro da avenida, veículos atrás, e motos.
+- YouTube (verificação de robô) e Dailymotion (acesso negado) não abriram no ambiente; não foram contornados.
+
+**Só lido:**
+- [Bruggeman, microdinâmica da violência coletiva](https://ar5iv.labs.arxiv.org/html/1312.6809): surtos curtos; grupos de 3 a 6 atacam, o resto é plateia; avanço e recuo sem ritmo fixo; quem ataca cansa e volta pra plateia.
+- [Lancaster, câmeras de rua](https://www.lancaster.ac.uk/news/bystanders-will-intervene-to-help-victims-of-aggressive-public-disputes): em 9 de 10 brigas públicas alguém em volta intervém (não é estudo de torcida).
+- [Campinas, 2022](https://www.netvasco.com.br/n/297479/confronto-entre-vascainos-e-ponte-pretanos-deixou-um-policial-um-torcedor-e-2-cavalos-feridos): tapume entre as torcidas, elastômero e cavalaria duas vezes, gente correndo pra um lado e voltando, sete ônibus escoltados.
+- [Simulado do Baep, São Bernardo](https://www.dgabc.com.br/Noticia/4179925/pm-usa-estadio-em-s-bernardo-para-preparo-contra-brigas-de-torcidas): munição explosiva primeiro, de efeito limitado; depois a carga de cavalaria, que afastou parte do grupo.
+- [BH, 2025](https://www.itatiaia.com.br/brasil/sudeste/mg/veja-video-da-emboscada-da-mafia-azul-contra-galoucura-no-barreiro-em-bh/): 70 escoltados, cerca de 100 atacando; elastômero, granada explosiva e de fumaça.
+- [BH, 2026](https://www.otempo.com.br/cidades/2026/10/5/briga-da-galoucura-e-da-mafia-azul-tem-tiros-atendimento-a-mulher-com-bebe-e-12-presos-em-bh): tentaram recomeçar enquanto a PM socorria; só dispersou com spray e mais viaturas.
+- [Etnografia do BEPE, RJ](https://revistas.ufpr.br/sclplr/article/view/82253): a escolta como o trabalho principal, com rota pensada pra não cruzar com rival.
+- Nenhuma fonte lida deu a duração da briga nem o tempo de chegada da PM no Brasil. Número desses no jogo é escolha de ritmo, não dado.
+
+**Medido no jogo** (Mancha Azul × Remista, 20 a 40 de cada lado; ruas, praças e pista):
+- Em SEGURA desde o começo nada acontece: nas três cenas levadas até 200 s, zero contato e a cena não fecha (o rival é `guarda` e só acorda com a nossa chegada).
+- Em PRA CIMA, o rival fica parado até uns 17 s; o contato vem entre 16 e 22 s.
+- Na rua A, de 64 a 83% dos bonecos ficam colados num bolo só, que quase não sai do lugar (29 a 126 px, 2 a 10 m).
+- Nas 8 brigas medidas em rua, a briga acabou antes de a viatura chegar.
+- Com a PM "separando": em 7 brigas seguidas até o fim, houve soco em 189 dos 198 segundos com ela na cena. São 4 ou 5 PMs a 26 px (2 m) um do outro: a linha tem 6 a 8 m, e a ponta aberta conta como vão. Numa oitava briga, a separação funcionou.
+- De 29 brigas, perdemos 27, ganhamos 1 e a PM separou 1. O rival do teste é só uns 6% mais forte: a vantagem pequena vira atropelo.
+
+**Proposta, em ordem de impacto** (nenhuma aprovada):
+1. O começo em fases (e o rival que reage em SEGURA).
+2. A linha da PM de parede a parede; vão só quando um PM sai do lugar, e curto.
+3. A briga em ondas: surto, recuo de alguns metros, pedra, volta.
+4. Focos de 3 a 6, com roda em volta.
+5. A corrida que contagia, do fundo pra frente (quem corre continua sumindo na saída).
+6. O resgate: dois puxam o caído pra trás.
+7. O fim com a PM levando cada lado pra uma ponta.
+8. Motos na pista e cavalaria nos arredores do estádio.
+
+### O que o dono explicou da briga de verdade (22/12/2026, por áudio), e o que muda no plano
+
+- **O estádio fica como está**: "da forma que está hoje no estádio, a briga já está boa, porque existe a provocação e quando a provocação escala, isso gera a briga". O plano não mexe nele. **A provocação é só dentro do estádio** (correção do dono, no mesmo dia; a proposta de levá-la pra rua caiu).
+- **Dois blocos, duas linhas**: os mais fortes e corajosos na frente ditam o ritmo dos de trás, que têm menos coragem.
+- **Caiu um forte, o bonde sente**: tenta revidar logo; se não consegue, recua. O recuo é definitivo (está mais fraco) ou estratégico (se reposiciona e volta).
+- **Pedra e bomba** fazem parte. **Tiro existe em alguns estados, mas o jogo não retrata.**
+- **A PM** entra quando a briga demora ou tem ferido demais. Os membros saem do foco, os bondes ficam de longe tacando pedra e bomba, a PM dispersa mais com efeito moral, e a briga encerra quando não há mais distância pra arremessar.
+- **Onde acontece**: na ida ao estádio, na concentração, nos arredores, no metrô; fora de jogo, na rua, no bar ou contra a sede. Atacar a sede é covardia muito mal vista entre as torcidas; acontece, mas não em todo estado.
+- **No plano**: a proposta 3 (ondas) passa a nascer da queda de um forte, e não de um relógio. A 4 (vários focos) sai: a briga dele é de dois blocos. Na 2 e na 7, o fim viria da distância entre os bondes, no lugar dos 35 s de separação decididos em 23/11/2026 (falta o ok).
+- **O começo fora do estádio** (dono, 22/12/2026): "já é um bonde que está procurando a briga. Então, um bonde vai em direção ao outro". Quem espera não fica parado: com quantidade parecida, também vai pra cima; com menos gente, fica recuado aguardando o ataque. Isto substitui a proposta 1 (começo em fases). Ainda sem código.
+- **Muito menor não tem briga, nem cena** (dono, 22/12/2026): "a MOF, se tiver 30 membros, contra a TUF, ela não vai procurar briga se a TUF tiver 120 membros [...] não precisa nem criar, nem a cena existir, porque não vai ter briga". Hoje a cena ainda pode abrir e acabar em "Eles correram" (`MINORIA`, 40%), e o piso de 55% de 18/11/2026 (`PISO_ATAQUE`) acerta os números pra cena existir. **Decisão do dono, no mesmo dia, depois de ver como está: "essa regra já está boa. Da forma que está, pode manter, não precisa mexer".** Ficam iguais `MINORIA`, `PISO_ATAQUE`, o corte de metade em `ataquesContraNos` e o prestígio da fuga.
+- **Toda cena que abre é pra brigar** (dono, 22/12/2026): "eu quero que toda cena que abra no jogo seja em prol de brigar e que ninguém fique esperando decisão de que vai ter briga ou não". Caiu a proposta de o rival menor ir embora se o jogador ficar no SEGURA. No lugar (falta o ok): o menor aguarda recuado só por uns 8 s e, se ninguém for nele, ele vem. Ainda sem código.
+- **Contra o menor, a iniciativa é do jogador** (dono, 22/12/2026): "se eu for o que optou por [...] iniciar a briga, se eu estiver maior, obviamente eu vou tomar as rédeas da briga e o menor vai esperar. E se ele tomar baixas rápido, aí sim ele vai recuar conforme já está acontecendo hoje. Nessa parte, eu não tenho muito o que reclamar". Caiu o relógio de 8 s: o menor atacado por nós espera até a gente ir. A fuga dele por baixas (`P.debandada`) fica como está. Leitura minha, falta o ok: se foi o rival que começou a briga, ele vem pra cima mesmo menor. Ainda sem código.
+
+### O que foi feito: a briga em bloco, o Bater de volta, o aperto e as barrinhas (22/12/2026)
+
+**O ok do dono**: "Tudo certo. Eu gostei, li tudo e aprovei. Agora, o que me incomoda [...] é a mecânica da briga em si [...] a forma que eles se distanciam, se aproximam de forma aleatória, deve ser mais viva". E o limite: "como a torcida organizada briga em conjunto, não pode ficar algo tão disperso. Os bonecos podem tomar decisão por si só. Mas a decisão de recuar, de atacar, de ir para cima, normalmente na briga ela ocorre em conjunto".
+
+Vale na rua, na praça, na pista e no bar (`emBloco`, em `jogo.js`). Sede com porta e casa com abrigo não usam a briga em bloco. (Estádio e arredores entraram logo depois: ver a seção seguinte.)
+
+- **O começo** (`comecoDaBriga`): rival com 80% da nossa gente ou mais vem pra cima; o menor que nós atacamos espera em bloco, os fortes na frente; se foi o rival que começou, ele vem mesmo menor. A regra do muito menor não mudou.
+- **As ondas** (`passoDaOnda`): choque, um lado recua inteiro e de frente, os dois voltam. Caiu um forte da frente (`sentirQueda`): o bonde revida ou recua junto.
+- **O detalhe é de cada um** (`passoDaLuta`): mede de lado, entra, dá os golpes, sai. No máximo dois em cima de cada um; no presidente, um só, pra ser duelo.
+- **O fundo** tem lugar fixo atrás da própria frente (antes sorteava um lugar novo a cada 3 a 8 s: era o vai e volta sem motivo).
+- **O passo de briga** (`passoDeBriga`, em `bonecos3_cena.js`): de lado e pra trás com a guarda alta, no lugar do andar pra frente deslizando.
+- **O Chamar em bloco**: quem cede recua junto e de frente. Antes virava as costas por 2,5 s, e só isso decidia a briga na praça. Quem atendeu volta pro fundo quando o chamado acaba, e o rival só chama depois do primeiro contato.
+
+**O Bater voltou** ("eu acho hoje que a gente deve voltar com o comando de bater"): desfaz o "Sem bater. Isso vai automático" de 13/12/2026. Tecla Q, botão no painel, botão no pad do celular. Sem apertar, o presidente segue batendo sozinho. Vale em toda cena com os comandos, estádio incluído. A mira prefere quem está com menos vida.
+
+**O aperto** (`APERTO`): apertar em sequência, "até 3 vezes numa mesma briga em momentos tensos", sempre num duelo do presidente. Soltar (agarraram: 9 toques em 2,6 s), levantar (caiu, com o jogador agindo: 6 em 2,0 s) e derrubar (acertou um rival com menos de 45% da vida: 10 em 2,6 s). Entre um e outro, 8 s. Durante o aperto o presidente leva 40% do dano e o bonde segue a ordem que tinha.
+
+**As barrinhas** (`barras_vida.js`): em cima de quem já apanhou; rival em vermelho (amarelo abaixo de 35%), nosso em verde; o alvo do presidente fica maior e com borda dourada. Uma chamada de desenho só.
+
+**Medido** (20 contra 20 na bancada, brigas inteiras simuladas; amostras de 8 a 11, então é faixa e não conta exata; as da rua A, da rua B e da pista são de pouco antes do último ajuste, que suavizou o recuo do lado mais fraco):
+- Contato aos 10 a 11 s contra rival parecido (era de 16 a 22 s). Contra o menor que espera, 20 s.
+- Com forças iguais e o jogador simulado agindo: 7 vitórias de 11 na praça A e 7 de 9 na rua B. Antes da correção do Chamar, forças iguais davam 1 de 10 na rua A, sem o jogador agir. *(Medido com um erro no teste: as bombas do jogador simulado não acertavam ninguém. Os números que valem estão em "O equilíbrio da briga em bloco".)*
+- Com o elenco do teste, uns 5 a 7% mais fraco: 5 de 9 na rua A (e 1 de 6 numa repetição já com a versão final), 6 de 8 na pista, 2 de 11 na praça A, 1 de 10 na praça B. Lugar aberto pune mais quem é mais fraco.
+- Sem apertar nada contra 20 iguais ou mais fortes, perde sempre. Em SEGURA contra parecidos, também.
+- Estádio (`estadio-10`) e arredores: resultado na mesma faixa da versão anterior.
+
+**Falta**: o resgate; motos e cavalaria. (A PM entrou no mesmo dia, em "A PM aparta e dispersa", logo abaixo.)
+
+### Os arredores e o estádio também brigam em bloco (22/12/2026)
+
+O dono, perguntado sobre os arredores: "Entram também, inclusive as brigas dentro do estádio". Substitui o "o estádio fica como está" da mesma data só na briga: **o começo e a provocação do estádio não mudaram**.
+
+- **Liga no soco** (`cenaLarga`, `marcarFoco`): só depois do primeiro golpe, e desliga 8 s depois do último. Antes disso é a provocação de sempre.
+- **Só quem está brigando** (`naOnda`): hostil e a menos de 300 px (23 m) de onde os socos saem. Quem está sentado ou em outro setor não recua junto. Com duas brigas ao mesmo tempo, a onda é da primeira.
+- **Vale a cena, não o nome**: na cidade 3D elas chegam como `invasao@3d`, `arredores@3d`, `caminhada@3d`, `emb-posto@3d` e `emb-onibus@3d`. A briga no caminho do estádio e as da estrada ficavam de fora por engano na primeira versão; entram agora.
+- **Noite de paz**: o jogo volta a marcar paz enquanto ninguém cai, mesmo com soco saindo. A briga em bloco olha o soco.
+- Os momentos de apertar em sequência valem nesses lugares também.
+
+**Medido** (20 contra 20, 2 a 4 brigas por cena; na cidade 3D, com cenas de feed marcadas como as da cidade): o bloco nunca ligou antes do soco, ninguém foi parar fora do chão, e os placares ficaram na faixa da versão anterior. No Castelão quase não há onda: o rival corre logo depois do contato, como já corria. Repetindo a praça A com forças iguais: 2 de 7, que somadas às 7 de 11 de antes dão 9 de 18. Não foi visto na tela dentro de um dia de jogo completo.
+
+### A PM aparta e dispersa (22/12/2026)
+
+O dono: "Agora faz a parte da polícia". O desenho é o que já estava aprovado: a PM entra quando a briga demora ou tem ferido demais, fecha a passagem, os bondes ficam de longe arremessando, ela dispersa com efeito moral, e acaba quando não dá mais para arremessar. Substitui os 35 s de 23/11/2026. Sem arma de fogo, sem resgate, moto ou cavalaria.
+
+- **A chamada** (`CHAMA_PM`, `brigaEscalou`): 22 s de soco seguidos, ou 12% de todo mundo no chão (no mínimo 4). Era no primeiro caído ou no primeiro degrau da PM. Chega de 15 a 21 s depois (era de 26 a 36 s). Vale nas cenas dos três comandos; nas outras, o gatilho antigo. *(No mesmo dia passou a 16 s de soco e chegada de 10 a 16 s: ver "A polícia mais cedo".)*
+- **A dupla de ronda** na briga de rua só apita e pede reforço até a viatura chegar: antes a bomba de efeito moral caía uns 5 s depois do choque. No estádio e nos arredores a PM já está em peso e segue como era.
+- **A linha fecha a passagem** (`larguraDaLinha`): de parede a parede, um PM a cada 44 px (3,4 m), até 12. A ponta não é mais vão, a não ser que faltem PMs. Quem ficou do lado errado volta para o dele.
+- **O vão** (`vaoDaLinha`): 4 s aberto, no máximo dois por briga, com 8 s de descanso. O PM só larga o posto para algemar quem está a 3 m.
+- **De través, nunca ao longo** (`eixoComEspaco`): no bolo o rumo entre os dois lados não quer dizer nada, e a linha às vezes se formava ao longo da rua, com os bondes encostados nas calçadas. Agora ela escolhe, entre oito direções, a que tem chão dos dois lados. Vale também para o recuo da briga em bloco. Formada, não gira mais.
+- **A dispersão** (`dispersar`): 9 s sem contato com a linha formada e a PM avança. A linha vira duas, cada uma leva um lado (8 px por segundo), e o efeito moral cai a cada 3,2 s, alternando o lado, um passo antes da frente, para empurrar para trás. De três a seis bombas.
+- **O fim**: os mais perto dos dois lados (fora um quinto, que pode estar preso num canto) além do alcance da bomba de braço, com pelo menos três efeitos morais. Sem espaço para afastar mais, fecha em 26 s. Quem sai por cima segue sendo o da balança. Se um lado já corre, a cena acaba pela fuga, como sempre.
+- **A tela**: "PM NO MEIO", depois "PM DISPERSA" (com os metros que faltam, quando faltam). O aviso "PM em cima do seu bonde" não sai enquanto ela separa. No celular em pé, o aviso comprido não é mais cortado.
+
+**Medido** (bancada, brigas inteiras simuladas; amostras de 5 a 7 por lugar, então é faixa):
+- Soco aos 10 a 12 s, viatura chamada quase sempre entre 31 e 34 s, chegada entre 48 e 54 s, fim por separação entre 70 e 80 s.
+- Com a PM no meio, há soco em 0 a 8% do tempo na maioria das brigas. Na versão anterior, na praça A, ia de 4 a 42%, com o vão aberto quase o tempo todo.
+- *(Os placares e a conta de separações desta seção foram refeitos em "O equilíbrio da briga em bloco": o teste tinha um erro na mira da bomba.)*
+- Refeito com o equilíbrio novo (30 e 40 de cada lado, rua B, praça B e pista): 7 de 23 brigas acabam separadas pela PM; nas outras um lado corre, em geral entre 43 e 60 s, por perto da hora em que ela chega.
+- Estádio, arredores, bar e estrada: placares na mesma faixa. Nos arredores a cena segue acabando na entrada, sem linha no meio. Não foi visto dentro de um dia de jogo completo.
+
+### O equilíbrio da briga em bloco (22/12/2026)
+
+O dono: "Equilibre", depois de saber que na praça, com forças iguais, o jogador simulado perdia muito. A medição achou três coisas, e a primeira era do teste, não do jogo.
+
+- **O erro do teste**: as bombas do jogador simulado saíam com a mira no formato errado e não acertavam ninguém; as do rival acertavam. O botão de bomba do jogo sempre mirou certo. O "18 de 64 na praça A" saiu daí.
+- **O rival virava as costas para a dupla de ronda** (`iaRecuo`): na rua a ronda fica perto e só ele recuava, 9 s ou mais, apanhando de graça. Dava para ganhar na rua parado (12 de 14). Na briga de rua em bloco ele não recua mais por causa dela.
+- **A bomba decidia sozinha**: calibrada para gente espalhada, ela pegava dez do bloco de uma vez. Na briga em bloco (`BOMBA_CHEIA`, `BOMBA_PERTO`, `BOMBA_RESTO`) os quatro mais perto levam 60% do dano, com o susto inteiro; os outros levam 12%, um susto curto, e seguem no lugar deles. Igual para os dois lados. *(Desfeito no mesmo dia: ver "A bomba com dois círculos".)*
+- **Bomba puxa bomba** (`iaArremesso`): o rival joga a primeira quando quer; depois, uma por uma, só responde às nossas.
+- Vale onde a briga é em bloco, estádio e arredores incluídos, menos o recuo da ronda, que é só da rua.
+
+**Medido** (20 contra 20, forças iguais, versão final). "Mais ou menos" é quem bate a cada 1,2 s e joga uma bomba torta por briga; "bem" é quase perfeito e joga as quatro.
+- Mais ou menos: 60 de 144 (42%). Praças A e B: 26 de 72. Ruas A, B e C e pista: 34 de 72. A praça ainda é um pouco mais dura.
+- Bem: 30 de 36. Parado: 4 de 18.
+- Com o elenco do teste, uns 5 a 7% mais fraco: 12 de 18 na praça A jogando bem; mais ou menos (uma regra antes da última), 0 de 16 na praça A e 5 de 16 na rua A. Diferença pequena de elenco pesa muito.
+- Estádio e arredores: na mesma faixa de antes (4 brigas por cena).
+- Não foi visto dentro de um dia de jogo completo.
+
+### A bomba com dois círculos (22/12/2026)
+
+O dono: "A bomba deve dar bastante dano mesmo, retorne com isso, mas pode ter dois diâmetros de dano dentro dela sendo que o diâmetro central da mais dano". Substitui a divisão por cabeça ("os quatro mais perto") da seção anterior. Vale em toda briga e para os dois lados.
+
+- **O miolo** (`MIOLO_BOMBA`, 46 px, 3,5 m de raio): de 95 de dano no centro a 74 na borda, de uns 160 a 230 de vida; tonto por 1,1 s e jogado longe. Era 58 no centro.
+- **O círculo de fora** (até `RAIO_BOMBA`, 92 px, 7 m): de 34 a 22 de dano, tonto por 0,6 s. Na briga em bloco, quem está nele segue no lugar.
+- **O desenho**: os dois círculos aparecem na mira e na bomba acesa no chão.
+- **A mira estava enterrada** na praça e na calçada, que são mais altas que a rua: só o arco aparecia. Agora ela fica por cima do piso (`pisoEm`).
+- **O rival mira pior na briga em bloco** (erro de 62 px, era 34): com o miolo forte, ele acertava o meio do bonde quase sempre. O dano dele é o mesmo do nosso. "Bomba puxa bomba" continua.
+
+**Medido** (20 contra 20, forças iguais): cada bomba tira do bonde o equivalente a 1,2 a 2 pessoas, contra 0,6 na versão anterior. Mais ou menos: 38 de 90 (42%), igual a antes. Bem: 17 de 18 na praça A. Parado: 3 de 18 na rua A.
+
+### A polícia mais cedo (22/12/2026)
+
+O dono, avisado de que ela chegava quando um lado já corria: "Pode incluir a correção das folhas e a polícia mais cedo". A chamada sai com 16 s de soco (eram 22) e a viatura leva de 10 a 16 s (eram 15 a 21). O gatilho dos feridos não mudou.
+
+**Medido** (forças iguais, jogando mais ou menos): ela chega entre 36 e 43 s (era perto de 50) e separa 22 de 29 brigas (praças A e B, rua B e pista). Placar: 27 vitórias em 54. Jogando bem, 18 de 18 na praça A. A correção das folhas (`tufosDeFolha`) veio do ramo das camisas.
+
+### As formas de dar o bote e o ataque ao ônibus (23/12/2026)
+
+O dono pediu para planejar a forma do bote e, das nove propostas, escolheu "1, 2, 3, 4, 6, 9": "Planejaria somente a forma e o sinal, a divisão é sempre meio a meio". Não escolhidas: isca, fechar a saída, bate e volta. Vale quando a briga é nossa, na rua, na praça, na pista e no caminho do estádio. Não vale no estádio, nos arredores, no bar, na sede nem quando somos atacados. O rival não usa as formas.
+
+- **Todo mundo de uma vez**: como era.
+- **Duas pontas**: metade nasce do outro lado do rival e vem correndo, na hora certa pra chegar junto. Ele se fecha, se divide, não pode recuar, e quem é pego pelas costas trava uns 2 s. Pede 10 no bonde.
+- **Tocaia**: metade escondida perto de onde o choque acontece; entra no sinal. Pede 10.
+- **Esquina**: o bonde inteiro escondido, e o rival vem andando sem saber. Há 20% de chance de alguém avisar (6% com olheiro pago no dia).
+- **Pegar a rabeira**: deixa passar e pega os últimos; a frente deles volta em 2 a 3 s.
+- **Bomba primeiro**: uma bomba e depois avança; eles jogam uma de volta e a polícia é chamada 9 s antes (era até duas, sem resposta: ver "equilibradas", no fim).
+- **O sinal**: "Eu mando" (botão AGORA, tecla G; Pra cima também solta, menos na tocaia) ou "Sozinho, na hora boa". Demorar demais solta o bonde sem surpresa.
+- **Onde se escolhe**: no plano do ataque ou numa tela antes da briga, com a cena parada. O que o lugar não deixa (sem esquina, por exemplo) aparece apagado.
+- **A câmera na espera**: sobe e mostra o bonde escondido e quem vem (colava na parede da esquina); no sinal, desce de volta.
+- **Pra ninguém ficar esperando**: com a esquina longe, o rival já começa a uns 8 s dela.
+
+**O ataque ao ônibus.** "Refaça o layout da briga em emboscada também, com os membros atacando descendo de duas saídas do (ou dos, a depender da quantidade) ônibus e os rivais jogando pedra logo inicialmente".
+
+- Um ônibus até 45 pessoas, dois acima disso; duas saídas em cada um. Vale na foto, no 3D e na estrada da viagem. Na foto, o segundo é recortado do próprio ônibus dela (`copias`).
+- O bonde sai um por porta, uns 6 a 7 s ao todo, os mais fortes antes, e firma num bloco. Pra cima solta quem já desceu.
+- Eles param a uns 310 px e tacam até 42 pedras, metade no ônibus e metade na gente. Cada uma tira 15 de vida (a comum tira 22). Depois avançam, numa turma só (regra de 22/08/2026).
+- Quem desceu briga 15 s de sangue quente: bate 15% mais e sente 25% menos.
+- A dupla da PM saiu do meio de quem ataca: acabava com a emboscada aos 3 s.
+- Na briga jogada, a descida é dentro da cena; na simulada, continua na estrada.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos, sinal sozinho, 7 cenas): junto 27 de 49 (55%), duas pontas 19 de 49 (38%), tocaia 25 de 49 (51%), esquina 20 de 42 (47%), rabeira 19 de 28 (67%), bomba 33 de 49 (67%). Emboscada: estrada 24 de 40 e posto 10 de 31, com 20 de cada lado; em maior número eles ganham quase sempre (36 contra 50 no posto: 0 de 9, medido antes do último ajuste do lugar). As amostras são pequenas: 10 pontos de diferença podem ser sorte.
+
+### A PM chega de dois em dois (23/12/2026)
+
+O dono: "A mecânica da polícia deve ser menos robotizada chegando dois policiais por vez, de alguma borda do mapa, arremessando bomba pra controlar". Vale nas cenas dos três comandos em que a PM aparta (rua, praça, pista, bar e estádio); nos arredores e na estrada segue como era.
+
+- **As duplas** (`DUPLA`, `passoDuplas`): de três a seis. Cada uma entra correndo por uma borda, nunca duas seguidas pela mesma (se houver mais de uma), com 1,6 a 4,4 s entre elas. A primeira vem por uma das duas bordas mais perto. No estádio só há uma entrada, e todas vêm por ela.
+- **A bomba**: a dupla para a 12 a 18 m da briga, um dos dois arremessa o efeito moral no bolo (ou, já separados, na frente de quem está mais em cima da linha), e aí os dois vão pro meio. Os lados só começam a se afastar quando a primeira bomba estoura; antes se afastavam assim que a viatura aparecia, com a PM ainda longe.
+- **No meio**: não é mais um cordão reto. As duplas ficam desalinhadas, mexem um pouco, e cada PM olha para um lado; na dispersão, cada dupla leva um bonde. Bastam dois efeitos morais da dispersão para fechar (eram três), porque a chegada já jogou os dela.
+- **A chamada** sai 6 s antes, para a bomba cair na hora em que a viatura chegava. Com um lado já correndo, ninguém mais entra.
+- **A viatura** não aparece mais nessas cenas (brotava parada na boca da rua): ouve-se a sirene. Onde ela vem rodando pela rua, continua.
+- **O corpo**: o PM arma o braço e joga (era o gesto do cassetete), e o estouro tem um clarão.
+
+**Medido** (20 contra 20, forças iguais, praças A e B, rua B e pista, o mesmo jogador simulado nas duas versões): a PM separa 41 de 64 brigas (era 45 de 108) e o jogador ganha 26 de 64 (era 31 de 108; este simulado joga pior que o da seção anterior). A rua B é onde ela menos separa: 5 de 16. A primeira dupla entra perto dos 33 s e a separação começa perto dos 38 s. Não foi visto dentro de um dia de jogo completo.
+
+### O bote e a PM em duplas, juntos (23/12/2026)
+
+O dono: "Junte agora". O ramo da luta recebeu a PM que chega de dois em dois; nenhuma regra mudou na junção.
+
+**Medido de novo** (20 contra 20, forças iguais, ruas A, B e C e praças A e B, sinal sozinho): junto 20 de 45 (44%), duas pontas 18 de 45 (40%), tocaia 25 de 45 (55%), esquina 27 de 45 (60%), rabeira 18 de 34 (52%), bomba 31 de 45 (68%). A PM chega entre 32 e 40 s e começa a separar entre 36 e 44 s, em perto de 60% das brigas; nas outras, um lado correu ou a briga acabou antes. Emboscada no posto: 6 de 23.
+
+### A emboscada no posto, aliviada (23/12/2026)
+
+O dono: "Alivie". Só no posto, quem desceu do ônibus sente metade da pancada nos 15 s de sangue quente (`D.sangue: 0.5`; era e segue 0,75 na estrada). Pedra, bomba e o resto não mudaram.
+
+**Medido** (20 contra 20, forças iguais, jogando mais ou menos): 58 de 136 (43%) em 20 elencos sorteados (e 27 de 52 na conferência final, na foto e no 3D), contra 32 de 103 (31%) do valor antigo em 14. O elenco pesa muito: uma página só, com um elenco, deu de 0 a 43%. Medir sempre com vários.
+
+## A lista de defeitos da briga, corrigida (dono, 23/12/2026)
+
+O dono: "Teste todas as possibilidades em todas as cenas e me aponte o que não está perfeito" e, com a lista na mão, "Pode ir corrigindo tudo".
+
+### O resultado e as regras
+
+- **Empate é empate**: a PM separou sem ninguém por cima (`J.acabou.empatou`), o relatório diz EMPATE e a moral e o prestígio não mexem; a relação entre as torcidas continua pagando a briga. O retrospecto não conta vitória nem derrota. Antes o desempate por caídos dava "derrota" a quem tinha um a mais no chão. Na defesa da casa, empatar é segurar a casa, sem o prêmio de quem venceu.
+- **SEGURA não trava**: quem espera por ser menor espera 14 s (`ESPERA_DURA`); se a gente continua em SEGURA, ele cansa e vem.
+- **A noite não fica presa** (`conferirNoitePresa`): dois minutos sem ninguém se encostar nem cair, e a polícia manda todo mundo embora, empatado.
+- **BATER e CHAMAR pesam mais** (`MAO`, `CHAMADO`): o golpe do botão vale o dobro; derrubar um rival com ele levanta o bonde em volta por 4,5 s; quem atende ao CHAMAR bate 35% mais e leva 18% menos por 7 s. O rival continua com o chamado de antes.
+- **O teto do prestígio** nos textos é ±20, o que o tamanho da briga já dava (diziam ±10).
+- **O ataque marcado que não abre** no mesmo trecho do dia em que a gente é atacado é a régua de 08/09/2026 (um acontecimento por fase, o sofrido na frente). Não mudou.
+
+**Medido** (20 contra 20, forças iguais de verdade, 24 brigas cada): parado ganha 4, batendo 8, batendo e chamando 12. O "bonde grande perde mais" da lista era do teste: o rival sorteado era uns 20% mais forte que o nosso.
+
+### Os lugares
+
+- **Os arredores em 3D** brigam na avenida (`pista`) enquanto o estádio não tem os arredores dele em 3D (`palcoDe`, `semEstadio`); o relatório e a relação com o clube continuam sendo dos arredores. Quem já tem os arredores do Blender usa os dele.
+- **A reunião na praça em 3D** (`pracaDaReuniao`): a praça do Blender com a zona atacada em roda no meio.
+- **O estádio e a hora do jogo atacado**: a investida num jogo da praça abria no estádio do nosso próximo jogo. E o relógio da cena (`J.horaIni`) é o do ponto do dia, com a luz junto; era sempre 18h.
+- **As cenas feitas da foto** (`montarCenario`: bairro, treta, emboscada): quatro fileiras de casas em volta (era chão preto), o grão no asfalto, nove fachadas com pichações diferentes, a parede e o telhado que abrem entre a câmera e o bonde (`paredeQueAbre`), e o posto com cobertura, bombas e totem.
+- **A câmera** vai para quem ficou quando o nosso bonde inteiro saiu ou caiu.
+- **A briga espera o cenário** (`carregando`, no máximo 12 s) com "Montando a cena…" na tela.
+
+### O corpo e a tela
+
+- **Ninguém pula na tela**: quem fica preso na parede ou na grade sai andando, e o policial que empaca dá a volta (`voltaDaPM`) em vez de aparecer no posto.
+- **Uma quebra rara** corrigida: a onda que apagava e voltava no mesmo quarto de segundo parava a simulação (`passoDaOnda`).
+- **O celular deitado**: a cena ocupa a tela toda e os botões ficam por cima, nos cantos (a bola na esquerda). O celular grande deitado também entra nisso.
+- **O computador**: o pad do celular não sobe mais (os quadrados brancos), e a barra de comandos cabe na tela baixa.
+- **O placar** põe a gente primeiro, como na barra NÓS e ELES. O cartão do ataque conta o estoque de bombas, que é o que a cena leva. A dica da bomba diz a tecla certa.
+
+**Continua em 2D**, por não ter cenário 3D: bar, subsede, CT, casa de piscina, sede, festa, assalto e o estádio por dentro.
+
+### Os dois ramos juntos (23/12/2026)
+
+O dono: "pode juntar os dois ramos". As formas de bote e a emboscada da sessão da luta entraram no ramo das camisas com as correções desta lista; as regras dos dois lados ficaram como estavam. Só a tela mudou:
+
+- **O celular deitado**: as seis formas cabem juntas na escolha, e o AGORA! fica em cima do CHAMAR, perto do polegar.
+- **A espera do bote** (`espreitar`): a câmera desce a mira, porque o bonde escondido ficava atrás da barra de botões.
+
+**Medido junto** (20 contra 20, forças iguais, batendo e com uma bomba, ruas A e C e praças A e C, sinal sozinho; vitórias, com os empates à parte): junto 10 de 30 (5 empates), duas pontas 6 de 24 (8), tocaia 10 de 24 (9), esquina 16 de 24 (5), rabeira 12 de 18 (4), bomba 21 de 24 (3). A bomba primeiro estava forte demais e as duas pontas, fracas (ver abaixo).
+
+### A bomba primeiro e as duas pontas, equilibradas (23/12/2026)
+
+O dono: "Equilibrar as duas". As outras quatro formas não mudaram.
+
+- **Bomba primeiro** (`ABRE`, `bombaDeVolta`): abre com **uma** bomba (eram duas), de pavio 1,05 s (era 0,45, ninguém tinha tempo de correr); eles jogam **uma de volta** meio segundo depois, se tiverem estoque; a polícia é chamada 9 s antes (eram 5). O que desequilibrava era a bomba sem resposta: tirava 21% da vida deles antes do primeiro soco.
+- **Duas pontas** (`SUSTO.pontas`, `DIVIDIDO`): o susto pelas costas pega o bonde quase inteiro (300 px, eram 190) e dura uns 3 s (eram 2); quem chegou por trás fica 8 s com mais força (eram 5); e quem apanha dos dois lados bate 20% mais fraco até as metades se juntarem.
+
+**Medido** (20 contra 20, forças iguais, batendo e com uma bomba no botão, seis cenas de rua e praça e a pista, sinal sozinho; vitória / empate / derrota):
+
+| Forma | Antes | Depois |
+|---|---|---|
+| Bomba primeiro | 24 / 2 / 2 | 19 / 11 / 5 |
+| Duas pontas | 5 / 9 / 14 | 29 / 22 / 12 |
+| Todo mundo de uma vez | 9 / 9 / 10 | 26 / 10 / 19 (não mudou: é o sorteio do elenco) |
+| Esquina | — | 19 / 8 / 3 |
+| Rabeira | — | 15 / 4 / 1 |
+| Tocaia | — | 17 / 9 / 9 |
+
+Com bonde pequeno dividir continua ruim: 10 contra 10, duas pontas 17 de 42 e junto 25 de 42. Com 12 contra 20 nenhuma das duas ganhou (0 de 21 cada).
+
+## As cenas refeitas no Blender, uma por uma: o bar (dono, 23/12/2026)
+
+O dono: refazer as cenas em 3D "aproveitando cenas que já existiam na antiga cidade 3d como bar, loja, subsede e etc.", "cena por cena". A ordem: bar, subsede, sede, lojas do assalto, posto e estrada, beco/galpão/campo. Do bar estava pronta **só a variação A**; a B e a C esperam o ok dele.
+
+- **De onde veio** (`ferramentas/blender/bar.py`): do bar da torcida da cidade 3D (`casas3d.js`: a esquina, o xadrez, o balcão em L, a varanda, as portas de enrolar, o apartamento em cima) e da foto da cena antiga (banheiros, freezers, TV, mesas de madeira). A sinuca, a cozinha e o depósito são novos.
+- **O teto some**: tudo que fica por cima do salão usa o material `teto_*`. A 7 m do prédio (`dentro`, na ficha) ele some; a 10 m volta. No modo leve o teto é um lote à parte (`juntar`).
+- **A cor é da dona do bar**: os materiais `torcida1` e `torcida2` levam as cores dela. Preto e branco puros são puxados pro meio, pra parede não virar buraco nem estourar.
+- **O nosso bar atacado** (`nossaCasa`): a cena antiga punha o rival sentado dentro do nosso bar e a gente vindo da rua. Agora os lados trocam, e todos já começam acordados.
+- **O ataque à sede** usava a foto do bar e segue nela até a sede ser refeita.
+- **Atrás do balcão, na cozinha e nos banheiros não se anda** (quem nascia ali ficava rodando).
+
+**Medido** (20 contra 20 e 40 contra 40, vários elencos, só "pra cima"): em 28 brigas por cena, quem ataca venceu 1 na rua A, 0 no bar antigo e 2 no bar novo. A cena não muda a balança; esse jeito de testar, sem jogador, é que perde quase sempre. No modo leve, um quadro custa 69 ms, o mesmo da rua A. Pra ver: `teste_briga.html?cena3d=bar-a`, e com `&nosso=1` o nosso bar atacado.
+
+### A cara de torcida: os panos (dono, 23/12/2026)
+
+O dono: "Deixe com mais cara de torcida. Faça o pano de faixa e bandeira pra preencher nos ambientes da torcida".
+
+- **As peças** (`ferramentas/blender/panos.py`), pra usar em todo ambiente de torcida (bar, subsede, sede): a faixa com dobra, a bandeira na parede e no bambu, a camisa pregada, o cordão de bandeirinha, o escudo e o nome pintados, o surdo, os bambus e a prateleira de troféu.
+- **De quem são**: da torcida dona do lugar. O jogo pinta a folha na hora (`panos3d.js`) com as faixas de verdade dela (`img/faixas`), as cores, o escudo e o nome. Torcida sem faixa de verdade ganha a gerada. No nosso bar, os nossos.
+- **O custo**: uma folha de 1024 pontos e um material pra tudo. No modo leve, 73 ms por quadro no bar contra 65 ms na rua A.
+- **O verso**: a faixa solta no ar tem outra nas costas; sem ela, por dentro do bar o nome saía ao contrário.
+- **A câmera dentro do salão** (`dentroDe`): com o líder encostado na parede ela colava nela e a tela ficava preta. Lá dentro ela sobe e olha de cima.
+- Pra ver com outra torcida: `teste_briga.html?cena3d=bar-3&eles=Cearamor`.
+
+### O nível é o tamanho; a parede e o piso são da torcida (dono, 23/12/2026)
+
+O dono: "Prefiro que a cor do piso mude de acordo com a cor da torcida"; "As paredes também ficam com a cor primária da torcida e podem ter variação de desenho na parede igual construímos as camisas"; "Os bares tem nível, isso quer dizer tamanhos diferentes"; e, da variação A: "deve ser o level 3 com palquinho dentro dele".
+
+- **Três bares no lugar da variação A** (`bar.py -- 1|2|3`, cenas `bar-1`, `bar-2`, `bar-3`): o boteco térreo de uma porta (salão de 10 × 8,6 m); o bar de duas portas com cozinha e terraço (13 × 10 m); o bar grande de sobrado, com o **palquinho** da bateria no fundo do salão (15 × 11,8 m). São também as três variações da cena.
+- **Qual abre** (`nivelDoBar`, briga3d.js): o nível do bar mais visado da dona, o mesmo que sai quebrado e saqueado no fim (`barMaisVisado`). Vale pro bar deles e pro nosso.
+- **A parede** (`paredes3d.js`): fundo na cor da torcida e o desenho da camisa dela. Por fora, o modelo que ela veste; por dentro, o de outra peça da coleção. São 11 desenhos (faixas, fita, listras em pé, listrada, tarja, pala, cruz, camuflagem, pincelada, escudo repetido, mascote); a tabela `DESENHO` diz o que cada modelo de camisa vira. Torcida com `listras` na camisa (TUF) tem as duas listras na parede.
+- **Branco na frente do cadastro** (`coresDaCasa`): 23 das 43 torcidas com camisa de foto começam pelo branco. Quando há uma cor viva, ela vai pra parede e o branco vai pro desenho (Mancha Verde: verde). A de branco e preto fica branca. O dono aprovou ("Aprovo", 23/12/2026).
+- **O piso** (`tintaDoPiso`): a cor mais escura numa pedra e a mais clara na outra, as duas mais calmas que a parede, pro boneco não sumir.
+- **A camisa salpicada virou pincelada**: o respingo vermelho parecia sangue.
+- **Medido no modo leve**: 66 a 87 ms por quadro nos bares, 65 a 77 nas ruas. 48 brigas (20 × 20 e 40 × 40, atacando e defendendo, nos três) sem erro e sem ninguém preso.
+
+## As cenas refeitas no Blender: a subsede (dono, 23/12/2026)
+
+Segunda da ordem, depois de o dono aprovar o bar ("Aprovo").
+
+- **De onde veio** (`ferramentas/blender/subsede.py`): da subsede da cidade 3D (`subsedeTorcida`: o pátio coberto, o telhado de metal nas treliças, o barzinho embutido, o nome na platibanda) e da foto da cena (o balcão em L no fundo, o telão, as mesas nas paredes). Fica no meio do quarteirão, com um beco do lado; o bar é na esquina.
+- **O nível é o tamanho**, como no bar, e são as três variações: a casa de uma porta (11 × 13 m); a de duas portas, com a porta do beco, a sinuca e a sala do material (15 × 17 m); o galpão com palco e a frente de sobrado (21 × 20 m). Abre a do nível da filial daquela cidade (`nivelDaSubsede`).
+- **O letreiro** diz SUBSEDE e a cidade: é um pedaço novo (`lugar`) da folha dos panos. A faixa da cena segue sendo a da subsede, e só aparece se ela ainda tem a dela.
+- **O piso** é liso e claro, com a moldura e as linhas na cor escura da torcida e o escudo no meio.
+- **A briga era 10 a 0 e ninguém tinha visto.** A cena da foto espalhava os defensores em grupinhos, e na briga em bloco cada um atacava por conta própria. Vinte contra vinte, quem atacava caía 10,8 e derrubava 0,3. Agora é um bloco só: perto de 6 a 2, como no bar. Saiu também o esconderijo da faixa no barzinho, que desligava a briga em bloco. Nas outras cenas com `espalharBonde`, se o placar parecer torto, olhar isto primeiro.
+- **Medido no modo leve**: 77 a 83 ms por quadro, contra 74 na rua A. 62 brigas (8, 20 e 40 de cada lado, atacando e defendendo) sem erro.
+- **`interior.py`** guarda o que o bar e a subsede têm em comum (a parede com vão, o teto que some, a ficha). O bar refeito em cima dele saiu idêntico. A sede usa o mesmo.
+- Pra ver: `teste_briga.html?cena3d=subsede-3&eles=Bamor` (`&nosso=1`: a nossa atacada).
+
+## As cenas refeitas no Blender: a sede (dono, 23/12/2026)
+
+O dono, com a subsede pronta: "Pode ir fazendo as demais coisas". E sobre a sede: "Pegue os modelos das sedes que existem no jogo que tinha o mapa 3d".
+
+- **O prédio é o do mapa** (`sede3d.js`): as salas, as portas, os móveis, os armários, a escada e o segundo andar do nível 5, no tamanho do mapa (12,9 m de frente no nível 1, 30,6 m no 5). `sedes_do_mapa.js` tira os modelos e `sede.py` os monta na rua do Blender. O nível 6 usa o prédio do 5.
+- **O que mudou foi o acabamento**: texturas de foto, a parede com o desenho da camisa (o muro do pátio era de bloco cinza), o piso do pátio na cor da torcida com o escudo, e os panos (faixa, bandeira, camisa, nome) no lugar dos desenhos antigos.
+- **O ataque à sede** abria na foto do bar. Agora abre na sede, no nível da dona (`nivelDaSede`), e vale também quando a atacada é a nossa. As salas de porta com nome ficam fechadas; briga-se no pátio, no bar da sede e na rua.
+- **A reunião da diretoria** abre no pátio do mesmo prédio (`cenaDaReuniao`), com as cadeiras no maior vão sem móvel. A foto da sede fica de reserva.
+- **A invasão** já era nesse prédio e não mudou.
+- **Medido**: 42 brigas nos cinco níveis (20 e 40 de cada lado, atacando e defendendo), sem erro.
+- Pra ver: `teste_briga.html?cena3d=sede3d-5&eles=Independente`.
+
+## As cenas refeitas no Blender: as tretas, as emboscadas e as lojas do assalto (dono, 23/12/2026)
+
+Seguem a ordem "Pode ir fazendo as demais coisas" e a regra de três variações por cena. A foto antiga foi só inspiração.
+
+**Treta marcada e emboscada** (`tretas.py`, com o ônibus, o caminhão, o contêiner e a bomba em `pesadas.py`):
+
+| Cena | a | b | c |
+| --- | --- | --- | --- |
+| Beco | entre casas, com o rego no meio | a favela, o beco em cotovelo | abre num largo de terra |
+| Galpão | contêineres, areia, caminhão | o galpão aberto, de pilares | o ferro-velho |
+| Campo de terra | murado, com o muro caído | alambrado, arquibancada e bar | o terreno baldio |
+| Posto | cobertura e conveniência | o posto de caminhão | o posto desativado |
+| Estrada | entre muros de galpão | a rodovia no mato | a pista da favela, com passarela |
+
+- **As regras da briga não mudaram**: o gatilho, a saída, a descida pelas duas portas e os textos são os da cena de antes.
+- **O ônibus tem a faixa e a cor de quem vem na caravana.** Com mais de 45 pessoas, abre também o segundo ônibus, que já está na cena (`saidas2`).
+- **O bairro em volta** media a cena pelo asfalto, e no campo as casas caíam em cima do gramado. Agora mede por todo o chão.
+- **A textura em listra**: cena sem árvore saía do Blender com a direção das faces zerada. Corrigido em `base.py`.
+
+**As lojas do assalto** (`lojas.py`): roupas, mercadinho, posto, supermercado, joalheria e banco, três variações de cada. O assalto continua visto de cima, porque o jogador precisa ver o cone do olhar inteiro; do Blender saem a foto e a máscara. A planta é a mesma nas três variações, porque os pontos do assalto são em pixel; mudam o bairro, as cores, o piso e a mercadoria. A operação sorteia uma variação e fica com ela. A máscara agora sai dos móveis: na antiga, os caixas do supermercado e o balcão da joalheria caíam longe do chão livre.
+
+**Medido** (o jogador sem dar ordem, modo leve): 20 contra 20, a treta no beco e no campo deu o mesmo que a `rua-a` (0 vitórias em 4 em cada). 
+
+**O posto, medido direito** (20 contra 20, forças iguais, 48 elencos, jogando mais ou menos: bate, chama e joga bomba): o posto novo dá 66 vitórias em 144 (46%; a 25, b 21 e c 20 em 48) e a foto antiga, nos mesmos elencos, 26 em 48 (54%). O alvo do "Alivie" era 43%. Só no "pra cima", sem chamar nem jogar bomba, 10 em 45 no posto e 2 em 39 na estrada. Nada mudou na regra (`sangue: 0.5` continua).
+
+Cuidado ao medir: `J.acabou.venceu` é do ponto de vista do MANDANTE. Na emboscada a gente é visitante, e a primeira medição (9 em 12 "nossas") estava invertida: eram vitórias deles. O dono chegou a pedir pra endurecer o posto por causa dela.
+
+O quadro sem placa de vídeo levou 77 a 82 ms nas cenas novas, contra 93 na `rua-a`.
+
+Pra ver: `teste_briga.html?cena3d=treta-campo-b` (ou `emb-posto-a`, `emb-onibus-c`…).
+
+## As cenas novas junto com as correções da briga (dono, 23/12/2026)
+
+O dono: "Juntar as cenas novas". O ramo da luta inteiro (bar, subsede, sede, tretas, emboscadas e lojas do assalto) entrou no ramo das camisas. Nenhuma regra mudou; só a documentação chocava.
+
+**Conferido depois de juntar:**
+
+- **As 26 cenas de briga novas**, com 6, 20 e 40 de cada lado, em PRA CIMA e em SEGURA: 104 brigas, sem erro, sem trava, sem ninguém pulando na tela nem fora do chão. As antigas (ruas, praças, bairro, pista, estádio, CT, casa de piscina) também.
+- **As 18 lojas**: de onde o bonde entra dá para chegar a todos os pontos (saque, alarme, porta, gravador, fundos). Sete abertas na tela pelo caminho do jogo.
+- **Qual cena abre**: o bar, a subsede e a sede saem no nível da dona; a treta e a emboscada sorteiam entre as três variações; a nossa atacada também abre (`-nosso`).
+- **O celular** em pé e deitado, o empate, o ataque em jogo da praça e as formas de bote continuam certos.
+- **Os arredores com 200 s sem contato** no teste não são defeito: é a noite de paz, que só vira briga se alguém mandar.
+
+Duas pontas, medida de novo com as cenas novas: 28 vitórias, 29 empates e 13 derrotas em 70.
+
+**Continua em 2D:** CT, casa de piscina, festa e estádio por dentro; o assalto é visto de cima, sobre a foto do cenário 3D.
+
+### A estrada medida e a joalheria e o banco diferenciados (dono, 28/12/2026)
+
+O dono: "pode mexer os dois pontos em aberto".
+
+**A emboscada na estrada não mudou.** A suspeita de que era dura demais não se confirmou: 20 contra 20, forças iguais, 54 elencos, jogando mais ou menos (bate, chama, joga bomba), a gente vence 91 de 162 (56%; a 33, b 34 e c 24 em 54), contra 30 em 54 (55%) no posto A nos mesmos elencos. Os 2 em 39 de antes eram só com "pra cima", sem chamar nem jogar bomba: quem não comanda perde, e isso fica. A pista da favela (c) é a mais dura das três.
+
+**A joalheria e o banco** (`ESTILO` em `lojas.py`): cada versão é outra loja. Os móveis ficam nos mesmos retângulos, porque os baixos contam no olhar de quem vigia; a máscara não mudou.
+
+| Loja | a | b | c |
+| --- | --- | --- | --- |
+| Joalheria | antiga: tábua, vinho, passadeira vermelha | de shopping: xadrez claro, branco e turquesa, tapete redondo | "compro ouro" do bairro: amarela e verde, piso de barro, grade no balcão e balança |
+| Banco | antigo: mármore bege, azul, cadeiras em fila | novo: cinza-escuro e laranja, sofás | do bairro: piso xadrez verde, bancos de madeira |
+
+O toldo e a calçada também mudam de uma versão pra outra.

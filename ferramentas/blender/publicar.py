@@ -54,6 +54,9 @@ for js in sorted(pasta.glob('*.json')):
     d = json.loads(js.read_text())
     nome = js.stem                                      # rua_a
     glb = js.with_suffix('.glb'); png = js.with_suffix('.png')
+    if d.get('so_foto') and png.exists():               # (a loja do assalto: só a foto de cima e a máscara)
+        Image.open(png).convert('RGB').point(lambda v: round(255 * (v / 255) ** 0.82)).save(destino_img / (nome + '.webp'), 'WEBP', quality=84, method=6)      # (clareia a rua sem estourar o piso)
+        d['imagem'] = 'img/cenas/%s.webp' % nome; fichas[d['id']] = d; print(d['id'], 'só a foto'); continue
     dono = d.pop('modelo_de', None)                     # (a mesma cena com outros pontos: o modelo e a foto são os da dona)
     if dono:
         d['imagem'] = 'img/cenas/%s.webp' % dono; d['modelo'] = 'cena3d_%s.js' % dono; fichas[d['id']] = d; print(d['id'], 'usa o modelo de', dono); continue

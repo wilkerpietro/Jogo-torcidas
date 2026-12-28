@@ -628,8 +628,10 @@ export function criarDia3d(api, vida, g = {}) {
     soltarEspera();
   }
   /* A EMBOSCADA NA ESTRADA, DEPOIS DO RECADO: quem desce (antes da cena ou do duelo simulado) */
-  function antesDaBriga(ev, abrirCena) {
+  function antesDaBriga(ev, abrirCena, simulada) {
     const R = D && D.estrada;
+    /* (na briga jogada a descida é dentro da cena, debaixo de pedra) */
+    if (!simulada) { abrirCena(); return; }
     if (!R || !D.viagem || !D.viagem.emb || ev !== D.viagem.emb.ev || !R.naParada) { abrirCena(); return; }
     const r = TO.tela && TO.tela.resumoDaLinha ? TO.tela.resumoDaLinha() : null;
     status(`A ${D.e.torcida.nome} desce do ônibus.`);

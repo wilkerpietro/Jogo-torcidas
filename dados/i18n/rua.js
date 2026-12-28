@@ -93,6 +93,8 @@ TO.i18n.registrar({
   'A RODA DELES SEGUROU A ESQUINA': {es:'SU RONDA AGUANTÓ LA ESQUINA', en:'THEIR CREW HELD THE CORNER'},
   'A NOSSA RODA FICOU DE PÉ': {es:'NUESTRA RONDA SIGUIÓ EN PIE', en:'OUR CREW HELD THE CORNER'},
   'CORRERAM COM A NOSSA RODA': {es:'CORRIERON A NUESTRA RONDA', en:'THEY RAN OUR CREW OFF'},
+  '{a} contra {b}, na rua': {es:'{a} contra {b}, en la calle', en:'{a} against {b}, on the street'},
+  'Montando a cena…': {es:'Montando la escena…', en:'Setting the scene…'},
   '{a} contra {b}, em {bairro}': {es:'{a} contra {b}, en {bairro}', en:'{a} against {b}, in {bairro}'},
   'A gente já panfletou em {bairro} hoje.': {es:'Ya volanteamos en {bairro} hoy.', en:'We already flyered in {bairro} today.'},
   'Panfletagem em {bairro}: {n} novato entrou.': {es:'Volanteo en {bairro}: entró {n} novato.', en:'Flyering in {bairro}: {n} rookie joined.'},

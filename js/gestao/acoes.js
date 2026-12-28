@@ -257,7 +257,7 @@ TO.acoes = (function(){
     const dRel = deles.torcida ? TO.relacoes.hostilidade(E, deles.torcida, REL().briga) : 0;
     /* o prestígio DELES também se move com a briga (decisão do dono) */
     const dpDeles = deles.torcida
-      ? TO.relacoes.mover(E, deles.torcida, 'prestigio', ganhamos ? -0.4 : 0.4)
+      ? TO.relacoes.mover(E, deles.torcida, 'prestigio', res && res.empatou ? 0 : ganhamos ? -0.4 : 0.4)
       : 0;
     const membros = (res && res.membros) || [];
     const outro = ((res && res.nossoLado) || 'mandante') === 'mandante'
@@ -281,7 +281,7 @@ TO.acoes = (function(){
     const cidade = typeof enc.foraDeCasa === 'string' ? enc.foraDeCasa
                  : enc.foraDeCasa ? ((E.proximoJogo || {}).mapaAdv || null) : null;
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: deles.torcida, ganhamos, atacamos: !enc.sofrido,
+      torcidaId: deles.torcida, ganhamos, empatou: !!(res && res.empatou), atacamos: !enc.sofrido,
       local:{cena: enc.local || '', bairro: enc.bairro || '', cidade},
       /* a escolta desce com o aliado junto: o carimbo vai pro jornal
          montar a manchete de apoio (pedido do dono, 31/08/2026) */
@@ -412,7 +412,7 @@ TO.acoes = (function(){
     const ganhou = res.ganhamos !== undefined ? !!res.ganhamos : !!res.venceu;
     const antesR = R.nivel(E, alvo.torcidaId);
     R.hostilidade(E, alvo.torcidaId, alvo.panfleto || alvo.contraNos ? REL().panfleto : REL().brigaLivre);
-    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : 0.2);
+    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', res.empatou ? 0 : ganhou ? -0.2 : 0.2);
     if(D && alvo.panfleto && ganhou && D.marcarPanfletoDesfeito) D.marcarPanfletoDesfeito(E, alvo.torcidaId, E.torcida.id, alvo.bid);
     if(D && alvo.contraNos){
       alvo.contraNos.resolvido = true;
@@ -430,7 +430,7 @@ TO.acoes = (function(){
     ].filter(x=>x.delta);
     const cena = alvo.panfleto || alvo.contraNos ? 'panfleto' : alvo.roda || alvo.contraRoda ? 'roda' : 'rua-livre';
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: alvo.nosAtacamos !== false,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: alvo.nosAtacamos !== false,
       local:{cena, bairro: alvo.bairro || '', cidade: alvo.cidade || E.torcida.mapa},
       a: {torcidaId:E.torcida.id, nome:E.torcida.nome, n:alvo.nossos || 0,
           caidos: membros.filter(m=>!m.preso && m.caido).length,
@@ -440,7 +440,7 @@ TO.acoes = (function(){
           presos: (res && (outro==='mandante' ? res.presosMandante : res.presosVisitante)) || 0,
           venceu:!ganhou},
       efeitos});
-    const titulo = alvo.contraNos
+    const titulo = res.empatou ? _t('A PM SEPAROU A BRIGA') : alvo.contraNos
       ? (ganhou ? _t('A PANFLETAGEM FICOU DE PÉ') : _t('DESFIZERAM A NOSSA PANFLETAGEM'))
       : alvo.contraRoda
         ? (ganhou ? _t('A NOSSA RODA FICOU DE PÉ') : _t('CORRERAM COM A NOSSA RODA'))
@@ -450,7 +450,8 @@ TO.acoes = (function(){
         ? (ganhou ? _t('A PANFLETAGEM DELES ACABOU') : _t('A PANFLETAGEM DELES FICOU'))
         : (ganhou ? _t('A RUA FICOU NOSSA') : _t('CORRERAM COM A GENTE NA RUA'));
     return {ganhou, dinheiro:0, efeitos, titulo,
-            linhas:[_t('{a} contra {b}, em {bairro}', {a:alvo.nossos || 0, b:alvo.deles || 0, bairro:alvo.bairro || _t('na rua')})]};
+            linhas:[alvo.bairro ? _t('{a} contra {b}, em {bairro}', {a:alvo.nossos || 0, b:alvo.deles || 0, bairro:alvo.bairro})
+                                 : _t('{a} contra {b}, na rua', {a:alvo.nossos || 0, b:alvo.deles || 0})]};
   }
 
   /* A PANFLETAGEM DO PRESIDENTE (a rua livre, 07/10/2026): o presidente e
@@ -506,7 +507,7 @@ TO.acoes = (function(){
     const ganhou = res.ganhamos !== undefined ? !!res.ganhamos : !!res.venceu;
     const diff = (alvo.nossos||0) - (alvo.deles||0);
     const faixa = diff <= -11 ? 'menos' : diff >= 11 ? 'mais' : 'parelho';
-    const T = ganhou
+    const T = res.empatou ? {menos:{p:0, m:0}, parelho:{p:0, m:0}, mais:{p:0, m:0}} : ganhou
       ? {menos:{p: 3, m: 2}, parelho:{p: 2, m: 1}, mais:{p: 1, m: 0.5}}
       : {menos:{p:-1, m:-0.5}, parelho:{p:-2, m:-1}, mais:{p:-3, m:-2}};
     /* a relação com o rival paga pela mesma régua do efetivo (preço do
@@ -530,7 +531,7 @@ TO.acoes = (function(){
        dono:_t('com a {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou,
       /* a arquibancada não fica em bairro nenhum (correção do dono,
          21/08/2026): quem nomeia o lugar é a cena */
       local:{cena: alvo.cena || 'estadio-20', bairro:'',
@@ -540,7 +541,7 @@ TO.acoes = (function(){
       b: ladoDeles(E, alvo, res, ganhou),
       efeitos});
     return {ganhou, dinheiro:0, efeitos,
-            titulo: ganhou ? _t('A ARQUIBANCADA FICOU NOSSA')
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('A ARQUIBANCADA FICOU NOSSA')
                            : _t('CORRERAM COM A GENTE NO ESTÁDIO'),
             linhas:[_t('éramos {a} contra {b} no setor', {a:alvo.nossos||0, b:alvo.deles||0})]};
   }
@@ -561,10 +562,13 @@ TO.acoes = (function(){
     const peso = alvo.tipo === 'bobeira' ? 3 : 4;
     const motivo = ganhou ? _t('Briga em {bairro} contra a {nome}: vencemos', {bairro:alvo.bairro || '', nome:alvo.nome})
                           : _t('Briga em {bairro} contra a {nome}: perdemos', {bairro:alvo.bairro || '', nome:alvo.nome});
-    TO.estado.mexerIndicador(E, 'prestigio', ganhou ? peso/5 : -0.2, motivo);
-    TO.estado.mexerIndicador(E, 'moral', (ganhou ? peso : -peso)/5, motivo);
-    const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : peso/5);
-    R.mover(E, alvo.torcidaId, 'moral', (ganhou ? -peso : peso)/5);
+    const vale = res.empatou ? 0 : 1;      // a PM separou sem ninguém por cima: ninguém leva nem paga
+    if(vale){
+      TO.estado.mexerIndicador(E, 'prestigio', ganhou ? peso/5 : -0.2, motivo);
+      TO.estado.mexerIndicador(E, 'moral', (ganhou ? peso : -peso)/5, motivo);
+    }
+    const dpDeles = vale ? R.mover(E, alvo.torcidaId, 'prestigio', ganhou ? -0.2 : peso/5) : 0;
+    if(vale) R.mover(E, alvo.torcidaId, 'moral', (ganhou ? -peso : peso)/5);
     const membros = (res && res.membros) || [];
     const nossoLado = res && res.nossoLado === 'visitante' ? 'Visitante' : 'Mandante';
     const outroLado = nossoLado === 'Visitante' ? 'Mandante' : 'Visitante';
@@ -575,7 +579,7 @@ TO.acoes = (function(){
       {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     const reg = {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: alvo.atacamos !== false,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: alvo.atacamos !== false,
       local:{cena: alvo.cena || 'treta-campo', bairro: alvo.bairroId || alvo.bairro || '', cidade: alvo.cidade || null},
       a: {torcidaId:E.torcida.id, nome:E.torcida.nome, n:alvo.nossos,
           caidos: membros.filter(m=>!m.preso && m.caido).length,
@@ -588,7 +592,7 @@ TO.acoes = (function(){
     /* o ponto que andou (ou não) no bairro, na tela do fim da noite */
     const linhaDom = reg.dominio && TO.dominio && TO.dominio.linhaDoResultado ? TO.dominio.linhaDoResultado(E, reg.dominio) : '';
     return {ganhou, dinheiro:0,
-            titulo: ganhou ? _t('O BAIRRO SENTIU') : _t('APANHAMOS NO BAIRRO'),
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('O BAIRRO SENTIU') : _t('APANHAMOS NO BAIRRO'),
             linhas:[_t('em {bairro}, {a} nossos contra {b} deles', {bairro:alvo.bairro || '—', a:alvo.nossos || 0, b:alvo.deles || 0})]
               .concat(linhaDom ? [linhaDom] : [])};
   }
@@ -600,7 +604,9 @@ TO.acoes = (function(){
   /* a casa invadida ou a caravana fechada na estrada */
   function fecharDefesa(E, alvo, res){
     const R = TO.relacoes;
-    const seguramos = res.ganhamos !== undefined ? !!res.ganhamos : !res.venceu;
+    /* (a PM separou sem ninguém por cima: eles não entraram — a casa ficou de pé, mas sem o prêmio de quem venceu) */
+    const empatou = !!res.empatou;
+    const seguramos = empatou || (res.ganhamos !== undefined ? !!res.ganhamos : !res.venceu);
     const naEstrada = alvo.tipo === 'emboscada';
     /* a conta de quem tenta e não consegue (três e ela desiste) */
     if(R.registrarTentativa) R.registrarTentativa(E, alvo.torcidaId, E.torcida.id, !seguramos);
@@ -657,6 +663,8 @@ TO.acoes = (function(){
          perdida na mesma cena. O que é nosso não ficou: sem bônus — a
          perda da faixa ou da bandeira (aplicarFaixa) cobra o resto */
       linhas.push(_t('a casa ficou de pé, mas levaram o nosso pano'));
+    }else if(empatou){
+      linhas.push(_t('a polícia separou antes de alguém levar a melhor'));
     }else{
       TO.estado.mexerIndicador(E, 'moral', 1.5, _t('Defendemos o que é nosso'));
       TO.estado.mexerIndicador(E, 'prestigio', 0.7, _t('Defendemos o que é nosso'));
@@ -670,8 +678,8 @@ TO.acoes = (function(){
     };
     R.hostilidade(E, alvo.torcidaId,
                   seguramos ? REL().defesaSegura : REL().defesaPerdida);
-    const dmDelas = R.mover(E, alvo.torcidaId, 'moral', seguramos ? -1.0 : 0.8);
-    R.mover(E, alvo.torcidaId, 'prestigio', seguramos ? -0.5 : 0.6);
+    const dmDelas = R.mover(E, alvo.torcidaId, 'moral', empatou ? 0 : seguramos ? -1.0 : 0.8);
+    if(!empatou) R.mover(E, alvo.torcidaId, 'prestigio', seguramos ? -0.5 : 0.6);
 
     /* a noite inteira na linha (revisão do dono, 27/08/2026): o `antes`
        daqui é depois de aplicarResultadoDaNoite, então a parte da CENA
@@ -689,7 +697,7 @@ TO.acoes = (function(){
       {ind:'moral',     delta: dmDelas, dono:_t('da {nome}', {nome:alvo.nome})}
     ].filter(x=>x.delta);
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: seguramos,
+      torcidaId: alvo.torcidaId, ganhamos: seguramos && !empatou, empatou,
       atacamos: false, cobranca: !!alvo.cobranca,
       local:{cena: alvo.cena || (naEstrada ? 'rua' : alvo.tipo),
              bairro: alvo.bairro || (barAlvo && barAlvo.bairro) || '',
@@ -705,7 +713,7 @@ TO.acoes = (function(){
       b: ladoDeles(E, alvo, res, seguramos),
       efeitos});
     return {ganhou:seguramos, linhas, dinheiro:-perdeu, efeitos,
-            titulo: seguramos ? (naEstrada ? _t('A PISTA FICOU NOSSA')
+            titulo: empatou ? _t('A PM SEPAROU A BRIGA') : seguramos ? (naEstrada ? _t('A PISTA FICOU NOSSA')
                                            : _t('A CASA FICOU DE PÉ'))
                               : (naEstrada ? _t('PEGARAM A CARAVANA')
                                            : _t('PERDEMOS A CASA'))};
@@ -745,7 +753,7 @@ TO.acoes = (function(){
 
   function fecharAtaque(E, alvo, res){
     const R = TO.relacoes;
-    const ganhou = !!res.venceu;
+    const ganhou = !!res.venceu && !res.empatou;
     /* atacar quem desistiu de nós devolve a vontade a ela */
     if(R.registrarTentativa) R.registrarTentativa(E, E.torcida.id, alvo.torcidaId, ganhou);
     const linhas = [];
@@ -794,6 +802,8 @@ TO.acoes = (function(){
       if(alvo.tipo === 'sede') linhas.push(_t('faixa deles rasgada na porta'));
       if(alvo.tipo === 'casa') linhas.push(_t('a resenha deles acabou no grito'));
       if(alvo.tipo === 'reuniao') linhas.push(_t('a reunião deles na praça acabou na correria'));
+    }else if(res.empatou){
+      linhas.push(_t('a polícia separou antes de alguém levar a melhor'));
     }else{
       linhas.push(_t('a gente saiu de lá pior do que entrou'));
     }
@@ -803,14 +813,14 @@ TO.acoes = (function(){
     /* o prestígio DELES também entra na conta da briga (decisão do
        dono): apanhar em casa custa mais do que segurar o ataque rende */
     const dpDeles = R.mover(E, alvo.torcidaId, 'prestigio',
-                            ganhou ? -0.6 : 0.4);
+                            res.empatou ? 0 : ganhou ? -0.6 : 0.4);
     /* relação e prestígio são da TORCIDA dona do alvo, e a linha de
        consequência fala dela — "Bar da Falange Coral" é endereço
        (correção do dono, 18/08/2026) */
     const dona = alvo.deQuem
       || ((TO.mundo.torcida(alvo.torcidaId)||{}).nome) || alvo.nome;
     if(TO.feed) TO.feed.registrarConfronto(E, {
-      torcidaId: alvo.torcidaId, ganhamos: ganhou, atacamos: true,
+      torcidaId: alvo.torcidaId, ganhamos: ganhou, empatou: !!res.empatou, atacamos: true,
       local:{cena: alvo.cena || alvo.tipo, bairro: alvo.bairro || ''},
       zona: alvo.zona || null,
       pano: panoDaNoite(res),
@@ -826,7 +836,7 @@ TO.acoes = (function(){
                {ind:'prestigio', delta: dpDeles, dono:_t('da {nome}', {nome:dona})},
                {ind:'dinheiro',  delta: levou, dono:_t('nosso')}].filter(x=>x.delta)});
     return {ganhou, linhas, dinheiro:levou,
-            titulo: ganhou ? _t('ATAQUE BEM-SUCEDIDO') : _t('ATAQUE FRACASSOU')};
+            titulo: res.empatou ? _t('A PM SEPAROU A BRIGA') : ganhou ? _t('ATAQUE BEM-SUCEDIDO') : _t('ATAQUE FRACASSOU')};
   }
 
   /* semanas que a cobrança do elenco dura — hoje só mexe na relação com

@@ -810,11 +810,11 @@ TO.praca = (function(){
     dia = dia != null ? dia : E.data.dia;
     /* o alvo E O LUGAR são da INVESTIDA marcada num jogo daquele dia —
        o plano do nosso jogo não manda aqui */
-    let alvoId = null, invDoDia = null;
+    let alvoId = null, invDoDia = null, jogoDoDia = null;
     for(const o of PL().outrosJogosNaCidade(E, E.data.semana)){
       if((o.dia || 6) !== dia || (chaveJogo && o.chave !== chaveJogo)) continue;
       const inv = PL().investidaDe(E, o.chave);
-      if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; break; }
+      if(inv && inv.alvo){ alvoId = inv.alvo; invDoDia = inv; jogoDoDia = o; break; }
     }
     if(!alvoId) return null;
     if(M().saoIrmas(E.torcida.id, alvoId)) return null;
@@ -837,7 +837,16 @@ TO.praca = (function(){
          nossa:true};
     return {desfecho:'planejada', praca:true, onde,
             enc: Object.assign(montarEncontro(meu, alvo, onde),
-                               {nossoLado:'mandante'})};
+                               {nossoLado:'mandante',
+                                /* o jogo atacado: o estádio é o DELE e a hora também (abria no estádio do nosso
+                                   próximo jogo, às 18h — 23/12/2026) */
+                                casaId: jogoDoDia.casa.id, foraId: jogoDoDia.vis.id,
+                                horaIni: horaDoAtaque(jogoDoDia.hora, onde)})};
+  }
+  function horaDoAtaque(hora, onde){
+    const r = /^(\d\d?):(\d\d)/.exec(hora || ''); if(!r) return null;
+    const antes = onde && onde.local === 'arredores' ? 180 : onde && onde.local === 'praca' ? 300 : 240;
+    return (+r[1]*60 + +r[2] - antes + 1440) % 1440;
   }
 
   /* O EFETIVO É O REAL DOS DOIS LADOS, e eles são diferentes. Este é o

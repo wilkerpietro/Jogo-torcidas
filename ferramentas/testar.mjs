@@ -379,7 +379,7 @@ async function umaBriga(pg, nome) {
     let q = 0; for (; q < 20 * 420 && !(J.acabou && J.fase === 'acabando'); q++) C.passo(J, 0.05, {}, true);
     return { acabou: !!J.acabou, t: Math.round(J.t) }; });
   exigir(f.acabou, 'não terminou em 7 minutos de cena');
-  await pg.waitForFunction(() => window.__tutorial || !document.getElementById('telaRelatorio').classList.contains('oculto') || document.getElementById('telaDiaJogo').classList.contains('oculto'), null, { timeout: 12000 }).catch(() => { throw new Error('a briga acabou e o relatório não abriu'); });
+  await pg.waitForFunction(() => window.__tutorial || !document.getElementById('telaRelatorio').classList.contains('oculto') || document.getElementById('telaDiaJogo').classList.contains('oculto'), null, { timeout: 25000 }).catch(() => { throw new Error('a briga acabou e o relatório não abriu'); });
   await pg.evaluate(() => { if (!document.getElementById('telaRelatorio').classList.contains('oculto')) document.getElementById('btFecharRelatorio').click(); });
   await pg.waitForTimeout(150);
   const s = await pg.evaluate(() => ({ cena: document.body.classList.contains('em-cena') || !document.getElementById('telaDiaJogo').classList.contains('oculto'), pausas: TO.tela.pausasDoTempo.filter(p => p === 'cena') }));

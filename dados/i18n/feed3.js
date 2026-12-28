@@ -143,9 +143,9 @@ TO.i18n.registrar({
     {es:'{rival} se le vino encima a {aliado} acá en nuestra ciudad, y nuestros {n} de la escolta están con ellos. ¿Nos metemos?',
      en:'{rival} have jumped {aliado} here in our city — and our {n} escort lads are with them. Are we getting involved?'},
   'Entrar na briga': {es:'Meterse en la pelea', en:'Join the fight'},
-  'Relação +10 com o aliado · o prestígio da noite (até ±10) vai pra ele':
-    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±10) es para él',
-     en:"Relationship +10 with the ally · the night's prestige (up to ±10) goes to them"},
+  'Relação +10 com o aliado · o prestígio da noite (até ±20) vai pra ele':
+    {es:'Relación +10 con el aliado · el prestigio de la noche (hasta ±20) es para él',
+     en:"Relationship +10 with the ally · the night's prestige (up to ±20) goes to them"},
   '−{n} de relação com o aliado': {es:'−{n} de relación con el aliado', en:'−{n} relationship with the ally'},
   /* ---------- 5 e 6. o placar e o resumo do dia ---------- */
   '(ida)':   {es:'(ida)',   en:'(1st leg)'},

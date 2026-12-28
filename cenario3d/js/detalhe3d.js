@@ -721,6 +721,13 @@ export function onibus(o = {}) {
   }
   g.add(caixa(0.05, 2.35, 0.03, preto, px1, 0.55, W / 2 + 0.012));
   g.add(caixa(px1 - px0, 0.05, 0.03, preto, (px0 + px1) / 2, 2.9, W / 2 + 0.012));
+  /* a segunda saída, no meio do ônibus (23/12/2026: a caravana desce por duas portas) */
+  if (o.duasPortas) {
+    const c = -1.2, l = 1.0;
+    for (const k of [0, 1]) g.add(caixa(l / 2 - 0.04, 2.35, 0.03, vid, c - l / 4 + k * l / 2, 0.55, W / 2 + 0.022));
+    for (const k of [-0.5, 0, 0.5]) g.add(caixa(0.05, 2.35, 0.04, preto, c + k * l, 0.55, W / 2 + 0.026));
+    g.add(caixa(l, 0.05, 0.04, preto, c, 2.9, W / 2 + 0.026));
+  }
   /* o para-brisa (com a coluna do meio), o itinerário e o limpador */
   g.add(placaNoPerfil(pb0, pb1, W - 0.28, vid, bis + 0.002, 0.02, 0.03));
   g.add(placaNoPerfil(pb0, pb1, 0.06, preto, bis + 0.012, 0.02, 0.03));
