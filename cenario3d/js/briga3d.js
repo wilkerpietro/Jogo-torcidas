@@ -67,11 +67,22 @@ const VISTAS = { perto: { dist: 7.2 * M, el: 0.34, mira: 1.55 * M }, alto: { dis
    cinema (ACES), a sombra macia do sol seguindo o líder, a névoa de distância e o borrão quando o líder corre.
    ?visual=antigo volta ao de antes (o Lambert, sem sombra).
    A QUALIDADE: no computador, a sombra de 2048 num quadrado de 70 m e o borrão; no celular (tela estreita ou dedo), a sombra
-   de 1024 num de 50 m e sem borrão; ?qualidade=baixa tira a sombra também. */
+   de 1024 num de 50 m e sem borrão; ?qualidade=baixa tira a sombra também. Sem pedido no endereço, a briga desce sozinha quando não
+   anda (`vigiar`, no palco): a sombra, depois os bonecos de longe em peças, depois menos ainda e os pontos na tela. O nível a que ela
+   desceu fica guardado por uma semana. */
 const PARAM = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
 const VISUAL_NOVO = PARAM.get('visual') !== 'antigo';
 const CELULAR = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
-const QUALIDADE = PARAM.get('qualidade') || (CELULAR ? 'media' : 'alta');
+const NIVEIS = ['minima', 'multidao', 'baixa', 'media', 'alta'], GUARDADO = 'to.briga3d.nivel';
+const FIXA = NIVEIS.includes(PARAM.get('qualidade'));
+let QUALIDADE = FIXA ? PARAM.get('qualidade') : (() => {
+  const n = CELULAR ? 'media' : 'alta';
+  try { const g = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); if (g && Date.now() - g.em < 6048e5 && NIVEIS.indexOf(g.n) >= 0 && NIVEIS.indexOf(g.n) < NIVEIS.indexOf(n)) return g.n; } catch (e) {}
+  return n;
+})();
+const comSombra = () => NIVEIS.indexOf(QUALIDADE) >= 3;
+/* quantos bonecos inteiros por nível: os mais perto do meio da câmera; o resto da multidão em peças, com a pose de cada um */
+const FIGURAS = { multidao: 45, minima: 28 };
 const CENAS_3D = /^(rua|rua-media|rua-nobre|praca|treta-[a-z]+|bairro-[a-z0-9-]+|emb-[a-z]+)$/;
 
 const ligado = () => {
@@ -577,7 +588,7 @@ void main() {
   /* (o visual novo: o rumo do sol, a sombra dele num quadrado de 70 m em volta do líder, o céu de foto) */
   const rumoSol = new THREE.Vector3(-0.5, 1, -0.35).normalize();
   let ceu = null, ceuEnv = null, sombrasEm = 0;
-  if (VISUAL_NOVO && QUALIDADE !== 'baixa') {
+  if (VISUAL_NOVO && comSombra()) {
     const lado = QUALIDADE === 'alta' ? 35 : 25, px = QUALIDADE === 'alta' ? 2048 : 1024;
     sol.castShadow = true; sol.shadow.mapSize.set(px, px);
     const sc = sol.shadow.camera; sc.left = sc.bottom = -lado * M; sc.right = sc.top = lado * M; sc.near = 1 * M; sc.far = 200 * M; sc.updateProjectionMatrix();
@@ -630,7 +641,7 @@ void main() {
     const w = cvJogo.offsetWidth, h = cvJogo.offsetHeight;
     tela.style.left = cvJogo.offsetLeft + 'px'; tela.style.top = cvJogo.offsetTop + 'px';
     tela.style.width = w + 'px'; tela.style.height = h + 'px';
-    const pr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5);
+    const pr = Math.min(window.devicePixelRatio || 1, QUALIDADE === 'minima' ? 1 : innerWidth < 800 ? 1.25 : 1.5);
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     const sz = renderer.getSize(new THREE.Vector2());
     if (w && h && (sz.x !== w || sz.y !== h)) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -846,6 +857,37 @@ void main() {
     if (t.frente) { mira.dica.style.left = Math.round(t.x) + 'px'; mira.dica.style.top = Math.round(t.y + 8) + 'px'; }
   }
 
+  /* ---------- A BRIGA QUE NÃO ANDA DESCE A QUALIDADE (28/12/2026) ----------
+     Os arredores do Castelão e do Maracanã abrem em 3D em todo aparelho. A média de 3 segundos de cena abaixo de 25 quadros por segundo desce
+     um nível; a carga da cena, a aba escondida e a troca de nível não contam. Só desce: subir de volta daria um vaivém na tela. */
+  function bonecosDoNivel() { const n = FIGURAS[QUALIDADE] || 0; if (n && !(B.cfg.tetoFiguras > 0 && B.cfg.tetoFiguras <= n)) B.cfg.tetoFiguras = n; }
+  function descerPara(q) {
+    if (q === QUALIDADE || !NIVEIS.includes(q)) return;
+    console.warn('briga 3D: de ' + QUALIDADE + ' pra ' + q + ' (a briga não andava)');
+    QUALIDADE = q;
+    if (!comSombra()) { sol.castShadow = false; if (renderer) renderer.shadowMap.enabled = false; }
+    else { sol.shadow.mapSize.set(1024, 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
+    bonecosDoNivel();
+    cena.traverse(o => { if (o.isMesh && o.receiveShadow && o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+    try { localStorage.setItem(GUARDADO, JSON.stringify({ n: q, em: Date.now() })); } catch (e) {}
+  }
+  const vigia = { t: 0, n: 0, ini: 0, folga: 0 };
+  function vigiar() {
+    const t = performance.now(), d = t - vigia.t; vigia.t = t;
+    if (FIXA) return;
+    if (!cenario || d > 4000 || document.hidden) { vigia.ini = 0; vigia.folga = t + 2500; return; }
+    if (t < vigia.folga) { vigia.ini = 0; return; }
+    if (!vigia.ini) { vigia.ini = t; vigia.n = 0; return; }
+    vigia.n++;
+    const s = (t - vigia.ini) / 1000;
+    if (s < 3 || vigia.n < 3) return;
+    const fps = vigia.n / s; vigia.ini = 0;
+    if (fps >= 25 || QUALIDADE === 'minima') return;
+    descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
+    vigia.folga = t + 2500;
+  }
+  bonecosDoNivel();
+
   /* ---------- a tela → o tabuleiro ---------- */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
   const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _n = new THREE.Vector2(), _hit = new THREE.Vector3();
@@ -853,6 +895,7 @@ void main() {
   const R = {
     MODOS: [{ nome: 'perto', rot: 'câmera atrás do líder' }, { nome: 'alto', rot: 'a briga do alto' }],
     get ativo() { return montado; },
+    get qualidade() { return QUALIDADE; },
     montar(cv) {
       if (!cv || !cv.parentElement) return false;
       try {
@@ -864,7 +907,7 @@ void main() {
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-            renderer.shadowMap.enabled = QUALIDADE !== 'baixa'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             new THREE.TextureLoader().load('img/ceu_dia.jpg?v=7392e09293', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
@@ -892,6 +935,7 @@ void main() {
     desenhar(j, o) {
       if (!montado || !renderer) return;
       const dt = Math.min(0.1, (o && o.dt) || 0.016);
+      vigiar();
       ajustarTela();
       trocarCenario();
       if (cenario && cenario.ondas) cenario.ondas(performance.now() / 1000);
