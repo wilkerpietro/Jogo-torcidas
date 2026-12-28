@@ -40,8 +40,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 
 **Arredores**
 - As fotos da rua em 20 dos 23 realistas (começa em 29/12, pelo Castelão). Até lá a fachada é inventada.
-- **As 102 cenas de fora mostram o estádio no desenho antigo**, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim
-  Portugal, Lacerdão, Mineirão e Serejão.
+- ~~As 102 cenas de fora mostram o estádio no desenho antigo, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim Portugal, Lacerdão, Mineirão e Serejão.~~ **Feito em 28/12/2026** (`arredores-estadio-novo-na-cena-de-fora.md`).
 - O modelo 3D da chegada em 21 dos 23. O modo sem placa já foi medido no Castelão (16,5) e no Maracanã (15): pode seguir.
 - As ladeiras de nove estádios, com a altitude das fotos.
 
