@@ -24714,6 +24714,111 @@ gravadas de novo.
 - Por fora, com 240 visitantes: duas de três. Na outra, a segunda torcida foi sorteada pra vir brigar, e a cena acabou com gente ainda na rua. É regra do jogo, não o portão.
 - Pirotecnia: 105 de 105.
 
+## A entrada dos times: o relógio espera a festa (29/12/2026)
+
+**O pedido.** O dono: "pode por antes do apito e com relógio esperando a festa". A partida dura uns 6 segundos no 4×, e quem comprava mosaico e bandeirão quase não via.
+
+**Como ficou**
+- **O relógio** nasce parado em 0'. Os times entram, a torcida faz a festa que comprou, e só então a bola rola. O 1×, 2× e 4× não encurtam a festa.
+- **A fila das festas** (`roteiro`, em `festas_cena.js`): o mosaico, o bandeirão e, no fim, a fumaça e os fogos. Uma não tapa a outra. Trapos e papel seguem junto.
+
+| Festas compradas | Espera |
+|---|---|
+| nenhuma, só trapos ou só papel | 6 s |
+| só mosaico | 8 s |
+| mosaico e bandeirão | 15 s |
+| mosaico, bandeirão, fumaça e fogos | 26 s |
+
+- **O botão "Pular a entrada"** fica embaixo do placar. Pulou, o pano desce e a bola rola.
+- **Os times** (`cenario3d/js/jogadores3d.js`): 22 jogadores com as cores do clube e 3 da arbitragem. O nosso entra correndo e saúda a nossa torcida. Com a bola rolando eles tocam e atacam; no gol a bola vai pra rede certa, e o nosso time comemora na frente da nossa torcida. É só a cena: o placar já saiu da conta de sempre.
+- **Depois da briga**, a cena que volta com o jogo andando não repete a entrada.
+- **O relógio da entrada é o de quem desenha**: com o estádio ainda abrindo ele não anda. Se a cena não abrir ou travar, a bola rola assim mesmo.
+
+**Consertado no caminho.** As fontes do css montado davam 404 no jogo (o caminho relativo não era refeito), e a frase do mosaico saía noutra letra: `ferramentas/montar.mjs` agora refaz o caminho.
+
+**Conferido**
+- Teste novo, `node ferramentas/testar.mjs entrada`, no estádio em 3D e na vista de cima: mosaico e bandeirão aparecem inteiros com o jogo em 0', o relógio só anda no fim da festa, pular funciona e a volta da briga não repete.
+- Sem placa, com mosaico, bandeirão, fumaça e fogos no mesmo jogo, no Barradão: 24 quadros por segundo no mosaico e no bandeirão, 17 a 19 com fumaça e fogos.
+- Em imagem: Barradão em casa e de visitante, Castelão, Vila Belmiro e a tela do celular em pé.
+- Os outros testes: regras, páginas, cenas e brigas 20 de 20, e o pacote 4 de 4.
+
+**Falta.** O iPhone de verdade. A entrada com tudo passou dos 22 s calculados antes, porque agora espera os fogos acabarem. Com 4×, a bola rolando ainda dura uns 6 s.
+
+## O assento sem encosto em três estádios (29/12/2026)
+
+**O pedido.** O dono, sobre a foto do assento baixo: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". Nenhum outro estádio usa.
+
+**Onde entrou, conferido no satélite de perto e nas fotos**
+
+| Estádio | Setor | Cor | Assentos |
+|---|---|---|---|
+| Presidente Vargas | todos | azul, a mesma de antes | 17.951 |
+| Barradão | a lateral, entre as escadas de u -45 e 45 | vermelho e preto, como a pintura | 5.480 |
+| Arruda | a social de baixo, da escada de u -57 à de u 55 | vermelho vivo no meio, desbotado nas pontas | 3.442 |
+
+**No Arruda, por que só ali.** No satélite, a social de baixo mostra os assentos um a um, com pontinhos escuros onde falta um. Nas fotos, o resto da volta é degrau pintado e liso, e a social de cima é cadeira com encosto: ficaram como estavam. Antes a social de baixo era degrau pintado. Os assentos que faltam não foram desenhados.
+
+**Também no Arruda:** o degrau pintado logo à direita dos assentos passou de vermelho vivo a vermelho apagado, como no satélite.
+
+**No 3D.** É a peça `assento_baixo_leve`, da sessão dos modelos. Por dentro, o jogo troca toda peça de nome `cadeira...` por uma versão de 4 triângulos; o assento ganhou esse prefixo no gerador (`estadio_lowpoly.mjs`) pra entrar na mesma regra. Presidente Vargas e Barradão ficam com o mesmo peso de antes, e o Arruda ganha 13.768 triângulos.
+
+**Conferido**
+- As três imagens de dentro foram gravadas de novo, sem mexer em lugar de torcida, máscara nem pirotecnia (comparado com o arquivo de antes). Pirotecnia: 105 de 105.
+- `testar_cena.mjs`, por dentro: 3 de 3. `testar.mjs pacote paginas regras`: 11 de 11.
+- `?semplaca=1`, 1280 x 720, partida: Presidente Vargas 27, Barradão 23, Arruda 24 (22 antes da mudança). A meta é 15.
+- A briga na arquibancada segue abaixo da meta com muita gente (Arruda, 324 pessoas: 4), como já estava anotado pro motor.
+
+**Falta**
+- As imagens de fora (dos arredores) não foram regravadas: a do Arruda ainda mostra a social de baixo como degrau pintado. Regravar quando a sessão dos arredores mexer nele.
+- No Presidente Vargas, o gerador avisa que os bondes ficam a 0,9 m da beira do lance. Já era assim antes desta mudança, e o pedido era não mexer nos lugares.
+
+## A briga cheia no computador sem placa de vídeo (29/12/2026)
+
+**O pedido do dono:** "tome medidas gráficas de otimização da renderização do jogo sem perder tanta qualidade" e "mantendo toda essa quantidade de fps". A meta é 15 quadros por segundo; com 300 na cena não chegava a 8.
+
+**Resultado** (`?semplaca=1`, 1280 × 720, nitidez no mínimo, os dois bondes no bolo, 6 s de medida, mesma máquina):
+
+| Cena | Gente | Quadros/s antes | Agora | Passo da briga | Bonecos |
+|---|---|---|---|---|---|
+| Rua | 200 | 10,9 | **16,1** | 6,7 → 2,2 ms | 13,3 → 4,0 ms |
+| Rua | 300 | 7,6 | **14,6** | 16,2 → 3,1 ms | 18,8 → 4,0 ms |
+| Arquibancada do Mineirão | 200 | 8,9 | **12,4** | 20,9 → 4,5 ms | 15,7 → 6,8 ms |
+| Arquibancada do Mineirão | 300 | 5,8 | **11,1** | 43,9 → 6,8 ms | 22,6 → 7,5 ms |
+
+A variação entre rodadas é de uns 10%. **A arquibancada não chegou aos 15**; o que falta está no fim.
+
+### 1. O passo da briga: o mesmo resultado, 3 a 4 vezes mais rápido
+- **O formato do boneco.** Era o maior ganho e o menos óbvio: a briga ia pondo campos em cada um conforme as coisas aconteciam, e 300 bonecos viravam 168 formatos de objeto. Os campos
+  agora nascem todos no construtor de `Disco`, vazios e na mesma ordem. **Campo novo entra naquela lista** (o teste acusa).
+- `criarCampo` (a rota): fila corrida de inteiros no lugar de uma lista de pares por camada, visitada na mesma ordem.
+- `rivalMaisPerto`: quem carrega a faixa perguntava por cada um dos dele montando uma lista nova a cada vez.
+- `modulosPerto`: cada corpo perguntava a todos os módulos de grade do estádio; agora, só aos da casa dele.
+- A grade de vizinhança já existia; virou vetor corrido, com os lados separados.
+
+**O resultado não mudou.** Mesma semente, antes e depois, comparando posição e vida de todo mundo a cada meio segundo, tempo de briga, vencedor e quedas: **44 de 44 brigas até o fim, iguais número por
+número** (11 cenas, 80 pessoas), mais 6 de 30 s com 300 pessoas.
+
+### 2 e 3. O álbum de poses
+Em vez de refazer a pose dia sim, dia não, quem está longe da câmera virou **uma peça só numa pose pronta**: 8 fases da passada, os tempos de cada golpe, a guarda, a pancada, o caído, os gestos de torcer. As poses se
+fazem sozinhas: a primeira vez que alguém passa por uma com o esqueleto de verdade, ela é guardada numa textura. Uma roupa inteira de torcida sai numa chamada só, com uns 360 triângulos por pessoa em vez
+de 1.000. O corpo anda, gira, avança no soco e recua em todo quadro. O cabelo vira a cor do alto da cabeça; relógio e cordão somem.
+- Só sem placa (`B.cfg.album` em `briga3d.js`) e com mais de umas 40 pessoas. No celular e com placa nada disto liga.
+- Ficam inteiros os 4 mais perto da câmera, e em peças os 14 seguintes, o presidente e quem carrega a faixa.
+- `matrixWorldAutoUpdate`: o Three refazia o lugar de cada osso até de quem não aparece. Este vale pra todo aparelho.
+
+**Um conserto no caminho.** Na arquibancada todo mundo guarda o jeito de torcer (bater caixa, pular) mesmo brigando, e isso desligava lá dentro o andar e o avanço do soco de 29/12. Brigando, agora vale a briga.
+
+### Testes novos (`ferramentas/testar.mjs`)
+- "o passo da briga com 300 pessoas": teto relativo a uma conta fixa feita na mesma hora (hoje de 0,4 a 0,8; o código antigo dava de 1,8 a 2,2; o teto é 1,4) e no máximo 3 formatos de boneco (o antigo dava 131).
+- "a multidão sem placa de vídeo sai do álbum de poses": ninguém some, nenhuma pose inválida, nenhum erro da placa.
+
+### O que falta
+- **Pedido pra sessão dos estádios.** Desligando só as malhas chamadas `junto` do estádio na briga (são 527, a maioria com menos de 60 triângulos: corrimão, degrau, guarda-corpo), o quadro cai uns 17 ms. Juntar por setor, ou
+  esconder a que está longe da câmera, é o que mais aproxima a arquibancada dos 15.
+- Uns 20 ms por quadro são o navegador pondo a tela no lugar, sem nada desenhado: não há o que fazer no jogo.
+- Os PMs ainda não entram no álbum.
+- Medido aqui, numa placa simulada. Falta o computador do dono e o iPhone.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

@@ -12,7 +12,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 6. **O bonde que vem brigar** agora chega no rival e às vezes larga o portão no meio da entrada. Ficou briga demais?
 7. **O cordão da PM fecha a passagem** em muitos estádios: o ataque derruba uma grade e recua. É regra, ou é pra dar pra passar?
 8. **Preços da pirotecnia** (escolha da sessão dos modelos): fumaça colorida R$ 5.000 e +5%; show de fogos R$ 15.000 e +9%.
-9. ~~O assento sem encosto: em que estádios?~~ **Respondido em 29/12/2026**: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". Com a sessão dos estádios.
+9. ~~O assento sem encosto: em que estádios?~~ **Respondido em 29/12/2026**: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". **Feito em 29/12/2026.**
 10. ~~O degrau pintado sem cadeira.~~ **Respondido em 29/12/2026**: a pintura fica ("isso mesmo").
 11. **As imagens "RWT · mobiliário aprovado"** são de um projeto dele? Com os arquivos dos modelos dá pra usar direto.
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
@@ -32,7 +32,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - ~~A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.~~ **Feito em 29/12/2026.**
 - ~~O estádio dos 248 clubes de fora do Brasil em 3D.~~ **Feito em 29/12/2026** (três estádios genéricos).
-- A briga na arquibancada sem placa de vídeo fica abaixo de 15 quadros por segundo com muita gente (4 a 8, de 98 a 319 pessoas): o peso está em quem briga.
+- A briga cheia sem placa de vídeo: a rua chegou na meta em 29/12/2026 (16 com 200, 15 com 300); a arquibancada foi de 6 pra 11 com 300. Falta juntar as 527 malhas miúdas do estádio (corrimão, degrau, guarda-corpo) na briga: com a sessão dos estádios.
 - O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não provada. O melhor suspeito (a malha dele descartada em uso, depois de umas duas brigas) foi consertado em 29/12, e há duas guardas. Se ele vir de novo: voltou sozinho? em que briga da sessão? tinha trocado de aplicativo?
 - ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
