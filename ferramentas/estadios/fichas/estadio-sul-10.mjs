@@ -1,7 +1,7 @@
 /* O ESTÁDIO DE 10 MIL dos clubes de fora do Brasil (29/12/2026; a lista em clubes_de_fora.mjs). Não é nenhum estádio de verdade: é o tipo que se vê nas segundas divisões da Argentina, do Uruguai, do
    Chile e da Bolívia. Sem marca, escudo nem nome de clube; cor neutra (concreto, branco e azul acinzentado), porque a mesma imagem serve a 112 clubes. No quadro:
    · EM CIMA, a PLATEIA: degrau de cimento com o bloco de cadeiras do meio debaixo do telhado de zinco, com as cabines no alto;
-   · EMBAIXO, a lateral baixa de cimento, de dez fileiras, onde fica a visitante, na ponta da esquerda;
+   · EMBAIXO, a lateral baixa de cimento, da visitante: quase toda ela, porque da Libertadores vêm duas torcidas brasileiras grandes de uma vez (228 pessoas no teste de 29/12/2026 não couberam no canto);
    · À DIREITA, a POPULAR de trás do gol, a mais alta, com as escadas brancas;
    · À ESQUERDA, a cabeceira ABERTA: o muro caiado, o vestiário, o placar de lata e as árvores. */
 import { MURO, PAINEIS } from '../fachada.mjs';
@@ -29,13 +29,13 @@ export default {
       { de: A(-59, 34), ate: A(-59, -34), tipo: 'vazio' },
       CHAO(A(-59, -34), A(-49, -41.5)),
       /* EMBAIXO, a lateral baixa */
-      { de: A(-49, -41.5), ate: A(47, -41.5), ...DEG, dentro: LAT(41.5), fora: LAT(51.5), h: [1.2, 5.2], fileiras: 11, corredor: 0, escadasEm: [-33, -17, 0, 16, 32].map(u => A(u, -41.5)) },
+      { de: A(-49, -41.5), ate: A(47, -41.5), ...DEG, dentro: LAT(41.5), fora: LAT(54), h: [1.2, 6.2], fileiras: 14, corredor: 0, escadasEm: [-33, -17, 0, 16, 32].map(u => A(u, -41.5)) },
       CHAO(A(47, -41.5), A(59, -34)) ] }
   ],
   fachada: { cor: '#d9d5ca' },
   /* o telhado de zinco da plateia, em cima de sete colunas de ferro, e o beiral pintado */
   lonas: [0, -0.35].map(d => ({ cobertura: true, cor: d ? '#8d908d' : i => i % 3 ? ZINCO : '#aaadab', malha: Array.from({ length: 41 }, (_, i) => [43.6, 49, 57].map((v, k) => [-20 + i, v, 10.8 - k * 0.55 + d + (i % 2 ? 0.08 : 0)])) })),
-  refletores: [[-34, 60, 24], [34, 60, 24], [-34, -56, 24], [34, -56, 24]], refletorTipo: 'concreto',
+  refletores: [[-34, 60, 24], [34, 60, 24], [-34, -58, 24], [34, -58, 24]], refletorTipo: 'concreto',
   blocos: [
     ...[-19.4, -13, -6.5, 0, 6.5, 13, 19.4].flatMap(u => [{ u, v: 55.4, w: 0.35, d: 0.35, h: 9.8, cor: '#6d7880' }, { u, v: 46.4, w: 0.22, d: 0.22, h: 7.6, y: 2.9, cor: '#6d7880' }]), { u: 0, v: 43.5, w: 40.4, d: 0.2, h: 0.7, y: 10.2, cor: '#4f6f8c', cobertura: true },
     /* as cabines da imprensa, no fundo do bloco coberto, e o prédio dos vestiários embaixo */
@@ -58,6 +58,7 @@ export default {
     { tipo: 'arvores', u: 2, v: 70, w: 146, d: 5, n: 12 }
   ],
   entradas: { pontos: [{ k: 'entrada', de: 'casa', u: 81, v: 6 }, { k: 'entrada', de: 'casa', u: 58, v: 64 }, { k: 'entrada', de: 'visitante', u: -30, v: -60 }] },
-  jogo: { mandante1: [-26, 26], mandante2: [272, 310], mandante3: [44, 62], visitante: [223, 253], tunelMandante: 0, tunelVisitante: 238, folgaPM: 4,
-          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.5, visitante3: 0.5 } }
+  jogo: { mandante1: [-26, 26], mandante2: [112, 137], mandante3: [44, 62], visitante: [223, 303], tunelMandante: 0, tunelVisitante: 250, folgaPM: 4,
+          fracao: { mandante1: 0.5, mandante2: 0.5, mandante3: 0.5, visitante1: 0.5, visitante2: 0.5, visitante3: 0.5 },
+          lugar: { visitante1: 0.26, visitante2: 0.7, visitante3: 0.96 } }
 };
