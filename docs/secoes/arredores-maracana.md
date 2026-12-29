@@ -34,4 +34,4 @@
 
 **Conferido (29/12)**: uma rodada de foto contra jogo em oito prédios da Eurico Rabelo, e seis vistas da rua; o lado da Avenida Maracanã foi olhado só no jogo, sem a foto do lado.
 
-**Falta**: os primeiros 150 m da Avenida Maracanã, do lado da Mata Machado (nenhuma foto de frente até agora); a segunda rodada de foto contra jogo; o guarda-corpo do canal; e as bocas das ruas.
+**Falta**: os primeiros 150 m da Avenida Maracanã, do lado da Mata Machado (nenhuma foto de frente até agora); a segunda rodada de foto contra jogo; e as bocas das ruas.
