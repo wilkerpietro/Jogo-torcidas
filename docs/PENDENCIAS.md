@@ -31,7 +31,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - ~~A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.~~ **Feito em 29/12/2026.**
 - O estádio dos clubes de fora do Brasil (248) ainda abre de cima: faltam três fichas genéricas, de 10, 20 e 40 mil lugares.
-- O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não achada, com duas guardas no ar. Se ele vir de novo, anotar o que tinha acabado de acontecer.
+- O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não provada. O melhor suspeito (a malha dele descartada em uso, depois de umas duas brigas) foi consertado em 29/12, e há duas guardas. Se ele vir de novo: voltou sozinho? em que briga da sessão? tinha trocado de aplicativo?
 - ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.
@@ -43,7 +43,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~A faixa picada no Mineirão e sumida na Vila Belmiro.~~ **Feito.**
 - ~~A vista junto da torcida, sem placa.~~ **Feito em 28/12/2026**: 16 quadros no Barradão; no Castelão com todas as festas ao mesmo tempo, 9.
 - ~~A torcida certinha na arquibancada; a briga na arquibancada de cima; a peça tomada estendida; gente no telhado e grade no ar.~~ **Feito em 29/12/2026.**
-- Estádio por dentro: usar o esticador (a imagem sai em blocos no PC do dono); girar a câmera (9 a 10 quadros sem placa); o público da partida; os jogadores e a bola (dependem da pergunta 15); a briga no Castelão, que está em 12 quadros; o fim dela e a invasão jogados até o fim.
+- Estádio por dentro: ~~a imagem em blocos no PC do dono~~ (feito em 29/12/2026, falta ele ver); girar a câmera (9 a 10 quadros sem placa); o público da partida; os jogadores e a bola (dependem da pergunta 15); a briga no Castelão, que está em 12 quadros; o fim dela e a invasão jogados até o fim.
 - Do pedido das quatro imagens: interior de loja e oficina com porta que abre, e gente sentada.
 - `grade_janela` nas cenas; `modelos-inventario.md` está velho em cinco linhas.
 

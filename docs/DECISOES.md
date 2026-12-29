@@ -24571,6 +24571,77 @@ variação). No bolo o desenho custa 1,57 ms por quadro contra 1,44.
 
 **Falta**: a passarela do Mineirão pro Mineirinho. Na vista de cima ela cobriria a avenida e a torcida andaria por cima dela; fica pra quando a chegada for só em 3D.
 
+## O presidente sem corpo no iPhone (29/12/2026)
+
+**O caso** (dono, 28/12, print do iPhone): "Boneco transparente do nada". Praça, umas 134 pessoas nossas, PM no meio; do presidente só o nome, a barra e o anel, sem corpo e sem sombra.
+
+**A causa não foi achada.** Não reproduziu no Chromium. O que segue é o que se testou, os dois defeitos achados no caminho, e o que falta pra saber.
+
+**Descartado**, na versão do print (a9a8004f), tela de celular, 194 bonecos. Onde diz "pontos", contou-se o que o corpo pinta, com e sem ele:
+
+| Suspeita | O que se fez | Deu |
+|---|---|---|
+| Pose ou osso inválido, corpo longe do anel, malha vazia, corpo desligado, material apagado | 8 brigas até o fim, passo de tempo de 0 a 0,1 s, conferindo **todos** os bonecos a cada quadro (os ossos da multidão, a cada 5) | nenhum caso. Só 2 quedas dele nestas; as 85 da sessão principal cobrem o resto |
+| Nível gráfico caindo no meio da briga | a função de verdade, de alta até a mínima | pontos normais |
+| Contexto da placa perdido e devolvido | duas vezes seguidas | volta |
+| Malha descartada em uso | a dele, e depois a de todos | volta no quadro seguinte |
+| Roupa refeita no meio da cena | 4 vezes | volta |
+| Troca de quem é líder, ida e volta | uma vez | normal |
+| Alguma coisa invisível na frente dele | leitura: o passe de fundo só escreve distância, mas não roda no celular e deixa de fora o que abre; o recorte de parede e copa não entra nos bonecos | não é |
+
+**Defeito 1: a malha dele saía da fila em uso.** A fila guarda 400 malhas e tirava a mais antiga por ordem de chegada. O presidente é sempre o primeiro, e cada briga dessas põe umas 135: umas duas brigas
+depois, a dele era descartada enquanto aparecia. Só acontece com ele e só depois de algumas brigas, como no print. No Chromium ela volta sozinha; **se no iPhone não volta, não sei**. É o melhor suspeito que
+sobrou, não uma causa provada. Agora quem é usado de novo vai pro fim da fila.
+
+**Defeito 2: a `provaDeVida` refazia à toa.** Com ele atrás de um prédio, o boneco era refeito 2 vezes a cada 20 s, com e sem placa (6 a 16 ms no quadro em que refaz, medido aqui). Agora, antes de refazer, há uma
+pergunta a mais: o corpo desenhado sem olhar quem está na frente e sem pintar nada. Se conta ponto, está só tapado. E se a placa nunca responde (o contexto que caiu e voltou), a pergunta é refeita.
+
+**Teste novo** em `ferramentas/testar.mjs`, "o corpo do presidente": tapado não refaz, sumido de verdade refaz, a malha em uso não sai da fila. No código de antes as partes da malha e do tapado falham.
+
+**Bateria:** 30 de 31 numa rodada; a que falhou foi o Mineirão, por tempo esgotado na foto do próprio teste (o palco já tinha fechado). Repetido 4 vezes, passou nas 4.
+
+**Se acontecer de novo:** ele deve voltar em um ou dois segundos. Vale perguntar ao dono se voltou sozinho, em que briga da sessão foi e se ele tinha trocado de aplicativo antes.
+
+## Estádio em 3D: a imagem sem blocos no computador sem placa (29/12/2026)
+
+**O pedido.** O dono: "tente deixar sem esse ruído mas mantendo toda essa quantidade de fps". O Chrome do Windows sem placa estica a tela pequena repetindo o ponto, e o estádio por dentro saía em blocos.
+
+**O que mudou** (`estadio3d.js`, só no modo sem placa)
+- A tela tem sempre o tamanho de verdade, contando o zoom do Windows (até 1,5).
+- O fundo guardado é desenhado com o dobro dos pontos e encolhido. Só custa quando a câmera anda, e a torcida de longe fica mais limpa.
+- Quando falta fôlego, só o que se mexe sai menor (85%, depois 62%), num quadro à parte, com a profundidade do fundo, esticado liso por cima.
+- Não usei o `esticador3d.js` aqui: ele reduziria também o fundo, que já vem pronto e nítido. A regra é a mesma (o navegador não estica nada). A briga na arquibancada usa o esticador, pelo `briga3d.js`.
+
+**Conferido** no Barradão sem placa, tela de 888 x 638, no alívio máximo: junto da torcida 18 quadros por segundo, campo 21, com fumaça 15 a 17, com zoom de 125% 15. Sem alívio: 14 e 18. Pacote e páginas, 8 de 8. Imagens com fumaça e com a câmera girando.
+
+**Falta.** Ver no Chrome do Windows: aqui os blocos não aparecem, porque o do Linux alisa. A bandeira nova (`bandeiras.js`) já entra na bandeira tomada e atualiza sozinha; o `panoPreso` da briga ainda não é usado no estádio.
+
+## A sede por dentro e a festa de aniversário em 3D (29/12/2026)
+
+**O pedido.** O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". Faltavam a sede por dentro (a invasão, a furtiva e a reunião da diretoria), a festa de aniversário e o `bar` com outro alvo.
+
+**Como ficou.** O modelo das duas já existia, usado só na vista de cima (`sede3d_cena.js`, `festa3d.js`). O novo `cenario3d/js/salao3d.js` leva o mesmo modelo pro palco da briga: câmera, comandos e boneco são os de lá. Máscara e pontos de nascimento não mudaram.
+- **A escala.** Estas cenas têm 24 px por metro, e as outras 13: `esc` aumenta junto o boneco e a distância da câmera (`metro()` em `briga3d.js`; nas outras cenas vale 1).
+- **A sede** aparece sem telhado, com a parede cortada a 2,17 m. As portas das salas batem, tremem e caem como antes, sem a grade de ferro que ficava por cima.
+- **A furtiva** é noite fechada, com o poste da calçada aceso.
+- **A reunião** se vê do portão pra dentro. O balão segue quem fala: o palco ganhou `projetar`, que também serve pra reunião na praça, onde o balão usava a conta da vista de cima.
+- **A festa** é à noite, vista do meio do povo, olhando pro palco. Os anéis valem na festa também, uma cor por torcida (o dono pediu em toda cena); a banda e o staff ficam sem.
+- **Em volta** o chão segue e há fileiras de casas, pra não aparecer o fim da cena.
+- **O bar** com outro alvo (reunião, casa, cobrança...) luta no bar em 3D; com alvo subsede, na subsede.
+
+**Aviso ao motor.** Mexi em `briga3d.js` (a porta, `trocarCenario`, `seguir`, `clima`, `projetar`) e em uma linha de `gradesDeFerro` (`bonecos3_cena.js`).
+
+**Conferido** abrindo pelas funções do jogo, sem placa, uma cena por vez (quadros por segundo; meta 15):
+- invasão da sede: nível 1, 19 a 20; nível 3, 18; furtiva no nível 5, 19 a 20; reunião na sede, 18; reunião na praça, 17; festa, 13 a 14.
+- Com placa e na tela do celular deitado, vistas em imagem. O iPhone de verdade não foi medido.
+- Uma invasão corrida até o fim: levaram o material e a cena fechou. A briga da festa estourada de propósito.
+- Testes: brigas 6 de 6, pacote, páginas e cenas 15 de 15.
+
+**Falta**
+- A festa fica pouco abaixo dos 15 quadros: são 126 pessoas.
+- As fotos `sede-1` a `sede-5` seguem na vista de cima, mas são só a reserva se o modelo da sede falhar.
+- **O estádio de fora do Brasil ainda abre de cima.** Os clubes brasileiros têm todos estádio em 3D, mas 248 dos 356 clubes do jogo são de outros países (Libertadores e Sul-Americana) e caem em `estadio-10`, `estadio-20` ou `estadio-40`, que não têm ficha. **Pedido à sessão dos estádios:** três estádios genéricos, de 10, 20 e 40 mil lugares, em `fichas/`. Com a ficha, a partida e a briga abrem em 3D sem mais nada.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

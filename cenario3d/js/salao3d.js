@@ -11,8 +11,8 @@
    · O QUE TAPA A CÂMERA (`alturaEm`) sai do próprio modelo, em casas de 8 px.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { cenarioDaSede } from './sede3d_cena.js?v=fdf208a8d3';
-import { cenarioDaFesta } from './festa3d.js?v=fdf208a8d3';
+import { cenarioDaSede } from './sede3d_cena.js?v=430863a26f';
+import { cenarioDaFesta } from './festa3d.js?v=430863a26f';
 
 const PX = 24, C = 8;
 export const ehSalao = id => id === 'sede-cena' || id === 'festa';
