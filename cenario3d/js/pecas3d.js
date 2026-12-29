@@ -16,7 +16,7 @@
    `rumo`: radianos, 0 olha pro +X, cresce no sentido anti-horário visto de cima (o rotation.y do three).
    PECAS[nome] diz as medidas e a `pegada` no chão ([x pra frente, y pra esquerda]).
    ========================================================= */
-import { PECAS, MATERIAIS, CORES } from '../dados/pecas3d/_catalogo.js?v=d36b1b4a5e';
+import { PECAS, MATERIAIS, CORES } from '../dados/pecas3d/_catalogo.js?v=50e11451c8';
 export { PECAS, MATERIAIS, CORES };
 const AQUI = new URL(import.meta.url), VERSAO = AQUI.search;
 let THREE = null, leve = false, folha = null;

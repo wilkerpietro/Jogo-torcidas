@@ -48,17 +48,17 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=d36b1b4a5e';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d36b1b4a5e';
-import { criarMotor } from './movimentos3d.js?v=d36b1b4a5e';
-import { GLTFLoader } from './GLTFLoader.js?v=d36b1b4a5e';
-import { ondasDe } from './ondas3d.js?v=d36b1b4a5e';
-import { DRACOLoader } from './DRACOLoader.js?v=d36b1b4a5e';
-import { folhaDosPanos } from './panos3d.js?v=d36b1b4a5e';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d36b1b4a5e';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=d36b1b4a5e';
-import { CENAS } from '../dados/cenas_blender.js?v=d36b1b4a5e';
-import { criarEsticador } from './esticador3d.js?v=d36b1b4a5e';
+import { criarBarras } from './barras_vida.js?v=50e11451c8';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=50e11451c8';
+import { criarMotor } from './movimentos3d.js?v=50e11451c8';
+import { GLTFLoader } from './GLTFLoader.js?v=50e11451c8';
+import { ondasDe } from './ondas3d.js?v=50e11451c8';
+import { DRACOLoader } from './DRACOLoader.js?v=50e11451c8';
+import { folhaDosPanos } from './panos3d.js?v=50e11451c8';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=50e11451c8';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=50e11451c8';
+import { CENAS } from '../dados/cenas_blender.js?v=50e11451c8';
+import { criarEsticador } from './esticador3d.js?v=50e11451c8';
 import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=85cb130026';
 
 const M = 13;                         // px do tabuleiro por metro
@@ -1599,14 +1599,16 @@ na tela") */
      `opc`: { pano (imagem ou canvas), tipo: 'bandeira' | 'faixa', torcida: { id, cor, cor2, cor3 }, nomes: [...], onde: { x, y } }
      ========================================================= */
   function ondePosar(onde, largura) {
-    const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && cenario.alturaEm(x, z) < 0.5 * M, sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
+    const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && (cenario.estadio || cenario.alturaEm(x, z) < 0.5 * M), sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
     for (let r = 0; r <= 42 * M; r += 2.2 * M) for (let a = 0; a < (r ? 14 : 1); a++) {
       const x = onde.x + Math.cos(a / 14 * 6.283) * r, z = onde.y + Math.sin(a / 14 * 6.283) * r; if (!livre(x, z)) continue;
       for (let g = 0; g < 12; g++) {
         const az = g / 12 * 6.283, fx = Math.sin(az), fz = Math.cos(az), lx = fz, lz = -fx; let ok = true;      // (f: do bonde pra câmera)
         for (let u = -1; u <= 1 && ok; u += 0.5) for (const v of [-1.4, 0, 1.2]) if (!livre(x + lx * u * largura / 2 + fx * v * M, z + lz * u * largura / 2 + fz * v * M)) { ok = false; break; }
         if (!ok) continue;
-        let longe = 0; while (longe < 9 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < 7) continue;
+        let longe = 0; while (longe < 9 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < 7 && !cenario.estadio) continue;
+        /* (na arquibancada a câmera fica do lado de baixo: atrás da turma, o degrau que sobe) */
+        if (cenario.estadio && chaoSob(x + fx * 3 * M, z + fz * 3 * M) > chaoSob(x, z) - 0.3 * M) continue;
         /* (de frente pro sol; com um respiro atrás; perto de onde a peça foi tomada) */
         let atras = 0; while (atras < 14 && livre(x - fx * (atras + 1.5) * M, z - fz * (atras + 1.5) * M)) atras++;
         const nota = (fx * sx + fz * sz) / sl * 1.4 + Math.min(atras, 8) * 0.09 - r / M * 0.05; if (!melhor || nota > melhor.nota) melhor = { nota, x, z, fx, fz, lx, lz };
@@ -1635,7 +1637,7 @@ na tela") */
     if (!renderer || !cenario || !VISUAL_NOVO || !B.temBoneco || !B.temBoneco() || !opc || !opc.pano) return null;
     const bandeira = opc.tipo === 'bandeira', dela = (opc.pano.width || 4) / (opc.pano.height || 1), alto = (bandeira ? 1.42 : 1.02) * M, largo = bandeira ? alto : Math.min(5.4 * M, alto * dela), quantos = bandeira ? 2 : Math.max(4, Math.min(6, Math.round(largo / M / 1.05)));
     const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M); if (!L) return null;
-    const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0;
+    const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0, chaoDe = (x, z) => cenario.estadio ? chaoSob(x, z) : y0;
     const frente = new THREE.Vector3(L.fx, 0, L.fz), lado = new THREE.Vector3(L.lx, 0, L.lz);
     /* os jeitos da turma: os dois braços no alto, um punho no alto, apontando pra peça, a mão na cabeça de quem não acredita, palma */
     const JEITO = [
@@ -1646,7 +1648,7 @@ na tela") */
       p => { p.ombro = [-0.8, -0.8]; p.cotovelo = [-1.1, -1.1]; p.maoZ = [0.5, 0.5]; p.ombroZ = [0.15, 0.15]; p.pulso = [-0.2, -0.2]; }];
     const tirar = () => {
       const g = new THREE.Group(), gente = [], fora = [];
-      const poe = (i, dx, dz, gira, montar) => { const q = B.bonecoPosado({ nome: nomes[i % nomes.length] + (i >= nomes.length ? '|' + i : ''), lado: 'mandante', torcida: T.id, cor: T.cor, cor2: T.cor2, cor3: T.cor3 || null, lider: false }, i, montar); q.raiz.position.set(L.x + lado.x * dx * M + frente.x * dz * M, y0, L.z + lado.z * dx * M + frente.z * dz * M); q.raiz.rotation.y = rumo + gira; g.add(q.raiz); gente.push(q); return q; };
+      const poe = (i, dx, dz, gira, montar) => { const q = B.bonecoPosado({ nome: nomes[i % nomes.length] + (i >= nomes.length ? '|' + i : ''), lado: 'mandante', torcida: T.id, cor: T.cor, cor2: T.cor2, cor3: T.cor3 || null, lider: false }, i, montar); q.raiz.position.set(L.x + lado.x * dx * M + frente.x * dz * M, 0, L.z + lado.z * dx * M + frente.z * dz * M); q.raiz.position.y = chaoDe(q.raiz.position.x, q.raiz.position.z); q.raiz.rotation.y = rumo + gira; g.add(q.raiz); gente.push(q); return q; };
       const visiveis = []; for (const o of cena.children) if (o.visible && !o.isLight && o !== cenario.grupo && o !== fundoLonge.grupo && o !== sol.target) { visiveis.push(o); o.visible = false; }
       const antes = { tam: renderer.getSize(new THREE.Vector2()), pr: renderer.getPixelRatio(), auto: renderer.shadowMap.autoUpdate, exp: renderer.toneMappingExposure, sombra: sol.shadow.camera.right }, abre = v => { const q = sol.shadow.camera; q.left = q.bottom = -v; q.right = q.top = v; q.updateProjectionMatrix(); };
       let url = null;
@@ -1709,7 +1711,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d36b1b4a5e', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=50e11451c8', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1840,7 +1842,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=d36b1b4a5e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=50e11451c8&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

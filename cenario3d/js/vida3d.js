@@ -37,12 +37,12 @@
      membros dela na porta, e outros chegando a pé pela calçada.
    ========================================================= */
 
-import { palcoDeBriga } from './palco_briga.js?v=d36b1b4a5e';
-import { brigaNaCaminhada } from './caminhada.js?v=d36b1b4a5e';
-import { brigaNoBar } from './briga_bar.js?v=d36b1b4a5e';
-import { brigaNaTreta } from './briga_treta.js?v=d36b1b4a5e';
-import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=d36b1b4a5e';
-import { planoDoBar } from './casas3d.js?v=d36b1b4a5e';
+import { palcoDeBriga } from './palco_briga.js?v=50e11451c8';
+import { brigaNaCaminhada } from './caminhada.js?v=50e11451c8';
+import { brigaNoBar } from './briga_bar.js?v=50e11451c8';
+import { brigaNaTreta } from './briga_treta.js?v=50e11451c8';
+import { brigaNaPraca, brigaNaSede, brigaNoPortao, brigaNaRua } from './briga_lugar.js?v=50e11451c8';
+import { planoDoBar } from './casas3d.js?v=50e11451c8';
 
 const hashTxt = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
 const frac = s => (hashTxt(s) % 10000) / 10000;
