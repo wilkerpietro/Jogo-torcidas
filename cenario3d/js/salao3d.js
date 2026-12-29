@@ -11,8 +11,8 @@
    · O QUE TAPA A CÂMERA (`alturaEm`) sai do próprio modelo, em casas de 8 px.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { cenarioDaSede } from './sede3d_cena.js?v=430863a26f';
-import { cenarioDaFesta } from './festa3d.js?v=430863a26f';
+import { cenarioDaSede } from './sede3d_cena.js?v=10ba920204';
+import { cenarioDaFesta } from './festa3d.js?v=10ba920204';
 
 const PX = 24, C = 8;
 export const ehSalao = id => id === 'sede-cena' || id === 'festa';
@@ -82,7 +82,7 @@ export async function cenarioDoSalao(D, { PROC, deProcessador }) {
     /* a festa se vê do meio do povo, olhando pro palco; a reunião, do portão pra dentro */
     doCampo: () => sede && !D.reuniao ? null : 0, salao: true, alturaEm: altura, pisoEm: pes,
     dentroDe: (x, y) => sede ? x > T.x && x < T.x + T.w && y > T.y && y < T.y + T.h : false,
-    ondas(t) { const f = raiz.userData.aCadaQuadro, J = window.TO && TO.diaJogo && TO.diaJogo.J; if (f && J) f(J, Math.min(.1, t - antes)); antes = t; /* (sem briga, sem anel no pé) */ if (J) J.semAnel = !!J.paz; },
+    ondas(t) { const f = raiz.userData.aCadaQuadro, J = window.TO && TO.diaJogo && TO.diaJogo.J; if (f && J) f(J, Math.min(.1, t - antes)); antes = t; },
     liberar() { volta.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); raiz.remove(volta); for (const n of novos) n.dispose(); }
   };
 }
