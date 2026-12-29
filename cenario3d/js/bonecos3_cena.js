@@ -3171,7 +3171,7 @@ let escalaDoTabuleiro = () => 1;
      boneco de 30 px não sente a diferença; a placa do celular sente
      — 1,5× é 2,25 vezes mais pixel que 1×. */
   const DPR_NIVEIS = [1.5, 1.0, 0.75];
-  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, estatuas:false, miniEntra:0, tetoFiguras:0};
+  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, estatuas:false, semEstatua:0, miniEntra:0, tetoFiguras:0};
   let quadroN = 0;
   /* o relógio de verdade das figuras (o do jogo, J.t, pode correr acelerado: o dia de jogo) */
   let tAnim = 0;
@@ -4219,12 +4219,13 @@ void main() {`)
         /* (as peças de perto pras PECAS_PERTO seguintes; o resto da multidão no nível mais leve) */
         /* (de cima o boneco tem uns 30 px: o nível mais leve serve pra todos) */
         nivelPecas = orto || doMeio2 > raioPec2 * (d._pecas === 2 ? 0.8 : 1) ? 1 : 0;
-        const pequeno = px < (d._mini ? miniSai : miniEntra);
+        /* (`cfg.semEstatua`: no estádio por dentro ninguém vira a estátua de braço cruzado, só quem tem menos que isso de altura na tela, em px — dono, 28/12/2026) */
+        const viva = cfg.semEstatua && simplificador, pequeno = px < (viva ? cfg.semEstatua : d._mini ? miniSai : miniEntra);
         /* (quem passa do teto de figuras, grande na tela: o boneco de peças,
            com a pose dele; sem o simplificador, a miniatura de blocos) */
         pecas = !pequeno && longeDoMeio && !!simplificador;
         d._pecas = pecas ? nivelPecas + 1 : 0;
-        if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
+        if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !viva && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
           d._mini = true;
           if(!porEstatua(d, q, pm, i)) porMiniatura(d, q, pm, px);
           const fg0 = figuras.get(d);
