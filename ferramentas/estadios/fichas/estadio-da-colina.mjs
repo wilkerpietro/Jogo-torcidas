@@ -15,12 +15,14 @@
    oeste, com o apoio atrás do gol do sul; a visitante atrás do gol do norte. */
 import { PATIO } from '../medir.mjs';
 const RAD = Math.PI / 180, A = (u, v) => (Math.atan2(v, u) / RAD + 360) % 360;
+/* (por fora o azul está desbotado, quase cinza: as fotos da rua de setembro de 2025) */
+const AZF = '#5f87a6', AZF2 = '#547a98';
 const AZUL = '#2a52ac', AZUL2 = '#21428c', AZC = '#3c69bb', BRANCO = '#eceeed', C1 = '#d0d0cb', C2 = '#c3c3be', VIDRO = '#26324a', PISO = '#b3b0aa';
 const R = (a, b) => ({ a, b, r: 0.5 }), seq = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * (i + 0.5) / n), passo = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
-const DEG = { cor: C1, cor2: C2, padrao: 'mosaico', mistura: 0.3, semCadeiras: true, espelhoPintado: true, reto: true, corredor: 0, larguraEscada: 1.4, corEscada: AZC, corEspelhoEscada: '#30579f', vomitorios: false, corredorFrente: 1.4, passoFileira: 0.85, parapeito: 1.5, corFachada: AZUL, corLado: '#d6d6d1', corMureta: AZUL };
+const DEG = { cor: C1, cor2: C2, padrao: 'mosaico', mistura: 0.3, semCadeiras: true, espelhoPintado: true, reto: true, corredor: 0, larguraEscada: 1.4, corEscada: AZC, corEspelhoEscada: '#30579f', vomitorios: false, corredorFrente: 1.4, passoFileira: 0.85, parapeito: 1.5, corFachada: AZF, corLado: '#d6d6d1', corMureta: AZUL };
 /* os trechos de um lado: as divisas são as escadas azuis; a boca vem no trecho que a tem */
 const LADO = (divs, mais, bocas) => divs.slice(0, -1).map((d, i) => ({ ...DEG, ...mais, de: d, ate: divs[i + 1], escadaNaBorda: i > 0, ...(bocas && bocas[i] ? { vomitorios: { em: [bocas[i]], f: 0.06, larg: 3.2, fundo: 4.2, cor: '#1d2738', corParapeito: AZUL } } : {}) }));
-const FUNDO = { h: [1.6, 8.8], faixasFundo: [[3, VIDRO], [3.5, '#d9dad6'], [6, '#1f2940'], [40, AZUL]], parapeito: 1.7 };
+const FUNDO = { h: [1.6, 8.8], faixasFundo: [[3, '#33404c'], [3.6, '#d9dad6'], [6, '#7b7c76'], [40, AZF]], parapeito: 1.7 };
 const FD = 62.4, FT = 76.9, ED = 64.4, ET = 80.1, CV = 40.1, CT = 54.6, BV = 39.65, BT = 49.65;
 /* AS ESCADAS EM PIRÂMIDE do leste, no meio `u`: o patamar com o painel branco, os dois lances e a parede azul embaixo deles */
 const PIRAMIDE = u => [{ u, v: -38.2, w: 4.6, d: 2.7, h: 0.3, y: 3.1, cor: '#cfd0cc' }, { u, v: -36.95, w: 4.4, d: 0.15, h: 2.9, y: 0.2, cor: BRANCO }, { u, v: -36.8, w: 4.8, d: 0.1, h: 0.9, y: 3.3, cor: AZC },
@@ -43,15 +45,15 @@ export default {
     { dentro: R(FD, BV), fora: R(ET + 0.4, CT + 0.4), h: [1.6, 8.8], trechos: [
       ...LADO([A(FD, -37.4) - 360, A(FD, -26.4) - 360, A(FD, -9.2) - 360, A(FD, 9.8), A(FD, 27), A(FD, 38.6)], { ...FUNDO, dentro: R(FD, 60), fora: R(FT, 60) }, [0, 0, 0.45]),
       { de: A(FD, 38.6), ate: A(52.1, CV), tipo: 'vazio' },
-      ...LADO([52.1, 41.4, 19.9, -1.9, -23, -44.1, -53.3].map(u => A(u, CV)), { dentro: R(90, CV), fora: R(90, CT), h: [2.4, 8.8], faixasFundo: [[7.8, '#dcdcd8'], [40, AZUL]] }),
+      ...LADO([52.1, 41.4, 19.9, -1.9, -23, -44.1, -53.3].map(u => A(u, CV)), { dentro: R(90, CV), fora: R(90, CT), h: [2.4, 8.8], faixasFundo: [[7.8, '#dcdcd8'], [40, AZF]] }),
       { de: A(-53.3, CV), ate: A(-ED, 38.7), tipo: 'vazio' },
       ...LADO([38.7, 27.2, 9.7, -9, -26.2, -36.9].map(v => A(-ED, v)), { ...FUNDO, dentro: R(ED, 60), fora: R(ET, 60) }, [0, 0, 0.47]),
       { de: A(-ED, -36.9), ate: A(-54.6, -BV), tipo: 'vazio' },
-      ...LADO([-54.6, -44.6, -23.3, -2.3, 19.7, 41.4, 52].map(u => A(u, -BV)), { dentro: R(90, BV), fora: R(90, BT), h: [3.4, 9], corredorFrente: 0.9, faixasFundo: [[3.4, '#dfe0dc'], [6.6, '#23262c'], [7.2, '#dfe0dc'], [40, AZUL]], parapeito: 1.4 }),
+      ...LADO([-54.6, -44.6, -23.3, -2.3, 19.7, 41.4, 52].map(u => A(u, -BV)), { dentro: R(90, BV), fora: R(90, BT), h: [3.4, 9], corredorFrente: 0.9, faixasFundo: [[3.4, '#dfe0dc'], [6.6, '#23262c'], [7.2, '#dfe0dc'], [40, AZF]], parapeito: 1.4 }),
       { de: A(52, -BV), ate: A(FD, -37.4), tipo: 'vazio' }
     ] }
   ],
-  fachada: { cor: AZUL },
+  fachada: { cor: AZF },
   laminas: [...LAMINAS,
     /* os pilares inclinados da parede da avenida */
     ...passo(-54, 51.4, 15).map(u => ({ de: [u, -BT + 0.2], ate: [u, -BT - 3], esp: 0.7, cor: '#e6e7e3', perfil: [[0, 0], [1.9, 0], [0.7, 7.3], [0, 7.3]] }))],
@@ -64,13 +66,13 @@ export default {
     ...[-17.2, 8.4].map(u => ({ u, v: 49.6, w: 9.6, d: 0.1, h: 0.9, y: 4.6, sobe: 4.1, giro: 90, cor: AZUL })), { u: -4.4, v: 45, w: 25.6, d: 0.1, h: 0.9, y: 4.6, cor: AZUL },
     { u: -8, v: 57.6, w: 21, d: 5, h: 6.4, cor: AZUL }, { u: -8, v: 57.2, w: 21, d: 4, h: 0.9, y: 6.4, cor: AZUL2 }, { u: -8, v: 56.6, w: 21, d: 2.6, h: 0.7, y: 7.3, cor: AZC }, { u: 5, v: 56.6, w: 5, d: 3, h: 5, cor: '#dcdcd8' },
     /* as duas torres azuis da entrada, nas pontas da avenida, e os cantos das rampas */
-    { u: -68.4, v: -48.4, w: 14.4, d: 4.4, h: 12, cor: AZUL }, { u: 62.9, v: -48.6, w: 13, d: 4.2, h: 9.4, cor: AZUL }, { u: -72, v: 47, w: 6, d: 13, h: 5, cor: AZUL },
+    { u: -68.4, v: -48.4, w: 14.4, d: 4.4, h: 12, cor: AZF }, { u: 62.9, v: -48.6, w: 13, d: 4.2, h: 9.4, cor: AZF }, { u: -72, v: 47, w: 6, d: 13, h: 5, cor: AZF },
     ...[44, 47.4, 50.8].map((v, i) => ({ u: -61.6, v, w: 9.6, d: 2.6, h: 1 + i * 1.2, cor: '#b9bab6' })), ...[44, 47.4, 50.8].map((v, i) => ({ u: 60.4, v, w: 9.6, d: 2.6, h: 1 + i * 1.2, cor: '#b9bab6' })), { u: 69.6, v: 47, w: 6, d: 11, h: 2.6, cor: '#a9aaa6' },
     ...[63, 65.6, 68.6].map((u, i) => ({ u, v: 55.4, w: i ? 2.8 : 1.8, d: i ? 2.8 : 1.8, h: 2.6, redondo: true, cor: '#eef0ef' })),
     /* os pilares brancos dos dois fundos, vistos do estacionamento e da rua */
     ...[[-ET - 0.25, -36.9, 38.7], [FT + 0.25, -37.4, 38.6]].flatMap(([u, a, b]) => passo(a, b, 16).map(v => ({ u, v, w: 0.5, d: 0.45, h: 6.2, cor: BRANCO }))),
     /* o painel do nome em cima da entrada, a grade verde e a escadaria da calçada */
-    { u: -4.6, v: -BT - 1.4, w: 0.5, d: 17.4, h: 2.9, y: 3.6, giro: -90, cor: '#f1f2f0', texto: 'ESTÁDIO ISMAEL BENIGNO', corTexto: AZUL, textoFace: true, textoLargura: 0.84, textoAltura: 0.42 }, { u: -4.6, v: -BT - 1.2, w: 17, d: 0.1, h: 2.5, y: 0.6, cor: '#2f6b52' },
+    { u: -4.6, v: -BT - 1.4, w: 0.5, d: 17.4, h: 2.9, y: 3.6, giro: -90, cor: '#f1f2f0', texto: 'ESTÁDIO ISMAEL BENIGNO', corTexto: AZUL, textoFace: true, textoLargura: 0.84, textoAltura: 0.42 }, { u: -4.6, v: -BT - 1.2, w: 17, d: 0.1, h: 2.5, y: 0.6, cor: '#8b918c' }, ...[-9.4, -4.6, 0.2].map(u => ({ u, v: -BT - 1.3, w: 0.5, d: 0.3, h: 3, y: 0.6, cor: '#e6e7e3' })), { u: -3.2, v: -BT - 1.32, w: 1.1, d: 0.2, h: 2.1, y: 0.6, cor: '#b3282c' },
     ...[0, 1, 2].map(i => ({ u: -4.6, v: -BT - 1.6 - i * 0.6, w: 22, d: 3 - i * 0.2, h: 0.6 - i * 0.2, cor: '#aeaaa2' })),
     ...LUZ(-44.6, 57), ...LUZ(39.4, 57), ...LUZ(-45.6, -51.6), ...LUZ(37.4, -51.6)
   ],

@@ -86,7 +86,7 @@ export default {
       ] }
   ],
   fachada: { cor: '#e9e7e1' },
-  refletores: [[-22.5, 58, 30], [19, 58, 30], [40, -56, 28]],
+  refletorTipo: 'concreto', refletores: [[-22.5, 58, 30], [19, 58, 30], [40, -56, 28]],
   blocos: [
     /* o prédio comprido do fundo norte, colado no gramado: dois andares, telhado claro, a faixa de janelas virada pro campo e,
        na ponta oeste, o prédio vermelho de telhado branco */

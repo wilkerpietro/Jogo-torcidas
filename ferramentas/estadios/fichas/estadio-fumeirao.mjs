@@ -86,7 +86,7 @@ export default {
   ],
   fachada: { cor: BRANCO },
   laminas: Array.from({ length: 12 }, (_, i) => ({ de: [-73, 37 - i * 6], ate: [-74, 37 - i * 6], esp: 0.4, cor: '#a9a59b', perfil: [[-0.3, 0], [0.3, 0], [0.3, 3.4], [4, 6.6], [4, 7.4], [-0.3, 4.4]] })),
-  refletores: [[-40, 64, 28], [40, 64, 28], [-40, -63, 28], [40, -63, 28]],
+  refletorTipo: 'concreto', refletores: [[-40, 64, 28], [40, 64, 28], [-40, -63, 28], [40, -63, 28]],
   blocos: [
     /* (das fotos da rua, 28/12/2026) à esquerda, o muro de cimento com o portão de grade, na frente do degrau aberto; à direita, o muro cinza comprido e a testa creme */
     ...MURO([[-84, 58], [-84.6, 4], [-84.4, -46], [-60, -62]], 3, [[3, '#a8a59f']], { portoes: [[-84.6, 6, 6, '#d5d8da', 2.7]] }), ...[0, 1, 2].map(k => ({ u: -85.4 - k * 0.5, v: 6, w: 0.6, d: 8, h: 0.6 - k * 0.2, cor: '#b3afa6' })),

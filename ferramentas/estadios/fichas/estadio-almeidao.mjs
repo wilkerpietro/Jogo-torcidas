@@ -86,7 +86,7 @@ export default {
     /* o corredor de cimento que sai da vala do meio */
     { pontos: SS([[-3, -52.6], [4.6, -52.6], [5.4, -70], [-3.4, -70]]), y: 0.13, h: 0.05, cor: '#b3a998', cobertura: false },
     /* a sala no fundo da direita e a casinha da ponta da lateral */
-    { pontos: SS([[106.6, 24.4], [111.8, 25], [115, 14], [109.6, 13]]), y: 0, h: 6.4, cor: '#c2bcae', cobertura: false }, { pontos: SS([[78.6, 97], [88.8, 93.4], [85.6, 88.6], [78, 92.6]]), y: 0, h: 14, cor: '#c6b79b', cobertura: false }
+    { pontos: SS([[106.6, 24.4], [111.8, 25], [115, 14], [109.6, 13]]), y: 0, h: 6.4, cor: '#c2bcae', cobertura: false }, { pontos: SS([[78.6, 97], [88.8, 93.4], [85.6, 88.6], [78, 92.6]]), y: 0, h: 7, cor: '#c6b79b', cobertura: false }
   ],
   blocos: [
     /* os quatro bancos de reserva brancos, com o fosso do vestiário do lado */
