@@ -49,7 +49,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 
 **Estádios**
 - O levantamento completo da sessão está em `secoes/feito-estadios.md` (estádio por estádio) e `secoes/soltas-estadios.md`.
-- **O quarteirão de verdade dentro dos arredores realistas**: a correção está pronta (`secoes/pedido-quarteirao-na-cena-de-fora.md`) e passa pra sessão dos **arredores** aplicar, junto da regravação.
+- ~~O quarteirão de verdade dentro dos arredores realistas: a correção está pronta (`secoes/pedido-quarteirao-na-cena-de-fora.md`) e passa pra sessão dos arredores aplicar, junto da regravação.~~ **Feito em 29/12/2026**, fora o muro onde ele fecharia o caminho (`secoes/arredores-dia-de-jogo-na-chegada.md`).
 - ~~O espaço da pirotecnia marcado nas fichas.~~ Feito nos 102, encostado na arquibancada (no diário, `DECISOES.md`).
 - ~~As cadeiras ruidosas.~~ Feito em todas as fotos de dentro, e o Castelão ficou liso (no diário, `DECISOES.md`).
 - ~~A linha `frente` da Vila Belmiro; as três variações do Castelão.~~ Feito; o Couto Pereira, o Allianz Parque e Joinville tinham o mesmo defeito na linha (8ebed574).

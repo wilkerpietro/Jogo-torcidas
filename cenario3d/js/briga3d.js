@@ -59,6 +59,7 @@ import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d36b1b4a5e';
 import { vizinhanca, horizonte } from './horizonte3d.js?v=d36b1b4a5e';
 import { CENAS } from '../dados/cenas_blender.js?v=d36b1b4a5e';
 import { criarEsticador } from './esticador3d.js?v=d36b1b4a5e';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=85cb130026';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -833,11 +834,17 @@ function alturasDeFora(raiz, W, H) {
   return g;
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=d36b1b4a5e');
-  const txt = atob(mod.default), bin = new Uint8Array(txt.length);
-  for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
-  const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
-  const grupo = new THREE.Group(), raiz = gltf.scene;
+  /* (a chegada que não tem modelo gravado sai da ficha do estádio: chegada3d.js) */
+  let raiz;
+  if (F.naHora) raiz = await montarNaHora(F, PROC);
+  else {
+    const mod = await import('../dados/' + F.modelo + '?v=85cb130026');
+    const txt = atob(mod.default), bin = new Uint8Array(txt.length);
+    for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
+    const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
+    raiz = gltf.scene;
+  }
+  const grupo = new THREE.Group();
   raiz.scale.setScalar(M); grupo.add(raiz);
   const liberar = [], acesas = [], trocas = new Map(), some = { value: 0 }, tetos = [], tintas = { 1: [], 2: [], 3: [], es: [], cl: [] };
   const TETO = /^teto_/, daCena = m => { const n = m.name || '', t = n.match(/torcida([123])/); if (TETO.test(n)) tetoQueSome(m, some); if (t) tintas[t[1]].push(m); if (/^parede_/.test(n)) tintas[1].push(m); const p = n.match(/^xadrez_(es|cl)/); if (p) tintas[p[1]].push(m); };
@@ -869,7 +876,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
-  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); separarMiudezas(raiz); emPedacos(raiz); }
+  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); if (!F.naHora) separarMiudezas(raiz); emPedacos(raiz); }      // (a chegada montada na hora já traz as miudezas separadas)
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
@@ -890,7 +897,7 @@ async function montarCenarioBlender(F, anisotropia) {
   }
   raiz.traverse(o => { o.matrixAutoUpdate = false; });
   /* (sem placa, o mato da calçada e a folha solta somem a mais de 45 m) */
-  const mato = []; if (PROC) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || [].concat(o.material).some(m => m.alphaTest > 0))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M) mato.push([o, e]); } });
+  const mato = []; if (PROC || F.naHora) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || [].concat(o.material).some(m => (PROC && m.alphaTest > 0) || /^miudo/.test(m.name || '')))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M || /^miudo/.test(o.name)) mato.push([o, e]); } });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
   const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
   const cel = (g, x, z) => {
@@ -910,8 +917,8 @@ async function montarCenarioBlender(F, anisotropia) {
     grupo.attach(o); o.material = m; o.castShadow = o.receiveShadow = true; o.updateMatrixWorld(true); liberar.push(m);
   }
   return {
-    grupo, postes, acesas, volta, blender: true, ondas: ondasDe(raiz, M),
-    peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < 45 * M; },
+    grupo, postes, acesas, volta, blender: true, tempos: raiz.userData.tempos, ondas: ondasDe(raiz, M),
+    peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < (PROC ? 45 : 90) * M; },
     alturaEm: (x, z) => x < 0 || z < 0 || x >= COLS * C || z >= ROWS * C ? fora.get(Math.floor(x / L_FORA) + '|' + Math.floor(z / L_FORA)) || 0 : cel(alt, x, z) / 10 * M,
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
     /* (a cada quadro: o teto some com o líder a 7 m do prédio, e só volta a 10) */
@@ -944,6 +951,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar() { if (folha) folha.liberar(); if (pintura) pintura.liberar(); for (const x of liberar) x.dispose(); }
   };
 }
+adiantar();
 /* as variações de cada cena do jogo (a "rua" tem três) */
 const VARIANTES = {};
 for (const [id, f] of Object.entries(CENAS)) { if (f.arredores) continue; const k = f.familia || f.base; (VARIANTES[k] = VARIANTES[k] || []).push(id); }
@@ -1873,7 +1881,10 @@ TO.jogo3d.palcoDe = (local, config) => {
   if ((!id || id === 'arredores') && config && config.estadioLP) {
     registrarCenas();
     const lp = String(config.estadioLP), base = lp.split('@')[0];
-    const achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
+    let achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
+    /* (sem modelo gravado: a ficha da cena nasce aqui, da cena de cima, e o modelo se monta enquanto o jogo abre) */
+    const R = !achada && (TO.dados.arredoresReais || {})[base];
+    if (R && R.padrao !== false && R.mascara) { const f = fichaDaChegada(base, R); CENAS[f.id] = f; achada = [f.id, f]; registrarArredores(f.id, f, TO.dados.cenas); }
     const nome = achada && achada[0] + lp.slice(base.length);
     if (nome && TO.dados.cenas[nome]) {
       try { palco.pedirCenario(achada[0]); } catch (e) { console.error(e); }
