@@ -60,7 +60,7 @@ import { vizinhanca, horizonte } from './horizonte3d.js?v=f3ef1d39cc';
 import { CENAS } from '../dados/cenas_blender.js?v=f3ef1d39cc';
 import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f3ef1d39cc';
 import { criarEsticador } from './esticador3d.js?v=f3ef1d39cc';
-import { juntarRua, corBarata } from './rua_junta3d.js?v=f3ef1d39cc';
+import { juntarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=f3ef1d39cc';
 import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f3ef1d39cc';
 
 const M = 13;                         // px do tabuleiro por metro
@@ -846,7 +846,7 @@ function alturasDeFora(raiz, W, H) {
 async function montarCenarioBlender(F, anisotropia) {
   /* (a chegada que não tem modelo gravado sai da ficha do estádio: chegada3d.js) */
   let raiz;
-  if (F.naHora) raiz = await montarNaHora(F, PROC);
+  if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
   else {
     const mod = await import('../dados/' + F.modelo + '?v=f3ef1d39cc');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
@@ -961,7 +961,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar() { if (folha) folha.liberar(); if (pintura) pintura.liberar(); for (const x of liberar) x.dispose(); }
   };
 }
-adiantar();
+adiantar(PROC);
 /* as variações de cada cena do jogo (a "rua" tem três) */
 const VARIANTES = {};
 for (const [id, f] of Object.entries(CENAS)) { if (f.arredores) continue; const k = f.familia || f.base; (VARIANTES[k] = VARIANTES[k] || []).push(id); }
@@ -1202,11 +1202,26 @@ void main() {
   /* ---------- o cenário da cena (quando a foto chega) ---------- */
   let pedido = null;
   /* (a briga escolheu a cena: o modelo já começa a descomprimir enquanto o jogo monta) */
+  /* (a chegada, sem placa: a rua inteira em poucas ordens de desenho; `?rua=solta` deixa como era, pra comparar) */
+  async function montarCena(id) {
+    const F = CENAS[id], junta = PROC && F.arredores && PARAM.get('rua') !== 'solta'; if (junta && !renderer) try { criarTela(); } catch (e) { renderer = tela = null; }
+    const c = await montarCenarioBlender(F, renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 4);
+    if (junta && renderer && !c.rua) try { await juntarRua(c, { R: renderer, sol, M, LUZ }); } catch (e) { console.error('briga 3D, a rua junta:', e); }
+    return c;
+  }
   function pedirCenario(id) {
     if (pedido && pedido.id === id) return;
-    const aniso = renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 4;
-    pedido = { id, p: montarCenarioBlender(CENAS[id], aniso) };
+    if (adiantada && adiantada.id === id) { pedido = adiantada; adiantada = null; return; }
+    pedido = { id, p: montarCena(id) };
     pedido.p.catch(() => {});
+  }
+  /* A CHEGADA ADIANTADA, sem placa (29/12/2026): enquanto o jogador ainda lê o itinerário, a rua do estádio de hoje já se monta. Uma guardada por vez: a que ninguém abriu sai quando
+     vem a do jogo seguinte. No celular e com placa não vale: lá ela abre depressa, e montar à toa gastaria memória */
+  let adiantada = null, aquecida = null, quadrosVindo = 0;
+  function adiantarCena(id) {
+    if (!PROC || !CENAS[id] || (pedido && pedido.id === id) || (cenario && cenaFeita && cenaFeita.blender === id)) return null;
+    if (adiantada) { if (adiantada.id === id) return adiantada.p; adiantada.p.then(c => c.liberar()).catch(() => {}); }
+    const a = adiantada = { id, p: montarCena(id) }; a.p.catch(e => { console.warn('a chegada adiantada:', e); if (adiantada === a) adiantada = null; }); return a.p;
   }
   const semBlender = new Set();
   const corDoDono = j => { const a = TO.diaJogo.arredores, l = (a && a.D && a.D.donos) || 'visitante', d = j && j.discos.find(q => q.lado === l && q.cor); return d ? [d.cor, d.cor2 || '#f2f2f2'] : null; };
@@ -1245,9 +1260,7 @@ void main() {
       cenaFeita = vindo = D;
       pedirCenario(D.blender);
       const meu = pedido; pedido = null;
-      /* (a chegada, sem placa: a rua inteira em poucas ordens de desenho; `?rua=solta` deixa como era, pra comparar) */
-      meu.p.then(async c => {
-        if (PROC && F.arredores && renderer && PARAM.get('rua') !== 'solta' && !c.rua) try { await juntarRua(c, { R: renderer, sol, M, LUZ }); } catch (e) { console.error('briga 3D, a rua junta:', e); }
+      meu.p.then(c => {
         chegou(D); if (cenaFeita !== D) { c.liberar(); return; }
         cenario = c; cena.add(c.grupo);
         const cores = c.temTinta && corDoDono(J()); if (cores) c.pintar(cores[0], cores[1]);
@@ -1767,6 +1780,26 @@ na tela") */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
   const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _n = new THREE.Vector2(), _hit = new THREE.Vector3();
 
+  /* (a tela e o renderizador: na primeira cena, ou antes dela, com a chegada adiantada) */
+  function criarTela() {
+    tela = document.createElement('canvas');
+    tela.id = 'djBriga3d';
+    tela.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;display:block;image-rendering:auto';
+    renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: !PROC, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace; if (PROC) renderer.debug.checkShaderErrors = false;      // (perguntar se cada material compilou para tudo até a resposta: meio segundo na abertura)
+    if (PROC) esticador = criarEsticador(renderer);
+    if (VISUAL_NOVO) {
+      if (PROC && PARAM.get('rua') !== 'solta') corBarata();
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+      renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f3ef1d39cc', t => {
+        t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
+        luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
+        clima(J());
+      });
+    }
+  }
+
   const R = {
     MODOS: [{ nome: 'perto', rot: 'câmera atrás do líder' }, { nome: 'alto', rot: 'a briga do alto' }],
     get ativo() { return montado; },
@@ -1774,24 +1807,7 @@ na tela") */
     montar(cv) {
       if (!cv || !cv.parentElement) return false;
       try {
-        if (!renderer) {
-          tela = document.createElement('canvas');
-          tela.id = 'djBriga3d';
-          tela.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;display:block;image-rendering:auto';
-          renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: !PROC, powerPreference: 'high-performance' });
-          renderer.outputColorSpace = THREE.SRGBColorSpace;
-          if (PROC) esticador = criarEsticador(renderer);
-          if (VISUAL_NOVO) {
-            if (PROC && PARAM.get('rua') !== 'solta') corBarata();
-            renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-            renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f3ef1d39cc', t => {
-              t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
-              luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
-              clima(J());
-            });
-          }
-        }
+        if (!renderer) criarTela();
       } catch (e) { console.warn('briga 3D sem WebGL:', e); renderer = null; tela = null; return false; }
       cvJogo = cv;
       if (tela.parentElement !== cv.parentElement) cv.parentElement.insertBefore(tela, cv.nextSibling);
@@ -1819,11 +1835,16 @@ na tela") */
     },
     desenhar(j, o) {
       if (!montado || !renderer) return;
-      if (espera) { const c = R.carregando(); if (espera.hidden === c) espera.hidden = !c; }
+      const vem = R.carregando(); if (espera && espera.hidden === vem) espera.hidden = !vem;
       const dt = Math.min(0.1, (o && o.dt) || 0.016);
-      vigiar();
+      if (!(vem && PROC)) vigiar();
       ajustarTela();
       trocarCenario();
+      /* (sem placa, com o "Montando a cena…" na frente: cada quadro do palco vazio custava mais que um pedaço da montagem, e os dois disputavam a mesma linha) */
+      if (vem && PROC && R.carregando()) { try { if (j) bonecos.atualizar(j, dt); } catch (e) { console.error('briga 3D, os bonecos:', e); }
+        if (++quadrosVindo === 4) try { if (!aquecida) aquecida = aquecerRua(renderer, cena, cam, sol); renderer.compile(cena, cam); } catch (e) { console.warn('briga 3D, compilar antes:', e); }
+        return; }
+      quadrosVindo = 0;
       if (cenario && cenario.ondas) cenario.ondas(performance.now() / 1000);
       if (cenario && cenario.peloLonge && ++quadroLonge % 12 === 1) cenario.peloLonge(cam);
       if (j) {
@@ -1902,7 +1923,7 @@ na tela") */
       try { bonecos.limpar(); } catch (e) { console.error('briga 3D:', e); }
       /* o cenário fica guardado: a próxima briga no mesmo lugar abre na hora */
     },
-    pedirCenario,
+    pedirCenario, adiantarCena,
     fotoDoTrofeu: opc => fotoDoTrofeu(opc),
     /* (os testes) */
     projetar,
@@ -1966,20 +1987,22 @@ function nivelDaSubsede(FS) {
   const E = TO.estado && TO.estado.E, f = E && FS && TO.patrimonio.filialDe(E, FS.torcidaId, FS.cidade);
   return Math.max(1, Math.min(3, (f && f.nivel) || 1));
 }
+/* a cena 3D da chegada de um estádio (o nome dela em CENAS). Sem modelo gravado, a ficha nasce aqui, da cena de cima */
+function cenaDaChegada(lp) {
+  registrarCenas(); const base = String(lp).split('@')[0], achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base); if (achada) return achada[0];
+  const R = (TO.dados.arredoresReais || {})[base]; if (!R || R.padrao === false || !R.mascara) return null;
+  const f = fichaDaChegada(base, R); CENAS[f.id] = f; registrarArredores(f.id, f, TO.dados.cenas); return f.id;
+}
+/* (o itinerário do dia de jogo abriu: main.js) */
+TO.jogo3d.adiantarChegada = lp => { if (!palco || !ligado() || !lp) return null; const id = cenaDaChegada(lp); return id ? palco.adiantarCena(id) : null; };
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
   /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
   if ((!id || id === 'arredores') && config && config.estadioLP) {
-    registrarCenas();
-    const lp = String(config.estadioLP), base = lp.split('@')[0];
-    let achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
-    /* (sem modelo gravado: a ficha da cena nasce aqui, da cena de cima, e o modelo se monta enquanto o jogo abre) */
-    const R = !achada && (TO.dados.arredoresReais || {})[base];
-    if (R && R.padrao !== false && R.mascara) { const f = fichaDaChegada(base, R); CENAS[f.id] = f; achada = [f.id, f]; registrarArredores(f.id, f, TO.dados.cenas); }
-    const nome = achada && achada[0] + lp.slice(base.length);
+    const lp = String(config.estadioLP), achada = cenaDaChegada(lp), nome = achada && achada + lp.slice(lp.split('@')[0].length);
     if (nome && TO.dados.cenas[nome]) {
-      try { palco.pedirCenario(achada[0]); } catch (e) { console.error(e); }
+      try { palco.pedirCenario(achada); } catch (e) { console.error(e); }
       return { renderizador: palco, local: nome, falhou() { console.warn('os arredores em 3D não montaram: a cena de cima'); } };
     }
   }

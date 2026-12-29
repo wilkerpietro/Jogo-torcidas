@@ -467,6 +467,22 @@ teste('brigas', 'a briga espera o estádio terminar de montar', 20, async () => 
     E3.cenarioDaBriga = orig; return o; });
   const erros = P.erros.filter(e => !/teste: o estádio não veio|briga 3D, o estádio/.test(e)); await P.fechar(); semErro([...r, ...erros]); return 'segura até 45 s com ele a caminho, 12 s se deu erro';
 });
+/* A CHEGADA ADIANTADA, sem placa: o itinerário abre e a rua do estádio de hoje se monta; a cena da chegada usa a mesma, e a que ninguém abriu sai quando vem outra */
+teste('brigas', 'a chegada se monta enquanto o itinerário está na tela', 25, async () => {
+  const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d && TO.jogo3d.estadio3d && TO.jogo3d.adiantarChegada, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; await TO.jogo3d.estadio3d.pronto; });
+  const r = await pg.evaluate(async () => { const o = [], J3 = TO.jogo3d, pal = J3.briga3d.palco, orig = pal.adiantarCena, pedidas = [];
+    pal.adiantarCena = id => { const p = orig(id); pedidas.push([id, p]); return p; };
+    const E = TO.estado.E; for (let d = 0; d < 40 && !E.proximoJogo; d++) TO.estado.avancarDia(); const pj = E.proximoJogo; if (!pj) return ['40 dias sem jogo marcado']; const eu = E.torcida.clubeId, casaId = pj.casa ? eu : pj.advId, foraId = pj.casa ? pj.advId : eu;
+    const msg = { id: 'teste-dia', kind: 'partida', dados: { casaId, foraId, somosCasa: !!pj.casa, gols: [], festas: [], presenca: [{ id: E.torcida.id, casa: !!pj.casa, n: 40, nome: E.torcida.nome }] } };
+    if (TO.tela.abrirItinerario(msg) === false || !pedidas.length || !pedidas[0][1]) return ['o itinerário abriu e nenhuma chegada foi pedida'];
+    const [id, p] = pedidas[0], c = await p; if (!c || !c.rua) o.push('a chegada adiantada veio sem a rua junta'); if (orig(id) !== p) o.push('pedir a mesma de novo montou outra');
+    /* (outra no lugar: a de antes sai da memória) */
+    let saiu = false; const lib = c.liberar; c.liberar = function () { saiu = true; return lib.apply(this, arguments); }; const outra = id === 'estadio-zama-maciel-3d' ? 'estadio-serrinha' : 'estadio-zama-maciel', q = J3.adiantarChegada(outra); if (!q) return [...o, 'a segunda não foi pedida']; const c2 = await q; await 0; if (!saiu) o.push('a chegada que ninguém abriu ficou na memória');
+    /* (e a cena pega a pronta) */
+    J3.palcoDe('arredores', { estadioLP: outra }); if (orig(outra + '-3d') === q) o.push('a cena não levou a chegada pronta'); pal.adiantarCena = orig; c2.liberar(); return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]);
+});
 teste('brigas', 'a multidão sem placa de vídeo sai do álbum de poses', 25, async () => {
   const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
   await pg.setViewportSize({ width: 640, height: 400 });

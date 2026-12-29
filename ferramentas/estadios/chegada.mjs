@@ -9,11 +9,14 @@ import { FICHAS } from './fichas.mjs';
 import { preparar, construirArredores } from './arredores.mjs';
 import { pecasDaBorda, PECAS_DA_BORDA } from './borda.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
-import { prontas as texturasDasCasas } from './casas/casa.mjs';
+import { prontas as texturasDasCasas, semRelevo } from './casas/casa.mjs';
 import { daCena, casasNaCena, chaoNaCena } from './casas/quadro.mjs';
 import { UNICOS, arredoresUnicos, casasNaPlanta, quarteiraoUnico, entradasUnicas, soDentro } from './arredores_unico.mjs';
 import * as Pecas from '../../cenario3d/js/pecas3d.js';
 
+/* o que a montagem pede no meio do caminho, pedido antes (chegada3d.js, com o jogo parado) */
+export const adiantarPecas = THREE => { Pecas.usar(THREE); return Promise.all([import('./marcas_do_dono.mjs'), Pecas.carregar(PECAS_DA_BORDA, true)]); };
+export { semRelevo };
 const aqui = a => new URL(a, import.meta.url).href;
 /* os arredores de uma ficha: o que está escrito nela; o que sai das marcas do dono, com o mapa; ou o padrão */
 async function comArredores(id) {

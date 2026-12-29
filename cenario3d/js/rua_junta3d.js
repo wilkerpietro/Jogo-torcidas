@@ -138,6 +138,13 @@ export function corBarata() {
   C.colorspace_pars_fragment = b; return a !== b;
 }
 
+/* os programas da rua compilados antes de ela chegar: o navegador compila ao lado enquanto a página monta a cena, e o primeiro quadro não espera. Ficam vivos com o renderizador */
+export function aquecerRua(R, cena, cam, sol) {
+  const g = new THREE.BufferGeometry(), grupo = new THREE.Group(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true));
+  for (const d of [{}, { FOTO: 1 }, { FOTO: 1, RECORTE: '0.420' }]) grupo.add(new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines: sol.castShadow ? { ...d, SOMBRA: 1 } : d, side: THREE.DoubleSide })));
+  R.compile(grupo, cam, cena); return grupo;
+}
+
 /* as fotos numa textura em camadas, todas do mesmo tamanho. Vai direto pra memória da placa, sem passar por lista de números: são até 100 MB */
 async function empilhar(R, fotos, W, H) {
   const imgs = await Promise.all(fotos.map(async t => { let i = t.image; if (i.data) i = new ImageData(new Uint8ClampedArray(i.data), i.width, i.height); return i.width === W && i.height === H && !t.flipY && !(i instanceof ImageData) ? i : createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: t.flipY ? 'flipY' : 'none' }); }));
@@ -168,7 +175,8 @@ function classes(P, n, L, M) {
   for (let i = 0; i < n; i++) { const r = raiz(i) * 6, d = Math.hypot(B[r + 3] - B[r], B[r + 4] - B[r + 1], B[r + 5] - B[r + 2]) / M, k = ATE.findIndex(q => d < q[0]); C[i] = k < 0 ? 0 : k + 1; }
   return C;
 }
-const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x256' : '';
+/* (a foto grande, como a folha das peças da rua, vai numa pilha do tamanho dela) */
+const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x256' : i.width + 'x' + i.height;
 
 export async function juntarRua(cenario, { R, sol, M, LUZ }) {
   const t0 = performance.now(), T = new Map(), sai = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), fixas = new Set(), raiz = cenario.grupo;
@@ -217,6 +225,8 @@ export async function juntarRua(cenario, { R, sol, M, LUZ }) {
     if (U) g.setAttribute('uvP', new THREE.BufferAttribute(U.slice(0, n * 2), 2)); g.setAttribute('camada', new THREE.BufferAttribute(K.slice(0, n * 4), 4));
     const defines = {}; if (pilha) defines.FOTO = 1; if (recorte) defines.RECORTE = t.m.alphaTest.toFixed(3); if (sol.castShadow) defines.SOMBRA = 1;
     const mat = new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines, side: t.m.side, transparent: transp, depthWrite: t.m.depthWrite, uniforms: { ...rua.comuns, pilha: { value: pilha && pilha.t } } }); mat.userData.luzV = true;
+    /* (o Three copia o recorte daqui pro material da sombra, a cada sombra refeita: sem ele, a copa fazia sombra de bloco cheio) */
+    mat.alphaTest = t.m.alphaTest;
     /* O CHÃO POR ÚLTIMO, DE CIMA PRA BAIXO: terreno, asfalto e calçada estão um por cima do outro, e casa e gente por cima deles. Pintado antes, cada ponto da tela
        era feito quase quatro vezes */
     for (const doChao of transp || recorte ? [false] : [false, true]) {
