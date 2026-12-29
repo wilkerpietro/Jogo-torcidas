@@ -575,12 +575,16 @@ async function umaBriga(pg, nome) {
   }, [PORTAS[nome].toString()]);
   /* na tela, com desenho, até 1 s de cena (a primeira em 3D carrega o cenário antes) */
   /* (no ramo da luta a briga abre perguntando como vai ser o bote: vale o "Começar") */
-  await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J, b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); return J && J.t > 1; }, null, { timeout: 20000 }).catch(() => {});
+  /* (o tempo em que o jogo segura a briga com o cenário a caminho não conta: com a máquina cheia ele passa de 20 s) */
+  for (let parado = 0, ate = Date.now() + 70000, ok = false; !ok && parado < 4 && Date.now() < ate;) {
+    ok = await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J, b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); return J && J.t > 1; }, null, { timeout: 5000 }).then(() => true).catch(() => false);
+    if (!ok && !(await pg.evaluate(() => { const T = TO.diaJogo.ponte.tres && TO.diaJogo.ponte.renderizador; return !!(T && T.carregando && T.carregando()); }).catch(() => false))) parado++;
+  }
   const a = await pg.evaluate(() => { const J = TO.diaJogo.ponte.J; return { aberta: document.body.classList.contains('em-cena'), n: J ? J.discos.length : 0, t: J ? J.t : 0,
     nos: J ? J.discos.filter(d => d.doJogador).length : 0, fora: J ? J.discos.filter(d => d.vivo && !d.entrou && !d.sumiu && !TO.diaJogo.arredores.caminhavel(d.x, d.y)).length : 0 }; });
   exigir(a.aberta && a.n > 1, 'a cena não abriu');
   exigir(a.nos > 0 && a.nos < a.n, `só um lado na cena (${a.nos} nossos de ${a.n})`);
-  exigir(a.t > 0, 'a cena não andou em 20 s');
+  exigir(a.t > 0, 'a cena não andou em 20 s, fora a espera do cenário');
   exigir(a.fora <= 1, `${a.fora} de ${a.n} fora do chão`);
   /* o resto da briga sem desenho, pelo mesmo passo; quem fecha é o laço da ponte, quando vê que acabou */
   const f = await pg.evaluate(() => { const P = TO.diaJogo.ponte, J = P.J, C = TO.diaJogo.combate; C.darComando(J, 'pracima');
