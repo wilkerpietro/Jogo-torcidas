@@ -24101,6 +24101,37 @@ O dono: "deixe a câmera longe, com o bonde inteiro na tela." Era a pergunta da 
 
 **Regra:** nenhuma otimização aproxima a câmera pra ganhar quadros. O que cede é a nitidez, as pessoas completas na tela e o cenário longe. Nada mudou no código: já era assim. Medido com 30 de cada lado: rua 18,6 quadros por segundo, bar 21,7, arredores do Castelão 18,1.
 
+## A imagem lisa no computador sem placa, e a câmera que não cola na parede (28/12/2026)
+
+**O pedido.** O dono, com o print da praça (152 contra 35): "tente deixar sem esse ruído mas mantendo toda essa quantidade de fps."
+
+**O que era.** Sem placa, a briga era desenhada com 36% dos pontos de cada lado e o navegador esticava. O Chrome do Windows sem placa estica repetindo o ponto: cada um virava um quadrado de 2,8. Aqui o Chrome alisa, e por isso o defeito não aparecia nos testes.
+
+**O que mudou**
+- `esticador3d.js`: o jogo faz a conta. Desenha pequeno, alisa a beirada em escada e estica até o tamanho da tela; o navegador recebe pronto. Alisar custa de 3 a 5 ms e esticar, 5.
+- O que pagou por isso: a miudeza (cadeira, bicicleta, grade) a mais de 45 m sai, que tinha 2 ou 3 pontos e virava ruído; a gente de longe ficou com menos triângulos (`pecasTri` 0,25 e `grade` 0,055).
+- Os fios de luz saem sem placa: mais finos que um ponto, piscavam como sujeira.
+- A luz das paredes é calculada uma vez por cena (`assarLuz`). Não deu ganho medido; ficou porque é igual na tela e tira conta do quadro.
+
+**Medido aqui**, rua, 94 de cada lado, 36%: 18,6 quadros antes, 17,4 agora. Com `pecasTri` abaixo de 0,2 a gente volta pro boneco inteiro e os quadros caem pela metade: não baixar.
+
+**A câmera.** Com o líder encostado numa parede ela chegava a 1,2 m dele e a tela virava só chão ou muro, indo e voltando; já era assim, com e sem placa. Agora: quem está encostado conta pra conta da vista, as casas além da beira do mapa entram nela, e quando nem de cima se vê, ela gira pro ângulo mais perto que mostra o líder. Olhado em 16 cenas.
+
+**A trava da vista de cima saiu.** Três segundos abaixo de 7 quadros desligavam o 3D por uma semana, e o dono caiu nela ("existem cenas que ainda não são geradas em 3d"). Nenhuma briga volta mais sozinha pra vista de cima.
+
+## A bandeira de cada torcida (28/12/2026)
+
+O dono: "essa imagem de tomar bandeira tá muito simples assim como o design da bandeira." Era um quadrado com duas bordas e o brasão.
+
+**A regra, nas palavras dele, em ordem**
+- Vendo a primeira prova (mascote gigante, sigla, raios): "pode deixar o escudo da torcida centralizado na bandeira mesmo, e coloque um mascote do lado do escudo se for preciso. um jogador vai achar ruim se colocar uma bandeira que não tem sentido."
+- Mandando a arte da Inferno Coral: "a bandeira da inferno coral sendo só assim tá ótimo."
+- "pode colocar um mascote ao lado do escudo da torcida dividindo o espaço da bandeira ou então colocar o escudo do time."
+
+**Como ficou** (`js/diajogo/bandeiras.js`): o escudo da torcida de um lado; do outro, o mascote dela ou o escudo do time; atrás, só as cores do clube no padrão da camisa (`PADRAO`). Nada inventado. A arte de verdade entra em `img/bandeiras_torcidas/<id>.webp` (512 × 512) e no `ARTE`; hoje só a da Inferno Coral, com a foto do fundo apagada.
+
+**A fumaça.** "nem todo jogo vai ter fumaça, só quando eu contratar": saiu a de brinde, a nossa e a dos rivais. Só acende com a festa "Fumaça colorida" (ou os fogos) contratada.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
