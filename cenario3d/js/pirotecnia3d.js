@@ -182,7 +182,7 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
     const gente = J.discos.filter(d => d.spawn === sid).length; if (!b.nossa && gente < 15) continue;
     const o = (TO.mundo && TO.mundo.torcida(id)) || b, c = TO.mundo.coresDaTorcida ? TO.mundo.coresDaTorcida(o) : b, cores = vivas([c.cor3, c.cor, c.cor2]).sort((x, y) => sat(y) - sat(x));
     /* a linha dos fogos: um passo pra dentro do campo, na frente da faixa */
-    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; if (O.lugar) return proprio ? [x, 0, z] : O.lugar(x, z, F.dir); return proprio ? [x, 0, z] : [x + F.dir[0] * 40, 0, z + F.dir[1] * 40]; };   // (encostada na arquibancada: dono, 28/12/2026)
+    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; if (O.lugar) return proprio ? [x, .3 * O.M, z] : O.lugar(x, z, F.dir); return proprio ? [x, 0, z] : [x + F.dir[0] * 40, 0, z + F.dir[1] * 40]; };   // (encostada na arquibancada: dono, 28/12/2026)
     const comp = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; lados.push({ dir: F.dir, teto: F.teto || 0, sid, proprio, id, nossa: !!b.nossa, gente, p, cores, lado: [(F.ate[0] - F.de[0]) / comp, (F.ate[1] - F.de[1]) / comp], comp });
   }
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
