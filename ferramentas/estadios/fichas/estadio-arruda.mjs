@@ -11,7 +11,7 @@
      tortas que atravessam escada e setor. A de losangos (externas 2 e 6, interna 6) é a velha.
    · A SOCIAL DE CIMA tem cadeiras debaixo da laje de concreto com vigas, manchada de escuro. */
 import { CURVA, FUNDURA, noAng, PE, entre, tinta, faixa, TORRE } from '../medir.mjs';
-const V = '#b0353e', B = '#e9e7e1', P = '#2b2a2d', CIMENTO = '#aaa69b', VS = '#c8483f', RS = '#b9a6a1', VE = '#8f3a3e';
+const V = '#b0353e', B = '#e9e7e1', P = '#2b2a2d', CIMENTO = '#aaa69b', VS = '#c8483f', RS = '#c78f8c', VE = '#8f3a3e';
 const S = (u, v, h) => [u - 0.11 * h, v + 0.24 * h];
 /* A FRENTE DO ANDAR DE BAIXO (h 1,6; na social, h 2,6) */
 const H1 = 1.8;
@@ -45,10 +45,10 @@ const L = { /* as divisas do andar de cima, da frente pro fundo, esticadas um po
   g: [[-5, 57], [-3, 61], [0, 66], [4, 74], [10, 80], [14, 83], [20, 88]], h: [[11, 56], [15, 61], [22, 70], [30, 77], [37, 82], [44, 87]], i: [[66, 48.5], [72, 51.5], [80, 52.6], [90, 52.2], [100, 50.6], [106, 49], [114, 46]],
   j: [[73, 42.5], [80, 41.2], [88, 39.6], [95, 37.4], [103, 34.6], [110, 31.6], [119, 26], [126, 21]], k: [[94, 3], [98, -1], [104, -6.2], [110, -13], [116, -21], [124, -31], [130, -39]], l: [[91, -13.5], [96, -17.6], [101, -21], [106, -28], [111, -38], [115, -46], [117.5, -51], [120, -58]] };
 const CIMA = [[B, faixa(L.a, L.b)], [V, faixa(L.b, L.c)], [B, faixa(L.c, L.d)], [P, faixa(L.d, L.e)], [B, faixa(L.e, L.f)], [V, [...L.f, [-30, 95], ...L.g.slice().reverse()]], [B, faixa(L.g, L.h)], [P, [...L.h, [80, 85], [114, 60], ...L.i.slice().reverse()]], [B, faixa(L.i, L.j)], [V, faixa(L.j, L.k)], [B, faixa(L.k, L.l)]];
-const D = { a: [[82, -12], [88, -13.5], [95, -17.6], [100, -20]], b: [[77, -20], [81, -23], [85, -27], [90, -33], [95, -34], [110, -35]], c: [[54, -48], [55.5, -53], [58, -62], [60.5, -71], [62, -78], [70, -95], [120, -95]], d: [[30, -55], [31.5, -61], [34, -80], [35, -88]],
-  e: [[-29.5, -55], [-30, -61], [-31.5, -81], [-32, -88]], f: [[-54, -48], [-56, -54], [-62, -70], [-65, -78]], g: [[-66, -40], [-71, -43], [-82, -47.5], [-88, -50]], h: [[-72, -32], [-78, -34.5], [-86, -37.5], [-92, -40]],
+const D = { a: [[82, -12], [88, -13.5], [95, -17.6], [100, -20]], b: [[77, -20], [81, -23], [85, -27], [90, -33], [95, -34], [110, -35]], c: [[54, -48], [56.5, -53], [61, -62], [65.5, -71], [69, -78], [77, -95], [120, -95]], d: [[30, -55], [31.5, -61], [34, -80], [35, -88]],
+  e: [[-29.5, -55], [-30, -61], [-31.5, -81], [-32, -88]], f: [[-55, -48], [-57.6, -54], [-64, -70], [-67.4, -78]], g: [[-66, -40], [-71, -43], [-82, -47.5], [-88, -50]], h: [[-72, -32], [-78, -34.5], [-86, -37.5], [-92, -40]],
   i: [[-80, 9], [-86, 8.4], [-92, 7], [-98, 6]], j: [[-80, 17.6], [-86, 17.6], [-92, 18], [-98, 19]], k: [[-66, 36], [-71, 41.5], [-77, 48]], l: [[-49, 46], [-50, 52], [-50.5, 58], [-51, 63]], m: [[7.6, 46], [8, 54], [8.4, 63]], n: [[12, 46], [12.6, 54], [13.4, 63]], o: [[58, 42], [64, 47], [71, 53], [76, 58]], p: [[68, 34], [75, 35.4], [83.5, 38.6], [90, 42]] };
-const BAIXO = [[B, faixa(D.a, D.b)], [VS, faixa(D.b, D.c)], [RS, faixa(D.c, D.d)], [VS, faixa(D.d, D.e)], [RS, faixa(D.e, D.f)], [VE, faixa(D.f, D.g)], [B, faixa(D.g, D.h)], [P, faixa(D.h, D.i)], [B, faixa(D.i, D.j)], [VE, faixa(D.j, D.k)], [B, faixa(D.k, D.l)], [P, faixa(D.l, D.m)], [B, faixa(D.m, D.n)], [V, faixa(D.n, D.o)], [B, faixa(D.o, D.p)]];
+const BAIXO = [[B, faixa(D.a, D.b)], ['#9c4347', faixa(D.b, D.c)], [RS, faixa(D.c, D.d)], [VS, faixa(D.d, D.e)], [RS, faixa(D.e, D.f)], [VE, faixa(D.f, D.g)], [B, faixa(D.g, D.h)], [P, faixa(D.h, D.i)], [B, faixa(D.i, D.j)], [VE, faixa(D.j, D.k)], [B, faixa(D.k, D.l)], [P, faixa(D.l, D.m)], [B, faixa(D.m, D.n)], [V, faixa(D.n, D.o)], [B, faixa(D.o, D.p)]];
 
 /* AS DIVISAS: uma escada em cada, no pé medido no satélite */
 const aM = (u, v, h) => PE(MEIO, S(u, v, h == null ? 10 : h)), aF = (u, v) => PE(FRENTE, S(u, v, H1));
@@ -68,9 +68,12 @@ const BOCAS_CIMA = [[102, -30], [105.5, 4], [92.5, 38.6], [73.4, 57.6], [46, 67]
 /* a social: as divisas de baixo e de cima */
 const socB = u => aF(u, -61), B0 = aF(-86, 0);
 const PORTAO = (u, v, larg, fil, mais) => ({ em: aF(u, v), larg, fileiras: fil, porta: 2.4, larguraPorta: larg - 1.5, corParede: '#e6e3da', corBeira: '#f2f0ea', corPiso: '#b9b2a3', ...mais });
+/* O ASSENTO SEM ENCOSTO (dono, 29/12/2026): na social de baixo, da escada de u -57 à de u 55, onde o satélite mostra os assentos um a um (e os que faltam, em pontinhos escuros). Dali pros lados e no resto da volta é degrau
+   pintado e liso; a social de cima é cadeira com encosto. O vermelho é vivo no meio e desbotado nas pontas */
+const ASSENTO = { cadeiras: 'baixo', semCadeiras: false, espelhoPintado: false };
 const DIV_BAIXO = [[aF(84.6, -12) - 360, { portoes: [PORTAO(85.4, -6.8, 5.4, 7)] }], [aF(85, 8), {}], [aF(76, 35), {}], [aF(50.5, 53), { f: 0.12 }], [aF(23, 54), { portoes: [PORTAO(6, 54, 4.6, 4)], f: 0.1 }], [aF(-20, 54), {}],
   [aF(-52, 51.4), { portoes: [PORTAO(-68, 42.4, 8, 6)] }], [aF(-81, 23), {}], [aF(-85.3, -9), {}], [aF(-79, -30), {}], [aF(-73.5, -39), { portoes: [PORTAO(-65.6, -46.4, 8.4, 7)] }],
-  [aF(-57, -52.4), { f: 0.62 }], [aF(-41, -57.6), { f: 0.62 }], [aF(-14.6, -62), { f: 0.1, larg: 4 }], [aF(0.6, -62.6), { f: 0.1, larg: 4 }], [aF(15.4, -61.6), { f: 0.62 }], [aF(31.6, -59.2), { f: 0.6 }], [aF(43, -56), {}], [aF(55, -52), { f: 0.12 }], [aF(70, -39.5), {}], [aF(84.6, -12)]];
+  [aF(-57, -52.4), { f: 0.62, ...ASSENTO }], [aF(-41, -57.6), { f: 0.62, ...ASSENTO }], [aF(-14.6, -62), { f: 0.1, larg: 4, ...ASSENTO }], [aF(0.6, -62.6), { f: 0.1, larg: 4, ...ASSENTO }], [aF(15.4, -61.6), { f: 0.62, ...ASSENTO }], [aF(31.6, -59.2), { f: 0.6, ...ASSENTO }], [aF(43, -56), ASSENTO], [aF(55, -52), { f: 0.12 }], [aF(70, -39.5), {}], [aF(84.6, -12)]];
 const BOCAS_BAIXO = [[-8, 55], [66, 47], [66, -45.4], [-46.6, -55.4], [-14.7, -62], [-9, -62], [11, -62], [20, -61], [46, -55.2]].map(([u, v]) => aF(u, v));
 const social = u => u, SD = [aM(-74, -62.6, 11.5), aM(-61, -72, 11.5), aM(-41.5, -78.6, 11.5), aM(-20.3, -83, 11.5), aM(2.6, -84.4, 11.5), aM(23.6, -83, 11.5), aM(47.4, -79, 11.5), aM(65.4, -71.4, 11.5), aM(87, -54.5, 11.5)];
 const corSocial = ['#a2585a', '#a2585a', '#a2585a', '#dcdad2', '#dcdad2', '#8d8f92', '#8d8f92', '#8d8f92'];

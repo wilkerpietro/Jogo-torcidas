@@ -81,7 +81,8 @@ const pintaCanto = (x, y, rnd) => (Math.abs(x - 0.5) * (6.25 + y * 33.5) * Math.
    das escadas). Cada setor é um trecho; com `escadaNaBorda`, a escada de 1,3 m fica no começo dele (no sentido do ângulo) */
 const DEGRAU = (leao, mais) => ({ cor: VERM, cor2: VERM2, padrao: 'mosaico', mistura: 0.1, pinta: pinta(leao), semCadeiras: true, espelhoPintado: true, corredor: 0,
   escadaNaBorda: false, corEscada: AMARELO, vomitorios: false, parapeito: 1.0, paredeAtras: true, corFachada: PRETO, corLado: PRETO, corPiso: PISO, corMureta: MURO_V, ...mais });
-const CADEIRAS = { semCadeiras: false, espelhoPintado: false, pisoPintado: true, alcas: { cor: AMARELO } };
+/* (o assento é o baixo, sem encosto, só aqui no centro; dono, 29/12/2026) */
+const CADEIRAS = { cadeiras: 'baixo', semCadeiras: false, espelhoPintado: false, pisoPintado: true, alcas: { cor: AMARELO } };
 const ESC = 0.65;
 /* as escadas e o muro da visitante, medidos no satélite (`v` nos fundos, `u` na lateral) */
 const ESC_DIR = [-20.6, 11], ESC_ESQ = -19.6, MURO_VIS = 11.5, ESC_LAT = [-44.5, -36.8, -14, 0.35, 15, 29.8, 45.5];
