@@ -61,10 +61,10 @@ function simplificarCadeiras(raiz) {
 }
 /* A ALTURA DO CHÃO: uma foto de profundidade tirada de cima, sem a cobertura; 3 px do tabuleiro por ponto */
 const GC = W / 3 | 0, GL = Math.ceil(H / 3);
-function lerAlturas(renderer, cena, esc) {
+function lerAlturas(renderer, cena, esc, so) {
   const rt = new THREE.WebGLRenderTarget(GC, GL, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), cam = new THREE.OrthographicCamera(-W / 2 / esc, W / 2 / esc, H / 2 / esc, -H / 2 / esc, 1, 200); cam.position.set(0, 101, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
   const mt = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float h; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); h = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying float h; void main(){ float k = clamp((h + 10.0) / 90.0, 0.0, .9999) * 255.0; gl_FragColor = vec4(floor(k) / 255.0, fract(k), 0.0, 1.0); }' });
-  const s = new THREE.Scene(), escondidos = []; cena.traverse(o => { if (o.visible && (o.isInstancedMesh || (o.isMesh && [].concat(o.material)[0].transparent))) { escondidos.push(o); o.visible = false; } }); s.add(cena); s.overrideMaterial = mt;
+  const s = new THREE.Scene(), escondidos = []; cena.traverse(o => { if (o.visible && ((so && o.isMesh && o !== so) || o.isInstancedMesh || (o.isMesh && [].concat(o.material)[0].transparent))) { escondidos.push(o); o.visible = false; } }); s.add(cena); s.overrideMaterial = mt;
   const cor = renderer.getClearColor(new THREE.Color()), al = renderer.getClearAlpha(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(new THREE.Color(28 / 255, 0, 0).convertSRGBToLinear(), 1); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(s, cam);
   const px = new Uint8Array(GC * GL * 4); renderer.readRenderTargetPixels(rt, 0, 0, GC, GL, px); renderer.setRenderTarget(null); renderer.setClearColor(cor, al); renderer.toneMapping = tm; rt.dispose(); mt.dispose(); s.remove(cena); for (const o of escondidos) o.visible = true;
   const A = new Float32Array(GC * GL); for (let r = 0; r < GL; r++) for (let c = 0; c < GC; c++) { const i = ((GL - 1 - r) * GC + c) * 4; A[r * GC + c] = (px[i] + px[i + 1] / 255) / 255 * 90 - 10; } return A;
@@ -85,14 +85,26 @@ async function montarEstadio(base, esc, renderer) {
   const G = await pegarGerador(), F0 = G.FICHAS[base]; if (!F0) throw new Error('sem ficha: ' + base); const ficha = comTapete(G, G.comDentro(F0), base, esc);
   await G.carregarPecas(THREE, [ficha]); try { await G.prepararGramado(THREE, ficha, G.solDe(ficha)); } catch (e) { console.warn('gramado:', e); }
   marca('peças'); await respira(); const { cena, coberturas } = G.construir(THREE, ficha); marca('construir'); await respira(); cena.updateMatrixWorld(true); coberturas.updateMatrixWorld(true);
-  const alturas = lerAlturas(renderer, cena, esc); marca('alturas'); await respira(); juntar(cena); juntar(coberturas); simplificarCadeiras(cena); marca('juntar'); await respira();
+  const alturas = lerAlturas(renderer, cena, esc);
+  /* SÓ O DEGRAU (29/12/2026, dono: "tem torcedores em cima da casinha que fica no meio da arquibancada do barradão e tem disciplinadores voadores também"): a primeira foto vê o que estiver por cima, e o teto da cabine contava como lugar.
+     A segunda é só da malha da arquibancada (a maior das malhas soltas); onde as duas não batem, tem uma peça em cima do degrau: ali não se senta */
+  const arq = cena.children.filter(o => o.isMesh && !o.isInstancedMesh && !o.material.map && o.material.vertexColors).sort((a, b) => b.geometry.attributes.position.count - a.geometry.attributes.position.count)[0];
+  const degraus = arq ? lerAlturas(renderer, cena, esc, arq) : alturas; marca('alturas'); await respira(); juntar(cena); juntar(coberturas); simplificarCadeiras(cena); marca('juntar'); await respira();
   const g = new THREE.Group(); g.add(cena, coberturas); g.scale.setScalar(esc); g.position.set(W / 2, 0, H / 2); g.updateMatrixWorld(true); g.traverse(o => { o.matrixAutoUpdate = false; });
+  const degrau = (x, y) => { const c = Math.max(0, Math.min(GC - 1, x / 3 | 0)), r = Math.max(0, Math.min(GL - 1, y / 3 | 0)); return degraus[r * GC + c] * esc; };
   const altura = (x, y) => { const c = Math.max(0, Math.min(GC - 1, x / 3 | 0)), r = Math.max(0, Math.min(GL - 1, y / 3 | 0)); return alturas[r * GC + c] * esc; };
+  /* O PÉ DE QUEM ESTÁ NA CENA: no degrau, e não em cima do muro ou da cabine que estiver sobre ele */
+  const pe = (x, y) => { const a = altura(x, y), d = degrau(x, y); return a - d > .35 * esc && d > .2 * esc ? d : a; };
+  /* (em cima de mureta: dos dois lados o chão cai) */
+  const naMureta = (x, y, a) => { const q = .7 * esc; for (const [p, r] of [[q, 0], [0, q], [q * .7, q * .7], [q * .7, -q * .7]]) if (a - altura(x + p, y + r) > .6 * esc && a - altura(x - p, y - r) > .6 * esc) return true; return false; };
+  const sentavel = (x, y) => { const a = altura(x, y), d = degrau(x, y); return a >= .25 * esc && d >= .2 * esc && a - d <= .35 * esc && !naMureta(x, y, a); };
+  /* o chão de uma grade: o degrau livre ou o piso; em cima de peça (telhado, placar, muro, copa de árvore), nada */
+  const chaoDaGrade = (x, y) => { const a = altura(x, y), d = degrau(x, y); if (d > .2 * esc) return a - d > 1.3 * esc ? null : naMureta(x, y, d) ? null : d; return a > .6 * esc ? null : a; };
   /* os lugares: um ponto a cada 85 cm de arquibancada */
   const lugares = [], passo = .85; { const l = G.limites(ficha).fora, m = Math.max(l.a || 0, ...(l.raios || [0])) + 4, n = Math.max(l.b || 0, l.a ? 0 : m) + 4, U = Math.min(W / 2 / esc, m), V = Math.min(H / 2 / esc, n); let i = 0;
-    let linha = 0; for (let v = -V; v < V; v += passo) { if (++linha % 40 === 0) await respira(); for (let u = -U; u < U; u += passo * .8) { i++; if (!G.naArquibancada(ficha, u, v) || G.naBoca(ficha, u, v)) continue; const x = W / 2 + u * esc, y = H / 2 - v * esc, a = altura(x, y); if (a < .25 * esc) continue; lugares.push(x + (hash(i, 1) - .5) * .5 * esc, y + (hash(i, 2) - .5) * .32 * esc, a, hash(i, 3)); } } } marca('lugares');
+    let linha = 0; for (let v = -V; v < V; v += passo) { if (++linha % 40 === 0) await respira(); for (let u = -U; u < U; u += passo * .8) { i++; if (!G.naArquibancada(ficha, u, v) || G.naBoca(ficha, u, v)) continue; const x = W / 2 + u * esc + (hash(i, 1) - .5) * .5 * esc, y = H / 2 - v * esc + (hash(i, 2) - .5) * .32 * esc; if (!sentavel(x, y)) continue; lugares.push(x, y, altura(x, y), hash(i, 3)); } } } marca('lugares');
   const cad = []; g.traverse(o => { if (o.isInstancedMesh && o.visible && o.count * (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) > 9000) cad.push(o); if (PROC && !o.isGroup) o.layers.set(1); });
-  const R = { cadeiras: v => { for (const o of cad) o.visible = v; }, grupo: g, altura, lugares, coberturas, ficha, tempos: T.map((q, i) => i ? q.split(' ')[0] + ' ' + (q.split(' ')[1] - T[i - 1].split(' ')[1]) : '').filter(Boolean).join(', ') }; return R;
+  const R = { cadeiras: v => { for (const o of cad) o.visible = v; }, grupo: g, altura, degrau, pe, chaoDaGrade, lugares, coberturas, ficha, tempos: T.map((q, i) => i ? q.split(' ')[0] + ' ' + (q.split(' ')[1] - T[i - 1].split(' ')[1]) : '').filter(Boolean).join(', ') }; return R;
 }
 
 /* ---------- o público: tronco, cabeça e, em um terço, os braços pro alto ---------- */
@@ -188,10 +200,10 @@ async function cenarioDaBriga(D, j) {
   /* as faixas da cena, na parede do alambrado */
   const panos = []; for (const f of (j && j.faixas) || []) for (const q of [f, ...(f.linha || [])]) if (q.img && q.img.width && f.dir) { try { const m = fazerFaixa(E, esc, Object.assign({}, { dir: f.dir }, q)); m.dona = f; m.img = q.img; m.versao = q.img.versao; m.traverse(semSombra); panos.push(m); grupo.add(m); } catch (e) { console.warn('faixa na briga:', e); } }
   let conta = 0; const miudos = []; for (const [g, a] of [[grupo, PROC ? 13 : 90], [g2, PROC ? 48 : 160]]) g.traverse(o => { if (o.isInstancedMesh && (g !== grupo || o.parent === grupo)) { o._ate = a * esc; o._de = g === g2 ? 21 * esc : 0; miudos.push(o); } });
-  const media = (x, y) => { let s = 0; for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) s += E.altura(x + a, y + b); return s / 5; };
+  const media = (x, y) => { let s = 0; for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) s += E.pe(x + a, y + b); return s / 5; };
   /* (a câmera começa do lado do campo: atrás de quem está na arquibancada só tem degrau subindo e o muro dos fundos) */
   const doCampo = l => { const F = (D.faixas || {})[l && l.spawn] || Object.values(D.faixas || {})[0]; return F && F.dir ? Math.atan2(F.dir[0], F.dir[1]) : null; };
-  return { grupo, doCampo, alturaEm: (x, y) => E.altura(x, y), pisoEm: media, postes: [], acesas: [], estadio: true,
+  return { grupo, doCampo, chaoDaGrade: E.chaoDaGrade, alturaEm: (x, y) => E.altura(x, y), pisoEm: media, postes: [], acesas: [], estadio: true,
     ondas() {
       /* (o que é miúdo e está longe de quem a câmera segue não se desenha: a cadeira, o corrimão e o público) */
       const J0 = TO.diaJogo && TO.diaJogo.J; if (J0 && (++conta % 5 === 1)) { const l = J0.discos.find(d => d.lider && d.vivo) || J0.discos[0]; if (l) for (const o of miudos) { const c = o.boundingSphere.center; const q = Math.hypot(c.x - l.x, c.z - l.y); o.visible = q < o._ate && q > o._de; } }
@@ -231,7 +243,7 @@ function criarPalco(B) {
   const alvo = new THREE.Vector3(), olho = new THREE.Vector3(), alvoQ = new THREE.Vector3(), olhoQ = new THREE.Vector3(); let corta = true, foco = null;
   const PB = { x: 0, y: 0, z: 0 }; let bonecos = null;
   const J = () => (window.TO && TO.diaJogo && TO.diaJogo.J) || null, D = () => TO.diaJogo.arredores && TO.diaJogo.arredores.D;
-  const entrar = () => { bonecos = B.entrarEm(cena, { escala: esc * 1.75 / 27.7, pos: (x, y) => { PB.x = x; PB.y = E ? E.altura(x, y) : 0; PB.z = y; return PB; }, rumo: d => d.rumo, camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight }); };
+  const entrar = () => { bonecos = B.entrarEm(cena, { escala: esc * 1.75 / 27.7, pos: (x, y) => { PB.x = x; PB.y = E ? E.pe(x, y) : 0; PB.z = y; return PB; }, chaoDaGrade: () => E && E.chaoDaGrade, rumo: d => d.rumo, camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight }); };
 
   function luz(j) {
     const h = ((j && typeof j.horaIni === 'number' ? j.horaIni : 16 * 60) / 60) % 24; noite = Q.get('noite') === '1' || (Q.get('noite') !== '0' && (h >= 18.4 || h < 5.5));

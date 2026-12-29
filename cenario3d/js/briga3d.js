@@ -1016,6 +1016,7 @@ void main() {
   let texBrilho = null;
   const bonecos = B.entrarEm(cena, {
     escala: ESCALA_BONECO,
+    chaoDaGrade: () => cenario && cenario.chaoDaGrade,      // (só na arquibancada)
     pos: (x, y, d) => { PB.x = x; PB.y = (d && d.alt != null ? d.alt : 0) + (cenario && cenario.pisoEm ? cenario.pisoEm(x, y) : 0); PB.z = y; return PB; },
     rumo: d => d.rumo,
     camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight

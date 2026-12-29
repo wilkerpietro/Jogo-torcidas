@@ -3113,16 +3113,39 @@ let escalaDoTabuleiro = () => 1;
       pivo.add(mesh);
     }
     scene.add(grupo);
-    return {grupo, pivo, cai: 0, lado: (m.x * 7 + m.y * 3) % 2 < 1 ? 1 : -1};
+    return {grupo, pivo, L, n, cai: 0, lado: (m.x * 7 + m.y * 3) % 2 < 1 ? 1 : -1};
+  }
+  /* A GRADE NA ARQUIBANCADA (29/12/2026, dono: "tem disciplinadores voadores também"): o módulo tomava a altura de um ponto só, e na
+     ladeira do degrau a outra ponta ficava no ar. Cada pedaço agora apoia as duas pontas: acompanha a descida, com as barras em pé.
+     Onde o chão dá um salto (o muro, o vão entre dois lances) ele se parte em menores; o que nem assim apoia não aparece.
+     `chao(x, y)` devolve a altura, ou null quando ali não tem chão. */
+  function apoiarGrade(v, m, chao){
+    for(const q of [...v.pivo.children]) v.pivo.remove(q);
+    const h = z => chao(m.x + m.ux * z, m.y + m.uy * z), base = h(0) ?? h(-v.L * .3) ?? h(v.L * .3) ?? 0, incl = new THREE.Matrix4(), M = new THREE.Matrix4();
+    const por = (a, b, nivel) => {
+      const c = b - a, ha = h(a + c * .06), hb = h(b - c * .06), hm = h((a + b) / 2);
+      if(ha == null || hb == null || hm == null || Math.abs(hb - ha) > c * 1.05 + 2 || Math.abs(hm - (ha + hb) / 2) > 3){
+        if(nivel < 2){ por(a, (a + b) / 2, nivel + 1); por((a + b) / 2, b, nivel + 1); }
+        return;
+      }
+      const mesh = new THREE.Mesh(modeloDaGrade(), matGrade()), k = (hb - ha) / (c * .88);
+      M.makeRotationY(Math.PI / 2).scale(new THREE.Vector3(c / (2 * UM_M), 1, 1));
+      incl.set(1,0,0,0, 0,1,k,(ha + hb) / 2 - base, 0,0,1,(a + b) / 2, 0,0,0,1);
+      mesh.matrixAutoUpdate = false; mesh.matrix.multiplyMatrices(incl, M); v.pivo.add(mesh);
+    };
+    for(let k = 0; k < v.n; k++) por(-v.L / 2 + v.L * k / v.n, -v.L / 2 + v.L * (k + 1) / v.n, 0);
+    v.base = base; v.chao = chao;
   }
   function gradesDeFerro(mods){
+    const chao = (cfg.chaoDaGrade && cfg.chaoDaGrade()) || null;
     const agora = new Set();
     for(const m of mods || []){
       agora.add(m);
       let v = gradeMeshes.get(m);
       if(!v){ v = montarGrade(m); gradeMeshes.set(m, v); }
       const qg = pos(m.x, m.y);
-      v.grupo.position.set(qg.x, qg.y, qg.z);
+      if(chao && v.chao !== chao) apoiarGrade(v, m, chao);
+      v.grupo.position.set(qg.x, chao ? v.base : qg.y, qg.z);
       v.grupo.rotation.y = Math.atan2(m.ux, m.uy);
       if(m.tipo === 'fila'){ v.pivo.rotation.z = 0; continue; }
       /* caída: deita pra um dos lados; de pé, balança com a pancada e entorta com o que já apanhou */
@@ -5000,6 +5023,7 @@ void main() {`)
     scene = cenaDoDono;
     if(opc.pos) pos = opc.pos;
     if(opc.escala) escalaDeCima = opc.escala;
+    cfg.chaoDaGrade = opc.chaoDaGrade || null;
     sombraDeLuz = !!opc.sombra;
     noQuadroExterno = opc.noQuadro || null;
     rumoDe = opc.rumo || (d => d.rumo);
