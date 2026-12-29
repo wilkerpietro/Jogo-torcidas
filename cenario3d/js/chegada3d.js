@@ -47,9 +47,10 @@ function malhas(grupos, quadra) {
 }
 
 const respira = () => new Promise(r => setTimeout(r, 0));
-let pecas = null; const baixar = () => pecas || (pecas = Promise.all([import(GER + 'chegada.mjs'), import(GER + 'leve3d.mjs')]).catch(e => { pecas = null; throw e; }));
+let pecas = null;
+export const baixar = () => pecas || (pecas = Promise.all([import(GER + 'chegada.mjs'), import(GER + 'leve3d.mjs')]).catch(e => { pecas = null; throw e; }));
 /* (o gerador e as fichas descem com o jogo já aberto e parado, pra chegada não esperar por eles) */
-export const adiantar = semPlaca => setTimeout(() => (window.requestIdleCallback || (f => f()))(() => baixar().then(([C]) => { if (semPlaca) return C.adiantarPecas(THREE); }).catch(() => {}), { timeout: 20000 }), 5000);
+export const adiantar = semPlaca => setTimeout(() => (window.requestIdleCallback || (f => f()))(() => (semPlaca ? pedir({}) : baixar()).catch(() => {}), { timeout: 20000 }), 5000);
 /* monta a cena da ficha F e completa nela o que o palco precisa: a altura das paredes e do piso, e os postes */
 export async function montarNaHora(F, semPlaca, inteira) {
   const T = [performance.now()], [C, L] = await baixar(); T.push(performance.now());
@@ -58,4 +59,105 @@ export async function montarNaHora(F, semPlaca, inteira) {
   const g = L.grades(G, corridas(F.mascara, cols), cols, rows, CEL / PX); F.alturas = g.alturas; F.pisos = g.pisos; F.postes = M.postes.map(([u, v]) => [(u - ox) * PX, (-v - oz) * PX, (u - ox) * PX, (-v - oz) * PX]).filter(p => p[0] > 0 && p[1] > 0 && p[0] < F.largura && p[1] < F.altura); await respira();
   const raiz = malhas(G, inteira ? 0 : semPlaca ? 60 : 130); T.push(performance.now()); cena.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   raiz.userData.tempos = ['baixar', 'montar', 'juntar', 'malhas'].map((k, i) => k + ' ' + Math.round(T[i + 1] - T[i])).join(', '); return raiz;
+}
+
+/* ---------- a segunda linha do navegador (chegada_linha.js): a mesma montagem, sem parar a página ---------- */
+let linha = null, nPedido = 0; const esperam = new Map();
+function abrirLinha() {
+  if (linha) return linha;
+  linha = new Worker(new URL('./chegada_linha.js?v=b0b8c942d4', import.meta.url), { type: 'module' });
+  linha.onmessage = e => { const q = esperam.get(e.data.n); if (!q) return; if (e.data.grupo) { q.grupos.push(e.data.grupo); return; } esperam.delete(e.data.n); if (e.data.erro) q.no(new Error(e.data.erro)); else q.ok(e.data); };
+  linha.onerror = e => { const l = [...esperam.values()]; esperam.clear(); linha = null; for (const q of l) q.no(new Error('a segunda linha caiu: ' + (e.message || 'sem motivo'))); };
+  return linha;
+}
+const pedir = o => new Promise((ok, no) => { const n = ++nPedido, l = abrirLinha(), q = { grupos: [] }; esperam.set(n, { ok: r => { r.grupos = q.grupos; ok(r); }, no, grupos: q.grupos }); l.postMessage({ n, ...o }); });
+/* a cena da ficha F com a rua já junta: em `userData.rua`, as contas (rua_junta3d.js); em `raiz`, só o que ficou de fora delas; em `userData.fora`, a altura das casas da beira */
+export async function montarNaLinha(F, M) {
+  const r = await pedir({ F, M }); Object.assign(F, r.ficha); const raiz = new THREE.Group(); await respira();
+  const fotos = r.fotos.map(f => { const t = new THREE.Texture(f.imagem); t.flipY = false; t.wrapS = f.wrapS; t.wrapT = f.wrapT; t.colorSpace = f.cor; t.needsUpdate = true; return t; });
+  const mats = r.materiais.map(d => { const m = d.luz ? new THREE.MeshBasicMaterial() : new THREE.MeshStandardMaterial({ roughness: d.aspereza, metalness: d.metal }); m.name = d.nome; m.vertexColors = d.cores; m.color.fromArray(d.cor); m.side = d.side; if (d.brilho) m.emissive.setHex(d.brilho); if (d.foto >= 0) m.map = fotos[d.foto]; m.transparent = d.transparent; m.opacity = d.opacity; m.alphaTest = d.alphaTest; m.depthWrite = d.depthWrite; return m; });
+  for (const o of r.malhas) { const g = new THREE.BufferGeometry(); for (const [k, a, d, n] of o.pontos) g.setAttribute(k, new THREE.BufferAttribute(a, d, n)); g.setIndex(new THREE.BufferAttribute(o.lista, 1)); const q = new THREE.Mesh(g, mats[o.material]); q.name = q.material.name; if (o.miudo) q.userData.miudo = true; q.applyMatrix4(new THREE.Matrix4().fromArray(o.lugar)); raiz.add(q); }
+  raiz.userData.rua = { grupos: r.grupos, fixas: new Set() }; raiz.userData.fora = r.fora; raiz.userData.grades = r.grades; await respira(); raiz.userData.tempos = r.tempos; return raiz;
+}
+
+/* ---------- o que se conta nas malhas prontas, na página ou na segunda linha ---------- */
+/* OS FIOS DE LUZ, sem placa: têm 3 cm, menos que um ponto da tela, e viravam pontinhos pretos piscando no céu e na rua. Sai o triângulo comprido e fino que
+   está acima de 3 m (o fio, o varal); a grade e o poste ficam */
+export function semFios(raiz, M) {
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(); let fora = 0;
+  raiz.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.geometry.groups.length) return;
+    const ix = o.geometry.index, p = o.geometry.attributes.position, fica = [];
+    for (let i = 0; i < ix.count; i += 3) {
+      const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2);
+      A.fromBufferAttribute(p, a).applyMatrix4(o.matrixWorld);
+      if (A.y > 3 * M) {
+        B.fromBufferAttribute(p, b).applyMatrix4(o.matrixWorld); C.fromBufferAttribute(p, c).applyMatrix4(o.matrixWorld);
+        const m = Math.max(A.distanceToSquared(B), B.distanceToSquared(C), C.distanceToSquared(A)) ** 0.5, area2 = L.subVectors(B, A).cross(Q.subVectors(C, A)).length();
+        if (m > 1.2 * M && area2 / m < 0.055 * M && Math.min(A.y, B.y, C.y) > 3 * M) { fora++; continue; }
+      }
+      fica.push(a, b, c);
+    }
+    if (fica.length === ix.count) return;
+    const g = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]);
+    g.setIndex(p.count < 65536 ? new THREE.Uint16BufferAttribute(fica, 1) : new THREE.Uint32BufferAttribute(fica, 1)); o.geometry = g; if (!fica.length) o.visible = false;
+  });
+  return fora;
+}
+/* AS CASAS DE FORA DO MAPA (28/12/2026): o modelo tem casa até uns 30 m além da beira da cena, mas o mapa de alturas para na beira. Com o líder num beco do canto, a câmera
+   ia pra trás dele, fora do mapa, e ficava dentro de uma casa que ela não sabia que existia. Aqui a altura do que há lá fora, em casas de 1 m, tirada do próprio modelo */
+const L_FORA = 13;
+/* (numa grade do tamanho do modelo: por nome de casa, a conta levava 1,7 s no Allianz) */
+export const foraEm = (f, x, z) => { const c = Math.floor(x / L_FORA) - f.x0, r = Math.floor(z / L_FORA) - f.z0; return c < 0 || r < 0 || c >= f.w || r >= f.h ? 0 : f.g[r * f.w + c]; };
+export function alturasDeFora(raiz, W, H, M) {
+  const cx = new THREE.Box3().setFromObject(raiz), x0 = Math.floor(cx.min.x / L_FORA) - 1, z0 = Math.floor(cx.min.z / L_FORA) - 1, w0 = cx.isEmpty() ? 1 : Math.min(4000, Math.floor(cx.max.x / L_FORA) - x0 + 2), h0 = cx.isEmpty() ? 1 : Math.min(4000, Math.floor(cx.max.z / L_FORA) - z0 + 2), g = new Float32Array(w0 * h0);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), sai = p => p.x < 0 || p.z < 0 || p.x > W || p.z > H;
+  raiz.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.userData.miudo || [].concat(o.material).some(m => m.alphaTest > 0)) return;
+    const ix = o.geometry.index, p = o.geometry.attributes.position;
+    for (let i = 0; i < ix.count; i += 3) {
+      A.fromBufferAttribute(p, ix.getX(i)).applyMatrix4(o.matrixWorld); B.fromBufferAttribute(p, ix.getX(i + 1)).applyMatrix4(o.matrixWorld); C.fromBufferAttribute(p, ix.getX(i + 2)).applyMatrix4(o.matrixWorld);
+      if (Math.max(A.y, B.y, C.y) < 2.2 * M || !(sai(A) || sai(B) || sai(C))) continue;
+      const n = Math.min(60, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A)) / (0.8 * M)));
+      if (Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A)) < 0.6 * M) continue;
+      for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const w = n - u - v, x = (A.x * u + B.x * v + C.x * w) / n, z = (A.z * u + B.z * v + C.z * w) / n; if (x >= 0 && z >= 0 && x <= W && z <= H) continue; const y = (A.y * u + B.y * v + C.y * w) / n, c = Math.floor(x / L_FORA) - x0, r = Math.floor(z / L_FORA) - z0; if (c < w0 && r < h0 && y > g[r * w0 + c]) g[r * w0 + c] = y; }
+    }
+  });
+  return { x0, z0, w: w0, h: h0, g };
+}
+/* a grade em corridas (`valor*vezes`) aberta em números */
+export function lerGrade(txt, cols, rows) {
+  const a = new Float32Array(cols * rows);
+  String(txt || '').split(';').forEach((linha, r) => {
+    if (r >= rows) return;
+    let k = 0;
+    for (const p of linha.split(',')) {
+      const i = p.indexOf('*'), v = +(i < 0 ? p : p.slice(0, i)), n = i < 0 ? 1 : +p.slice(i + 1);
+      a.fill(v, r * cols + k, r * cols + Math.min(cols, k + n)); k += n;
+    }
+  });
+  return a;
+}
+/* AS MIUDEZAS, sem placa (28/12/2026): cadeira, bicicleta, lixeira, barra de grade. Juntas são mais da metade dos triângulos da rua, e a mais de 45 m cada uma tem
+   dois ou três pontos na tela: custam igual e viram ruído. Aqui cada malha é separada em duas pelo tamanho do pedaço solto (menos de 1,8 m na diagonal é miudeza);
+   as miúdas vão pra pedaços de 30 m, e o `peloLonge` esconde os que ficam longe da câmera */
+const CHAO = /^(asfalto|calcada|intertravado|terra|grama|paralelepipedo|viela|quadra|quadra_az|concreto)(\.\d+)?$/;
+export function separarMiudezas(raiz, M) {
+  const v = new THREE.Vector3(), feitas = [];
+  raiz.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.geometry.groups.length || o.geometry.index.count < 360 || [].concat(o.material).some(m => m.alphaTest > 0 || m.transparent || CHAO.test(m.name || ''))) return;
+    const g = o.geometry, ix = g.index, p = g.attributes.position, canto = new Map(), de = new Int32Array(p.count).fill(-1), pai = [], raizDe = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
+    const c = i => { if (de[i] < 0) { const k = p.getX(i).toFixed(3) + '|' + p.getY(i).toFixed(3) + '|' + p.getZ(i).toFixed(3); let q = canto.get(k); if (q === undefined) { q = pai.length; pai.push(q); canto.set(k, q); } de[i] = q; } return de[i]; };
+    for (let i = 0; i < ix.count; i += 3) { const a = raizDe(c(ix.getX(i))), b = raizDe(c(ix.getX(i + 1))); pai[b] = a; pai[raizDe(c(ix.getX(i + 2)))] = a; }
+    const caixa = new Map(); for (let i = 0; i < p.count; i++) { if (de[i] < 0) continue; const k = raizDe(de[i]); let q = caixa.get(k); if (!q) caixa.set(k, q = new THREE.Box3()); q.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); }
+    const miudo = new Set(); for (const [k, q] of caixa) if (q.getSize(v).length() < 1.8 * M) miudo.add(k);
+    const A = [], B = []; for (let i = 0; i < ix.count; i += 3) (miudo.has(raizDe(de[ix.getX(i)])) ? B : A).push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+    if (B.length >= 180) feitas.push([o, A, B]);
+  });
+  for (const [o, A, B] of feitas) {
+    const nova = l => { const q = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) q.setAttribute(k, o.geometry.attributes[k]); q.setIndex(o.geometry.attributes.position.count < 65536 ? new THREE.Uint16BufferAttribute(l, 1) : new THREE.Uint32BufferAttribute(l, 1)); return q; };
+    const m = new THREE.Mesh(nova(B), o.material); m.name = o.name; m.userData.miudo = true; m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m);
+    if (A.length) o.geometry = nova(A); else o.parent.remove(o);
+  }
+  raiz.updateMatrixWorld(true);
 }
