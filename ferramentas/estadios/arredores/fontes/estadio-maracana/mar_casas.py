@@ -101,6 +101,16 @@ pr(80, 'S', "a casa de térreo azul-claro e andar branco", laje(.5), dict(parede
 VE = '#3d7a4a'
 pr(280, 'S', "a casa branca comprida de telha, atrás do muro verde", dict(duas(24, .6, cum='paralela')), dict(parede='#e4e4dc', **TB), [3.4, 3.6], andar(4.6, 1, 1, (344, 345.6), (348.4, 350), (353, 355.6), (358, 359.6), (362.4, 364.6), grade='reta'), fr=(342, 366), muro=[M('liso', 342, 362, 2.7, VE, manchas='media', topo_t='concertina')])
 pr(75, 'S', "o sobrado claro de telha e venezianas marrons da esquina, atrás do muro branco", dict(duas(24, .6, cum='paralela')), dict(parede='#ecdfd4', **TB), [3.4, 3.8], andar(4.8, 1, 1, (366.8, 368), (369.2, 370.4), (373, 374.2), t='veneziana', cor='#6b4a3a'), muro=[M('liso', 362, 376, 2.5, '#dfdcd2', manchas='media', topo_t='concertina')])
+# ---- o canal do rio Maracanã: a mureta cheia da beira do sul e a guarda clara da beira do norte, abertas nas pontes (as beiras são as de mar_chao.py) ----
+NA, SA, PONTES, _k = P("-335,-276.2 -300,-279 -275,-280.4 -262,-281.6 -232,-284.4 -217,-285 -200,-286.6 -185,-288 -160,-291.2 -140,-294 -125,-297.2 -110,-300.6 -100,-303 -85,-306 -70,-309 -60,-310.6 -45,-312.2 -30,-314 -10,-316.3 10,-319 30,-321 50,-323 67,-324.6 80,-326 100,-328 110,-329.2 130,-331.6 150,-334"), P("-335,-283 -300,-286.8 -275,-289.6 -262,-291 -232,-293.6 -217,-295 -200,-296 -185,-297 -166,-298.4 -155,-301.8 -145,-306 -135,-310.4 -125,-313 -110,-315.4 -97,-316.6 -70,-319.7 -50,-321.4 -30,-324 -10,-326.2 10,-328.3 27,-330 50,-332.4 67,-334 80,-335.4 105,-338.2 125,-340.4 150,-342.8"), ((-234, -215), (-67.6, -61.8), (57.2, 66)), [1600]
+def beira(L_, tipo, topo, cor, **k):
+    for (u0, v0), (u1, v1) in zip(L_, L_[1:]):
+        cortes = [(u0, u1)]
+        for a, b in PONTES: cortes = [t for x, y in cortes for t in ((x, min(y, a)), (max(x, b), y)) if t[1] - t[0] > .4]
+        for x, y in cortes:
+            f = lambda u: (u, round(v0 + (v1 - v0) * (u - u0) / (u1 - u0), 2)); q = [f(x), f(y)]; d = math.dist(*q); l = 'k%d' % _k[0]; LINHAS[l] = q
+            casa(_k[0], l, 0, d, 'a beira do canal', dict(corpo=[[0, d, 0, .3]], vazio=True, telhado=laje(0)), {}, auto=False, muro=[M(tipo, 0, round(d, 2), topo, cor, **k)]); _k[0] += 1
+beira(SA, 'liso', .9, '#8f897d', manchas='forte'); beira(NA, 'mureta_grade', 1.1, '#d5d4cc', base={'h': .35, 'cor': '#bdb9ae'}, grade='grade_tubular')
 if __name__ == '__main__':
     for i in SAI: CASAS[str(i)] = {'fora': True}
     grava(sys.argv[1])
