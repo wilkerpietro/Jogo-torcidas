@@ -119,7 +119,8 @@ function placaNoMundo(g, p, tex, alfa, corte) {
    A MONTAGEM
    ======================================================= */
 let atual = null;
-export function cenarioDaSede(D) {
+/* `solta`: pro palco da briga (salao3d.js), que corta a parede e faz a noite do jeito dele */
+export function cenarioDaSede(D, solta = false) {
   if (!D || !D.sede || !D.sedeNoTabuleiro) return null;
   liberar(atual);
   const T = D.sedeNoTabuleiro, k = PX / MUNDO;
@@ -127,8 +128,8 @@ export function cenarioDaSede(D) {
   /* a noite (a invasão furtiva): a luz baixa */
   raiz.userData.luz = D.noite ? 0.16 : 0.85;
   /* o corte: a parede some acima de 2,3 m (no tabuleiro, em px) */
-  const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.3 * PX);
-  raiz.userData.corte = true;
+  const corte = solta ? null : new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.3 * PX);
+  raiz.userData.corte = !solta;
   /* o chão da sede é 9 cm acima da calçada: o boneco pisa nele */
   const chao = (D.sede.chao || 1.75) * k;
   raiz.userData.alturaEm = (x, y) => (x > T.x && x < T.x + T.w && y > T.y && y < T.y + T.h) ? chao : 0;
@@ -221,7 +222,7 @@ export function cenarioDaSede(D) {
   }
   /* A NOITE (a furtiva): além da luz baixa, um véu azul-escuro por cima de
      tudo — a sede, a rua e os bonecos — como a madrugada vista de cima */
-  if (D.noite) {
+  if (D.noite && !solta) {
     const veu = new THREE.Mesh(new THREE.PlaneGeometry(D.largura + 200, D.altura + 200),
       new THREE.MeshBasicMaterial({ color: 0x050a1c, transparent: true, opacity: 0.42, depthWrite: false }));
     veu.rotation.x = -Math.PI / 2; veu.position.set(D.largura / 2, 4.2 * PX, D.altura / 2); veu.renderOrder = 10;
