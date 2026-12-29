@@ -514,7 +514,8 @@ teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, 
     const m = [].concat(figuras.get(l).corpo.junto.material)[0]; if (!m.colorWrite || !m.depthWrite) o.push('a sonda deixou o corpo sem pintar');
     /* sumido de verdade: os ossos jogam a malha pra fora da tela */
     const era = figuras.get(l), sk = era.corpo.junto.skeleton; sk.boneInverses = sk.boneInverses.map(() => new T3.Matrix4().makeTranslation(0, 1e5, 0)); prova.espera = 0;
-    await roda(140, null, () => figuras.get(l) && figuras.get(l) !== era); if (figuras.get(l) === era) o.push('sumiu de verdade e não foi refeito');
+    /* (são 20 respostas da placa, e com a máquina cheia elas atrasam: vale o tempo, não a conta de quadros) */
+    const ate = performance.now() + 15000; await roda(4000, null, () => performance.now() > ate || (figuras.get(l) && figuras.get(l) !== era)); if (figuras.get(l) === era) o.push('sumiu de verdade e não foi refeito');
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return 'praça em 3D';
 });
