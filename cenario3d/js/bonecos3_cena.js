@@ -3283,6 +3283,7 @@ let escalaDoTabuleiro = () => 1;
     const chao = (cfg.chaoDaGrade && cfg.chaoDaGrade()) || null;
     const agora = new Set();
     for(const m of mods || []){
+      if(m.porta) continue;                   // (a porta de sala da sede tem a folha dela, sede3d_cena.js)
       agora.add(m);
       let v = gradeMeshes.get(m);
       if(!v){ v = montarGrade(m); gradeMeshes.set(m, v); }

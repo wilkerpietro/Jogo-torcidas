@@ -29,7 +29,8 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - O escudo do São Raimundo (AM) não existe em `img/escudos/`: a camisa sai sem ele. É o único dos 108 clubes com torcida.
 - ~~A hora do jogo na arquibancada, os presos na chegada, o assalto jogado até o fim e o equilíbrio dos seis botes.~~ **Feito em 29/12/2026.** Falta o público previsto da partida.
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
-- A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.
+- ~~A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.~~ **Feito em 29/12/2026.**
+- O estádio dos clubes de fora do Brasil (248) ainda abre de cima: faltam três fichas genéricas, de 10, 20 e 40 mil lugares.
 - O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não achada, com duas guardas no ar. Se ele vir de novo, anotar o que tinha acabado de acontecer.
 - ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.

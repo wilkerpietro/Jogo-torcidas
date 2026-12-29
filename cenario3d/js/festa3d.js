@@ -243,7 +243,7 @@ export function cenarioDaFesta(D) {
   chao(raiz, D);
   /* o chão aparece na hora; as peças, assim que baixam (uma vez por sessão). Se a festa fechou no meio, não montam */
   atual = raiz;
-  carregarPecas().then(() => { if (atual === raiz) montarPecas(raiz, D, o); }).catch(e => console.error('as peças da festa não vieram:', e));
+  raiz.userData.pronto = carregarPecas().then(() => { if (atual === raiz) montarPecas(raiz, D, o); }).catch(e => console.error('as peças da festa não vieram:', e));
   return raiz;
 }
 const carregarPecas = () => import('./pecas3d.js?v=fdf208a8d3').then(async m => { m.usar(THREE); await m.carregar(DA_OFICINA); oficina = m; });
