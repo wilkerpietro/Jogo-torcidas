@@ -80394,13 +80394,18 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const im = new Image();
     im.onload = ()=>{
       const cores = TO.mundo.coresDaTorcida(e.torcida);
-      const nomes = e.membros.filter(m=>!m.ferido && !m.preso && !m.filial).slice(0, 4).map(m=>TO.membros.nomeDe(m));
+      const nomes = e.membros.filter(m=>!m.ferido && !m.preso && !m.filial).slice(0, 14).map(m=>TO.membros.nomeDe(m));
       /* a cena da briga: o arredores ainda está nela quando o
          relatório abre; o ctx é a reserva */
       const arr = TO.diaJogo.arredores;
       const cena = (arr && arr.D && arr.D.id) || ctx.cena || '';
-      B.fotoDoTrofeu({pano:im, tipo:f0.tipo, nomes, cena, lado:nossoLado,
-        torcida:{id:e.torcida.id, cor:cores.cor, cor2:cores.cor2, cor3:cores.cor3, sigla:TO.mundo.siglaTorcida(e.torcida)}})
+      const o3 = {pano:im, tipo:f0.tipo, nomes, cena, lado:nossoLado,
+        torcida:{id:e.torcida.id, cor:cores.cor, cor2:cores.cor2, cor3:cores.cor3, sigla:TO.mundo.siglaTorcida(e.torcida)}};
+      /* (28/12/2026: a foto é em 3D, no cenário da briga; a de cima é a reserva) */
+      const P3 = TO.jogo3d && TO.jogo3d.briga3d && TO.jogo3d.briga3d.palco;
+      Promise.resolve(P3 && P3.fotoDoTrofeu ? P3.fotoDoTrofeu(o3) : null)
+       .catch(err => { console.warn('foto do troféu em 3D: ' + (err && err.message)); return null; })
+       .then(u => u || B.fotoDoTrofeu(Object.assign({}, o3, {nomes:nomes.slice(0, 4)})))
        .then(url=>{
          if(!url || !foto.isConnected) { foto.remove(); return; }
          foto.classList.remove('revelando'); foto.innerHTML = '';

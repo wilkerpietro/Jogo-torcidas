@@ -19,8 +19,8 @@
 
    Tudo em metros; `noMundo` converte. A mesma semente dá o mesmo mato.
    ========================================================= */
-import { METRO, noMundo, sorteio } from './construtor3d.js?v=85cb130026';
-import { facesDaArvore, especieLowpolyDe } from './arvores_lowpoly.js?v=85cb130026';
+import { METRO, noMundo, sorteio } from './construtor3d.js?v=1e5c6e24fe';
+import { facesDaArvore, especieLowpolyDe } from './arvores_lowpoly.js?v=1e5c6e24fe';
 
 /* a área de chão de cada árvore (m²), por lugar */
 export const DENSIDADE = { mata: 70, cerrado: 200, caatinga: 150, sul: 90, praia: 120, cidade: 250 };
