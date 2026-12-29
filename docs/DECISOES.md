@@ -24095,6 +24095,12 @@ cima do alambrado, com a fumaça atrás da câmera. Com placa e sem festa, segue
 
 **Falta.** Girar a câmera sem placa: 9 a 10, só enquanto gira. No Castelão a frase do mosaico fica meio coberta pela bandeira do mosaico 3D. O papel picado no gol foi conferido só no código.
 
+## A câmera da briga fica longe, também no PC sem placa (28/12/2026)
+
+O dono: "deixe a câmera longe, com o bonde inteiro na tela." Era a pergunta da junção da luta, porque de longe a briga roda de 15% a 30% mais lenta no PC sem placa de vídeo.
+
+**Regra:** nenhuma otimização aproxima a câmera pra ganhar quadros. O que cede é a nitidez, as pessoas completas na tela e o cenário longe. Nada mudou no código: já era assim. Medido com 30 de cada lado: rua 18,6 quadros por segundo, bar 21,7, arredores do Castelão 18,1.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

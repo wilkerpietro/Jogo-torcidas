@@ -1267,7 +1267,6 @@ TO.i18n.registrar({
   "Campo society": {es:"Cancha de fútbol 7", en:"Five-a-side pitch"},
   "Barzinho do society": {es:"Barcito de la cancha", en:"Pitch bar"},
   "Na pracinha do bairro": {es:"En la placita del barrio", en:"In the neighbourhood square"},
-  "O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.": {es:"El 3D anduvo demasiado lento en este aparato: la pelea abrió en la vista de arriba.", en:"3D ran too slowly on this device: the fight opened in the top view."},
   "na praia": {es:"en la playa", en:"on the beach"},
   "na estação do metrô": {es:"en la estación del metro", en:"at the metro station"},
   "praia": {es:"playa", en:"beach"},

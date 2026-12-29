@@ -48,16 +48,16 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=aaabcdc7c1';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=aaabcdc7c1';
-import { criarMotor } from './movimentos3d.js?v=aaabcdc7c1';
-import { GLTFLoader } from './GLTFLoader.js?v=aaabcdc7c1';
-import { ondasDe } from './ondas3d.js?v=aaabcdc7c1';
-import { DRACOLoader } from './DRACOLoader.js?v=aaabcdc7c1';
-import { folhaDosPanos } from './panos3d.js?v=aaabcdc7c1';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=aaabcdc7c1';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=aaabcdc7c1';
-import { CENAS } from '../dados/cenas_blender.js?v=aaabcdc7c1';
+import { criarBarras } from './barras_vida.js?v=b28c822748';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=b28c822748';
+import { criarMotor } from './movimentos3d.js?v=b28c822748';
+import { GLTFLoader } from './GLTFLoader.js?v=b28c822748';
+import { ondasDe } from './ondas3d.js?v=b28c822748';
+import { DRACOLoader } from './DRACOLoader.js?v=b28c822748';
+import { folhaDosPanos } from './panos3d.js?v=b28c822748';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=b28c822748';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=b28c822748';
+import { CENAS } from '../dados/cenas_blender.js?v=b28c822748';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -117,27 +117,9 @@ const ligado = () => {
   } catch (e) { return true; }
 };
 
-/* O APARELHO QUE NEM ASSIM ANDA: abaixo de 8 quadros no nível mais leve (`vigiar`), as próximas brigas abrem na vista de cima por uma semana.
-   `?briga3d=1` no endereço abre em 3D de qualquer jeito */
-/* (o `2`: a marca gravada antes do modo sem placa não vale mais) */
-const DE_CIMA = 'to.briga3d.decima2', PEDIU_3D = PARAM.get('briga3d') === '1';
-function porQueDeCima() {
-  if (PEDIU_3D || TESTE || (TO.jogo3d && TO.jogo3d.semTrava)) return '';
-  try { if (Date.now() - +(localStorage.getItem(DE_CIMA) || 0) < 6048e5) return 'lento'; } catch (e) {}
-  return '';
-}
-let recadoDado = false;
-function recadoDeCima() {
-  if (recadoDado) return;
-  recadoDado = true;
-  const T = t => { try { return TO.i18n && TO.i18n.t ? TO.i18n.t(t) : t; } catch (e) { return t; } }, d = document.createElement('div'), p = document.createElement('span'), b = document.createElement('button');
-  d.id = 'recadoDeCima'; d.setAttribute('role', 'status');
-  d.style.cssText = 'position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;' +
-    'background:#14181d;color:#ecebe4;border:1px solid #39404b;padding:12px 14px;font:14px/1.4 system-ui,sans-serif';
-  p.textContent = T('O 3D ficou lento demais neste aparelho: a briga abriu na vista de cima.');
-  b.type = 'button'; b.textContent = T('Entendi'); b.style.cssText = 'flex:none;min-height:40px;padding:0 14px;border:0;background:#58b97c;color:#08130c;font:600 14px system-ui,sans-serif;cursor:pointer';
-  b.onclick = () => d.remove(); d.append(p, b); document.body.appendChild(d);
-}
+/* NENHUMA BRIGA VOLTA PRA VISTA DE CIMA (dono, 28/12/2026: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso"). Até aqui,
+   três segundos abaixo de 7 quadros desligavam o 3D por uma semana: um engasgo do computador bastava. A marca antiga é apagada */
+try { for (const k of ['to.briga3d.decima', 'to.briga3d.decima2']) localStorage.removeItem(k); } catch (e) {}
 
 /* =========================================================
    O CENÁRIO: a foto, a máscara, os volumes
@@ -748,7 +730,7 @@ function emPedacos(raiz) {
   }
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=aaabcdc7c1');
+  const mod = await import('../dados/' + F.modelo + '?v=b28c822748');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1453,7 +1435,6 @@ void main() {
       const era = degrau;
       if (fps < 15 && degrau > 0) { tetoDoDegrau = Math.max(0, degrau - 1); degrau--; }
       else if (fps > 27 && degrau < tetoDoDegrau) degrau++;
-      else if (fps < 7 && !degrau && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
       if (era !== degrau) { nitidez = NITIDEZ[degrau]; vigia.folga = t + 800; try { localStorage.setItem(GUARDADA, JSON.stringify({ n: degrau, em: Date.now() })); } catch (e) {} }
       return;
     }
@@ -1464,7 +1445,6 @@ void main() {
       vigia.antes = 0;
     }
     if (fps < 45 && !vigia.semGanho && nitidez > 0.71) { vigia.antes = fps; nitidez = nitidez > 0.9 ? 0.85 : 0.7; vigia.folga = t + 600; return; }
-    if (fps < 8 && QUALIDADE === 'minima' && !TESTE) { try { localStorage.setItem(DE_CIMA, String(Date.now())); } catch (e) {} }
     if (fps >= 25 || QUALIDADE === 'minima') return;
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
@@ -1491,7 +1471,7 @@ void main() {
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=aaabcdc7c1', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=b28c822748', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1620,7 +1600,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=aaabcdc7c1&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=b28c822748&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
@@ -1670,7 +1650,6 @@ function nivelDaSubsede(FS) {
 }
 TO.jogo3d.palcoDe = (local, config) => {
   if (!palco || !ligado()) return null;
-  { const motivo = porQueDeCima(); if (motivo) { recadoDeCima(); return null; } }
   let id = local === 'rua-livre' ? 'rua' : String(local || '');
   /* (a briga nos arredores de um estádio que tem os arredores de verdade em 3D: a cena dele, na variação do mandante) */
   if ((!id || id === 'arredores') && config && config.estadioLP) {
