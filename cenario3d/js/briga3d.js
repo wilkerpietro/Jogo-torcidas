@@ -48,20 +48,20 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=f1d7528797';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=f1d7528797';
-import { criarMotor } from './movimentos3d.js?v=f1d7528797';
-import { GLTFLoader } from './GLTFLoader.js?v=f1d7528797';
-import { ondasDe } from './ondas3d.js?v=f1d7528797';
-import { DRACOLoader } from './DRACOLoader.js?v=f1d7528797';
-import { folhaDosPanos } from './panos3d.js?v=f1d7528797';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=f1d7528797';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=f1d7528797';
-import { CENAS } from '../dados/cenas_blender.js?v=f1d7528797';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f1d7528797';
-import { criarEsticador } from './esticador3d.js?v=f1d7528797';
-import { juntarRua, corBarata } from './rua_junta3d.js?v=f1d7528797';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f1d7528797';
+import { criarBarras } from './barras_vida.js?v=5ffd43b1fc';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=5ffd43b1fc';
+import { criarMotor } from './movimentos3d.js?v=5ffd43b1fc';
+import { GLTFLoader } from './GLTFLoader.js?v=5ffd43b1fc';
+import { ondasDe } from './ondas3d.js?v=5ffd43b1fc';
+import { DRACOLoader } from './DRACOLoader.js?v=5ffd43b1fc';
+import { folhaDosPanos } from './panos3d.js?v=5ffd43b1fc';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=5ffd43b1fc';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=5ffd43b1fc';
+import { CENAS } from '../dados/cenas_blender.js?v=5ffd43b1fc';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=5ffd43b1fc';
+import { criarEsticador } from './esticador3d.js?v=5ffd43b1fc';
+import { juntarRua, corBarata } from './rua_junta3d.js?v=5ffd43b1fc';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=5ffd43b1fc';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -848,7 +848,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC);
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=f1d7528797');
+    const mod = await import('../dados/' + F.modelo + '?v=5ffd43b1fc');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1782,7 +1782,7 @@ na tela") */
             if (PROC && PARAM.get('rua') !== 'solta') corBarata();
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f1d7528797', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=5ffd43b1fc', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1915,7 +1915,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=f1d7528797&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=5ffd43b1fc&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

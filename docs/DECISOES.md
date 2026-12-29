@@ -25039,6 +25039,60 @@ Com a nitidez solta, que é como o jogador joga, a folga vira quadro ou imagem m
 - **Medido com a cena congelada** (mesma câmera, o mesmo quadro desenhado muitas vezes, três rodadas alternadas, quatro câmeras no Castelão com 200 pessoas): de uns 88 pra uns 70 ms por quadro. Os quadros por segundo soltos oscilavam de 4 a 8 na mesma versão e não serviam pra comparar.
 - **A briga espera o estádio** (`vindo`, em `briga3d.js`). A espera "Montando a cena…" ia só até 12 s; no computador lento o Castelão passa disso, e a torcida brigava em pé no céu. Agora vai até 45 s enquanto o cenário está a caminho; se ele deu erro, continuam os 12. Teste novo em `brigas`: "a briga espera o estádio terminar de montar".
 
+## A Vila Belmiro mais leve sem placa de vídeo (29/12/2026)
+
+**O pedido.** Da sessão principal: a Vila era a chegada mais longe da meta de 15 quadros por segundo no computador sem placa. Só nesse modo, e sem mudar a cara dela de perto.
+
+**O que mudou** (`cenario3d/js/rua_junta3d.js`, vale pra toda chegada):
+- **O triângulo fino sai de longe.** Filete de telha e lado de barra, a partir da distância em que têm menos de meio ponto na tela (4 cm a 40 m, 8 cm a 75, 12 cm a 110, 20 cm a 150). Só custavam e tremiam.
+- **A peça miúda ganhou dois degraus**: 12 cm some a 25 m e 30 cm a 45.
+- **Blocos de 12 m no lugar de 24**: a lista acompanha melhor o que a câmera vê, e o que está na frente poupa mais o que está atrás.
+
+**Medido** (desenho do quadro com uns 400 na rua, mesma câmera, contra a rua de antes, `?rua=solta`): Vila 102 → 67 ms (na entrega anterior, 73); Serrinha 75 → 51 (57); Castelão 71 → 55 (sem ganho novo). Na Vila, de 157 mil triângulos da rua à vista pra 106 mil.
+
+Quadros por segundo na Vila, nesta máquina: 13 com a nitidez travada em 55% (na entrega anterior 10, na rua antiga 8) e 17 a 18 com ela solta (antes 13 a 16). Na máquina da sessão principal os números são outros, e lá falta medir.
+
+**A cara não mudou**: quatro câmeras em cada um dos três, diferença média de até 0,6 tom em 255.
+
+**Conferido**: `pacote`, `cenas` e `brigas`, 20 de 20; a chegada jogada em 3D no Castelão, na Vila, na Serrinha e no Mineirão, com todo mundo entrando.
+
+**O que falta.** A rua da Vila já é menos da metade do quadro. O que sobra é a gente, com uns 30 ms, e a imagem lisa (esticador), com uns 12: daqui pra frente o ganho maior está neles, que são do motor.
+
+**Um erro meu na entrega anterior.** O módulo novo foi gravado por cima do `rua3d.js` da rua livre, que já existia. A sessão principal pegou antes de publicar, devolveu o antigo e mudou o meu pra `rua_junta3d.js`.
+
+## A briga da arquibancada na hora e na luz da partida (29/12/2026)
+
+**De onde veio.** Visto ao medir o Castelão: a briga que sai da partida abria com a luz das 18h, mesmo em jogo das 21h30. Só passar a hora deixava a arquibancada quase preta, porque a luz da briga é a das ruas à noite.
+
+**O que mudou**
+
+1. **A hora.** `abrirBrigaNoEstadio` (`js/main.js`) passa a hora da bola, a mesma da partida assistida (`horaDaPartida`). O relógio da briga parte dela: 21:30, 21:31. Não soma os minutos de jogo já corridos.
+2. **Uma luz só.** `luzDoJogo` (`cenario3d/js/estadio3d.js`) diz o céu, a névoa, a claridade e o sol (ou os refletores) de cada hora. A partida e a briga leem de lá. À noite, a partir das 18h24: gramado e degrau claros, céu escuro. Vale desde a espera "Montando a cena…".
+3. **Sem o tom de cinema.** As ruas usam uma curva de cor que a partida não tem; com ela as cores nunca batiam. Dentro do estádio ela sai, e volta sozinha na próxima cena de rua. O céu de foto também dá lugar ao da partida.
+4. **Três diferenças do material leve (sem placa), só dentro do estádio** (`deProcessador(m, 'exato')`, no `briga3d.js`, e `pintarCantos`):
+   - ele somava um pouco de claro a toda cor;
+   - a peça de duas faces vista por trás recebia a luz do lado errado, e o forro do Castelão saía claro;
+   - a cadeira era iluminada sem levar em conta para onde está virada, e saía cinza.
+
+A briga que abre na rua porque o estádio não deixa brigar dentro (`soFora`) também recebe a hora, e usa a noite das ruas, com postes.
+
+**A velocidade** (`?semplaca=1`, 1280 x 720, 200 pessoas, versões alternadas; a máquina oscila uns 10%)
+
+| | No ar | Agora |
+|---|---|---|
+| Castelão, jogo das 16h | 15,3 (4 medidas) | 16,7 (3) |
+| Castelão, jogo das 21h30 | o mesmo 15,3: abria sempre de tarde | 15,2 (6) |
+| Mineirão, jogo das 16h | 15,5 (3) | 16,5 (3) |
+
+**Conferido**
+- **Partida ao lado da briga, mesma câmera:** Barradão e Arruda (sem cobertura no setor), Castelão e Mineirão (cobertos), às 16h, 18h30 e 21h30, sem placa. O muro, o gramado, as cadeiras, o forro e o céu batem. O que muda é o público, que abre a roda.
+- **Com placa:** Castelão às 21h30 e Barradão às 16h. **Celular, imitado aqui:** Arruda às 21h30. Falta ver num aparelho.
+- **Saindo do estádio pra uma briga de rua,** o céu, a névoa e o tom da rua voltam.
+- **Teste novo em `brigas`:** "a briga da arquibancada na luz da partida", às 16h e às 21h30. Exige a mesma hora e a mesma cor do gramado, da mureta e do céu nas duas cenas. Com os arquivos de antes, falha.
+- `testar.mjs brigas entrada pacote`: 20 de 20. `testar_cena.mjs` por dentro: 4 de 4. O carimbo não foi mexido.
+
+**Pra decidir depois.** O relógio da briga mostra a hora em que o jogo começou, não a do minuto em que a torcida desceu. Se somar os minutos, um jogo das 18h passaria a noite no meio e a luz mudaria: a partida teria que mudar junto.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
