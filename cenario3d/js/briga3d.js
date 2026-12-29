@@ -48,17 +48,17 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=d36b1b4a5e';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d36b1b4a5e';
-import { criarMotor } from './movimentos3d.js?v=d36b1b4a5e';
-import { GLTFLoader } from './GLTFLoader.js?v=d36b1b4a5e';
-import { ondasDe } from './ondas3d.js?v=d36b1b4a5e';
-import { DRACOLoader } from './DRACOLoader.js?v=d36b1b4a5e';
-import { folhaDosPanos } from './panos3d.js?v=d36b1b4a5e';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d36b1b4a5e';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=d36b1b4a5e';
-import { CENAS } from '../dados/cenas_blender.js?v=d36b1b4a5e';
-import { criarEsticador } from './esticador3d.js?v=d36b1b4a5e';
+import { criarBarras } from './barras_vida.js?v=1e5c6e24fe';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=1e5c6e24fe';
+import { criarMotor } from './movimentos3d.js?v=1e5c6e24fe';
+import { GLTFLoader } from './GLTFLoader.js?v=1e5c6e24fe';
+import { ondasDe } from './ondas3d.js?v=1e5c6e24fe';
+import { DRACOLoader } from './DRACOLoader.js?v=1e5c6e24fe';
+import { folhaDosPanos } from './panos3d.js?v=1e5c6e24fe';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=1e5c6e24fe';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=1e5c6e24fe';
+import { CENAS } from '../dados/cenas_blender.js?v=1e5c6e24fe';
+import { criarEsticador } from './esticador3d.js?v=1e5c6e24fe';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -833,7 +833,7 @@ function alturasDeFora(raiz, W, H) {
   return g;
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=d36b1b4a5e');
+  const mod = await import('../dados/' + F.modelo + '?v=1e5c6e24fe');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1408,6 +1408,7 @@ na tela") */
     const noSalao = !!(l && cenario && modo === 'perto' && cenario.dentroDe && cenario.dentroDe(l.x, l.y));
     if (noSalao) subidaQuer = Math.max(subidaQuer, 0.9 - orb.el);
     if (modo === 'perto' && cenario && !cenario.abre && !noSalao && subidaEm % 6 === 1) giroQuer = fechado && performance.now() / 1000 - orb.mexeuEm > 1.5 ? paraOndeGira(dist, l) : 0;
+    if (!cenario) giroQuer = 0;      // (a cena trocou e o cenário novo ainda não chegou)
     if (giroQuer) { const g = nova ? giroQuer : giroQuer * (1 - Math.exp(-dt * 2.2)); orb.az += g; giroQuer -= g; if (nova) subidaQuer = quantoSobe(dist, Math.max(0, bondeAtras - recuo), l); }
     if (nova) subida = subidaQuer; else subida += (subidaQuer - subida) * (1 - Math.exp(-dt * 2.5));
     const el = orb.el + subida;
@@ -1688,7 +1689,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d36b1b4a5e', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=1e5c6e24fe', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1818,7 +1819,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=d36b1b4a5e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=1e5c6e24fe&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
