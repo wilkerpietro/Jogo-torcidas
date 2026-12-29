@@ -94,7 +94,7 @@ export default {
       ] }
   ],
   fachada: { cor: MURO },
-  refletores: [[-45, 74, 30], [44, 77, 30], [-44, -80, 30], [48, -80, 30]],
+  refletorTipo: 'concreto', refletores: [[-45, 74, 30], [44, 77, 30], [-44, -80, 30], [48, -80, 30]],
   blocos: [
     /* (das fotos da rua, 28/12/2026) o muro branco encardido em volta do terreno; as bilheterias de cada lado do pórtico, com os óculos */
     ...MURAR([[-16, -94], [-52, -96], [-70, -76], [-98, -24], [-118, 30], [-128, 52]], 2.8, [[2.8, '#d9d6cc']], { pilar: [7, '#c5c1b6'] }), ...MURAR([[28, -94], [60, -82], [70, -56], [96, -38]], 2.8, [[2.8, '#d9d6cc']], { pilar: [7, '#c5c1b6'] }), ...MURAR([[46, 82], [74, 74], [90, 56], [104, 26], [108, -8]], 3, [[3, '#d3d0c6']], { pilar: [7, '#bdb9ae'] }),

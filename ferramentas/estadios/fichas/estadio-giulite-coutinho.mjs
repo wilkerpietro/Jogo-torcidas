@@ -74,7 +74,7 @@ export default {
   ],
   fachada: { cor: CONC },
   /* as quatro torres de refletores, uma em cada canto (a do nordeste não aparece em foto nenhuma: é por simetria) */
-  refletores: [[66, 57, 38], [67, -57, 38], [-67, -57, 38], [-67, 57, 38]],
+  refletorTipo: 'trelica', refletores: [[66, 57, 38], [67, -57, 38], [-67, -57, 38], [-67, 57, 38]],
   blocos: [
     /* A RUA (fotos da rua, 02/2025): o portão grande de ferro com a moldura vermelha, a fila de catracas debaixo da marquise vermelha e o muro branco de pilares e beira vermelhos; no canto de
        baixo, o portal alto da rampa e o muro branco emoldurado */

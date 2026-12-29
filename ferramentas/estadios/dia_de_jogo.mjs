@@ -8,6 +8,7 @@
    mesmo pro mesmo estádio. O que a ficha puser em `pecas` vem primeiro, e o sorteado desvia dele; `diaDeJogo: false` na ficha desliga. */
 import { PECAS } from '../../cenario3d/dados/pecas3d/_catalogo.js';
 import { daRua } from './fachadas_rua.mjs';
+import { GRANDES } from './dentro.mjs';
 const RAD = Math.PI / 180;
 /* AS ENTRADAS DA FICHA, ou, na falta delas, OS PORTÕES QUE O DONO MARCOU na prancheta (marcas_do_dono.mjs), passados pro quadro da ficha: o rumo do mapa pode ser o oposto, e
    o meio do campo pode não cair no centro das marcas. Ficam de fora os estádios em que a sessão dos arredores já fez o quarteirão */
@@ -51,10 +52,16 @@ export function diaDeJogo(ficha, quarteirao, cores) {
     else for (const s of [-1, 1]) for (let k = 0; k < 4; k++) vai(k % 2 ? 'gradil_leve' : 'gradil', 1.6, s * (3.2 + k * 2.06), 0, {}, 0.4);
     const Y = l => l.some(y => vai('bilheteria', 2.4, y, 0, { cor: '#e6e4dc', cor2: C1 }, 2.6)); if (!e.vis && e.L >= 5) Y([9, -9, 12.5, -12.5, 16]);
     if (e.vis) { const lado = R() < 0.5 ? 1 : -1; for (const [n, x, y, g] of [['choque_van', 4, 8.6, 90], ['viatura', 4.6, 15, 88], ['viatura_picape', 8.6, 12, 92], ['base_movel', 5, -10, 90], ['cavalaria', 9.4, 6.4, 20], ['cavalaria', 9.4, 8.2, -10], ['moto_pm', 9, -6, 60], ['barreira', 11, 5.6, 0], ['barreira', 11, -5.6, 0]]) vai(n, Math.min(x, Math.max(1.6, e.L - 1.6)), y * lado, g) || vai(n, Math.min(x, Math.max(1.6, e.L - 1.6)), -y * lado, g); }
-    else { vai('viatura', Math.max(1.8, e.L - 2), 24 * (e.i ? 1 : -1), 90); vai('isopor', 5, 6.2, 0); vai('isopor', 6.4, -6.4, 0); }
+    else { vai(GRANDES.has(ficha.id.split('@')[0]) ? 'viatura' : 'viatura_hatch', Math.max(1.8, e.L - 2), 24 * (e.i ? 1 : -1), 90); vai('isopor', 5, 6.2, 0); vai('isopor', 6.4, -6.4, 0); }
     /* o totem da entrada e, na principal, os três mastros; na da visitante, a placa pendurada no alto da frente das tendas */
     if (!e.vis) { [10.4, -10.4, 14, -14].some(y => vai('totem_entrada', Math.min(3, e.L - 1), y, 0, { cor: C1 })); if (e.i === 0 && e.L >= 5) [18, -18, 22, -22].some(y => vai('mastros', 2.2, y, 0, { cor: C1, cor2: C2 })); } else if (e.L >= 6) { const [u, v] = at(8.75, 0); out.push(['placa_visitante', u, v, e.g, { y: 2.55 }]); }
     vai('cone', 2.6, 5.4, 0, {}, 0.2); vai('cone', 2.6, -5.4, 0, {}, 0.2); }
+  /* OS CARROS DA PORTA (29/12/2026; as peças que ninguém usava): a ambulância perto da entrada principal, encostada na guia; do lado da visitante, o ônibus do choque nos estádios grandes e o micro-ônibus da
+     caravana nos outros; e o número do portão no alto das tendas da casa (o da visitante já tem a placa dela). Tudo fora do corredor das entradas */
+  const grande = GRANDES.has(ficha.id.split('@')[0]), AO_LADO = d0 => Array.from({ length: 20 }, (_, k) => [d0 + k * 4, -d0 - k * 4]).flat();
+  for (const e of E) { const para = (n, ds, rec, o) => ds.some(d => { const w = PECAS[n].comp, q = naVolta(P, e.b.s + d, PECAS[n].larg / 2 + rec); return q.quina > w / 2 && por(n, q.x, q.y, Math.atan2(q.nx, -q.ny) / RAD, o || {}, true, PECAS[n].larg / 2 + (w - PECAS[n].larg) / 3); });
+    if (e.vis) { para(grande ? 'choque_onibus' : 'micro', AO_LADO(20), 0.5); if (!grande) para('van', AO_LADO(28), 0.5); }
+    else { if (e.i === 0 || !E.some(x => x.i === 0 && !x.vis)) para('ambulancia', AO_LADO(14), 0.5); if (e.L >= 6) { const n = E.filter(x => !x.vis && x.i < e.i).length + 1; out.push(['placa_portao_' + Math.min(8, n), e.u + e.cx * 8.75, e.v + e.cy * 8.75, e.g, { y: 2.55 }]); } } }
   /* as barracas: na calçada, pros dois lados das entradas da casa, de frente pro estádio */
   const LONA = [[C1, C2], ['#b3201b', '#f0efe9'], [C2, C1], ['#e8b21a', '#b3201b'], ['#1d5fa8', '#f0efe9'], ['#2f7a45', '#f0efe9']], TIPOS = ['espetinho', 'cerveja', 'camelo', 'isopor', 'espetinho', 'pipoca', 'mesa_sol', 'varal_camisas', 'banca_caldo', 'lanche', 'cerveja', 'mesa_bar', 'barraca_pastel', 'camelo', 'barraca_milho', 'barraca_coco', 'isopor', 'espetinho', 'barraca_churros'];
   let k = Math.floor(R() * TIPOS.length);

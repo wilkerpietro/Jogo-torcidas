@@ -106,6 +106,13 @@ teste('pacote', 'em dia com a fonte', 1, async () => {
   exigir(r.c === 0, r.s.trim());
 });
 
+/* a lista de quem tem a ficha casa a casa (chegada.mjs) bate com a pasta: a que falta não aparece na chegada em 3D, a que sobra dá 404 */
+teste('pacote', 'a lista das fichas casa a casa', 1, async () => {
+  const pasta = path.join(RAIZ, 'ferramentas/estadios/arredores'), tem = fs.readdirSync(pasta).filter(f => f.endsWith('.casa_a_casa.json')).map(f => f.replace('.casa_a_casa.json', '')).sort();
+  const m = fs.readFileSync(path.join(RAIZ, 'ferramentas/estadios/chegada.mjs'), 'utf8').match(/COM_CASAS = new Set\(\[([^\]]*)\]/), lista = [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1]).sort();
+  exigir(tem.join() === lista.join(), `na pasta: ${tem.join(', ')}; em COM_CASAS: ${lista.join(', ')}`);
+});
+
 /* o erro que se vê lendo o código: chave repetida num objeto, `case` repetido, nome que não existe. Usa o eslint da máquina;
    sem ele o teste avisa e não reprova */
 teste('pacote', 'chaves repetidas e nomes que não existem', 5, async () => {
@@ -137,6 +144,11 @@ for (const [u, espera] of [['/cenario3d/jogo.html', 4000], ['/index.html?2d', 15
 
 /* AS REGRAS QUE JÁ QUEBRARAM: cada uma num jogo novo, pela porta que o jogo usa. `fn` roda na página e devolve o defeito (ou nada) */
 const REGRAS = {
+  'a arquibancada recebe a hora do jogo': async () => { const E = TO.estado.E, c = TO.mundo.time(E.torcida.clubeId), o = TO.mundo.selecionaveis().find(t => t.clubeId !== E.torcida.clubeId && t.membros > 50);
+    for (let i = 0; i < 100 && !TO.diaJogo.bonecos3; i++) await new Promise(r => setTimeout(r, 100));
+    E.proximoJogo = Object.assign({}, E.proximoJogo, { hora: '21:30' }); const v = document.body.appendChild(document.createElement('div'));
+    const ok = TO.tela.montarArquibancada({ dados: { casaId: c.id, foraId: o.clubeId, somosCasa: true, mapa: c.mapa, estadio: c.estadio, festas: [], presenca: [{ id: E.torcida.id, n: 20, casa: true }, { id: o.id, n: 10, casa: false }] } }, v);
+    const h = ok && TO.diaJogo.J.horaIni; TO.diaJogo.ponte.parar(); return h === 1290 ? '' : `jogo das 21:30, e a cena recebeu ${h}`; },
   'a loja vendida na dívida entra no caixa uma vez só': () => { const E = TO.estado.E, F = TO.financeiro; E.dinheiro = -1000; E.patrimonio.lojas = [{ nivel: 1, bairro: 'Centro' }]; E.diasNoVermelho = 0;
     let n = 0; while (E.patrimonio.lojas.length && n++ < 60) F.venderLojaSeEndividado(E);
     return E.dinheiro === -1000 + F.VENDA_LOJA ? '' : `de -1000 foi pra ${E.dinheiro} (a loja vale ${F.VENDA_LOJA})`; },

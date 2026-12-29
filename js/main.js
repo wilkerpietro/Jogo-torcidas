@@ -2164,6 +2164,13 @@
             bondes:[...nSet.map(p => bondeDe(p, nossoLado)), ...dSet.map(p => bondeDe(p, outroLado))],
             deles: dSet.reduce((t, p) => t + p.n, 0)};
   }
+  /* A HORA DA BOLA NA ARQUIBANCADA (29/12/2026): a cena assistida não recebia a hora, e o estádio por dentro abria sempre de dia. A do dia
+     de jogo na linha; sem ela, a do jogo de hoje */
+  function horaDaPartida(e){
+    const it = ITN && ITN.it, j = (TO.itinerario && TO.itinerario.jogoDeHoje && TO.itinerario.jogoDeHoje(e)) || e.proximoJogo;
+    const h = minutosDe(it && it.hora);
+    return h != null ? h : minutosDe(j && j.hora);
+  }
   function montarArquibancada(m, vaga){
     const e = E(), d = m && m.dados;
     if(!e || !d || !vaga || !$('djPrincipal')) return false;
@@ -2175,7 +2182,7 @@
       montarCena({canvas:$('djPrincipal'),
         config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true, festas:d.festas || [],
                 bondes:B.bondes, efetivoRival:B.deles, local:B.local, faixaDefensor:'ambos',
-                rivalId:B.rivalId, semArmas:true, bombas:0},
+                rivalId:B.rivalId, semArmas:true, bombas:0, horaIni:horaDaPartida(e)},
         aoTerminar:()=>{}});
       /* de perto, na nossa torcida (pedido do dono, 10/10/2026): a câmera
          da ponte centra no líder, que está no nosso setor */
@@ -14307,7 +14314,7 @@
     abrirCaravana, abrirAtaque,
     /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
     abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
-    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
+    montarArquibancada, abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
     abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,

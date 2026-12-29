@@ -63,19 +63,20 @@ export default {
   refletores: [[-31.5, 34.2, 20], [32.8, 34.2, 20], [-24.4, -40.6, 20], [26, -40.6, 20]],
   blocos: [
     /* o prédio da coberta, do fundo da arquibancada até a rua: branco, com a barra verde embaixo, a faixa de cobogó verde,
-       as pilastras amarelas e o letreiro */
+       o letreiro, o portão com a marquise e as duas portas (as fotos da rua de julho de 2024; as pilastras amarelas eram de foto mais velha) */
     { u: PUM, v: (43.7 + RUA) / 2, w: PLARG, d: RUA - 43.7, h: ALT, cor: BRANCO },
-    { u: PUM, v: RUA + 0.1, w: PLARG, d: 0.25, h: 1.7, cor: VERDE },
-    { u: PUM, v: RUA + 0.1, w: PLARG, d: 0.25, h: 0.9, y: 4.6, cor: '#23884c' },
-    ...Array.from({ length: 14 }, (_, i) => ({ u: PU0 + PLARG * i / 13, v: RUA + 0.2, w: 0.55, d: 0.45, h: ALT, cor: AMARELO })),
+    { u: PUM, v: RUA + 0.1, w: PLARG, d: 0.25, h: 1.9, cor: '#7f9a22' },
+    { u: PUM, v: RUA + 0.1, w: PLARG, d: 0.25, h: 1, y: 4.5, cor: '#6d8a3a' },
+    ...[-9.4, 5].map(u => ({ u: PUM + u, v: RUA + 0.2, w: 1, d: 0.3, h: 2.3, cor: '#1f8a4a' })), { u: PUM - 2.3, v: RUA + 0.2, w: 5, d: 0.3, h: 2.8, cor: '#1f8a4a' }, ...[-14, -7.6, -5.4, 1.4, 7.6, 14].map(u => ({ u: PUM + u, v: RUA + 0.12, w: 1.5, d: 0.3, h: 0.3, y: 2.7, cor: '#3c3f3a' })),
     { u: PUM - 2.3, v: RUA + 0.35, w: 0.3, d: 13.4, h: 1.6, y: 4.3, cor: '#1c7f45', texto: 'ESTÁDIO MUNICIPAL ZINHO OLIVEIRA', corTexto: '#f3f4f0', textoFace: true, giro: 90, textoLargura: 0.94, textoAltura: 0.5 },
-    { u: PUM - 2.3, v: RUA + 0.5, w: 4.4, d: 0.9, h: 0.25, y: 2.7, cor: AMARELO },
+    { u: PUM - 2.3, v: RUA + 0.5, w: 5.6, d: 1.4, h: 0.3, y: 2.95, cor: '#c9c5b8' },
     /* os anexos dos dois lados do prédio (a bilheteria de laje e o depósito) */
     { u: -43, v: 45.4, w: 22, d: 8, h: 3.4, cor: BRANCO }, { u: -43, v: 45.4, w: 22.6, d: 8.6, h: 0.3, y: 3.4, cor: '#c9c7be' },
     { u: 40, v: 46.2, w: 14, d: 6.4, h: 3.2, cor: BRANCO },
     /* o MURO DO TERRENO: branco, com a barra verde do lado da rua */
     ...MURO([[-62.8, RUA], [PU0, RUA]], 3.6), ...MURO([[PU1, RUA], [66, RUA]], 3.6),
-    ...MURO([[-62.8, RUA + 0.25], [PU0, RUA + 0.25]], 1.2, VERDE), ...MURO([[PU1, RUA + 0.25], [66, RUA + 0.25]], 1.2, VERDE),
+    ...MURO([[-62.8, RUA + 0.25], [PU0, RUA + 0.25]], 1.5, '#7f9a22'), ...MURO([[PU1, RUA + 0.25], [66, RUA + 0.25]], 1.5, '#7f9a22'),
+    ...[[46, 1.2], [49.6, 4.4], [53.4, 1.2], [-44, 1.1], [-47.4, 3.4]].map(([u, w]) => ({ u, v: RUA + 0.4, w, d: 0.3, h: w > 2 ? 3.2 : 2.2, cor: '#1f8a4a' })),
     ...MURO([[-62.8, RUA], [-62.8, -39.8], [66, -39.8], [66, RUA]], 3.4),
     /* a tela alta atrás do gol da direita, em volta do degrau velho */
     { u: 66.2, v: 0, w: 0.2, d: 66, h: 6, y: 3.4, cor: '#7d8f86' }

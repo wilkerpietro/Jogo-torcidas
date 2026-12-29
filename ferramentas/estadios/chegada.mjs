@@ -23,9 +23,11 @@ async function comArredores(id) {
   else if (f.arredoresPadrao || COM_PADRAO.has(id)) f.arredores = arredoresPadrao(f);
   if (!f.arredores) throw new Error('sem arredores: ' + id); return f;
 }
+/* quem tem a ficha casa a casa (arredores/<id>.casa_a_casa.json). Pedir a que não existe dava 404 em 19 estádios; `testar.mjs pacote` confere esta lista com a pasta */
+export const COM_CASAS = new Set(['estadio-brinco-de-ouro', 'estadio-castelao', 'estadio-presidente-vargas', 'estadio-vila-belmiro']);
 const lidos = new Map();
 async function comCasas(f) { const id = f.id; if (f.arredores.padrao) return f;
-  if (!lidos.has(id)) { const le = async s => { const r = await fetch(aqui('./arredores/' + id + s)).catch(() => null); return r && r.ok ? r.json() : null; }, [c, h] = await Promise.all([le('.casa_a_casa.json'), le('.chao.json')]); lidos.set(id, { casas: c && c.casas, chao: h }); }
+  if (!lidos.has(id)) { const le = async s => { const r = await fetch(aqui('./arredores/' + id + s)).catch(() => null); return r && r.ok ? r.json() : null; }, [c, h] = await Promise.all([COM_CASAS.has(id) ? le('.casa_a_casa.json') : null, le('.chao.json')]); lidos.set(id, { casas: c && c.casas, chao: h }); }
   const L = lidos.get(id), T = daCena(f.arredores.lev); if (L.casas) f.arredores.casas = casasNaCena(L.casas, T); if (L.chao) f.arredores.chao = chaoNaCena(L.chao, T); return f; }
 
 /* AS PEÇAS NO TERRENO DA CENA DE FORA (29/12/2026): das peças do quarteirão, só fica a que não atrapalha a rua medida. A barraca, a revista e a viatura entram e viram obstáculo (a máscara

@@ -37,11 +37,11 @@ function malha(max, extras, material) {
 /* a cor sai já multiplicada pelo alfa; o fogo sai com alfa quase zero, e assim soma na tela mesmo no canvas transparente por cima da foto */
 const MISTURA = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide };
 
-const VS_FUMACA = `attribute vec4 lugar; attribute vec4 cor; attribute vec3 jeito; attribute vec3 brasa; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA;
+const VS_FUMACA = `attribute vec4 lugar; attribute vec4 cor; attribute vec3 jeito; attribute vec3 brasa; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA; varying float vLonge; uniform float umMetro;
 void main(){ float c = cos(jeito.x), s = sin(jeito.x); vec2 q = position.xy; vec4 mv = modelViewMatrix * vec4(lugar.xyz, 1.0); mv.xy += mat2(c, s, -s, c) * q * lugar.w; gl_Position = projectionMatrix * mv;
-  float t = jeito.y; vUv = (vec2(mod(t, 4.0), 1.0 - floor(t / 4.0)) + q * .5 + .5) / vec2(4.0, 2.0); vQ = q; vCor = cor; vBrasa = brasa; vA = jeito.x; }`;
-const FS_FUMACA = `uniform sampler2D folha; uniform sampler2D prof; uniform vec3 tela; uniform vec3 ceu; uniform vec3 sol; uniform vec2 rumo; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA;
-void main(){ if (tela.z > .5 && gl_FragCoord.z > texture2D(prof, gl_FragCoord.xy / tela.xy).r) discard; vec4 t = texture2D(folha, vUv); float a = t.a * vCor.a * smoothstep(1.0, .8, max(abs(vQ.x), abs(vQ.y))); if (a < .004) discard;
+  float t = jeito.y; vUv = (vec2(mod(t, 4.0), 1.0 - floor(t / 4.0)) + q * .5 + .5) / vec2(4.0, 2.0); vQ = q; vCor = cor; vBrasa = brasa; vA = jeito.x; vLonge = -mv.z / umMetro; }`;
+const FS_FUMACA = `uniform sampler2D folha; uniform sampler2D prof; uniform vec3 tela; uniform vec3 ceu; uniform vec3 sol; uniform vec2 rumo; varying vec2 vUv; varying vec2 vQ; varying vec4 vCor; varying vec3 vBrasa; varying float vA; varying float vLonge;
+void main(){ if (tela.z > .5 && gl_FragCoord.z > texture2D(prof, gl_FragCoord.xy / tela.xy).r) discard; vec4 t = texture2D(folha, vUv); /* (colada na câmera ela some: senão a tela inteira vira fumaça) */ float a = t.a * vCor.a * smoothstep(5.0, 13.0, vLonge) * smoothstep(1.0, .8, max(abs(vQ.x), abs(vQ.y))); if (a < .004) discard;
   float c = cos(vA), s = sin(vA); vec2 L = vec2(c * rumo.x + s * rumo.y, -s * rumo.x + c * rumo.y); float baixo = 1.0 - t.r * .8;
   float luz = (max(L.y, 0.0) * t.r + max(-L.y, 0.0) * baixo + max(L.x, 0.0) * t.g + max(-L.x, 0.0) * t.b) / (abs(L.x) + abs(L.y) + .001);
   luz = smoothstep(.04, .95, luz); vec3 k = vCor.rgb * (ceu * (.42 + .58 * luz) + sol * luz * 1.5) + (vCor.rgb * .92 + .06) * vBrasa * (.35 + .65 * luz);
@@ -64,7 +64,7 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
   const MAXF = leve ? 230 : MAXF0, MAXG = leve ? 1100 : MAXG0, CORTE = leve ? .42 : CORTE0, GORDO = leve ? 1.22 : 1;
   if (!folha) { folha = new THREE.TextureLoader().load(FOLHA); folha.colorSpace = THREE.NoColorSpace; folha.generateMipmaps = true; folha.anisotropy = 2; }
   const grupo = new THREE.Group(); grupo.name = 'pirotecnia';
-  const mf = new THREE.ShaderMaterial({ vertexShader: VS_FUMACA, fragmentShader: FS_FUMACA, uniforms: { prof: { value: null }, tela: { value: new THREE.Vector3(1, 1, 0) }, folha: { value: folha }, ceu: { value: new THREE.Color(ceu) }, sol: { value: new THREE.Color(sol) }, rumo: { value: new THREE.Vector2(...rumo) } }, ...MISTURA });
+  const mf = new THREE.ShaderMaterial({ vertexShader: VS_FUMACA, fragmentShader: FS_FUMACA, uniforms: { umMetro: { value: M }, prof: { value: null }, tela: { value: new THREE.Vector3(1, 1, 0) }, folha: { value: folha }, ceu: { value: new THREE.Color(ceu) }, sol: { value: new THREE.Color(sol) }, rumo: { value: new THREE.Vector2(...rumo) } }, ...MISTURA });
   const mg = new THREE.ShaderMaterial({ vertexShader: VS_FOGO, fragmentShader: FS_FOGO, ...MISTURA });
   const F = malha(MAXF, { lugar: 4, cor: 4, jeito: 3, brasa: 3 }, mf), G = malha(MAXG, { lugar: 4, cor: 4, vel: 4 }, mg); F.renderOrder = 20; G.renderOrder = 21; grupo.add(F, G);
   let tufos = [], graos = [], bocas = [], T = 0; const luzes = [], v3 = new THREE.Vector3(), olho = new THREE.Vector3(0, 1, 0);
@@ -183,7 +183,7 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
     const gente = J.discos.filter(d => d.spawn === sid).length; if (!b.nossa && gente < 15) continue;
     const o = (TO.mundo && TO.mundo.torcida(id)) || b, c = TO.mundo.coresDaTorcida ? TO.mundo.coresDaTorcida(o) : b, cores = vivas([c.cor3, c.cor, c.cor2]).sort((x, y) => sat(y) - sat(x));
     /* a linha dos fogos: um passo pra dentro do campo, na frente da faixa */
-    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; if (O.lugar) return proprio ? [x, 0, z] : O.lugar(x, z, F.dir); return proprio ? [x, 0, z] : [x + F.dir[0] * 40, 0, z + F.dir[1] * 40]; };   // (encostada na arquibancada: dono, 28/12/2026)
+    const p = u => { const k = .06 + .88 * u, x = F.de[0] + (F.ate[0] - F.de[0]) * k, z = F.de[1] + (F.ate[1] - F.de[1]) * k; if (O.lugar) return proprio ? [x, .3 * O.M, z] : O.lugar(x, z, F.dir); return proprio ? [x, 0, z] : [x + F.dir[0] * 40, 0, z + F.dir[1] * 40]; };   // (encostada na arquibancada: dono, 28/12/2026)
     const comp = Math.hypot(F.ate[0] - F.de[0], F.ate[1] - F.de[1]) || 1; lados.push({ dir: F.dir, teto: F.teto || 0, sid, proprio, id, nossa: !!b.nossa, gente, p, cores, lado: [(F.ate[0] - F.de[0]) / comp, (F.ate[1] - F.de[1]) / comp], comp });
   }
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
