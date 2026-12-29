@@ -32,6 +32,31 @@ let gerador = null;
 const pegarGerador = () => gerador || (gerador = Promise.all(['estadio_lowpoly.mjs', 'fichas.mjs', 'dentro.mjs', 'pirotecnia.mjs'].map(a => import(GER + a))).then(([g, f, d, p]) => ({ ...g, FICHAS: f.FICHAS, comDentro: d.comDentro, comPirotecnia: p.comPirotecnia })));
 const feitos = new Map();
 
+/* EMENDAR OS DEGRAUS (29/12/2026, dono: "tome medidas gráficas de otimização da renderização do jogo sem perder tanta qualidade"). O gerador corta cada degrau de 0,5 em 0,5 m, porque ali vai uma cadeira; na malha pronta
+   são dezenas de retângulos iguais, lado a lado. Os de mesma cor e mesmo plano, em fila, viram um só, de até 12 m, desde que nenhum canto do meio fuja 2 cm da reta (na curva emenda menos); na parede de mais de 55 cm, 6 mm, porque o vidro da mureta fica quase
+   colado nela. As pontas são cantos que
+   já existiam, então nada muda de lugar. `P`, `N` e `C`: três cantos por triângulo, e cada retângulo do gerador são dois triângulos seguidos (a b c, a c d). Devolve quantos cantos sobraram */
+const FUGA = .02, FUGA_ALTA = .006, FILA = 12, JUNTOU = [0, 0];
+function emendar(P, N, C, n) {
+  const ids = new Map(), A = new Map(), Qs = [], id = k => { const c = Math.round(P[k] * 1000) + 5e5, d = Math.round(P[k + 1] * 1000) + 5e4, e = Math.round(P[k + 2] * 1000) + 5e5, q = (c * 1048576 + e) * 262144 + d; let r = ids.get(q); if (r === undefined) ids.set(q, r = ids.size); return r; };
+  let i = 0; const fica = []; while (i < n) { const k = i * 3; let ret = i + 6 <= n; for (let z = 0; z < 3 && ret; z++) ret = P[k + z] === P[k + 9 + z] && P[k + 6 + z] === P[k + 12 + z] && C[k + z] === C[k + 3 + z] && C[k + z] === C[k + 6 + z] && C[k + z] === C[k + 15 + z] && Math.abs(N[k + z] - N[k + 9 + z]) < 3; if (ret) { Qs.push(k); i += 6; } else { fica.push(k); i += 3; } }
+  const m = Qs.length, V = new Int32Array(m * 4), usado = new Uint8Array(m), chave = (a, b) => a < b ? a * 4194304 + b : b * 4194304 + a, D = [0, 3, 6, 15];
+  for (let q = 0; q < m; q++) for (let e = 0; e < 4; e++) V[q * 4 + e] = id(Qs[q] + D[e]);
+  for (let q = 0; q < m; q++) for (let e = 0; e < 4; e++) { const c = chave(V[q * 4 + e], V[q * 4 + (e + 1) % 4]), l = A.get(c); if (l === undefined) A.set(c, q); else if (typeof l === 'number') A.set(c, [l, q]); else l.push(q); }
+  const pt = (q, e) => Qs[q] + D[e & 3], igual = (a, b) => { const x = Qs[a], y = Qs[b]; return C[x] === C[y] && C[x + 1] === C[y + 1] && C[x + 2] === C[y + 2] && N[x] * N[y] + N[x + 1] * N[y + 1] + N[x + 2] * N[y + 2] > .984 * Math.hypot(N[x], N[x + 1], N[x + 2]) * Math.hypot(N[y], N[y + 1], N[y + 2]); };   /* (até uns 10 graus) */
+  /* o vizinho do outro lado da beira `e` do retângulo `q`, e qual beira dele é a de lá */
+  const viz = (q, e) => { const a = V[q * 4 + (e & 3)], b = V[q * 4 + (e + 1 & 3)], l = A.get(chave(a, b)); if (typeof l === 'number') return null; for (const r of l) if (r !== q && !usado[r] && igual(q, r)) for (let f = 0; f < 4; f++) if (V[r * 4 + f] === b && V[r * 4 + (f + 1) % 4] === a) return [r, f + 2 & 3]; return null; };
+  const longe = (p, a, b) => { const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], L = Math.hypot(ux, uy, uz) || 1, vx = P[p] - P[a], vy = P[p + 1] - P[a + 1], vz = P[p + 2] - P[a + 2], t = (vx * ux + vy * uy + vz * uz) / L; return t < 0 || t > L ? 9 : Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - t * t)); };
+  /* a fila que sai de `q` pela beira `e`: os dois trilhos vão dos cantos da beira oposta até os da última */
+  const fila = (q, e) => { const a0 = pt(q, e + 3), b0 = pt(q, e + 2), T = [], l = [q], fuga = Math.abs(N[Qs[q] + 1]) > 64 || Math.hypot(P[a0] - P[b0], P[a0 + 1] - P[b0 + 1], P[a0 + 2] - P[b0 + 2]) < .55 ? FUGA : FUGA_ALTA; let a = pt(q, e), b = pt(q, e + 1), c = q, f = e; for (let z = 0; z < 60; z++) { const v = viz(c, f); if (!v || l.includes(v[0])) break; const na = pt(v[0], v[1]), nb = pt(v[0], v[1] + 1); T.push(a, b); if (Math.hypot(P[na] - P[a0], P[na + 1] - P[a0 + 1], P[na + 2] - P[a0 + 2]) > FILA) break; let ok = true; for (let y = 0; y < T.length && ok; y += 2) ok = longe(T[y], a0, na) < fuga && longe(T[y + 1], b0, nb) < fuga; if (!ok) break; c = v[0]; f = v[1]; a = na; b = nb; l.push(c); } return { l, k: [a0, a, b, b0] }; };
+  const oP = [], oN = [], oC = [], poe = (k, x, y, z, w) => { oP.push(P[k], P[k + 1], P[k + 2]); oN.push(x, y, z); oC.push(C[w], C[w + 1], C[w + 2]); };
+  for (const k of fica) for (let z = 0; z < 9; z += 3) poe(k + z, N[k + z], N[k + z + 1], N[k + z + 2], k + z);
+  for (let q0 = 0; q0 < m; q0++) { if (usado[q0]) continue; let q = q0, me = null;
+    for (let e = 0; e < 2; e++) { /* (volta até a ponta da fila, e sai de lá) */ let c = q0, f = e + 2, z = 0; for (; z < 60; z++) { const v = viz(c, f); if (!v || v[0] === q0) break; c = v[0]; f = v[1]; } const r = fila(c, f + 2 & 3); if (!me || r.l.length > me.l.length) me = r; }
+    if (!me.l.includes(q0)) me = [0, 1, 2, 3].map(e => fila(q0, e)).sort((a, b) => b.l.length - a.l.length)[0];
+    for (const r of me.l) usado[r] = 1; const [a, b, c, d] = me.k, w = Qs[me.l[0]], g = Qs[me.l[me.l.length >> 1]]; for (const k of [a, b, c, a, c, d]) poe(k, N[g], N[g + 1], N[g + 2], w); }
+  P.set(oP); N.set(oN); C.set(oC); return oP.length / 3;
+}
 /* as peças de cor chapada viram uma malha só, com a cor no vértice: de umas 500 malhas sobram umas 60 */
 function juntar(raiz) {
   const L = new Map(), tirar = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -45,7 +70,7 @@ function juntar(raiz) {
     for (const o of l) { const g = o.geometry, p = g.attributes.position, I = g.index, q = g.attributes.color, c = o.material.color; if (!g.attributes.normal) g.computeVertexNormals(); const no = g.attributes.normal; nm.getNormalMatrix(o.matrixWorld);
       for (let i = 0, t = I ? I.count : p.count; i < t; i++, k += 3) { const j = I ? I.getX(i) : i; v.fromBufferAttribute(p, j).applyMatrix4(o.matrixWorld); P[k] = v.x; P[k + 1] = v.y; P[k + 2] = v.z; v.fromBufferAttribute(no, j).applyMatrix3(nm).normalize(); N[k] = v.x * 127; N[k + 1] = v.y * 127; N[k + 2] = v.z * 127;
         const w = o.material.vertexColors && q; C[k] = 255 * Math.min(1, c.r * (w ? q.getX(j) : 1)); C[k + 1] = 255 * Math.min(1, c.g * (w ? q.getY(j) : 1)); C[k + 2] = 255 * Math.min(1, c.b * (w ? q.getZ(j) : 1)); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    const nn = emendar(P, N, C, n); JUNTOU[0] += n / 3; JUNTOU[1] += nn / 3; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, nn * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(0, nn * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C.slice(0, nn * 3), 3, true));
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: m.side, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits }), o = new THREE.Mesh(g, mt); o.name = 'junto'; raiz.add(o);
   }
   for (const o of tirar) { o.removeFromParent(); o.geometry.dispose(); }
@@ -105,7 +130,7 @@ async function montarEstadio(base, esc, renderer) {
   const lugares = [], passo = .85; { const l = G.limites(ficha).fora, m = Math.max(l.a || 0, ...(l.raios || [0])) + 4, n = Math.max(l.b || 0, l.a ? 0 : m) + 4, U = Math.min(W / 2 / esc, m), V = Math.min(H / 2 / esc, n); let i = 0;
     let linha = 0; for (let v = -V; v < V; v += passo) { if (++linha % 40 === 0) await respira(); for (let u = -U; u < U; u += passo * .8) { i++; if (!G.naArquibancada(ficha, u, v) || G.naBoca(ficha, u, v)) continue; const x = W / 2 + u * esc + (hash(i, 1) - .5) * .5 * esc, y = H / 2 - v * esc + (hash(i, 2) - .5) * .32 * esc; if (!sentavel(x, y)) continue; lugares.push(x, y, altura(x, y), hash(i, 3)); } } } marca('lugares');
   const cad = []; g.traverse(o => { if (o.isInstancedMesh && o.visible && o.count * (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) > 9000) cad.push(o); if (PROC && !o.isGroup) o.layers.set(1); });
-  const R = { cadeiras: v => { for (const o of cad) o.visible = v; }, grupo: g, altura, degrau, pe, chaoDaGrade, lugares, coberturas, ficha, tempos: T.map((q, i) => i ? q.split(' ')[0] + ' ' + (q.split(' ')[1] - T[i - 1].split(' ')[1]) : '').filter(Boolean).join(', ') }; return R;
+  const R = { cadeiras: v => { for (const o of cad) o.visible = v; }, grupo: g, altura, degrau, pe, chaoDaGrade, lugares, coberturas, ficha, triangulos: JUNTOU.splice(0, 2, 0, 0), tempos: T.map((q, i) => i ? q.split(' ')[0] + ' ' + (q.split(' ')[1] - T[i - 1].split(' ')[1]) : '').filter(Boolean).join(', ') }; return R;
 }
 
 /* ---------- o público: tronco, cabeça e, em um terço, os braços pro alto ---------- */
@@ -189,6 +214,56 @@ function emBlocos(origem, lado, destino) {
   return novos;
 }
 const _cor = new THREE.Color();
+/* NUM DESENHO SÓ (29/12/2026, sem placa de vídeo; o dono: "mantendo toda essa quantidade de fps"). O concreto (as malhas `junto`) e o público de longe davam umas 230 ordens de desenho por quadro, e cada ordem tem
+   um custo fixo, tenha ela 20 triângulos ou 2.000. Aqui os triângulos de todos vão pra um vetor só por tipo de material, divididos em blocos de 10 m, e a cada quadro a lista do que desenhar leva só os blocos que a
+   câmera vê, do mais perto pro mais longe (o que está atrás nem se pinta). São os mesmos triângulos, a mesma cor e a mesma luz. O público não pula na briga, por isso pode ser parado.
+   `Recorte` é um LOD do Three só pra ser avisado da câmera antes de cada desenho. */
+class Recorte extends THREE.LOD {
+  constructor() { super(); this.tipos = []; this.quem = null; this.p0 = new THREE.Vector3(1e9, 0, 0); this.r0 = new THREE.Quaternion(); this.q0 = null; this.idade = 0; this.fov = 0; this._p = new THREE.Vector3(); this._r = new THREE.Quaternion(); this._m = new THREE.Matrix4(); this._f = new THREE.Frustum(); }
+  por(material, blocos, nv, ni) {
+    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint16Array(nv * 3); let a = 0; for (const b of blocos) { P.set(b.P, a * 3); N.set(b.N, a * 3); C.set(b.C, a * 3); b.I = Uint32Array.from(b.I, i => i + a); a += b.P.length / 3; b.P = b.N = b.C = null; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
+    const m = semSombra(new THREE.Mesh(g, material)); m.name = 'junto'; m.frustumCulled = false; this.add(m); this.tipos.push({ m, blocos }); return g;
+  }
+  /* o que fica atrás da arquibancada (a fachada, vista de dentro): some se o degrau tapa o alto do bloco no meio e nas duas pontas, com meio metro de sobra */
+  tapado(b, p) {
+    const dx = b.x - p.x, dz = b.z - p.z, D = Math.hypot(dx, dz) || 1, px = -dz / D * b.h, pz = dx / D * b.h, passo = 6 / D;
+    for (const l of [-1, 0, 1]) { const x = b.x + px * l, z = b.z + pz * l; let tapa = false; for (let t = passo; t < 1 - b.h / D && !tapa; t += passo) tapa = this.altura(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (b.topo - p.y) * t + .5 * this.esc; if (!tapa) return false; } return true;
+  }
+  update(cam) {
+    cam.getWorldPosition(this._p); cam.getWorldQuaternion(this._r); const l = this.quem;
+    /* (cada bloco entra com 4 m de folga: enquanto a câmera anda menos que isso, a lista serve) */
+    if (++this.idade < 40 && this.fov === cam.fov * cam.aspect && this._p.distanceTo(this.p0) < 1.5 * this.esc && this._r.angleTo(this.r0) < .02 && (l === this.q0 || (l && this.q0 && Math.hypot(l.x - this.q0.x, l.y - this.q0.y) < 1.5 * this.esc))) return;
+    this.idade = 0; this.fov = cam.fov * cam.aspect; this.p0.copy(this._p); this.r0.copy(this._r); this.q0 = l && { x: l.x, y: l.y }; const F = this._f.setFromProjectionMatrix(this._m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).planes, folga = 4 * this.esc, p = this._p;
+    for (const { m, blocos } of this.tipos) {
+      const L = []; for (const b of blocos) { if (b.ate && l) { const q = Math.hypot(b.x - l.x, b.z - l.y); if (q >= b.ate || q <= b.de) continue; } let ve = true; for (const f of F) if (f.normal.x * b.x + f.normal.y * b.y + f.normal.z * b.z + f.constant < -b.r - folga) { ve = false; break; } if (ve && !(b.fora && this.tapado(b, p))) { b.d = Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z) - b.r; L.push(b); } }
+      L.sort((a, b) => a.d - b.d); const ix = m.geometry.index; let k = 0; for (const b of L) { ix.array.set(b.I, k); k += b.I.length; }
+      m.geometry.setDrawRange(0, k); m.visible = k > 0; if (k) { ix.clearUpdateRanges(); ix.addUpdateRange(0, k); ix.needsUpdate = true; }
+    }
+  }
+}
+/* tira do grupo o que pode ir junto e devolve o Recorte; `partes`: [grupo, nome que serve, de quantos a quantos px do líder] */
+function numDesenhoSo(partes, esc, E) {
+  /* (a beira de fora da arquibancada em cada rumo: o lugar mais longe do meio) */
+  const beira = new Float32Array(72), rumo = (x, y) => ((Math.atan2(y - H / 2, x - W / 2) / Math.PI * 36 + 72) | 0) % 72, raio = (x, y) => Math.hypot(x - W / 2, y - H / 2); for (let i = 0; i < E.lugares.length; i += 4) { const a = rumo(E.lugares[i], E.lugares[i + 1]); beira[a] = Math.max(beira[a], raio(E.lugares[i], E.lugares[i + 1])); }
+  const fora = (x, y) => { const b = beira[rumo(x, y)]; return b > 0 && raio(x, y) > b + 3 * esc; };
+  const T = new Map(), tirar = [], v = new THREE.Vector3(), M = new THREE.Matrix4(), nm = new THREE.Matrix3(), c = new THREE.Color();
+  for (const { grupo, serve, celula, de, ate } of partes) { grupo.updateMatrixWorld(true); grupo.traverse(o => {
+    if (!o.isMesh || !serve(o)) return; const mt = o.material, g = o.geometry, p = g.attributes.position, no = g.attributes.normal, cr = mt.vertexColors && g.attributes.color, ix = g.index, total = ix ? ix.count : p.count, k0 = mt.side + '|' + (mt.polygonOffset ? mt.polygonOffsetFactor + '/' + mt.polygonOffsetUnits : 0); let t = T.get(k0); if (!t) T.set(k0, t = { mt: null, B: new Map() }); if (!t.mt || cr) t.mt = mt; tirar.push(o);
+    for (let n = 0; n < (o.isInstancedMesh ? o.count : 1); n++) {
+      M.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(n, M); M.premultiply(o.matrixWorld); c.fromArray(o.instanceColor.array, n * 3); } nm.getNormalMatrix(M); const cel = o.isInstancedMesh && Math.floor(M.elements[12] / celula) + '|' + Math.floor(M.elements[14] / celula) + '|p';
+      for (let i = 0; i < total; i += 3) {
+        /* (do público, que está a mais de 21 m, não entram o fundo do tronco e da cabeça nem as tampas das pernas: ninguém vê) */
+        if (o.isInstancedMesh) { const y = (no.getY(ix ? ix.getX(i) : i) + no.getY(ix ? ix.getX(i + 1) : i + 1) + no.getY(ix ? ix.getX(i + 2) : i + 2)) / 3; if (y < -.7 || (y > .9 && g.type === 'BoxGeometry')) continue; }
+        const V = []; for (let z = 0; z < 3; z++) { const a = ix ? ix.getX(i + z) : i + z; v.fromBufferAttribute(p, a).applyMatrix4(M); const q = [v.x, v.y, v.z]; v.fromBufferAttribute(no, a).applyMatrix3(nm).normalize(); q.push(Math.round(v.x * 127), Math.round(v.y * 127), Math.round(v.z * 127)); const w = cr ? [cr.getX(a), cr.getY(a), cr.getZ(a)] : null, u = o.isInstancedMesh ? c : mt.color; q.push(Math.round(65535 * Math.min(1, u.r * (w ? w[0] : 1))), Math.round(65535 * Math.min(1, u.g * (w ? w[1] : 1))), Math.round(65535 * Math.min(1, u.b * (w ? w[2] : 1)))); V.push(q); }
+        const ch = cel || Math.floor(V[0][0] / celula) + '|' + Math.floor(V[0][2] / celula); let b = t.B.get(ch); if (!b) t.B.set(ch, b = { P: [], N: [], C: [], I: [], ult: [], n: 0, de: de || 0, ate: ate || 0 });
+        /* (o canto repetido entra uma vez: as duas metades de um retângulo dividem dois) */
+        for (const q of V) { let k = -1; for (const [j, r] of b.ult) { let igual = true; for (let z = 0; z < 9 && igual; z++) igual = r[z] === q[z]; if (igual) { k = j; break; } } if (k < 0) { k = b.n++; b.P.push(q[0], q[1], q[2]); b.N.push(q[3], q[4], q[5]); b.C.push(q[6], q[7], q[8]); b.ult.push([k, q]); if (b.ult.length > 12) b.ult.shift(); } b.I.push(k); }
+      } } }); }
+  const R = new Recorte(), geos = []; R.esc = esc; R.altura = (x, z) => x < 0 || z < 0 || x >= W || z >= H ? -99 : E.altura(x, z); R.name = 'num desenho só';
+  for (const { mt, B } of T.values()) { const L = [...B.values()]; let nv = 0, ni = 0; for (const b of L) { const m = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < b.P.length; i += 3) for (let z = 0; z < 3; z++) { m[z] = Math.min(m[z], b.P[i + z]); m[z + 3] = Math.max(m[z + 3], b.P[i + z]); } b.x = (m[0] + m[3]) / 2; b.y = (m[1] + m[4]) / 2; b.z = (m[2] + m[5]) / 2; b.r = Math.hypot(m[3] - m[0], m[4] - m[1], m[5] - m[2]) / 2; b.h = Math.hypot(m[3] - m[0], m[5] - m[2]) / 2; b.topo = m[4]; b.fora = !b.ate && fora(b.x, b.z); b.ult = null; nv += b.n; ni += b.I.length; } const n = new THREE.MeshLambertMaterial({ vertexColors: true, side: mt.side, polygonOffset: mt.polygonOffset, polygonOffsetFactor: mt.polygonOffsetFactor, polygonOffsetUnits: mt.polygonOffsetUnits }); geos.push(n, R.por(n, L, nv, ni)); }
+  for (const o of tirar) { o.removeFromParent(); if (o.isInstancedMesh) o.dispose(); } return { recorte: R, novos: geos };
+}
 async function cenarioDaBriga(D, j) {
   const id = String(D.id), LP = TO.dados.estadiosLowPoly[id] || TO.dados.estadiosLowPoly[id.split('@')[0]], esc = LP.escala, E = await palco.pegar(id), grupo = new THREE.Group(); let novos = emBlocos(E.grupo, 20 * esc, grupo);
   /* o público do lance continua lá, mas abre a roda: ninguém a menos de 9 m de quem está no setor */
@@ -196,6 +271,7 @@ async function cenarioDaBriga(D, j) {
   const perto = (j ? j.discos : []).filter((d, i) => i % 3 === 0), roda = 9 * esc, celas = new Set(); for (const d of perto) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) celas.add((Math.floor(d.x / roda) + a) + '|' + (Math.floor(d.y / roda) + b));
   const L = []; for (let i = 0; i < E.lugares.length; i += 4) if (!celas.has(Math.floor(E.lugares[i] / roda) + '|' + Math.floor(E.lugares[i + 1] / roda))) L.push(E.lugares[i], E.lugares[i + 1], E.lugares[i + 2], E.lugares[i + 3]);
   const pub = fazerPublico({ lugares: L }, { discos: [], setores: {} }, D, esc, { casa: 'mandante', time: cores('mandante'), fora: cores('visitante') }, null, PROC ? 2600 : 0), g2 = new THREE.Group(); novos = novos.concat(emBlocos(pub.g, 11 * esc, g2)); grupo.add(g2);
+  let recorte = null; if (PROC) { const q = numDesenhoSo([{ grupo, serve: o => o.name === 'junto' && !o.isInstancedMesh, celula: 10 * esc }, { grupo: g2, serve: o => o.isInstancedMesh && !o.name && !!o.instanceColor && !!o.geometry.attributes.normal, celula: 11 * esc, de: 21 * esc, ate: 48 * esc }], esc, E); recorte = q.recorte; novos = novos.concat(q.novos); grupo.add(recorte); grupo.updateMatrixWorld(true); grupo.traverse(o => { o.matrixAutoUpdate = false; }); grupo.matrixAutoUpdate = true; }
   /* (sem placa: a luz calculada no canto da malha, como nas outras cenas da briga; a do jogo assistido passa por cada lâmpada em cada ponto da tela) */
   if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
   /* as faixas da cena, na parede do alambrado */
@@ -207,7 +283,7 @@ async function cenarioDaBriga(D, j) {
   return { grupo, doCampo, chaoDaGrade: E.chaoDaGrade, alturaEm: (x, y) => E.altura(x, y), pisoEm: media, postes: [], acesas: [], estadio: true,
     ondas() {
       /* (o que é miúdo e está longe de quem a câmera segue não se desenha: a cadeira, o corrimão e o público) */
-      const J0 = TO.diaJogo && TO.diaJogo.J; if (J0 && (++conta % 5 === 1)) { const l = J0.discos.find(d => d.lider && d.vivo) || J0.discos[0]; if (l) for (const o of miudos) { const c = o.boundingSphere.center; const q = Math.hypot(c.x - l.x, c.z - l.y); o.visible = q < o._ate && q > o._de; } }
+      const J0 = TO.diaJogo && TO.diaJogo.J; if (J0 && (++conta % 5 === 1)) { const l = J0.discos.find(d => d.lider && d.vivo) || J0.discos[0]; if (l && recorte) recorte.quem = l; if (l) for (const o of miudos) { const c = o.boundingSphere.center; const q = Math.hypot(c.x - l.x, c.z - l.y); o.visible = q < o._ate && q > o._de; } }
       for (const m of panos) { m.visible = m.dona.estado === 'exposta'; if (m.img.versao !== m.versao) { m.versao = m.img.versao; m.material.map.needsUpdate = true; } } },
     liberar() { for (const o of novos) o.dispose(); pub.fim(); for (const m of panos) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } } };
 }
