@@ -24149,7 +24149,7 @@ O dono, com a tela do fim da briga: "essa imagem de tomar bandeira tá muito sim
 **De onde veio.** O quarteirão do estádio é da sessão dos estádios. Na cena de dentro ele já aparecia; na chegada, o pátio era piso liso. A base é o `quarteirao_na_cena_de_fora.patch` deles.
 
 **O que mudou**
-- As barracas, a revista e as viaturas entram na chegada dos realistas (`noTerreno`, `bancada.html`). Cada uma vira obstáculo na máscara: a torcida dá a volta nela.
+- As barracas, a revista e as viaturas entram na chegada dos realistas (`noTerreno`, `chegada.mjs`). Cada uma vira obstáculo na máscara: a torcida dá a volta nela.
 - Nada fica no asfalto da rua medida, na boca do portão nem onde um bonde nasce.
 - O muro, a cerca e o portão do terreno só entram onde ninguém anda. Onde o muro fecharia o caminho, fica de fora.
 - A catraca, o gradil da fila, o poste e o fio desta cena continuam sendo os dela.
@@ -24161,7 +24161,7 @@ O dono, com a tela do fim da briga: "essa imagem de tomar bandeira tá muito sim
 **Falta**
 - A passarela do Mineirão pro Mineirinho, já medida pelos estádios (`soltas-estadios.md`).
 - Em São Januário duas barracas caem no campo de treino; na Arena Pantanal, a pista vermelha da ficha aparece por cima das casas do padrão.
-- As barracas ainda não estão no modelo 3D da chegada.
+- No 3D as barracas já entraram (`chegada-em-3d-em-todos.md`), menos no Castelão e no Maracanã.
 
 ## A briga na arquibancada em 3D (29/12/2026)
 
@@ -24194,7 +24194,20 @@ público em volta, que abre uma roda de uns 20 m de quem o jogador controla.
 - **O gerador desce antes**, com o jogo parado no menu, pra chegada não esperar por ele.
 - O Castelão e o Maracanã continuam com o modelo gravado.
 
-**Mexi no arquivo do motor** (`cenario3d/js/briga3d.js`), a pedido da sessão principal: cinco pontos pequenos, todos com `naHora` ou `miudo` no nome. O jogo publicado precisa levar `ferramentas/estadios/`, como o estádio por dentro já precisava.
+**Mexi no arquivo do motor** (`cenario3d/js/briga3d.js`), a pedido da sessão principal: cinco pontos pequenos, todos procurar por `naHora`; o miúdo usa a marca `userData.miudo` do motor. O jogo publicado precisa levar `ferramentas/estadios/`, como o estádio por dentro já precisava.
+
+- **As barracas, a revista e as viaturas** da sessão dos estádios aparecem em volta dos realistas (`noTerreno`, agora em `chegada.mjs`, a mesma conta da foto de cima). Com elas: Independência 17 quadros por segundo, Allianz Parque 16, sem placa.
+
+**Conferido**
+- Os 94 estádios montados com o módulo do jogo: nenhum erro, e cada chegada alcança o portão dela com os gradis de pé (`mascaras3d.js`). 27 usam a máscara cortada.
+- **Velocidade sem placa de vídeo** (`teste3d.html`, 60 pessoas, janela de 1366 × 768): OBA 20 quadros por segundo, Independência 23, Morumbi 17, Allianz Parque 17, e o Castelão, que é gravado, 21. Depois da imagem lisa do motor: OBA 18, Castelão 19. A meta era 15.
+- **Abertura** nesta máquina: 5 s no OBA e 5 s no Castelão.
+- Jogo inteiro em 3D, do começo até a torcida entrar: 89 dos 92 passaram. No Grêmio e no Ary de Oliveira a cena fecha com gente ainda entrando: ela termina quando a nossa torcida acaba de entrar, e no 3D a caminhada é mais longa. O caminho está livre (na vista de cima, mais rápida, entram todos). O Serra Dourada não tem clube que o use como casa, então o teste não abre.
+
+**Falta**
+- As barracas no Castelão e no Maracanã, que têm modelo gravado: entram quando ele for refeito.
+- As ladeiras: o chão do 3D é plano.
+- No Café, a parede fechava a beira da arquibancada, e o corredor até o portão 1 passa por dentro de um trecho de cerca.
 
 ## Estádio em 3D: a faixa amarrada, a bandeira no bambu e o pano tomado de cabeça pra baixo (29/12/2026)
 
@@ -24466,6 +24479,41 @@ do jogo, e os postes aparecem no estádio por dentro em 3D.
 fachadas não entram nessa cena.
 
 **Pra sessão dos arredores:** a correção do quarteirão na cena de fora continua valendo, e quem a usar ganha os carros da porta e as fachadas novas. As cenas gravadas antes deste commit ficam sem eles.
+
+## O ato de tomar a faixa e a bandeira (29/12/2026)
+
+**O pedido do dono** (28/12, depois de tomar a bandeira da Facção Jovem na praça): "o ato de tomar a bandeira deve ser mais bem
+trabalhado, bem como a forma como ela ou a faixa é estendida no estádio." Aqui é a primeira metade; a peça estendida no estádio é dos modelos.
+
+**Como era.** O portador caía, a peça virava 'tomada' no mesmo quadro, saía um aviso e ela sumia. Na praça e no bar em 3D a peça nem
+aparecia na parede, e quem carregava levava uma caixinha colorida na barriga.
+
+**Como ficou** (`js/diajogo/combate.js`, "O ATO DE TOMAR"; `cenario3d/js/peca3d.js`, arquivo novo, o pano):
+1. **Dá pra ver quem está com ela.** A bandeira vai no mastro, por cima das cabeças, voando pra trás de quem corre. A faixa vai esticada
+   entre dois; se só há um, enrolada no ombro. Antes de ser recolhida ela está na calçada: mastro fincado, ou dois bambus.
+2. **Agarrar.** Quem encosta no portador de pé pega o pano (1,2 s, uma vez a cada 6 s por peça). O portador se solta, ou vai ao chão
+   sem largar a peça.
+3. **A puxada** (2,4 s). O portador caiu: se há gente dos dois lados perto, dois puxam, e o número de cada lado pesa. Se é o presidente
+   do jogador, abre o cartão "PUXA O PANO!", no molde do "VOCÊ CAIU!": 9 toques no BATER e é dele. Não gasta uma das três vezes dos
+   outros apertos. Vale pra tomar e pra não largar a nossa. Agarrando o portador de pé, encher a barra derruba e leva.
+4. **Arrancou.** Ergue a peça por cima da cabeça, os dele sem rival perto fecham em volta e vibram, os da dona levam as mãos à cabeça. A câmera
+   anda de lado na direção dele por 1,8 s, no máximo 7 m. Não chega perto e não tira o comando.
+5. **Leva.** A peça fica com quem tomou até o fim, de cabeça pra baixo, atrás do bonde. O presidente passa pra um dos dele. Dois ou três
+   da dona correm atrás por 7 s: se quem leva cair, puxam de novo, e a dona pode retomar.
+6. **Ninguém por perto quando ele cai:** fica no chão, já perdida pra dona (como era), até um de quem tomou pegar.
+
+**O que não mudou.** Só perde a peça quem cai; prestígio e moral; os campos que `fimDasFaixas` devolve. Acabar a briga no meio da puxada conta como tomada.
+
+**Quantas peças são tomadas** (brigas inteiras sem desenho, 10 cenas de praça, bar, subsede, casa de piscina e estádio, com jogador fraco e
+forte, caçando a faixa ou não): **antes 60 em 1159 (5,2%); agora 26 em 580 (4,5%)**. A diferença cabe na sorte da amostra, mas se há alguma é pra menos: a dona agora às vezes
+salva ou retoma. O botão é `PANO.vantagem` (0,88) e `PANO.derruba` (0,55). Nenhuma briga sem fim, nenhum erro.
+
+**Conferido na tela** em 3D, na praça: parede, mastro, puxada com o presidente, erguida, de cabeça pra baixo, faixa a dois, enrolada, largada no chão e a
+retomada. Sem placa de vídeo:
+14,8 quadros/s contra 14,7 antes, na praça.
+
+**Falta.** Não vi na tela, em 3D, a invasão da sede com o material do armário (o motor é o mesmo). A bandeira e a
+faixa são a arte que `F.img` trouxer: a nova da sessão principal entra sozinha. O arquivo `peca3d.js` entrou com o carimbo da árvore.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
