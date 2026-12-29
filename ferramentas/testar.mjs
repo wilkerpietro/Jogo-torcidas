@@ -392,6 +392,36 @@ teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () =
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return 'praça em 3D';
 });
+/* O CORPO DO PRESIDENTE (29/12/2026, o print do iPhone: "Boneco transparente do nada"): tapado por um prédio ele não é refeito; sumido de verdade, é; e a malha dele, em uso, não
+   sai da fila das guardadas quando as brigas seguintes trazem gente nova */
+teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  await pg.setViewportSize({ width: 390, height: 640 });
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'praca', acao: 'atacar', alvo: { tipo: 'concentracao', torcidaId: r.id, nome: r.nome }, efetivoRival: 6 }, 6); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 0.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const r = await pg.evaluate(async () => {
+    window.requestAnimationFrame = () => 0; await new Promise(k => setTimeout(k, 200));
+    const T3 = await import(new URL('../js/lib/three-0.160.0/three.module.min.js', location.href.replace(/\/[^/]*$/, '/cenario3d/')).href.replace('/cenario3d/js', '/js'));
+    const J = TO.diaJogo.ponte.J, P = TO.jogo3d.briga3d.palco, d = P._dbg, { figuras, prova, geomJuntas, guardar } = d.bonecos._dbg, l = J.discos.find(q => q.lider && q.doJogador), o = [], M = 13;
+    const roda = async (n, antes, fim) => { for (let i = 0; i < n && !(fim && fim()); i++) { if (antes) antes(); P.desenhar(J, { dt: 1 / 30 }); await new Promise(k => setTimeout(k, 3)); } };
+    /* a malha em uso */
+    const g = figuras.get(l).corpo.nivel.perto; let saiu = 0; g.addEventListener('dispose', () => saiu++);
+    const chave = figuras.get(l).corpo.nivel.chave;
+    for (let b = 0; b < 5; b++) { d.bonecos.limpar(); P.desenhar(J, { dt: 1 / 30 }); for (let k = 0; k < 130; k++) guardar(geomJuntas, 'gente' + b + '|' + k, new T3.BufferGeometry()); }
+    if (saiu || geomJuntas.get(chave) !== g) o.push('a malha do presidente saiu da fila em uso');
+    /* tapado: uma parede na frente dele, pintada antes, como um prédio */
+    const caixa = new T3.Mesh(new T3.BoxGeometry(9 * M, 9 * M, 0.3 * M), new T3.MeshBasicMaterial({ color: 0x808080 })); caixa.renderOrder = -1; caixa.frustumCulled = false; d.cena.add(caixa);
+    const poe = () => { const p = figuras.get(l) ? figuras.get(l).corpo.raiz.position : { x: l.x, y: 0, z: l.y }, c = d.cam.position; caixa.position.set(c.x + (p.x - c.x) * 0.35, c.y + (p.y + 12 - c.y) * 0.35, c.z + (p.z - c.z) * 0.35); caixa.lookAt(c); };
+    await roda(90, poe); if (prova.refeito) o.push('tapado por um prédio, foi refeito'); if (!prova.tapado) o.push('a prova não viu que ele estava tapado');
+    d.cena.remove(caixa); await roda(8);
+    const m = [].concat(figuras.get(l).corpo.junto.material)[0]; if (!m.colorWrite || !m.depthWrite) o.push('a sonda deixou o corpo sem pintar');
+    /* sumido de verdade: os ossos jogam a malha pra fora da tela */
+    const era = figuras.get(l), sk = era.corpo.junto.skeleton; sk.boneInverses = sk.boneInverses.map(() => new T3.Matrix4().makeTranslation(0, 1e5, 0)); prova.espera = 0;
+    await roda(140, null, () => figuras.get(l) && figuras.get(l) !== era); if (figuras.get(l) === era) o.push('sumiu de verdade e não foi refeito');
+    return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return 'praça em 3D';
+});
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {
     const E = TO.estado.E, M = TO.mundo, cid = E.torcida.mapa;
