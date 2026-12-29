@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=c89933c34f';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=c89933c34f';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=58b041d375';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=58b041d375';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -1019,11 +1019,15 @@ let escalaDoTabuleiro = () => 1;
     volta(m * 0.84, m * 0.30, 'rgba(0,0,0,0.6)'); volta(m * 0.84, m * 0.17, '#ffffff');
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
+  /* NA ARQUIBANCADA (29/12/2026) a cadeira e o degrau de cima tapavam o anel: aparecia 18% no Barradão. Ali (`cfg.anelPorCima`, em px) ele é comparado como se estivesse
+     um passo mais perto da câmera: passa por cima da cadeira, continua atrás de parede e de gente na frente, e não sai do lugar */
+  const puxaAnel = {value:0};
+  const anelPuxado = m => { m.onBeforeCompile = sh => { sh.uniforms.puxaAnel = puxaAnel; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float puxaAnel;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 pA = projectionMatrix * (mvPosition + vec4(0.0, 0.0, puxaAnel, 0.0)); gl_Position.z = pA.z / pA.w * gl_Position.w; }'); }; return m; };
   let aneis = null; const _ac = new THREE.Color();
   /* (a altura, em px: o piso do Castelão gravado é 4 cm mais alto que o zero e enterrava o anel e a sombra; medido em 29/12/2026, 4% do anel aparecia) */
   const ALTO_DO_ANEL = 0.88, ALTO_DA_SOMBRA = 0.8;
   function malhaDosAneis(tracejado){
-    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({map:desenhoDoAnel(tracejado), transparent:true, depthWrite:false, fog:false}), MINI_MAX);
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), anelPuxado(new THREE.MeshBasicMaterial({map:desenhoDoAnel(tracejado), transparent:true, depthWrite:false, fog:false})), MINI_MAX);
     m.setColorAt(0, _ac.set('#ffffff')); m.count = 0; m.frustumCulled = false; m.renderOrder = 1; m.name = tracejado ? 'bonecos-aneis-pm' : 'bonecos-aneis';
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.n = 0; scene.add(m); return m;
   }
@@ -1038,6 +1042,7 @@ let escalaDoTabuleiro = () => 1;
     m.setMatrixAt(m.n, _sm.compose(_sp, _sq, _ss)); m.setColorAt(m.n++, _ac.set(cor === 'lado' ? corLado(d.lado, false) : cor));
   }
   function fecharAneis(){
+    puxaAnel.value = cfg.anelPorCima || 0;
     if(aneis) for(const m of [aneis.t, aneis.pm]) if(m.n || m.count){ m.count = m.n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
   /* =======================================================
@@ -3484,11 +3489,11 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=c89933c34f')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=58b041d375')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=c89933c34f')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=58b041d375')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3670,7 +3675,7 @@ let escalaDoTabuleiro = () => 1;
   let pecas3d = null, pecasPediu = false;
   function quadroDasPecas(J, dt){
     if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
-    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=c89933c34f').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=58b041d375').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
     if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
   }
   /* parado: a pose inteira. `false`: não é com a peça */
@@ -4686,7 +4691,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=c89933c34f').then(async P => {
+      import('./pecas3d.js?v=58b041d375').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));

@@ -24653,6 +24653,8 @@ pergunta a mais: o corpo desenhado sem olhar quem está na frente e sem pintar n
 
 **Conferido.** Anel visível: Serrinha, Frasqueirão e OBA 90% (era 0 a 1%), Barradão 86% (era 52%), Castelão 89% (era 4%). O tempo de abrir a chegada não mudou. Teste novo em `brigas`, "o pé e o anel por cima do piso, na chegada": reprova a versão de antes.
 
+**Na arquibancada, também em 29/12.** A cadeira e o degrau de cima tapavam o anel: aparecia 18% dele no Barradão e 45% no Mineirão. Ali ele é comparado como se estivesse 60 cm mais perto da câmera (`cfg.anelPorCima`): passa por cima da cadeira e continua atrás de parede e de gente. Subiu pra uns 85%, e na rua nada mudou.
+
 ## Os três estádios dos clubes de fora do Brasil (29/12/2026)
 
 **O pedido.** O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". Faltavam os 248 clubes de outros países, da Libertadores e da Sul-Americana, que abriam em três fotos antigas, vistas de cima.
