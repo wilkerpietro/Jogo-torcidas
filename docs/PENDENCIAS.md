@@ -18,33 +18,37 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
 13. ~~A câmera da briga no PC sem placa: longe ou mais perto?~~ **Respondido em 28/12/2026**: "deixe a câmera longe, com o bonde inteiro na tela".
 14. **A torcida visitante no Zama Maciel** (URT): hoje a primeira fica atrás do gol da esquerda e a segunda na ponta da arquibancada de cima. É isso?
+15. **A partida dura 6 segundos** no 4x (22 s no 1x), e as festas não cabem: o mosaico fica 10 s no alto, e o bandeirão só sobe depois dele, com o jogo já acabado. Proposta: a entrada dos times antes do apito, com o relógio esperando a festa e um botão de pular; o 4x continua igual depois.
+16. **As bandeiras**: qual está errada, e quais artes de verdade ele tem (entram como a da Inferno Coral).
 
 ## 2. Por sessão
 
 **Motor**
 - ~~A junção da `claude/luta-dinamica` em cea2fc50, que contém as camisas~~: **no jogo desde 28/12/2026**.
-- Da luta, ainda por ver: um assalto jogado até o fim; o equilíbrio dos seis botes (o time do teste era mais forte); o empate e o ataque em jogo da praça, na tela; medir no PC do dono e num celular de verdade.
-- Serra Dourada: 1 pessoa em 670 fica presa na chegada (nenhum clube joga lá hoje).
+- Da luta: medir no PC do dono e num celular de verdade.
 - O escudo do São Raimundo (AM) não existe em `img/escudos/`: a camisa sai sem ele. É o único dos 108 clubes com torcida.
-- A hora do jogo pra cena assistida (hoje o estádio por dentro abre sempre de dia). O público previsto da partida também.
+- ~~A hora do jogo na arquibancada, os presos na chegada, o assalto jogado até o fim e o equilíbrio dos seis botes.~~ **Feito em 29/12/2026.** Falta o público previsto da partida.
+- O ato de tomar a bandeira ou a faixa na briga (pedido do dono de 28/12).
+- A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.
 - Ler linha a linha `combate.js`, `ponte.js` e `bonecos3*.js`, depois da luta.
-- Uma pessoa presa na chegada do Serra Dourada com 670 pessoas (medir de novo).
 
 **Modelos**
 - ~~O mosaico, o bandeirão, os trapos e o papel picado dentro do 3D.~~ **Feito em 28/12/2026** (`festas_dentro3d.js`).
 - ~~A espera de uns 5 s nos três maiores.~~ **Feito**: 0,2 s, com o pedido de uma linha `ferramentas/modelos/pedidos/montar_o_estadio_antes.patch` (motor ou principal).
 - ~~A faixa picada no Mineirão e sumida na Vila Belmiro.~~ **Feito.**
 - ~~A vista junto da torcida, sem placa.~~ **Feito em 28/12/2026**: 16 quadros no Barradão; no Castelão com todas as festas ao mesmo tempo, 9.
-- Estádio por dentro: girar a câmera (9 a 10 quadros sem placa, só enquanto gira); a hora e o público da partida; os jogadores e a bola; a briga na arquibancada, que segue de cima.
+- ~~A torcida certinha na arquibancada; a briga na arquibancada de cima; a peça tomada estendida; gente no telhado e grade no ar.~~ **Feito em 29/12/2026.**
+- Estádio por dentro: usar o esticador (a imagem sai em blocos no PC do dono); girar a câmera (9 a 10 quadros sem placa); o público da partida; os jogadores e a bola (dependem da pergunta 15); a briga no Castelão, que está em 12 quadros; o fim dela e a invasão jogados até o fim.
 - Do pedido das quatro imagens: interior de loja e oficina com porta que abre, e gente sentada.
 - `grade_janela` nas cenas; `modelos-inventario.md` está velho em cinco linhas.
 
 **Arredores**
 - As fotos da rua em 20 dos 23 realistas (começa em 29/12, pelo Castelão). Até lá a fachada é inventada.
 - ~~As 102 cenas de fora mostram o estádio no desenho antigo, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim Portugal, Lacerdão, Mineirão e Serejão.~~ **Feito em 28/12/2026** (`arredores-estadio-novo-na-cena-de-fora.md`).
-- O modelo 3D da chegada em 21 dos 23. O modo sem placa já foi medido no Castelão (16,5) e no Maracanã (15): pode seguir.
+- ~~O modelo 3D da chegada.~~ **Feito em 29/12/2026, nos 94**, montado na hora (`chegada3d.js`). Falta: as barracas do dia de jogo nela.
+- Quem criar uma ficha `casa_a_casa.json` põe o id em `COM_CASAS` (`chegada.mjs`); o teste `pacote` confere.
 - As ladeiras de nove estádios, com a altitude das fotos.
 
 **Estádios**
@@ -60,7 +64,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - **73 das 281 peças prontas não aparecem em lugar nenhum.** As de porta de estádio (ambulância, van, micro-ônibus, ônibus do choque, viatura hatch, cavalaria, guichê, placas de portão, toldo, marquise) e as de dentro (placar eletrônico, torres de luz,
   corrimão, divisória de setor, rede) vão pra sessão dos **estádios**. Bandeira, surdo, repique e megafone, pro **motor**. A lista inteira está no diário, em "O que a sessão dos demais modelos fez".
 - **Os 248 clubes de fora do Brasil jogam em três fotos de estádio iguais.**
-- **Os 71 estádios de arredor padrão não têm plano de 3D na chegada**: lá a briga segue de cima.
+- ~~Os 71 estádios de arredor padrão sem 3D na chegada.~~ **Feito em 29/12/2026.**
 - **O mapa desenhado de Goiânia** ainda mostra o estádio velho, sem nome, e não mostra a Serrinha nem o OBA.
 - **As letras vêm do Google**: sem elas o jogo abre com a letra do aparelho.
 - **Nada foi medido num celular de verdade.**
