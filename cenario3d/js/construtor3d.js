@@ -24,7 +24,7 @@
    paleta (o mural, a faixa de cerveja) continua com a textura.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { ATLAS } from './modelos_atlas.js?v=401f4c74bb';
+import { ATLAS } from './modelos_atlas.js?v=372527117b';
 
 export const METRO = 34 / 1.75;
 export const lerp = (a, b, t) => a + (b - a) * t;
