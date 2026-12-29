@@ -188,7 +188,8 @@ const REGRAS = {
   'o estádio que o jogo escreve é o da cena que abre': () => { const n = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(estadio|arena)( d[aeo]s?)? /, '').replace(/[^a-z0-9]/g, '');
     const LP = TO.dados.estadiosLowPoly, E = TO.estado.E, ruins = [], adv = 'fortaleza';
     const ver = (casa, fora) => { const id = String(TO.tela.cenaDoEstadio(E, { casaId: casa, foraId: fora })).split('@')[0], nome = TO.mundo.estadioDoJogo(casa, fora).nome;
-      if (LP[id] && n(LP[id].nome) !== n(nome)) ruins.push(`${casa} × ${fora}: escreve ${nome} e abre ${LP[id].nome}`); };
+      /* (os três moldes dos clubes de fora do Brasil servem a dezenas de estádios: na tela sai o nome de verdade, e o do molde não aparece) */
+      if (LP[id] && !/^estadio-sul-/.test(id) && n(LP[id].nome) !== n(nome)) ruins.push(`${casa} × ${fora}: escreve ${nome} e abre ${LP[id].nome}`); };
     for (const t of TO.dados.times) if (t.id !== adv) ver(t.id, adv);
     ver('remo', 'paysandu'); ver('paysandu', 'remo');
     if (n(TO.mundo.estadioDoJogo('paysandu', 'remo').nome) !== 'mangueirao') ruins.push('o Re-Pa saiu do Mangueirão');
