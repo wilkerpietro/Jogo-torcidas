@@ -25,4 +25,13 @@
 **Conferido (28/12)**
 - A assada: 348 casas, 0 falhas, "caminho até o portão: todos" nas três cenas (a de sempre e as duas do Fla-Flu).
 - O teste no jogo, só dos arredores: 0 falha; entraram 253 de 253 da Jovem Fla, 182 de 182 da Raça e 13 de 14 da visitante. O Fla-Flu foi conferido só pelo caminho: o teste não deixa escolher o adversário.
-- **Falta**: as fichas casa por casa pelas fotos e as duas rodadas de foto × jogo.
+
+**As fotos da rua (29/12/2026).** 99 panoramas de maio de 2024, 86 alinhados com o satélite. A primeira fileira virou ficha, prédio por prédio (`fontes/estadio-maracana/mar_casas.py`):
+- **A Prof. Eurico Rabelo inteira**, da Avenida Maracanã à Conselheiro Olegário: 17 prédios, com andares, altura, cor, janelas, varandas, térreo, grade e muro. A leitura de 24/12 errava a altura de vários: o azul tem 8 andares (dizia 5), o da esquina da Visconde de Itamarati tem 8 (dizia 6), o do bar tem 7 (dizia 8).
+- **A Avenida Maracanã**, do meio até a Eurico Rabelo: 19 casas e prédios.
+- A planta é a do mapa; onde ela invadia a calçada, a frente segue a parede da foto. Letreiro sai genérico e os muros grafitados, com desenho nosso.
+- O modelo 3D da chegada foi refeito.
+
+**Conferido (29/12)**: uma rodada de foto contra jogo em oito prédios da Eurico Rabelo, e seis vistas da rua; o lado da Avenida Maracanã foi olhado só no jogo, sem a foto do lado.
+
+**Falta**: os primeiros 150 m da Avenida Maracanã, do lado da Mata Machado (nenhuma foto de frente até agora); a segunda rodada de foto contra jogo; o guarda-corpo do canal; e as bocas das ruas.
