@@ -34,7 +34,7 @@
    pra dentro, em METROS. O rumo de quem está dentro: 0 olha pra rua
    (+z), π pro fundo, π/2 pro +x.
    ========================================================= */
-import { METRO } from './construtor3d.js?v=65a9e2f762';
+import { METRO } from './construtor3d.js?v=5e36854642';
 
 const M = METRO;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

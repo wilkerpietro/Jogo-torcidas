@@ -1912,7 +1912,7 @@ TO.diaJogo.combate = (function(){
     }
     J.total = {mandante:J.discos.filter(d=>d.lado === 'mandante' && !d.guarda).length, visitante:deles.length};
     J.brigaFesta = {agressora:spawnA, vitima:spawnV, t:J.t};
-    J.paz = false; J.semAnel = false;
+    J.paz = false;
     /* (nos três comandos o nosso bonde entra pra separar: pra cima) */
     if(J.comandos) J.comando = 'pracima';
     logar(J, _t('Briga na festa: o camarote partiu pra cima do outro.'), 'r');

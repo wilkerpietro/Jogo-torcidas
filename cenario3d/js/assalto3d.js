@@ -23,8 +23,8 @@
       teclado (WASD/setas, Shift, E, Q, Z, X, V, Esc) e, no toque, o
       joystick e os botões.
    ========================================================= */
-import { criarAssalto, passoAssalto, acaoPossivel, olhosEm, alvoDaConversa, REGUA } from './assalto.js?v=65a9e2f762';
-import { planoDaLoja } from './lojas3d.js?v=65a9e2f762';
+import { criarAssalto, passoAssalto, acaoPossivel, olhosEm, alvoDaConversa, REGUA } from './assalto.js?v=5e36854642';
+import { planoDaLoja } from './lojas3d.js?v=5e36854642';
 
 const CEL_M = 0.25, RAIO_M = 0.22, MARGEM_M = 24;
 const HORA_DO_PLANO = { abertura: 9.2, tarde: 15.5, fechamento: 19.6 };
@@ -287,7 +287,7 @@ export function iniciarAssalto(o) {
   C.vida.abrirPredio(T.centro.x, T.centro.z, 2.2);
   document.body.classList.add('asl-ativo', 'palco3d');
   C.vida.palco = {
-    J, semAnel: true, seguir, quadro,
+    J, seguir, quadro,
     alvoDoCorte: () => ({ x: L.x, y: L.alt || 0, z: L.y })
   };
   /* a câmera salta pro carro, de onde a equipe sai */

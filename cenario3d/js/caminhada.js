@@ -27,8 +27,8 @@
    estádio (a rua dele, pra frente); o de quem ataca, sumir pela rua de
    onde veio. A PM chega pelas duas pontas da rua do alvo.
    ========================================================= */
-import { planejar } from './dia_de_jogo.js?v=65a9e2f762';
-import { fugasNaRua } from './fuga_rua.js?v=65a9e2f762';
+import { planejar } from './dia_de_jogo.js?v=5e36854642';
+import { fugasNaRua } from './fuga_rua.js?v=5e36854642';
 
 const TAB = { W: 1536, H: 1024, CEL: 8 };
 const ESCALA = Math.sqrt(0.3);          // unidade de mundo por px (a mesma das emboscadas da caravana)
