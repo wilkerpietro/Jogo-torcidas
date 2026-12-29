@@ -48,20 +48,20 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=401f4c74bb';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=401f4c74bb';
-import { criarMotor } from './movimentos3d.js?v=401f4c74bb';
-import { GLTFLoader } from './GLTFLoader.js?v=401f4c74bb';
-import { ondasDe } from './ondas3d.js?v=401f4c74bb';
-import { DRACOLoader } from './DRACOLoader.js?v=401f4c74bb';
-import { folhaDosPanos } from './panos3d.js?v=401f4c74bb';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=401f4c74bb';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=401f4c74bb';
-import { CENAS } from '../dados/cenas_blender.js?v=401f4c74bb';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=401f4c74bb';
-import { criarEsticador } from './esticador3d.js?v=401f4c74bb';
-import { juntarRua, corBarata } from './rua_junta3d.js?v=401f4c74bb';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=401f4c74bb';
+import { criarBarras } from './barras_vida.js?v=f1d7528797';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=f1d7528797';
+import { criarMotor } from './movimentos3d.js?v=f1d7528797';
+import { GLTFLoader } from './GLTFLoader.js?v=f1d7528797';
+import { ondasDe } from './ondas3d.js?v=f1d7528797';
+import { DRACOLoader } from './DRACOLoader.js?v=f1d7528797';
+import { folhaDosPanos } from './panos3d.js?v=f1d7528797';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=f1d7528797';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=f1d7528797';
+import { CENAS } from '../dados/cenas_blender.js?v=f1d7528797';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f1d7528797';
+import { criarEsticador } from './esticador3d.js?v=f1d7528797';
+import { juntarRua, corBarata } from './rua_junta3d.js?v=f1d7528797';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f1d7528797';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -840,7 +840,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC);
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=401f4c74bb');
+    const mod = await import('../dados/' + F.modelo + '?v=f1d7528797');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1204,6 +1204,9 @@ void main() {
   const corDoDono = j => { const a = TO.diaJogo.arredores, l = (a && a.D && a.D.donos) || 'visitante', d = j && j.discos.find(q => q.lado === l && q.cor); return d ? [d.cor, d.cor2 || '#f2f2f2'] : null; };
   /* quantas vezes o metro desta cena é o das outras: a sede e a festa têm 24 px por metro, e não 13 */
   const metro = () => (cenario && cenario.esc) || 1;
+  /* O CENÁRIO QUE AINDA VEM (29/12/2026): no computador lento o Castelão leva mais de 12 s pra montar, e a briga andava com a torcida em pé no céu. Enquanto ele vem, a briga
+     espera até 45 s; se deu erro, vale o prazo curto de antes */
+  let vindo = null; const chegou = D => { if (vindo === D) vindo = null; };
   function trocarCenario() {
     const eb = ESCALA_BONECO * metro(); if (cenario && B.bonecos.escala !== eb) B.bonecos.escala = eb;
     const A = TO.diaJogo.arredores, D = A && A.D;
@@ -1214,30 +1217,30 @@ void main() {
     /* A SEDE POR DENTRO E A FESTA (29/12/2026): o modelo que já existia, no palco (salao3d.js) */
     if (ehSalao(D.id)) {
       if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
-      cenaFeita = D; clima(J());
-      cenarioDoSalao(D, { PROC, deProcessador }).then(c => { if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
-        .catch(e => console.error('briga 3D, o salão:', e));
+      cenaFeita = vindo = D; clima(J());
+      cenarioDoSalao(D, { PROC, deProcessador }).then(c => { chegou(D); if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
+        .catch(e => { chegou(D); console.error('briga 3D, o salão:', e); });
       return;
     }
     /* A BRIGA NA ARQUIBANCADA (29/12/2026): o cenário é o estádio do jogo assistido, que o estadio3d.js entrega pronto */
     const E3 = TO.jogo3d && TO.jogo3d.estadio3d;
     if (E3 && /^estadio-/.test(D.id || '') && !D.blender && E3.temEstadio && E3.temEstadio(D.id)) {
       if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
-      cenaFeita = D; clima(J());
-      E3.cenarioDaBriga(D, J()).then(c => { if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
-        .catch(e => console.error('briga 3D, o estádio:', e));
+      cenaFeita = vindo = D; clima(J());
+      E3.cenarioDaBriga(D, J()).then(c => { chegou(D); if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
+        .catch(e => { chegou(D); console.error('briga 3D, o estádio:', e); });
       return;
     }
     const F = D.blender && !semBlender.has(D.blender) && CENAS[D.blender];
     if (F) {
       if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
-      cenaFeita = D;
+      cenaFeita = vindo = D;
       pedirCenario(D.blender);
       const meu = pedido; pedido = null;
       /* (a chegada, sem placa: a rua inteira em poucas ordens de desenho; `?rua=solta` deixa como era, pra comparar) */
       meu.p.then(async c => {
         if (PROC && F.arredores && renderer && PARAM.get('rua') !== 'solta' && !c.rua) try { await juntarRua(c, { R: renderer, sol, M, LUZ }); } catch (e) { console.error('briga 3D, a rua junta:', e); }
-        if (cenaFeita !== D) { c.liberar(); return; }
+        chegou(D); if (cenaFeita !== D) { c.liberar(); return; }
         cenario = c; cena.add(c.grupo);
         const cores = c.temTinta && corDoDono(J()); if (cores) c.pintar(cores[0], cores[1]);
         try { if (c.vestir) { const e = TO.estado.E; c.vestir(e && e.torcida.id === donoDoLugar ? e.torcida : donoDoLugar && TO.mundo.torcida(donoDoLugar), escritoNoLugar); c.dono = donoDoLugar; c.escrito = escritoNoLugar; } } catch (e) { console.error('os panos:', e); }
@@ -1245,6 +1248,7 @@ void main() {
         orb.pronta = false;      // (a câmera se ajeita de novo, agora sabendo onde estão as casas)
       }).catch(e => {
         /* sem o modelo (o decodificador não veio?): a cena sobe da foto, como as outras */
+        chegou(D);
         console.error('briga 3D, o cenário do Blender:', e);
         semBlender.add(D.blender); if (cenaFeita === D) cenaFeita = null;
       });
@@ -1758,7 +1762,7 @@ na tela") */
             if (PROC && PARAM.get('rua') !== 'solta') corBarata();
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=401f4c74bb', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f1d7528797', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1785,10 +1789,10 @@ na tela") */
       bonecos.limpar();
       return true;
     },
-    /* o cenário ainda não chegou: quem roda a cena segura a briga (no máximo 12 s; depois ela anda assim mesmo) */
+    /* o cenário ainda não chegou: quem roda a cena segura a briga (no máximo 12 s, ou 45 com ele a caminho; depois ela anda assim mesmo) */
     carregando() {
       const D = TO.diaJogo.arredores && TO.diaJogo.arredores.D;
-      return montado && !(cenario && cenaFeita === D) && performance.now() - esperaDesde < 12000;
+      return montado && !(cenario && cenaFeita === D) && performance.now() - esperaDesde < (vindo && vindo === D ? 45000 : 12000);
     },
     desenhar(j, o) {
       if (!montado || !renderer) return;
@@ -1891,7 +1895,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=401f4c74bb&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=f1d7528797&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

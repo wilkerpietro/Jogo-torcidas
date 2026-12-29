@@ -447,6 +447,26 @@ teste('brigas', 'o passo da briga com 300 pessoas', 14, async () => {
   return `${r.gente} pessoas, ${r.ms} ms, ${r.melhor} contas`;
 });
 /* O ÁLBUM DE POSES (sem placa de vídeo, briga cheia): quem está longe sai do álbum, e ninguém some */
+/* A BRIGA ESPERA O ESTÁDIO (29/12/2026): no computador lento o Castelão passava dos 12 s de espera e a torcida brigava em pé no céu. Com o cenário a caminho a espera vai até 45 s;
+   se ele deu erro, vale o prazo de 12 s. (o relógio da página é adiantado, pra não esperar de verdade) */
+teste('brigas', 'a briga espera o estádio terminar de montar', 20, async () => {
+  const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d && TO.jogo3d.estadio3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; await TO.jogo3d.estadio3d.pronto; });
+  const r = await pg.evaluate(async () => { const o = [], E3 = TO.jogo3d.estadio3d, orig = E3.cenarioDaBriga, Q = TO.diaJogo.ponte, dorme = t => new Promise(k => setTimeout(k, t)), agora = performance.now.bind(performance); let mais = 0; performance.now = () => agora() + mais;
+    const e = TO.estado.E, sel = TO.mundo.selecionaveis(), meu = sel.find(t => t.id === e.torcida.id) || e.torcida, dele = sel.find(t => t.clubeId !== e.torcida.clubeId), $ = i => document.getElementById(i);
+    const bonde = (t, lado) => { const q = TO.mundo.torcida(t.id) || t, c = TO.mundo.coresDaTorcida(q); return { lado, n: 20, nossa: t.id === e.torcida.id, id: t.id, nome: q.nome, cor: c.cor, cor2: c.cor2, cor3: c.cor3, sigla: TO.mundo.siglaTorcida(q) }; };
+    const abre = async est => { mais = 0; const config = { escalacao: TO.planejamento.aptosDoJogo(e, e.torcida.mapa).slice(0, 20), intencao: 'atacar', setores: true, bondes: [bonde(meu, 'mandante'), bonde(dele, 'visitante')], efetivoRival: 20, local: est, faixaDefensor: 'ambos', rivalId: dele.id, semArmas: true, bombas: 0, festas: [] };
+      const P3 = TO.jogo3d.palcoDe(est, config), c = $('djPrincipal'); $('djPalco').hidden = false; c.hidden = false; for (const i of ['djPrincipal3d', 'djSobre']) if ($(i)) $(i).hidden = true; if (!P3) return null; Q.montar({ canvas: c, config, aoTerminar: () => {}, tres: true, renderizador: P3.renderizador, sobreGL: null, bonecos: false }); await dorme(900); return P3.renderizador; };
+    const cortina = () => { const x = document.querySelector('.j3d-espera'); return !!(x && !x.hidden); };
+    let solta, erra; E3.cenarioDaBriga = (...a) => new Promise((ok, no) => { solta = () => orig.apply(E3, a).then(ok, no); erra = () => no(new Error('teste: o estádio não veio')); });
+    let R = await abre('estadio-vila-belmiro'); if (!R || !solta) return ['a briga da arquibancada não abriu em 3D']; const t0 = Q.J.t;
+    mais = 20000; await dorme(500); if (!R.carregando() || !cortina()) o.push('com o estádio a caminho há 20 s, a briga começou sem ele'); if (Q.J.t - t0 > 0.2) o.push(`o relógio da briga andou ${(Q.J.t - t0).toFixed(1)} s na espera`);
+    mais = 46000; await dorme(500); if (R.carregando()) o.push('a espera não tem fim: 46 s e ainda segura');
+    mais = 20000; solta(); for (let i = 0; i < 60 && R.carregando(); i++) await dorme(200); await dorme(600); if (R.carregando() || cortina()) o.push('o estádio chegou e a cortina ficou'); if (!R._dbg.cenario) o.push('o estádio chegou e não entrou na cena');
+    Q.parar && Q.parar(); solta = null; R = await abre('estadio-mineirao'); if (solta) { erra(); await dorme(200); mais = 13000; await dorme(400); if (R.carregando()) o.push('o estádio deu erro e a briga ficou presa na espera'); } else o.push('a segunda briga não pediu o estádio');
+    E3.cenarioDaBriga = orig; return o; });
+  const erros = P.erros.filter(e => !/teste: o estádio não veio|briga 3D, o estádio/.test(e)); await P.fechar(); semErro([...r, ...erros]); return 'segura até 45 s com ele a caminho, 12 s se deu erro';
+});
 teste('brigas', 'a multidão sem placa de vídeo sai do álbum de poses', 25, async () => {
   const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
   await pg.setViewportSize({ width: 640, height: 400 });
@@ -494,7 +514,8 @@ teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, 
     const m = [].concat(figuras.get(l).corpo.junto.material)[0]; if (!m.colorWrite || !m.depthWrite) o.push('a sonda deixou o corpo sem pintar');
     /* sumido de verdade: os ossos jogam a malha pra fora da tela */
     const era = figuras.get(l), sk = era.corpo.junto.skeleton; sk.boneInverses = sk.boneInverses.map(() => new T3.Matrix4().makeTranslation(0, 1e5, 0)); prova.espera = 0;
-    await roda(140, null, () => figuras.get(l) && figuras.get(l) !== era); if (figuras.get(l) === era) o.push('sumiu de verdade e não foi refeito');
+    /* (são 20 respostas da placa, e com a máquina cheia elas atrasam: vale o tempo, não a conta de quadros) */
+    const ate = performance.now() + 15000; await roda(4000, null, () => performance.now() > ate || (figuras.get(l) && figuras.get(l) !== era)); if (figuras.get(l) === era) o.push('sumiu de verdade e não foi refeito');
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return 'praça em 3D';
 });
@@ -555,12 +576,16 @@ async function umaBriga(pg, nome) {
   }, [PORTAS[nome].toString()]);
   /* na tela, com desenho, até 1 s de cena (a primeira em 3D carrega o cenário antes) */
   /* (no ramo da luta a briga abre perguntando como vai ser o bote: vale o "Começar") */
-  await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J, b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); return J && J.t > 1; }, null, { timeout: 20000 }).catch(() => {});
+  /* (o tempo em que o jogo segura a briga com o cenário a caminho não conta: com a máquina cheia ele passa de 20 s) */
+  for (let parado = 0, ate = Date.now() + 70000, ok = false; !ok && parado < 4 && Date.now() < ate;) {
+    ok = await pg.waitForFunction(() => { const J = TO.diaJogo.ponte.J, b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); return J && J.t > 1; }, null, { timeout: 5000 }).then(() => true).catch(() => false);
+    if (!ok && !(await pg.evaluate(() => { const T = TO.diaJogo.ponte.tres && TO.diaJogo.ponte.renderizador; return !!(T && T.carregando && T.carregando()); }).catch(() => false))) parado++;
+  }
   const a = await pg.evaluate(() => { const J = TO.diaJogo.ponte.J; return { aberta: document.body.classList.contains('em-cena'), n: J ? J.discos.length : 0, t: J ? J.t : 0,
     nos: J ? J.discos.filter(d => d.doJogador).length : 0, fora: J ? J.discos.filter(d => d.vivo && !d.entrou && !d.sumiu && !TO.diaJogo.arredores.caminhavel(d.x, d.y)).length : 0 }; });
   exigir(a.aberta && a.n > 1, 'a cena não abriu');
   exigir(a.nos > 0 && a.nos < a.n, `só um lado na cena (${a.nos} nossos de ${a.n})`);
-  exigir(a.t > 0, 'a cena não andou em 20 s');
+  exigir(a.t > 0, 'a cena não andou em 20 s, fora a espera do cenário');
   exigir(a.fora <= 1, `${a.fora} de ${a.n} fora do chão`);
   /* o resto da briga sem desenho, pelo mesmo passo; quem fecha é o laço da ponte, quando vê que acabou */
   const f = await pg.evaluate(() => { const P = TO.diaJogo.ponte, J = P.J, C = TO.diaJogo.combate; C.darComando(J, 'pracima');

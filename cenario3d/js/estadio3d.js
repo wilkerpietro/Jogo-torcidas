@@ -14,12 +14,12 @@
    Entra pela porta de sempre (`TO.jogo3d.palcoDe`), só com `config.assistir`. `?estadio3d=0` no endereço desliga.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { pirotecniaDoJogo } from './pirotecnia3d.js?v=401f4c74bb';
-import { criarFestas } from './festas_dentro3d.js?v=401f4c74bb';
-import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=401f4c74bb';
-import { criarGente } from './gente3d.js?v=401f4c74bb';
-import { criarJogadores } from './jogadores3d.js?v=401f4c74bb';
-import { PROC, deProcessador } from './briga3d.js?v=401f4c74bb';
+import { pirotecniaDoJogo } from './pirotecnia3d.js?v=f1d7528797';
+import { criarFestas } from './festas_dentro3d.js?v=f1d7528797';
+import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=f1d7528797';
+import { criarGente } from './gente3d.js?v=f1d7528797';
+import { criarJogadores } from './jogadores3d.js?v=f1d7528797';
+import { PROC, CEU, LUZ, deProcessador } from './briga3d.js?v=f1d7528797';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
@@ -215,29 +215,50 @@ function emBlocos(origem, lado, destino) {
 }
 const _cor = new THREE.Color();
 /* NUM DESENHO SÓ (29/12/2026, sem placa de vídeo; o dono: "mantendo toda essa quantidade de fps"). O concreto (as malhas `junto`) e o público de longe davam umas 230 ordens de desenho por quadro, e cada ordem tem
-   um custo fixo, tenha ela 20 triângulos ou 2.000. Aqui os triângulos de todos vão pra um vetor só por tipo de material, divididos em blocos de 10 m, e a cada quadro a lista do que desenhar leva só os blocos que a
+   um custo fixo, tenha ela 20 triângulos ou 2.000. Aqui os triângulos de todos vão pra um vetor só por tipo de material, divididos em blocos de 10 m (e 8 de altura), e a cada quadro a lista do que desenhar leva só os blocos que a
    câmera vê, do mais perto pro mais longe (o que está atrás nem se pinta). São os mesmos triângulos, a mesma cor e a mesma luz. O público não pula na briga, por isso pode ser parado.
    `Recorte` é um LOD do Three só pra ser avisado da câmera antes de cada desenho. */
+/* A COR PRONTA (29/12/2026, o Castelão). A luz do estádio não muda durante a briga, e cada retângulo tem uma cor só. Então a conta inteira (o céu, o sol, o tom e a gama: a mesma do `deProcessador` e do Three) é feita
+   aqui uma vez por canto, e de novo só se a luz, a exposição ou o destino do desenho mudar. No quadro sobra a névoa. Metade do tempo do concreto era essa conta repetida em cada ponto da tela */
+const PRONTA = { vs: 'attribute vec3 cor; varying vec3 vCor; varying float vLonge; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vCor = cor; vLonge = mv.z; }',
+  /* (a névoa é em cada ponto: há peça de 100 m, e com a névoa só nos cantos ela saía enevoada até do lado da câmera) */
+  fs: 'varying vec3 vCor; varying float vLonge;\n#ifdef USE_FOG\nuniform vec3 fogColor;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n#endif\nvoid main() { gl_FragColor = vec4(vCor, 1.0);\n#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat f = 1.0 - exp(-fogDensity * fogDensity * vLonge * vLonge);\n#else\nfloat f = smoothstep(fogNear, fogFar, -vLonge);\n#endif\ngl_FragColor.rgb = mix(vCor, fogColor, f);\n#endif\n}' };
+const materialPronto = mt => new THREE.ShaderMaterial({ vertexShader: PRONTA.vs, fragmentShader: PRONTA.fs, uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog), fog: true, toneMapped: false, side: mt.side, polygonOffset: mt.polygonOffset, polygonOffsetFactor: mt.polygonOffsetFactor, polygonOffsetUnits: mt.polygonOffsetUnits });
+function pintarCantos(N, C, cor, exposicao, naTela) {
+  const S = CEU.sh, hc = LUZ.hemiCeu.value, hb = LUZ.hemiChao.value, sc = LUZ.solCor.value, sr = LUZ.solRumo.value, cf = CEU.forca.value, K = ['x', 'y', 'z'], Q = ['r', 'g', 'b'], L = new Map(), ex = exposicao / .6, ap = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081), g = v => 255 * (v <= 0 ? 0 : v >= 1 ? 1 : v < .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055);
+  const luz = (nx, ny, nz) => { const m = Math.hypot(nx, ny, nz) || 1, x = nx / m, y = ny / m, z = nz / m, h = y * .5 + .5, s = Math.max(0, x * sr.x + y * sr.y + z * sr.z); return K.map((k, i) => { const q = Q[i], c = S[0][k] * .886227 + S[1][k] * 1.023328 * y + S[2][k] * 1.023328 * z + S[3][k] * 1.023328 * x + S[4][k] * .858086 * x * y + S[5][k] * .858086 * y * z + S[6][k] * (.743125 * z * z - .247708) + S[7][k] * .858086 * x * z + S[8][k] * .429043 * (x * x - y * y); return (hb[q] + (hc[q] - hb[q]) * h + Math.max(0, c) * cf + sc[q] * s) / Math.PI; }); };
+  for (let i = 0; i < N.length; i += 3) {
+    const k = (N[i] + 128) * 65536 + (N[i + 1] + 128) * 256 + N[i + 2] + 128; let l = L.get(k); if (!l) L.set(k, l = luz(N[i], N[i + 1], N[i + 2]));
+    let r = (C[i] / 65535 * .97 + .022) * l[0], v = (C[i + 1] / 65535 * .97 + .022) * l[1], a = (C[i + 2] / 65535 * .97 + .022) * l[2];
+    if (naTela) { r *= ex; v *= ex; a *= ex; const x = ap(.59719 * r + .35458 * v + .04823 * a), y = ap(.076 * r + .90834 * v + .01566 * a), z = ap(.0284 * r + .13383 * v + .83777 * a); r = g(1.60475 * x - .53108 * y - .07367 * z); v = g(-.10208 * x + 1.10813 * y - .00605 * z); a = g(-.00327 * x - .07276 * y + 1.07602 * z); } else { r *= 255; v *= 255; a *= 255; }
+    const o = i / 3 * 4; cor[o] = r; cor[o + 1] = v; cor[o + 2] = a;
+  }
+}
 class Recorte extends THREE.LOD {
   constructor() { super(); this.tipos = []; this.quem = null; this.p0 = new THREE.Vector3(1e9, 0, 0); this.r0 = new THREE.Quaternion(); this.q0 = null; this.idade = 0; this.fov = 0; this._p = new THREE.Vector3(); this._r = new THREE.Quaternion(); this._m = new THREE.Matrix4(); this._f = new THREE.Frustum(); }
   por(material, blocos, nv, ni) {
-    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint16Array(nv * 3); let a = 0; for (const b of blocos) { P.set(b.P, a * 3); N.set(b.N, a * 3); C.set(b.C, a * 3); b.I = Uint32Array.from(b.I, i => i + a); a += b.P.length / 3; b.P = b.N = b.C = null; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
-    const m = semSombra(new THREE.Mesh(g, material)); m.name = 'junto'; m.frustumCulled = false; this.add(m); this.tipos.push({ m, blocos }); return g;
+    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint16Array(nv * 3); let a = 0; for (const b of blocos) { P.set(b.P, a * 3); N.set(b.N, a * 3); C.set(b.C, a * 3); b.I = Uint32Array.from(b.I, i => i + a); if (b.L) b.L = Uint32Array.from(b.L, i => i + a); a += b.P.length / 3; b.P = b.N = b.C = null; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const cor = new THREE.BufferAttribute(new Uint8ClampedArray(nv * 4), 4, true); g.setAttribute('cor', cor); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
+    const m = semSombra(new THREE.Mesh(g, material)); m.name = 'junto'; m.frustumCulled = false; m.onBeforeRender = R => { this.R = R; }; this.add(m); this.tipos.push({ m, blocos, N, C, cor }); return g;
   }
-  /* o que fica atrás da arquibancada (a fachada, vista de dentro): some se o degrau tapa o alto do bloco no meio e nas duas pontas, com meio metro de sobra */
+  /* o que fica atrás da arquibancada (a fachada, vista de dentro): some se o degrau tapa o alto do bloco em sete pontos, de uma ponta à outra, com meio metro de sobra.
+     Só o degrau conta: o que fica no ar (a aba do teto, um pilar) tem fresta embaixo, e por ela se via o céu no lugar da fachada */
   tapado(b, p) {
     const dx = b.x - p.x, dz = b.z - p.z, D = Math.hypot(dx, dz) || 1, px = -dz / D * b.h, pz = dx / D * b.h, passo = 6 / D;
-    for (const l of [-1, 0, 1]) { const x = b.x + px * l, z = b.z + pz * l; let tapa = false; for (let t = passo; t < 1 - b.h / D && !tapa; t += passo) tapa = this.altura(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (b.topo - p.y) * t + .5 * this.esc; if (!tapa) return false; } return true;
+    for (const l of [0, 1, -1, .66, -.66, .33, -.33]) { const x = b.x + px * l, z = b.z + pz * l; let tapa = false; for (let t = passo; t < 1 - b.h / D && !tapa; t += passo) tapa = this.altura(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (b.topo - p.y) * t + .5 * this.esc; if (!tapa) return false; } return true;
+  }
+  luz() {
+    const R = this.R, naTela = !R || !R.getRenderTarget(), ex = R ? R.toneMappingExposure : .9, c = q => q.r + ',' + q.g + ',' + q.b, k = [naTela, ex, c(LUZ.hemiCeu.value), c(LUZ.hemiChao.value), c(LUZ.solCor.value), LUZ.solRumo.value.x, LUZ.solRumo.value.y, CEU.forca.value, CEU.sh[0].x, CEU.sh[1].y, CEU.sh[2].z].join('|');
+    if (k === this.k) return; this.k = k; for (const t of this.tipos) { pintarCantos(t.N, t.C, t.cor.array, ex, naTela); t.cor.needsUpdate = true; }
   }
   update(cam) {
-    cam.getWorldPosition(this._p); cam.getWorldQuaternion(this._r); const l = this.quem;
+    this.luz(); cam.getWorldPosition(this._p); cam.getWorldQuaternion(this._r); const l = this.quem;
     /* (cada bloco entra com 4 m de folga: enquanto a câmera anda menos que isso, a lista serve) */
     if (++this.idade < 40 && this.fov === cam.fov * cam.aspect && this._p.distanceTo(this.p0) < 1.5 * this.esc && this._r.angleTo(this.r0) < .02 && (l === this.q0 || (l && this.q0 && Math.hypot(l.x - this.q0.x, l.y - this.q0.y) < 1.5 * this.esc))) return;
     this.idade = 0; this.fov = cam.fov * cam.aspect; this.p0.copy(this._p); this.r0.copy(this._r); this.q0 = l && { x: l.x, y: l.y }; const F = this._f.setFromProjectionMatrix(this._m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).planes, folga = 4 * this.esc, p = this._p;
     for (const { m, blocos } of this.tipos) {
       const L = []; for (const b of blocos) { if (b.ate && l) { const q = Math.hypot(b.x - l.x, b.z - l.y); if (q >= b.ate || q <= b.de) continue; } let ve = true; for (const f of F) if (f.normal.x * b.x + f.normal.y * b.y + f.normal.z * b.z + f.constant < -b.r - folga) { ve = false; break; } if (ve && !(b.fora && this.tapado(b, p))) { b.d = Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z) - b.r; L.push(b); } }
-      L.sort((a, b) => a.d - b.d); const ix = m.geometry.index; let k = 0; for (const b of L) { ix.array.set(b.I, k); k += b.I.length; }
+      L.sort((a, b) => a.d - b.d); const ix = m.geometry.index; let k = 0; for (const b of L) { const I = b.L && b.d > 30 * this.esc ? b.L : b.I; ix.array.set(I, k); k += I.length; }
       m.geometry.setDrawRange(0, k); m.visible = k > 0; if (k) { ix.clearUpdateRanges(); ix.addUpdateRange(0, k); ix.needsUpdate = true; }
     }
   }
@@ -248,21 +269,23 @@ function numDesenhoSo(partes, esc, E) {
   const beira = new Float32Array(72), rumo = (x, y) => ((Math.atan2(y - H / 2, x - W / 2) / Math.PI * 36 + 72) | 0) % 72, raio = (x, y) => Math.hypot(x - W / 2, y - H / 2); for (let i = 0; i < E.lugares.length; i += 4) { const a = rumo(E.lugares[i], E.lugares[i + 1]); beira[a] = Math.max(beira[a], raio(E.lugares[i], E.lugares[i + 1])); }
   const fora = (x, y) => { const b = beira[rumo(x, y)]; return b > 0 && raio(x, y) > b + 3 * esc; };
   const T = new Map(), tirar = [], v = new THREE.Vector3(), M = new THREE.Matrix4(), nm = new THREE.Matrix3(), c = new THREE.Color();
+  /* A FIGURA DE LONGE (29/12/2026, o Castelão): a mais de 30 m da câmera a pessoa do público tem poucos pontos na tela; o tronco vira de quatro lados e a cabeça, uma caixa. As pernas e os braços ficam */
+  const LONGE = { CylinderGeometry: new THREE.CylinderGeometry(.21, .17, .64, 4).rotateY(Math.PI / 4).scale(.95, 1, 1.35).translate(0, 1.08, 0), SphereGeometry: new THREE.BoxGeometry(.22, .29, .22).translate(0, 1.55, 0) };
   for (const { grupo, serve, celula, de, ate } of partes) { grupo.updateMatrixWorld(true); grupo.traverse(o => {
-    if (!o.isMesh || !serve(o)) return; const mt = o.material, g = o.geometry, p = g.attributes.position, no = g.attributes.normal, cr = mt.vertexColors && g.attributes.color, ix = g.index, total = ix ? ix.count : p.count, k0 = mt.side + '|' + (mt.polygonOffset ? mt.polygonOffsetFactor + '/' + mt.polygonOffsetUnits : 0); let t = T.get(k0); if (!t) T.set(k0, t = { mt: null, B: new Map() }); if (!t.mt || cr) t.mt = mt; tirar.push(o);
+    if (!o.isMesh || !serve(o)) return; const mt = o.material, k0 = mt.side + '|' + (mt.polygonOffset ? mt.polygonOffsetFactor + '/' + mt.polygonOffsetUnits : 0); let t = T.get(k0); if (!t) T.set(k0, t = { mt: null, B: new Map() }); if (!t.mt || mt.vertexColors) t.mt = mt; tirar.push(o); const longe = o.isInstancedMesh && LONGE[o.geometry.type];
     for (let n = 0; n < (o.isInstancedMesh ? o.count : 1); n++) {
       M.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(n, M); M.premultiply(o.matrixWorld); c.fromArray(o.instanceColor.array, n * 3); } nm.getNormalMatrix(M); const cel = o.isInstancedMesh && Math.floor(M.elements[12] / celula) + '|' + Math.floor(M.elements[14] / celula) + '|p';
-      for (let i = 0; i < total; i += 3) {
+      for (const [g, lista] of longe ? [[o.geometry, 'I'], [longe, 'L']] : [[o.geometry, o.isInstancedMesh ? 'IL' : 'I']]) { const p = g.attributes.position, no = g.attributes.normal, cr = mt.vertexColors && g.attributes.color, ix = g.index, total = ix ? ix.count : p.count; for (let i = 0; i < total; i += 3) {
         /* (do público, que está a mais de 21 m, não entram o fundo do tronco e da cabeça nem as tampas das pernas: ninguém vê) */
-        if (o.isInstancedMesh) { const y = (no.getY(ix ? ix.getX(i) : i) + no.getY(ix ? ix.getX(i + 1) : i + 1) + no.getY(ix ? ix.getX(i + 2) : i + 2)) / 3; if (y < -.7 || (y > .9 && g.type === 'BoxGeometry')) continue; }
+        if (o.isInstancedMesh) { const y = (no.getY(ix ? ix.getX(i) : i) + no.getY(ix ? ix.getX(i + 1) : i + 1) + no.getY(ix ? ix.getX(i + 2) : i + 2)) / 3; if (y < -.7 || (y > .9 && g === o.geometry && g.type === 'BoxGeometry')) continue; }
         const V = []; for (let z = 0; z < 3; z++) { const a = ix ? ix.getX(i + z) : i + z; v.fromBufferAttribute(p, a).applyMatrix4(M); const q = [v.x, v.y, v.z]; v.fromBufferAttribute(no, a).applyMatrix3(nm).normalize(); q.push(Math.round(v.x * 127), Math.round(v.y * 127), Math.round(v.z * 127)); const w = cr ? [cr.getX(a), cr.getY(a), cr.getZ(a)] : null, u = o.isInstancedMesh ? c : mt.color; q.push(Math.round(65535 * Math.min(1, u.r * (w ? w[0] : 1))), Math.round(65535 * Math.min(1, u.g * (w ? w[1] : 1))), Math.round(65535 * Math.min(1, u.b * (w ? w[2] : 1)))); V.push(q); }
-        const ch = cel || Math.floor(V[0][0] / celula) + '|' + Math.floor(V[0][2] / celula); let b = t.B.get(ch); if (!b) t.B.set(ch, b = { P: [], N: [], C: [], I: [], ult: [], n: 0, de: de || 0, ate: ate || 0 });
+        const ch = cel || Math.floor(V[0][0] / celula) + '|' + Math.floor(V[0][2] / celula) + '|' + Math.floor((V[0][1] + V[1][1] + V[2][1]) / 3 / (8 * esc)); let b = t.B.get(ch); if (!b) t.B.set(ch, b = { P: [], N: [], C: [], I: [], L: cel ? [] : null, ult: [], n: 0, de: de || 0, ate: ate || 0 });
         /* (o canto repetido entra uma vez: as duas metades de um retângulo dividem dois) */
-        for (const q of V) { let k = -1; for (const [j, r] of b.ult) { let igual = true; for (let z = 0; z < 9 && igual; z++) igual = r[z] === q[z]; if (igual) { k = j; break; } } if (k < 0) { k = b.n++; b.P.push(q[0], q[1], q[2]); b.N.push(q[3], q[4], q[5]); b.C.push(q[6], q[7], q[8]); b.ult.push([k, q]); if (b.ult.length > 12) b.ult.shift(); } b.I.push(k); }
-      } } }); }
-  const R = new Recorte(), geos = []; R.esc = esc; R.altura = (x, z) => x < 0 || z < 0 || x >= W || z >= H ? -99 : E.altura(x, z); R.name = 'num desenho só';
-  for (const { mt, B } of T.values()) { const L = [...B.values()]; let nv = 0, ni = 0; for (const b of L) { const m = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < b.P.length; i += 3) for (let z = 0; z < 3; z++) { m[z] = Math.min(m[z], b.P[i + z]); m[z + 3] = Math.max(m[z + 3], b.P[i + z]); } b.x = (m[0] + m[3]) / 2; b.y = (m[1] + m[4]) / 2; b.z = (m[2] + m[5]) / 2; b.r = Math.hypot(m[3] - m[0], m[4] - m[1], m[5] - m[2]) / 2; b.h = Math.hypot(m[3] - m[0], m[5] - m[2]) / 2; b.topo = m[4]; b.fora = !b.ate && fora(b.x, b.z); b.ult = null; nv += b.n; ni += b.I.length; } const n = new THREE.MeshLambertMaterial({ vertexColors: true, side: mt.side, polygonOffset: mt.polygonOffset, polygonOffsetFactor: mt.polygonOffsetFactor, polygonOffsetUnits: mt.polygonOffsetUnits }); geos.push(n, R.por(n, L, nv, ni)); }
-  for (const o of tirar) { o.removeFromParent(); if (o.isInstancedMesh) o.dispose(); } return { recorte: R, novos: geos };
+        for (const q of V) { let k = -1; for (const [j, r] of b.ult) { let igual = true; for (let z = 0; z < 9 && igual; z++) igual = r[z] === q[z]; if (igual) { k = j; break; } } if (k < 0) { k = b.n++; b.P.push(q[0], q[1], q[2]); b.N.push(q[3], q[4], q[5]); b.C.push(q[6], q[7], q[8]); b.ult.push([k, q]); if (b.ult.length > 12) b.ult.shift(); } for (const z of lista) b[z].push(k); }
+      } } } }); }
+  const R = new Recorte(), geos = []; R.esc = esc; R.altura = (x, z) => x < 0 || z < 0 || x >= W || z >= H ? -99 : E.degrau(x, z); R.name = 'num desenho só';
+  for (const { mt, B } of T.values()) { const L = [...B.values()]; let nv = 0, ni = 0; for (const b of L) { const m = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < b.P.length; i += 3) for (let z = 0; z < 3; z++) { m[z] = Math.min(m[z], b.P[i + z]); m[z + 3] = Math.max(m[z + 3], b.P[i + z]); } b.x = (m[0] + m[3]) / 2; b.y = (m[1] + m[4]) / 2; b.z = (m[2] + m[5]) / 2; b.r = Math.hypot(m[3] - m[0], m[4] - m[1], m[5] - m[2]) / 2; b.h = Math.hypot(m[3] - m[0], m[5] - m[2]) / 2; b.topo = m[4]; b.fora = !b.ate && fora(b.x, b.z); b.ult = null; nv += b.n; ni += b.I.length; } const n = materialPronto(mt); geos.push(n, R.por(n, L, nv, ni)); }
+  for (const k in LONGE) LONGE[k].dispose(); for (const o of tirar) { o.removeFromParent(); if (o.isInstancedMesh) o.dispose(); } return { recorte: R, novos: geos };
 }
 async function cenarioDaBriga(D, j) {
   const id = String(D.id), LP = TO.dados.estadiosLowPoly[id] || TO.dados.estadiosLowPoly[id.split('@')[0]], esc = LP.escala, E = await palco.pegar(id), grupo = new THREE.Group(); let novos = emBlocos(E.grupo, 20 * esc, grupo);
@@ -273,7 +296,7 @@ async function cenarioDaBriga(D, j) {
   const pub = fazerPublico({ lugares: L }, { discos: [], setores: {} }, D, esc, { casa: 'mandante', time: cores('mandante'), fora: cores('visitante') }, null, PROC ? 2600 : 0), g2 = new THREE.Group(); novos = novos.concat(emBlocos(pub.g, 11 * esc, g2)); grupo.add(g2);
   let recorte = null; if (PROC) { const q = numDesenhoSo([{ grupo, serve: o => o.name === 'junto' && !o.isInstancedMesh, celula: 10 * esc }, { grupo: g2, serve: o => o.isInstancedMesh && !o.name && !!o.instanceColor && !!o.geometry.attributes.normal, celula: 11 * esc, de: 21 * esc, ate: 48 * esc }], esc, E); recorte = q.recorte; novos = novos.concat(q.novos); grupo.add(recorte); grupo.updateMatrixWorld(true); grupo.traverse(o => { o.matrixAutoUpdate = false; }); grupo.matrixAutoUpdate = true; }
   /* (sem placa: a luz calculada no canto da malha, como nas outras cenas da briga; a do jogo assistido passa por cada lâmpada em cada ponto da tela) */
-  if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
+  if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || o.material.isShaderMaterial) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
   /* as faixas da cena, na parede do alambrado */
   const panos = []; for (const f of (j && j.faixas) || []) for (const q of [f, ...(f.linha || [])]) if (q.img && q.img.width && f.dir) { try { const m = fazerFaixa(E, esc, Object.assign({}, { dir: f.dir }, q)); m.dona = f; m.img = q.img; m.versao = q.img.versao; m.traverse(semSombra); panos.push(m); grupo.add(m); } catch (e) { console.warn('faixa na briga:', e); } }
   let conta = 0; const miudos = []; for (const [g, a] of [[grupo, PROC ? 13 : 90], [g2, PROC ? 48 : 160]]) g.traverse(o => { if (o.isInstancedMesh && (g !== grupo || o.parent === grupo)) { o._ate = a * esc; o._de = g === g2 ? 21 * esc : 0; miudos.push(o); } });
@@ -465,7 +488,7 @@ function criarPalco(B) {
 /* ---------- a porta ---------- */
 window.TO = window.TO || {}; let palco = null; const TJ = TO.jogo3d = TO.jogo3d || {};
 const ligado = () => { if (Q.get('estadio3d') === '0') return false; return true; };
-const carregado = import('./bonecos3_cena.js?v=401f4c74bb&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
+const carregado = import('./bonecos3_cena.js?v=f1d7528797&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
 /* aqui se assiste: os comandos da briga (o teclado do celular) não aparecem */
 { const s = document.createElement('style'); s.textContent = '#djPalco.assistindo .dj-pad{display:none !important}#djPalco.assistindo.com-pad #djPrincipal{height:auto}'; document.head.appendChild(s); }
 const antes = TJ.palcoDe;
