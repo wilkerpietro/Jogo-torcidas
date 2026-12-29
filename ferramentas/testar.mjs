@@ -313,6 +313,20 @@ teste('cenas', 'chegada nos arredores com 670 pessoas', 30, async () => {
   semErro([...ruins, ...P.erros]);
   return `${ids.length} estádios`;
 });
+/* EM PAZ NINGUÉM RECUA (29/12/2026): na chegada ao Castelão com o Ceará em casa, a PM perto do portão bastava pra "os visitantes recuaram", e metade da visitante ia vadiar em
+   volta do estádio em vez de entrar. Aqui a PM fica colada nela, com o alerta no máximo e sem briga; com briga (sem a PM no meio nem o bonde em bloco), a regra continua valendo */
+teste('regras', 'em paz a visitante não recua da PM', 20, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  const r = await pg.evaluate(() => { const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores, sai = {};
+    for (const paz of [true, false]) { TO.util.usarSemente(5); A.usarCena('arredores', 'estadio-castelao');
+      const J = C.criarEstado({ escalacao: E.membros.slice(0, 40).map((m, i) => Object.assign({}, m, { id: 'x' + i, ferido: 0, preso: 0 })), intencao: 'paz', paz: true, bombas: 0, local: 'arredores', estadioLP: 'estadio-castelao', bondes: [
+        { lado: 'mandante', n: 40, nossa: true, id: 'a', nome: 'a', cor: '#0a0', cor2: '#fff', sigla: 'A' }, { lado: 'visitante', n: 20, nossa: false, id: 'c', nome: 'c', cor: '#a00', cor2: '#fff', sigla: 'C' }] });
+      const v = J.discos.filter(d => d.lado === 'visitante'); let recuou = 0;
+      for (let i = 0; i < 60; i++) { J.alerta = 100; J.paz = paz; J.policiais.forEach((p, k) => { const d = v[k % v.length]; p.vivo = true; p.x = d.x + 12; p.y = d.y; }); J.aparta = null; J.comandos = false; if (!paz) J.caidos.mandante = 1; C.passo(J, 1 / 30); if (J.recuoVisitante) recuou++; }
+      sai[paz ? 'paz' : 'briga'] = recuou; sai.pms = J.policiais.length; }
+    return sai; });
+  const erros = P.erros.slice(); await P.fechar(); exigir(r.pms, 'a cena veio sem PM: o teste não mede nada'); semErro([...(r.paz ? [`em paz, a visitante recuou em ${r.paz} de 60 passos`] : []), ...(r.briga ? [] : ['com briga, a visitante deixou de recuar da PM']), ...erros]); return `com briga recua (${r.briga} de 60 passos), em paz não`;
+});
 function chegadaGrande(id) {
   const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores; TO.util.usarSemente(5);
   A.usarCena('arredores', id);

@@ -24852,7 +24852,7 @@ de 1.000. O corpo anda, gira, avança no soco e recua em todo quadro. O cabelo v
 - Ceará em casa: 148 de 152 da Cearamor, 60 de 60 da MOFI, 18 de 18 da Aliança e 24 de 36 da visitante (ver abaixo).
 - Sem placa de vídeo: 17 a 19 quadros por segundo, 6 s pra abrir. Montado na hora dava 14 a 15 e 13 s, por causa dos pilares de treliça; por isso o modelo continua gravado
 
-**Pro motor**: com o Ceará em casa, a visitante e a Cearamor saem a uns 160 m uma da outra. Em cinco das seis vezes em 3D, parte da visitante recuou e ficou vadiando em volta do estádio (é a regra do rival que recua), e não entrou antes de a cena fechar. O caminho está livre.
+**Consertado na junção: em paz ninguém recua.** Com o Ceará em casa, metade da visitante entrava e a outra metade ia vadiar em volta do estádio. Não era o mapa: a regra do rival que recua da PM (`iaRecuo`, combate.js) não perguntava se havia briga, e a PM perto do portão bastava. Agora, em paz, não vale; com briga, continua. Depois do conserto entraram todos, nos dois mandantes, de cima e em 3D (32 de 33 e 41 de 42; o que falta o teste segura de propósito). Teste novo em `regras`: "em paz a visitante não recua da PM".
 
 **Pra levar aos outros 22**: cada estádio precisa só da lista de blocos (a linha das casas, de onde a onde, e o lado) e de quem sai de qual boca. Os que ainda não têm as casas das fotos ficam com as inventadas até ter.
 
