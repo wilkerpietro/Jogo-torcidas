@@ -394,6 +394,44 @@ teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () =
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return 'praça em 3D';
 });
+const TETO_DO_PASSO = 1.4;
+/* O PASSO DA BRIGA COM 300 (29/12/2026: ele levava 28 ms num computador sem placa de vídeo e a briga cheia andava a 7 quadros). A medida é dividida por uma conta fixa feita na
+   mesma hora, pra valer igual em máquina lenta ou ocupada; o teto é o dobro do de hoje. E todo boneco tem os mesmos campos na mesma ordem: campo novo posto no meio da briga entra na lista
+   do construtor de `Disco` (combate.js), senão cada boneco vira um formato e a leitura fica umas duas vezes mais lenta */
+teste('brigas', 'o passo da briga com 300 pessoas', 14, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  const r = await pg.evaluate(() => {
+    const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores, M = TO.mundo, n = 150, riv = M.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); A.usarCena('estadio-40');
+    const bd = (o, lado, nossa) => ({ lado, n, nossa, id: o.id, nome: o.nome, cor: '#0a0', cor2: '#fff', sigla: 'X' }), nos = E.membros.slice(0, n);
+    const J = C.criarEstado({ escalacao: nos, intencao: 'atacar', bombas: 2, efetivoRival: 2 * n - nos.length, local: 'estadio-40', rivalId: riv.id, faixaDefensor: 'eles', setores: true, bondes: [bd(E.torcida, 'mandante', true), bd(riv, 'visitante', false)] });
+    const meu = J.discos.find(d => d.doJogador).spawn; for (const k of new Set(J.discos.filter(d => !d.doJogador).map(d => d.spawn))) J.bondes[k] = Object.assign(J.bondes[k] || { id: k }, { humor: 'atacar', agirEm: 0, alvo: meu });
+    J.acordou = true; J.paz = false; for (const d of J.discos) { d.guarda = false; d.hp = d.hpMax = d.hpMax * 5; } C.darComando(J, 'pracima');
+    /* (a conta fixa: leitura e soma em vetor, como a da briga) */
+    const V = new Float64Array(4096).map((_, i) => i * 1.7), fixa = () => { const t = performance.now(); let s = 0; for (let k = 0; k < 400; k++) for (let i = 1; i < 4096; i++) { const d = V[i] - V[i - 1] + k; s += Math.sqrt(d * d + 1); } V[0] = s % 3; return performance.now() - t; };
+    for (let k = 0; k < 160; k++) C.passo(J, 0.05, {}, true); fixa(); fixa();
+    let melhor = 1e9, ms = 0; for (let j = 0; j < 6; j++) { const f0 = fixa(), t = performance.now(); for (let k = 0; k < 40; k++) C.passo(J, 0.05, {}, true); const m = (performance.now() - t) / 40, f = (f0 + fixa()) / 2; if (m / f < melhor) { melhor = m / f; ms = m; } }
+    return { gente: J.discos.length, melhor: +melhor.toFixed(2), ms: +ms.toFixed(1), formatos: new Set(J.discos.map(d => Object.keys(d).join())).size }; });
+  const erros = P.erros.slice(); await P.fechar(); semErro(erros);
+  exigir(r.gente >= 290, `só ${r.gente} na cena`); exigir(r.formatos <= 3, `${r.formatos} formatos de boneco: há campo novo fora da lista do construtor de Disco`); exigir(r.melhor < TETO_DO_PASSO, `o passo custa ${r.melhor} contas (${r.ms} ms); o teto é ${TETO_DO_PASSO}`);
+  return `${r.gente} pessoas, ${r.ms} ms, ${r.melhor} contas`;
+});
+/* O ÁLBUM DE POSES (sem placa de vídeo, briga cheia): quem está longe sai do álbum, e ninguém some */
+teste('brigas', 'a multidão sem placa de vídeo sai do álbum de poses', 25, async () => {
+  const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
+  await pg.setViewportSize({ width: 640, height: 400 });
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'rua', acao: 'atacar', alvo: { tipo: 'caravana', torcidaId: r.id, nome: r.nome }, efetivoRival: 70 }, 70); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 0.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const r = await pg.evaluate(async () => { const d = TO.jogo3d.briga3d.palco._dbg, J = TO.diaJogo.ponte.J, o = []; let melhor = 0;
+    if (!d.bonecos._dbg.cfg.album) return ['o modo sem placa não ligou'];
+    for (const t0 = performance.now(); performance.now() - t0 < 14000 && melhor < 40;) { await new Promise(k => setTimeout(k, 200)); melhor = Math.max(melhor, d.bonecos.conta.album);
+      const c = d.bonecos.conta, fora = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length; if (c.vistos + c.cortados < fora - 2) { o.push(`${fora} de pé e ${c.vistos + c.cortados} contados`); break; } }
+    if (melhor < 40) o.push('só ' + melhor + ' saíram do álbum');
+    const F = [...d.bonecos._dbg.folhas.values()].filter(Boolean); if (F.some(f => f.dados.some(v => !Number.isFinite(v)))) o.push('pose com número inválido'); const gl = d.renderer.getContext(); if (gl.getError()) o.push('erro da placa ao desenhar o álbum');
+    for (const f of F) { let alto = 0; for (let i = 1; i < f.n * 4 * f.linhas.size; i += 4) alto = Math.max(alto, f.dados[i]); if (alto < 25 || alto > 60) o.push('pose com altura estranha: ' + alto.toFixed(1)); }
+    return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return '140 pessoas na rua';
+});
 /* O CORPO DO PRESIDENTE (29/12/2026, o print do iPhone: "Boneco transparente do nada"): tapado por um prédio ele não é refeito; sumido de verdade, é; e a malha dele, em uso, não
    sai da fila das guardadas quando as brigas seguintes trazem gente nova */
 teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, async () => {
