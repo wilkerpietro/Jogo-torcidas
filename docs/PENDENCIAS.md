@@ -32,7 +32,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - ~~A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.~~ **Feito em 29/12/2026.**
 - ~~O estádio dos 248 clubes de fora do Brasil em 3D.~~ **Feito em 29/12/2026** (três estádios genéricos).
-- A briga cheia sem placa de vídeo: a rua chegou na meta em 29/12/2026 (16 com 200, 15 com 300); a arquibancada foi de 6 pra 11 com 300. Falta juntar as 527 malhas miúdas do estádio (corrimão, degrau, guarda-corpo) na briga: com a sessão dos estádios.
+- A briga cheia sem placa de vídeo: a rua chegou na meta em 29/12/2026 (16 com 200, 15 com 300); a arquibancada foi de 6 pra 12 com 300, e com 200 fica entre 12 e 17, conforme o estádio (os degraus emendados e o estádio num desenho só, no mesmo dia). O que resta é gente: álbum, bonecos em peças, os 4 inteiros e os objetos nas mãos. Com a sessão do motor.
 - O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não provada. O melhor suspeito (a malha dele descartada em uso, depois de umas duas brigas) foi consertado em 29/12, e há duas guardas. Se ele vir de novo: voltou sozinho? em que briga da sessão? tinha trocado de aplicativo?
 - ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.

@@ -41,8 +41,8 @@
    pra direita dela (o z do mundo); O é o mundo no metro 0 da pista.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import * as K from './detalhe3d.js?v=2b3f5b12d9';
-import { montarCaravana, cenaDaCaravana, PLANOS, ESCALA, quantosOnibus, chaoDeLonge, posteDeRede, fiosEntre, cerca, faixaPintada, capim } from './caravana3d.js?v=2b3f5b12d9';
+import * as K from './detalhe3d.js?v=1340088370';
+import { montarCaravana, cenaDaCaravana, PLANOS, ESCALA, quantosOnibus, chaoDeLonge, posteDeRede, fiosEntre, cerca, faixaPintada, capim } from './caravana3d.js?v=1340088370';
 
 const PI = Math.PI;
 /* a câmera de cima (o cenário trava a mesma no jogo: cenario.js, `zenital`) */
