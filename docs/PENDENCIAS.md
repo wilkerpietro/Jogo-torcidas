@@ -20,7 +20,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 14. ~~A torcida visitante no Zama Maciel.~~ **Respondido em 29/12/2026**: "é isso mesmo".
 15. ~~A partida dura 6 segundos e as festas não cabem.~~ **Respondido em 29/12/2026**: "pode por antes do apito e com relógio esperando a festa". Feito em 29/12/2026 (`docs/secoes/entrada-dos-times.md`).
 16. **As bandeiras**: a grade numerada das 139 brasileiras foi mandada em 29/12/2026; falta ele dizer qual está errada e mandar as artes de verdade que tiver.
-17. **O formato das ruas em volta dos estádios** (dono, 29/12/2026): "to com vontade é de remodelar o formato de todas as ruas pra ficar padrão mas aproveitando as casas que o jogo mostra pra gerar uma identificação com o jogador". O piloto é o Castelão, com a sessão dos arredores; os outros 22 esperam ele jogar.
+17. **O formato das ruas em volta dos estádios** (dono, 29/12/2026): "to com vontade é de remodelar o formato de todas as ruas pra ficar padrão mas aproveitando as casas que o jogo mostra pra gerar uma identificação com o jogador". O piloto, o Castelão, entrou no jogo em 29/12/2026. **Falta ele jogar e dizer se é isso**; os outros 22 esperam a resposta.
 
 ## 2. Por sessão
 
