@@ -1405,13 +1405,28 @@ let escalaDoTabuleiro = () => 1;
   const NIVEL_LONGE = 110, NIVEL_PERTO = 135;
   let camNivel = null, alturaNivel = 0, cenaJ = null;
   const _pa = new THREE.Vector3();
+  /* O INTEIRO DE QUANDO A CENA ESTÁ CHEIA (sem placa, 29/12/2026): a mesma malha de longe com menos triângulos. Só a lista de triângulos é outra; os cantos, as cores
+     e os ossos são os mesmos */
+  const leveDe = new WeakMap(); let cenaCheia = false;
+  function malhaLeve(geo){
+    let g = leveDe.get(geo); if(g !== undefined) return g || geo;
+    g = null;
+    const P = geo.getAttribute('position'), ix = geo.index;
+    if(simplificador && ix && P.array instanceof Float32Array && !P.isInterleavedBufferAttribute){
+      try{
+        const r = simplificador.simplify(Uint32Array.from(ix.array), P.array, 3, Math.floor(ix.count*0.5/3)*3, 0.012)[0];
+        if(r.length > 300 && r.length < ix.count*0.9){ g = new THREE.BufferGeometry(); for(const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(P.count < 65536 ? Uint16Array.from(r) : r, 1)); g.boundingSphere = geo.boundingSphere; }
+      }catch(e){ g = null; }
+    } else if(!simplificador) return geo;
+    leveDe.set(geo, g); return g || geo;
+  }
   function trocarNivel(c, lider){
     const nv = c.nivel, junto = c.junto;
     if(!nv || !junto || !nv.perto) return;
     let longe = false;
     /* OS BONECOS LEVES dos gráficos do cenário (30/09/2026, o dono joga sem
        placa de vídeo): todo mundo no nível de longe, menos o líder */
-    if(cfg.nivelLeve && !lider) longe = true;
+    if(cfg.nivelLeve && (!lider || cenaCheia)) longe = true;
     else if(camNivel && alturaNivel > 0 && !lider){
       const h = ALTURA_CAIXAS * c.raiz.scale.y;
       /* projectionMatrix[5]: 1/tan(meio campo) na perspectiva (com o zoom),
@@ -1426,7 +1441,8 @@ let escalaDoTabuleiro = () => 1;
         longe = nv.eLonge ? px < NIVEL_PERTO : px < NIVEL_LONGE;
       }
     }
-    const geo = longe ? geometriaDeLonge(nv) : nv.perto;
+    let geo = longe ? geometriaDeLonge(nv) : nv.perto;
+    if(cenaCheia && geo && !lider) geo = malhaLeve(geo);
     if(!geo){ if(junto.geometry !== nv.perto) junto.geometry = nv.perto; nv.eLonge = false; return; }
     if(junto.geometry !== geo) junto.geometry = geo;
     nv.eLonge = longe;
@@ -2894,7 +2910,7 @@ let escalaDoTabuleiro = () => 1;
     const acorda = ((Math.floor(J.t/1.3) + i*5) % 6) === 0;
     const leve = cfg.movimentoLeve && !d.lider && !acorda;
     f._leve = leve; f._andando = false; f._corre = false; f._vel = 0;
-    const agitado = !d.vivo || d.derrubado > 0 || !!d.ataque || d.golpe > 0 || d.apanhou > 0 ||
+    const agitado = !d.vivo || d._ensaio > J.t || d.derrubado > 0 || !!d.ataque || d.golpe > 0 || d.apanhou > 0 ||
       d.atordoado > 0 || !!d.arremesso || !!d.segurando || !!d.seguradoPor || d.esquivou > 0 ||
       d.tremor >= 4.5 || !!f.impacto || !!f.queda || !!d.fugindo || !!d.fugaBomba || (d.chamou > t - 1.3) ||
       (J.falante === d) || (!!d.comemorando && !!f.provoca);
@@ -3104,6 +3120,7 @@ let escalaDoTabuleiro = () => 1;
       } else if(pm.cooldown > 1.2 && !pm.carga){ p.ombro[1] = -0.7; p.cotovelo[1] = -1.9; }
     }
     misturarPose(f.pose, p, Math.min(1, dt*rapidez));
+    if(cfg.album){ const k = (chaveDoPM(pm, f, J) || '').replace(/^a\d/, 'a'); f._tPM = k === f._kPM ? (f._tPM || 0) + dt : 0; f._kPM = k; }
     const qm = pos(pm.x, pm.y, pm);
     c.raiz.position.set(qm.x, qm.y, qm.z); c.raiz.rotation.y = f.yaw;
     aplicarPose(c, f.pose, f.escala*escalaDeCima*0.86);
@@ -3501,6 +3518,22 @@ let escalaDoTabuleiro = () => 1;
   const _bT = new THREE.Vector3(), _bB = new THREE.Vector3(), _bL = new THREE.Vector3(), _bO = new THREE.Vector3();
   const bandeiroesTodos = new Set();
   const telasBandeirao = new Map();
+  /* O INSTRUMENTO NUM DESENHO SÓ (sem placa, 29/12/2026): a madeira, o cromo, o couro e o pano vinham em malhas separadas, umas quatro ordens de desenho por músico. Aqui a
+     cor de cada material vai pro vértice, e os de mesmo tipo e cor dividem a malha */
+  const inteiricos = new Map(); let matInteirico = null;
+  function numaPecaSo(raiz, chave){
+    let geo = inteiricos.get(chave);
+    if(!geo){
+      const P = [], N = [], K = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), inv = new THREE.Matrix4(); raiz.updateMatrixWorld(true); inv.copy(raiz.matrixWorld).invert();
+      raiz.traverse(o => { if(!o.isMesh || !o.geometry) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.getAttribute('position'), nr = g.getAttribute('normal'), cv = g.getAttribute('color'), M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), ms = [].concat(o.material); n3.getNormalMatrix(M);
+        for(let i = 0; i < p.count; i++){ const gr = ms.length > 1 && g.groups.find(q => i >= q.start && i < q.start + q.count), mt = ms[gr ? gr.materialIndex : 0] || ms[0], c = mt.color || {r:1, g:1, b:1};
+          v.fromBufferAttribute(p, i).applyMatrix4(M); P.push(v.x, v.y, v.z); if(nr) v.fromBufferAttribute(nr, i).applyMatrix3(n3).normalize(); else v.set(0, 1, 0); N.push(v.x, v.y, v.z);
+          const x = mt.vertexColors && cv; K.push(c.r*(x ? cv.getX(i) : 1), c.g*(x ? cv.getY(i) : 1), c.b*(x ? cv.getZ(i) : 1)); } });
+      geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); inteiricos.set(chave, geo);
+    }
+    if(!matInteirico){ matInteirico = remendar(new THREE.MeshLambertMaterial({vertexColors:true})); matInteirico.name = 'instrumento'; }
+    const m = new THREE.Mesh(geo, matInteirico); m.position.copy(raiz.position); m.quaternion.copy(raiz.quaternion); m.scale.copy(raiz.scale); return m;
+  }
   function adereco(c, d, f, dt){
     const ok = quietoNaArq(d);
     /* o instrumento */
@@ -3523,7 +3556,7 @@ let escalaDoTabuleiro = () => 1;
         novo.position.y = -(P.PECAS[ins.tipo].altura || md.h)*m*0.5;
         novo.traverse(o=>{ o.castShadow = false; });
         g.remove(casco, pele); mc.dispose(); mp.dispose(); casco.geometry.dispose(); pele.geometry.dispose();
-        g.add(novo);
+        g.add(cfg.album ? numaPecaSo(novo, ins.tipo + '|' + (ins.cor || '')) : novo);
       });
       g.position.set(md.lado*m, md.y*m, md.frente*m);
       g.rotation.x = -md.deita;
@@ -4029,8 +4062,10 @@ void main() {`)
     let zonas = null;
     const cubo = nivel === 3 ? 0.085 : nivel === 2 ? (cfg.grade ? 0.075 : 0.05) : (cfg.grade || 0), daCab = nivel >= 2 ? 0 : nCabeca, cuboCab = nivel === 3 ? 0.045 : cubo;
     if(cubo){
+      /* (no álbum, só o que é do mesmo osso se junta: a mão do PM caía no cubo do quadril, e o triângulo esticava de um ao outro) */
+      const doOsso = i => { if(nivel !== 3) return ''; let b = 0, w = -1; for(let q = 0; q < 4; q++) if(sw.getComponent(i, q) > w){ w = sw.getComponent(i, q); b = si.getComponent(i, q); } return b + '|'; };
       const cubos = new Map(), juntaEm = lado => i => {
-        const k = lado + '|' + (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/lado) + '|' + Math.floor(P[i*3+1]/lado) + '|' + Math.floor(P[i*3+2]/lado);
+        const k = doOsso(i) + lado + '|' + (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/lado) + '|' + Math.floor(P[i*3+1]/lado) + '|' + Math.floor(P[i*3+2]/lado);
         if(!cubos.has(k)) cubos.set(k, i);
         return cubos.get(k);
       };
@@ -4155,6 +4190,8 @@ void main() {`)
      chamada só, cada um dizendo qual linha é a dele. O cabelo é a cor do alto da cabeça: a essa distância o boneco tem uns 25 pontos de altura.
      O corpo anda, gira, avança no soco e recua na pancada em TODO quadro, como o dos outros.
      Só no modo sem placa (`cfg.album`: quantos, depois dos de perto, ainda ficam inteiros) e só quando há mais gente que isso. */
+  /* (abaixo desta altura, em pontos DESENHADOS — os da tela vezes a nitidez —, vale o segundo peso da malha: com 36% de nitidez, um boneco de 45 pontos na tela tem 16) */
+  const ALBUM_LEVE = 22, pontosDe = px => px * (cfg.nitidez ? cfg.nitidez() : 1);
   const LINHAS = 160, folhas = new Map(), _ac3 = new THREE.Vector3(), _ab3 = new THREE.Vector3();
   function materialDoAlbum(tex){
     const m = new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide, fog:false}), base = materialDePecas();
@@ -4173,31 +4210,59 @@ void main() {`)
   /* a folha de uma roupa: a malha leve (a de quem chegou primeiro) e a textura das poses */
   function folhaDe(kc, c, hexes){
     const M = montarFamilia(c, 0, hexes, 3, c); if(!M || !M.partes.length) return null;
-    const p0 = M.partes[0], fonte = p0.fonte, n = fonte.length, pos = c.nivel.perto.getAttribute('position'), zo = p0.geo.attributes.aZona.clone();
+    const p0 = M.partes[0], fonte = p0.fonte, nCorpo = fonte.length, pos = c.nivel.perto.getAttribute('position'); let I = Array.from(p0.geo.index.array);
+    /* O QUE O PM CARREGA (o cassetete, o escudo, o cano da perna) vai na mesma malha: eram quatro objetos soltos por PM. A cor é a do vértice */
+    const extras = objetosDe(c), Z = Array.from(p0.geo.attributes.aZona.array), K = Array.from(p0.geo.attributes.color.array), doObjeto = [];
+    extras.forEach((o, k) => {
+      const g = o.geometry, ps = g.getAttribute('position'), ini = nCorpo + doObjeto.length, cor = [].concat(o.material)[0].color, ix = g.index;
+      for(let i = 0; i < ps.count; i++){ doObjeto.push([k, ps.getX(i), ps.getY(i), ps.getZ(i)]); Z.push(0, 0, 0); K.push(cor.r, cor.g, cor.b); }
+      for(let i = 0; i < (ix ? ix.count : ps.count); i++) I.push(ini + (ix ? ix.getX(i) : i));
+    });
+    const n = nCorpo + doObjeto.length, zo = new THREE.Float32BufferAttribute(Z, 3);
     if(p0.malha.parent) p0.malha.parent.remove(p0.malha);
     /* (a ponta do punho vira punho, e a 6ª cor fica pro cabelo: a pele do alto e de trás da cabeça) */
-    let topo = -9; for(let k = 0; k < n; k++) if(zo.getX(k) === 1) topo = Math.max(topo, pos.getY(fonte[k]));
-    let zs = 0, nz = 0; for(let k = 0; k < n; k++) if(zo.getX(k) === 1 && pos.getY(fonte[k]) > topo - 0.2){ zs += pos.getZ(fonte[k]); nz++; } zs /= nz || 1;
-    for(let k = 0; k < n; k++){
+    let topo = -9; for(let k = 0; k < nCorpo; k++) if(zo.getX(k) === 1) topo = Math.max(topo, pos.getY(fonte[k]));
+    let zs = 0, nz = 0; for(let k = 0; k < nCorpo; k++) if(zo.getX(k) === 1 && pos.getY(fonte[k]) > topo - 0.2){ zs += pos.getZ(fonte[k]); nz++; } zs /= nz || 1;
+    for(let k = 0; k < nCorpo; k++){
       if(zo.getX(k) === 6) zo.setX(k, 4);
       else if(zo.getX(k) === 1){ const y = pos.getY(fonte[k]), z = pos.getZ(fonte[k]); if(y > topo - 0.075 || (y > topo - 0.17 && z < zs - 0.01)) zo.setX(k, 6); }
     }
     const dados = new Float32Array(n * LINHAS * 4), tex = new THREE.DataTexture(dados, n, LINHAS, THREE.RGBAFormat, THREE.FloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
     const lugar = new Float32Array(n * 3); for(let k = 0; k < n; k++) lugar[k*3] = k;
-    const F = {kc, n, fonte, pos, si:c.nivel.perto.getAttribute('skinIndex'), sw:c.nivel.perto.getAttribute('skinWeight'), I:p0.geo.index.array, tex, dados, linhas:new Map(), cap:0, q:0, cena:null, malha:null,
-      cor:p0.geo.attributes.color, zo, lugar:new THREE.BufferAttribute(lugar, 3), idx:p0.geo.index, casas:!!M.casas, mat:materialDoAlbum(tex),
+    /* O SEGUNDO PESO, de quem tem poucos pontos de altura na tela: os cantos do mesmo osso, da mesma cor e do mesmo cubo de 15 cm viram um só. É só outra lista
+       de triângulos: as poses são as mesmas */
+    const siA = c.nivel.perto.getAttribute('skinIndex'), swA = c.nivel.perto.getAttribute('skinWeight'), donos = new Map(), de = new Int32Array(n), L = 0.15;
+    for(let k = 0; k < n; k++){
+      let q; if(k < nCorpo){ const i = fonte[k]; let b = 0, w = -1; for(let s = 0; s < 4; s++) if(swA.getComponent(i, s) > w){ w = swA.getComponent(i, s); b = siA.getComponent(i, s); }
+        q = b + '|' + zo.getX(k) + '|' + Math.floor(pos.getX(i)/L) + '|' + Math.floor(pos.getY(i)/L) + '|' + Math.floor(pos.getZ(i)/L); }
+      else { const v = doObjeto[k - nCorpo]; q = 'o' + v[0] + '|' + (v[1] > 0) + (v[2] > 0) + (v[3] > 0); }
+      if(!donos.has(q)) donos.set(q, k); de[k] = donos.get(q);
+    }
+    const I2 = [], ja = new Set(); for(let t = 0; t + 2 < I.length; t += 3){ const a = de[I[t]], b = de[I[t+1]], d = de[I[t+2]]; if(a === b || b === d || a === d) continue; const q = [a, b, d].sort((x, y) => x - y).join(); if(ja.has(q)) continue; ja.add(q); I2.push(a, b, d); }
+    const lote = L => ({idx:new THREE.BufferAttribute(n < 65536 ? Uint16Array.from(L) : Uint32Array.from(L), 1), cap:0, q:0, malha:null, c:null, ca:null});
+    const F = {kc, n, nCorpo, doObjeto, fonte, pos, si:c.nivel.perto.getAttribute('skinIndex'), sw:c.nivel.perto.getAttribute('skinWeight'), I, tex, dados, linhas:new Map(), novas:[], umaLinha:new THREE.DataTexture(new Float32Array(n * 4), n, 1, THREE.RGBAFormat, THREE.FloatType), cena:null, lotes:[lote(I), lote(I2)],
+      cor:new THREE.Float32BufferAttribute(K, 3), zo, lugar:new THREE.BufferAttribute(lugar, 3), casas:!!M.casas, mat:materialDoAlbum(tex),
       mats:c.junto.skeleton.boneInverses.map(bi => new THREE.Matrix4().multiplyMatrices(bi, c.junto.bindMatrix))};
     folhas.set(kc, F); return F;
   }
-  function crescerFolha(F){
-    const velha = F.malha, cap = F.cap ? F.cap * 2 : 64, g = new THREE.BufferGeometry(), novo = (era, d) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * d), d); a.setUsage(THREE.DynamicDrawUsage); if(era) a.array.set(era.array); return a; };
-    g.setAttribute('position', F.lugar); g.setAttribute('color', F.cor); g.setAttribute('aZona', F.zo); g.setIndex(F.idx);
-    F.c = Array.from({length:6}, (_, k) => { const a = novo(F.c && F.c[k], 3); g.setAttribute('aC' + (k + 1), a); return a; });
-    if(F.casas){ F.ca = novo(F.ca, 4); g.setAttribute('aCasas', F.ca); }
-    const m = new THREE.InstancedMesh(g, F.mat, cap); m.count = 0; m.frustumCulled = false; m.name = 'bonecos-album'; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  /* as peças penduradas nos ossos, fora o corpo e a sombra (no PM: o cassetete, o escudo e os canos) */
+  function objetosDe(c){ const L = []; if(c.cassetete || c.escudo) c.modelo.traverse(o => { if(o.isMesh && !o.isSkinnedMesh && o !== c.sombra && o.geometry) L.push(o); }); return L; }
+  /* só a linha da pose nova sobe pra placa: a textura inteira tem mais de 1 MB por roupa, e mandá-la a cada pose custava 20 ms por quadro enquanto o álbum enchia */
+  const _naLinha = new THREE.Vector2();
+  function subirPoses(F, R){
+    if(!F.novas.length) return;
+    const w = F.n * 4; for(const l of F.novas){ F.umaLinha.image.data.set(F.dados.subarray(l*w, (l + 1)*w)); R.copyTextureToTexture(_naLinha.set(0, l), F.umaLinha, F.tex); }
+    F.novas.length = 0;
+  }
+  function crescerFolha(F, T){
+    const velha = T.malha, cap = T.cap ? T.cap * 2 : 64, g = new THREE.BufferGeometry(), novo = (era, d) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * d), d); a.setUsage(THREE.DynamicDrawUsage); if(era) a.array.set(era.array); return a; };
+    g.setAttribute('position', F.lugar); g.setAttribute('color', F.cor); g.setAttribute('aZona', F.zo); g.setIndex(T.idx);
+    T.c = Array.from({length:6}, (_, k) => { const a = novo(T.c && T.c[k], 3); g.setAttribute('aC' + (k + 1), a); return a; });
+    if(F.casas){ T.ca = novo(T.ca, 4); g.setAttribute('aCasas', T.ca); }
+    const m = new THREE.InstancedMesh(g, F.mat, cap); m.count = 0; m.frustumCulled = false; m.name = 'bonecos-album'; m.onBeforeRender = R => subirPoses(F, R); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if(velha){ m.instanceMatrix.array.set(velha.instanceMatrix.array); if(velha.parent) velha.parent.remove(velha); velha.dispose(); velha.geometry.dispose(); }
-    F.cap = cap; F.malha = m; F.cena = scene; scene.add(m);
+    T.cap = cap; T.malha = m; scene.add(m);
   }
   /* guarda a pose em que a figura está agora numa linha da textura */
   function assarPose(F, chave, c){
@@ -4205,7 +4270,11 @@ void main() {`)
     c.raiz.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(c.raiz.matrixWorld).invert(), rel = c.junto.skeleton.bones.map((b, k) => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).multiply(F.mats[k]));
     const P = new Float32Array(F.n * 3), N = new Float32Array(F.n * 3), I = F.I, D = F.dados;
-    for(let n = 0; n < F.n; n++){
+    if(F.doObjeto.length){
+      const L = objetosDe(c).map(o => { let v = true; for(let q = o; q && q !== c.raiz; q = q.parent) v = v && q.visible; return v ? new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld) : null; });
+      F.doObjeto.forEach(([k, x, y, z], j) => { const m = L[k], n = (F.nCorpo + j)*3; if(!m) return; _ac3.set(x, y, z).applyMatrix4(m); P[n] = _ac3.x; P[n+1] = _ac3.y; P[n+2] = _ac3.z; });      // (o guardado — o escudo de quem não o usa — vira um ponto só, no pé)
+    }
+    for(let n = 0; n < F.nCorpo; n++){
       const i = F.fonte[n]; _ac3.fromBufferAttribute(F.pos, i); let x = 0, y = 0, z = 0, soma = 0;
       for(let q = 0; q < 4; q++){ const w = F.sw.getComponent(i, q); if(!(w > 0)) continue; _ab3.copy(_ac3).applyMatrix4(rel[F.si.getComponent(i, q)]); x += _ab3.x*w; y += _ab3.y*w; z += _ab3.z*w; soma += w; }
       const s = 1/(soma || 1); P[n*3] = x*s; P[n*3+1] = y*s; P[n*3+2] = z*s;
@@ -4220,7 +4289,7 @@ void main() {`)
       if(z < 0){ const ox = (1 - Math.abs(y))*(x < 0 ? -1 : 1), oy = (1 - Math.abs(x))*(y < 0 ? -1 : 1); x = ox; y = oy; }
       D[o] = P[n*3]; D[o+1] = P[n*3+1]; D[o+2] = P[n*3+2]; D[o+3] = Math.round((x + 1)*511.5)*1024 + Math.round((y + 1)*511.5);
     }
-    F.linhas.set(chave, linha); F.tex.needsUpdate = true;
+    F.linhas.set(chave, linha); F.novas.push(linha);
   }
   /* EM QUE POSE ELE ESTÁ, pelo mesmo caminho de `animarDisco`. `null`: numa que o álbum não guarda (agarrado, atordoado, no tombo...) — vai com o esqueleto */
   const naPancadaria = d => d.golpe > 0 || d.apanhou > 0 || d.hostil > 0 || !!d.fugindo || !!d._cacando;
@@ -4276,37 +4345,70 @@ void main() {`)
     return vis;
   }
   const _alM = new THREE.Matrix4(), _alQ = new THREE.Quaternion(), _alP = new THREE.Vector3(), _alS = new THREE.Vector3();
+  /* (de longe, enquanto a fase certa não chega, serve outra do mesmo movimento) */
+  function parecida(F, chave){ const m = chave.match(/^(.*?)(\d)([A-Zb]*)$/); if(!m) return undefined; for(let q = 1; q < 8; q++){ const l = F.linhas.get(m[1] + ((+m[2] + q) & 7) + m[3]); if(l !== undefined) return l; } return undefined; }
   /* desenha pelo álbum; `false`: falta a pose e ele vai com o esqueleto neste quadro */
-  function porNoAlbum(d, i, J, dt){
+  function porNoAlbum(d, i, J, dt, pm, longe){
     if(!simplificador || !modeloGLB || !cfg.juntarPecas) return false;
-    const f = d._b3; if(!f) return false;
-    const e = fichaDoAlbum(d, i), F = folhas.get(e.kc), chave = F && chaveDaPose(d, f, J), linha = chave ? F.linhas.get(chave) : undefined; if(linha === undefined) return false;
-    const vis = passoDoAlbum(d, f, J, dt), q = pos(vis.X, vis.Y, d), esc = f.escala*escalaDeCima*0.86, dePe = d.vivo || d.longe;
+    const e = fichaDoAlbum(d, i, pm), f = e.f, F = folhas.get(e.kc), chave = F && (pm ? chaveDoPM(d, f, J) : chaveDaPose(d, f, J)), ha = chave ? F.linhas.get(chave) : undefined, linha = ha === undefined && chave ? parecida(F, chave) : ha; if(linha === undefined) return false;
+    if(ha === undefined) ensaiar(d, i, J, pm);
+    const vis = pm ? null : passoDoAlbum(d, f, J, dt), q = pm ? passoDoPM(d, f, J, dt) : pos(vis.X, vis.Y, d), esc = f.escala*escalaDeCima*0.86, dePe = d.vivo || d.longe;
     _alM.compose(_alP.set(q.x, q.y, q.z), _alQ.setFromAxisAngle(_my, f.yaw), _alS.set(esc, esc, esc));
-    if(F.cena !== scene && F.malha){ if(F.malha.parent) F.malha.parent.remove(F.malha); scene.add(F.malha); F.cena = scene; }
-    if(F.q >= F.cap) crescerFolha(F);
-    const n = F.q++, r = e.rc;
-    F.malha.setMatrixAt(n, _alM); F.c[0].setXYZ(n, Math.min(1, r[0]) + 2*linha, r[1], r[2]);
-    for(let k = 1; k < 5; k++) F.c[k].setXYZ(n, r[k*3], r[k*3 + 1], r[k*3 + 2]);
+    if(F.cena !== scene){ for(const T of F.lotes) if(T.malha){ if(T.malha.parent) T.malha.parent.remove(T.malha); scene.add(T.malha); } F.cena = scene; }
+    const T = F.lotes[longe ? 1 : 0]; if(T.q >= T.cap) crescerFolha(F, T);
+    const n = T.q++, r = e.rc;
+    T.malha.setMatrixAt(n, _alM); T.c[0].setXYZ(n, Math.min(1, r[0]) + 2*linha, r[1], r[2]);
+    for(let k = 1; k < 5; k++) T.c[k].setXYZ(n, r[k*3], r[k*3 + 1], r[k*3 + 2]);
     if(e.cc === undefined){ const v = e.vars.join(' '); e.cc = /bone|bandana/.test(v) ? 3 : /cabelo/.test(v) ? 0 : 6; }
-    F.c[5].setXYZ(n, e.rk[e.cc], e.rk[e.cc + 1], e.rk[e.cc + 2]);
-    if(F.ca && e.casas) F.ca.setXYZW(n, e.casas[0], e.casas[1], e.casas[2], e.casas[3]);
+    T.c[5].setXYZ(n, e.rk[e.cc], e.rk[e.cc + 1], e.rk[e.cc + 2]);
+    if(T.ca && e.casas) T.ca.setXYZW(n, e.casas[0], e.casas[1], e.casas[2], e.casas[3]);
     porSombraEm(_alP, esc, dePe ? 8.5 : 13.6, dePe ? 6.5 : 8.5);
-    porAnel(d, false, _alP, esc);
+    porAnel(d, !!pm, _alP, esc);
     return true;
   }
   /* quem passou por uma pose nova com o esqueleto de verdade deixa ela no álbum */
-  function guardarNoAlbum(d, i, c, J){
-    const f = d._b3, chave = f && chaveDaPose(d, f, J); if(!chave || !c.glb || !c.nivel || !c.nivel.perto || !poseAssentada(f, chave)) return;
-    const e = fichaDoAlbum(d, i); let F = folhas.get(e.kc);
-    if(F === undefined){ album.vez = 0; F = folhaDe(e.kc, c, e.hc); if(!F){ folhas.set(e.kc, null); return; } }
+  function guardarNoAlbum(d, i, c, J, pm){
+    const e = fichaDoAlbum(d, i, pm), f = e.f, chave = pm ? chaveDoPM(d, f, J) : chaveDaPose(d, f, J); if(!chave || !c.glb || !c.nivel || !c.nivel.perto || !(pm ? f._tPM > 0.4 || chave[0] === 'm' : poseAssentada(f, chave))) return;
+    let F = folhas.get(e.kc);
+    const vaga = pm ? 'vezPM' : 'vez';
+    if(F === undefined){ album.vez = album.vezPM = 0; F = folhaDe(e.kc, c, e.hc); if(!F){ folhas.set(e.kc, null); return; } }
     if(!F || F.linhas.has(chave)) return;
-    album.vez--; album.poses++; assarPose(F, chave, c);
+    album[vaga]--; album.poses++; assarPose(F, chave, c);
   }
   function fecharAlbum(){
-    for(const F of folhas.values()) if(F && F.malha){ const m = F.malha; m.visible = F.q > 0; m.count = F.q; if(!F.q) continue; m.instanceMatrix.needsUpdate = true; for(const a of F.c) a.needsUpdate = true; if(F.ca) F.ca.needsUpdate = true; }
+    for(const F of folhas.values()) if(F) for(const T of F.lotes) if(T.malha){ const m = T.malha; m.visible = T.q > 0; m.count = T.q; if(!T.q) continue; m.instanceMatrix.needsUpdate = true; for(const a of T.c) a.needsUpdate = true; if(T.ca) T.ca.needsUpdate = true; }
   }
-  const album = {vez:0, poses:0};
+  /* A POSE DO PM, pelo mesmo caminho de `animarPM`: o que faz, a fase da passada, e se leva o escudo ou o cassetete erguido */
+  function chaveDoPM(pm, f, J){
+    if(!pm.vivo) return f.queda && f.queda.t > 0.75 ? 'k' + f.queda.var : null;
+    if(pm.arremesso) return null;
+    if(pm.algema && pm.algema.t > 0) return 'x' + (Math.floor(J.t*2.4 + f.fase) & 1);
+    const s = pm.carga ? 'E' : pm.escudo ? 'S' : '';
+    if(pm.golpe > 0) return 'm' + (pm.golpe > 0.2 ? 0 : pm.golpe > 0.1 ? 1 : 2) + s;
+    const b = !pm.carga && J.pmFase === 1 && pm.cooldown <= 0 ? 'D' : pm.cooldown > 1.2 && !pm.carga ? 'b' : '';
+    return (Math.hypot(f.vx || 0, f.vz || 0) / (pm.passada || 1) >= 6 ? 'a' + (Math.floor((f.ciclo || 0)/6.2832*8) & 7) : 'r') + s + b;
+  }
+  const poseSolta = poseNeutra();
+  function passoDoPM(pm, f, J, dt){
+    const q = pos(pm.x, pm.y, pm); if(!pm.vivo){ f.queda.t += dt; return q; }
+    const v = medirVelocidade(f, q.x, q.z, dt);
+    if(v > 4) f.yaw = girar(f.yaw, Math.atan2(f.vx, f.vz), Math.min(1, dt*8)); else if(typeof pm.rumo === 'number') f.yaw = girar(f.yaw, pm.mundo ? pm.rumo : rumoDoTabuleiro(Math.sin(pm.rumo), Math.cos(pm.rumo)), Math.min(1, dt*6));
+    passo(poseSolta, f, v/(pm.passada || 1), dt, false, 6);
+    return q;
+  }
+  const album = {vez:0, vezPM:0, poses:0};
+  /* O ENSAIO: na chegada, quem só existe longe (o visitante a 200 m) passa por poses que ninguém perto da câmera faz, e o álbum nunca as teria. De cada roupa e
+     movimento, um deles anda 2 s com o esqueleto de verdade e deixa as poses guardadas */
+  const ensaios = new Map();
+  function ensaiar(d, i, J, pm){
+    if(d._ensaio > J.t && d._ensaio < J.t + 3) return true;
+    let n = 0; for(const v of ensaios.values()) if(v > J.t && v < J.t + 3) n++;
+    if(n >= 6) return false;                          // (poucos por vez: cada um que ensaia custa como um dos de perto)
+    if(!simplificador || !cfg.juntarPecas) return false;
+    const e = fichaDoAlbum(d, i, pm), k = pm ? chaveDoPM(d, e.f, J) : chaveDaPose(d, e.f, J), g = k && e.kc + '|' + k.replace(/\d(?=[A-Zb]*$)/, ''), ate = ensaios.get(g);
+    if(!k || (ate > J.t && ate < J.t + 3)) return false;
+    ensaios.set(g, d._ensaio = J.t + 2); return true;
+  }
   function crescerFamilia(S){
     S.cap *= 2;
     S.c = S.c.map(a => { const nova = coresDaInstancia(S.cap); nova.array.set(a.array); return nova; });
@@ -4538,7 +4640,7 @@ void main() {`)
     if(miniP && miniP.cena !== scene) miniPertoDe();
     if(miniP) miniP.n = 0;
     for(const S of conjuntos.values()) if(S) S.n = 0;
-    for(const F of folhas.values()) if(F) F.q = 0;
+    for(const F of folhas.values()) if(F) for(const T of F.lotes) T.q = 0;
     if(sombras) sombras.n = 0;
     cenaJ = J; if(aneis) aneis.t.n = aneis.pm.n = 0;
     if(cfg.tetoFiguras > 0 || cfg.estatuas) pedirSimplificador();
@@ -4554,7 +4656,7 @@ void main() {`)
        674 mil triângulos e 2 fps. Com o teto, só as figuras mais perto do
        meio da câmera (onde está o líder) ficam de pé e animadas; o resto da
        multidão é miniatura, do tamanho que for na tela */
-    let raioAlb2 = Infinity; album.vez = 3;
+    let raioAlb2 = Infinity; album.vez = 3; album.vezPM = 1; cenaCheia = !!cfg.album && J.discos.length + (J.policiais || []).length > 60;
     let raioFig2 = Infinity, raioPec2 = Infinity, camX = 0, camZ = 0;
     /* NA CENA DE IMAGEM TAMBÉM (o jogo 2D, 13/11/2026): a câmera de cima é
        ortogonal e não tem "perto" — o meio é onde estão os líderes (a média
@@ -4603,6 +4705,10 @@ void main() {`)
            com a pose dele; sem o simplificador, a miniatura de blocos) */
         pecas = !pequeno && longeDoMeio && !!simplificador;
         d._pecas = pecas ? nivelPecas + 1 : 0;
+        /* (sem placa e com a cena cheia, o pequeno também sai do álbum, na malha mais leve: a estátua eram duas ou três peças, e parada) */
+        const treina = pequeno && raioAlb2 < Infinity && d._ensaio > J.t && d._ensaio < J.t + 3;
+        if(pequeno && !treina && raioAlb2 < Infinity && porNoAlbum(d, i, J, dt, pm, true)){ d._album = true; d._mini = false; const fg0 = figuras.get(d); if(fg0) fg0.viva = true; conta.vistos++; conta.album = (conta.album || 0) + 1; return; }
+        if(treina || (pequeno && raioAlb2 < Infinity && simplificador && ensaiar(d, i, J, pm))){ pecas = true; nivelPecas = 1; d._pecas = 2; }
         if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !viva && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
           d._mini = true;
           if(!porEstatua(d, q, pm, i)) porMiniatura(d, q, pm, px);
@@ -4613,16 +4719,16 @@ void main() {`)
           return;
         }
         d._mini = false;
-        if(pecas && !pm && doMeio2 > raioAlb2 * (d._album ? 0.85 : 1)){
+        if(pecas && doMeio2 > raioAlb2 * (d._album ? 0.85 : 1)){
           d._album = true;
-          if(porNoAlbum(d, i, J, dt)){ const fg0 = figuras.get(d); if(fg0) fg0.viva = true; conta.vistos++; conta.album = (conta.album || 0) + 1; return; }
+          if(!(d._ensaio > J.t && d._ensaio < J.t + 3) && porNoAlbum(d, i, J, dt, pm, pontosDe(px) < ALBUM_LEVE)){ const fg0 = figuras.get(d); if(fg0) fg0.viva = true; conta.vistos++; conta.album = (conta.album || 0) + 1; return; }
         } else d._album = false;
       }
       if(pm) animarPM(d, i, J, dt); else animarDisco(d, i, J, dt);
       const fg = figuras.get(d);
       if(fg){
         fg.viva = true;
-        if(pecas && d._album && album.vez > 0) guardarNoAlbum(d, i, fg.corpo, J);
+        if(pecas && d._album && album[pm ? 'vezPM' : 'vez'] > 0) guardarNoAlbum(d, i, fg.corpo, J, pm);
         if(pecas && porPecas(fg.corpo, nivelPecas)) conta.pecas = (conta.pecas || 0) + 1;
         else {
           fg.corpo.raiz.matrixWorldAutoUpdate = true;
@@ -5433,7 +5539,7 @@ void main() {`)
       get comModelo(){ return !!modeloGLB; },
       get quantas(){ return figuras.size; },
       /* (pro teste: ferramentas/testar.mjs, o presidente tapado) */
-      get _dbg(){ return {figuras, prova, geomJuntas, guardar, conjuntos, folhas, album, chaveDaPose, poseAssentada, cfg}; },
+      get _dbg(){ return {figuras, prova, geomJuntas, guardar, conjuntos, folhas, album, chaveDoPM, chaveDaPose, poseAssentada, cfg}; },
       get conta(){ return conta; },
       get estatMalha(){ return estatMalha; },
       get niveis(){ return niveis(); }
