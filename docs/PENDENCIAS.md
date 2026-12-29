@@ -30,7 +30,8 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~A hora do jogo na arquibancada, os presos na chegada, o assalto jogado até o fim e o equilíbrio dos seis botes.~~ **Feito em 29/12/2026.** Falta o público previsto da partida.
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - ~~A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.~~ **Feito em 29/12/2026.**
-- O estádio dos clubes de fora do Brasil (248) ainda abre de cima: faltam três fichas genéricas, de 10, 20 e 40 mil lugares.
+- ~~O estádio dos 248 clubes de fora do Brasil em 3D.~~ **Feito em 29/12/2026** (três estádios genéricos).
+- A briga na arquibancada sem placa de vídeo fica abaixo de 15 quadros por segundo com muita gente (4 a 8, de 98 a 319 pessoas): o peso está em quem briga.
 - O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não provada. O melhor suspeito (a malha dele descartada em uso, depois de umas duas brigas) foi consertado em 29/12, e há duas guardas. Se ele vir de novo: voltou sozinho? em que briga da sessão? tinha trocado de aplicativo?
 - ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
