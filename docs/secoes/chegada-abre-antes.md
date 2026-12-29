@@ -26,10 +26,10 @@ Tudo só no modo sem placa. No celular e com placa o único código que mudou é
 | 23 com casas de verdade (média) | 9,5 s | 8,0 s | 2,7 s |
 | O pior dos 27 | 12,5 s | 10,9 s | 3,2 s |
 
-Sem adiantar (abrir a cena direto, sem passar pelo itinerário) o ganho é de uns 15%: não chega à metade. A metade pedida vem do adiantamento. Montar a rua antes leva de 2 a 7 s nesta máquina, conforme o estádio; nesse tempo o itinerário pode dar umas engasgadas.
+Sem adiantar (abrir a cena direto, sem passar pelo itinerário) o ganho é de uns 15%: não chega à metade. A metade pedida vem do adiantamento. Montar a rua antes levou de 2,5 s (Serrinha) a 8,2 s (Allianz) nesta máquina, nos três em que se mediu; nesse tempo o itinerário pode dar umas engasgadas.
 
 **A sombra das copas.** Comparando as imagens apareceu um erro da `rua_junta3d.js`: a cada sombra refeita, o Three copia o recorte do material da rua pro da sombra, e o da rua estava em zero. A copa fazia sombra de bloco cheio, sem os furos das folhas. Corrigido. A foto grande (a folha das peças da rua) também passou a entrar na junção.
 
-**Conferido**: `pacote`, `cenas` e `brigas`, com um teste novo (o itinerário abre, a chegada se monta, a cena usa a mesma e a que sobra sai da memória). Imagem contra a rua solta, quatro câmeras na Vila e em São Januário: até 0,24 tom em 255 de diferença média. No modo celular (`?qualidade=baixa`, Serrinha) a imagem é idêntica ponto a ponto. A tabela foi medida antes do conserto da sombra e da foto grande; depois deles, três estádios foram medidos de novo: REMEDIDO.
+**Conferido**: `pacote`, `cenas` e `brigas`, 22 de 22, com um teste novo (o itinerário abre, a chegada se monta, a cena usa a mesma e a que sobra sai da memória). Imagem contra a rua solta, quatro câmeras na Vila e em São Januário: até 0,24 tom em 255 de diferença média. No modo celular (`?qualidade=baixa`, Serrinha) a imagem é idêntica ponto a ponto. A tabela foi medida antes do conserto da sombra e da foto grande; depois deles, três estádios foram medidos de novo: Serrinha 4,7 e 2,4 s, Vila 8,6 e 2,5, Allianz 11,0 e 2,7 (sem adiantar e adiantada).
 
 **O que falta.** Dos segundos que sobram com a rua adiantada, a maior parte é a preparação da gente (`bonecos3_cena.js`, do motor): dava pra adiantar também, já que o itinerário sabe quem vai.
