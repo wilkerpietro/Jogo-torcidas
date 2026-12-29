@@ -376,7 +376,7 @@ for (let i = 0; i < nomes.length; i += POR_PAGINA) {
    que desenha é o mesmo que tem a câmera andando, cada um de pé tem corpo e anel, os PMs também, e os botões da HUD cabem na tela sem se cobrir */
 teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () => {
   const P = await jogoNovo('Mancha Verde'), { pg } = P;
-  await pg.evaluate(async () => { try { if (TO.jogo3d && TO.jogo3d.briga3d) await TO.jogo3d.briga3d.pronto; } catch (e) {} });
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; });
   await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'praca', acao: 'atacar', alvo: { tipo: 'concentracao', torcidaId: r.id, nome: r.nome }, efetivoRival: 14 }, 20); });
   await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 2.5 && d && d.cenario; }, null, { timeout: 60000 });
   const ruins = await pg.evaluate(() => {
