@@ -422,6 +422,24 @@ teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, 
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return 'praça em 3D';
 });
+/* O PISO DA CHEGADA (29/12/2026: no arredor padrão, o de 71 estádios, e no Castelão a grade dizia um piso e o asfalto estava até 9 cm acima: o tênis afundava e o anel
+   sumia). Em pontos de rua sorteados, o que a grade diz (`pisoEm`, onde o boneco pisa) contra o que está desenhado */
+teste('brigas', 'o pé e o anel por cima do piso, na chegada', 14, async () => {
+  const ruins = [];
+  for (const id of ['estadio-castelao', 'estadio-serrinha', 'estadio-barradao']) {
+    const { pg, fechar } = await abrir('/ferramentas/estadios/teste3d.html');
+    await pg.waitForFunction(() => { const w = document.getElementById('jogo').contentWindow; return w.TO && w.TO.jogo3d && w.TO.jogo3d.briga3d && w.TO.jogo3d.briga3d.palco && w.TO.diaJogo && w.TO.diaJogo.ponte && w.TO.tela; }, null, { timeout: 60000 });
+    await pg.waitForFunction(() => !document.getElementById('abrir').disabled, null, { timeout: 60000 });
+    await pg.evaluate(id => { const r = document.querySelector(`input[name=est][value="${id}"]`) || document.querySelector('input[name=est]'); r.value = id; r.checked = true; document.getElementById('abrir').click(); }, id);
+    const J = pg.frames().find(f => /jogo\.html/.test(f.url())); await J.waitForFunction(() => TO.jogo3d.briga3d.palco._dbg.cenario && TO.diaJogo.ponte.J, null, { timeout: 90000 });
+    const r = await J.evaluate(async () => { const T = await import(location.origin + '/js/lib/three-0.160.0/three.module.min.js'), c = TO.jogo3d.briga3d.palco._dbg.cenario, A = TO.diaJogo.arredores, R = new T.Raycaster(), v = new T.Vector3(), dn = new T.Vector3(0, -1, 0), ch = [];
+      c.grupo.updateMatrixWorld(true); c.grupo.traverse(m => { if (!m.isMesh || m.isInstancedMesh) return; for (const q of [].concat(m.material)) q.side = T.DoubleSide; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.min.y < 6) ch.push([m, b]); });
+      let n = 0, fora = 0, pior = 0; for (let k = 0; k < 9000 && n < 120; k++) { const x = (k * 0.6180339887 % 1) * A.W, y = (k * 0.7548776662 % 1) * A.H; if (!A.caminhavel(x, y)) continue; const p = c.pisoEm(x, y); R.set(v.set(x, p + 6, y), dn); R.far = 14; const h = R.intersectObjects(ch.filter(([, b]) => x >= b.min.x && x <= b.max.x && y >= b.min.z && y <= b.max.z).map(q => q[0]), false)[0]; if (!h) continue; n++; const cm = (h.point.y - p) / 13 * 100; if (cm > 4) { fora++; pior = Math.max(pior, Math.round(cm)); } }
+      return { n, fora, pior }; });
+    if (r.n < 60) ruins.push(`${id}: só ${r.n} pontos de rua`); if (r.fora > r.n * 0.12) ruins.push(`${id}: em ${r.fora} de ${r.n} pontos o piso desenhado está acima do pé (até ${r.pior} cm)`); await fechar();
+  }
+  semErro(ruins); return '3 chegadas';
+});
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {
     const E = TO.estado.E, M = TO.mundo, cid = E.torcida.mapa;

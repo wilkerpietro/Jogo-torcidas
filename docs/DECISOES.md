@@ -24642,6 +24642,17 @@ pergunta a mais: o corpo desenhado sem olhar quem está na frente e sem pintar n
 - As fotos `sede-1` a `sede-5` seguem na vista de cima, mas são só a reserva se o modelo da sede falhar.
 - **O estádio de fora do Brasil ainda abre de cima.** Os clubes brasileiros têm todos estádio em 3D, mas 248 dos 356 clubes do jogo são de outros países (Libertadores e Sul-Americana) e caem em `estadio-10`, `estadio-20` ou `estadio-40`, que não têm ficha. **Pedido à sessão dos estádios:** três estádios genéricos, de 10, 20 e 40 mil lugares, em `fichas/`. Com a ficha, a partida e a briga abrem em 3D sem mais nada.
 
+## O pé enterrado e o anel que sumia na chegada (29/12/2026)
+
+**O que se viu.** No Castelão o bonde aparecia sem anel nenhum, e o dono pediu anel "em todas as cenas de torcidas". Medindo quanto do anel aparece na tela, cena por cena: 85 a 98% nas 33 cenas de briga medidas, uma por família, e quase zero na chegada do Castelão e dos estádios de arredor padrão (são 71).
+
+**A causa.** O boneco pisa onde a grade do piso diz (`pisoEm`), e ela estava errada:
+- **No arredor padrão** dizia zero, com o asfalto a 5 e 9 cm. A conta (`grades`, em `leve3d.mjs`) pulava o que é transparente ou repetido em série e o triângulo virado pra baixo, e a rua dali é feita dos três jeitos. Agora o que é deitado e rente ao chão conta, seja qual for o lado.
+- **No Castelão**, que tem modelo gravado, dizia 6 cm na rua e o asfalto está a 11, em 134 de 134 pontos. Corrigido no dado (`cenas_blender.js`). **Pendência:** quem republicar o modelo tem de gravar a grade certa, senão volta.
+- O anel subiu de 2,5 para 7 cm do pé, pra sobrar folga.
+
+**Conferido.** Anel visível: Serrinha, Frasqueirão e OBA 90% (era 0 a 1%), Barradão 86% (era 52%), Castelão 89% (era 4%). O tempo de abrir a chegada não mudou. Teste novo em `brigas`, "o pé e o anel por cima do piso, na chegada": reprova a versão de antes.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

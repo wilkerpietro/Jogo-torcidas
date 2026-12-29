@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=10ba920204';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=10ba920204';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=68691b2363';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=68691b2363';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -521,7 +521,7 @@ let escalaDoTabuleiro = () => 1;
 
     /* sombra: um disco escuro no chão, mais barato que sombra de luz */
     const sombra = new THREE.Mesh(g.disco, mat(PRETO, {transparent:true, opacity:0.34, depthWrite:false}));
-    sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.3; sombra.scale.set(8.5, 6.5, 1);
+    sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.8; sombra.scale.set(8.5, 6.5, 1);
     raiz.add(sombra);
 
     return {raiz, pelvis, tronco, peito, pescoco, cabeca, bracos, antebracos, maos, coxas, joelhos, pes,
@@ -1020,6 +1020,8 @@ let escalaDoTabuleiro = () => 1;
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   let aneis = null; const _ac = new THREE.Color();
+  /* (a altura, em px: o piso do Castelão gravado é 4 cm mais alto que o zero e enterrava o anel e a sombra; medido em 29/12/2026, 4% do anel aparecia) */
+  const ALTO_DO_ANEL = 0.88, ALTO_DA_SOMBRA = 0.8;
   function malhaDosAneis(tracejado){
     const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({map:desenhoDoAnel(tracejado), transparent:true, depthWrite:false, fog:false}), MINI_MAX);
     m.setColorAt(0, _ac.set('#ffffff')); m.count = 0; m.frustumCulled = false; m.renderOrder = 1; m.name = tracejado ? 'bonecos-aneis-pm' : 'bonecos-aneis';
@@ -1032,7 +1034,7 @@ let escalaDoTabuleiro = () => 1;
     if(!aneis || aneis.cena !== scene){ if(aneis) for(const m of [aneis.t, aneis.pm]) if(m.parent) m.parent.remove(m); aneis = {t:malhaDosAneis(false), pm:malhaDosAneis(true), cena:scene}; }
     const m = pm ? aneis.pm : aneis.t; if(m.n >= MINI_MAX) return;
     /* (visto na perspectiva o anel é redondo; na projeção de cima, achatado como a sombra) */
-    const r = 9.6 * e, orto = camNivel && camNivel.isOrthographicCamera; _sp.set(q.x, q.y + 0.34 * e, q.z); _ss.set(orto ? r * 1.1 : r, orto ? r * 0.82 : r, 1);
+    const r = 9.6 * e, orto = camNivel && camNivel.isOrthographicCamera; _sp.set(q.x, q.y + ALTO_DO_ANEL * e, q.z); _ss.set(orto ? r * 1.1 : r, orto ? r * 0.82 : r, 1);
     m.setMatrixAt(m.n, _sm.compose(_sp, _sq, _ss)); m.setColorAt(m.n++, _ac.set(cor === 'lado' ? corLado(d.lado, false) : cor));
   }
   function fecharAneis(){
@@ -1359,7 +1361,7 @@ let escalaDoTabuleiro = () => 1;
       }
     }
     const sombra = new THREE.Mesh(g.disco, mat(PRETO, {transparent:true, opacity:0.34, depthWrite:false}));
-    sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.3; sombra.scale.set(8.5, 6.5, 1);
+    sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.8; sombra.scale.set(8.5, 6.5, 1);
     raiz.add(sombra);
     /* os dois níveis: a geometria de perto é a do `junto`; a de longe sai na
        primeira vez que o boneco fica pequeno na tela (`trocarNivel`) */
@@ -3482,11 +3484,11 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=10ba920204')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=68691b2363')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=10ba920204')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=68691b2363')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3668,7 +3670,7 @@ let escalaDoTabuleiro = () => 1;
   let pecas3d = null, pecasPediu = false;
   function quadroDasPecas(J, dt){
     if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
-    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=10ba920204').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=68691b2363').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
     if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
   }
   /* parado: a pose inteira. `false`: não é com a peça */
@@ -4207,7 +4209,7 @@ void main() {`)
     }
     if(sombras.n >= MINI_MAX) return;
     const e = c.raiz.scale.x, r = c.raiz.position;
-    _sp.set(r.x, r.y + 0.3 * e, r.z); _ss.set(c.sombra.scale.x * e, c.sombra.scale.y * e, 1);
+    _sp.set(r.x, r.y + ALTO_DA_SOMBRA * e, r.z); _ss.set(c.sombra.scale.x * e, c.sombra.scale.y * e, 1);
     sombras.malha.setMatrixAt(sombras.n++, _sm.compose(_sp, _sq, _ss));
   }
   /* A ESTÁTUA: o boneco pequeno na tela (o dono, 13/11/2026: "visto de cima
@@ -4507,7 +4509,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=10ba920204').then(async P => {
+      import('./pecas3d.js?v=68691b2363').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));

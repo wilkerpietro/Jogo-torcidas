@@ -51,6 +51,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - As fotos da rua em 20 dos 23 realistas (começa em 29/12, pelo Castelão). Até lá a fachada é inventada.
 - ~~As 102 cenas de fora mostram o estádio no desenho antigo, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim Portugal, Lacerdão, Mineirão e Serejão.~~ **Feito em 28/12/2026** (`arredores-estadio-novo-na-cena-de-fora.md`).
 - ~~O modelo 3D da chegada.~~ **Feito em 29/12/2026, nos 94**, montado na hora (`chegada3d.js`). As barracas do dia de jogo entraram; faltam no Castelão e no Maracanã, que têm modelo gravado.
+- Quem republicar o modelo gravado do Castelão tem de gravar a grade do piso da rua em 11 cm (saía 6): o teste `brigas` acusa.
 - Quem criar uma ficha `casa_a_casa.json` põe o id em `COM_CASAS` (`chegada.mjs`); o teste `pacote` confere.
 - As ladeiras de nove estádios, com a altitude das fotos.
 
