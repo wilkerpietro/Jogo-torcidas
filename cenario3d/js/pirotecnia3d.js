@@ -160,8 +160,9 @@ export function criarPirotecnia({ M = 1, vento = [0.55, 0.18], ceu = '#8d98a6', 
    - ONDE: no pé do alambrado, do lado do campo, ao longo do setor de cada torcida (`D.faixas[setor]`: o ponto, a direção do campo e as pontas do setor).
      O ESPAÇO DEDICADO (dono, 28/12/2026: "cada estádio dedicar um espaço pra pirotecnia pra cada escalão e visitante"): se a cena tem `D.pirotecnia[setor] = { de: [x, y], ate: [x, y], dir: [x, y], teto }`, é ali e só ali que
      aquela torcida acende. `teto` (metros, opcional): há cobertura em cima, e a bomba e o cometa que passariam dela não sobem.
-   - QUEM E QUANDO: toda torcida com 15 ou mais no setor acende fumaça nas cores dela quando o time entra. A nossa, com `fumaca` comprada na loja, cobre o setor inteiro; com `fogos`, tem o show
-     (chafariz, leque de cometa e bomba no céu). No gol, quem fez acende de novo: `J.golPiro = { nosso, n }` (n sobe a cada gol).
+   - QUEM E QUANDO: só a nossa, e só o que foi contratado (dono, 28/12/2026: "nem todo jogo vai ter fumaça, só quando eu contratar"). Com `fumaca` comprada na loja, a fumaça cobre o
+     setor inteiro na entrada do time; com `fogos`, tem o show (chafariz, leque de cometa e bomba no céu). No gol nosso, acende de novo: `J.golPiro = { nosso, n }` (n sobe a cada gol).
+     Sem festa contratada não sobe nada, nem dos rivais.
    O relógio é o de verdade: a festa não acelera com o jogo no 4x.
    ========================================================= */
 const claro = c => { const k = new THREE.Color(c || '#888'); return .299 * k.r + .587 * k.g + .114 * k.b; };
@@ -169,7 +170,7 @@ const vivas = L => { const s = [...new Set(L.filter(Boolean).map(c => c.toLowerC
 export function pirotecniaDoJogo(cena, J, D, O = {}) {
   if (!J || !J.assistir || !D || !D.faixas || !J.setores) return null;
   const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: O.M || 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12], ...(O.luz || {}), leve: !!O.leve }); cena.add(P.grupo);
-  const lista = (J.festa && J.festa.lista) || [], tem = id => lista.includes(id), agenda = []; let t = 0, ant = performance.now(), gol = 0;
+  const tem = id => !!(J.festa && (J.festa.lista || []).includes(id)), agenda = []; let t = 0, ant = performance.now(), gol = 0;
   const em = (s, f) => agenda.push([t + s, f]), lados = [];
   for (const [sid, b] of Object.entries(J.setores)) {
     let F = D.faixas[sid]; if (!b || !F || !F.dir || !F.de || !F.ate) continue; const Q = D.pirotecnia && D.pirotecnia[sid], proprio = !!(Q && Q.de && Q.ate);
@@ -203,12 +204,12 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
     leques(6.6, 1, { n: 4 }); leques(7.6, 0, { n: 3, cor: C[1] || C[0] }); em(s0 + 6.4, () => bomba(...fora(1), [C[0], '#ffffff'], { alto: 31, tomba: B })); em(s0 + 7.4, () => bomba(...fora(n - 2), [C[1] || '#ffd23c'], { alto: 34, tomba: B }));
     for (let i = 0; i < n; i++) em(s0 + 9.2, () => leque(...q(i), { n: 3, lado: L.lado, tomba: T, cor: C[i % C.length] })); em(s0 + 9.4, () => bomba(...fora(n >> 1), [C[0], '#ffd23c'], { alto: 38, tomba: B, raio: 1.25 }));
   };
-  for (const L of lados) { const cheio = L.nossa && tem('fumaca'); fumacas(L, cheio ? Math.max(3, Math.min(7, Math.round(L.comp / 62))) : L.gente >= 60 && L.comp > 90 ? 3 : 2, cheio ? 20 : 11, 1); if (L.nossa && tem('fogos')) show(L, 2, true); }
+  for (const L of lados) { if (!L.nossa) continue; if (tem('fumaca')) fumacas(L, Math.max(3, Math.min(7, Math.round(L.comp / 62))), 20, 1); if (tem('fogos')) show(L, 2, true); }
   return {
     P, lados,
     quadro() {
       const h = performance.now(), dt = Math.min(.1, (h - ant) / 1000); ant = h; t += dt;
-      if (J.golPiro && J.golPiro.n !== gol) { gol = J.golPiro.n; const L = lados.find(l => l.nossa === !!J.golPiro.nosso); if (L) { fumacas(L, L.nossa && tem('fumaca') ? 5 : 2, 9); if (L.nossa && tem('fogos')) show(L, .2, false); } }
+      if (J.golPiro && J.golPiro.n !== gol) { gol = J.golPiro.n; const L = lados.find(l => l.nossa === !!J.golPiro.nosso); if (L && L.nossa) { if (tem('fumaca')) fumacas(L, 5, 9); if (tem('fogos')) show(L, .2, false); } }
       for (let i = agenda.length - 1; i >= 0; i--) if (t >= agenda[i][0]) agenda.splice(i, 1)[0][1]();
       if (P.vivo) for (let s = dt; s > 0; s -= .05) P.quadro(Math.min(.05, s));
     },
