@@ -1426,6 +1426,7 @@ na tela") */
     const noSalao = !!(l && cenario && modo === 'perto' && cenario.dentroDe && cenario.dentroDe(l.x, l.y));
     if (noSalao) subidaQuer = Math.max(subidaQuer, 0.9 - orb.el);
     if (modo === 'perto' && cenario && !cenario.abre && !noSalao && subidaEm % 6 === 1) giroQuer = fechado && performance.now() / 1000 - orb.mexeuEm > 1.5 ? paraOndeGira(dist, l) : 0;
+    if (!cenario) giroQuer = 0;      // (a cena trocou e o cenário novo ainda não chegou)
     if (giroQuer) { const g = nova ? giroQuer : giroQuer * (1 - Math.exp(-dt * 2.2)); orb.az += g; giroQuer -= g; if (nova) subidaQuer = quantoSobe(dist, Math.max(0, bondeAtras - recuo), l); }
     if (nova) subida = subidaQuer; else subida += (subidaQuer - subida) * (1 - Math.exp(-dt * 2.5));
     const el = orb.el + subida;
@@ -1598,7 +1599,7 @@ na tela") */
      computador sem placa também.
      `opc`: { pano (imagem ou canvas), tipo: 'bandeira' | 'faixa', torcida: { id, cor, cor2, cor3 }, nomes: [...], onde: { x, y } }
      ========================================================= */
-  function ondePosar(onde, largura) {
+  function ondePosar(onde, largura, dist) {
     const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && (cenario.estadio || cenario.alturaEm(x, z) < 0.5 * M), sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
     for (let r = 0; r <= 42 * M; r += 2.2 * M) for (let a = 0; a < (r ? 14 : 1); a++) {
       const x = onde.x + Math.cos(a / 14 * 6.283) * r, z = onde.y + Math.sin(a / 14 * 6.283) * r; if (!livre(x, z)) continue;
@@ -1606,7 +1607,7 @@ na tela") */
         const az = g / 12 * 6.283, fx = Math.sin(az), fz = Math.cos(az), lx = fz, lz = -fx; let ok = true;      // (f: do bonde pra câmera)
         for (let u = -1; u <= 1 && ok; u += 0.5) for (const v of [-1.4, 0, 1.2]) if (!livre(x + lx * u * largura / 2 + fx * v * M, z + lz * u * largura / 2 + fz * v * M)) { ok = false; break; }
         if (!ok) continue;
-        let longe = 0; while (longe < 9 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < 7 && !cenario.estadio) continue;
+        let longe = 0; while (longe < 10 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < dist / M + 0.8) continue;      // (o caminho até a câmera livre: nem parede, nem mureta)
         /* (na arquibancada a câmera fica do lado de baixo: atrás da turma, o degrau que sobe) */
         if (cenario.estadio && chaoSob(x + fx * 3 * M, z + fz * 3 * M) > chaoSob(x, z) - 0.3 * M) continue;
         /* (de frente pro sol; com um respiro atrás; perto de onde a peça foi tomada) */
@@ -1636,7 +1637,8 @@ na tela") */
   async function fotoDoTrofeu(opc) {
     if (!renderer || !cenario || !VISUAL_NOVO || !B.temBoneco || !B.temBoneco() || !opc || !opc.pano) return null;
     const bandeira = opc.tipo === 'bandeira', dela = (opc.pano.width || 4) / (opc.pano.height || 1), alto = (bandeira ? 1.42 : 1.02) * M, largo = bandeira ? alto : Math.min(5.4 * M, alto * dela), quantos = bandeira ? 2 : Math.max(4, Math.min(6, Math.round(largo / M / 1.05)));
-    const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M); if (!L) return null;
+    const larg = 1280, alt = 720, FOTO = 33, dist = (largo / M + (bandeira ? 3.1 : 1.9)) * M / 2 / Math.tan(FOTO * Math.PI / 360) / (larg / alt);
+    const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M, dist); if (!L) return null;
     const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0, chaoDe = (x, z) => cenario.estadio ? chaoSob(x, z) : y0;
     const frente = new THREE.Vector3(L.fx, 0, L.fz), lado = new THREE.Vector3(L.lx, 0, L.lz);
     /* os jeitos da turma: os dois braços no alto, um punho no alto, apontando pra peça, a mão na cabeça de quem não acredita, palma */
@@ -1670,7 +1672,7 @@ na tela") */
         const ym = pts.reduce((s, q) => s + q.y, 0) / pts.length; for (const q of pts) { q.y = ym + (q.y - ym) * 0.4; q.addScaledVector(frente, 0.07 * M); }
         const pano = panoPreso(pts, Math.min(alto, ym - y0 - 0.02 * M), opc.pano, frente); g.add(pano); fora.push(pano);
         g.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
-        const larg = 1280, alt = 720, F = 1.5, cf = new THREE.PerspectiveCamera(33, larg / alt, 0.2 * M, cam.far), quadro = (largo / M + (bandeira ? 3.1 : 1.9)) * M, dist = quadro / 2 / Math.tan(cf.fov * Math.PI / 360) / cf.aspect;
+        const F = 1.5, cf = new THREE.PerspectiveCamera(FOTO, larg / alt, 0.2 * M, cam.far);
         cf.position.set(L.x + frente.x * dist - lado.x * 0.5 * M, y0 + 1.42 * M, L.z + frente.z * dist - lado.z * 0.5 * M); cf.lookAt(L.x, y0 + 1.12 * M, L.z);
         sol.target.position.set(L.x, y0, L.z); sol.position.copy(sol.target.position).addScaledVector(rumoSol, 90 * M); sol.target.updateMatrixWorld(); abre(8 * M); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
         renderer.setPixelRatio(1); renderer.setSize(larg * F, alt * F, false); if (noite) renderer.toneMappingExposure = antes.exp * 1.9;
