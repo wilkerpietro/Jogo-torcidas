@@ -540,6 +540,21 @@ for (const hora of ['16:00', '21:30']) teste('brigas', 'a briga da arquibancada 
   if (min > 1100) { if (Math.max(...briga.gramado) < 60) ruins.push('o gramado está no escuro: ' + briga.gramado); if (Math.max(...briga.ceu) > 60) ruins.push('o céu da noite está claro: ' + briga.ceu); }
   const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return `gramado ${briga.gramado}, mureta ${briga.mureta}, céu ${briga.ceu}`;
 });
+/* A NOITE QUE DÁ PRA VER (29/12/2026): no estádio em que a briga vai pra rua (`soFora`), num jogo das 21h30, a torcida era uma silhueta preta e só se viam os anéis. Mede o claro
+   do chão e da gente em volta do presidente, sem os anéis; e o céu continua de noite */
+teste('brigas', 'a briga na rua às 21h30 dá pra ver', 30, async () => {
+  const P = await jogoNovo('Gaviões', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P; await pg.setViewportSize({ width: 640, height: 400 });
+  await pg.waitForFunction(() => TO.diaJogo.bonecos3 && TO.jogo3d && TO.jogo3d.estadio3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.estadio3d.pronto; await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(() => { const E = TO.estado.E, eu = TO.mundo.torcida(E.torcida.id) || E.torcida, r = TO.mundo.selecionaveis().find(o => o.clubeId !== eu.clubeId && o.mapa === eu.mapa), nome = id => (TO.mundo.time(id) || {}).nome; TO.itinerario.jogoDeHoje = () => ({ hora: '21:30' });
+    TO.tela.abrirBrigaNoEstadio({ id: 91001, kind: 'partida', dados: { casaId: eu.clubeId, foraId: r.clubeId, casa: nome(eu.clubeId), fora: nome(r.clubeId), somosCasa: true, mapa: eu.mapa, iniciada: true, minAcum: 20, t0: Date.now(), vel: 1, pausada: true, gols: [], festas: [], presenca: [{ id: E.torcida.id, casa: true, n: 40, nome: eu.nome }, { id: r.id, casa: false, n: 20, nome: r.nome }] } }, () => {}); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const q = TO.jogo3d.briga3d.palco, d = q && q._dbg; return TO.diaJogo.ponte.J && TO.diaJogo.ponte.J.t > 0.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const r = await pg.evaluate(async () => { const o = [], d = TO.jogo3d.briga3d.palco._dbg, J = TO.diaJogo.ponte.J, R = d.renderer, l = J.discos.find(q => q.lider && q.doJogador); window.requestAnimationFrame = () => 0; await new Promise(k => setTimeout(k, 300));
+    if (J.horaIni !== 1290) o.push(`a briga abriu às ${J.horaIni} min, e a bola é às 1290`); if (d.cenario.estadio) return ['abriu dentro do estádio: escolher outro soFora'];
+    const an = []; d.cena.traverse(m => { if (/^bonecos-aneis/.test(m.name)) an.push(m); }); an.forEach(m => { m.visible = false; }); const c = d.cam.clone(), k = document.createElement('canvas'), x = k.getContext('2d'), y = d.cenario.pisoEm ? d.cenario.pisoEm(l.x, l.y) || 0 : 0; k.width = 160; k.height = 100; c.clearViewOffset(); c.aspect = 1.6; c.fov = 40; c.position.set(l.x + 60, y + 90, l.y + 90); c.lookAt(l.x, y + 10, l.y); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    const mede = () => { R.setRenderTarget(null); R.render(d.cena, c); x.drawImage(R.domElement, 0, 0, 160, 100); const p = x.getImageData(50, 30, 60, 40).data; let s = 0; for (let i = 0; i < p.length; i += 4) s += (p[i] + p[i + 1] + p[i + 2]) / 3; return Math.round(s / (p.length / 4)); }; const perto = mede(); c.position.set(l.x, y + 20, l.y); c.lookAt(l.x + 10, y + 900, l.y); c.updateMatrixWorld(true); const ceu = mede(); an.forEach(m => { m.visible = true; });
+    if (perto < 34) o.push(`em volta do presidente está no escuro: claro ${perto} de 255`); if (ceu > 60) o.push(`o céu da noite está claro: ${ceu}`); window.__luz = `chão e gente ${perto}, céu ${ceu}`; return o; });
+  const quanto = await pg.evaluate(() => window.__luz), erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return quanto;
+});
 /* O PISO DA CHEGADA (29/12/2026: no arredor padrão, o de 71 estádios, e no Castelão a grade dizia um piso e o asfalto estava até 9 cm acima: o tênis afundava e o anel
    sumia). Em pontos de rua sorteados, o que a grade diz (`pisoEm`, onde o boneco pisa) contra o que está desenhado */
 teste('brigas', 'o pé e o anel por cima do piso, na chegada', 14, async () => {

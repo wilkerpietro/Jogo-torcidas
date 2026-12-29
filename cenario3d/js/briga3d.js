@@ -48,20 +48,20 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=5ffd43b1fc';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=5ffd43b1fc';
-import { criarMotor } from './movimentos3d.js?v=5ffd43b1fc';
-import { GLTFLoader } from './GLTFLoader.js?v=5ffd43b1fc';
-import { ondasDe } from './ondas3d.js?v=5ffd43b1fc';
-import { DRACOLoader } from './DRACOLoader.js?v=5ffd43b1fc';
-import { folhaDosPanos } from './panos3d.js?v=5ffd43b1fc';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=5ffd43b1fc';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=5ffd43b1fc';
-import { CENAS } from '../dados/cenas_blender.js?v=5ffd43b1fc';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=5ffd43b1fc';
-import { criarEsticador } from './esticador3d.js?v=5ffd43b1fc';
-import { juntarRua, corBarata } from './rua_junta3d.js?v=5ffd43b1fc';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=5ffd43b1fc';
+import { criarBarras } from './barras_vida.js?v=f3ef1d39cc';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=f3ef1d39cc';
+import { criarMotor } from './movimentos3d.js?v=f3ef1d39cc';
+import { GLTFLoader } from './GLTFLoader.js?v=f3ef1d39cc';
+import { ondasDe } from './ondas3d.js?v=f3ef1d39cc';
+import { DRACOLoader } from './DRACOLoader.js?v=f3ef1d39cc';
+import { folhaDosPanos } from './panos3d.js?v=f3ef1d39cc';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=f3ef1d39cc';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=f3ef1d39cc';
+import { CENAS } from '../dados/cenas_blender.js?v=f3ef1d39cc';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f3ef1d39cc';
+import { criarEsticador } from './esticador3d.js?v=f3ef1d39cc';
+import { juntarRua, corBarata } from './rua_junta3d.js?v=f3ef1d39cc';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f3ef1d39cc';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -848,7 +848,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC);
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=5ffd43b1fc');
+    const mod = await import('../dados/' + F.modelo + '?v=f3ef1d39cc');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1309,6 +1309,9 @@ void main() {
     if (VISUAL_NOVO && tarde) sol.position.set(-1, 0.78, -0.55);
     rumoSol.copy(sol.position).normalize();
     if (VISUAL_NOVO) { hemi.intensity *= 0.45; sol.intensity *= 1.7; }
+    /* A NOITE QUE DÁ PRA VER (29/12/2026): na chegada das 21h30 a torcida virava silhueta preta, e onde não há poste por perto (Neo Química, Couto Pereira) só se viam os anéis.
+       A lua e o clarão da cidade ficam mais fortes; o céu e a sombra continuam de noite */
+    if (VISUAL_NOVO && noite && !(cenario && cenario.salao)) { hemi.color.set('#b4b8c4'); hemi.groundColor.set('#4a4540'); hemi.intensity = 1.2; sol.color.set('#d2d8e6'); sol.intensity = 1.05; }
     /* (de dia as cinco saem da conta: apagadas, elas ainda eram calculadas em cada ponto da tela) */
     for (const l of LUZES) { l.intensity = noite ? 2.4 : 0; l.visible = noite; }
     /* (a festa é à noite, com a luz do palco e das tendas) */
@@ -1782,7 +1785,7 @@ na tela") */
             if (PROC && PARAM.get('rua') !== 'solta') corBarata();
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=5ffd43b1fc', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f3ef1d39cc', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1915,7 +1918,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=5ffd43b1fc&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=f3ef1d39cc&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

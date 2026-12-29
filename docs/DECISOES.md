@@ -25091,6 +25091,8 @@ A briga que abre na rua porque o estádio não deixa brigar dentro (`soFora`) ta
 - **Teste novo em `brigas`:** "a briga da arquibancada na luz da partida", às 16h e às 21h30. Exige a mesma hora e a mesma cor do gramado, da mureta e do céu nas duas cenas. Com os arquivos de antes, falha.
 - `testar.mjs brigas entrada pacote`: 20 de 20. `testar_cena.mjs` por dentro: 4 de 4. O carimbo não foi mexido.
 
+**Na junção: a noite das ruas dava breu.** O caso que faltava abrir, a briga que vai pra rua (Neo Química, Couto Pereira, Allianz, Independência, Nilton Santos e Arena Pantanal), às 21h30 só mostrava os anéis; em toda chegada de noite a torcida já era uma silhueta preta. A lua e o clarão da cidade ficaram mais fortes e de cor neutra (`clima`, em `briga3d.js`), nos três modos, em toda cena de rua; a festa e a sede têm luz própria e não mudam. Em volta do presidente, na Neo Química, o claro foi de 5 pra 39 (de 255), com o céu em 11. Teste novo em `brigas`: "a briga na rua às 21h30 dá pra ver".
+
 **Pra decidir depois.** O relógio da briga mostra a hora em que o jogo começou, não a do minuto em que a torcida desceu. Se somar os minutos, um jogo das 18h passaria a noite no meio e a luz mudaria: a partida teria que mudar junto.
 
 ## Descartado (decisão do dono, 17/08/2026)
