@@ -25035,6 +25035,10 @@ Com a nitidez solta, que é como o jogador joga, a folga vira quadro ou imagem m
 - A briga que sai da partida abre sempre com a luz das 18h, mesmo em jogo das 21h30: ela não recebe a hora.
 - Se um dia receber, a arquibancada fica quase preta, porque nada acende os refletores na briga. O caminho pronto é o `claro` do cenário, que o `clima` já entende.
 
+**Na junção.**
+- **Medido com a cena congelada** (mesma câmera, o mesmo quadro desenhado muitas vezes, três rodadas alternadas, quatro câmeras no Castelão com 200 pessoas): de uns 88 pra uns 70 ms por quadro. Os quadros por segundo soltos oscilavam de 4 a 8 na mesma versão e não serviam pra comparar.
+- **A briga espera o estádio** (`vindo`, em `briga3d.js`). A espera "Montando a cena…" ia só até 12 s; no computador lento o Castelão passa disso, e a torcida brigava em pé no céu. Agora vai até 45 s enquanto o cenário está a caminho; se ele deu erro, continuam os 12. Teste novo em `brigas`: "a briga espera o estádio terminar de montar".
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
