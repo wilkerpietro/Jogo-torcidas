@@ -1,8 +1,8 @@
 /* =========================================================
    A CHEGADA AO ESTÁDIO, MONTADA A PARTIR DA FICHA (29/12/2026)
 
-   O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". A mesma cena da foto de cima, montada em 3D, pra um estádio só: a bancada (que fotografa e publica) e
-   o jogo (cenario3d/js/chegada3d.js, que monta na hora) usam esta conta. Nada aqui depende da página.
+   O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". A mesma cena da foto de cima, montada em 3D, pra um estádio só: o jogo monta na hora com esta conta
+   (cenario3d/js/chegada3d.js), e o mascaras3d.js confere com ela. Nada aqui depende da página.
    ========================================================= */
 import { construir } from './estadio_lowpoly.mjs';
 import { FICHAS } from './fichas.mjs';
