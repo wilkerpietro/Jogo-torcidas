@@ -170,7 +170,7 @@ const vivas = L => { const s = [...new Set(L.filter(Boolean).map(c => c.toLowerC
 export function pirotecniaDoJogo(cena, J, D, O = {}) {
   if (!J || !J.assistir || !D || !D.faixas || !J.setores) return null;
   const TO = window.TO, E = TO.estado && TO.estado.E, P = criarPirotecnia({ M: O.M || 12, ceu: '#9aa4b0', sol: '#fff0d8', acesa: .5, vento: [.5, -.12], ...(O.luz || {}), leve: !!O.leve }); cena.add(P.grupo);
-  const tem = id => !!(J.festa && (J.festa.lista || []).includes(id)), agenda = []; let t = 0, ant = performance.now(), gol = 0;
+  const tem = id => !!(J.festa && (J.festa.lista || []).includes(id)), agenda = []; let pulou = false, t = 0, ant = performance.now(), gol = 0;
   const em = (s, f) => agenda.push([t + s, f]), lados = [];
   for (const [sid, b] of Object.entries(J.setores)) {
     let F = D.faixas[sid]; if (!b || !F || !F.dir || !F.de || !F.ate) continue; const Q = D.pirotecnia && D.pirotecnia[sid], proprio = !!(Q && Q.de && Q.ate);
@@ -189,7 +189,8 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
   function sat(c) { const h = {}; new THREE.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l * 2 - 1)); }
   const fogo = L => { const v = L.cores.filter(c => claro(c) > .04); return v.length ? v : ['#ffd23c']; };
   /* (com o mosaico ou o bandeirão no alto, a nossa fumaça sai das pontas, pra não tapar a arte) */
-  const temArte = !!(J.festa && J.festa.janelas && ['mosaico', 'mosaico3d', 'bandeirao'].some(k => J.festa.janelas[k])), vao = (L, u) => !(L.nossa && temArte) ? u : u < .5 ? u * .3 : 1 - (1 - u) * .3;
+  /* (a fila da entrada — festas_cena.js, `roteiro`: a fumaça e os fogos sobem depois do mosaico e do bandeirão, então ocupam o setor inteiro sem tapar a arte) */
+  const RT = (J.festa && J.festa.roteiro) || {}, vao = (L, u) => u;
   const fumacas = (L, n, dura, s0 = 0) => { for (let i = 0; i < n; i++) em(s0 + Math.random() * .8, () => P.fumaca(...L.p(vao(L, n > 1 ? i / (n - 1) : .5)), L.cores[i % L.cores.length], { dura, vento: O.dentro ? [L.lado[0] * .6 - L.dir[0] * .1, L.lado[1] * .6 - L.dir[1] * .1] : [L.dir[0] * .75 + .1, L.dir[1] * .75 - .08] })); };
   const show = (L, s0, forte) => {
     const bomba = (...a) => { if (!L.teto || L.teto > 40) P.bomba(...a); }, leque = (x, y, z, o) => { if (!L.teto || L.teto > 8) P.leque(x, y, z, L.teto ? { ...o, alto: Math.min(1, L.teto / 24) } : o); };
@@ -204,12 +205,13 @@ export function pirotecniaDoJogo(cena, J, D, O = {}) {
     leques(6.6, 1, { n: 4 }); leques(7.6, 0, { n: 3, cor: C[1] || C[0] }); em(s0 + 6.4, () => bomba(...fora(1), [C[0], '#ffffff'], { alto: 31, tomba: B })); em(s0 + 7.4, () => bomba(...fora(n - 2), [C[1] || '#ffd23c'], { alto: 34, tomba: B }));
     for (let i = 0; i < n; i++) em(s0 + 9.2, () => leque(...q(i), { n: 3, lado: L.lado, tomba: T, cor: C[i % C.length] })); em(s0 + 9.4, () => bomba(...fora(n >> 1), [C[0], '#ffd23c'], { alto: 38, tomba: B, raio: 1.25 }));
   };
-  for (const L of lados) { if (!L.nossa) continue; if (tem('fumaca')) fumacas(L, Math.max(3, Math.min(7, Math.round(L.comp / 62))), 20, 1); if (tem('fogos')) show(L, 2, true); }
+  for (const L of lados) { if (!L.nossa) continue; if (tem('fumaca') && RT.fumaca != null) fumacas(L, Math.max(3, Math.min(7, Math.round(L.comp / 62))), 12, RT.fumaca); if (tem('fogos') && RT.fogos != null) show(L, RT.fogos, true); }
   return {
     P, lados,
     quadro() {
       const h = performance.now(), dt = Math.min(.1, (h - ant) / 1000); ant = h; t += dt;
       if (J.golPiro && J.golPiro.n !== gol) { gol = J.golPiro.n; const L = lados.find(l => l.nossa === !!J.golPiro.nosso); if (L && L.nossa) { if (tem('fumaca')) fumacas(L, 5, 9); if (tem('fogos')) show(L, .2, false); } }
+      if (J.festa && J.festa.pulou && !pulou) { pulou = true; agenda.length = 0; }
       for (let i = agenda.length - 1; i >= 0; i--) if (t >= agenda[i][0]) agenda.splice(i, 1)[0][1]();
       if (P.vivo) for (let s = dt; s > 0; s -= .05) P.quadro(Math.min(.05, s));
     },

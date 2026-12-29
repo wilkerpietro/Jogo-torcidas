@@ -48,19 +48,19 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=bfd091e750';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=bfd091e750';
-import { criarMotor } from './movimentos3d.js?v=bfd091e750';
-import { GLTFLoader } from './GLTFLoader.js?v=bfd091e750';
-import { ondasDe } from './ondas3d.js?v=bfd091e750';
-import { DRACOLoader } from './DRACOLoader.js?v=bfd091e750';
-import { folhaDosPanos } from './panos3d.js?v=bfd091e750';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=bfd091e750';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=bfd091e750';
-import { CENAS } from '../dados/cenas_blender.js?v=bfd091e750';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=bfd091e750';
-import { criarEsticador } from './esticador3d.js?v=bfd091e750';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=bfd091e750';
+import { criarBarras } from './barras_vida.js?v=58b041d375';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=58b041d375';
+import { criarMotor } from './movimentos3d.js?v=58b041d375';
+import { GLTFLoader } from './GLTFLoader.js?v=58b041d375';
+import { ondasDe } from './ondas3d.js?v=58b041d375';
+import { DRACOLoader } from './DRACOLoader.js?v=58b041d375';
+import { folhaDosPanos } from './panos3d.js?v=58b041d375';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=58b041d375';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=58b041d375';
+import { CENAS } from '../dados/cenas_blender.js?v=58b041d375';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=58b041d375';
+import { criarEsticador } from './esticador3d.js?v=58b041d375';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=58b041d375';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -839,7 +839,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC);
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=bfd091e750');
+    const mod = await import('../dados/' + F.modelo + '?v=58b041d375');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1630,7 +1630,7 @@ na tela") */
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
   }
-  bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.25; B.cfg.grade = 0.055; B.cfg.pecasPerto = 6; }
+  bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.25; B.cfg.grade = 0.055; B.cfg.pecasPerto = 6; B.cfg.album = 8; B.cfg.tetoCheio = 4; }
 
   /* =========================================================
      A FOTO DO TROFÉU (dono, 28/12/2026: "essa imagem de tomar bandeira tá muito simples"). Eram quatro bonecos vistos de cima e um quadrado. Agora é a foto que a
@@ -1753,7 +1753,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=bfd091e750', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=58b041d375', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1798,6 +1798,7 @@ na tela") */
         if (cenario && cenario.abrirTeto) { cenario.abrirTeto(lider(j), dt); cenario.conferirPanos(); }
         seguir(j, dt); fundoLonge.seguir(cam);
         luzesDosPostes();
+        B.cfg.anelPorCima = cenario && cenario.estadio ? 0.6 * M : 0;
         try { bonecos.atualizar(j, dt); } catch (e) { console.error('briga 3D, os bonecos:', e); }
         desenharLider(j); barras.desenhar(j, cabeca); desenharObjetivo(j); desenharMira(j);
       }
@@ -1885,7 +1886,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=bfd091e750&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=58b041d375&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

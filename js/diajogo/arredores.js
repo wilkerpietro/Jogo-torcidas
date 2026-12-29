@@ -254,11 +254,12 @@ TO.diaJogo.arredores = (function(){
     return celulaLivre(Math.floor(x/CEL), Math.floor(y/CEL));
   }
   /* o corpo inteiro cabe? amostra o centro e 8 pontos na borda */
+  /* (a lista corrida é a mesma bússola, sem desmontar um par a cada uma das milhares de consultas do quadro — 29/12/2026) */
+  const BUSSOLA_L=[1,0, 0.7,0.7, 0,1, -0.7,0.7, -1,0, -0.7,-0.7, 0,-1, 0.7,-0.7];
   const BUSSOLA=[[1,0],[0.7,0.7],[0,1],[-0.7,0.7],[-1,0],[-0.7,-0.7],[0,-1],[0.7,-0.7]];
   function cabe(x,y,r){
     if(!caminhavel(x,y)) return false;
-    for(const [dx,dy] of BUSSOLA)
-      if(!caminhavel(x+dx*r, y+dy*r)) return false;
+    for(let i=0;i<16;i+=2) if(!caminhavel(x+BUSSOLA_L[i]*r, y+BUSSOLA_L[i+1]*r)) return false;
     return true;
   }
 
@@ -341,8 +342,7 @@ TO.diaJogo.arredores = (function(){
 
   function livrePara(x,y,r){
     if(!caminhavel(x,y)) return false;
-    for(const [dx,dy] of BUSSOLA)
-      if(!caminhavel(x+dx*r, y+dy*r)) return false;
+    for(let i=0;i<16;i+=2) if(!caminhavel(x+BUSSOLA_L[i]*r, y+BUSSOLA_L[i+1]*r)) return false;
     return true;
   }
 
@@ -399,8 +399,12 @@ TO.diaJogo.arredores = (function(){
   function atravessaGrade(x1,y1,x2,y2,mods){
     if(!mods) return false;
     const passos=Math.max(2,Math.ceil(U.dist(x1,y1,x2,y2)/6));
+    const xa=x1<x2?x1:x2, xb=x1<x2?x2:x1, ya=y1<y2?y1:y2, yb=y1<y2?y2:y1;
     for(const m of mods){
       if(m.hp<=0) continue;
+      /* (o módulo fora da caixa do segmento não é cruzado: não precisa andar ponto a ponto) */
+      const al=m.meia+m.esp+3;
+      if(m.x<xa-al||m.x>xb+al||m.y<ya-al||m.y>yb+al) continue;
       for(let i=0;i<=passos;i++){
         const t=i/passos, x=x1+(x2-x1)*t, y=y1+(y2-y1)*t;
         const ao=Math.abs((x-m.x)*m.ux + (y-m.y)*m.uy);
@@ -486,6 +490,8 @@ TO.diaJogo.arredores = (function(){
      célula de asfalto onde o disco não cabe, ele fica a vida inteira
      empurrando o meio-fio, apontando pra uma direção impossível.
      Recalculada junto com a malha. */
+  const VIZ_C=VIZ8.map(v=>v[0]), VIZ_R=VIZ8.map(v=>v[1]), VIZ_P=VIZ8.map(v=>v[2]);
+  let ondaPassa=null, ondaFila=new Int32Array(1<<16);
   let malhaCorpo=new Uint8Array(COLS*ROWS);
   function construirMalhaCorpo(){
     const r=raioMalha(7);
@@ -523,22 +529,27 @@ TO.diaJogo.arredores = (function(){
     if(c0<0) return vazio;
 
     dist[r0*COLS+c0]=0;
-    let fila=[[c0,r0]];
-    while(fila.length){
-      const prox=[];
-      for(const [c,r] of fila){
-        const base=dist[r*COLS+c];
-        for(const [dc,dr,peso] of VIZ8){
-          const nc=c+dc, nr=r+dr;
-          if(!passavel(nc,nr)) continue;
-          // não corta quina na diagonal
-          if(dc&&dr&&(!passavel(c+dc,r)||!passavel(c,r+dr))) continue;
-          const i=nr*COLS+nc;
-          const nd=base+peso;
-          if(nd<dist[i]-0.001){ dist[i]=nd; prox.push([nc,nr]); }
-        }
+    /* A ONDA (29/12/2026): era uma lista de pares nova por camada, e cada célula criava um par; a rota sozinha era um décimo da briga cheia. A fila agora é
+       corrida e de inteiros, visitada na MESMA ordem de antes: o campo sai igual, número por número */
+    const n=COLS*ROWS;
+    if(!ondaPassa || ondaPassa.length!==n) ondaPassa=new Uint8Array(n);
+    const passa=ondaPassa;
+    if(bloq) for(let i=0;i<n;i++) passa[i]=malhaCorpo[i]===1 && !bloq[i] ? 1 : 0; else for(let i=0;i<n;i++) passa[i]=malhaCorpo[i]===1 ? 1 : 0;
+    let le=0, poe=0; ondaFila[poe++]=r0*COLS+c0;
+    while(le<poe){
+      const k=ondaFila[le++], r=(k/COLS)|0, c=k-r*COLS, base=dist[k];
+      const temE=c>0, temD=c<COLS-1, temC=r>0, temB=r<ROWS-1;
+      if(poe+8>ondaFila.length){ const maior=new Int32Array(ondaFila.length*2); maior.set(ondaFila); ondaFila=maior; }
+      for(let q=0;q<8;q++){
+        const dc=VIZ_C[q], dr=VIZ_R[q];
+        if((dc>0&&!temD)||(dc<0&&!temE)||(dr>0&&!temB)||(dr<0&&!temC)) continue;
+        const i=k+dr*COLS+dc;
+        if(!passa[i]) continue;
+        // não corta quina na diagonal
+        if(dc&&dr&&(!passa[k+dc]||!passa[k+dr*COLS])) continue;
+        const nd=base+VIZ_P[q];
+        if(nd<dist[i]-0.001){ dist[i]=nd; ondaFila[poe++]=i; }
       }
-      fila=prox;
     }
 
     return {
@@ -575,12 +586,14 @@ TO.diaJogo.arredores = (function(){
         }
 
         let melhorC=0, melhorR=0;
-        for(const [dc,dr] of VIZ8){
-          const nc=c+dc, nr=r+dr;
+        for(let q=0;q<8;q++){
+          const dc=VIZ_C[q], dr=VIZ_R[q], nc=c+dc, nr=r+dr;
+          if(nc<0||nr<0||nc>=COLS||nr>=ROWS) continue;
+          const v=dist[nr*COLS+nc];
+          if(!(v<melhor)) continue;                  // (a que não serve sai antes de perguntar se passa)
           if(!passavel(nc,nr)) continue;
           if(dc&&dr&&(!passavel(c+dc,r)||!passavel(c,r+dr))) continue;
-          const v=dist[nr*COLS+nc];
-          if(v<melhor){melhor=v;melhorC=dc;melhorR=dr;}
+          {melhor=v;melhorC=dc;melhorR=dr;}
         }
         if(!melhorC&&!melhorR) return {dx:0,dy:0};
         const d=hyp(melhorC,melhorR)||1;
@@ -695,12 +708,30 @@ TO.diaJogo.arredores = (function(){
   /* empurra um corpo para fora de um módulo de grade intacto.
      A grade é uma caixa girada: trabalha no frame local dela
      (ao longo × atravessado) e devolve o resultado pro mundo. */
+  /* OS MÓDULOS DE GRADE PERTO DE UM PONTO (29/12/2026): cada corpo, a cada passo, perguntava a TODOS os módulos do estádio. Eles não saem do lugar
+     (caem, e aí `hp` é 0), então a lista de cada casa de 96 px se faz uma vez, na mesma ordem da lista inteira, com 64 px de sobra em volta */
+  const CASA_MOD=96, SOBRA_MOD=64, modulosDe=new WeakMap(), SEM_MODULO=[];
+  function modulosPerto(mods, x, y){
+    if(!mods || mods.length<24) return mods || SEM_MODULO;
+    let g=modulosDe.get(mods);
+    if(!g || g.n!==mods.length){
+      g={n:mods.length, casas:new Map()};
+      for(const m of mods){
+        const al=m.meia+m.esp+SOBRA_MOD, c0=Math.floor((m.x-al)/CASA_MOD), c1=Math.floor((m.x+al)/CASA_MOD), r0=Math.floor((m.y-al)/CASA_MOD), r1=Math.floor((m.y+al)/CASA_MOD);
+        for(let c=c0;c<=c1;c++) for(let r=r0;r<=r1;r++){ const k=c*100003+r; let l=g.casas.get(k); if(!l) g.casas.set(k, l=[]); l.push(m); }
+      }
+      modulosDe.set(mods, g);
+    }
+    return g.casas.get(Math.floor(x/CASA_MOD)*100003+Math.floor(y/CASA_MOD)) || SEM_MODULO;
+  }
   function barrarGrades(ent, mods){
     const r=ent.r||7;
-    for(const m of mods){
+    for(const m of modulosPerto(mods, ent.x, ent.y)){
       if(m.hp<=0) continue;
 
       const dx=ent.x-m.x, dy=ent.y-m.y;
+      /* (longe: o canto do módulo mais o raio não alcança — é quase sempre) */
+      const al=m.meia+m.esp+r+1; if(dx>al||dx<-al||dy>al||dy<-al) continue;
       const ao = dx*m.ux   + dy*m.uy;        // eixo da grade
       const at = dx*(-m.uy)+ dy*m.ux;        // perpendicular
 
@@ -1012,7 +1043,7 @@ TO.diaJogo.arredores = (function(){
        cena inteira ali jogaria fora o que o pincel acabou de pintar */
     recarregarFugas(){ fugas = fugasDaMao() || soNaBorda(acharFugas()); return fugas; },
     cenaDaEmboscada, mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
-    criarCampo, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
+    criarCampo, modulosPerto, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
     celulasDeDiscos,
     montarGrades, barrarGrades,
     desenharFundo, desenharSobreposicoes,

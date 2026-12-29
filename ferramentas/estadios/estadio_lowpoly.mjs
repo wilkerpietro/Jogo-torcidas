@@ -484,7 +484,7 @@ export async function prepararGramado(THREE, ficha, sol) {
   const M = await chaoDoCampo(THREE, so({ contorno: volta, furos: [[[-x, -z], [x, -z], [x, z], [-x, z]]], tipo: g.tipoMargem, verde: g.verdeMargem || g.verde, y: -0.025 })); G.add(M);
 }
 /* A CADEIRA de cada estádio: a recolhível nas arenas (escolha minha, pelo tipo do estádio), a concha nos demais; `cadeiras: 'concha' | 'recolhivel' | 'baixo'` na ficha ou no trecho manda mais
-   (`baixo` é o assento sem encosto: nenhum estádio usa ainda, porque nas fotos que tenho, de 12, todos têm encosto).
+   (`baixo` é o assento sem encosto; dono, 29/12/2026: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". Nenhum outro usa).
    E O DEGRAU É SEMPRE CONCRETO onde há cadeira (dono, 28/12/2026: "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores"): `pisoPintado`, o
    `corDegrau` colorido ou escuro e o `corEspelho` não valem mais debaixo de cadeira; só o `corDegrau` de tom de concreto (claro e sem cor) continua valendo */
 const RECOLHIVEIS = new Set(['neo-quimica-arena', 'arena-do-gremio', 'arena-da-baixada', 'allianz-parque', 'arena-mrv', 'arena-pantanal', 'arena-fonte-nova', 'arena-das-dunas', 'maracana', 'mineirao', 'beira-rio', 'castelao', 'independencia'].map(i => 'estadio-' + i));
@@ -2157,7 +2157,7 @@ export function construir(THREE, ficha) {
      a cena chamou antes o `carregarPecas`; sem isso, a ficha monta igual, sem elas */
   const naRua = g => { g.position.y += NIVEL; cena.add(g); };   /* (com o campo enterrado, no chão de fora) */
   if (CORRIMAOS.length && PECAS3D.pronta('corrimao_escada')) cena.add(PECAS3D.espalhar(CORRIMAOS));
-  if (CADEIRAS.length) cena.add(PECAS3D.espalhar(CADEIRAS));
+  if (CADEIRAS.length) { const G = PECAS3D.espalhar(CADEIRAS); G.traverse(o => { if (/^assento/.test(o.name)) o.name = 'cadeira_' + o.name; }); cena.add(G); }   /* (o estádio por dentro em 3D só troca pela versão leve, de 4 triângulos, o que se chama `cadeira`) */
   if (carros.length) naRua(PECAS3D.espalhar(carros));
   if (PECAS3D && (ficha.pecas || ficha.quarteirao)) { const P = DIA.diaDeJogo(ficha, ficha.quarteirao, (ficha.quarteirao || {}).cores).filter(q => PECAS3D.pronta(q[0])); if (P.length) naRua(PECAS3D.espalhar(P.map(([nome, u, v, g, o]) => ({ nome, x: u, z: -v, rumo: (g || 0) * RAD, ...(o || {}), y: ((o || {}).y || 0) - ((o || {}).dentro ? NIVEL : 0) })))); }
   return { cena, coberturas };

@@ -487,6 +487,9 @@ async function cenaEstadio(pg, C, dir, esc, dia) {
     await pg.screenshot({ path: path.join(dir, 'estadio_erro.png') }); R.fotos.push('estadio_erro.png');
     return R;
   }
+  /* (a entrada dos times, 29/12/2026: até o apito não há botão de pausa; o teste do estádio pula a festa e pausa logo que a bola rola) */
+  R.pulouEntrada = await pg.evaluate(() => { const b = document.querySelector('.est-vivo .tv-pular'); if (b && b.offsetParent) { b.click(); return true; } return false; });
+  if (R.pulouEntrada) await pg.waitForFunction(() => [...document.querySelectorAll('.est-vivo .partida-bt')].some(x => x.offsetParent && /❚❚/.test(x.textContent)), null, { timeout: 8000, polling: 50 }).catch(() => {});
   /* pausa a partida pelo botão do placar de TV: o apito final desmontaria a arquibancada */
   R.pausou = await pg.evaluate(() => { const b = [...document.querySelectorAll('.est-vivo .partida-bt')].find(x => x.offsetParent && /❚❚/.test(x.textContent)); if (b) { b.click(); return true; } return false; });
   const imgOk = await pg.waitForFunction(() => TO.diaJogo.arredores.imagemOk, null, { timeout: 20000 }).then(() => true).catch(() => false);

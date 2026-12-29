@@ -49,6 +49,30 @@ TO.diaJogo.festas = (function(){
     return id && m[id] ? imagem(`img/escudos/clube-${id}.png`) : null;
   }
 
+  /* O ROTEIRO DA ENTRADA (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): cada festa no seu tempo, uma depois da
+     outra, pra nenhuma tapar a outra — o mosaico, o bandeirão, e no fim a fumaça e os fogos. Em segundos do relógio da festa; `dura` é quando
+     a bola pode rolar (main.js espera). Trapos e papel não têm fila: os trapos ficam o jogo inteiro, o papel chove na entrada */
+  function roteiro(lista){
+    const tem = id => (lista || []).includes(id), J = {trapos: tem('trapos') ? [0, Infinity] : null, mosaico:null, mosaico3d:null, bandeirao:null};
+    let t = 0.8;
+    /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
+       mosaico 3D os membros sempre vão ter mosaico de papel na mão,
+       com papel picado durante a festa também"). É só a cena: o
+       bônus no placar continua sendo o do que foi comprado. */
+    if(tem('mosaico') || tem('mosaico3d')){ J.mosaico = [1, 7.6]; t = 7.8; }
+    if(tem('mosaico3d')){ J.mosaico3d = [0.5, 8.4]; t = 8.6; }
+    if(tem('bandeirao')){ J.bandeirao = [t, t + 7.2]; t += 7.4; }
+    const fumaca = tem('fumaca') ? t : null, fogos = tem('fogos') ? t + 0.4 : null;
+    const dura = fogos != null ? fogos + 10.6 : fumaca != null ? fumaca + 8 : t > 1 ? t + 0.3 : tem('papel') || tem('trapos') ? 6 : 0;
+    return {janelas:J, fumaca, fogos, dura};
+  }
+  /* pulou a entrada: o que está no alto desce, e o que faltava não sobe mais (`t`: o relógio da festa em quem desenha) */
+  function pular(J, t){
+    const F = J && J.festa; if(!F) return;
+    for(const k of ['mosaico', 'mosaico3d', 'bandeirao']){ const q = F.janelas[k]; if(q){ if(q[0] > t) q[0] = q[1] = -9; else q[1] = Math.min(q[1], t + 1); } }
+    F.pulou = true;
+  }
+
   /* ---------- o estado da festa, pendurado no J da cena ---------- */
   function iniciar(J, opc){
     if(!J) return null;
@@ -61,11 +85,13 @@ TO.diaJogo.festas = (function(){
     const tem = id => lista.includes(id);
     /* o roteiro: mosaico e mosaico 3D juntos na entrada (é assim nas
        fotos do dono — o 3D em pé e o listrado embaixo), o bandeirão
-       depois, papel na entrada e a cada gol, trapos o jogo inteiro */
+       depois, papel na entrada e a cada gol, trapos o jogo inteiro.
+       `depois`: a cena que volta com a bola rolando (acabou a briga) não
+       repete a entrada; ficam os trapos e o papel do gol */
+    const R = roteiro(lista); if(opc.depois){ R.janelas.mosaico = R.janelas.mosaico3d = R.janelas.bandeirao = null; R.fumaca = R.fogos = null; }
     /* O RELÓGIO É DA FESTA, em tempo real: o `J.t` da cena anda no
        passo da simulação, que trava o dt e para com o jogo pausado —
        a festa da arquibancada não espera a máquina */
-    const fimMosaico = tem('mosaico') || tem('mosaico3d') ? 10 : 0;
     const F = {
       relogio:0, ultimo:null, lista, paleta, torcida:o, clubeId:opc.clubeId || o.clubeId,
       nome: String(o.nome || '').toUpperCase(), sigla: TO.mundo.siglaTorcida ? TO.mundo.siglaTorcida(o) : '',
@@ -77,23 +103,14 @@ TO.diaJogo.festas = (function(){
       modoMosaico: ['escudo', 'cores', 'frase'][opc.semente != null ? Math.abs(opc.semente) % 3 : Math.floor(Math.random() * 3)],
       qualFrase: opc.semente != null ? Math.floor(Math.abs(opc.semente) / 6) : Math.floor(Math.random() * 12),
       oriListras: (opc.semente != null ? Math.floor(Math.abs(opc.semente) / 2) % 2 : (Math.random() < .5 ? 0 : 1)) === 0 ? 'vertical' : 'horizontal',
-      janelas:{
-        trapos:    tem('trapos')    ? [0, Infinity] : null,
-        /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
-           mosaico 3D os membros sempre vão ter mosaico de papel na mão,
-           com papel picado durante a festa também"). É só a cena: o
-           bônus no placar continua sendo o do que foi comprado. */
-        mosaico:   tem('mosaico') || tem('mosaico3d') ? [1, 10] : null,
-        mosaico3d: tem('mosaico3d') ? [0.5, 11.5] : null,
-        bandeirao: tem('bandeirao') ? [fimMosaico ? fimMosaico + 0.8 : 1, (fimMosaico ? fimMosaico + 0.8 : 1) + 9] : null
-      },
+      janelas:R.janelas, roteiro:R, depois:!!opc.depois,
       papel: []
     };
     J.festa = F;
     F.temPapel = tem('papel') || tem('mosaico3d');
-    if(F.temPapel) chuva(J, 0.2);
+    if(F.temPapel && !opc.depois) chuva(J, 0.2);
     /* no 3D, uma segunda chuva quando a arte termina de subir */
-    if(tem('mosaico3d')) chuva(J, 4.2);
+    if(tem('mosaico3d') && !opc.depois) chuva(J, 4.2);
     /* a bandeira da torcida, pro bandeirão (canvas pronto do patrimônio) */
     if(tem('bandeirao') && TO.patrimonio && TO.patrimonio.imagemDaFaixaObj)
       F.bandeira = TO.patrimonio.imagemDaFaixaObj(o, 'bandeira');
@@ -1590,6 +1607,6 @@ TO.diaJogo.festas = (function(){
     papel3(F, S, t, passo);
   }
 
-  return {iniciar, gol, desenhar, emCena, atualizar3d,
+  return {iniciar, gol, roteiro, pular, desenhar, emCena, atualizar3d,
           /* pra quem testa o traçado */ _linhasDosTrapos: linhasDosTrapos, _setor: setor};
 })();

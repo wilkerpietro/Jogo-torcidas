@@ -15,6 +15,7 @@
      ano       um ano simulado sem erro e com o caixa dentro da faixa: quieto (ninguém responde nada) e respondendo (um
                botão sorteado em cada decisão)
      cenas     as cenas de briga, sem desenho: a briga começa, anda e termina, com todo mundo no chão da cena
+     entrada   a festa antes do apito: mosaico e bandeirão inteiros com o jogo em 0', o botão de pular, em 3D e na vista de cima
      brigas    cada tipo de briga pela porta do jogo: abre (desenhando), termina, fecha o relatório e devolve o relógio
      estadios  a cena dos arredores e a do estádio (ferramentas/estadios/testar_cena.mjs) numa amostra
 
@@ -79,7 +80,7 @@ async function abrir(caminho, o = {}) {
 }
 /* o jogo no ar com uma torcida: `nome` é um começo de nome; a semente deixa a rodada repetível */
 async function jogoNovo(nome, o = {}) {
-  const P = await abrir('/cenario3d/jogo.html', o), { pg } = P;
+  const P = await abrir('/cenario3d/jogo.html' + (o.busca || ''), o), { pg } = P;
   await pg.waitForFunction(() => window.TO && TO.tela && TO.diaJogo && TO.diaJogo.ponte && TO.portal, null, { timeout: 60000 });
   await pg.evaluate(s => TO.util.usarSemente(s), OPC.semente);
   /* (o clique vai direto no botão, que tem de estar à vista: com a máquina cheia, o clique com mouse estoura o tempo) */
@@ -393,6 +394,44 @@ teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () =
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return 'praça em 3D';
 });
+const TETO_DO_PASSO = 1.4;
+/* O PASSO DA BRIGA COM 300 (29/12/2026: ele levava 28 ms num computador sem placa de vídeo e a briga cheia andava a 7 quadros). A medida é dividida por uma conta fixa feita na
+   mesma hora, pra valer igual em máquina lenta ou ocupada; o teto é o dobro do de hoje. E todo boneco tem os mesmos campos na mesma ordem: campo novo posto no meio da briga entra na lista
+   do construtor de `Disco` (combate.js), senão cada boneco vira um formato e a leitura fica umas duas vezes mais lenta */
+teste('brigas', 'o passo da briga com 300 pessoas', 14, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  const r = await pg.evaluate(() => {
+    const E = TO.estado.E, C = TO.diaJogo.combate, A = TO.diaJogo.arredores, M = TO.mundo, n = 150, riv = M.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); A.usarCena('estadio-40');
+    const bd = (o, lado, nossa) => ({ lado, n, nossa, id: o.id, nome: o.nome, cor: '#0a0', cor2: '#fff', sigla: 'X' }), nos = E.membros.slice(0, n);
+    const J = C.criarEstado({ escalacao: nos, intencao: 'atacar', bombas: 2, efetivoRival: 2 * n - nos.length, local: 'estadio-40', rivalId: riv.id, faixaDefensor: 'eles', setores: true, bondes: [bd(E.torcida, 'mandante', true), bd(riv, 'visitante', false)] });
+    const meu = J.discos.find(d => d.doJogador).spawn; for (const k of new Set(J.discos.filter(d => !d.doJogador).map(d => d.spawn))) J.bondes[k] = Object.assign(J.bondes[k] || { id: k }, { humor: 'atacar', agirEm: 0, alvo: meu });
+    J.acordou = true; J.paz = false; for (const d of J.discos) { d.guarda = false; d.hp = d.hpMax = d.hpMax * 5; } C.darComando(J, 'pracima');
+    /* (a conta fixa: leitura e soma em vetor, como a da briga) */
+    const V = new Float64Array(4096).map((_, i) => i * 1.7), fixa = () => { const t = performance.now(); let s = 0; for (let k = 0; k < 400; k++) for (let i = 1; i < 4096; i++) { const d = V[i] - V[i - 1] + k; s += Math.sqrt(d * d + 1); } V[0] = s % 3; return performance.now() - t; };
+    for (let k = 0; k < 160; k++) C.passo(J, 0.05, {}, true); fixa(); fixa();
+    let melhor = 1e9, ms = 0; for (let j = 0; j < 6; j++) { const f0 = fixa(), t = performance.now(); for (let k = 0; k < 40; k++) C.passo(J, 0.05, {}, true); const m = (performance.now() - t) / 40, f = (f0 + fixa()) / 2; if (m / f < melhor) { melhor = m / f; ms = m; } }
+    return { gente: J.discos.length, melhor: +melhor.toFixed(2), ms: +ms.toFixed(1), formatos: new Set(J.discos.map(d => Object.keys(d).join())).size }; });
+  const erros = P.erros.slice(); await P.fechar(); semErro(erros);
+  exigir(r.gente >= 290, `só ${r.gente} na cena`); exigir(r.formatos <= 3, `${r.formatos} formatos de boneco: há campo novo fora da lista do construtor de Disco`); exigir(r.melhor < TETO_DO_PASSO, `o passo custa ${r.melhor} contas (${r.ms} ms); o teto é ${TETO_DO_PASSO}`);
+  return `${r.gente} pessoas, ${r.ms} ms, ${r.melhor} contas`;
+});
+/* O ÁLBUM DE POSES (sem placa de vídeo, briga cheia): quem está longe sai do álbum, e ninguém some */
+teste('brigas', 'a multidão sem placa de vídeo sai do álbum de poses', 25, async () => {
+  const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
+  await pg.setViewportSize({ width: 640, height: 400 });
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'rua', acao: 'atacar', alvo: { tipo: 'caravana', torcidaId: r.id, nome: r.nome }, efetivoRival: 70 }, 70); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 0.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const r = await pg.evaluate(async () => { const d = TO.jogo3d.briga3d.palco._dbg, J = TO.diaJogo.ponte.J, o = []; let melhor = 0;
+    if (!d.bonecos._dbg.cfg.album) return ['o modo sem placa não ligou'];
+    for (const t0 = performance.now(); performance.now() - t0 < 14000 && melhor < 40;) { await new Promise(k => setTimeout(k, 200)); melhor = Math.max(melhor, d.bonecos.conta.album);
+      const c = d.bonecos.conta, fora = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length; if (c.vistos + c.cortados < fora - 2) { o.push(`${fora} de pé e ${c.vistos + c.cortados} contados`); break; } }
+    if (melhor < 40) o.push('só ' + melhor + ' saíram do álbum');
+    const F = [...d.bonecos._dbg.folhas.values()].filter(Boolean); if (F.some(f => f.dados.some(v => !Number.isFinite(v)))) o.push('pose com número inválido'); const gl = d.renderer.getContext(); if (gl.getError()) o.push('erro da placa ao desenhar o álbum');
+    for (const f of F) { let alto = 0; for (let i = 1; i < f.n * 4 * f.linhas.size; i += 4) alto = Math.max(alto, f.dados[i]); if (alto < 25 || alto > 60) o.push('pose com altura estranha: ' + alto.toFixed(1)); }
+    return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return '140 pessoas na rua';
+});
 /* O CORPO DO PRESIDENTE (29/12/2026, o print do iPhone: "Boneco transparente do nada"): tapado por um prédio ele não é refeito; sumido de verdade, é; e a malha dele, em uso, não
    sai da fila das guardadas quando as brigas seguintes trazem gente nova */
 teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, async () => {
@@ -440,6 +479,31 @@ teste('brigas', 'o pé e o anel por cima do piso, na chegada', 14, async () => {
     if (r.n < 60) ruins.push(`${id}: só ${r.n} pontos de rua`); if (r.fora > r.n * 0.12) ruins.push(`${id}: em ${r.fora} de ${r.n} pontos o piso desenhado está acima do pé (até ${r.pior} cm)`); await fechar();
   }
   semErro(ruins); return '3 chegadas';
+});
+/* A ENTRADA DOS TIMES (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): quem comprou mosaico e bandeirão vê os dois, um de cada vez e com o jogo
+   em 0'; a fumaça e os fogos vêm depois; o 1×, 2× e 4× não encurtam; pular solta a bola na hora; e a cena que volta com o jogo andando não repete a entrada */
+for (const [como, busca] of [['no estádio em 3D', '?semplaca=1'], ['na vista de cima', '?estadio3d=0']]) teste('entrada', 'a festa antes do apito, ' + como, 60, async () => {
+  const P = await jogoNovo('Os Imbat', { busca }), { pg } = P, ruins = [], em3d = !/estadio3d=0/.test(busca);
+  /* (os bonecos chegam depois do menu: antes deles a vista de cima abre com o desenho de reserva) */
+  await pg.waitForFunction(em3d => TO.diaJogo.bonecos3 && TO.jogo3d && (!em3d || TO.jogo3d.estadio3d), em3d, { timeout: 60000 }); if (!em3d) await pg.waitForTimeout(1500);
+  const abre = (festas, minuto) => pg.evaluate(async ([festas, minuto, em3d]) => {
+    if (em3d) await TO.jogo3d.estadio3d.pronto; const pal = document.getElementById('djPalco'); if (window.__cx) { document.getElementById('djGrade').prepend(pal); window.__cx.remove(); } const E = TO.estado.E, eu = TO.mundo.torcida(E.torcida.id) || E.torcida, r = TO.mundo.selecionaveis().find(o => o.clubeId !== eu.clubeId && o.mapa === eu.mapa), nome = id => (TO.mundo.time(id) || {}).nome;
+    const d = { casaId: eu.clubeId, foraId: r.clubeId, casa: nome(eu.clubeId), fora: nome(r.clubeId), somosCasa: true, iniciada: true, minAcum: minuto || 0, t0: Date.now(), vel: 4, pausada: !minuto, entrada: minuto ? null : { de: Date.now() }, gols: [], festas,
+      presenca: [{ id: E.torcida.id, casa: true, n: 60, nome: eu.nome }, { id: r.id, casa: false, n: 20, nome: r.nome }] }, m = window.__m = { id: 'teste-entrada', kind: 'partida', dados: d };
+    const c = window.__cx = TO.tela.widgetPartida(m, () => {}, { estadio: true }); c.style.cssText = 'position:fixed;left:0;top:0;width:900px;z-index:99'; document.body.appendChild(c); return TO.tela.montarArquibancada(m, c._cena);
+  }, [festas, minuto, em3d]);
+  const olha = () => pg.evaluate(() => { const d = window.__m.dados, J = TO.diaJogo.J, F = J && J.festa, R = TO.diaJogo.ponte.renderizador, s = R && R.entrada ? R.entrada() : F ? F.relogio : null, g = R && R._dbg && R._dbg.festas, no = k => !!(F && F.janelas[k] && s > F.janelas[k][0] + 2 && s < F.janelas[k][1] - 2);
+    return { entrada: !!d.entrada, min: parseInt((document.querySelector('.tv-rel') || {}).textContent) || 0, s, mosaico: no('mosaico'), bandeirao: no('bandeirao'), visiveis: g ? g.g.children.filter(o => o.visible).length : null, tres: !!TO.diaJogo.ponte.tres, R: F && F.roteiro, jan: F && F.janelas, pular: !!(document.querySelector('.tv-pular') || {}).offsetParent, times: !!(R && R._dbg && R._dbg.times) }; });
+  exigir(await abre(['mosaico', 'bandeirao', 'fumaca', 'fogos']), 'a arquibancada não abriu'); const v = { mosaico: 0, bandeirao: 0 }; let o = await olha(); const fim = Date.now() + 80000, R = o.R, J = o.jan;
+  if (o.tres !== em3d) ruins.push('abriu ' + (o.tres ? 'em 3D' : 'de cima'));
+  if (!(J.mosaico[1] <= J.bandeirao[0] && J.bandeirao[1] <= R.fumaca && R.fumaca <= R.fogos && R.fogos < R.dura)) ruins.push('as festas se atropelam: ' + JSON.stringify([J, R]));
+  for (; o.entrada && Date.now() < fim; o = await olha()) { if (o.min) ruins.push(`o relógio andou na entrada: ${o.min}'`); if (!o.pular) ruins.push('sem o botão de pular'); for (const k in v) if (o[k] && (!em3d || o.visiveis)) v[k]++; if (em3d && o.s != null && !o.times) ruins.push('sem os times em campo'); await pg.waitForTimeout(150); }
+  if (o.entrada) ruins.push('a entrada não acabou'); else if (o.s < R.dura - 1) ruins.push(`a bola rolou aos ${o.s} s, antes de a festa acabar (${R.dura} s)`); for (const k in v) if (v[k] < 3) ruins.push(`${k}: não apareceu antes do apito`);
+  await pg.waitForTimeout(1200); if (!(await olha()).min) ruins.push('acabou a festa e o relógio não andou');
+  await abre(['mosaico', 'bandeirao']); await pg.waitForFunction(() => { const R = TO.diaJogo.ponte.renderizador, F = TO.diaJogo.J && TO.diaJogo.J.festa; return (R && R.entrada ? R.entrada() : F && F.relogio) > 1; }, null, { timeout: 40000 }); await pg.evaluate(() => document.querySelector('.tv-pular').click()); await pg.waitForTimeout(1200);
+  o = await olha(); if (o.entrada || !o.min) ruins.push('pulou e a bola não rolou'); if (o.pular) ruins.push('o botão de pular ficou na tela');
+  await abre(['mosaico', 'bandeirao'], 20); await pg.waitForTimeout(600); o = await olha(); if (o.entrada || o.jan.mosaico || o.jan.bandeirao) ruins.push('a cena que voltou com o jogo andando repetiu a entrada');
+  const erros = P.erros.slice(); await P.fechar(); semErro([...new Set(ruins), ...erros]); return `mosaico, bandeirão, fumaça e fogos em ${R.dura} s`;
 });
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {

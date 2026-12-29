@@ -14,6 +14,9 @@ TO.i18n.registrar({
   'solte pra jogar':       {es:'suelta para tirar',               en:'release to throw'},
   'clique · E joga · Esc cancela': {es:'clic · E tira · Esc cancela', en:'click · E throws · Esc cancels'},
   'Quadrado':           {es:'Cuadrado',           en:'Square'},
+  'Pular a entrada':    {es:'Saltar la entrada',  en:'Skip the entrance'},
+  'A bola rola agora':  {es:'La pelota rueda ya', en:'Kick off now'},
+  'JÁ JÁ':              {es:'YA VA',              en:'SOON'},
 
   /* ---------- HUD: a fita da PM e o placar ---------- */
   'PM EM CIMA':         {es:'POLICÍA ENCIMA',     en:'POLICE ON US'},

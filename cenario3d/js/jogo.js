@@ -5464,6 +5464,9 @@ TO.i18n.registrar({
   'solte pra jogar':       {es:'suelta para tirar',               en:'release to throw'},
   'clique · E joga · Esc cancela': {es:'clic · E tira · Esc cancela', en:'click · E throws · Esc cancels'},
   'Quadrado':           {es:'Cuadrado',           en:'Square'},
+  'Pular a entrada':    {es:'Saltar la entrada',  en:'Skip the entrance'},
+  'A bola rola agora':  {es:'La pelota rueda ya', en:'Kick off now'},
+  'JÁ JÁ':              {es:'YA VA',              en:'SOON'},
 
   /* ---------- HUD: a fita da PM e o placar ---------- */
   'PM EM CIMA':         {es:'POLICÍA ENCIMA',     en:'POLICE ON US'},
@@ -47224,11 +47227,12 @@ TO.diaJogo.arredores = (function(){
     return celulaLivre(Math.floor(x/CEL), Math.floor(y/CEL));
   }
   /* o corpo inteiro cabe? amostra o centro e 8 pontos na borda */
+  /* (a lista corrida é a mesma bússola, sem desmontar um par a cada uma das milhares de consultas do quadro — 29/12/2026) */
+  const BUSSOLA_L=[1,0, 0.7,0.7, 0,1, -0.7,0.7, -1,0, -0.7,-0.7, 0,-1, 0.7,-0.7];
   const BUSSOLA=[[1,0],[0.7,0.7],[0,1],[-0.7,0.7],[-1,0],[-0.7,-0.7],[0,-1],[0.7,-0.7]];
   function cabe(x,y,r){
     if(!caminhavel(x,y)) return false;
-    for(const [dx,dy] of BUSSOLA)
-      if(!caminhavel(x+dx*r, y+dy*r)) return false;
+    for(let i=0;i<16;i+=2) if(!caminhavel(x+BUSSOLA_L[i]*r, y+BUSSOLA_L[i+1]*r)) return false;
     return true;
   }
 
@@ -47311,8 +47315,7 @@ TO.diaJogo.arredores = (function(){
 
   function livrePara(x,y,r){
     if(!caminhavel(x,y)) return false;
-    for(const [dx,dy] of BUSSOLA)
-      if(!caminhavel(x+dx*r, y+dy*r)) return false;
+    for(let i=0;i<16;i+=2) if(!caminhavel(x+BUSSOLA_L[i]*r, y+BUSSOLA_L[i+1]*r)) return false;
     return true;
   }
 
@@ -47369,8 +47372,12 @@ TO.diaJogo.arredores = (function(){
   function atravessaGrade(x1,y1,x2,y2,mods){
     if(!mods) return false;
     const passos=Math.max(2,Math.ceil(U.dist(x1,y1,x2,y2)/6));
+    const xa=x1<x2?x1:x2, xb=x1<x2?x2:x1, ya=y1<y2?y1:y2, yb=y1<y2?y2:y1;
     for(const m of mods){
       if(m.hp<=0) continue;
+      /* (o módulo fora da caixa do segmento não é cruzado: não precisa andar ponto a ponto) */
+      const al=m.meia+m.esp+3;
+      if(m.x<xa-al||m.x>xb+al||m.y<ya-al||m.y>yb+al) continue;
       for(let i=0;i<=passos;i++){
         const t=i/passos, x=x1+(x2-x1)*t, y=y1+(y2-y1)*t;
         const ao=Math.abs((x-m.x)*m.ux + (y-m.y)*m.uy);
@@ -47456,6 +47463,8 @@ TO.diaJogo.arredores = (function(){
      célula de asfalto onde o disco não cabe, ele fica a vida inteira
      empurrando o meio-fio, apontando pra uma direção impossível.
      Recalculada junto com a malha. */
+  const VIZ_C=VIZ8.map(v=>v[0]), VIZ_R=VIZ8.map(v=>v[1]), VIZ_P=VIZ8.map(v=>v[2]);
+  let ondaPassa=null, ondaFila=new Int32Array(1<<16);
   let malhaCorpo=new Uint8Array(COLS*ROWS);
   function construirMalhaCorpo(){
     const r=raioMalha(7);
@@ -47493,22 +47502,27 @@ TO.diaJogo.arredores = (function(){
     if(c0<0) return vazio;
 
     dist[r0*COLS+c0]=0;
-    let fila=[[c0,r0]];
-    while(fila.length){
-      const prox=[];
-      for(const [c,r] of fila){
-        const base=dist[r*COLS+c];
-        for(const [dc,dr,peso] of VIZ8){
-          const nc=c+dc, nr=r+dr;
-          if(!passavel(nc,nr)) continue;
-          // não corta quina na diagonal
-          if(dc&&dr&&(!passavel(c+dc,r)||!passavel(c,r+dr))) continue;
-          const i=nr*COLS+nc;
-          const nd=base+peso;
-          if(nd<dist[i]-0.001){ dist[i]=nd; prox.push([nc,nr]); }
-        }
+    /* A ONDA (29/12/2026): era uma lista de pares nova por camada, e cada célula criava um par; a rota sozinha era um décimo da briga cheia. A fila agora é
+       corrida e de inteiros, visitada na MESMA ordem de antes: o campo sai igual, número por número */
+    const n=COLS*ROWS;
+    if(!ondaPassa || ondaPassa.length!==n) ondaPassa=new Uint8Array(n);
+    const passa=ondaPassa;
+    if(bloq) for(let i=0;i<n;i++) passa[i]=malhaCorpo[i]===1 && !bloq[i] ? 1 : 0; else for(let i=0;i<n;i++) passa[i]=malhaCorpo[i]===1 ? 1 : 0;
+    let le=0, poe=0; ondaFila[poe++]=r0*COLS+c0;
+    while(le<poe){
+      const k=ondaFila[le++], r=(k/COLS)|0, c=k-r*COLS, base=dist[k];
+      const temE=c>0, temD=c<COLS-1, temC=r>0, temB=r<ROWS-1;
+      if(poe+8>ondaFila.length){ const maior=new Int32Array(ondaFila.length*2); maior.set(ondaFila); ondaFila=maior; }
+      for(let q=0;q<8;q++){
+        const dc=VIZ_C[q], dr=VIZ_R[q];
+        if((dc>0&&!temD)||(dc<0&&!temE)||(dr>0&&!temB)||(dr<0&&!temC)) continue;
+        const i=k+dr*COLS+dc;
+        if(!passa[i]) continue;
+        // não corta quina na diagonal
+        if(dc&&dr&&(!passa[k+dc]||!passa[k+dr*COLS])) continue;
+        const nd=base+VIZ_P[q];
+        if(nd<dist[i]-0.001){ dist[i]=nd; ondaFila[poe++]=i; }
       }
-      fila=prox;
     }
 
     return {
@@ -47545,12 +47559,14 @@ TO.diaJogo.arredores = (function(){
         }
 
         let melhorC=0, melhorR=0;
-        for(const [dc,dr] of VIZ8){
-          const nc=c+dc, nr=r+dr;
+        for(let q=0;q<8;q++){
+          const dc=VIZ_C[q], dr=VIZ_R[q], nc=c+dc, nr=r+dr;
+          if(nc<0||nr<0||nc>=COLS||nr>=ROWS) continue;
+          const v=dist[nr*COLS+nc];
+          if(!(v<melhor)) continue;                  // (a que não serve sai antes de perguntar se passa)
           if(!passavel(nc,nr)) continue;
           if(dc&&dr&&(!passavel(c+dc,r)||!passavel(c,r+dr))) continue;
-          const v=dist[nr*COLS+nc];
-          if(v<melhor){melhor=v;melhorC=dc;melhorR=dr;}
+          {melhor=v;melhorC=dc;melhorR=dr;}
         }
         if(!melhorC&&!melhorR) return {dx:0,dy:0};
         const d=hyp(melhorC,melhorR)||1;
@@ -47665,12 +47681,30 @@ TO.diaJogo.arredores = (function(){
   /* empurra um corpo para fora de um módulo de grade intacto.
      A grade é uma caixa girada: trabalha no frame local dela
      (ao longo × atravessado) e devolve o resultado pro mundo. */
+  /* OS MÓDULOS DE GRADE PERTO DE UM PONTO (29/12/2026): cada corpo, a cada passo, perguntava a TODOS os módulos do estádio. Eles não saem do lugar
+     (caem, e aí `hp` é 0), então a lista de cada casa de 96 px se faz uma vez, na mesma ordem da lista inteira, com 64 px de sobra em volta */
+  const CASA_MOD=96, SOBRA_MOD=64, modulosDe=new WeakMap(), SEM_MODULO=[];
+  function modulosPerto(mods, x, y){
+    if(!mods || mods.length<24) return mods || SEM_MODULO;
+    let g=modulosDe.get(mods);
+    if(!g || g.n!==mods.length){
+      g={n:mods.length, casas:new Map()};
+      for(const m of mods){
+        const al=m.meia+m.esp+SOBRA_MOD, c0=Math.floor((m.x-al)/CASA_MOD), c1=Math.floor((m.x+al)/CASA_MOD), r0=Math.floor((m.y-al)/CASA_MOD), r1=Math.floor((m.y+al)/CASA_MOD);
+        for(let c=c0;c<=c1;c++) for(let r=r0;r<=r1;r++){ const k=c*100003+r; let l=g.casas.get(k); if(!l) g.casas.set(k, l=[]); l.push(m); }
+      }
+      modulosDe.set(mods, g);
+    }
+    return g.casas.get(Math.floor(x/CASA_MOD)*100003+Math.floor(y/CASA_MOD)) || SEM_MODULO;
+  }
   function barrarGrades(ent, mods){
     const r=ent.r||7;
-    for(const m of mods){
+    for(const m of modulosPerto(mods, ent.x, ent.y)){
       if(m.hp<=0) continue;
 
       const dx=ent.x-m.x, dy=ent.y-m.y;
+      /* (longe: o canto do módulo mais o raio não alcança — é quase sempre) */
+      const al=m.meia+m.esp+r+1; if(dx>al||dx<-al||dy>al||dy<-al) continue;
       const ao = dx*m.ux   + dy*m.uy;        // eixo da grade
       const at = dx*(-m.uy)+ dy*m.ux;        // perpendicular
 
@@ -47982,7 +48016,7 @@ TO.diaJogo.arredores = (function(){
        cena inteira ali jogaria fora o que o pincel acabou de pintar */
     recarregarFugas(){ fugas = fugasDaMao() || soNaBorda(acharFugas()); return fugas; },
     cenaDaEmboscada, mover, empurrar, livre, livrePara, raioMalha, atravessaGrade,
-    criarCampo, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
+    criarCampo, modulosPerto, campoDaEntrada, campoDoPonto, alcancaveis, limparCampos, celulasDeGrades,
     celulasDeDiscos,
     montarGrades, barrarGrades,
     desenharFundo, desenharSobreposicoes,
@@ -48283,6 +48317,18 @@ TO.diaJogo.combate = (function(){
       this.pisoteia = U.entre(0.08, 0.40);
       this.folego=3+U.inteiro(0,3); this.golpesDados=0; this.inimigoPerto=999; this.provoca=null;
       this.membroId=null;   // costura com a gestão
+      /* OS CAMPOS QUE A BRIGA PÕE DEPOIS (29/12/2026), declarados aqui, vazios e na mesma ordem: cada um nascia na hora em que acontecia, e 300 bonecos
+         viravam 168 formatos de objeto diferentes. Com um formato só, o navegador lê o campo direto em vez de procurar. Campo novo entra na lista */
+      this.nossaTorcida=this.torcidaId=this.cor=this.cor2=this.cor3=this.torcida=this.doJogador=this.junto=this._ord=this._provocando=this.passoDeLuta=undefined;
+      this.firma=this._vizinhos=this.aliadosPerto=this._edx=this._edy=this.gargalo=this.serie=this._luta=this._olha=this._emCima=this.fimGolpe=undefined;
+      this.filaGolpe=this._ramo=this._sorte=this.papel=this.jeito=this.gestoParam=this.rumoPapel=this._longe=this._cacando=this._sentando=this._olhaPara=undefined;
+      this._alvoCurto=this._alvoLongo=this.melhorDist=this.semGanho=this.travado=this.acomodado=this._pelaRota=this._raia=this._foraEm=this._bomX=undefined;
+      this._bomY=this._campoDe=this._perto=this._pertoEm=this.respirou=this.instrumento=this.gestoForcado=this._pm=this.dispersa=this.bandeirao=undefined;
+      this._semRaiaAte=this._vistoLongo=this.faixaIndo=this.tirando=this.comFaixa=this.caiuDe=this._bloco=this._ladoPano=this.gas=this.furia=undefined;
+      this.caiuRumo=this.caiuEm=this.hesita=this._praRua=this._voltaPraTras=this.cacaFaixa=this._voltaMelhor=this._semVolta=this._volta=this.tocaia=undefined;
+      this.turma=this._lat=this.arranca=this._segue=this.sangue=this._fugaDe=this._furaPM=this._entraDe=this._alvoFaixa=this.vagoAte=this._recuoLugar=undefined;
+      this._fugaChave=this._vad=this.ergueAte=this.senteAte=this.vibraAte=this.cacaPeca=this._b3=this._propria=this._op=this._pano3=this._agitadoAte=undefined;
+      this._est=this._pecas=this._mini=this._album=undefined;
     }
     get vivo(){return !this.caido && !this.preso && !this.entrou && !this.sumiu;}
   }
@@ -50660,11 +50706,14 @@ TO.diaJogo.combate = (function(){
      × 4096 + linha, com folga pra coordenada negativa), os baldes são
      reaproveitados de um quadro pro outro e cada disco guarda a
      própria ordem na lista, que o escalonamento das buscas usa. */
-  const GRADE_K = 4096, GRADE_FOLGA = 8;
+  /* (29/12/2026: a grade é um vetor corrido, não um mapa: são dezenas de milhares de consultas por passo. `cheios` diz os baldes com gente; os lados
+     de cada balde são duas listas paralelas, o nome e os discos) */
+  const GRADE_K = 512, GRADE_FOLGA = 8;
+  class GradeDeGente { constructor(){ this.v = []; this.cheios = []; } get(k){ return this.v[k]; } }
   function refazerGrade(J){
     let g = J._grade;
-    if(!g) g = J._grade = new Map();
-    else for(const l of g.values()){ l.length = 0; for(const k in l.porLado) l.porLado[k].length = 0; }
+    if(!g) g = J._grade = new GradeDeGente();
+    else { for(const l of g.cheios){ l.length = 0; for(const q of l.listas) q.length = 0; } g.cheios.length = 0; }
     let maior = 8;
     const ds = J.discos;
     for(let i=0;i<ds.length;i++){
@@ -50672,11 +50721,15 @@ TO.diaJogo.combate = (function(){
       o._ord = i;
       if(!o.vivo || o.tocaia) continue;      // (o escondido no bote: ninguém acha)
       const k = (((o.x/CELULA)|0)+GRADE_FOLGA)*GRADE_K + (((o.y/CELULA)|0)+GRADE_FOLGA);
-      let l = g.get(k); if(!l){ l=[]; l.porLado={}; g.set(k,l); }
+      if(k < 0) continue;
+      while(g.v.length <= k) g.v.push(undefined);
+      let l = g.v[k]; if(!l){ l=[]; l.nomes=[]; l.listas=[]; g.v[k]=l; }
+      if(!l.length) g.cheios.push(l);
       l.push(o);
       /* o balde também é dividido por lado: quem procura inimigo só
          olha o lado de lá */
-      (l.porLado[o.lado] || (l.porLado[o.lado] = [])).push(o);
+      let q = l.nomes.indexOf(o.lado); if(q < 0){ q = l.nomes.length; l.nomes.push(o.lado); l.listas.push([]); }
+      l.listas[q].push(o);
       if(o.r > maior) maior = o.r;
     }
     /* o maior raio da cena: quem procura vizinho precisa dele pra saber
@@ -50700,6 +50753,28 @@ TO.diaJogo.combate = (function(){
     return fora;
   }
 
+  /* A DISTÂNCIA DO RIVAL MAIS PERTO (29/12/2026): as mesmas casas de `porPerto`, só as listas do outro lado, sem montar lista nenhuma. `basta`: a
+     quem só pergunta se há alguém a menos disso, o primeiro que serve responde. Quem carrega a faixa pergunta por cada um dos dele, a cada passo:
+     era um décimo da briga cheia */
+  function rivalMaisPerto(J, x, y, lado, raio, basta){
+    const g = J._grade; let m2 = Infinity;
+    const b2 = basta*basta;
+    if(!g){ for(const e of J.discos) if(e.lado !== lado && e.vivo){ const q = U.dist2(x,y,e.x,e.y); if(q < m2) m2 = q; } return m2 === Infinity ? 1e9 : Math.sqrt(m2); }
+    const c0=(((x-raio)/CELULA)|0)+GRADE_FOLGA, c1=(((x+raio)/CELULA)|0)+GRADE_FOLGA;
+    const r0=(((y-raio)/CELULA)|0)+GRADE_FOLGA, r1=(((y+raio)/CELULA)|0)+GRADE_FOLGA;
+    for(let c=c0;c<=c1;c++){
+      const base = c*GRADE_K;
+      for(let r=r0;r<=r1;r++){
+        const l = g.get(base+r); if(!l || !l.length) continue;
+        for(let k=0;k<l.nomes.length;k++){
+          if(l.nomes[k] === lado) continue;
+          const L = l.listas[k];
+          for(let i=0;i<L.length;i++){ const e = L[i], dx = e.x-x, dy = e.y-y, q = dx*dx+dy*dy; if(q < m2 && e.vivo){ m2 = q; if(q < b2*0.999) return Math.sqrt(q); } }
+        }
+      }
+    }
+    return m2 === Infinity ? 1e9 : Math.sqrt(m2);
+  }
   /* os três mais perto, sem ordenar a lista inteira: inserção direta
      em três vagas (a ordenação de cem candidatos por disco era o item
      mais caro da simulação) */
@@ -50714,10 +50789,10 @@ TO.diaJogo.combate = (function(){
       const base = c*GRADE_K;
       for(let r=r0;r<=r1;r++){
         const l = g && g.get(base+r);
-        if(!l) continue;
-        for(const lado in l.porLado){
-          if(lado === meuLado) continue;
-          const lista = l.porLado[lado];
+        if(!l || !l.length) continue;
+        for(let k=0;k<l.nomes.length;k++){
+          if(l.nomes[k] === meuLado) continue;
+          const lista = l.listas[k];
           for(let i=0;i<lista.length;i++){
             const o = lista[i];
             const dx=o.x-x, dy=o.y-y, q=dx*dx+dy*dy;
@@ -51729,12 +51804,8 @@ TO.diaJogo.combate = (function(){
            era um par de milhões de distâncias por segundo; a 300 px
            ou menos a grade responde, e mais longe que isso "longe" já
            serve pras três réguas que usam esta conta */
-        const maisPerto = (x)=>{ let m=1e9;
-          const perto = porPerto(J, x.x, x.y, 300);
-          for(let i=0;i<perto.length;i++){ const e=perto[i]; if(e.lado===d.lado || !e.vivo) continue;
-            const q=U.dist(x.x,x.y,e.x,e.y); if(q<m) m=q; }
-          return m; };
-        const brigando = vivos.filter(x=>maisPerto(x) < 200);
+        const maisPerto = x => rivalMaisPerto(J, x.x, x.y, d.lado, 300, 0);
+        const brigando = vivos.filter(x=>rivalMaisPerto(J, x.x, x.y, d.lado, 300, 200) < 200);
         const meus = brigando.length ? brigando : vivos;
         let tx, ty;
         if(meus.length){
@@ -53636,9 +53707,10 @@ TO.diaJogo.combate = (function(){
       if(recuando(J, a.lado)) continue;
 
       const bate = agressivo(J,a);
-      if(bate || a.entrando || (J.furtiva && !J.acordou && a.lado==='visitante')) for(const g of J.grades){
+      if(bate || a.entrando || (J.furtiva && !J.acordou && a.lado==='visitante')) for(const g of A.modulosPerto(J.grades, a.x, a.y)){
+        const al=a.r+g.meia+4, gx=g.x-a.x; if(gx>al || gx<-al) continue;
         if(g.hp<=0 || g.tipo==='fila') continue;   // fila não quebra
-        if(U.dist(g.x,g.y,a.x,a.y)>a.r+g.meia+4) continue;
+        if(U.dist(g.x,g.y,a.x,a.y)>al) continue;
         g.hp-=a.forca*P.dano*dt*1.6;
         g.tremor=Math.min(5,g.tremor+0.5); a.hostil=3.5;
         /* a porta da sede que não cede na mão: quem tem bomba manda uma
@@ -56373,6 +56445,30 @@ TO.diaJogo.festas = (function(){
     return id && m[id] ? imagem(`img/escudos/clube-${id}.png`) : null;
   }
 
+  /* O ROTEIRO DA ENTRADA (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): cada festa no seu tempo, uma depois da
+     outra, pra nenhuma tapar a outra — o mosaico, o bandeirão, e no fim a fumaça e os fogos. Em segundos do relógio da festa; `dura` é quando
+     a bola pode rolar (main.js espera). Trapos e papel não têm fila: os trapos ficam o jogo inteiro, o papel chove na entrada */
+  function roteiro(lista){
+    const tem = id => (lista || []).includes(id), J = {trapos: tem('trapos') ? [0, Infinity] : null, mosaico:null, mosaico3d:null, bandeirao:null};
+    let t = 0.8;
+    /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
+       mosaico 3D os membros sempre vão ter mosaico de papel na mão,
+       com papel picado durante a festa também"). É só a cena: o
+       bônus no placar continua sendo o do que foi comprado. */
+    if(tem('mosaico') || tem('mosaico3d')){ J.mosaico = [1, 7.6]; t = 7.8; }
+    if(tem('mosaico3d')){ J.mosaico3d = [0.5, 8.4]; t = 8.6; }
+    if(tem('bandeirao')){ J.bandeirao = [t, t + 7.2]; t += 7.4; }
+    const fumaca = tem('fumaca') ? t : null, fogos = tem('fogos') ? t + 0.4 : null;
+    const dura = fogos != null ? fogos + 10.6 : fumaca != null ? fumaca + 8 : t > 1 ? t + 0.3 : tem('papel') || tem('trapos') ? 6 : 0;
+    return {janelas:J, fumaca, fogos, dura};
+  }
+  /* pulou a entrada: o que está no alto desce, e o que faltava não sobe mais (`t`: o relógio da festa em quem desenha) */
+  function pular(J, t){
+    const F = J && J.festa; if(!F) return;
+    for(const k of ['mosaico', 'mosaico3d', 'bandeirao']){ const q = F.janelas[k]; if(q){ if(q[0] > t) q[0] = q[1] = -9; else q[1] = Math.min(q[1], t + 1); } }
+    F.pulou = true;
+  }
+
   /* ---------- o estado da festa, pendurado no J da cena ---------- */
   function iniciar(J, opc){
     if(!J) return null;
@@ -56385,11 +56481,13 @@ TO.diaJogo.festas = (function(){
     const tem = id => lista.includes(id);
     /* o roteiro: mosaico e mosaico 3D juntos na entrada (é assim nas
        fotos do dono — o 3D em pé e o listrado embaixo), o bandeirão
-       depois, papel na entrada e a cada gol, trapos o jogo inteiro */
+       depois, papel na entrada e a cada gol, trapos o jogo inteiro.
+       `depois`: a cena que volta com a bola rolando (acabou a briga) não
+       repete a entrada; ficam os trapos e o papel do gol */
+    const R = roteiro(lista); if(opc.depois){ R.janelas.mosaico = R.janelas.mosaico3d = R.janelas.bandeirao = null; R.fumaca = R.fogos = null; }
     /* O RELÓGIO É DA FESTA, em tempo real: o `J.t` da cena anda no
        passo da simulação, que trava o dt e para com o jogo pausado —
        a festa da arquibancada não espera a máquina */
-    const fimMosaico = tem('mosaico') || tem('mosaico3d') ? 10 : 0;
     const F = {
       relogio:0, ultimo:null, lista, paleta, torcida:o, clubeId:opc.clubeId || o.clubeId,
       nome: String(o.nome || '').toUpperCase(), sigla: TO.mundo.siglaTorcida ? TO.mundo.siglaTorcida(o) : '',
@@ -56401,23 +56499,14 @@ TO.diaJogo.festas = (function(){
       modoMosaico: ['escudo', 'cores', 'frase'][opc.semente != null ? Math.abs(opc.semente) % 3 : Math.floor(Math.random() * 3)],
       qualFrase: opc.semente != null ? Math.floor(Math.abs(opc.semente) / 6) : Math.floor(Math.random() * 12),
       oriListras: (opc.semente != null ? Math.floor(Math.abs(opc.semente) / 2) % 2 : (Math.random() < .5 ? 0 : 1)) === 0 ? 'vertical' : 'horizontal',
-      janelas:{
-        trapos:    tem('trapos')    ? [0, Infinity] : null,
-        /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
-           mosaico 3D os membros sempre vão ter mosaico de papel na mão,
-           com papel picado durante a festa também"). É só a cena: o
-           bônus no placar continua sendo o do que foi comprado. */
-        mosaico:   tem('mosaico') || tem('mosaico3d') ? [1, 10] : null,
-        mosaico3d: tem('mosaico3d') ? [0.5, 11.5] : null,
-        bandeirao: tem('bandeirao') ? [fimMosaico ? fimMosaico + 0.8 : 1, (fimMosaico ? fimMosaico + 0.8 : 1) + 9] : null
-      },
+      janelas:R.janelas, roteiro:R, depois:!!opc.depois,
       papel: []
     };
     J.festa = F;
     F.temPapel = tem('papel') || tem('mosaico3d');
-    if(F.temPapel) chuva(J, 0.2);
+    if(F.temPapel && !opc.depois) chuva(J, 0.2);
     /* no 3D, uma segunda chuva quando a arte termina de subir */
-    if(tem('mosaico3d')) chuva(J, 4.2);
+    if(tem('mosaico3d') && !opc.depois) chuva(J, 4.2);
     /* a bandeira da torcida, pro bandeirão (canvas pronto do patrimônio) */
     if(tem('bandeirao') && TO.patrimonio && TO.patrimonio.imagemDaFaixaObj)
       F.bandeira = TO.patrimonio.imagemDaFaixaObj(o, 'bandeira');
@@ -57914,7 +58003,7 @@ TO.diaJogo.festas = (function(){
     papel3(F, S, t, passo);
   }
 
-  return {iniciar, gol, desenhar, emCena, atualizar3d,
+  return {iniciar, gol, roteiro, pular, desenhar, emCena, atualizar3d,
           /* pra quem testa o traçado */ _linhasDosTrapos: linhasDosTrapos, _setor: setor};
 })();
 
@@ -68557,9 +68646,32 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   }
   function alternarPausaPartida(m){
     const d = m && m.dados;
-    if(!d || !d.iniciada || m.respondido) return;
+    if(!d || !d.iniciada || m.respondido || d.entrada) return;
     pontoDeControle(d);
     d.pausada = !d.pausada;
+  }
+  /* A ENTRADA DOS TIMES (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): a partida nasce pausada em 0', os times
+     entram, a torcida faz a festa que comprou (o roteiro: festas_cena.js) e só então a bola rola. O 1×, 2× e 4× não encurtam a festa.
+     O relógio é o de quem desenha: com o estádio ainda abrindo ele não anda, e ninguém perde o mosaico. Sem cena na tela, ou se ela
+     travar, a bola rola assim mesmo. Só a cena espera: o placar, a moral e o dinheiro já saíram da conta de sempre */
+  const ENTRADA_CURTA = 6;      // sem festa nenhuma: os times entram e saúdam
+  const duraDaEntrada = (d, em3d) => { const F = TO.diaJogo.festas, r = F && F.roteiro ? F.roteiro(d.festas || []) : null; return Math.max(em3d ? ENTRADA_CURTA : 0, r ? r.dura : 0); };
+  function encerrarEntrada(d, pulou){
+    if(!d || !d.entrada) return;
+    const J = TO.diaJogo.J, seg = segundosDaEntrada(d);
+    if(pulou && J && J.assistir && TO.diaJogo.festas.pular) TO.diaJogo.festas.pular(J, seg || 0);
+    d.entrada = null; d.pausada = false; d.t0 = Date.now();
+    if(J) J.entrada = null;
+  }
+  function segundosDaEntrada(d){
+    const P = TO.diaJogo.ponte, R = palcoEmbutido && P && P.tres && P.renderizador;
+    if(R && R.entrada) return R.entrada();
+    const F = TO.diaJogo.J && TO.diaJogo.J.festa;
+    return palcoEmbutido && F ? F.relogio || 0 : (Date.now() - d.entrada.de) / 1000;
+  }
+  function andarEntrada(d){
+    const P = TO.diaJogo.ponte, em3d = !!(palcoEmbutido && P && P.tres && P.renderizador && P.renderizador.entrada), parede = (Date.now() - d.entrada.de) / 1000, s = segundosDaEntrada(d);
+    if((!palcoEmbutido && parede > 1.5) || (s == null && parede > 25) || parede > 90 || (s != null && s >= duraDaEntrada(d, em3d))) encerrarEntrada(d);
   }
   function alternarVelPartida(m){
     const d = m && m.dados;
@@ -68583,7 +68695,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   }
   function invadirNoEstadio(via){
     const e = E(), m = e && partidaAoVivo(e), d = m && m.dados;
-    if(!d || document.body.classList.contains('em-cena')) return false;
+    if(!d || d.entrada || document.body.classList.contains('em-cena')) return false;
     if(!d.clima) d.clima = {nivel:0, min:0};
     if(d.clima.aberto || d.clima.brigou) return false;
     d.clima.aberto = true;
@@ -68719,7 +68831,10 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       if((d.festas || []).length && TO.diaJogo.festas)
         TO.diaJogo.festas.iniciar(TO.diaJogo.J, {festas:d.festas,
           torcida:TO.mundo.torcida(e.torcida.id) || e.torcida, clubeId:e.torcida.clubeId,
-          semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+          depois:!d.entrada, semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+      /* os times em campo (jogadores3d.js), e se esta cena ainda é a da entrada */
+      const P3 = TO.diaJogo.ponte, J3 = TO.diaJogo.J;
+      if(J3){ J3.timesDoJogo = {casa:d.casaId, fora:d.foraId, somosCasa:!!d.somosCasa}; J3.velDoJogo = d.vel; J3.entrada = d.entrada ? {dura:duraDaEntrada(d, !!(P3.tres && P3.renderizador && P3.renderizador.entrada))} : null; }
     }catch(err){ console.warn('arquibancada: ' + (err && err.message)); pararArquibancada(); return false; }
     return true;
   }
@@ -68802,6 +68917,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       title:_t('Pausar/seguir (espaço)')});
     const btVel = el('button',{class:'partida-bt partida-vel',
       title:_t('Velocidade da partida')});
+    const btPular = el('button',{class:'tv-pular', texto:_t('Pular a entrada'), title:_t('A bola rola agora')});
+    btPular.onclick = ()=>{ encerrarEntrada(d, true); pintarBotoes(); };
     const trilho = el('div',{class:'partida-trilho'});
     const fill = el('i',{class:'partida-fill'});
     const meio = el('b',{class:'partida-meio'});
@@ -68834,7 +68951,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       caixa.classList.add('est-vivo');
       cenaEl = el('div',{class:'est-cena'});
       tv = placarDeTV(d);
-      tv.pe.append(btPausa, btVel);
+      tv.pe.append(btPausa, btVel, btPular);
       cenaEl.appendChild(tv.el);
       const pe = el('div',{class:'est-pe'});
       const lt = el('div',{class:'est-tensao'});
@@ -68910,6 +69027,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const pintarBotoes = ()=>{
       btPausa.textContent = d.pausada ? '▶' : '❚❚';
       btVel.textContent = `${d.vel||4}×`;
+      btPausa.hidden = btVel.hidden = !!d.entrada; btPular.hidden = !d.entrada;
+      if(TO.diaJogo.J && TO.diaJogo.J.timesDoJogo) TO.diaJogo.J.velDoJogo = d.vel;
     };
     btPausa.onclick = ()=>{ alternarPausaPartida(m); pintarBotoes(); };
     btVel.onclick   = ()=>{ alternarVelPartida(m);   pintarBotoes(); };
@@ -68925,6 +69044,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
 
     const tm = setInterval(()=>{
       if(!caixa.isConnected){ clearInterval(tm); return; }
+      if(d.entrada) andarEntrada(d);
       const min = minutoDaPartida(d);
       /* OS PÊNALTIS SÃO PARTE DO JOGO (régua do dono, 21/08/2026):
          empatou no mata-mata, a disputa sai aqui mesmo, cobrança a
@@ -68937,7 +69057,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       pintarBotoes();       /* o espaço muda o estado por fora do botão */
       fill.style.width = (min/90*100)+'%';
       rotMin.textContent = `${min}'`;
-      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : `${min}'`, min >= 90 && !naSerie);
+      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : d.entrada ? _t('JÁ JÁ') : `${min}'`, min >= 90 && !naSerie);
       /* revela os gols que a barra já alcançou */
       const vistos = (d.gols||[]).filter(g=>g.min <= min);
       /* conta só as linhas de gol: as da tensão moram na mesma lista */
@@ -70071,7 +70191,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const D3 = TO.jogo3d && TO.jogo3d.dia;
     if(m.dados.minAcum === undefined){
       m.dados.minAcum = 0; m.dados.t0 = Date.now();
-      m.dados.vel = m.dados.vel || 4; m.dados.pausada = false;
+      m.dados.vel = m.dados.vel || 4; m.dados.pausada = true;
+      m.dados.entrada = {de:Date.now()};      // (os times entram e a torcida faz a festa antes do apito: `andarEntrada`)
     }
     /* SEM A CIDADE DO JOGO O PLACAR DE TV ANDA SOZINHO (o dono, 29/09/2026,
        sobre os pênaltis que não se viam): o jogo de campo neutro, o de fora do
@@ -70095,7 +70216,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     }, {estadio:true});
     caixa.classList.add('itn-partida-caixa');
     vaga.appendChild(caixa);
-    if(!montarArquibancada(m, caixa._cena)) caixa._cena.classList.add('sem-cena');
+    if(!montarArquibancada(m, caixa._cena)){ caixa._cena.classList.add('sem-cena'); encerrarEntrada(m.dados); }
     /* O AVISO DA TRAVA SAIU (dono, 12/09/2026): "os arredores só abrem
        no apito final" dizia o óbvio — a linha do itinerário já está
        parada e o placar está rodando na frente do jogador. */

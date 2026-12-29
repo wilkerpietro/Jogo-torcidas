@@ -230,6 +230,11 @@
 .tv-pe button{font:700 10px var(--mono); background:rgba(13,15,20,.85); color:#e8e6df;
   border:1px solid #3a3a3a; padding:3px 8px; cursor:pointer}
 .tv-pe button:hover{border-color:var(--ouro)}
+/* pular a entrada dos times (29/12/2026): a caixa e a letra da HUD por cima da cena (cenas.css), com a altura do dedo no celular */
+.tv-pe button.tv-pular{font:700 15px/1 var(--titulo); letter-spacing:.04em; min-height:38px; padding:0 16px; margin-top:4px; color:#f3f1ea;
+  background:rgba(17,17,17,.78); border:1.5px solid rgba(233,233,233,.62); border-radius:999px}
+.tv-pe button[hidden]{display:none}
+@media (pointer:coarse){.tv-pe button.tv-pular{min-height:44px; padding:0 20px}}
 .est-pe{padding:10px 12px; display:flex; flex-direction:column; gap:8px; line-height:1.3}
 .est-tensao{display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:10px; align-items:center}
 .est-tensao .rot{font:700 10px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--apagado)}

@@ -43,7 +43,8 @@ function montar() {
   return {
     [JS]: CAB_JS + scripts.map(f => marca(f) + ler(f).trimEnd() + '\n\n;\n\n').join(''),
     [CASCA]: CAB_CASCA + 'export const CASCA = ' + JSON.stringify(corpo) + ';\n',
-    [CSS]: folhas.map(f => marca(f) + ler(f).trimEnd() + '\n').join(''),
+    /* (o caminho dentro do css é a partir da pasta dele: montado em cenario3d/css/, a fonte dava 404 e a frase do mosaico saía noutra letra) */
+    [CSS]: folhas.map(f => marca(f) + ler(f).trimEnd().replace(/url\((?!['"]?(?:data:|https?:|\/|#))(['"]?)([^)'"]+)\1\)/g, (x, q, u) => `url(${q}${path.posix.relative(path.posix.dirname(CSS), path.posix.join(path.posix.dirname(f), u))}${q})`) + '\n').join(''),
   };
 }
 
