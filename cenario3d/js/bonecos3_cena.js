@@ -1115,6 +1115,8 @@ let escalaDoTabuleiro = () => 1;
   }
   const roupaDe = (f, pm) => !roupas() ? null : pm ? roupas().vestirPM(f) : roupas().vestir(f);
   const geomJuntasLonge = new Map();
+  /* (quem é usado de novo vai pro fim da fila: por ordem de chegada, a primeira a sair era a do presidente, o mais antigo, em uso — 29/12/2026) */
+  const guardada = (cache, chave) => { const g = cache.get(chave); if(g){ cache.delete(chave); cache.set(chave, g); } return g; };
   const guardar = (cache, chave, geo) => {
     cache.set(chave, geo);
     if(cache.size > 400){ const k0 = cache.keys().next().value; cache.get(k0).dispose(); cache.delete(k0); }
@@ -1131,7 +1133,7 @@ let escalaDoTabuleiro = () => 1;
   function juntarPecas(modelo, chave, org, cores, tat){
     const {base, pecas} = pecasDe(modelo);
     if(!base) return null;
-    let geo = geomJuntas.get(chave);
+    let geo = guardada(geomJuntas, chave);
     if(!geo){ geo = geometriaJunta(base, pecas, org, cores, tat); guardar(geomJuntas, chave, geo); }
     const junto = new THREE.SkinnedMesh(geo, org ? roupas().material : materialJunto());
     junto.name = 'junto';
@@ -1370,7 +1372,7 @@ let escalaDoTabuleiro = () => 1;
   function geometriaDeLonge(nv){
     if(nv.longe !== undefined) return nv.longe;
     if(!modeloLonge || !nv.chave) return null;          // ainda não chegou: fica o de perto, e tenta de novo
-    let geo = geomJuntasLonge.get(nv.chave);
+    let geo = guardada(geomJuntasLonge, nv.chave);
     if(!geo){
       try{
         const m = SkeletonUtils.clone(modeloLonge);
@@ -2692,23 +2694,30 @@ let escalaDoTabuleiro = () => 1;
   }
   /* A PROVA DE VIDA: uma pergunta à placa por quadro (`ANY_SAMPLES_PASSED`, quase de graça), só no corpo do presidente. Vinte respostas
      seguidas de "não pintei nada" com ele dentro da tela e o boneco é refeito do zero, com a malha e o material mandados de novo pra placa.
-     Atrás de um prédio a resposta também é não: por isso refaz no máximo duas vezes seguidas, e depois espera 20 s. */
-  const prova = {fg:null, q:null, gl:null, aberta:false, feita:false, nao:0, refeitas:0, espera:0};
+     Atrás de um prédio a resposta também é não, e ele era refeito à toa, duas vezes a cada 20 s. Então, antes de refazer, uma pergunta a mais (`sonda`):
+     o corpo desenhado sem olhar quem está na frente e sem pintar nada na tela. Se aí ele conta ponto, está só tapado. */
+  const prova = {fg:null, q:null, gl:null, aberta:false, feita:false, nao:0, refeitas:0, espera:0, sonda:0, tapado:0, refeito:0, semResposta:0};      // (`sonda`: 1 pedida, 2 respondida)
+  function sondar(junto, liga){ for(const m of [].concat(junto.material)){ m.depthFunc = liga ? THREE.AlwaysDepth : THREE.LessEqualDepth; m.colorWrite = m.depthWrite = !liga; } }
   function provaDeVida(fg, d){
     const c = fg.corpo, junto = c.junto; if(!junto) return;
-    if(prova.fg !== fg){ prova.fg = fg; prova.nao = 0; }
+    if(prova.fg !== fg){ prova.fg = fg; prova.nao = 0; prova.sonda = 0; }
     if(!junto._prova){
       junto._prova = true;
       junto.onBeforeRender = R => { const gl = R.getContext(); if(!gl.beginQuery || prova.feita || prova.aberta || prova.fg !== fg) return; if(prova.gl !== gl){ prova.gl = gl; prova.q = gl.createQuery(); } gl.beginQuery(gl.ANY_SAMPLES_PASSED, prova.q); prova.aberta = true; };
-      junto.onAfterRender = R => { if(!prova.aberta) return; const gl = R.getContext(); gl.endQuery(gl.ANY_SAMPLES_PASSED); prova.aberta = false; prova.feita = true; };
+      junto.onAfterRender = R => { if(!prova.aberta) return; const gl = R.getContext(); gl.endQuery(gl.ANY_SAMPLES_PASSED); prova.aberta = false; prova.feita = true; if(prova.sonda === 1){ prova.sonda = 2; sondar(junto, false); } };
     }
     if(!prova.feita || !prova.gl || prova.gl.isContextLost()){ if(prova.gl && prova.gl.isContextLost()){ prova.gl = null; prova.feita = prova.aberta = false; } return; }
-    if(!prova.gl.getQueryParameter(prova.q, prova.gl.QUERY_RESULT_AVAILABLE)) return;
+    /* (o contexto que caiu e voltou deixa a pergunta inválida: sem resposta há muito tempo, faz outra) */
+    if(!prova.gl.getQueryParameter(prova.q, prova.gl.QUERY_RESULT_AVAILABLE)){ if(++prova.semResposta > 240){ prova.gl = null; prova.feita = false; prova.sonda = prova.semResposta = 0; } return; }
+    prova.semResposta = 0;
     const pintou = !!prova.gl.getQueryParameter(prova.q, prova.gl.QUERY_RESULT); prova.feita = false;
-    if(pintou){ prova.nao = prova.refeitas = 0; return; }
+    const sonda = prova.sonda === 2; if(sonda) prova.sonda = 0;
+    if(pintou){ prova.nao = 0; if(sonda) prova.tapado++; else prova.refeitas = 0; return; }
     if(!camNivel || !d.vivo || c.opac < 1) { prova.nao = 0; return; }
     _pa.copy(c.raiz.position); _pa.y += 12; _pa.project(camNivel); if(Math.abs(_pa.x) > 0.9 || Math.abs(_pa.y) > 0.9 || _pa.z > 1){ prova.nao = 0; return; }
     if(++prova.nao < 20 || performance.now() < prova.espera) return;
+    if(!sonda){ prova.sonda = 1; sondar(junto, true); return; }
+    prova.refeito++;
     prova.nao = 0; prova.espera = performance.now() + (++prova.refeitas >= 2 ? 20000 : 1500); if(prova.refeitas >= 2) prova.refeitas = 0;
     console.warn('o corpo do presidente não pintou nenhum ponto: refeito (' + junto.geometry.attributes.position.count + ' pontos na malha, visível ' + junto.visible + ', opacidade ' + [].concat(junto.material)[0].opacity + ')');
     for(const g of new Set([junto.geometry, c.nivel && c.nivel.perto])) if(g) g.dispose();
@@ -5239,6 +5248,8 @@ void main() {`)
       },
       get comModelo(){ return !!modeloGLB; },
       get quantas(){ return figuras.size; },
+      /* (pro teste: ferramentas/testar.mjs, o presidente tapado) */
+      get _dbg(){ return {figuras, prova, geomJuntas, guardar}; },
       get conta(){ return conta; },
       get estatMalha(){ return estatMalha; },
       get niveis(){ return niveis(); }
