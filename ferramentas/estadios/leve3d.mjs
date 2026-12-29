@@ -12,7 +12,7 @@
 const PASSO = 24, CELULA = 130, BLOCO = 2, ALTOS = [2.2, 9];
 
 export function coletar(THREE, scene, ox, oz) {
-  const L = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cor = new THREE.Color(), cv = new THREE.Color(), MI = new THREE.Matrix4(), NM = new THREE.Matrix3(), uv = new THREE.Vector2();
+  const L = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cor = new THREE.Color(), cv = new THREE.Color(), MI = new THREE.Matrix4(), NM = new THREE.Matrix3(), uv = new THREE.Vector2(), w = [0, 1, 2].map(() => new THREE.Vector3()), t = [0, 0, 0];
   scene.traverse(o => {
     if (!o.isMesh) return; let doPortao = false; for (let p = o; p; p = p.parent) { if (!p.visible) return; if (p.name === 'pórticos') doPortao = true; }
     const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, I = g.index, mats = [].concat(o.material), total = I ? I.count : P.count;
@@ -26,7 +26,7 @@ export function coletar(THREE, scene, ox, oz) {
       for (let k2 = 0; k2 < (o.isInstancedMesh ? o.count : 1); k2++) {
         MI.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k2, MI); MI.premultiply(o.matrixWorld); } NM.getNormalMatrix(MI); const vira = MI.determinant() < 0;
         cor.copy(m.color || cor.set(1, 1, 1)); if (o.isInstancedMesh && o.instanceColor) { o.getColorAt(k2, cv); cor.multiply(cv); }
-        for (let i = ini; i + 2 < fim; i += 3) { const t = vira ? [q(i), q(i + 2), q(i + 1)] : [q(i), q(i + 1), q(i + 2)], w = t.map(j => new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(MI));
+        for (let i = ini; i + 2 < fim; i += 3) { t[0] = q(i); t[1] = q(vira ? i + 2 : i + 1); t[2] = q(vira ? i + 1 : i + 2); for (let j = 0; j < 3; j++) w[j].fromBufferAttribute(P, t[j]).applyMatrix4(MI);
           a.subVectors(w[1], w[0]); b.subVectors(w[2], w[0]); n.crossVectors(a, b); if (n.lengthSq() < 1e-12) continue; n.normalize();
           for (let j = 0; j < 3; j++) { G.p.push(w[j].x - ox, w[j].y + camada, w[j].z - oz); if (N) { v.fromBufferAttribute(N, t[j]).applyMatrix3(NM).normalize(); if (vira) v.negate(); if (v.dot(n) < -0.2) v.copy(n); } else v.copy(n); G.n.push(v.x, v.y, v.z);
             if (m.vertexColors && C) G.c.push(cor.r * C.getX(t[j]), cor.g * C.getY(t[j]), cor.b * C.getZ(t[j])); else G.c.push(cor.r, cor.g, cor.b);
@@ -87,9 +87,9 @@ export function fechar(grupos, anda, cols, rows, cel, cena) {
   for (let i = 0; i < fila.length; i++) viz(fila[i], (q, quina) => { if (!quina && !chega[q] && folga(q)) { chega[q] = 1; fila.push(q); } });
   const perto = e => { const [x, y] = de(e); for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (chega[(y + dy) * cols + x + dx]) return true; return false; };
   /* (o portão marcado pra dentro da fachada: abre um corredor até a rua pelo chão da cena de cima, furando o menos de parede que der) */
-  for (const e of cena.entradas) { if (perto(e)) continue; const [x, y] = de(e), k0 = y * cols + x, custo = new Map([[k0, 0]]), pai = new Map(), nv = [[k0]]; let fim = -1;
-    for (let d = 0; d < 60 && fim < 0; d++) for (let i = 0; i < (nv[d] || []).length && fim < 0; i++) { const k = nv[d][i]; if (custo.get(k) < d) continue; if (chega[k]) { fim = k; break; } viz(k, (q, quina) => { if (quina || (!anda[q] && !muro[q])) return; const c = d + (novo[q] ? 0 : 1); if (custo.has(q) && custo.get(q) <= c) return; custo.set(q, c); pai.set(q, k); (nv[c] = nv[c] || []).push(q); }); }
-    const larga = []; for (let k = fim; k >= 0 && k != null; k = pai.get(k)) { const cx = k % cols, cy = (k / cols) | 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const q = (cy + dy) * cols + cx + dx; if (dx * dx + dy * dy <= 36 && cx + dx >= 0 && cx + dx < cols && cy + dy >= 0 && cy + dy < rows && (anda[q] || (!dx && !dy))) { novo[q] = 1; larga.push(q); } } }
+  for (const e of cena.entradas) { if (perto(e)) continue; const [x, y] = de(e); let k0 = y * cols + x, d0 = 1e9; for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const q = (y + dy) * cols + x + dx, d = dx * dx + dy * dy; if (d < d0 && x + dx >= 0 && x + dx < cols && anda[q]) { d0 = d; k0 = q; } } const custo = new Map([[k0, 0]]), pai = new Map(), nv = [[k0]]; let fim = -1;
+    for (let d = 0; d < 900 && fim < 0; d++) for (let i = 0; i < (nv[d] || []).length && fim < 0; i++) { const k = nv[d][i]; if (custo.get(k) < d) continue; if (chega[k]) { fim = k; break; } viz(k, (q, quina) => { if (quina || (!anda[q] && !muro[q])) return; const c = d + (novo[q] ? 1 : anda[q] ? 4 : 40); if (custo.has(q) && custo.get(q) <= c) return; custo.set(q, c); pai.set(q, k); (nv[c] = nv[c] || []).push(q); }); }
+    const larga = []; for (let k = fim; k >= 0 && k != null; k = pai.get(k)) { const cx = k % cols, cy = (k / cols) | 0, fura = !anda[k]; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const q = (cy + dy) * cols + cx + dx; if (dx * dx + dy * dy <= 36 && cx + dx >= 0 && cx + dx < cols && cy + dy >= 0 && cy + dy < rows && (anda[q] || (!dx && !dy) || (fura && muro[q] && dx * dx + dy * dy <= 12))) { novo[q] = 1; larga.push(q); } } }
     const mais = fim >= 0 ? [fim] : []; for (let i = 0; i < mais.length; i++) viz(mais[i], (q, quina) => { if (!quina && !chega[q] && folga(q)) { chega[q] = 1; mais.push(q); } }); }
   const falta = cena.entradas.filter(e => !perto(e)).map(e => e.id); for (let k = 0; k < chega.length; k++) if (chega[k] === 1) viz(k, q => { if (novo[q] && !chega[q]) chega[q] = 2; });
   for (let k = 0; k < chega.length; k++) if (chega[k]) chega[k] = 1; let n0 = 0, n1 = 0; for (let k = 0; k < anda.length; k++) { n0 += anda[k]; n1 += chega[k]; }
