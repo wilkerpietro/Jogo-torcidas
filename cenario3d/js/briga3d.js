@@ -1084,6 +1084,15 @@ void main() {
     const dono = corDoDono(J());
     if (D && D === cenaFeita && cenario && cenario.temTinta && dono && (cenario.corDe !== dono[0] + dono[1] || cenario.dono !== donoDoLugar || cenario.escrito !== escritoNoLugar)) cenaFeita = null;
     if (!D || D === cenaFeita) return;
+    /* A BRIGA NA ARQUIBANCADA (29/12/2026): o cenário é o estádio do jogo assistido, que o estadio3d.js entrega pronto */
+    const E3 = TO.jogo3d && TO.jogo3d.estadio3d;
+    if (E3 && /^estadio-/.test(D.id || '') && !D.blender && E3.temEstadio && E3.temEstadio(D.id)) {
+      if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
+      cenaFeita = D; clima(J());
+      E3.cenarioDaBriga(D, J()).then(c => { if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
+        .catch(e => console.error('briga 3D, o estádio:', e));
+      return;
+    }
     const F = D.blender && !semBlender.has(D.blender) && CENAS[D.blender];
     if (F) {
       if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
@@ -1268,17 +1277,17 @@ void main() {
         const meia = Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
         distBonde = Math.min(27 * M, Math.max((bondeAtras - recuo + 4.4 * M) / 0.56, (bondeLado + 0.8 * M) / meia + (bondeAtras - recuo) * 0.5));
       }
-      if (!orb.pronta) { orb.az = rumoInicial(j, l); orb.alvo.set(l.x, V.mira, l.y); orb.pronta = true; }
+      if (!orb.pronta) { orb.az = rumoInicial(j, l); if (cenario && cenario.doCampo) { const q = cenario.doCampo(l); if (q != null) orb.az = q; } orb.alvo.set(l.x, V.mira + chaoSob(l.x, l.y), l.y); orb.pronta = true; }
       const k = 1 - Math.exp(-dt * 7);
       const ax = l.x + Math.sin(orb.az) * recuo, az0 = l.y + Math.cos(orb.az) * recuo;
       orb.alvo.x += (ax - orb.alvo.x) * k; orb.alvo.z += (az0 - orb.alvo.z) * k;
-      orb.alvo.y += (V.mira + (l.alt || 0) - orb.alvo.y) * k;
+      orb.alvo.y += (V.mira + (l.alt || 0) + chaoSob(l.x, l.y) - orb.alvo.y) * k;
       /* andando pra frente, a câmera volta pra trás dele, devagar (o arrasto manda por 1,5 s) */
       const vx = l.vx || 0, vy = l.vy || 0, vel = Math.hypot(vx, vy);
       if (modo === 'perto' && vel > 12 && performance.now() / 1000 - orb.mexeuEm > 1.5) {
         const az = Math.atan2(-vx, -vy);
         let d = az - orb.az; d = Math.atan2(Math.sin(d), Math.cos(d));
-        if (Math.abs(d) < 1.2) orb.az += d * Math.min(1, dt * 0.9);
+        if (Math.abs(d) < 1.2 && !(cenario && cenario.estadio)) orb.az += d * Math.min(1, dt * 0.9);
       }
     }
     /* o tremor (chute forte, bomba, queda do líder) */
@@ -1311,6 +1320,7 @@ void main() {
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
     const dr = orb.distReal;
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
+    if (cenario && cenario.estadio) cam.position.y = Math.max(cam.position.y, chaoSob(cam.position.x, cam.position.z) + 1.6 * M);
     espreitar(j, l, dt, nova);
     _v.copy(orb.alvo); _v.x += sx * 0.5; _v.z += sz * 0.5;
     if (espreita) { cam.position.lerp(espPos, espreita); _v.lerp(espAlvo, espreita); }
@@ -1334,6 +1344,8 @@ void main() {
   const _p = new THREE.Vector3();
   /* o ponto do mundo no palco: em px do canvas do palco (os rótulos vão
      dentro dele, na mesma camada — fora, a tela cheia da cena os cobria) */
+  /* (só na arquibancada: a altura do degrau embaixo de um ponto; a rua é plana) */
+  function chaoSob(x, z) { return cenario && cenario.estadio ? cenario.pisoEm(x, z) : 0; }
   function naTela(x, y, z) {
     _p.set(x, y, z).project(cam);
     return { x: tela.offsetLeft + (_p.x + 1) / 2 * tela.offsetWidth, y: tela.offsetTop + (1 - _p.y) / 2 * tela.offsetHeight, frente: _p.z < 1 && _p.z > -1 };
@@ -1343,7 +1355,7 @@ void main() {
     const l = lider(j);
     if (!rotulo) return;
     if (!l || !l.lider || quemFicou(j, l) !== l) { rotulo.hidden = true; return; }
-    const a = naTela(l.x, (l.alt || 0) + 2.15 * M, l.y);
+    const a = naTela(l.x, (l.alt || 0) + chaoSob(l.x, l.y) + 2.15 * M, l.y);
     if (!a.frente) { rotulo.hidden = true; return; }
     rotulo.hidden = false;
     rotulo.style.left = Math.round(a.x) + 'px'; rotulo.style.top = Math.round(a.y) + 'px';
@@ -1564,6 +1576,7 @@ void main() {
       if (!r.width || !r.height) return null;
       _n.set((sx - r.left) / r.width * 2 - 1, -((sy - r.top) / r.height * 2 - 1));
       ray.setFromCamera(_n, cam);
+      plano.constant = -chaoSob(orb.alvo.x, orb.alvo.z);      // (na arquibancada o dedo aponta pro degrau de quem a câmera segue)
       if (!ray.ray.intersectPlane(plano, _hit)) return null;
       return { x: _hit.x, y: _hit.z };
     },
@@ -1668,6 +1681,8 @@ TO.jogo3d.palcoDe = (local, config) => {
     try { palco.pedirCenario(TO.dados.cenas[id].blender); } catch (e) { console.error(e); }
     return { renderizador: palco, local: id, falhou() { console.warn('a reunião em 3D não montou: a cena de cima'); } };
   }
+  /* (dentro do estádio: a arquibancada em 3D, estadio3d.js) */
+  { const E3 = TO.jogo3d.estadio3d; if (/^estadio-/.test(id) && !(config && config.assistir) && E3 && E3.temEstadio && E3.temEstadio(id)) return { renderizador: palco, local: id, falhou() { console.warn('a briga na arquibancada em 3D não montou: a cena de cima'); } }; }
   if (!CENAS_3D.test(id) && !CENAS[id] && !VARIANTES[id]) return null;
   /* (o ataque à SEDE vem como 'bar': a cena é a da sede, com o prédio do mapa 3D) */
   if (id === 'bar' && config && config.alvoTipo === 'sede') id = 'sede';

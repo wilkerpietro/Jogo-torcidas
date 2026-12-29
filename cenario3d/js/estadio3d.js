@@ -18,7 +18,7 @@ import { pirotecniaDoJogo } from './pirotecnia3d.js?v=85cb130026';
 import { criarFestas } from './festas_dentro3d.js?v=85cb130026';
 import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=85cb130026';
 import { criarGente } from './gente3d.js?v=85cb130026';
-import { PROC } from './briga3d.js?v=85cb130026';
+import { PROC, deProcessador } from './briga3d.js?v=85cb130026';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
@@ -96,7 +96,7 @@ async function montarEstadio(base, esc, renderer) {
 }
 
 /* ---------- o público: tronco, cabeça e, em um terço, os braços pro alto ---------- */
-function fazerPublico(E, j, D, esc, cores, foraDe) {
+function fazerPublico(E, j, D, esc, cores, foraDe, teto = 0) {
   const n0 = E.lugares.length / 4, L = []; /* cada ponto do alambrado com torcida visitante puxa a cor dela em volta */
   const dos = j.discos.filter(d => !d.sumiu), ocup = new Map(), vis = dos.filter(d => d.lado !== cores.casa), vc = vis.length ? [vis.reduce((s, d) => s + d.x, 0) / vis.length, vis.reduce((s, d) => s + d.y, 0) / vis.length] : null, raio = vis.length ? Math.max(90, ...vis.map(d => Math.hypot(d.x - vc[0], d.y - vc[1]))) + 25 : 0;
   for (const d of dos) { const k = (d.x / 14 | 0) + '|' + (d.y / 14 | 0); if (!ocup.has(k)) ocup.set(k, []); ocup.get(k).push(d); }
@@ -106,7 +106,7 @@ function fazerPublico(E, j, D, esc, cores, foraDe) {
     const d = vc ? Math.hypot(x - vc[0], y - vc[1]) : 1e9; if (d < raio + 60 && d > raio) continue; L.push([x, y, a, d <= raio ? 1 : 0, s]); }
   /* quem está em volta das torcidas aparece de perto: é gente de verdade (gente3d.js), com pose e pulo; o resto, a figura simples. Sem placa, só uns PULAM mexem, e os outros vão no fundo guardado */
   const pertoDe = [[cores.meio, 24], [vc, 13]].filter(q => q[0]), de = L.filter(q => pertoDe.some(([c, m]) => Math.hypot(q[0] - c[0], q[1] - c[1]) < m * esc)), dela = new Set(de.slice(0, 2600)); { const k = L.filter(q => !dela.has(q)); L.length = 0; for (const q of k) L.push(q); }
-  const pula = Math.max(1, L.length / PUBLICO), P = []; for (let k = 0; k < L.length; k += pula) P.push(L[k | 0]); const n = P.length; for (let i = n - 1; i > 0; i--) { const k = Math.floor(hash(i, 77) * (i + 1)), q = P[i]; P[i] = P[k]; P[k] = q; }   // (embaralhado: tirar gente ralea por igual)
+  const pula = Math.max(1, L.length / (teto || PUBLICO)), P = []; for (let k = 0; k < L.length; k += pula) P.push(L[k | 0]); const n = P.length; for (let i = n - 1; i > 0; i--) { const k = Math.floor(hash(i, 77) * (i + 1)), q = P[i]; P[i] = P[k]; P[k] = q; }   // (embaralhado: tirar gente ralea por igual)
   const mt = () => { const m = new THREE.MeshLambertMaterial(); m.onBeforeCompile = s => { s.uniforms.uT = tempo; s.uniforms.uF = festa; s.vertexShader = 'uniform float uT; uniform vec2 uF;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float fz = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); float forca = instanceColor.r + 1.0 > 0.0 ? uF.x : 0.0; transformed.y += pow(abs(sin(uT * (4.2 + fz * .8) + fz * 6.28)), 1.5) * forca * (.5 + fz * .5);`); }; return m; };
   const tempo = { value: 0 }, festa = { value: new THREE.Vector2(.05, 0) }, cx = (w, h, d, y, x = 0) => { const g = new THREE.BoxGeometry(d, h, w); g.translate(x, y, 0); return g; };
@@ -147,6 +147,56 @@ function fazerFaixa(E, esc, F) {
   /* (o pano vai preso na grade ou na mureta: o topo é o da parede, sem passar de 1,15 m de vão embaixo) */
   const PP = paredes(E, esc, pts, true), alt = Math.max(...PP.map(p => p.alt)), topo = Math.max(.45 * esc, Math.min(alt - h, 1.15 * esc)) + h, linha = s => { const a = Math.max(0, Math.min(n, s * n)), k = Math.min(n - 1, a | 0), f = a - k, p = PP[k], q = PP[k + 1]; return { x: p.x + (q.x - p.x) * f + p.d[0] * .3 * esc, z: p.y + (q.y - p.y) * f + p.d[1] * .3 * esc, d: p.d }; };
   const m = faixaAmarrada({ img: F.img, larg: w, alt: h, topo, linha, esc, chave: F.x + '|' + F.y }); m.versao = F.img.versao; return m;
+}
+
+/* =========================================================
+   O ESTÁDIO COMO CENÁRIO DA BRIGA (29/12/2026)
+   O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". A briga na arquibancada (o descer pra briga e a invasão) abria de cima. Quem luta, a câmera e os comandos são os do palco da briga
+   (briga3d.js); aqui ele ganha o mesmo estádio do jogo assistido, na medida do tabuleiro: o chão de cada degrau (`pisoEm`), o que tapa a câmera (`alturaEm`), as faixas penduradas e o público em volta, que abre a roda.
+   A câmera anda, então nada de fundo guardado: tudo é cortado em blocos, e só se calcula o que está na frente dela.
+   ========================================================= */
+const semSombra = o => { Object.defineProperty(o, 'castShadow', { get: () => false, set() {}, configurable: true }); return o; };
+function emBlocos(origem, lado, destino) {
+  const v = new THREE.Vector3(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), novos = []; origem.updateMatrixWorld(true);
+  origem.traverse(o => {
+    if (!o.isMesh || !o.visible) return; for (let p = o.parent; p; p = p.parent) if (!p.visible) return; const g = o.geometry;
+    if (o.isInstancedMesh) {
+      const b = new Map(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); v.setFromMatrixPosition(M); const k = Math.floor(v.x / lado) + '|' + Math.floor(v.z / lado); let l = b.get(k); if (!l) b.set(k, l = []); l.push(i); }
+      const props = Object.keys(g.attributes).filter(k => g.attributes[k].isInstancedBufferAttribute);
+      for (const l of b.values()) { let q = g; if (props.length) { q = new THREE.BufferGeometry(); q.setIndex(g.index); for (const k in g.attributes) { const a = g.attributes[k]; if (!a.isInstancedBufferAttribute) { q.setAttribute(k, a); continue; } const s = a.itemSize, c = new Float32Array(l.length * s); l.forEach((i, j) => { for (let z = 0; z < s; z++) c[j * s + z] = a.array[i * s + z]; }); q.setAttribute(k, new THREE.InstancedBufferAttribute(c, s)); } novos.push(q); }
+        const n = new THREE.InstancedMesh(q, o.material, l.length); l.forEach((i, j) => { o.getMatrixAt(i, M); n.setMatrixAt(j, M2.multiplyMatrices(o.matrixWorld, M)); if (o.instanceColor) n.setColorAt(j, _cor.fromArray(o.instanceColor.array, i * 3)); }); n.computeBoundingSphere(); n.boundingSphere.radius *= 1.1; n.name = o.name; destino.add(semSombra(n)); novos.push(n); }
+      return;
+    }
+    const p = g.attributes.position, ix = g.index, total = ix ? ix.count : p.count; if (Array.isArray(o.material) || total < 1500) { const n = new THREE.Mesh(g, o.material); n.applyMatrix4(o.matrixWorld); n.name = o.name; destino.add(semSombra(n)); return; }
+    const b = new Map(); for (let i = 0; i < total; i += 3) { const a = ix ? ix.getX(i) : i; v.fromBufferAttribute(p, a).applyMatrix4(o.matrixWorld); const k = Math.floor(v.x / lado) + '|' + Math.floor(v.z / lado); let l = b.get(k); if (!l) b.set(k, l = []); l.push(a, ix ? ix.getX(i + 1) : i + 1, ix ? ix.getX(i + 2) : i + 2); }
+    for (const l of b.values()) { const q = new THREE.BufferGeometry(), m = new Map(), lista = []; const idx = l.map(i => { let k = m.get(i); if (k == null) { k = lista.length; m.set(i, k); lista.push(i); } return k; });
+      for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, c = new a.array.constructor(lista.length * s); lista.forEach((i, j) => { for (let z = 0; z < s; z++) c[j * s + z] = a.array[i * s + z]; }); q.setAttribute(k, new THREE.BufferAttribute(c, s, a.normalized)); } q.setIndex(lista.length < 65536 ? new THREE.Uint16BufferAttribute(idx, 1) : new THREE.Uint32BufferAttribute(idx, 1)); q.computeBoundingSphere();
+      const n = new THREE.Mesh(q, o.material); n.applyMatrix4(o.matrixWorld); n.name = o.name; destino.add(semSombra(n)); novos.push(q); }
+  });
+  return novos;
+}
+const _cor = new THREE.Color();
+async function cenarioDaBriga(D, j) {
+  const id = String(D.id), LP = TO.dados.estadiosLowPoly[id] || TO.dados.estadiosLowPoly[id.split('@')[0]], esc = LP.escala, E = await palco.pegar(id), grupo = new THREE.Group(); let novos = emBlocos(E.grupo, 20 * esc, grupo);
+  /* o público do lance continua lá, mas abre a roda: ninguém a menos de 9 m de quem está no setor */
+  const E0 = TO.estado && TO.estado.E, cores = l => { const b = Object.entries(j && j.setores || {}).find(([s, q]) => q && s.startsWith(l)), o = b && (TO.mundo.torcida(b[1].nossa ? E0.torcida.id : b[1].id) || b[1]), c = o ? TO.mundo.coresDaTorcida(o) || {} : {}, q = o && TO.mundo.time && TO.mundo.time(o.clubeId); return [...((q && q.cores) || []).slice(0, 2), c.cor, c.cor2].filter(Boolean).concat(b ? [] : ['#d8d8d4']); };
+  const perto = (j ? j.discos : []).filter((d, i) => i % 3 === 0), roda = 9 * esc, celas = new Set(); for (const d of perto) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) celas.add((Math.floor(d.x / roda) + a) + '|' + (Math.floor(d.y / roda) + b));
+  const L = []; for (let i = 0; i < E.lugares.length; i += 4) if (!celas.has(Math.floor(E.lugares[i] / roda) + '|' + Math.floor(E.lugares[i + 1] / roda))) L.push(E.lugares[i], E.lugares[i + 1], E.lugares[i + 2], E.lugares[i + 3]);
+  const pub = fazerPublico({ lugares: L }, { discos: [], setores: {} }, D, esc, { casa: 'mandante', time: cores('mandante'), fora: cores('visitante') }, null, PROC ? 2600 : 0), g2 = new THREE.Group(); novos = novos.concat(emBlocos(pub.g, 11 * esc, g2)); grupo.add(g2);
+  /* (sem placa: a luz calculada no canto da malha, como nas outras cenas da briga; a do jogo assistido passa por cada lâmpada em cada ponto da tela) */
+  if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
+  /* as faixas da cena, na parede do alambrado */
+  const panos = []; for (const f of (j && j.faixas) || []) for (const q of [f, ...(f.linha || [])]) if (q.img && q.img.width && f.dir) { try { const m = fazerFaixa(E, esc, Object.assign({}, { dir: f.dir }, q)); m.dona = f; m.img = q.img; m.versao = q.img.versao; m.traverse(semSombra); panos.push(m); grupo.add(m); } catch (e) { console.warn('faixa na briga:', e); } }
+  let conta = 0; const miudos = []; for (const [g, a] of [[grupo, PROC ? 13 : 90], [g2, PROC ? 48 : 160]]) g.traverse(o => { if (o.isInstancedMesh && (g !== grupo || o.parent === grupo)) { o._ate = a * esc; o._de = g === g2 ? 21 * esc : 0; miudos.push(o); } });
+  const media = (x, y) => { let s = 0; for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) s += E.altura(x + a, y + b); return s / 5; };
+  /* (a câmera começa do lado do campo: atrás de quem está na arquibancada só tem degrau subindo e o muro dos fundos) */
+  const doCampo = l => { const F = (D.faixas || {})[l && l.spawn] || Object.values(D.faixas || {})[0]; return F && F.dir ? Math.atan2(F.dir[0], F.dir[1]) : null; };
+  return { grupo, doCampo, alturaEm: (x, y) => E.altura(x, y), pisoEm: media, postes: [], acesas: [], estadio: true,
+    ondas() {
+      /* (o que é miúdo e está longe de quem a câmera segue não se desenha: a cadeira, o corrimão e o público) */
+      const J0 = TO.diaJogo && TO.diaJogo.J; if (J0 && (++conta % 5 === 1)) { const l = J0.discos.find(d => d.lider && d.vivo) || J0.discos[0]; if (l) for (const o of miudos) { const c = o.boundingSphere.center; const q = Math.hypot(c.x - l.x, c.z - l.y); o.visible = q < o._ate && q > o._de; } }
+      for (const m of panos) { m.visible = m.dona.estado === 'exposta'; if (m.img.versao !== m.versao) { m.versao = m.img.versao; m.material.map.needsUpdate = true; } } },
+    liberar() { for (const o of novos) o.dispose(); pub.fim(); for (const m of panos) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } } };
 }
 
 /* =========================================================
@@ -280,6 +330,8 @@ function criarPalco(B) {
   const R = {
     /* monta o estádio antes da hora, com a tela de antes do jogo aberta */
     adiantar(id) { const LP = TO.dados.estadiosLowPoly[id] || TO.dados.estadiosLowPoly[String(id).split('@')[0]]; if (!LP || montado) return null; try { criarTela(); return fazerEstadio(String(id), null, LP.escala, renderer).catch(e => console.warn('estádio 3D, adiantar:', e)); } catch (e) { return null; } },
+    /* (o estádio pronto, pra quem mais precisar dele: a briga) */
+    pegar(id) { const LP = TO.dados.estadiosLowPoly[id] || TO.dados.estadiosLowPoly[String(id).split('@')[0]]; criarTela(); return fazerEstadio(String(id), null, LP.escala, renderer); },
     MODOS: [{ nome: 'campo', rot: 'do gramado, de frente pra torcida' }, { nome: 'torcida', rot: 'junto da torcida' }, { nome: 'alto', rot: 'do alto' }], get ativo() { return montado; }, id: null,
     montar(c) {
       if (!c || !c.parentElement) return false;
@@ -317,4 +369,4 @@ TJ.palcoDe = (local, config) => {
   if (palco && config && config.assistir && LP[local] && ligado()) { palco.id = String(local); return { renderizador: palco, local, falhou() { console.warn('o estádio em 3D não montou: a cena de cima'); } }; }
   return antes ? antes(local, config) : null;
 };
-TJ.estadio3d = { pronto: carregado, adiantar: id => (palco && ligado() ? palco.adiantar(id) : null), fazerEstadio, paredeEm, get palco() { return palco; } };
+TJ.estadio3d = { pronto: carregado, temEstadio: id => !!(palco && ligado() && TO.dados && TO.dados.estadiosLowPoly && TO.dados.estadiosLowPoly[id]), cenarioDaBriga, adiantar: id => (palco && ligado() ? palco.adiantar(id) : null), fazerEstadio, paredeEm, get palco() { return palco; } };
