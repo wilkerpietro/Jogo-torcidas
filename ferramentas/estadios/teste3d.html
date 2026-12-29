@@ -39,7 +39,7 @@ let palco = null, tempos = [], ult = 0, lig = 0;
 (async () => { for (;;) { const w = W(); try { if (w.TO && w.TO.tela && w.TO.mundo && w.TO.diaJogo && w.TO.diaJogo.ponte && w.TO.jogo3d && w.TO.jogo3d.briga3d) break; } catch (e) {} await new Promise(r => setTimeout(r, 300)); }
   try { await W().TO.jogo3d.briga3d.pronto; } catch (e) {} q('abrir').disabled = false; q('abrir').textContent = 'Abrir a cena';
   /* sem placa de vídeo o número não diz nada do jogo: avisa antes, e a página abre em 3D assim mesmo, que é pra isso que ela serve */
-  const J3 = W().TO.jogo3d, pl = J3.briga3d.placa ? J3.briga3d.placa() : { nome: '' }; J3.semTrava = true; q('placa').textContent = 'Placa de vídeo: ' + (pl.nome || 'o navegador não diz');
+  const J3 = W().TO.jogo3d, pl = J3.briga3d.placa ? J3.briga3d.placa() : { nome: '' }; q('placa').textContent = 'Placa de vídeo: ' + (pl.nome || 'o navegador não diz');
   if (pl.falta) { q('semplaca').hidden = false; q('placa').textContent = 'Desenhando por programa: ' + pl.nome; } })();
 q('abrir').onclick = () => { const w = W(), TO = w.TO, $ = i => w.document.getElementById(i), est = marcado('est'), n = +marcado('n'), P = TO.diaJogo.ponte, sel = TO.mundo.selecionaveis(), lp = TO.dados.estadiosLowPoly[est], casaId = lp.clubes[0], time = TO.mundo.time(casaId) || {};
   const maior = l => l.sort((a, b) => (b.membros || 0) - (a.membros || 0)), casa = maior(sel.filter(t => t.clubeId === casaId)), fora = maior(sel.filter(t => t.uf === casa[0].uf && !lp.clubes.includes(t.clubeId)))[0] || maior(sel.filter(t => t.clubeId !== casaId))[0];
