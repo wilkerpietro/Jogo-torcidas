@@ -23,8 +23,8 @@
       teclado (WASD/setas, Shift, E, Q, Z, X, V, Esc) e, no toque, o
       joystick e os botões.
    ========================================================= */
-import { criarAssalto, passoAssalto, acaoPossivel, olhosEm, alvoDaConversa, REGUA } from './assalto.js?v=f3ef1d39cc';
-import { planoDaLoja } from './lojas3d.js?v=f3ef1d39cc';
+import { criarAssalto, passoAssalto, acaoPossivel, olhosEm, alvoDaConversa, REGUA } from './assalto.js?v=b0b8c942d4';
+import { planoDaLoja } from './lojas3d.js?v=b0b8c942d4';
 
 const CEL_M = 0.25, RAIO_M = 0.22, MARGEM_M = 24;
 const HORA_DO_PLANO = { abertura: 9.2, tarde: 15.5, fechamento: 19.6 };

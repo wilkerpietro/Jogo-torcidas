@@ -17,7 +17,7 @@
    cartão da partida cai perto da hora da bola e nada do que conta o
    placar passa na frente dele.
    ========================================================= */
-import { CASCA } from './jogo_casca.js?v=f3ef1d39cc';
+import { CASCA } from './jogo_casca.js?v=b0b8c942d4';
 
 const carregarScript = src => new Promise((ok, erro) => {
   const s = document.createElement('script');
@@ -38,26 +38,26 @@ async function montarJogo() {
      tudo; agora cada um é buscado em img/ quando aparece (`TO.imagem`, nucleo.js). E os quatro scripts baixam juntos, em vez de
      um esperar o outro: os estádios e os arredores (ferramentas/estadios/assar.js) rodam antes do jogo, que monta as cenas
      quando carrega */
-  const estadios = carregarScript('dados/estadios_cenas.js?v=f3ef1d39cc').catch(() => {});
-  const arredores = carregarScript('dados/arredores_cenas.js?v=f3ef1d39cc').catch(() => {});
-  const doJogo = carregarScript('js/jogo.js?v=f3ef1d39cc');
-  const doPortal = carregarScript('js/portal.js?v=f3ef1d39cc').catch(err => console.error('o portal não carregou:', err));
+  const estadios = carregarScript('dados/estadios_cenas.js?v=b0b8c942d4').catch(() => {});
+  const arredores = carregarScript('dados/arredores_cenas.js?v=b0b8c942d4').catch(() => {});
+  const doJogo = carregarScript('js/jogo.js?v=b0b8c942d4');
+  const doPortal = carregarScript('js/portal.js?v=b0b8c942d4').catch(err => console.error('o portal não carregou:', err));
   await Promise.all([estadios, arredores, doJogo, doPortal]);
   ligar();
   /* as roupas de torcida dos bonecos (22/12/2026): o desenho, o corte, os uniformes dos times, as mascotes e a bandeira, os mesmos arquivos da vitrine
      (bonecos.html). Descem depois do menu, junto com o boneco, que não monta sem elas */
-  const roupas = Promise.all(['../js/diajogo/camisas_org.js?v=f3ef1d39cc', '../js/diajogo/bandeiras.js?v=f3ef1d39cc', '../js/diajogo/roupas3.js?v=f3ef1d39cc', '../dados/uniformes.js?v=f3ef1d39cc', '../dados/mascotes.js?v=f3ef1d39cc']
+  const roupas = Promise.all(['../js/diajogo/camisas_org.js?v=b0b8c942d4', '../js/diajogo/bandeiras.js?v=b0b8c942d4', '../js/diajogo/roupas3.js?v=b0b8c942d4', '../dados/uniformes.js?v=b0b8c942d4', '../dados/mascotes.js?v=b0b8c942d4']
     .map(src => carregarScript(src).catch(err => console.error('as roupas não carregaram:', err))));
   /* o boneco das cenas de imagem (os dois níveis afinados, em base64) */
-  if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=f3ef1d39cc').catch(() => {});
+  if (!TO.dados.bonecoPertoGLB) await carregarScript('dados/boneco_glb.js?v=b0b8c942d4').catch(() => {});
   await roupas;
-  await import('./bonecos3_global.js?v=f3ef1d39cc').catch(err => console.error('o boneco das cenas não carregou:', err));
+  await import('./bonecos3_global.js?v=b0b8c942d4').catch(err => console.error('o boneco das cenas não carregou:', err));
   /* A BRIGA EM 3D, EM TERCEIRA PESSOA (21/12/2026): a cena de briga abre
      no palco 3D (briga3d.js) — sem esperar: até ele carregar, a briga
      abre na cena de cima, como sempre */
-  import('./briga3d.js?v=f3ef1d39cc').catch(err => console.error('a briga em 3D não carregou:', err))
+  import('./briga3d.js?v=b0b8c942d4').catch(err => console.error('a briga em 3D não carregou:', err))
     /* e o jogo assistido abre dentro do estádio (estadio3d.js), que entra na mesma porta, depois da briga */
-    .then(() => import('./estadio3d.js?v=f3ef1d39cc')).catch(err => console.error('o estádio em 3D não carregou:', err));
+    .then(() => import('./estadio3d.js?v=b0b8c942d4')).catch(err => console.error('o estádio em 3D não carregou:', err));
 }
 
 function ligar() {

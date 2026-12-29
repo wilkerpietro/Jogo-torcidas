@@ -11,7 +11,7 @@
    O campo é o da ficha do estádio; `u` corre no comprimento e `v` na largura, em metros, com o zero no meio.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarGente } from './gente3d.js?v=f3ef1d39cc';
+import { criarGente } from './gente3d.js?v=b0b8c942d4';
 
 /* o 4-4-2, de quem ataca pro +u: o lugar no próprio campo, de -1 (o gol) a 0 (o meio), e na largura */
 const LUGAR = [[-.96, 0], [-.68, -.62], [-.74, -.2], [-.74, .2], [-.68, .62], [-.4, -.66], [-.46, -.2], [-.44, .22], [-.38, .66], [-.13, -.2], [-.1, .24]];
