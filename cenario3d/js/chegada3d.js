@@ -7,10 +7,10 @@
    A MÁSCARA É A DA CENA DE CIMA, ampliada pra escala do palco: a parede de perto tira só 0,2% dela no arredor padrão (medido em cinco estádios), e as chegadas, os portões e as filas já
    foram jogados nela.
 
-   O PESO. Tudo vira malha junta por material e por quadra; o detalhe miúdo (a esquadria, a grade, a folha) vai separado, em malhas com 'miudo' no nome, e o palco só o desenha de perto.
+   O PESO. Tudo vira malha junta por material e por quadra; o detalhe miúdo (a esquadria, a grade, a folha) vai separado, em malhas marcadas `miudo`, e o palco só o desenha de perto.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import CORTADAS from '../dados/chegadas3d.js?v=85cb130026';
+import CORTADAS from '../dados/chegadas3d.js?v=d36b1b4a5e';
 const GER = '../../ferramentas/estadios/', PX = 13, CEL = 8;
 
 const corridas = (txt, cols) => { const l = txt.split(';'), g = new Uint8Array(l.length * cols); l.forEach((q, r) => { let k = 0, v = 0; for (const n of q.split(',')) { if (v) g.fill(1, r * cols + k, r * cols + k + (+n)); k += +n; v ^= 1; } }); return g; };
@@ -42,7 +42,7 @@ function malhas(grupos, quadra) {
         if (achou < 0) { achou = tot++; pos.push(P[a], P[a + 1], P[a + 2]); nor.push(G.n[a] * 127, G.n[a + 1] * 127, G.n[a + 2] * 127); cor.push(Math.min(1, G.c[a]) * 65535, Math.min(1, G.c[a + 1]) * 65535, Math.min(1, G.c[a + 2]) * 65535); if (G.com) uv.push(G.u[u], G.u[u + 1]); ult.push([a, achou]); if (ult.length > 6) ult.shift(); }
         ix[i++] = achou; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nor), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint16Array(cor), 3, true)); if (G.com) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      g.setIndex(new THREE.BufferAttribute(tot < 65536 ? new Uint16Array(ix) : ix, 1)); const o = new THREE.Mesh(g, k[0] === '1' ? fino : base); o.name = o.material.name; raiz.add(o); } }
+      g.setIndex(new THREE.BufferAttribute(tot < 65536 ? new Uint16Array(ix) : ix, 1)); const o = new THREE.Mesh(g, k[0] === '1' ? fino : base); o.name = o.material.name; if (k[0] === '1') o.userData.miudo = true; raiz.add(o); } }
   return raiz;
 }
 

@@ -9,12 +9,12 @@
 - **O gerador desce antes**, com o jogo parado no menu, pra chegada não esperar por ele.
 - O Castelão e o Maracanã continuam com o modelo gravado.
 
-**Mexi no arquivo do motor** (`cenario3d/js/briga3d.js`), a pedido da sessão principal: cinco pontos pequenos, todos com `naHora` ou `miudo` no nome. O jogo publicado precisa levar `ferramentas/estadios/`, como o estádio por dentro já precisava.
+**Mexi no arquivo do motor** (`cenario3d/js/briga3d.js`), a pedido da sessão principal: cinco pontos pequenos, todos procurar por `naHora`; o miúdo usa a marca `userData.miudo` do motor. O jogo publicado precisa levar `ferramentas/estadios/`, como o estádio por dentro já precisava.
 
 **Conferido**
 - Os 94 estádios montados com o módulo do jogo: nenhum erro, e cada chegada alcança o portão dela com os gradis de pé (`mascaras3d.js`). 27 usam a máscara cortada.
-- **Velocidade sem placa de vídeo** (`teste3d.html`, 60 pessoas, janela de 1366 × 768): OBA 20 quadros por segundo, Independência 23, Morumbi 17, Allianz Parque 17; o Castelão, que é gravado, deu 21 na mesma régua. A meta era 15.
-- **Abertura** nesta máquina: 6 s no OBA; o Castelão leva 4 s.
+- **Velocidade sem placa de vídeo** (`teste3d.html`, 60 pessoas, janela de 1366 × 768): OBA 20 quadros por segundo, Independência 23, Morumbi 17, Allianz Parque 17, e o Castelão, que é gravado, 21. Depois da imagem lisa do motor: OBA 18, Castelão 19. A meta era 15.
+- **Abertura** nesta máquina: 5 s no OBA e 5 s no Castelão.
 - Jogo inteiro em 3D, do começo até a torcida entrar: em andamento, por grupos. O Serra Dourada não tem clube que o use como casa, então o teste não abre.
 
 **Falta**
