@@ -451,6 +451,11 @@ async function cenaArredores(pg, C, dir, esc, dia) {
 async function cenaEstadio(pg, C, dir, esc, dia) {
   const R = { ok: false, status: 'falhou', alertas: [], mecanismo: 'fluxo do jogo: botão "Iniciar partida" da mensagem do dia de jogo → itinerário → parada do jogo (itnPartida → widgetPartida + montarArquibancada, combate "assistir" com setores)', fotos: [], problemas: [], cenaEsperada: dia.cenaEsperada };
   C.fase = 'estadio';
+  /* A PAUSA (29/12/2026): no 4× a partida dura uns 6 s, e o apito final desmonta a arquibancada. Clicada de fora, com a máquina cheia, a pausa chegava depois do fim e a foto
+     esperava 30 s por um palco que já não existia. Agora quem clica está dentro da página: pula a entrada dos times e pausa assim que a bola rola, pelos botões do placar de TV */
+  await pg.evaluate(() => { const visto = b => b && b.offsetParent, t = setInterval(() => { const J = TO.diaJogo.ponte.J, est = document.querySelector('.est-vivo'); if (!est || !J || !J.assistir || !J.discos.length) return;
+    const pular = est.querySelector('.tv-pular'); if (visto(pular)) pular.click();
+    const b = [...est.querySelectorAll('.partida-bt')].find(x => visto(x) && /❚❚/.test(x.textContent)); if (b) { b.click(); window.__pausouNoTeste = true; clearInterval(t); } }, 30); });
   /* o botão de verdade, no cartão da mensagem */
   let como = await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /iniciar partida/i.test(x.textContent)); if (b) { b.click(); return 'clique no botão "Iniciar partida"'; } return null; });
   if (!como) { await pg.evaluate(id => TO.tela.responderMensagem(id, 'iniciar'), dia.partida.id); como = 'TO.tela.responderMensagem(id, "iniciar") (o botão não estava visível)'; }
@@ -487,11 +492,9 @@ async function cenaEstadio(pg, C, dir, esc, dia) {
     await pg.screenshot({ path: path.join(dir, 'estadio_erro.png') }); R.fotos.push('estadio_erro.png');
     return R;
   }
-  /* (a entrada dos times, 29/12/2026: até o apito não há botão de pausa; o teste do estádio pula a festa e pausa logo que a bola rola) */
-  R.pulouEntrada = await pg.evaluate(() => { const b = document.querySelector('.est-vivo .tv-pular'); if (b && b.offsetParent) { b.click(); return true; } return false; });
-  if (R.pulouEntrada) await pg.waitForFunction(() => [...document.querySelectorAll('.est-vivo .partida-bt')].some(x => x.offsetParent && /❚❚/.test(x.textContent)), null, { timeout: 8000, polling: 50 }).catch(() => {});
-  /* pausa a partida pelo botão do placar de TV: o apito final desmontaria a arquibancada */
-  R.pausou = await pg.evaluate(() => { const b = [...document.querySelectorAll('.est-vivo .partida-bt')].find(x => x.offsetParent && /❚❚/.test(x.textContent)); if (b) { b.click(); return true; } return false; });
+  /* (quem pausou foi o vigia de dentro da página, ligado antes de a linha andar) */
+  R.pausou = await pg.waitForFunction(() => window.__pausouNoTeste === true, null, { timeout: 20000, polling: 50 }).then(() => true).catch(() => false);
+  if (!R.pausou) R.problemas.push('a partida não pausou pelo botão do placar de TV');
   const imgOk = await pg.waitForFunction(() => TO.diaJogo.arredores.imagemOk, null, { timeout: 20000 }).then(() => true).catch(() => false);
   await pg.waitForTimeout(2500);
   const info = await pg.evaluate(() => {
