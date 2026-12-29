@@ -68,7 +68,8 @@ muro("303,-79.6 270,-77.4 240,-73.6 234,-74", 2.4, '#c4cdd2'); muro("213,-105.8 
 # ---- da Regina de Fátima à Pedro Sampaio: o armazém velho de arco ----
 _arm = ' '.join('%s,%s' % tuple(p) for p in (em('PR', 330.8, 1.3), em('PR', 356.8, 2.1), (217.4, -155.2), (237.6, -135.2)))
 predio(2011, "o armazém velho de telhado em arco, com a parede branca descascada e toda grafitada e a porta de grade", _arm, dict(forma='arco', telha='fibro', cumeeira='travessa', flecha=2.9, beiral=.1), dict(parede='#6a5d50', telha='amianto encardido', manchas='forte', faixas=[FX(0, 26.5, .45, 4.1, 'reboco #b8b0a2', relevo=.04), FX(0, 26.5, 0, .45, 'tijolo', relevo=.07)]), h=4.8,
-  janelas=[J('grade_porta', 15.6, 16.6, 0, 2.1, cor='#1f2023')], itens=[NC('painel_grafite', 3.4, .5, w=5, h=1.4, y=-.07), NC('painel_grafite', 11, .8, w=4, h=1.2, y=-.07), NC('painel_grafite', 19.6, .4, w=5, h=1.9, y=-.07), NC('grafite', 12, 3.0, w=7, h=1, y=-.07), NC('painel_grafite', 20, 3.0, w=5, h=1.2, y=-.07)])
+  janelas=[J('grade_porta', 15.6, 16.6, 0, 2.1, cor='#1f2023')])
+casa(2024, 'p2011', 0, 26, 'os grafites do armazém', dict(corpo=[[0, 26, 0, 1]], vazio=True, telhado=laje(0)), {}, auto=False, itens=[NM('painel_grafite', 3.4, .5, w=5, h=1.4, y=-.12), NM('painel_grafite', 11, .8, w=4, h=1.2, y=-.12), NM('painel_grafite', 19.6, .4, w=5, h=1.9, y=-.12), NM('grafite', 12, 3.0, w=7, h=1, y=-.12), NM('painel_grafite', 20, 3.0, w=5, h=1.2, y=-.12)])
 MU = [em('PR', x, y) for x, y in ((358.4, 1.6), (369.6, 1.2), (384.4, .6), (394.2, .3), (398.4, .2))]
 beira('bloco', 3.0, '#857f77', MU[0:2], manchas='forte', itens=[PX(3.4, 2.4, .3, 1.9), PX(7.6, 2, .4, 1.6)])
 beira('reboco_gasto', 2.9, '#b8a494', MU[1:3], manchas='forte', descasca=.14, itens=[PX(2.6, 4, .4, 1.8), PX(6.4, 2.6, .4, 1.8), LT(11, .6, 6.4, 1.6), NM('placa', 5.2, 3.4, w=9.4, h=3.2, cor='#4a2327', texto='#dcc6a0', y=.3), NM('placa', 12.6, 3.2, w=4.6, h=2.6, cor='#3f8f86', texto='#eef2ea', y=.3)])

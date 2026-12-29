@@ -38209,7 +38209,7 @@ window.__ARREDORES = {
  "estadio-castelao": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=6a472782",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=e62887d3",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -39232,7 +39232,7 @@ window.__ARREDORES = {
  "estadio-maracana": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e1840395",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=2c94b626",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -45105,7 +45105,7 @@ window.__ARREDORES = {
  "estadio-castelao@ceara": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=6a472782",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=e62887d3",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -45468,7 +45468,7 @@ window.__ARREDORES = {
  "estadio-castelao@fortaleza@ceara": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=6a472782",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=e62887d3",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -45831,7 +45831,7 @@ window.__ARREDORES = {
  "estadio-castelao@ceara@fortaleza": {
   "nome": "Arena Castelão",
   "escala": 4.303,
-  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=6a472782",
+  "imagem": "img/cenas/arredores_estadio_castelao.webp?v=e62887d3",
   "largura": 2672,
   "altura": 2352,
   "celula": 8,
@@ -46968,7 +46968,7 @@ window.__ARREDORES = {
  "estadio-maracana@flamengo@fluminense": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e1840395",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=2c94b626",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -47432,7 +47432,7 @@ window.__ARREDORES = {
  "estadio-maracana@fluminense@flamengo": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e1840395",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=2c94b626",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,

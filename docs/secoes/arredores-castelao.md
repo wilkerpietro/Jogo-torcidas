@@ -42,3 +42,5 @@ terceiro bonde do clássico nasciam fora do contorno; a chegada da Regina de Fá
 **O modelo 3D** do Castelão e o do Maracanã foram refeitos com isso e com as barracas em volta (a `montar3d` da bancada passou a usar a montagem do jogo, `chegada.mjs`). Sem placa de vídeo: 19 a 20 quadros por segundo.
 
 **Falta**: o interior do pátio da locadora, que ainda tem casas do mapa.
+
+O grafite do armazém, que tinha ficado escondido atrás da pintura, aparece desde a gravação seguinte.
