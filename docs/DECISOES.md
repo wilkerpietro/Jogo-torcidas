@@ -24695,6 +24695,25 @@ jogo novo.
 
 **Conferido**: 74 cenas gravadas, 0 falha, caminho até o portão em todas; jogados em 3D o Zinho de Oliveira, o Frasqueirão e o Maracanã. Na primeira vez, duas pessoas do Frasqueirão só entraram pela regra do emperro; na segunda, ninguém emperrou.
 
+## A bandeira e a sigla das torcidas de fora do Brasil (29/12/2026)
+
+**Como apareceu.** O dono pediu a grade das bandeiras pra conferir. As 139 brasileiras estavam certas; nas 248 de fora, quem não tem escudo no jogo saía com "LABAND", "LABARR" num disco: a sigla da base era o nome cortado nas seis primeiras letras, e ia também pra camisa e pra faixa.
+
+- **A sigla** (`sigla_curta`, em `importar_barras.py`, e `dados/barras.js`) sai do jeito que elas assinam: as iniciais de todas as palavras (Los de Abajo = LDA, Los Borrachos del Tablón = LBDT, Garra Blanca = GB); "La Banda del Puerto" e "La Barra de ABB" ficam com o que vem depois (PUERTO, ABB).
+- **A bandeira** de quem não tem escudo de torcida leva o escudo do clube (31 torcidas), pela regra que o dono já tinha dado; sem os dois, o nome inteiro da torcida, em até três linhas.
+
+## O estádio de 10 mil de fora do Brasil: lugar pra duas visitantes grandes (29/12/2026)
+
+**De onde veio.** Na junção, com 135 da Jovem Fla e 93 da Raça Fla, a segunda torcida sentou fora do setor do `estadio-sul-10`.
+
+**O que mudou.** A visitante passou do canto pra quase toda a lateral de baixo, de 37 pra uns 66 m, e a arquibancada ganhou três fileiras. O segundo escalão da casa foi pra ponta esquerda da lateral de cima. As duas imagens foram
+gravadas de novo.
+
+**Conferido**
+- Por dentro, com 140 e 100, 120 e 140, 160 e 60 visitantes: passou nas três. O de 20 mil e o de 40 mil, com 140 e 120, também passaram, sem mudança.
+- Por fora, com 240 visitantes: duas de três. Na outra, a segunda torcida foi sorteada pra vir brigar, e a cena acabou com gente ainda na rua. É regra do jogo, não o portão.
+- Pirotecnia: 105 de 105.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
