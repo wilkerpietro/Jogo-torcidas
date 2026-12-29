@@ -490,11 +490,19 @@ teste('brigas', 'a página não para enquanto a chegada se monta', 25, async () 
   const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P;
   await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d && TO.jogo3d.adiantarChegada, null, { timeout: 60000 }); await pg.evaluate(() => TO.jogo3d.briga3d.pronto); await pg.waitForTimeout(6000);
   const r = await pg.evaluate(async () => { const o = [], J3 = TO.jogo3d, dorme = t => new Promise(k => setTimeout(k, t)); let maior = 0, vivo = true, u = performance.now(); const bate = () => { const t = performance.now(); maior = Math.max(maior, t - u); u = t; if (vivo) setTimeout(bate, 0); }; bate();
-    await dorme(1500); const parada = maior, v = []; let c; for (const e of ['estadio-allianz-parque', 'estadio-beira-rio']) { maior = 0; c = await J3.adiantarChegada(e); await dorme(100); v.push(Math.round(maior)); if (!c || !c.rua) return ['a chegada adiantada não veio: ' + e]; } vivo = false;
+    await dorme(1500); const parada = maior, v = []; let c; for (const e of ['estadio-allianz-parque', 'estadio-beira-rio']) { maior = 0; c = await J3.adiantarChegada(e); await dorme(100); v.push(Math.round(maior)); if (!c || !c.rua) return ['a chegada adiantada não veio: ' + e]; if (!/contas/.test(c.tempos || '')) o.push(e + ': a segunda linha não montou, foi a página'); } vivo = false;
     /* (a melhor de duas: com outros navegadores desenhando ao lado, uma parada à toa acontece) */
-    const m = Math.min(...v), teto = 600 + parada * 2; if (m > teto) o.push(`a página parou ${v.join(' e ')} ms (cabiam ${Math.round(teto)})`); if (!/contas/.test(c.tempos || '')) o.push('a segunda linha não montou: foi a página');
+    const m = Math.min(...v), teto = 600 + parada * 2; if (m > teto) o.push(`a página parou ${v.join(' e ')} ms (cabiam ${Math.round(teto)})`);
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]);
+});
+/* (na primeira montagem da sessão as fotos ainda estavam descendo, a segunda linha caía, e a página travava montando sozinha: 29/12/2026) */
+teste('brigas', 'com a internet lenta, a segunda linha espera as fotos', 20, async () => {
+  const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P; let fotos = 0;
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d && TO.jogo3d.adiantarChegada, null, { timeout: 60000 });
+  await pg.context().route(/\/texturas\/.*\.(jpe?g|png|webp)/, async q => { fotos++; await new Promise(k => setTimeout(k, 1500)); await q.continue().catch(() => {}); });
+  await pg.evaluate(() => TO.jogo3d.briga3d.pronto); const t = await pg.evaluate(async () => { const c = await TO.jogo3d.adiantarChegada('estadio-serrinha'); return c && c.rua ? c.tempos || '' : null; });
+  const erros = P.erros.slice(), r = t == null ? ['a chegada não veio'] : /contas/.test(t) ? [] : ['a segunda linha caiu, e foi a página que montou: ' + t]; if (!fotos) r.push('nenhuma foto atrasou: o teste não mede nada'); await P.fechar(); semErro([...r, ...erros]); return `${fotos} fotos atrasadas em 1,5 s`;
 });
 teste('brigas', 'sem a segunda linha do navegador, a página monta a chegada', 20, async () => {
   const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36', antes: "{ const W = window.Worker; window.Worker = function (u, o) { if (!/chegada_linha/.test(u)) return new W(u, o); const l = { postMessage() {} }; setTimeout(() => l.onerror && l.onerror({ message: 'teste: sem segunda linha' }), 20); return l; }; }" }), { pg } = P;

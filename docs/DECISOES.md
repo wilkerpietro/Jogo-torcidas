@@ -25163,6 +25163,8 @@ Os 97 estádios montados em sequência: todos vieram da segunda linha, e a pior 
 
 **Conferido**: `pacote`, `cenas` e `brigas`, 27 de 27, com dois testes novos: a página não para enquanto a chegada se monta (com folga pra máquina cheia), e sem a segunda linha a página monta sozinha.
 
+**Na junção: a primeira da sessão sempre caía.** As fotos das casas ainda estavam descendo quando a segunda linha ia usá-las; ela dava erro, e a página montava sozinha, travando 2,3 s, depois de já ter perdido tempo. Na máquina da sessão dos arredores as fotos chegavam antes, e não aparecia. Agora ela espera as fotos, por até 12 s. Medido na máquina da junção, primeira da sessão: Serrinha com parada de 55 ms e 5,1 s no total, Vila 56 ms e 9,7 s; abrindo direto, Serrinha 8,4 → 7,2 s e Vila 13,2 → 11,8. Teste novo em `brigas`: "com a internet lenta, a segunda linha espera as fotos".
+
 **O que falta.** A maior parada que sobra é preparar o reflexo do céu, uns 50 ms seguidos numa chamada só. Num computador mais lento ela pode passar de 100.
 
 ## Descartado (decisão do dono, 17/08/2026)
