@@ -35,7 +35,7 @@ Levantado às 22:05 UTC, relendo a conversa inteira com o dono.
 ## 5. Defeito conhecido, provisório ou estimado
 
 - **Fotos que faltam.** Nabi Abi Chedid (o satélite mostra o campo em obra). A frente do Morumbi, do Mineirão, do Nilton Santos e do Maracanã (as da rua são de 2011 a 2014), da Neo Química Arena e do Beira-Rio (quase não aparece). A frente da Arena Pantanal: não há foto da rua.
-- **Fachada sem comparar com a rua**, estimada em parte: Almeidão, Amigão, Arena das Dunas, Colina, Souza, Frasqueirão, Godofredo Cruz e Zinho de Oliveira.
+- **Fachada sem comparar com a rua**: só o Godofredo Cruz, que as fotos da rua não mostram. As outras sete foram feitas em 29/12/2026 (`pecas-da-porta-e-oito-fachadas.md`).
 - **Entradas por leitura minha** em 56 estádios: a tabela do `feito-estadios.md` diz quais.
 - **Corte do gramado chutado** em sete: Joinville, Joaquim Portugal, Nabi Abi Chedid, Baixada, Mangueirão, Vila Capanema e Godofredo Cruz.
 - **Lado dos bancos de reserva chutado** em onze. O dono: "deixe como está".

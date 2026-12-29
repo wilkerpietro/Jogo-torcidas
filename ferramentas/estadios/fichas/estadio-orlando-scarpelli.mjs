@@ -81,7 +81,7 @@ export default {
   fachada: { cor: '#e9e8e2' },
   /* as duas do leste ficam atrás da arquibancada, nas pontas do prédio do clube (no satélite, o pé atrás e a cabeça por cima
      das cadeiras); as duas do oeste, atrás da coberta */
-  refletores: [[-30.5, -78.5, 38], [30.5, -78.5, 38], [-28.3, 85.5, 38], [31.7, 85.5, 38]],
+  refletorTipo: 'concreto', refletores: [[-30.5, -78.5, 38], [30.5, -78.5, 38], [-28.3, 85.5, 38], [31.7, 85.5, 38]],
   blocos: [
     /* OESTE: o telhado chato da coberta, as costelas claras e os remendos, a testeira preta e o fundo debaixo do telhado */
     { u: TU, v: (TV0 + TV1) / 2, w: TW, d: TV1 - TV0, h: 0.6, y: TY, cor: TELHA, cobertura: true },

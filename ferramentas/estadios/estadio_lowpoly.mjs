@@ -491,7 +491,7 @@ const RECOLHIVEIS = new Set(['neo-quimica-arena', 'arena-do-gremio', 'arena-da-b
 const tipoDaCadeira = (f, t) => t.cadeiras || f.cadeiras || (RECOLHIVEIS.has(String(f.id).split('@')[0]) ? 'recolhivel' : 'concha'), PECA_CADEIRA = { baixo: 'assento_baixo_leve', concha: 'cadeira_concha_leve', recolhivel: 'cadeira_recolhivel_aberta_leve' };   /* (aberta: fechada, vista de cima ela some e a arena fica sem cor) */
 const CADEIRAS_DE = f => [...new Set([f, ...(f.retas || []), ...(f.aneis || []).flatMap(a => a.trechos || [])].map(t => PECA_CADEIRA[tipoDaCadeira(f, t)]))];
 const deConcreto = c => { if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return false; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.min(...v) >= 120 && Math.max(...v) - Math.min(...v) <= 28; };
-export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => CADEIRAS_DE(f).concat(f.corrimaos ? ['corrimao_escada'] : [], (f.pecas || []).some(q => /^trave_gol/.test(q[0])) && f.alambrado !== false ? ['alambrado_vidro', 'alambrado_grade'] : []).concat(DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : []))))]; if (!nomes.length) return;
+export async function carregarPecas(THREE, fichas) { DIA = await import('./dia_de_jogo.mjs'); const nomes = [...new Set([].concat(fichas).flatMap(f => CADEIRAS_DE(f).concat(f.corrimaos ? ['corrimao_escada'] : [], f.refletorTipo === 'trelica' && (f.refletores || []).length ? ['torre_trelica'] : [], (f.pecas || []).some(q => /^trave_gol/.test(q[0])) && f.alambrado !== false ? ['alambrado_vidro', 'alambrado_grade'] : []).concat(DIA.diaDeJogo(f, f.quarteirao, (f.quarteirao || {}).cores).map(q => q[0]).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'estacionamento') ? FROTA : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'arvores') ? Object.keys(COPA) : []).concat(f.quarteirao && (f.entorno || []).some(e => e.tipo === 'palmeiras') ? ['palmeira_imperial'] : []))))]; if (!nomes.length) return;
   const P = await import('../../cenario3d/js/pecas3d.js'); P.usar(THREE); await P.carregar(nomes.filter(n => P.PECAS[n]), true); PECAS3D = P; const faltam = nomes.filter(n => !P.PECAS[n]); if (faltam.length) console.warn('peças que não existem: ' + faltam.join(', ')); }
 export function construir(THREE, ficha) {
   if (DIA && ficha.quarteirao) ficha = Object.assign({}, ficha, { lonas: [...(ficha.lonas || []), ...DIA.calcadaDoQuarteirao(ficha.quarteirao, 3, (ficha.chao || {}).nivel || 0)] });
@@ -1833,8 +1833,21 @@ export function construir(THREE, ficha) {
   for (const r of ficha.refletores || []) {
     /* com o quarto número (a altura do pé), o poste nasce em cima da cobertura em vez de vir do chão (dono, 14/11/2026:
        "deixe de fazer o refletor atravessar a arquibancada, ele só começa da cobertura pra cima") e sai junto com ela na foto */
-    const [u, v, h, pe = 0] = r, g = pe ? coberturas : cena; caixa(0.9, h - pe, 0.9, '#8d9093', u, pe + (h - pe) / 2, -v, g);
-    const p = caixa(6, 3.4, 0.7, '#d9dcdf', u, h + 1.2, -v, g); p.rotation.y = Math.atan2(v, -u) + Math.PI / 2;
+    const [u, v, h, pe = 0] = r, g = pe ? coberturas : cena, tipo = ficha.refletorTipo || 'metal';
+    /* O POSTE COMO NAS FOTOS DA RUA (29/12/2026, vistos 28 estádios; `refletorTipo` na ficha): fino, afilando pra cima, com a escadinha, a plataforma e o painel de três fileiras de lâmpadas virado pro meio
+       do campo. 'metal', o tubo branco (Ressacada, Moisés Lucarelli, Dutrinha); 'concreto', o de face dupla com furos (Antônio Accioly, Jorjão, Junco); 'trelica', a peça pronta (Giulite Coutinho) */
+    if (tipo === 'trelica' && PECAS3D && PECAS3D.pronta('torre_trelica')) { g.add(PECAS3D.espalhar([{ nome: 'torre_trelica', x: u, y: pe, z: -v, rumo: Math.atan2(-v, -u), escala: (h - pe + 2.9) / 31.1 }])); continue; }
+    const Tm = Malha(), L = Math.hypot(u, v) || 1, fx = -u / L, fy = -v / L, tx = -fy, ty = fx, pt = (a, f, y) => P(u + tx * a + fx * f, v + ty * a + fy * f, y), con = tipo === 'concreto', cr = ficha.refletorCor || (con ? '#b9b4a8' : '#e4e6e6');
+    const tronco = (a, b, y0, y1, k) => { const q = l => [[l[0], l[2]], [l[1], l[2]], [l[1], l[3]], [l[0], l[3]]], A = q(a), B = q(b); for (let n = 0; n < 4; n++) { const m = (n + 1) % 4; Tm.quad(pt(A[n][0], A[n][1], y0), pt(A[m][0], A[m][1], y0), pt(B[m][0], B[m][1], y1), pt(B[n][0], B[n][1], y1), k); } Tm.quad(pt(...B[0], y1), pt(...B[1], y1), pt(...B[2], y1), pt(...B[3], y1), k); };
+    const topo = h + 2.9, a0 = con ? 0.42 : 0.4, a1 = con ? 0.3 : 0.22, f0 = con ? 0.6 : 0.4, f1 = con ? 0.42 : 0.22, xis = (s0, s1, y0, y1, z0, z1, k) => tronco([s0, s1, z0, z1], [s0, s1, z0, z1], y0, y1, k);
+    tronco([-a0, a0, -f0, f0], [-a1, a1, -f1, f1], pe, topo - 0.2, cr);
+    if (con) for (let y = pe + 2.2; y < h - 1.6; y += 2.4) for (const z of [1]) { const t = (y - pe) / (topo - pe), a = (a0 + (a1 - a0) * t) * 0.5, f = f0 + (f1 - f0) * t + 0.02; for (const l of [1, -1]) xis(-a, a, y, y + 1.3, l > 0 ? f - 0.03 : -f, l > 0 ? f : -f + 0.03, '#77736a'); }
+    else xis(-0.16, 0.16, pe + 3, h - 0.6, -f0 - 0.28, -f0 - 0.2, '#9a9d9e');
+    /* a plataforma e o painel: a armação escura e as lâmpadas de cara clara */
+    xis(-2.7, 2.7, h - 0.55, h - 0.4, -0.55, 0.75, '#8b8f91');
+    for (const y of [h + 0.25, h + 1.2, h + 2.15]) { xis(-2.75, 2.75, y - 0.06, y + 0.06, 0.24, 0.36, '#6f7375'); for (let k = 0; k < 6; k++) { const a = -2.35 + k * 0.94; xis(a - 0.36, a + 0.36, y - 0.32, y + 0.34, 0.34, 0.62, '#54585a'); xis(a - 0.31, a + 0.31, y - 0.27, y + 0.29, 0.62, 0.66, '#fbfaf0'); } }
+    for (const l of [-1.4, 1.4]) xis(l - 0.07, l + 0.07, h - 0.4, topo - 0.3, 0.2, 0.32, '#6f7375');
+    g.add(Tm.malha());
   }
   /* AS TORRES DE LUZ DE CONCRETO (o Presidente Vargas; dono, 22/12/2026 — nas fotos da rua cada torre são duas PERNAS de
      concreto, mais largas e mais abertas embaixo, com um vão no meio por onde sobe a escadinha, e lá em cima o QUADRO dos

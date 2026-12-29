@@ -149,7 +149,7 @@ export default {
   ],
   fachada: { cor: BRANCO },
   /* as torres de luz: de tubo atrás da T.D.A., de treliça atrás da visitante (os pés pelas sombras) */
-  refletores: [[-87.5, 24, 34], [-87.5, -28, 34], [85.5, 24, 36], [85.5, -25, 36]],
+  refletorTipo: 'concreto', refletores: [[-87.5, 24, 34], [-87.5, -28, 34], [85.5, 24, 36], [85.5, -25, 36]],
   blocos: [
     /* o prédio dos CAMAROTES atrás da tribuna, do lado da T.D.A. (u -63,3 a 10), com a faixa de janelas e a faixa vermelha */
     { u: -26.65, v: 65.7, w: 73.3, d: 8, h: 12.4, cor: '#e9e8e3' },
