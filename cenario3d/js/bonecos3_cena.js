@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=e905497afa';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=e905497afa';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=781f60e133';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=781f60e133';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -523,10 +523,9 @@ let escalaDoTabuleiro = () => 1;
     const sombra = new THREE.Mesh(g.disco, mat(PRETO, {transparent:true, opacity:0.34, depthWrite:false}));
     sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.3; sombra.scale.set(8.5, 6.5, 1);
     raiz.add(sombra);
-    const {anel, anelFundo} = anelNoChao(raiz);
 
     return {raiz, pelvis, tronco, peito, pescoco, cabeca, bracos, antebracos, maos, coxas, joelhos, pes,
-            sombra, anel, anelFundo, cassetete, escudo};
+            sombra, cassetete, escudo};
   }
 
   /* =======================================================
@@ -859,8 +858,9 @@ let escalaDoTabuleiro = () => 1;
        · calção sempre na 1ª cor da torcida; quando OUTRA torcida da cena
          tem a mesma primária, a que chegou depois (a nossa é sempre a
          primeira) sai com o calção na 2ª cor;
-       · anel no chão, na 2ª cor, ligado só na cena em que há torcidas
-         de primária igual.
+       · anel no chão, na 2ª cor, embaixo de todo mundo e em toda cena
+         (dono, 28/12/2026; antes só com torcidas de primária igual), e
+         nunca a cor do anel de outra torcida da mesma cena.
      `calcao` e `anel` em 'auto' aplicam a regra; os outros valores
      seguem existindo pra bancada. `desenho` e `boneCor2` continuam
      desligados até o dono escolher as variações de camisa. */
@@ -869,7 +869,7 @@ let escalaDoTabuleiro = () => 1;
   /* A PALETA DA CENA: por torcida, a cor do calção e a do anel, e se
      a cena tem primária repetida. Lê os bondes da configuração
      (a nossa primeiro) e, sem bondes, o que os discos trazem. */
-  let paletaJ = null, paleta = null, paletaN = -1;
+  let paletaJ = null, paleta = null, paletaN = -1; const _tc = new THREE.Color();
   function paletaDaCena(J){
     if(J && J === paletaJ && paleta && J.discos.length === paletaN) return paleta;
     paletaJ = J; paleta = {torcidas:{}, colisao:false}; paletaN = J ? J.discos.length : -1;
@@ -906,18 +906,19 @@ let escalaDoTabuleiro = () => 1;
        dos Imbatíveis). */
     const escolher = (cands, evitar) =>
       cands.find(c => c && !evitar.some(e => parecidas(e, c))) || cands.find(Boolean) || null;
-    const vistas = [];
+    /* (o anel preto não se lê no asfalto: a cor escura vai pro fim da fila) */
+    const escura = c => { _tc.set(c); return 0.2126*_tc.r + 0.7152*_tc.g + 0.0722*_tc.b < 0.012; };
+    const vistas = [], usados = [];
     for(const t of lista){
       if(paleta.torcidas[t.nome]) continue;
       const iguais = vistas.filter(v=>parecidas(v.cor, t.cor)).map(v=>paleta.torcidas[v.nome]);
       const repete = !!t.cor && iguais.length > 0;
       if(repete) paleta.colisao = true;
-      paleta.torcidas[t.nome] = repete
-        ? {repete, calcao: escolher([t.cor2, t.cor3, '#202020', '#e8e2d0'], iguais.map(i=>i.calcao)),
-                   /* o anel NUNCA repete o de quem veio antes (ordem do dono):
-                      esgotada a paleta, entra uma cor de reserva */
-                   anel:   escolher([t.cor2, t.cor3, t.cor, '#FFFFFF', '#000000', '#E8C020', '#1B4F9C'], iguais.map(i=>i.anel))}
-        : {repete, calcao: t.cor || null, anel: t.cor2 || t.cor3 || null};
+      const cands = [t.cor2, t.cor3, t.cor].filter(Boolean);
+      /* o anel NUNCA repete o de quem veio antes (ordem do dono): esgotada a paleta, entra uma cor de reserva */
+      const anel = escolher([...cands.filter(c=>!escura(c)), '#FFFFFF', '#E8C020', '#1B4F9C', '#E0603A', '#35B0A0', ...cands], usados);
+      if(anel) usados.push(anel);
+      paleta.torcidas[t.nome] = {repete, anel, calcao: repete ? escolher([t.cor2, t.cor3, '#202020', '#e8e2d0'], iguais.map(i=>i.calcao)) : t.cor || null};
       vistas.push(t);
     }
     return paleta;
@@ -935,11 +936,9 @@ let escalaDoTabuleiro = () => 1;
     const m = estudo.anel;
     if(!m) return null;
     /* a vida da praça (o jogo 3D) não tem lado: ninguém leva anel */
-    if(J && J.semAnel) return null;
+    if((J && J.semAnel) || d.semAnel) return null;
     if(m === 'lado') return 'lado';
-    const p = paletaDaCena(J);
-    if(m === 'auto' && !p.colisao) return null;
-    const t = p.torcidas[d.torcida || d.lado];
+    const p = paletaDaCena(J), t = p.torcidas[d.torcida || d.lado];
     return (t && t.anel) || d.cor2 || d.cor3 || 'lado';
   }
   /* VISTO DE CIMA o que aparece da camisa é o alto dos ombros e as
@@ -1009,20 +1008,35 @@ let escalaDoTabuleiro = () => 1;
     return g;
   }
 
-  /* O ANEL NO CHÃO (decisão do dono, 06/09/2026), na camada 3D e não
-     no canvas 2D: assim ele nasce onde o pé está — a raiz da figura,
-     com a mesma projeção cisalhada da sombra — e não no meio do
-     desenho. Um anel escuro por baixo, pra ler em qualquer chão. */
-  const geoAnel = new THREE.RingGeometry(0.80, 1.0, 40);
-  const geoAnelFundo = new THREE.RingGeometry(0.70, 1.10, 40);
-  function anelNoChao(raiz){
-    const anelFundo = new THREE.Mesh(geoAnelFundo, new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.55, depthWrite:false}));
-    anelFundo.rotation.x = -Math.PI/2; anelFundo.position.y = 0.32; anelFundo.scale.set(10.2, 7.6, 1); anelFundo.visible = false;
-    const anel = new THREE.Mesh(geoAnel, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.95, depthWrite:false}));
-    anel.rotation.x = -Math.PI/2; anel.position.y = 0.34; anel.scale.set(10.2, 7.6, 1); anel.visible = false;
-    anelFundo.material._propria = true; anel.material._propria = true;
-    raiz.add(anelFundo); raiz.add(anel);
-    return {anel, anelFundo};
+  /* O ANEL NO CHÃO, EMBAIXO DE TODO MUNDO (dono, 28/12/2026: "Preciso que todas as cenas de torcidas tenham os anéis embaixo dos
+     bonecos, inclusive dos policiais, fica mais fácil assim"). Antes saía só quando duas torcidas tinham a mesma primeira cor, e só
+     embaixo dos bonecos inteiros: a multidão em peças, a miniatura e o PM ficavam sem. Agora é uma malha só pra cena toda (duas, com a dos
+     PMs, tracejada): um quadrado com o desenho do anel por pessoa, 2 triângulos cada. A borda escura vem no desenho, pra ler em qualquer chão. */
+  const COR_PM = '#dfe6ee';
+  function desenhoDoAnel(tracejado){
+    const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), m = n / 2, volta = (raio, larg, cor) => { x.lineWidth = larg; x.strokeStyle = cor; x.beginPath(); x.arc(m, m, raio, 0, 6.2832); x.stroke(); };
+    if(tracejado) x.setLineDash([m * 0.88 * 6.2832 / 16, m * 0.88 * 6.2832 / 16]);
+    volta(m * 0.84, m * 0.30, 'rgba(0,0,0,0.6)'); volta(m * 0.84, m * 0.17, '#ffffff');
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  let aneis = null; const _ac = new THREE.Color();
+  function malhaDosAneis(tracejado){
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({map:desenhoDoAnel(tracejado), transparent:true, depthWrite:false, fog:false}), MINI_MAX);
+    m.setColorAt(0, _ac.set('#ffffff')); m.count = 0; m.frustumCulled = false; m.renderOrder = 1; m.name = tracejado ? 'bonecos-aneis-pm' : 'bonecos-aneis';
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.n = 0; scene.add(m); return m;
+  }
+  /* (caído e preso não têm anel: é o que diz quem ainda está de pé no bolo) */
+  function porAnel(d, pm, q, e){
+    if((cenaJ && cenaJ.semAnel) || (pm ? d.vivo === false || d.caido : !d.vivo || d.preso)) return;
+    const cor = pm ? COR_PM : anelDe(cenaJ, d); if(!cor) return;
+    if(!aneis || aneis.cena !== scene){ if(aneis) for(const m of [aneis.t, aneis.pm]) if(m.parent) m.parent.remove(m); aneis = {t:malhaDosAneis(false), pm:malhaDosAneis(true), cena:scene}; }
+    const m = pm ? aneis.pm : aneis.t; if(m.n >= MINI_MAX) return;
+    /* (visto na perspectiva o anel é redondo; na projeção de cima, achatado como a sombra) */
+    const r = 9.6 * e, orto = camNivel && camNivel.isOrthographicCamera; _sp.set(q.x, q.y + 0.34 * e, q.z); _ss.set(orto ? r * 1.1 : r, orto ? r * 0.82 : r, 1);
+    m.setMatrixAt(m.n, _sm.compose(_sp, _sq, _ss)); m.setColorAt(m.n++, _ac.set(cor === 'lado' ? corLado(d.lado, false) : cor));
+  }
+  function fecharAneis(){
+    if(aneis) for(const m of [aneis.t, aneis.pm]) if(m.n || m.count){ m.count = m.n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
   /* =======================================================
      UMA MALHA SÓ POR BONECO (pedido do dono, 08/09/2026)
@@ -1345,10 +1359,9 @@ let escalaDoTabuleiro = () => 1;
     const sombra = new THREE.Mesh(g.disco, mat(PRETO, {transparent:true, opacity:0.34, depthWrite:false}));
     sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.3; sombra.scale.set(8.5, 6.5, 1);
     raiz.add(sombra);
-    const {anel, anelFundo} = anelNoChao(raiz);
     /* os dois níveis: a geometria de perto é a do `junto`; a de longe sai na
        primeira vez que o boneco fica pequeno na tela (`trocarNivel`) */
-    return {raiz, modelo, J, sombra, anel, anelFundo, glb:true, escudo, cassetete, junto,
+    return {raiz, modelo, J, sombra, glb:true, escudo, cassetete, junto,
             nivel: {chave, f, pm, org: junto ? org : null, perto: junto ? junto.geometry : null, longe: undefined, eLonge: false}};
   }
   /* A GEOMETRIA DE LONGE de uma figura: o modelo de longe vestido igual e
@@ -1381,7 +1394,7 @@ let escalaDoTabuleiro = () => 1;
      conhecida (a vitrine; quem entra na cena sem dizer a câmera), fica o
      de perto. */
   const NIVEL_LONGE = 110, NIVEL_PERTO = 135;
-  let camNivel = null, alturaNivel = 0;
+  let camNivel = null, alturaNivel = 0, cenaJ = null;
   const _pa = new THREE.Vector3();
   function trocarNivel(c, lider){
     const nv = c.nivel, junto = c.junto;
@@ -2631,7 +2644,7 @@ let escalaDoTabuleiro = () => 1;
       c.matsProprios = [];
       const vistos = new Map();
       c.raiz.traverse(o=>{
-        if(!o.isMesh || o === c.sombra || o === c.anel || o === c.anelFundo) return;
+        if(!o.isMesh || o === c.sombra) return;
         let m = vistos.get(o.material);
         if(!m){ m = copiaDoMaterial(o.material); m._propria = true; m._op = o.material.transparent && o.material.opacity < 1 && o.material.name !== 'junto' ? o.material.opacity : 1; vistos.set(o.material, m); c.matsProprios.push(m); }
         o.material = m;
@@ -2658,6 +2671,49 @@ let escalaDoTabuleiro = () => 1;
     }
     f.px=x; f.pz=z;
     return Math.hypot(f.vx, f.vz);
+  }
+
+  /* O CORPO QUE SOME E A ARGOLA QUE FICA (dono, 28/12/2026, no iPhone: "Boneco transparente do nada", o presidente com o nome e o anel e
+     sem corpo). Não reproduziu aqui em 90 quedas dele, com passo de tempo zero, minúsculo e grande. Ficam as duas guardas:
+       1. a pose parte sempre da anterior (`misturarPose`), então um número inválido uma vez apagaria o corpo pra sempre: aqui ela recomeça;
+       2. a prova de vida (`provaDeVida`): a placa responde se o corpo do presidente pintou algum ponto. */
+  function corpoValido(c, f){
+    let s = 0; for(const k in f.pose){ const v = f.pose[k]; if(typeof v === 'number') s += v; else if(v && v.length) s += v[0] + v[1]; }
+    const J = c.J, pb = J && J.pelvis && J.pelvis.b, tb = J && J.tronco && J.tronco.b;
+    if(pb) s += pb.position.x + pb.position.y + pb.position.z + pb.quaternion.x + pb.quaternion.w; if(tb) s += tb.quaternion.x + tb.quaternion.w;
+    return Number.isFinite(s + (f._mov ? f._mov.peso + (f._mov.ativo ? f._mov.ativo.t : 0) : 0) + f.vx + f.vz + f.yaw);
+  }
+  function refazerPose(c, f, d){
+    if(!refazerPose.avisou){ refazerPose.avisou = true; console.warn('boneco com pose inválida, refeita: ' + JSON.stringify({lider:!!d.lider, derrubado:d.derrubado, ataque:d.ataque && d.ataque.tipo, impacto:f.impacto && f.impacto.tipo, mov:f._mov && f._mov.ativo && f._mov.ativo.id})); }
+    const pb = c.J && c.J.pelvis && c.J.pelvis.b, p0 = f._mov && f._mov.rig && f._mov.rig.pelvisPos0; if(pb && p0) pb.position.copy(p0);
+    f.pose = poseNeutra(); f._mov = null; f.vx = f.vz = 0; f.px = f.pz = null; f.impacto = f.ataque = f.provoca = f.queda = null; f.ciclo = 0;
+    if(!Number.isFinite(f.yaw)){ f.yaw = 0; c.raiz.rotation.y = 0; }
+    aplicarPose(c, f.pose, f.escala*escalaDeCima*0.86);
+  }
+  /* A PROVA DE VIDA: uma pergunta à placa por quadro (`ANY_SAMPLES_PASSED`, quase de graça), só no corpo do presidente. Vinte respostas
+     seguidas de "não pintei nada" com ele dentro da tela e o boneco é refeito do zero, com a malha e o material mandados de novo pra placa.
+     Atrás de um prédio a resposta também é não: por isso refaz no máximo duas vezes seguidas, e depois espera 20 s. */
+  const prova = {fg:null, q:null, gl:null, aberta:false, feita:false, nao:0, refeitas:0, espera:0};
+  function provaDeVida(fg, d){
+    const c = fg.corpo, junto = c.junto; if(!junto) return;
+    if(prova.fg !== fg){ prova.fg = fg; prova.nao = 0; }
+    if(!junto._prova){
+      junto._prova = true;
+      junto.onBeforeRender = R => { const gl = R.getContext(); if(!gl.beginQuery || prova.feita || prova.aberta || prova.fg !== fg) return; if(prova.gl !== gl){ prova.gl = gl; prova.q = gl.createQuery(); } gl.beginQuery(gl.ANY_SAMPLES_PASSED, prova.q); prova.aberta = true; };
+      junto.onAfterRender = R => { if(!prova.aberta) return; const gl = R.getContext(); gl.endQuery(gl.ANY_SAMPLES_PASSED); prova.aberta = false; prova.feita = true; };
+    }
+    if(!prova.feita || !prova.gl || prova.gl.isContextLost()){ if(prova.gl && prova.gl.isContextLost()){ prova.gl = null; prova.feita = prova.aberta = false; } return; }
+    if(!prova.gl.getQueryParameter(prova.q, prova.gl.QUERY_RESULT_AVAILABLE)) return;
+    const pintou = !!prova.gl.getQueryParameter(prova.q, prova.gl.QUERY_RESULT); prova.feita = false;
+    if(pintou){ prova.nao = prova.refeitas = 0; return; }
+    if(!camNivel || !d.vivo || c.opac < 1) { prova.nao = 0; return; }
+    _pa.copy(c.raiz.position); _pa.y += 12; _pa.project(camNivel); if(Math.abs(_pa.x) > 0.9 || Math.abs(_pa.y) > 0.9 || _pa.z > 1){ prova.nao = 0; return; }
+    if(++prova.nao < 20 || performance.now() < prova.espera) return;
+    prova.nao = 0; prova.espera = performance.now() + (++prova.refeitas >= 2 ? 20000 : 1500); if(prova.refeitas >= 2) prova.refeitas = 0;
+    console.warn('o corpo do presidente não pintou nenhum ponto: refeito (' + junto.geometry.attributes.position.count + ' pontos na malha, visível ' + junto.visible + ', opacidade ' + [].concat(junto.material)[0].opacity + ')');
+    for(const g of new Set([junto.geometry, c.nivel && c.nivel.perto])) if(g) g.dispose();
+    for(const m of [].concat(junto.material)) m.dispose();
+    scene.remove(c.raiz); liberar(fg); figuras.delete(d); prova.fg = null;
   }
 
   /* =======================================================
@@ -2993,16 +3049,7 @@ let escalaDoTabuleiro = () => 1;
     if(f.golpe) mirarOGolpe(c, f, d);
     bracosDaPeca(c, f, d, t);
     adereco(c, d, f, dt);
-    if(c.anel){
-      const cor = anelDe(J, d);
-      const hex = cor === 'lado' ? corLado(d.lado, false) : cor;
-      /* anel só em quem está de pé: caído e preso não têm anel, e isso
-         também diz quem está de pé no bolo */
-      c.anel.visible = c.anelFundo.visible = !!hex && !!d.vivo;
-      if(hex && c.anelCor !== hex){ c.anel.material.color.set(hex); c.anelCor = hex; }
-      /* o anel não gira com o corpo: fica deitado no chão, alinhado à tela */
-      c.anel.rotation.z = c.anelFundo.rotation.z = -f.yaw;
-    }
+    if(c.glb && !corpoValido(c, f)) refazerPose(c, f, d);
     const chao = (!d.vivo && !d.longe && !d.naArquibancada) || d.derrubado > 0;
     c.sombra.scale.set(8.5*(chao?1.6:1), 6.5*(chao?1.3:1), 1);
     c.raiz.visible = true;
@@ -3425,11 +3472,11 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=e905497afa')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=781f60e133')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=e905497afa')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=781f60e133')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3611,7 +3658,7 @@ let escalaDoTabuleiro = () => 1;
   let pecas3d = null, pecasPediu = false;
   function quadroDasPecas(J, dt){
     if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
-    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=e905497afa').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=781f60e133').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
     if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
   }
   /* parado: a pose inteira. `false`: não é com a peça */
@@ -4133,11 +4180,9 @@ void main() {`)
     if(!porNaFamilia(q.corpo, c, 0, q.hc, q.rc, nivel, null, q.casas)) return false;
     for(const v of q.vars) porNaFamilia(v.chave, c, v.vid, q.hk, q.rk, nivel);
     c.junto.visible = false;
-    /* (a sombra da multidão é uma malha só, e só de quem está no nível de perto; o anel do lado fica com quem está de pé inteiro) */
+    /* (a sombra da multidão é uma malha só, e só de quem está no nível de perto) */
     if(nivel < 1 || cfg.grade) porSombra(c);
     c.sombra.visible = false; c._emPecas = true;
-    if(c.anel) c.anel.visible = false;
-    if(c.anelFundo) c.anelFundo.visible = false;
     return true;
   }
   let sombras = null;
@@ -4310,6 +4355,7 @@ void main() {`)
     if(miniP) miniP.n = 0;
     for(const S of conjuntos.values()) if(S) S.n = 0;
     if(sombras) sombras.n = 0;
+    cenaJ = J; if(aneis) aneis.t.n = aneis.pm.n = 0;
     if(cfg.tetoFiguras > 0 || cfg.estatuas) pedirSimplificador();
     /* (`cfg.miniEntra`: o palco de briga deixa o boneco inteiro ir mais longe, enquanto a briga não é multidão) */
     const miniEntra = cfg.miniEntra && J.discos.length <= 120 ? cfg.miniEntra : MINI_ENTRA, miniSai = miniEntra * MINI_SAI / MINI_ENTRA;
@@ -4372,6 +4418,7 @@ void main() {`)
         if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !viva && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
           d._mini = true;
           if(!porEstatua(d, q, pm, i)) porMiniatura(d, q, pm, px);
+          porAnel(d, pm, q, escalaDeCima * 0.86);
           const fg0 = figuras.get(d);
           if(fg0) fg0.viva = true;         // a figura fica guardada (invisível) pra quando chegar perto
           conta.vistos++; conta.minis = (conta.minis || 0) + 1;
@@ -4389,6 +4436,8 @@ void main() {`)
           if(fg.corpo._emPecas){ fg.corpo._emPecas = false; if(fg.corpo.sombra) fg.corpo.sombra.visible = true; }
           trocarNivel(fg.corpo, !pm && d.lider);
         }
+        porAnel(d, pm, fg.corpo.raiz.position, fg.corpo.raiz.scale.x);
+        if(!pm && d.lider && d.doJogador) provaDeVida(fg, d);
       }
       conta.vistos++;
     };
@@ -4405,6 +4454,7 @@ void main() {`)
     for(const [d,fg] of figuras) if(!fg.viva){ scene.remove(fg.corpo.raiz); liberar(fg); figuras.delete(d); }
     fecharMiniaturas();
     fecharPecas();
+    fecharAneis();
     projeteis(J);
     efeitosDaPM(J, dt);
     atualizarParticulas(dt);
@@ -4447,7 +4497,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=e905497afa').then(async P => {
+      import('./pecas3d.js?v=781f60e133').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));
@@ -4554,8 +4604,6 @@ void main() {`)
   function bonecoPosado(d, i, montar){
     const f = fichaDe(d, i); f.escala = 1;
     const c = construirCorpoGLB(f, false), p = poseNeutra();
-    if(c.anel) c.anel.visible = false;
-    if(c.anelFundo) c.anelFundo.visible = false;
     parado(p, f, 1.3 + i*0.71); montar(p, f, {torcer, provocar, sentar, falarEmPe, parado});
     aplicarPoseGLB(c, p, escalaDeCima * 0.86);
     return {raiz:c.raiz, corpo:c, maos:((c.J && c.J.mao) || []).map(j => j && j.b), soltar(){ liberar({corpo:c}); }};
@@ -4713,8 +4761,6 @@ void main() {`)
         const d = {nome:nome+'|trofeu', lado, torcida:t.id, cor:t.cor, cor2:t.cor2, cor3:t.cor3||null};
         const f = fichaDe(d, i); f.escala = 1;
         const c = construirCorpoGLB(f, false);
-        if(c.anel) c.anel.visible = false;
-        if(c.anelFundo) c.anelFundo.visible = false;
         const p = poseNeutra();
         /* braços BAIXOS e um pouco à frente, abertos de lado. Com o
            braço na altura do peito a mão projeta 20 unidades ACIMA dos
@@ -4897,8 +4943,6 @@ void main() {`)
         const f = fichaDe(d, i); f.escala = 1;
         f.varianteForcada = dado(`${sem}|${papel}|var|${i}`, 3);
         const c = construirCorpoGLB(f, false);
-        if(c.anel) c.anel.visible = false;
-        if(c.anelFundo) c.anelFundo.visible = false;
         return {f, c};
       };
       for(let i=0;i<pares;i++){
@@ -5058,8 +5102,6 @@ void main() {`)
         const f = fichaDe(d, q.i); f.escala = 1;
         f.varianteForcada = dado(`${sem}|${q.g.jeito}|var|${q.i}`, 3);
         const c = construirCorpoGLB(f, false);
-        if(c.anel) c.anel.visible = false;
-        if(c.anelFundo) c.anelFundo.visible = false;
         /* a sombra de pé vista de lado vira um disco escuro no chão: miúda
            e clara, e nenhuma em quem está deitado */
         if(c.sombra){

@@ -7192,9 +7192,8 @@
      aliadas no camarote, e o convidado com o cotidiano dele */
   function darVidaAFesta(R, J, genero){
     R.ritmo = {ritmo:5.4, fase:0};
-    /* na festa ninguém leva o anel de lado no chão (é tudo um lado só);
-       ele volta quando a briga começa */
-    J.semAnel = true;
+    /* (o anel no chão vale na festa também, uma cor por torcida — dono, 28/12/2026; a banda e o staff não são de torcida) */
+    for(const d of J.discos) if(d.spawn === 'palco' || d.spawn === 'staff') d.semAnel = true;
     const banda = (BANDAS[genero] || BANDAS.pagode).slice();
     const STAFF = [['churrasco', 248, 716, Math.PI], ['churrasco', 748, 716, Math.PI], ['escuta', 510, 724, Math.PI], ['escuta', 642, 724, Math.PI]];
     const grupos = {};

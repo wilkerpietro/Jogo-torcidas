@@ -28,8 +28,10 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - Da luta: medir no PC do dono e num celular de verdade.
 - O escudo do São Raimundo (AM) não existe em `img/escudos/`: a camisa sai sem ele. É o único dos 108 clubes com torcida.
 - ~~A hora do jogo na arquibancada, os presos na chegada, o assalto jogado até o fim e o equilíbrio dos seis botes.~~ **Feito em 29/12/2026.** Falta o público previsto da partida.
-- O ato de tomar a bandeira ou a faixa na briga (pedido do dono de 28/12).
+- ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.
+- O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não achada, com duas guardas no ar. Se ele vir de novo, anotar o que tinha acabado de acontecer.
+- O andar e a luta mais naturais, pelos dois vídeos do dono (28/12): com a sessão do motor.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.
 - Ler linha a linha `combate.js`, `ponte.js` e `bonecos3*.js`, depois da luta.
@@ -47,7 +49,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 **Arredores**
 - As fotos da rua em 20 dos 23 realistas (começa em 29/12, pelo Castelão). Até lá a fachada é inventada.
 - ~~As 102 cenas de fora mostram o estádio no desenho antigo, sem o gramado e as cadeiras novas. Regravar, começando pelas nove que mudaram de ficha: Arena Pantanal, Bernardo Rubinger, Bezerrão, Conselheiro Galvão, Fonte Nova, Joaquim Portugal, Lacerdão, Mineirão e Serejão.~~ **Feito em 28/12/2026** (`arredores-estadio-novo-na-cena-de-fora.md`).
-- ~~O modelo 3D da chegada.~~ **Feito em 29/12/2026, nos 94**, montado na hora (`chegada3d.js`). Falta: as barracas do dia de jogo nela.
+- ~~O modelo 3D da chegada.~~ **Feito em 29/12/2026, nos 94**, montado na hora (`chegada3d.js`). As barracas do dia de jogo entraram; faltam no Castelão e no Maracanã, que têm modelo gravado.
 - Quem criar uma ficha `casa_a_casa.json` põe o id em `COM_CASAS` (`chegada.mjs`); o teste `pacote` confere.
 - As ladeiras de nove estádios, com a altitude das fotos.
 

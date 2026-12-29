@@ -48,18 +48,18 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=e905497afa';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=e905497afa';
-import { criarMotor } from './movimentos3d.js?v=e905497afa';
-import { GLTFLoader } from './GLTFLoader.js?v=e905497afa';
-import { ondasDe } from './ondas3d.js?v=e905497afa';
-import { DRACOLoader } from './DRACOLoader.js?v=e905497afa';
-import { folhaDosPanos } from './panos3d.js?v=e905497afa';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=e905497afa';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=e905497afa';
-import { CENAS } from '../dados/cenas_blender.js?v=e905497afa';
-import { criarEsticador } from './esticador3d.js?v=e905497afa';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=e905497afa';
+import { criarBarras } from './barras_vida.js?v=781f60e133';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=781f60e133';
+import { criarMotor } from './movimentos3d.js?v=781f60e133';
+import { GLTFLoader } from './GLTFLoader.js?v=781f60e133';
+import { ondasDe } from './ondas3d.js?v=781f60e133';
+import { DRACOLoader } from './DRACOLoader.js?v=781f60e133';
+import { folhaDosPanos } from './panos3d.js?v=781f60e133';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=781f60e133';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=781f60e133';
+import { CENAS } from '../dados/cenas_blender.js?v=781f60e133';
+import { criarEsticador } from './esticador3d.js?v=781f60e133';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=781f60e133';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -838,7 +838,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC);
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=e905497afa');
+    const mod = await import('../dados/' + F.modelo + '?v=781f60e133');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -876,7 +876,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
-  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); if (!F.naHora) separarMiudezas(raiz); emPedacos(raiz); }      // (a chegada montada na hora já traz as miudezas separadas)
+  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); if (!F.naHora) { separarMiudezas(raiz); emPedacos(raiz); } }
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
@@ -897,7 +897,7 @@ async function montarCenarioBlender(F, anisotropia) {
   }
   raiz.traverse(o => { o.matrixAutoUpdate = false; });
   /* (sem placa, o mato da calçada e a folha solta somem a mais de 45 m) */
-  const mato = []; if (PROC || F.naHora) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || [].concat(o.material).some(m => (PROC && m.alphaTest > 0) || /^miudo/.test(m.name || '')))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M || /^miudo/.test(o.name)) mato.push([o, e]); } });
+  const mato = []; if (PROC || F.naHora) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || (PROC && [].concat(o.material).some(m => m.alphaTest > 0)))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M) mato.push([o, e]); } });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
   const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
   const cel = (g, x, z) => {
@@ -1068,7 +1068,7 @@ function criarPalco(B, motor) {
      computador: o chip do celular já separa o que está escondido sozinho, e lá ela só somaria */
   const deFundo = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, fog: false });
   function pintar(cam = camera) {
-    if (PROC && esticador && cam === camera) { esticador.quadro(nitidez, () => renderer.render(cena, cam)); return; }
+    if (PROC && esticador && cam === camera) { esticador.quadro(nitidez * aperto(), () => renderer.render(cena, cam)); return; }
     if (CELULAR || (PROC && PARAM.get('fundo') !== '1') || !VISUAL_NOVO || !cenario || !cenario.blender || COMPLETO) { renderer.render(cena, cam); return; }
     const camadas = cam.layers.mask, ceuDeFundo = cena.background, sombra = renderer.shadowMap.needsUpdate, sozinha = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
@@ -1170,6 +1170,9 @@ void main() {
   let degrau = 1, tetoDoDegrau = 5;
   if (PROC) try { const g = JSON.parse(localStorage.getItem(GUARDADA) || 'null'); if (g && Date.now() - g.em < 6048e5 && NITIDEZ[g.n]) degrau = g.n; } catch (e) {}
   let nitidez = PROC ? +PARAM.get('nitidez') || NITIDEZ[degrau] : 1;
+  /* (a cena virou a tela inteira, 28/12/2026: sem placa, o que se desenha segue com os pontos do palco de antes, 945 × 680; o esticador faz o resto) */
+  const aperto = () => PROC && tela ? Math.min(1, Math.sqrt(945 * 680 / Math.max(1, tela.width * tela.height))) : 1;
+  let coberto = 0;
   function ajustarTela() {
     if (!tela || !cvJogo) return;
     const w = cvJogo.offsetWidth, h = cvJogo.offsetHeight;
@@ -1178,7 +1181,12 @@ void main() {
     const pr = PROC ? 1 : Math.min(window.devicePixelRatio || 1, QUALIDADE === 'minima' ? 1 : innerWidth < 800 ? 1.25 : 1.5) * nitidez;
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     const sz = renderer.getSize(new THREE.Vector2());
-    if (w && h && (sz.x !== w || sz.y !== h)) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const cb = w && h && TO.diaJogo.ponte.cobertoEmbaixo ? TO.diaJogo.ponte.cobertoEmbaixo() : 0, mudou = Math.abs(cb - coberto) > 0.01;
+    if (w && h && (sz.x !== w || sz.y !== h || mudou)) {
+      if (sz.x !== w || sz.y !== h) renderer.setSize(w, h, false);
+      /* (no celular em pé os botões cobrem embaixo: o meio da briga vai pro meio do que sobra) */
+      coberto = cb; cam.aspect = w / h; if (cb) cam.setViewOffset(w, h, 0, Math.round(h * cb * 0.42), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix();
+    }
   }
 
   /* ---------- o cenário da cena (quando a foto chega) ---------- */
@@ -1410,7 +1418,7 @@ na tela") */
         recuo = Math.min(5 * M, bondeAtras * 0.4);
         /* (o chão que aparece embaixo na tela começa a uns 0,42 da distância; o de lado, pela largura da tela) */
         const meia = Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-        distBonde = Math.min(27 * M, Math.max((bondeAtras - recuo + 4.4 * M) / 0.56, (bondeLado + 0.8 * M) / meia + (bondeAtras - recuo) * 0.5));
+        distBonde = Math.min(27 * M, Math.max((bondeAtras - recuo + 4.4 * M) / 0.56 / (1 - coberto * 0.6), (bondeLado + 0.8 * M) / meia + (bondeAtras - recuo) * 0.5));
       }
       if (!orb.pronta) { orb.az = rumoInicial(j, l); if (cenario && cenario.doCampo) { const q = cenario.doCampo(l); if (q != null) orb.az = q; } orb.alvo.set(l.x, V.mira + chaoSob(l.x, l.y), l.y); orb.pronta = true; }
       const k = 1 - Math.exp(-dt * 7);
@@ -1458,15 +1466,15 @@ na tela") */
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
     const dr = orb.distReal;
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
-    if (cenario && cenario.estadio) cam.position.y = Math.max(cam.position.y, chaoSob(cam.position.x, cam.position.z) + 1.6 * M);
     olharPeca(j, l, dt, nova);
+    if (cenario && cenario.estadio) cam.position.y = Math.max(cam.position.y, chaoSob(cam.position.x, cam.position.z) + 1.6 * M);
     espreitar(j, l, dt, nova);
     _v.copy(orb.alvo); _v.x += olha.x; _v.z += olha.z; _v.x += sx * 0.5; _v.z += sz * 0.5;
     if (espreita) { cam.position.lerp(espPos, espreita); _v.lerp(espAlvo, espreita); }
     cam.lookAt(_v);
     if (l && renderer) {
       cam.updateMatrixWorld();
-      const alt = PROC ? tela.height * nitidez : renderer.domElement.height, larg = PROC ? tela.width * nitidez : renderer.domElement.width, f = alt / 2 / Math.tan(cam.fov * Math.PI / 360);
+      const nt = nitidez * aperto(), alt = PROC ? tela.height * nt : renderer.domElement.height, larg = PROC ? tela.width * nt : renderer.domElement.width, f = alt / 2 / Math.tan(cam.fov * Math.PI / 360);
       const fundo = -_v.set(l.x, (l.alt || 0) + M, l.y).applyMatrix4(cam.matrixWorldInverse).z;
       _v.set((l.x + orb.alvo.x) / 2, M, (l.y + orb.alvo.z) / 2).project(cam);
       janela.value.set((_v.x + 1) / 2 * larg, (_v.y + 1) / 2 * alt, (Math.max(bondeAtras * 0.5, bondeLado) + 2.5 * M) * f / Math.max(M, dr), modo === 'perto' ? fundo - 0.5 * M : 0);
@@ -1724,7 +1732,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=e905497afa', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=781f60e133', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1855,7 +1863,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=e905497afa&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=781f60e133&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

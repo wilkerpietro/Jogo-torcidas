@@ -50010,7 +50010,7 @@ TO.diaJogo.combate = (function(){
     }
     J.total = {mandante:J.discos.filter(d=>d.lado === 'mandante' && !d.guarda).length, visitante:deles.length};
     J.brigaFesta = {agressora:spawnA, vitima:spawnV, t:J.t};
-    J.paz = false; J.semAnel = false;
+    J.paz = false;
     /* (nos três comandos o nosso bonde entra pra separar: pra cima) */
     if(J.comandos) J.comando = 'pracima';
     logar(J, _t('Briga na festa: o camarote partiu pra cima do outro.'), 'r');
@@ -60970,6 +60970,31 @@ TO.diaJogo.ponte = (function(){
      ======================================================= */
   let corrArmadaEm = -9;
   const CORRE_ARMADO = 2200;
+  /* OS ÍCONES DOS BOTÕES (dono, 28/12/2026: a HUD "nesse formato", com "a identidade visual do jogo"): traço nosso, na cor do botão */
+  const icone = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONES = {
+    pracima: icone('<path d="M5 12l7-7 7 7M5 19l7-7 7 7"/>'),
+    segura:  icone('<path d="M12 3l7.5 2.8v5.4c0 4.9-3.1 8-7.5 9.8-4.4-1.8-7.5-4.9-7.5-9.8V5.8z"/><path d="M8.5 12h7"/>'),
+    corre:   icone('<circle cx="15.5" cy="4.2" r="1.9"/><path d="M8 9.5l4-2 3 2.5 3.5.5M12 7.5l-1.5 6 4 2.5v5M10.5 13.5l-2 4H4.5"/>'),
+    bater:   icone('<path d="M6.5 11V8.5a1.5 1.5 0 013 0V7a1.5 1.5 0 013 0v.2a1.5 1.5 0 013 0v1.3a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a5 5 0 01-5-5v-2.5A1.5 1.5 0 018 11h4.5a1.5 1.5 0 010 3H10M9.5 8.5V11M12.5 7.2V11M15.5 8.5V11"/>'),
+    chamar:  icone('<path d="M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 010 6M8 14.5l1 5h2.2l-.9-4"/>'),
+    bomba:   icone('<circle cx="10.5" cy="14.5" r="6"/><path d="M15 10l2-2M17 8c.6-2.2 2-1 3.5-3.5M7.5 13a3.5 3.5 0 012-2"/>'),
+    entrar:  icone('<path d="M13 4h6v16h-6M4 12h10M10.5 8.5L14 12l-3.5 3.5"/>')
+  };
+  /* até onde os botões sobem, em px da janela: o APERTO e o AGORA ficam acima deles no celular em pé; nas telas largas os botões moram nos
+     cantos e o meio de baixo é livre */
+  function topoDosBotoes(){
+    const palco = $('djPalco'), pr = palco.getBoundingClientRect(); if(pr.width > pr.height) return pr.bottom;
+    let m = pr.bottom; for(const x of palco.querySelectorAll('#djCmd .cmd:not(.cmd-pausa), #djPad .pad-bola, #djPad .pad-bt')){ const q = x.getBoundingClientRect(); if(q.height) m = Math.min(m, q.top); }
+    return m;
+  }
+  /* quanto da altura da cena os botões cobrem embaixo, no celular em pé (0 a 1): a câmera do palco 3D sobe a briga pra parte livre */
+  let cobertoEm = -9, coberto = 0;
+  function cobertoEmbaixo(){
+    const t = performance.now(); if(t - cobertoEm < 400) return coberto; cobertoEm = t;
+    const palco = $('djPalco'); if(!palco || !palco.classList.contains('comandos')) return coberto = 0;
+    const pr = palco.getBoundingClientRect(); return coberto = pr.height ? Math.max(0, Math.min(0.45, (pr.bottom - topoDosBotoes()) / pr.height)) : 0;
+  }
   function montarPainelDeComandos(){
     const palco = $('djPalco');
     if(!palco) return null;
@@ -60977,12 +61002,13 @@ TO.diaJogo.ponte = (function(){
     if(!p){
       p = document.createElement('div');
       p.id = 'djCmd'; p.hidden = true;
-      const bt = (c, rot, tecla) => `<button class="cmd cmd-${c}" data-c="${c}"><span>${rot}</span><small>${tecla}</small></button>`;
+      const bt = (c, rot, tecla) => `<button class="cmd cmd-${c}" data-c="${c}">${ICONES[c] || ''}<span>${rot}</span><small>${tecla}</small></button>`;
       /* (O JOYSTICK DE VOLTA, 13/12/2026: Chamar e Bomba, as duas ações
          que o líder guardou; no celular elas ficam no pad, junto da bola) */
-      p.innerHTML = bt('pracima', _t('Pra cima'), '1') + bt('segura', _t('Segura'), '2') + bt('corre', _t('Corre'), '3') +
-                    bt('bater', _t('Bater'), 'Q') + bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') +
-                    bt('pausa', '❚❚', _t('espaço')) + bt('entrar', _t('Entrar pelo portão'), 'enter');
+      p.innerHTML = bt('entrar', _t('Entrar pelo portão'), 'enter') +
+                    '<div class="cmd-grade">' + bt('pracima', _t('Pra cima'), '1') + bt('segura', _t('Segura'), '2') + bt('corre', _t('Corre'), '3') +
+                    bt('chamar', _t('Chamar'), 'C') + bt('bomba', _t('Bomba'), 'E') + bt('bater', _t('Bater'), 'Q') + '</div>' +
+                    bt('pausa', '❚❚', _t('espaço'));
       p.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(b && b.dataset.c !== 'bater') tocarComando(b.dataset.c); });
       /* (o bater responde no toque, não na soltura: é ele que se aperta em sequência) */
       p.addEventListener('pointerdown', e => { const b = e.target.closest('button[data-c="bater"]'); if(b && !b.disabled){ e.preventDefault(); tocarComando('bater'); } });
@@ -61056,12 +61082,11 @@ TO.diaJogo.ponte = (function(){
     if(e._a !== a){
       e._a = a; e._n = -1;
       e.children[0].textContent = a.tipo === 'soltar' ? _t('TE AGARRARAM!') : a.tipo === 'levantar' ? _t('VOCÊ CAIU!') : a.tipo === 'pano' ? _t('PUXA O PANO!') : _t('PEGOU ELE!');
-      const pad = $('djPad'), bb = document.querySelector('#djCmd .cmd-bater');
+      const bb = document.querySelector('#djCmd .cmd-bater');
       /* (o pad existe no PC também: é o dedo se o Bater está no pad ou a tela é de toque) */
       const dedo = !!(bb && !bb.offsetParent) || !!(window.matchMedia && matchMedia('(hover: none)').matches);
-      /* acima do pad e dos comandos, seja qual for a altura deles */
-      const pr = palco.getBoundingClientRect(), topo = [pad, $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
-      e.style.bottom = Math.round(pr.bottom - topo + (dedo ? 14 : 70)) + 'px';
+      /* acima dos botões, seja qual for a altura deles */
+      e.style.bottom = Math.round(palco.getBoundingClientRect().bottom - topoDosBotoes() + (dedo ? 14 : 70)) + 'px';
       e.children[1].textContent = a.tipo === 'soltar' ? (dedo ? _t('Toque sem parar pra se soltar') : _t('Aperte Q sem parar pra se soltar'))
         : a.tipo === 'levantar' ? (dedo ? _t('Toque sem parar pra levantar') : _t('Aperte Q sem parar pra levantar'))
         : a.tipo === 'pano' ? (a.F.puxada && a.F.puxada.b === a.l ? (dedo ? _t('Toque sem parar pra não largar') : _t('Aperte Q sem parar pra não largar'))
@@ -61148,8 +61173,7 @@ TO.diaJogo.ponte = (function(){
     if(e._J !== J){
       e._J = J; const dedo = !!(window.matchMedia && matchMedia('(hover: none)').matches);
       e.innerHTML = `<b>${_t('AGORA!')}</b><span>${B.forma === 'tocaia' ? _t('solta a outra metade') : B.forma === 'rabeira' ? _t('espera a frente deles passar') : _t('espera eles chegarem perto')}${dedo ? '' : ' · G'}</span>`;
-      const pr = palco.getBoundingClientRect(), topo = [$('djPad'), $('djCmd')].reduce((m, x) => { const r = x && x.getBoundingClientRect(); return r && r.height ? Math.min(m, r.top) : m; }, pr.bottom);
-      e.style.bottom = Math.round(pr.bottom - topo + 14) + 'px';
+      e.style.bottom = Math.round(palco.getBoundingClientRect().bottom - topoDosBotoes() + 14) + 'px';
     }
     if(e.hidden) e.hidden = false;
   }
@@ -61169,7 +61193,7 @@ TO.diaJogo.ponte = (function(){
     const correu = J.comando === 'corre' || C.emFuga(J) || !!(J.debandou && J.debandou[meu]);
     const armada = performance.now() - corrArmadaEm < CORRE_ARMADO;
     for(const b of p.querySelectorAll('button[data-c]')){
-      const c = b.dataset.c, rot = b.firstChild;
+      const c = b.dataset.c, rot = b.querySelector('span');
       if(c === 'pausa'){ b.classList.toggle('on', pausado); const t = pausado ? '▶' : '❚❚'; if(rot.textContent !== t) rot.textContent = t; continue; }
       if(c === 'entrar'){
         const vale = entradaDeVerdade() && !D.semSaida;
@@ -61454,9 +61478,9 @@ TO.diaJogo.ponte = (function(){
     caixa.id = 'djPad'; caixa.className = 'dj-pad';
 
     const botao = (rot, cls, aoTocar, aoSoltar)=>{
-      const b = document.createElement('button');
+      const b = document.createElement('button'), ic = /\bpad-q\b/.test(cls) ? ICONES.bater : /\bpad-c\b/.test(cls) ? ICONES.chamar : '';
       b.className = 'pad-bt ' + cls;
-      b.textContent = rot;
+      b.innerHTML = ic + '<span></span>'; b.lastChild.textContent = rot;
       b.addEventListener('pointerdown', ev=>{
         ev.preventDefault();
         try{ b.setPointerCapture(ev.pointerId); }catch(_){}
@@ -61539,7 +61563,7 @@ TO.diaJogo.ponte = (function(){
     /* pedra e bomba fecham a mesma linha (os números 2 e 3 são do
        teclado, não dizem nada no dedo) */
     const pedra = botao(_t('PEDRA'), 'pad-acao pad-2', ()=>{ if(J) C.arremessar(J,'pedra'); });
-    bomba.className = 'pad-bt pad-acao pad-3'; bomba.textContent = _t('BOMBA');
+    bomba.className = 'pad-bt pad-acao pad-3'; bomba.innerHTML = ICONES.bomba + '<span></span><em class="pad-qt"></em>'; bomba.children[1].textContent = _t('BOMBA');
     principais.append(pedra, bomba);
     const linhas = document.createElement('div');
     linhas.className = 'pad-linhas';
@@ -61561,7 +61585,8 @@ TO.diaJogo.ponte = (function(){
     if(q){ q.style.display = J.semArmas ? 'none' : '';
            q.classList.toggle('gasto', C.restaCd(J,'pedra') > 0); }
     if(e){ e.style.display = J.semArmas ? 'none' : '';
-           e.classList.toggle('gasto', J.bombas <= 0 || C.restaCd(J,'bomba') > 0); }
+           e.classList.toggle('gasto', J.bombas <= 0 || C.restaCd(J,'bomba') > 0);
+           const qt = e.querySelector('.pad-qt'), n = String(J.bombas || 0); if(qt && qt.textContent !== n) qt.textContent = n; }
     /* o botão de sair do pad espelha o do HUD: mesmo estado, mesma
        porta — nos arredores a ordem vale sempre, nas outras cenas só
        com o líder no ponto */
@@ -61570,7 +61595,7 @@ TO.diaJogo.ponte = (function(){
       const be = $('djBtEntrar');
       sai.disabled = be ? be.disabled : false;
       sai.classList.toggle('gasto', sai.disabled);
-      sai.textContent = entradaDeVerdade() ? _t('PORTÃO') : _t('SAIR');
+      sai.lastChild.textContent = entradaDeVerdade() ? _t('PORTÃO') : _t('SAIR');
     }
     marcarFormacaoNoPad();
     marcarFugaNoPad();
@@ -62345,6 +62370,7 @@ ${(D.fugas||[]).map(f=>'    '+j(f)).join(',\n')}
              da cidade desenha ela no chão; e o alcance e o raio de dano (px) */
           get mira(){ return mira && !ED.ativo ? mira : null; },
           get alcanceBomba(){ return P.alcanceBomba; },
+          cobertoEmbaixo,
           get raioBomba(){ return C.RAIO_BOMBA || 92; },
           get mioloBomba(){ return C.MIOLO_BOMBA || 46; },
           abrirMira: ()=>abrirMira(null), soltarBomba, cancelarMira,
@@ -73690,9 +73716,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
      aliadas no camarote, e o convidado com o cotidiano dele */
   function darVidaAFesta(R, J, genero){
     R.ritmo = {ritmo:5.4, fase:0};
-    /* na festa ninguém leva o anel de lado no chão (é tudo um lado só);
-       ele volta quando a briga começa */
-    J.semAnel = true;
+    /* (o anel no chão vale na festa também, uma cor por torcida — dono, 28/12/2026; a banda e o staff não são de torcida) */
+    for(const d of J.discos) if(d.spawn === 'palco' || d.spawn === 'staff') d.semAnel = true;
     const banda = (BANDAS[genero] || BANDAS.pagode).slice();
     const STAFF = [['churrasco', 248, 716, Math.PI], ['churrasco', 748, 716, Math.PI], ['escuta', 510, 724, Math.PI], ['escuta', 642, 724, Math.PI]];
     const grupos = {};
