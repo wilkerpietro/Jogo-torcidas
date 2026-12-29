@@ -10,7 +10,7 @@
    O PESO. Tudo vira malha junta por material e por quadra; o detalhe miúdo (a esquadria, a grade, a folha) vai separado, em malhas marcadas `miudo`, e o palco só o desenha de perto.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import CORTADAS from '../dados/chegadas3d.js?v=f505be3657';
+import CORTADAS from '../dados/chegadas3d.js?v=401f4c74bb';
 const GER = '../../ferramentas/estadios/', PX = 13, CEL = 8;
 
 const corridas = (txt, cols) => { const l = txt.split(';'), g = new Uint8Array(l.length * cols); l.forEach((q, r) => { let k = 0, v = 0; for (const n of q.split(',')) { if (v) g.fill(1, r * cols + k, r * cols + k + (+n)); k += +n; v ^= 1; } }); return g; };

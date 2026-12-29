@@ -114,6 +114,23 @@ teste('pacote', 'um carimbo só', 1, async () => {
   exigir(Object.keys(conta).length === 1, 'carimbos misturados, rode ferramentas/carimbo.sh: ' + Object.entries(conta).map(([v, a]) => `${v} em ${[...a].slice(0, 3).join(', ')}${a.size > 3 ? ` e mais ${a.size - 3}` : ''}`).join('; '));
 });
 
+/* TODO NOME IMPORTADO EXISTE (29/12/2026): um arquivo novo entrou com o nome de um que já existia (rua3d.js, a rua livre), e a página da cidade em 3D pedia funções que tinham sumido
+   com ele. Um nome que falta derruba o módulo inteiro, e nenhum teste abria aquela página */
+teste('pacote', 'todo nome importado existe', 3, async () => {
+  const ruins = [], cache = {}, ler = p => cache[p] = cache[p] || fs.readFileSync(p, 'utf8'), lista = t => t.split(',').map(x => x.replace(/\/\*[\s\S]*?\*\//g, '').trim()).filter(Boolean);
+  const exporta = (p, visto = new Set()) => { const t = ler(p), sai = new Set(); if (visto.has(p)) return sai; visto.add(p);
+    for (const m of t.matchAll(/^\s*export\s+(?:async\s+)?(?:function\*?|class|const|let|var)\s+([\w$]+)/gm)) sai.add(m[1]);
+    for (const m of t.matchAll(/^\s*export\s*\{([^}]*)\}/gm)) for (const x of lista(m[1])) sai.add(x.split(/\s+as\s+/).pop().trim());
+    if (/^\s*export\s+default\b/m.test(t)) sai.add('default');
+    for (const m of t.matchAll(/^\s*export\s+\*\s+from\s+['"](\.\.?\/[^'"?]+)/gm)) { const q = path.resolve(path.dirname(p), m[1]); if (fs.existsSync(q)) for (const x of exporta(q, visto)) sai.add(x); }
+    return sai; };
+  let n = 0; const pasta = path.join(RAIZ, 'cenario3d/js');
+  for (const f of fs.readdirSync(pasta).filter(f => /\.m?js$/.test(f) && f !== 'jogo.js')) for (const m of ler(path.join(pasta, f)).matchAll(/^\s*import\s+(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"](\.\.?\/[^'"?]+)/gm)) {
+    const q = path.resolve(pasta, m[2]); if (!fs.existsSync(q)) { ruins.push(`${f} pede ${m[2]}, que não existe`); continue; }
+    if (/\.min\.|module\.js$/.test(q)) continue; const tem = exporta(q); for (const x of lista(m[1])) { n++; const k = x.split(/\s+as\s+/)[0].trim(); if (!tem.has(k)) ruins.push(`${f} pede "${k}" de ${m[2]}, que não exporta isso`); } }
+  exigir(n > 50, `só achou ${n} importações: o teste não mede nada`); semErro(ruins); return `${n} nomes`;
+});
+
 /* a lista de quem tem a ficha casa a casa (chegada.mjs) bate com a pasta: a que falta não aparece na chegada em 3D, a que sobra dá 404 */
 teste('pacote', 'a lista das fichas casa a casa', 1, async () => {
   const pasta = path.join(RAIZ, 'ferramentas/estadios/arredores'), tem = fs.readdirSync(pasta).filter(f => f.endsWith('.casa_a_casa.json')).map(f => f.replace('.casa_a_casa.json', '')).sort();
