@@ -3,7 +3,7 @@
 **De onde veio.** O quarteirão do estádio é da sessão dos estádios. Na cena de dentro ele já aparecia; na chegada, o pátio era piso liso. A base é o `quarteirao_na_cena_de_fora.patch` deles.
 
 **O que mudou**
-- As barracas, a revista e as viaturas entram na chegada dos realistas (`noTerreno`, `bancada.html`). Cada uma vira obstáculo na máscara: a torcida dá a volta nela.
+- As barracas, a revista e as viaturas entram na chegada dos realistas (`noTerreno`, `chegada.mjs`). Cada uma vira obstáculo na máscara: a torcida dá a volta nela.
 - Nada fica no asfalto da rua medida, na boca do portão nem onde um bonde nasce.
 - O muro, a cerca e o portão do terreno só entram onde ninguém anda. Onde o muro fecharia o caminho, fica de fora.
 - A catraca, o gradil da fila, o poste e o fio desta cena continuam sendo os dela.
@@ -15,4 +15,4 @@
 **Falta**
 - A passarela do Mineirão pro Mineirinho, já medida pelos estádios (`soltas-estadios.md`).
 - Em São Januário duas barracas caem no campo de treino; na Arena Pantanal, a pista vermelha da ficha aparece por cima das casas do padrão.
-- As barracas ainda não estão no modelo 3D da chegada.
+- No 3D as barracas já entraram (`chegada-em-3d-em-todos.md`), menos no Castelão e no Maracanã.

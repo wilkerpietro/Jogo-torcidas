@@ -60,7 +60,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - **73 das 281 peças prontas não aparecem em lugar nenhum.** As de porta de estádio (ambulância, van, micro-ônibus, ônibus do choque, viatura hatch, cavalaria, guichê, placas de portão, toldo, marquise) e as de dentro (placar eletrônico, torres de luz,
   corrimão, divisória de setor, rede) vão pra sessão dos **estádios**. Bandeira, surdo, repique e megafone, pro **motor**. A lista inteira está no diário, em "O que a sessão dos demais modelos fez".
 - **Os 248 clubes de fora do Brasil jogam em três fotos de estádio iguais.**
-- **Os 71 estádios de arredor padrão não têm plano de 3D na chegada**: lá a briga segue de cima.
+- ~~Os 71 estádios de arredor padrão não têm plano de 3D na chegada.~~ **Feito em 29/12/2026**, montada na hora em todos (`secoes/chegada-em-3d-em-todos.md`).
 - **O mapa desenhado de Goiânia** ainda mostra o estádio velho, sem nome, e não mostra a Serrinha nem o OBA.
 - **As letras vêm do Google**: sem elas o jogo abre com a letra do aparelho.
 - **Nada foi medido num celular de verdade.**
