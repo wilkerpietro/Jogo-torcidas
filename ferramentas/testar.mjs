@@ -372,6 +372,26 @@ for (let i = 0; i < nomes.length; i += POR_PAGINA) {
     return `${lote.length} brigas`;
   });
 }
+/* TODO MUNDO NA TELA (29/12/2026: com a briga3d.js carregada duas vezes, os bonecos iam pro palco que ninguém via, e a bateria passava): na praça em 3D, o palco
+   que desenha é o mesmo que tem a câmera andando, cada um de pé tem corpo e anel, os PMs também, e os botões da HUD cabem na tela sem se cobrir */
+teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  await pg.evaluate(async () => { try { if (TO.jogo3d && TO.jogo3d.briga3d) await TO.jogo3d.briga3d.pronto; } catch (e) {} });
+  await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'praca', acao: 'atacar', alvo: { tipo: 'concentracao', torcidaId: r.id, nome: r.nome }, efetivoRival: 14 }, 20); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 2.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const ruins = await pg.evaluate(() => {
+    const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco._dbg, o = [], n = { 'bonecos-aneis': 0, 'bonecos-aneis-pm': 0 }; d.cena.traverse(m => { if (m.name in n) n[m.name] = m.count; });
+    const dePe = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length, pms = (J.policiais || []).length;
+    if (Math.abs(n['bonecos-aneis'] - dePe) > 2) o.push(`${dePe} de pé e ${n['bonecos-aneis']} anéis`); if (pms && !n['bonecos-aneis-pm']) o.push(`${pms} PMs sem anel`);
+    if (!(d.bonecos.conta.vistos >= dePe)) o.push(`${dePe} de pé e ${d.bonecos.conta.vistos} desenhados`); if (d.cam.position.length() < 1) o.push('a câmera do palco está parada no zero: há outro palco desenhando');
+    const v = {}; for (const e of performance.getEntriesByType('resource')) { const u = new URL(e.name), q = u.searchParams.get('v'); if (q && /\.m?js$/.test(u.pathname)) (v[u.pathname] = v[u.pathname] || new Set()).add(q); }
+    for (const k in v) if (v[k].size > 1) o.push('carregado com dois carimbos: ' + k);
+    const c = [...document.querySelectorAll('#djPalco button, .pad-bola, #djPlacar, #djBalanca, #djRelogio')].map(q => [q.dataset.c || q.id || q.className, q.getBoundingClientRect(), q]).filter(([, b, q]) => b.width && b.height && getComputedStyle(q).visibility !== 'hidden' && !q.closest('#djAperto'));
+    for (const [k, b] of c) if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) o.push('fora da tela: ' + k);
+    for (let i = 0; i < c.length; i++) for (let k = i + 1; k < c.length; k++) { const a = c[i][1], b = c[k][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(`${c[i][0]} em cima de ${c[k][0]}`); }
+    return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return 'praça em 3D';
+});
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {
     const E = TO.estado.E, M = TO.mundo, cid = E.torcida.mapa;

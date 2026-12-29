@@ -24515,6 +24515,17 @@ retomada. Sem placa de vídeo:
 **Falta.** Não vi na tela, em 3D, a invasão da sede com o material do armário (o motor é o mesmo). A bandeira e a
 faixa são a arte que `F.img` trouxer: a nova da sessão principal entra sozinha. O arquivo `peca3d.js` entrou com o carimbo da árvore.
 
+## O bonde que sumia, os anéis em todo mundo e a HUD por cima da cena (29/12/2026)
+
+**1. O bonde sumiu da tela por meia hora (defeito da junção, publicado e consertado na mesma noite).** O `carimbo.sh` só trocava o carimbo do `jogo.html`; os trechos vindos de outro ramo ficavam com o `?v=` velho. O `estadio3d.js` pedia a `briga3d.js` com um carimbo e o jogo com outro: para o navegador são dois módulos, então nasciam dois palcos, e os bonecos iam para o que não estava na tela. A bateria passou porque nada conferia isso.
+- `carimbo.sh` iguala todos os carimbos. O teste `pacote` barra carimbo misturado, e o teste novo de `brigas` conta quem está de pé, quem foi desenhado e quem tem anel.
+
+**2. "Boneco transparente do nada"** (dono, print do iPhone: o presidente só com o nome e o anel). Não reproduziu aqui em 90 quedas dele, com passo de tempo zero, minúsculo e grande, e medindo os pontos na tela. **A causa não foi achada.** Ficaram duas guardas em `bonecos3_cena.js`: a pose com número inválido recomeça (`corpoValido`), e a placa responde a cada quadro se o corpo do presidente pintou algum ponto (`provaDeVida`); vinte respostas "não" seguidas e ele é refeito, com a malha e o material mandados de novo. As duas foram provadas estragando o boneco de propósito. Quando agem, avisam no console.
+
+**3. Os anéis** (dono: "todas as cenas de torcidas tenham os anéis embaixo dos bonecos, inclusive dos policiais, fica mais fácil assim"). Saíam só quando duas torcidas tinham a mesma primeira cor, e nunca embaixo da multidão em peças nem do PM. Agora é em toda cena, a festa e o assalto inclusive: uma malha para todos e outra, tracejada, para a PM, com 2 triângulos por pessoa. A cor é a segunda da torcida, e nunca repete a de outra torcida da mesma cena. Caído e preso não têm. A vida da cidade segue sem.
+
+**4. A HUD por cima da cena** (dono, com o print de outro jogo: "Deixe a HUD do jogo nesse formato", "com a identidade visual do jogo, mas posicionado dessa forma", "o que o nosso jogo não tem como rádio, mapa, etc você não insere"). A cena é a tela inteira no celular em pé, deitado e no computador. A pausa, o relógio, a barra de quem está ganhando e a da PM no alto à direita; as torcidas à esquerda; a bola de andar embaixo à esquerda; seis botões redondos com ícone embaixo à direita, e a ordem do portão numa barra em cima deles (`css/cenas.css`, `ponte.js`). No celular em pé a câmera sobe a briga para a parte livre (`cobertoEmbaixo`). Sem placa de vídeo o total de pontos desenhados não mudou: 14,4 quadros por segundo antes, 14,2 depois, numa rua de 94 contra 94.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
