@@ -519,6 +519,27 @@ teste('brigas', 'o corpo do presidente: tapado, sumido e a malha guardada', 25, 
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]); return 'praça em 3D';
 });
+/* A HORA E A LUZ (29/12/2026: a briga que sai da partida abria com a luz das 18h em jogo das 21h30, e com a hora certa a arquibancada ficava preta). Quem desce pra briga leva a hora da bola, e o mesmo pedaço do
+   estádio, da mesma câmera, tem a mesma cor na partida e na briga: a mureta e o gramado (onde não há gente), e o céu */
+for (const hora of ['16:00', '21:30']) teste('brigas', 'a briga da arquibancada na luz da partida, às ' + hora, 45, async () => {
+  const P = await jogoNovo('Os Imbat', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P, ruins = []; await pg.setViewportSize({ width: 640, height: 400 });
+  await pg.waitForFunction(() => TO.diaJogo.bonecos3 && TO.jogo3d && TO.jogo3d.estadio3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.estadio3d.pronto; await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(hora => { const E = TO.estado.E, eu = TO.mundo.torcida(E.torcida.id) || E.torcida, r = TO.mundo.selecionaveis().find(o => o.clubeId !== eu.clubeId && o.mapa === eu.mapa), nome = id => (TO.mundo.time(id) || {}).nome; TO.itinerario.jogoDeHoje = () => ({ hora });
+    const m = window.__m = { id: 91000, kind: 'partida', dados: { casaId: eu.clubeId, foraId: r.clubeId, casa: nome(eu.clubeId), fora: nome(r.clubeId), somosCasa: true, mapa: eu.mapa, iniciada: true, minAcum: 20, t0: Date.now(), vel: 1, pausada: true, gols: [], festas: [], presenca: [{ id: E.torcida.id, casa: true, n: 40, nome: eu.nome }, { id: r.id, casa: false, n: 20, nome: r.nome }] } };
+    const v = window.__v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:50'; document.body.appendChild(v); TO.tela.montarArquibancada(m, v); }, hora);
+  const olha = qual => pg.evaluate(qual => { const T = TO.jogo3d, d = T[qual].palco._dbg, D = TO.diaJogo.arredores.D, e = TO.dados.estadiosLowPoly[D.id].escala, R = d.renderer, c = d.cam.clone(), k = document.createElement('canvas'), x = k.getContext('2d'), o = { hora: TO.diaJogo.ponte.J.horaIni }; k.width = 160; k.height = 100; c.aspect = 1.6; c.fov = 50; c.near = 3; c.far = 420 * e; c.layers.enableAll();
+    const G = d.cenario && d.cenario.grupo.children.find(z => z.isLOD), auto = R.autoClear; R.autoClear = true;
+    for (const [nome, olho, alvo] of [['gramado', [20, 14, 8], [21, 0, 9]], ['mureta', [-52, 1.6, 40], [-52, 1.3, 51]], ['ceu', [0, 4, 0], [0, 40, -30]]]) { const w = v => [1536 + v[0] * e, v[1] * e, 1024 + v[2] * e]; c.position.set(...w(olho)); c.lookAt(...w(alvo)); c.updateProjectionMatrix(); c.updateMatrixWorld(true); if (G) G.idade = 99; R.setRenderTarget(null); R.render(d.cena, c); x.drawImage(R.domElement, 0, 0, 160, 100);
+      const p = x.getImageData(70, 40, 20, 20).data, s = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) for (let z = 0; z < 3; z++) s[z] += p[i + z] / 400; o[nome] = s.map(Math.round); }
+    R.autoClear = auto; return o; }, qual);
+  await pg.waitForFunction(() => { const q = TO.jogo3d.estadio3d.palco._dbg; return q.E && q.publico; }, null, { timeout: 60000 }); const jogo = await olha('estadio3d');
+  await pg.evaluate(() => { TO.tela.abrirBrigaNoEstadio(window.__m, () => {}); window.__v.remove(); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const q = TO.jogo3d.briga3d.palco, d = q && q._dbg; return TO.diaJogo.ponte.J && d && d.cenario && d.cenario.estadio; }, null, { timeout: 60000 }); const briga = await olha('briga3d');
+  const min = +hora.slice(0, 2) * 60 + +hora.slice(3); if (jogo.hora !== min) ruins.push(`a partida abriu às ${jogo.hora} min`); if (briga.hora !== min) ruins.push(`a briga abriu às ${briga.hora} min, e a bola é às ${min}`);
+  for (const k of ['gramado', 'mureta', 'ceu']) if (Math.max(...jogo[k].map((v, i) => Math.abs(v - briga[k][i]))) > 8) ruins.push(`${k}: ${jogo[k]} na partida e ${briga[k]} na briga`);
+  if (min > 1100) { if (Math.max(...briga.gramado) < 60) ruins.push('o gramado está no escuro: ' + briga.gramado); if (Math.max(...briga.ceu) > 60) ruins.push('o céu da noite está claro: ' + briga.ceu); }
+  const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return `gramado ${briga.gramado}, mureta ${briga.mureta}, céu ${briga.ceu}`;
+});
 /* O PISO DA CHEGADA (29/12/2026: no arredor padrão, o de 71 estádios, e no Castelão a grade dizia um piso e o asfalto estava até 9 cm acima: o tênis afundava e o anel
    sumia). Em pontos de rua sorteados, o que a grade diz (`pisoEm`, onde o boneco pisa) contra o que está desenhado */
 teste('brigas', 'o pé e o anel por cima do piso, na chegada', 14, async () => {

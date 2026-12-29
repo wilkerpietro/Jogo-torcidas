@@ -2824,6 +2824,8 @@
               invasao3d: inv3d ? {via: via3d.via, rival: inv3d.id} : null,
               /* no estádio todo mundo estende faixa (dono, 09/09/2026) */
               faixaDefensor:'ambos', rivalId: rivalTop.id,
+              /* a hora da bola, a mesma do jogo assistido: a luz não muda pra quem desce pra briga e volta (29/12/2026) */
+              horaIni: horaDaPartida(e),
               perfilRival: perfilDe(rivalTop.id)},
       aoTerminar: res => fecharDiaDeJogo(res, null,
         {acao:'estadio', alvo:{torcidaId: rivalTop.id,
