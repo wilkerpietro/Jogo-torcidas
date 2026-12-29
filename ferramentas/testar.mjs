@@ -106,6 +106,13 @@ teste('pacote', 'em dia com a fonte', 1, async () => {
   exigir(r.c === 0, r.s.trim());
 });
 
+/* a lista de quem tem a ficha casa a casa (chegada.mjs) bate com a pasta: a que falta não aparece na chegada em 3D, a que sobra dá 404 */
+teste('pacote', 'a lista das fichas casa a casa', 1, async () => {
+  const pasta = path.join(RAIZ, 'ferramentas/estadios/arredores'), tem = fs.readdirSync(pasta).filter(f => f.endsWith('.casa_a_casa.json')).map(f => f.replace('.casa_a_casa.json', '')).sort();
+  const m = fs.readFileSync(path.join(RAIZ, 'ferramentas/estadios/chegada.mjs'), 'utf8').match(/COM_CASAS = new Set\(\[([^\]]*)\]/), lista = [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1]).sort();
+  exigir(tem.join() === lista.join(), `na pasta: ${tem.join(', ')}; em COM_CASAS: ${lista.join(', ')}`);
+});
+
 /* o erro que se vê lendo o código: chave repetida num objeto, `case` repetido, nome que não existe. Usa o eslint da máquina;
    sem ele o teste avisa e não reprova */
 teste('pacote', 'chaves repetidas e nomes que não existem', 5, async () => {

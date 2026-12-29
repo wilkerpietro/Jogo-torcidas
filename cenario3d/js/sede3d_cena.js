@@ -18,9 +18,9 @@
    salas ficam acesas, poucas: quem entra no escuro enxerga pouco.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { montarSede } from './sede3d.js?v=50e11451c8';
-import { ATLAS } from './modelos_atlas.js?v=50e11451c8';
-import * as K from './detalhe3d.js?v=50e11451c8';
+import { montarSede } from './sede3d.js?v=2d7bfd528c';
+import { ATLAS } from './modelos_atlas.js?v=2d7bfd528c';
+import * as K from './detalhe3d.js?v=2d7bfd528c';
 
 const MUNDO = 34 / 1.75;          // unidade do mundo por metro (o cenário 3D)
 const PX = 24;                    // px do tabuleiro por metro (o boneco)

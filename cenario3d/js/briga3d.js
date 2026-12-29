@@ -48,17 +48,17 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=50e11451c8';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=50e11451c8';
-import { criarMotor } from './movimentos3d.js?v=50e11451c8';
-import { GLTFLoader } from './GLTFLoader.js?v=50e11451c8';
-import { ondasDe } from './ondas3d.js?v=50e11451c8';
-import { DRACOLoader } from './DRACOLoader.js?v=50e11451c8';
-import { folhaDosPanos } from './panos3d.js?v=50e11451c8';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=50e11451c8';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=50e11451c8';
-import { CENAS } from '../dados/cenas_blender.js?v=50e11451c8';
-import { criarEsticador } from './esticador3d.js?v=50e11451c8';
+import { criarBarras } from './barras_vida.js?v=2d7bfd528c';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=2d7bfd528c';
+import { criarMotor } from './movimentos3d.js?v=2d7bfd528c';
+import { GLTFLoader } from './GLTFLoader.js?v=2d7bfd528c';
+import { ondasDe } from './ondas3d.js?v=2d7bfd528c';
+import { DRACOLoader } from './DRACOLoader.js?v=2d7bfd528c';
+import { folhaDosPanos } from './panos3d.js?v=2d7bfd528c';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=2d7bfd528c';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=2d7bfd528c';
+import { CENAS } from '../dados/cenas_blender.js?v=2d7bfd528c';
+import { criarEsticador } from './esticador3d.js?v=2d7bfd528c';
 import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=85cb130026';
 
 const M = 13;                         // px do tabuleiro por metro
@@ -1713,7 +1713,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=50e11451c8', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=2d7bfd528c', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1844,7 +1844,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=50e11451c8&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=2d7bfd528c&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
