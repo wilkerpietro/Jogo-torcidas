@@ -23,11 +23,12 @@ aparecia na parede, e quem carregava levava uma caixinha colorida na barriga.
 **O que não mudou.** Só perde a peça quem cai; prestígio e moral; os campos que `fimDasFaixas` devolve. Acabar a briga no meio da puxada conta como tomada.
 
 **Quantas peças são tomadas** (brigas inteiras sem desenho, 10 cenas de praça, bar, subsede, casa de piscina e estádio, com jogador fraco e
-forte, caçando a faixa ou não): **antes 60 em 1159 (5,2%); agora 22 em 523 (4,2%)**. A diferença cabe na sorte da amostra, mas se há alguma é pra menos: a dona agora às vezes
+forte, caçando a faixa ou não): **antes 60 em 1159 (5,2%); agora 26 em 580 (4,5%)**. A diferença cabe na sorte da amostra, mas se há alguma é pra menos: a dona agora às vezes
 salva ou retoma. O botão é `PANO.vantagem` (0,88) e `PANO.derruba` (0,55). Nenhuma briga sem fim, nenhum erro.
 
-**Conferido na tela** em 3D, na praça: parede, mastro, puxada com o presidente, erguida, de cabeça pra baixo, faixa a dois, enrolada. Sem placa de vídeo:
+**Conferido na tela** em 3D, na praça: parede, mastro, puxada com o presidente, erguida, de cabeça pra baixo, faixa a dois, enrolada, largada no chão e a
+retomada. Sem placa de vídeo:
 14,8 quadros/s contra 14,7 antes, na praça.
 
-**Falta.** Não vi na tela, em 3D, a retomada nem a peça largada no chão (só rodaram na conta), nem a invasão da sede com o material do armário. A bandeira e a
+**Falta.** Não vi na tela, em 3D, a invasão da sede com o material do armário (o motor é o mesmo). A bandeira e a
 faixa são a arte que `F.img` trouxer: a nova da sessão principal entra sozinha. O arquivo `peca3d.js` entrou com o carimbo da árvore.

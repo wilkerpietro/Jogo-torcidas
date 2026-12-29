@@ -55883,6 +55883,7 @@ TO.diaJogo.combate = (function(){
       F.estado = 'na-mao'; F.portador = d; F.tomadaPor = null; F.levada = false;
       if(voltou){
         d.ergueAte = J.t + 1.3;
+        for(const o of porPerto(J, d.x, d.y, PANO.roda)) if(o.lado === F.lado && o !== d && inteiro(o)){ o.senteAte = 0; o.vibraAte = J.t + 1.2; o.rodaDe = d; }
         logar(J, F.tipo === 'bandeira' ? _t('A {nome} retomou a bandeira!', {nome:F.nome}) : _t('A {nome} retomou a faixa!', {nome:F.nome}), 'a');
         aviso(J, F.tipo === 'bandeira' ? _t('Bandeira retomada!') : _t('Faixa retomada!'), '#7fc2a0');
       }
