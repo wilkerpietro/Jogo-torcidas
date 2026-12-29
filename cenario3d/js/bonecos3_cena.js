@@ -3312,6 +3312,10 @@ let escalaDoTabuleiro = () => 1;
   const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=d36b1b4a5e')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
+  let semBambu = false;
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=85cb130026')
+    .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
+    .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
                          && !(d.fugindo || d._cacando || d.fugaBomba) && !d.preso;
   const _bT = new THREE.Vector3(), _bB = new THREE.Vector3(), _bL = new THREE.Vector3(), _bO = new THREE.Vector3();
@@ -3358,6 +3362,15 @@ let escalaDoTabuleiro = () => 1;
       haste.add(cano);
       haste.position.set(0, 1.4*m, 0.15*m);
       c.raiz.add(haste); c.haste = haste;
+      /* o bambu com os nós (a vara da peça `bandeirao`, 29/12/2026) no lugar do cano liso. Só a vara: o pano da peça é parado, e o daqui balança */
+      bambuModelado().then(P=>{
+        if(!P || c.haste !== haste) return;
+        const vara = P.peca('bandeirao', {escala: m});
+        for(const o of [...vara.children]) if(o.name !== 'bambu') vara.remove(o); else o.castShadow = false;
+        if(!vara.children.length) return;
+        vara.position.y = -0.9*m;
+        haste.remove(cano); cano.geometry.dispose(); mt.dispose(); haste.add(vara);
+      });
     }
     /* (o pano é do torcedor, não do boneco: o boneco pode ser reaproveitado por outro disco) */
     if(!d._pano3 || !bandeiroesTodos.has(d._pano3)) d._pano3 = criarBandeirao(bd);

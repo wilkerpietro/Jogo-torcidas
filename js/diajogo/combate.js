@@ -1643,6 +1643,21 @@ TO.diaJogo.combate = (function(){
     if(PF) marca('debandada+entrada+fim');
   }
 
+  /* O RECANTO MAIS ESTREITO QUE O CORPO (29/12/2026): é chão, mas dali o corpo não sai; quem ia pro portão e foi empurrado pra lá segurava a
+     entrada até o prazo (2 pessoas em 670 no Mangueirão do Paysandu). Volta, andando, pro lugar mais perto de onde se chega ao ponto do bonde */
+  function sairDoRecanto(J, d){
+    if(!A.alcancaveis || d._praRua) return;
+    const s = D.spawns.find(x=>x.id===d.spawn) || D.spawns.find(x=>x.lado===d.lado), por = J._alcance || (J._alcance = new Map());
+    if(!s) return;
+    if(!por.has(s.id)) por.set(s.id, A.alcancaveis(s.x, s.y, 6000));
+    const sai = por.get(s.id);
+    if(sai(d)) return;
+    for(let r = 8; r <= 96; r += 8) for(let k = 0; k < 16; k++){
+      const q = {x:d.x + Math.cos(k*Math.PI/8)*r, y:d.y + Math.sin(k*Math.PI/8)*r};
+      if(sai(q) && A.cabe(q.x, q.y, d.r || 7)){ d._praRua = q; (J._voltando = J._voltando || []).push(d); return; }
+    }
+  }
+
   /* =======================================================
      NINGUÉM MORA EM CIMA DE CASA
      A rede de segurança do nascimento e do empurra-empurra: um
@@ -3649,6 +3664,10 @@ TO.diaJogo.combate = (function(){
         if(e && U.dist(d.x,d.y,e.x,e.y) < (e.raio||34)+8){
           entrarNoEstadio(J,d); continue;
         }
+        /* (de frente pra um policial parado bem na linha dele, um empurrava o outro até o prazo da entrada: 1 pessoa em 670 no Serra Dourada.
+           Quatro segundos sem sair de um raio de 24 px, e ele passa; 29/12/2026) */
+        if(!d._entraDe || U.dist(d.x, d.y, d._entraDe.x, d._entraDe.y) > 24) d._entraDe = {x:d.x, y:d.y, t:J.t};
+        else if(J.t - d._entraDe.t > 4){ d._furaPM = J.t + 1.5; d._entraDe = null; sairDoRecanto(J, d); }
         campo = A.campoDaEntrada(id, J.grades, J.versaoGrades);
         usarCampo = true;
       } else if((escolta = escoltaDaFaixa(J, d))){
@@ -6588,7 +6607,7 @@ TO.diaJogo.combate = (function(){
        está só de passagem — desviar dela é o que faz o posto importar */
     const pms=J.policiais.filter(p=>p.vivo);
     for(const a of t) for(const p of pms){
-      if(a._furaPM > J.t && a.fugindo) break;         // o fugitivo cercado passa pela linha
+      if(a._furaPM > J.t && (a.fugindo || a.entrando)) break;         // o fugitivo cercado passa pela linha; quem vai pro portão, pelo policial na frente dele
       const dx=a.x-p.x, dy=a.y-p.y, min=a.r+p.r;
       const q2=dx*dx+dy*dy;
       if(q2 >= (min-FOLGA)*(min-FOLGA)) continue;     // longe: nem raiz
