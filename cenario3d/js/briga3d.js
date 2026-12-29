@@ -1630,7 +1630,7 @@ na tela") */
     descerPara(NIVEIS[NIVEIS.indexOf(QUALIDADE) - 1]);
     vigia.folga = t + 2500;
   }
-  bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.25; B.cfg.grade = 0.055; B.cfg.pecasPerto = 6; }
+  bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.25; B.cfg.grade = 0.055; B.cfg.pecasPerto = 6; B.cfg.album = 8; B.cfg.tetoCheio = 4; }
 
   /* =========================================================
      A FOTO DO TROFÉU (dono, 28/12/2026: "essa imagem de tomar bandeira tá muito simples"). Eram quatro bonecos vistos de cima e um quadrado. Agora é a foto que a

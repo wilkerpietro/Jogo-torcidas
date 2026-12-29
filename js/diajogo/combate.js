@@ -185,6 +185,18 @@ TO.diaJogo.combate = (function(){
       this.pisoteia = U.entre(0.08, 0.40);
       this.folego=3+U.inteiro(0,3); this.golpesDados=0; this.inimigoPerto=999; this.provoca=null;
       this.membroId=null;   // costura com a gestão
+      /* OS CAMPOS QUE A BRIGA PÕE DEPOIS (29/12/2026), declarados aqui, vazios e na mesma ordem: cada um nascia na hora em que acontecia, e 300 bonecos
+         viravam 168 formatos de objeto diferentes. Com um formato só, o navegador lê o campo direto em vez de procurar. Campo novo entra na lista */
+      this.nossaTorcida=this.torcidaId=this.cor=this.cor2=this.cor3=this.torcida=this.doJogador=this.junto=this._ord=this._provocando=this.passoDeLuta=undefined;
+      this.firma=this._vizinhos=this.aliadosPerto=this._edx=this._edy=this.gargalo=this.serie=this._luta=this._olha=this._emCima=this.fimGolpe=undefined;
+      this.filaGolpe=this._ramo=this._sorte=this.papel=this.jeito=this.gestoParam=this.rumoPapel=this._longe=this._cacando=this._sentando=this._olhaPara=undefined;
+      this._alvoCurto=this._alvoLongo=this.melhorDist=this.semGanho=this.travado=this.acomodado=this._pelaRota=this._raia=this._foraEm=this._bomX=undefined;
+      this._bomY=this._campoDe=this._perto=this._pertoEm=this.respirou=this.instrumento=this.gestoForcado=this._pm=this.dispersa=this.bandeirao=undefined;
+      this._semRaiaAte=this._vistoLongo=this.faixaIndo=this.tirando=this.comFaixa=this.caiuDe=this._bloco=this._ladoPano=this.gas=this.furia=undefined;
+      this.caiuRumo=this.caiuEm=this.hesita=this._praRua=this._voltaPraTras=this.cacaFaixa=this._voltaMelhor=this._semVolta=this._volta=this.tocaia=undefined;
+      this.turma=this._lat=this.arranca=this._segue=this.sangue=this._fugaDe=this._furaPM=this._entraDe=this._alvoFaixa=this.vagoAte=this._recuoLugar=undefined;
+      this._fugaChave=this._vad=this.ergueAte=this.senteAte=this.vibraAte=this.cacaPeca=this._b3=this._propria=this._op=this._pano3=this._agitadoAte=undefined;
+      this._est=this._pecas=this._mini=this._album=undefined;
     }
     get vivo(){return !this.caido && !this.preso && !this.entrou && !this.sumiu;}
   }
@@ -2562,11 +2574,14 @@ TO.diaJogo.combate = (function(){
      × 4096 + linha, com folga pra coordenada negativa), os baldes são
      reaproveitados de um quadro pro outro e cada disco guarda a
      própria ordem na lista, que o escalonamento das buscas usa. */
-  const GRADE_K = 4096, GRADE_FOLGA = 8;
+  /* (29/12/2026: a grade é um vetor corrido, não um mapa: são dezenas de milhares de consultas por passo. `cheios` diz os baldes com gente; os lados
+     de cada balde são duas listas paralelas, o nome e os discos) */
+  const GRADE_K = 512, GRADE_FOLGA = 8;
+  class GradeDeGente { constructor(){ this.v = []; this.cheios = []; } get(k){ return this.v[k]; } }
   function refazerGrade(J){
     let g = J._grade;
-    if(!g) g = J._grade = new Map();
-    else for(const l of g.values()){ l.length = 0; for(const k in l.porLado) l.porLado[k].length = 0; }
+    if(!g) g = J._grade = new GradeDeGente();
+    else { for(const l of g.cheios){ l.length = 0; for(const q of l.listas) q.length = 0; } g.cheios.length = 0; }
     let maior = 8;
     const ds = J.discos;
     for(let i=0;i<ds.length;i++){
@@ -2574,11 +2589,15 @@ TO.diaJogo.combate = (function(){
       o._ord = i;
       if(!o.vivo || o.tocaia) continue;      // (o escondido no bote: ninguém acha)
       const k = (((o.x/CELULA)|0)+GRADE_FOLGA)*GRADE_K + (((o.y/CELULA)|0)+GRADE_FOLGA);
-      let l = g.get(k); if(!l){ l=[]; l.porLado={}; g.set(k,l); }
+      if(k < 0) continue;
+      while(g.v.length <= k) g.v.push(undefined);
+      let l = g.v[k]; if(!l){ l=[]; l.nomes=[]; l.listas=[]; g.v[k]=l; }
+      if(!l.length) g.cheios.push(l);
       l.push(o);
       /* o balde também é dividido por lado: quem procura inimigo só
          olha o lado de lá */
-      (l.porLado[o.lado] || (l.porLado[o.lado] = [])).push(o);
+      let q = l.nomes.indexOf(o.lado); if(q < 0){ q = l.nomes.length; l.nomes.push(o.lado); l.listas.push([]); }
+      l.listas[q].push(o);
       if(o.r > maior) maior = o.r;
     }
     /* o maior raio da cena: quem procura vizinho precisa dele pra saber
@@ -2602,6 +2621,28 @@ TO.diaJogo.combate = (function(){
     return fora;
   }
 
+  /* A DISTÂNCIA DO RIVAL MAIS PERTO (29/12/2026): as mesmas casas de `porPerto`, só as listas do outro lado, sem montar lista nenhuma. `basta`: a
+     quem só pergunta se há alguém a menos disso, o primeiro que serve responde. Quem carrega a faixa pergunta por cada um dos dele, a cada passo:
+     era um décimo da briga cheia */
+  function rivalMaisPerto(J, x, y, lado, raio, basta){
+    const g = J._grade; let m2 = Infinity;
+    const b2 = basta*basta;
+    if(!g){ for(const e of J.discos) if(e.lado !== lado && e.vivo){ const q = U.dist2(x,y,e.x,e.y); if(q < m2) m2 = q; } return m2 === Infinity ? 1e9 : Math.sqrt(m2); }
+    const c0=(((x-raio)/CELULA)|0)+GRADE_FOLGA, c1=(((x+raio)/CELULA)|0)+GRADE_FOLGA;
+    const r0=(((y-raio)/CELULA)|0)+GRADE_FOLGA, r1=(((y+raio)/CELULA)|0)+GRADE_FOLGA;
+    for(let c=c0;c<=c1;c++){
+      const base = c*GRADE_K;
+      for(let r=r0;r<=r1;r++){
+        const l = g.get(base+r); if(!l || !l.length) continue;
+        for(let k=0;k<l.nomes.length;k++){
+          if(l.nomes[k] === lado) continue;
+          const L = l.listas[k];
+          for(let i=0;i<L.length;i++){ const e = L[i], dx = e.x-x, dy = e.y-y, q = dx*dx+dy*dy; if(q < m2 && e.vivo){ m2 = q; if(q < b2*0.999) return Math.sqrt(q); } }
+        }
+      }
+    }
+    return m2 === Infinity ? 1e9 : Math.sqrt(m2);
+  }
   /* os três mais perto, sem ordenar a lista inteira: inserção direta
      em três vagas (a ordenação de cem candidatos por disco era o item
      mais caro da simulação) */
@@ -2616,10 +2657,10 @@ TO.diaJogo.combate = (function(){
       const base = c*GRADE_K;
       for(let r=r0;r<=r1;r++){
         const l = g && g.get(base+r);
-        if(!l) continue;
-        for(const lado in l.porLado){
-          if(lado === meuLado) continue;
-          const lista = l.porLado[lado];
+        if(!l || !l.length) continue;
+        for(let k=0;k<l.nomes.length;k++){
+          if(l.nomes[k] === meuLado) continue;
+          const lista = l.listas[k];
           for(let i=0;i<lista.length;i++){
             const o = lista[i];
             const dx=o.x-x, dy=o.y-y, q=dx*dx+dy*dy;
@@ -3631,12 +3672,8 @@ TO.diaJogo.combate = (function(){
            era um par de milhões de distâncias por segundo; a 300 px
            ou menos a grade responde, e mais longe que isso "longe" já
            serve pras três réguas que usam esta conta */
-        const maisPerto = (x)=>{ let m=1e9;
-          const perto = porPerto(J, x.x, x.y, 300);
-          for(let i=0;i<perto.length;i++){ const e=perto[i]; if(e.lado===d.lado || !e.vivo) continue;
-            const q=U.dist(x.x,x.y,e.x,e.y); if(q<m) m=q; }
-          return m; };
-        const brigando = vivos.filter(x=>maisPerto(x) < 200);
+        const maisPerto = x => rivalMaisPerto(J, x.x, x.y, d.lado, 300, 0);
+        const brigando = vivos.filter(x=>rivalMaisPerto(J, x.x, x.y, d.lado, 300, 200) < 200);
         const meus = brigando.length ? brigando : vivos;
         let tx, ty;
         if(meus.length){
@@ -5538,9 +5575,10 @@ TO.diaJogo.combate = (function(){
       if(recuando(J, a.lado)) continue;
 
       const bate = agressivo(J,a);
-      if(bate || a.entrando || (J.furtiva && !J.acordou && a.lado==='visitante')) for(const g of J.grades){
+      if(bate || a.entrando || (J.furtiva && !J.acordou && a.lado==='visitante')) for(const g of A.modulosPerto(J.grades, a.x, a.y)){
+        const al=a.r+g.meia+4, gx=g.x-a.x; if(gx>al || gx<-al) continue;
         if(g.hp<=0 || g.tipo==='fila') continue;   // fila não quebra
-        if(U.dist(g.x,g.y,a.x,a.y)>a.r+g.meia+4) continue;
+        if(U.dist(g.x,g.y,a.x,a.y)>al) continue;
         g.hp-=a.forca*P.dano*dt*1.6;
         g.tremor=Math.min(5,g.tremor+0.5); a.hostil=3.5;
         /* a porta da sede que não cede na mão: quem tem bomba manda uma

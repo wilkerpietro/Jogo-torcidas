@@ -260,7 +260,9 @@ export function criarMotor(MOVIMENTOS, OSSOS){
   let rigs = new WeakMap();
 
   function escolher(c, f, d, J, M){
-    if(f.gestoForcado != null || d.jeito || d.sentado || d.naArquibancada) return null;
+    /* (quem torce na arquibancada e entrou na briga, ou só anda, mexe como todo mundo: o gesto de torcer é de quem está parado — 29/12/2026) */
+    const briga = d.golpe > 0 || d.apanhou > 0 || d.hostil > 0 || d.fugindo || d._cacando || (f._andando && d.jeito === 'arquibancada');
+    if(((f.gestoForcado != null || d.jeito) && !briga) || d.sentado || d.naArquibancada) return null;
     /* (a queda, o golpe e a pancada são escritos: bonecos3_cena.js, A LUTA DE GENTE, 29/12/2026) */
     if((!d.vivo && !d.longe) || d.derrubado > 0 || f.golpe || f.impacto || d.ataque) return null;
     if(d.atordoado > 0) return C.cambalear ? {id: 'cambalear', rate: 1} : null;

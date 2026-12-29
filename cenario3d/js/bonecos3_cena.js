@@ -2872,7 +2872,7 @@ let escalaDoTabuleiro = () => 1;
 
   function animarDisco(d, i, J, dt){
     const fg = figuraDe(d, i, false), f = fg.f, c = fg.corpo;
-    const t = J.t, vis = corpoNoLugar(d, f, dt, d.sentado || d.naArquibancada || !!d.jeito || !!J.reuniao);
+    const t = J.t, vis = corpoNoLugar(d, f, dt, d.sentado || d.naArquibancada || (!!d.jeito && !naPancadaria(d)) || !!J.reuniao);
     /* MOVIMENTO LEVE (pedido do dono, 09/09/2026): a gama de movimento
        da multidão encolhe. Quem não é o líder e não está no meio de
        nada — não caiu, não bate, não apanha, não corre — só tem a pose
@@ -3834,9 +3834,9 @@ let escalaDoTabuleiro = () => 1;
      além disso, com os triângulos que der. O triângulo custa pouco perto
      da instância (medido: 38 mil a mais, 9 ms) */
   /* (o terceiro é o da ESTÁTUA: o boneco pequeno na tela, parado na pose de repouso — abaixo) */
-  const PECAS_TRI = [{tri:700, erro:0.010}, {tri:420, erro:0.022}, {tri:240, erro:0.05}];
+  const PECAS_TRI = [{tri:700, erro:0.010}, {tri:420, erro:0.022}, {tri:240, erro:0.05}, {tri:260, erro:0.05}];      // (o quarto: o álbum de poses, abaixo)
   /* (o erro da cabeça em metros; o simplificador quer a fração do tamanho da malha toda) */
-  const CABECA_TRI = [{tri:340, erro:0.004}, {tri:240, erro:0.008}, {tri:160, erro:0.02}];
+  const CABECA_TRI = [{tri:340, erro:0.004}, {tri:240, erro:0.008}, {tri:160, erro:0.02}, {tri:140, erro:0.02}];
   const ESCALA_ERRO = P => { let a = Infinity, b = -Infinity; for(let i = 1; i < P.length; i += 3){ if(P[i] < a) a = P[i]; if(P[i] > b) b = P[i]; } return 1 / Math.max(0.01, b - a); };
   /* quantos bonecos de peças ficam no nível de perto (depois das figuras inteiras) */
   const PECAS_PERTO = 50;
@@ -3851,7 +3851,7 @@ let escalaDoTabuleiro = () => 1;
     {maoD:'cotoveloD', maoE:'cotoveloE', peD:'joelhoD', peE:'joelhoE', pescoco:'cabeca'},
     {maoD:'ombroD', cotoveloD:'ombroD', maoE:'ombroE', cotoveloE:'ombroE', pescoco:'tronco', cabeca:'tronco', pelvis:'tronco',
      quadrilD:'tronco', joelhoD:'tronco', peD:'tronco', quadrilE:'tronco', joelhoE:'tronco', peE:'tronco'},
-    {}];
+    {}, {pescoco:'cabeca'}];
   /* (sem placa de vídeo, com a câmera da briga na altura do olho: na multidão a perna balança inteira, do quadril, em vez de ficar parada) */
   const JUNTA_COM_PERNAS = {maoD:'ombroD', cotoveloD:'ombroD', maoE:'ombroE', cotoveloE:'ombroE', pescoco:'tronco', cabeca:'tronco', pelvis:'tronco',
     joelhoD:'quadrilD', peD:'quadrilD', joelhoE:'quadrilE', peE:'quadrilE'};
@@ -4022,16 +4022,17 @@ void main() {`)
     /* (`cfg.grade`, do modo sem placa de vídeo: a mesma grade, mais fina, no corpo dos bonecos de peças que andam. A cabeça fica de fora, que
        nela o penteado se desmancha) */
     let zonas = null;
-    const cubo = nivel === 2 ? (cfg.grade ? 0.075 : 0.05) : (cfg.grade || 0), daCab = nivel === 2 ? 0 : nCabeca;
+    const cubo = nivel === 3 ? 0.085 : nivel === 2 ? (cfg.grade ? 0.075 : 0.05) : (cfg.grade || 0), daCab = nivel >= 2 ? 0 : nCabeca, cuboCab = nivel === 3 ? 0.045 : cubo;
     if(cubo){
-      const cubos = new Map(), de = i => {
-        const k = (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/cubo) + '|' + Math.floor(P[i*3+1]/cubo) + '|' + Math.floor(P[i*3+2]/cubo);
+      const cubos = new Map(), juntaEm = lado => i => {
+        const k = lado + '|' + (zo.getX(i) >> 4) + '|' + Math.floor(P[i*3]/lado) + '|' + Math.floor(P[i*3+1]/lado) + '|' + Math.floor(P[i*3+2]/lado);
         if(!cubos.has(k)) cubos.set(k, i);
         return cubos.get(k);
       };
+      const de = juntaEm(cubo), daCabeca = juntaEm(cuboCab);
       const I = [], vistos = new Set(); zonas = [];
       for(let t = 0; t + 2 < fino.length; t += 3){
-        const f = t < daCab ? i => i : de, a = f(fino[t]), b = f(fino[t+1]), d = f(fino[t+2]);
+        const f = t < daCab ? i => i : t < nCabeca ? daCabeca : de, a = f(fino[t]), b = f(fino[t+1]), d = f(fino[t+2]);
         if(a === b || b === d || a === d) continue;
         const k = [a, b, d].sort((x, y) => x - y).join('|');
         if(vistos.has(k)) continue;
@@ -4060,7 +4061,7 @@ void main() {`)
     return tris;
   }
   /* uma família (o corpo de uma camisa, ou um penteado): as peças por osso, instanciadas */
-  function montarFamilia(c, vid, hexes, nivel){
+  function montarFamilia(c, vid, hexes, nivel, posado){
     const cabelo = vid > 0, org = cabelo ? null : c.nivel.org;
     const tris = afinarFigura(c, nivel);
     if(!tris) return null;
@@ -4077,13 +4078,13 @@ void main() {`)
     /* A ESTÁTUA (o nível 2): uma peça só, na pose em que a figura está — o
        vértice é assado com o esqueleto (os 4 ossos dele, com o peso de cada
        um), no espaço da raiz da figura */
-    const est = nivel === 2;
+    const est = nivel === 2 || !!posado, quem = posado || c;
     let assar = null;
     if(est){
       const si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight');
-      c.raiz.updateMatrixWorld(true);
-      const inv = new THREE.Matrix4().copy(c.raiz.matrixWorld).invert();
-      const rel = sk.bones.map((b, k) => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).multiply(mats[k]));
+      quem.raiz.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(quem.raiz.matrixWorld).invert();
+      const rel = quem.junto.skeleton.bones.map((b, k) => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).multiply(mats[k]));
       const a = new THREE.Vector3(), b0 = new THREE.Vector3();
       assar = (i, out) => {
         a.fromBufferAttribute(pos, i); out.set(0, 0, 0);
@@ -4104,7 +4105,7 @@ void main() {`)
       /* (o cabelo inteiro é da cabeça: uma peça só) */
       const osso = est ? 0 : cabelo && cabeca >= 0 ? cabeca : t.osso;
       let o = por.get(osso);
-      if(!o) por.set(osso, o = {P:[], C:[], Z:[], I:[], de:new Map()});
+      if(!o) por.set(osso, o = {P:[], C:[], Z:[], I:[], F:[], de:new Map()});
       /* (o vértice é dividido entre os triângulos da mesma zona: menos conta por boneco, e a luz sai lisa) */
       const veste = !cabelo && !org && zona === 0 && col && daCamisa.has(sk.bones[t.osso].name);
       const cantos = [t.a, t.b, t.c], pano = uvDe && zona > 6 ? uvDe(t.zona, cantos) : null;
@@ -4119,7 +4120,7 @@ void main() {`)
         const k = (i * 16 + zv) * 4 + (pano ? pano.lado : 0);
         let n = o.de.get(k);
         if(n === undefined){
-          n = o.P.length / 3; o.de.set(k, n);
+          n = o.P.length / 3; o.de.set(k, n); o.F.push(i);
           if(est) assar(i, v); else v.fromBufferAttribute(pos, i).applyMatrix4(mats[osso]);
           o.P.push(v.x, v.y, v.z);
           if(col) o.C.push(col.getX(i), col.getY(i), col.getZ(i)); else o.C.push(0.8, 0.8, 0.8);
@@ -4137,10 +4138,170 @@ void main() {`)
       geo.setAttribute('aZona', new THREE.Float32BufferAttribute(o.Z, 3));
       geo.setIndex(o.I);
       geo.computeVertexNormals();
-      S.partes.push({osso, geo, malha:malhaDePecas(geo, S)});
+      S.partes.push({osso, geo, malha:malhaDePecas(geo, S), fonte: posado ? o.F : null});
     }
     return S;
   }
+  /* O ÁLBUM DE POSES (29/12/2026, o dono joga sem placa de vídeo: a briga de 300 na arquibancada andava a 7 quadros). Cada boneco da multidão custava três
+     vezes: a pose do esqueleto a cada quadro, 6 ou 7 peças soltas pra placa e uns 1.000 triângulos. Quem está longe da câmera agora é UMA peça numa pose
+     pronta: 8 fases da passada, os tempos do golpe, a guarda, a pancada, o caído. As poses não são desenhadas à parte: a primeira vez que alguém da
+     multidão passa por uma, com o esqueleto de verdade, ela é guardada e serve pra todos dali em diante.
+     Todas têm os mesmos cantos, então moram numa textura (uma linha por pose: o lugar e a normal de cada canto) e a multidão de uma mesma roupa vai numa
+     chamada só, cada um dizendo qual linha é a dele. O cabelo é a cor do alto da cabeça: a essa distância o boneco tem uns 25 pontos de altura.
+     O corpo anda, gira, avança no soco e recua na pancada em TODO quadro, como o dos outros.
+     Só no modo sem placa (`cfg.album`: quantos, depois dos de perto, ainda ficam inteiros) e só quando há mais gente que isso. */
+  const LINHAS = 160, folhas = new Map(), _ac3 = new THREE.Vector3(), _ab3 = new THREE.Vector3();
+  function materialDoAlbum(tex){
+    const m = new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide, fog:false}), base = materialDePecas();
+    m.onBeforeCompile = sh => {
+      base.onBeforeCompile(sh); sh.uniforms.uPoses = {value:tex};
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform highp sampler2D uPoses;\nvoid main() {\n  float linha = floor( aC1.r * 0.5 );\n  vec3 pele = vec3( aC1.r - 2.0 * linha, aC1.gb );\n' +
+          '  vec4 canto = texelFetch( uPoses, ivec2( int( position.x + 0.5 ), int( linha + 0.5 ) ), 0 );\n' +
+          '  vec2 oc = vec2( floor( canto.w / 1024.0 ), mod( canto.w, 1024.0 ) ) / 511.5 - 1.0;\n  vec3 daPose = vec3( oc, 1.0 - abs( oc.x ) - abs( oc.y ) );\n' +
+          '  if ( daPose.z < 0.0 ) daPose.xy = ( 1.0 - abs( daPose.yx ) ) * vec2( daPose.x < 0.0 ? -1.0 : 1.0, daPose.y < 0.0 ? -1.0 : 1.0 );')
+        .replace('vPeleRoupa = aC1;', 'vPeleRoupa = pele;').replace('zona < 1.5 ? aC1 :', 'zona < 1.5 ? pele :').replace('vec3 pn = normal;', 'vec3 pn = normalize( daPose );')
+        .replace('#include <begin_vertex>', 'vec3 transformed = canto.xyz;');
+    };
+    m.customProgramCacheKey = () => 'boneco-do-album';
+    return m;
+  }
+  /* a folha de uma roupa: a malha leve (a de quem chegou primeiro) e a textura das poses */
+  function folhaDe(kc, c, hexes){
+    const M = montarFamilia(c, 0, hexes, 3, c); if(!M || !M.partes.length) return null;
+    const p0 = M.partes[0], fonte = p0.fonte, n = fonte.length, pos = c.nivel.perto.getAttribute('position'), zo = p0.geo.attributes.aZona.clone();
+    if(p0.malha.parent) p0.malha.parent.remove(p0.malha);
+    /* (a ponta do punho vira punho, e a 6ª cor fica pro cabelo: a pele do alto e de trás da cabeça) */
+    let topo = -9; for(let k = 0; k < n; k++) if(zo.getX(k) === 1) topo = Math.max(topo, pos.getY(fonte[k]));
+    let zs = 0, nz = 0; for(let k = 0; k < n; k++) if(zo.getX(k) === 1 && pos.getY(fonte[k]) > topo - 0.2){ zs += pos.getZ(fonte[k]); nz++; } zs /= nz || 1;
+    for(let k = 0; k < n; k++){
+      if(zo.getX(k) === 6) zo.setX(k, 4);
+      else if(zo.getX(k) === 1){ const y = pos.getY(fonte[k]), z = pos.getZ(fonte[k]); if(y > topo - 0.075 || (y > topo - 0.17 && z < zs - 0.01)) zo.setX(k, 6); }
+    }
+    const dados = new Float32Array(n * LINHAS * 4), tex = new THREE.DataTexture(dados, n, LINHAS, THREE.RGBAFormat, THREE.FloatType);
+    tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+    const lugar = new Float32Array(n * 3); for(let k = 0; k < n; k++) lugar[k*3] = k;
+    const F = {kc, n, fonte, pos, si:c.nivel.perto.getAttribute('skinIndex'), sw:c.nivel.perto.getAttribute('skinWeight'), I:p0.geo.index.array, tex, dados, linhas:new Map(), cap:0, q:0, cena:null, malha:null,
+      cor:p0.geo.attributes.color, zo, lugar:new THREE.BufferAttribute(lugar, 3), idx:p0.geo.index, casas:!!M.casas, mat:materialDoAlbum(tex),
+      mats:c.junto.skeleton.boneInverses.map(bi => new THREE.Matrix4().multiplyMatrices(bi, c.junto.bindMatrix))};
+    folhas.set(kc, F); return F;
+  }
+  function crescerFolha(F){
+    const velha = F.malha, cap = F.cap ? F.cap * 2 : 64, g = new THREE.BufferGeometry(), novo = (era, d) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * d), d); a.setUsage(THREE.DynamicDrawUsage); if(era) a.array.set(era.array); return a; };
+    g.setAttribute('position', F.lugar); g.setAttribute('color', F.cor); g.setAttribute('aZona', F.zo); g.setIndex(F.idx);
+    F.c = Array.from({length:6}, (_, k) => { const a = novo(F.c && F.c[k], 3); g.setAttribute('aC' + (k + 1), a); return a; });
+    if(F.casas){ F.ca = novo(F.ca, 4); g.setAttribute('aCasas', F.ca); }
+    const m = new THREE.InstancedMesh(g, F.mat, cap); m.count = 0; m.frustumCulled = false; m.name = 'bonecos-album'; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    if(velha){ m.instanceMatrix.array.set(velha.instanceMatrix.array); if(velha.parent) velha.parent.remove(velha); velha.dispose(); velha.geometry.dispose(); }
+    F.cap = cap; F.malha = m; F.cena = scene; scene.add(m);
+  }
+  /* guarda a pose em que a figura está agora numa linha da textura */
+  function assarPose(F, chave, c){
+    const linha = F.linhas.size; if(linha >= LINHAS) return;
+    c.raiz.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(c.raiz.matrixWorld).invert(), rel = c.junto.skeleton.bones.map((b, k) => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).multiply(F.mats[k]));
+    const P = new Float32Array(F.n * 3), N = new Float32Array(F.n * 3), I = F.I, D = F.dados;
+    for(let n = 0; n < F.n; n++){
+      const i = F.fonte[n]; _ac3.fromBufferAttribute(F.pos, i); let x = 0, y = 0, z = 0, soma = 0;
+      for(let q = 0; q < 4; q++){ const w = F.sw.getComponent(i, q); if(!(w > 0)) continue; _ab3.copy(_ac3).applyMatrix4(rel[F.si.getComponent(i, q)]); x += _ab3.x*w; y += _ab3.y*w; z += _ab3.z*w; soma += w; }
+      const s = 1/(soma || 1); P[n*3] = x*s; P[n*3+1] = y*s; P[n*3+2] = z*s;
+    }
+    for(let t = 0; t + 2 < I.length; t += 3){
+      const a = I[t]*3, b = I[t+1]*3, d = I[t+2]*3, ux = P[b]-P[a], uy = P[b+1]-P[a+1], uz = P[b+2]-P[a+2], vx = P[d]-P[a], vy = P[d+1]-P[a+1], vz = P[d+2]-P[a+2], nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+      for(const k of [a, b, d]){ N[k] += nx; N[k+1] += ny; N[k+2] += nz; }
+    }
+    /* (a normal num número só: o octaedro aberto em 1.024 × 1.024) */
+    for(let n = 0, o = linha * F.n * 4; n < F.n; n++, o += 4){
+      let x = N[n*3], y = N[n*3+1], z = N[n*3+2]; const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= s; y /= s; z /= s;
+      if(z < 0){ const ox = (1 - Math.abs(y))*(x < 0 ? -1 : 1), oy = (1 - Math.abs(x))*(y < 0 ? -1 : 1); x = ox; y = oy; }
+      D[o] = P[n*3]; D[o+1] = P[n*3+1]; D[o+2] = P[n*3+2]; D[o+3] = Math.round((x + 1)*511.5)*1024 + Math.round((y + 1)*511.5);
+    }
+    F.linhas.set(chave, linha); F.tex.needsUpdate = true;
+  }
+  /* EM QUE POSE ELE ESTÁ, pelo mesmo caminho de `animarDisco`. `null`: numa que o álbum não guarda (agarrado, atordoado, no tombo...) — vai com o esqueleto */
+  const naPancadaria = d => d.golpe > 0 || d.apanhou > 0 || d.hostil > 0 || !!d.fugindo || !!d._cacando;
+  function chaveDaPose(d, f, J){
+    if(!d.vivo && !d.longe){ if(d.preso || !f.queda) return null; return f.queda.t > 0.75 || f.jazido ? 'k' + f.queda.var : null; }
+    if(d.derrubado > 0 && !d.naArquibancada){ const u = d.noChao ? 0.45 : 1 - d.derrubado/(d.derrubadoDur || 2); return u > 0.2 && u < 0.6 ? 'd' + (f.quedaVar || 0) : null; }
+    if(d.arremesso || d.puxando || d.comFaixa || d.sentado || d.naArquibancada || (!naPancadaria(d) && (d.festaPose || d.instrumento || d.bandeirao))
+       || d.tirando || d.esquivou > 0 || d.fugaBomba || d.vibraAte > J.t || d.senteAte > J.t || d.chamou > J.t - 1.3 || J.reuniao) return null;
+    if(d.atordoado > 0) return 'w' + (Math.floor(tAnim*3 + f.fase) & 3);
+    if(d.segurando) return 'p' + (Math.floor(tAnim*3 + f.fase) & 1); if(d.seguradoPor) return 'q' + (Math.floor(tAnim*3 + f.fase) & 1);
+    const g = f.golpe;
+    if(g){
+      const T = TEMPO[g.tipo], t = g.t;
+      return 'g' + ({chute:'c', chuteBaixo:'b', agarrar:'a', joelhada:'j', empurrao:'e'}[g.tipo] || 's') + g.lado + (t < T[0] ? 0 : t < T[0] + T[1]*0.6 ? 1 : t < T[0] + T[1] + T[2] ? 2 : t < T[0] + T[1] + T[2] + T[3]*0.5 ? 3 : 4);
+    }
+    if(d.ataque) return null;
+    if(f.impacto) return 'i' + (/^(chute|chuteBaixo|joelhada|empurrao)$/.test(f.impacto.tipo) ? 'c' : f.impacto.tipo === 'pedra' ? 'p' : 'h') + (f.impacto.t < 0.09 ? 0 : f.impacto.t < 0.26 ? 1 : 2);
+    if(d.comemorando) return 'v' + (Math.floor(J.t*2.5 + f.fase*2) & 3);
+    const v = f._vel || 0, corre = !!(d.fugindo || d._cacando), emBriga = d.golpe > 0 || d.apanhou > 0 || d.hostil > 0;
+    if(!corre && v >= 9 && J.t - (d.passoDeLuta ?? -99) < 0.2) return 'l' + (Math.floor((f.cicloB || 0)*4) & 3);
+    if(d.jeito && !naPancadaria(d) && !(v >= 6 && d.jeito === 'arquibancada')) return v >= 6 ? null : 'j' + d.jeito + (d.gestoForcado || '') + (Math.floor(tAnim*3.2 + f.fase*2) & 3);      // (torcendo parado: quatro instantes do gesto)
+    if(v >= (emBriga ? 20 : 6)) return (corre || v > 31 ? 'c' : 'a') + (Math.floor(((f._mov && f._mov.fase) || 0)*8) & 7);
+    if(d.socorrendo) return d.socorrendo.noChao ? 'x' + (Math.floor(tAnim*2.4 + f.fase) & 1) : null;
+    /* (a tosse do gás e o braço na cara de quem levou cassetete, em cima da guarda) */
+    if((d.apanhou > 0 || d.hostil > 0) && (d.gas > J.t || d.dispersa > J.t)) return (d.gas > J.t ? 't' : 'y') + (Math.floor(tAnim*3 + f.fase) & 1);
+    if(d.apanhou > 0 || d.hostil > 0) return 'h' + (f.estilo.canhoto ? 1 : 0) + (Math.floor(J.t*1.6 + f.fase) & 1);
+    return 'r' + ((d._ord || 0) & 1);
+  }
+  /* (a pose que serve de molde tem de estar assentada: no meio de uma mistura ela sairia meio uma, meio outra) */
+  function poseAssentada(f, chave){
+    if(f.dtLeve || !f._mov) return false;
+    const M = f._mov, k = chave[0];
+    if(k === 'a' || k === 'c') return !!(M.ativo && M.ativo.id === 'marcha' && M.peso > 0.9 && M.fade >= 1);
+    if(k === 'r') return !!(M.ativo && M.ativo.id === 'parado' && M.peso > 0.93 && M.fade >= 1);
+    if(k === 'w') return M.peso > 0.9 || M.peso < 0.12;
+    if(k === 'v') return (!!f.provoca && f.provoca.t > 0.25 && M.peso < 0.15) || M.peso > 0.93;
+    return M.peso < 0.12;
+  }
+  /* o relógio de quem está no álbum: o lugar, o giro, o golpe, a pancada e a passada andam em todo quadro; só a pose não se refaz */
+  function passoDoAlbum(d, f, J, dt){
+    if(d.derrubado > 0){ f.golpe = f.impacto = null; if(f.rumoDaPancada == null && d.caiuDe) f.rumoDaPancada = Math.atan2(d.x - d.caiuDe.x, d.y - d.caiuDe.y); } else f.rumoDaPancada = null;
+    const vis = corpoNoLugar(d, f, dt, !!d.jeito && !naPancadaria(d));
+    if(!d.vivo && !d.longe){ f.queda.t += dt; return vis; }
+    const q = pos(vis.x, vis.y, d), v = medirVelocidade(f, q.x, q.z, dt), emBriga = d.golpe > 0 || d.apanhou > 0 || d.hostil > 0;
+    f._vel = v; f._corre = !!(d.fugindo || d._cacando);
+    relogioDoGolpe(f, d, dt);
+    if(f.impacto){ f.impacto.t += dt; if(f.impacto.t >= f.impacto.dur) f.impacto = null; }
+    const r = rumoDe(d);
+    if(typeof r === 'number') f.yaw = girar(f.yaw, r, 1 - Math.exp(-dt*(emBriga ? 14 : 9))); else if(v > 4) f.yaw = girar(f.yaw, Math.atan2(f.vx, f.vz), Math.min(1, dt*10));
+    f.cicloB = ((f.cicloB || 0) + dt/(0.46 - 0.12*Math.min(1, v/70))) % 1;
+    const m = v/13/(f.escala || 1), M = f._mov || (f._mov = {}); M.fase = ((M.fase || 0) + Math.min(0.24, m*dt/(m > 2.4 ? 2.7 : 1.25))) % 1;
+    f.bx = vis.X; f.bz = vis.Y; f.balt = d.alt; f.dtLeve = 0;
+    return vis;
+  }
+  const _alM = new THREE.Matrix4(), _alQ = new THREE.Quaternion(), _alP = new THREE.Vector3(), _alS = new THREE.Vector3();
+  /* desenha pelo álbum; `false`: falta a pose e ele vai com o esqueleto neste quadro */
+  function porNoAlbum(d, i, J, dt){
+    if(!simplificador || !modeloGLB || !cfg.juntarPecas) return false;
+    const f = d._b3; if(!f) return false;
+    const e = fichaDoAlbum(d, i), F = folhas.get(e.kc), chave = F && chaveDaPose(d, f, J), linha = chave ? F.linhas.get(chave) : undefined; if(linha === undefined) return false;
+    const vis = passoDoAlbum(d, f, J, dt), q = pos(vis.X, vis.Y, d), esc = f.escala*escalaDeCima*0.86, dePe = d.vivo || d.longe;
+    _alM.compose(_alP.set(q.x, q.y, q.z), _alQ.setFromAxisAngle(_my, f.yaw), _alS.set(esc, esc, esc));
+    if(F.cena !== scene && F.malha){ if(F.malha.parent) F.malha.parent.remove(F.malha); scene.add(F.malha); F.cena = scene; }
+    if(F.q >= F.cap) crescerFolha(F);
+    const n = F.q++, r = e.rc;
+    F.malha.setMatrixAt(n, _alM); F.c[0].setXYZ(n, Math.min(1, r[0]) + 2*linha, r[1], r[2]);
+    for(let k = 1; k < 5; k++) F.c[k].setXYZ(n, r[k*3], r[k*3 + 1], r[k*3 + 2]);
+    if(e.cc === undefined){ const v = e.vars.join(' '); e.cc = /bone|bandana/.test(v) ? 3 : /cabelo/.test(v) ? 0 : 6; }
+    F.c[5].setXYZ(n, e.rk[e.cc], e.rk[e.cc + 1], e.rk[e.cc + 2]);
+    if(F.ca && e.casas) F.ca.setXYZW(n, e.casas[0], e.casas[1], e.casas[2], e.casas[3]);
+    porSombraEm(_alP, esc, dePe ? 8.5 : 13.6, dePe ? 6.5 : 8.5);
+    porAnel(d, false, _alP, esc);
+    return true;
+  }
+  /* quem passou por uma pose nova com o esqueleto de verdade deixa ela no álbum */
+  function guardarNoAlbum(d, i, c, J){
+    const f = d._b3, chave = f && chaveDaPose(d, f, J); if(!chave || !c.glb || !c.nivel || !c.nivel.perto || !poseAssentada(f, chave)) return;
+    const e = fichaDoAlbum(d, i); let F = folhas.get(e.kc);
+    if(F === undefined){ album.vez = 0; F = folhaDe(e.kc, c, e.hc); if(!F){ folhas.set(e.kc, null); return; } }
+    if(!F || F.linhas.has(chave)) return;
+    album.vez--; album.poses++; assarPose(F, chave, c);
+  }
+  function fecharAlbum(){
+    for(const F of folhas.values()) if(F && F.malha){ const m = F.malha; m.visible = F.q > 0; m.count = F.q; if(!F.q) continue; m.instanceMatrix.needsUpdate = true; for(const a of F.c) a.needsUpdate = true; if(F.ca) F.ca.needsUpdate = true; }
+  }
+  const album = {vez:0, poses:0};
   function crescerFamilia(S){
     S.cap *= 2;
     S.c = S.c.map(a => { const nova = coresDaInstancia(S.cap); nova.array.set(a.array); return nova; });
@@ -4186,7 +4347,7 @@ void main() {`)
         /* (um corpo pra todo mundo — o desenho da camisa é o do primeiro que chegou —, e um pro PM) */
         corpo: corpoDe(nv.pm, org), casas: org ? casasDe(org) : null,
         /* (cada variante ligada — o penteado, o boné — é uma família, de quem a tiver) */
-        vars: [...variantesDe(nv.f, nv.pm, org)].filter(n => idsDeVariante.has(n)).map(n => ({chave:'var|' + n, vid:idsDeVariante.get(n)}))};
+        vars: [...variantesDe(nv.f, nv.pm, org)].filter(n => idsDeVariante.has(n) && !(cfg.album && /relogio|cordao|anel|pulseira/.test(n))).map(n => ({chave:'var|' + n, vid:idsDeVariante.get(n)}))};
     }
     c.raiz.updateMatrixWorld(true);
     if(!porNaFamilia(q.corpo, c, 0, q.hc, q.rc, nivel, null, q.casas)) return false;
@@ -4199,7 +4360,8 @@ void main() {`)
   }
   let sombras = null;
   const _sq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2, 0, 0)), _sp = new THREE.Vector3(), _ss = new THREE.Vector3(), _sm = new THREE.Matrix4();
-  function porSombra(c){
+  function porSombra(c){ porSombraEm(c.raiz.position, c.raiz.scale.x, c.sombra.scale.x, c.sombra.scale.y); }
+  function porSombraEm(r, e, sx, sy){
     if(!sombras || sombras.cena !== scene){
       if(sombras) sombras.cena.remove(sombras.malha);
       const m = new THREE.InstancedMesh(G().disco, new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.34, depthWrite:false}), MINI_MAX);
@@ -4208,8 +4370,7 @@ void main() {`)
       sombras = {malha:m, cena:scene, n:0};
     }
     if(sombras.n >= MINI_MAX) return;
-    const e = c.raiz.scale.x, r = c.raiz.position;
-    _sp.set(r.x, r.y + ALTO_DA_SOMBRA * e, r.z); _ss.set(c.sombra.scale.x * e, c.sombra.scale.y * e, 1);
+    _sp.set(r.x, r.y + ALTO_DA_SOMBRA * e, r.z); _ss.set(sx * e, sy * e, 1);
     sombras.malha.setMatrixAt(sombras.n++, _sm.compose(_sp, _sq, _ss));
   }
   /* A ESTÁTUA: o boneco pequeno na tela (o dono, 13/11/2026: "visto de cima
@@ -4227,8 +4388,7 @@ void main() {`)
     moldes.push(c);
     return c;
   }
-  function porEstatua(d, q, pm, i){
-    if(!simplificador || !modeloGLB || !cfg.juntarPecas) return false;
+  function fichaDoAlbum(d, i, pm){
     let e = d._est;
     if(!e || (ROUPAS && e.v !== ROUPAS.versao)){
       const f = pm ? fichaPM(d, i) : fichaDe(d, i), org = roupaDe(f, pm), cores = coresDe(f, pm, org), cz = new THREE.Color();
@@ -4236,6 +4396,11 @@ void main() {`)
       const hc = coresDoCorpo(cores, org), hk = [cores.cabelo, cores.bone, cores.pele, cores.luz];
       e = d._est = {f, v: ROUPAS ? ROUPAS.versao : 0, kc: corpoDe(pm, org), casas: org ? casasDe(org) : null, hc, hk, rc:rgbDe(hc), rk:rgbDe(hk), vars:[...variantesDe(f, pm, org)]};
     }
+    return e;
+  }
+  function porEstatua(d, q, pm, i){
+    if(!simplificador || !modeloGLB || !cfg.juntarPecas) return false;
+    const e = fichaDoAlbum(d, i, pm);
     const falta = k => conjuntos.get(k + '|2') === undefined;
     let c = null, tentou = false;
     const molde = () => { if(!tentou){ tentou = true; try{ c = moldeDe(e.f, pm); }catch(err){ console.warn('a estátua: '+(err && err.message)); c = null; } } return c; };
@@ -4360,12 +4525,15 @@ void main() {`)
     for(const B of bandeiroesTodos) if(!(B.vistoEm >= quadroN - 4)) B.malha.visible = false;
     /* o cenário que tem peça viva (as portas da sede) acompanha a briga */
     if(cenarioExtra && cenarioExtra.userData.aCadaQuadro) cenarioExtra.userData.aCadaQuadro(J, dt);
-    for(const fg of figuras.values()){ fg.corpo.raiz.visible = false; fg.viva = false; }
+    /* (`matrixWorldAutoUpdate`: antes de desenhar, o Three refaz o lugar de cada osso de cada boneco, até dos que não aparecem. Quem está em peças já refez o
+       dele, e quem está no álbum não usa esqueleto: com 300 na cena eram uns 8 ms por quadro à toa — 29/12/2026) */
+    for(const fg of figuras.values()){ fg.corpo.raiz.visible = false; fg.corpo.raiz.matrixWorldAutoUpdate = false; fg.viva = false; }
     if(mini && mini.cena !== scene) miniDe();
     if(mini) mini.n = 0;
     if(miniP && miniP.cena !== scene) miniPertoDe();
     if(miniP) miniP.n = 0;
     for(const S of conjuntos.values()) if(S) S.n = 0;
+    for(const F of folhas.values()) if(F) F.q = 0;
     if(sombras) sombras.n = 0;
     cenaJ = J; if(aneis) aneis.t.n = aneis.pm.n = 0;
     if(cfg.tetoFiguras > 0 || cfg.estatuas) pedirSimplificador();
@@ -4374,13 +4542,14 @@ void main() {`)
     const C = TO.diaJogo.combate;
     const FICA = (C && C.CAIDO_FICA) || 3.0, SOME = (C && C.CAIDO_SOME) || 1.5;
     const cortar = cfg.cortarForaDaTela;
-    conta.vistos = 0; conta.cortados = 0; conta.minis = 0; conta.pecas = 0;
+    conta.vistos = 0; conta.cortados = 0; conta.minis = 0; conta.pecas = 0; conta.album = 0;
     /* O TETO DE FIGURAS (`cfg.tetoFiguras`, dos gráficos do cenário; o dono
        joga sem placa de vídeo, 13/11/2026): a briga na rua põe uns 300
        bonecos de perto, e cada figura é uma malha com esqueleto — medido lá,
        674 mil triângulos e 2 fps. Com o teto, só as figuras mais perto do
        meio da câmera (onde está o líder) ficam de pé e animadas; o resto da
        multidão é miniatura, do tamanho que for na tela */
+    let raioAlb2 = Infinity; album.vez = 3;
     let raioFig2 = Infinity, raioPec2 = Infinity, camX = 0, camZ = 0;
     /* NA CENA DE IMAGEM TAMBÉM (o jogo 2D, 13/11/2026): a câmera de cima é
        ortogonal e não tem "perto" — o meio é onde estão os líderes (a média
@@ -4390,7 +4559,8 @@ void main() {`)
     const orto = !!(camNivel && camNivel.isOrthographicCamera);
     if(cfg.tetoFiguras > 0 && camNivel){
       const todos = (J.policiais && J.policiais.length) ? J.discos.concat(J.policiais) : J.discos;
-      if(todos.length > cfg.tetoFiguras){
+      const teto = todos.length > 120 && cfg.tetoCheio ? cfg.tetoCheio : cfg.tetoFiguras;
+      if(todos.length > teto){
         if(orto){
           let n = 0;
           for(const d of J.discos){ if(!d.lider || d.entrou || d.sumiu) continue; const q = pos(d.x, d.y, d); camX += q.x; camZ += q.z; n++; }
@@ -4402,7 +4572,8 @@ void main() {`)
           const q = pos(d.x, d.y, d);
           ds.push((q.x - camX) * (q.x - camX) + (q.z - camZ) * (q.z - camZ));
         }
-        if(ds.length > cfg.tetoFiguras){ ds.sort((a, b) => a - b); raioFig2 = ds[cfg.tetoFiguras - 1]; raioPec2 = ds[Math.min(ds.length - 1, cfg.tetoFiguras + (cfg.pecasPerto || PECAS_PERTO) - 1)]; }
+        if(ds.length > teto){ ds.sort((a, b) => a - b); raioFig2 = ds[teto - 1]; raioPec2 = ds[Math.min(ds.length - 1, teto + (cfg.pecasPerto || PECAS_PERTO) - 1)];
+          const inteiros = teto + (cfg.pecasPerto || PECAS_PERTO) + (cfg.album || 0); if(cfg.album && cfg.gravado && ds.length > inteiros + 20) raioAlb2 = ds[inteiros - 1]; }
       }
     }
     const animar = (d, i, pm) => {
@@ -4437,13 +4608,19 @@ void main() {`)
           return;
         }
         d._mini = false;
+        if(pecas && !pm && doMeio2 > raioAlb2 * (d._album ? 0.85 : 1)){
+          d._album = true;
+          if(porNoAlbum(d, i, J, dt)){ const fg0 = figuras.get(d); if(fg0) fg0.viva = true; conta.vistos++; conta.album = (conta.album || 0) + 1; return; }
+        } else d._album = false;
       }
       if(pm) animarPM(d, i, J, dt); else animarDisco(d, i, J, dt);
       const fg = figuras.get(d);
       if(fg){
         fg.viva = true;
+        if(pecas && d._album && album.vez > 0) guardarNoAlbum(d, i, fg.corpo, J);
         if(pecas && porPecas(fg.corpo, nivelPecas)) conta.pecas = (conta.pecas || 0) + 1;
         else {
+          fg.corpo.raiz.matrixWorldAutoUpdate = true;
           if(fg.corpo.junto) fg.corpo.junto.visible = true;
           if(fg.corpo._emPecas){ fg.corpo._emPecas = false; if(fg.corpo.sombra) fg.corpo.sombra.visible = true; }
           trocarNivel(fg.corpo, !pm && d.lider);
@@ -4465,7 +4642,7 @@ void main() {`)
     /* figuras que saíram da cena: some da lista, não só da tela */
     for(const [d,fg] of figuras) if(!fg.viva){ scene.remove(fg.corpo.raiz); liberar(fg); figuras.delete(d); }
     fecharMiniaturas();
-    fecharPecas();
+    fecharPecas(); fecharAlbum();
     fecharAneis();
     projeteis(J);
     efeitosDaPM(J, dt);
@@ -5251,7 +5428,7 @@ void main() {`)
       get comModelo(){ return !!modeloGLB; },
       get quantas(){ return figuras.size; },
       /* (pro teste: ferramentas/testar.mjs, o presidente tapado) */
-      get _dbg(){ return {figuras, prova, geomJuntas, guardar}; },
+      get _dbg(){ return {figuras, prova, geomJuntas, guardar, conjuntos, folhas, album, chaveDaPose, poseAssentada, cfg}; },
       get conta(){ return conta; },
       get estatMalha(){ return estatMalha; },
       get niveis(){ return niveis(); }
