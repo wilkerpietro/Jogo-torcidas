@@ -48,20 +48,20 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=f1d7528797';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=f1d7528797';
-import { criarMotor } from './movimentos3d.js?v=f1d7528797';
-import { GLTFLoader } from './GLTFLoader.js?v=f1d7528797';
-import { ondasDe } from './ondas3d.js?v=f1d7528797';
-import { DRACOLoader } from './DRACOLoader.js?v=f1d7528797';
-import { folhaDosPanos } from './panos3d.js?v=f1d7528797';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=f1d7528797';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=f1d7528797';
-import { CENAS } from '../dados/cenas_blender.js?v=f1d7528797';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f1d7528797';
-import { criarEsticador } from './esticador3d.js?v=f1d7528797';
-import { juntarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=f1d7528797';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f1d7528797';
+import { criarBarras } from './barras_vida.js?v=f3ef1d39cc';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=f3ef1d39cc';
+import { criarMotor } from './movimentos3d.js?v=f3ef1d39cc';
+import { GLTFLoader } from './GLTFLoader.js?v=f3ef1d39cc';
+import { ondasDe } from './ondas3d.js?v=f3ef1d39cc';
+import { DRACOLoader } from './DRACOLoader.js?v=f3ef1d39cc';
+import { folhaDosPanos } from './panos3d.js?v=f3ef1d39cc';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=f3ef1d39cc';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=f3ef1d39cc';
+import { CENAS } from '../dados/cenas_blender.js?v=f3ef1d39cc';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f3ef1d39cc';
+import { criarEsticador } from './esticador3d.js?v=f3ef1d39cc';
+import { juntarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=f3ef1d39cc';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f3ef1d39cc';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -755,7 +755,8 @@ function deProcessador(m, chao) {
     opacity: m.opacity, vertexColors: m.vertexColors, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
   n.name = m.name; n.alphaMap = m.alphaMap;
   /* (o que era liso ou de metal perde o reflexo; um pouco de claro no lugar, senão o carro e o vidro escurecem) */
-  const claro = (m.metalness > 0.2 ? 0.05 : 0.022).toFixed(3);
+  /* (`exato`, na arquibancada: a cor é a do jogo assistido, sem esse claro) */
+  const claro = (chao === 'exato' ? 0 : m.metalness > 0.2 ? 0.05 : 0.022).toFixed(3), cheia = chao === 'exato' ? '1.0' : '0.97', atras = chao === 'exato' && m.side === THREE.DoubleSide;      // (`atras`: a peça de duas faces vista pelas costas, o forro e a cadeira, recebe a luz do outro lado, como no Three)
   /* (o que abre em volta do líder continua abrindo; o chão sem repetição fica de fora, que é conta em cada ponto) */
   const jeito = temJeito(m) ? m.customProgramCacheKey() : '', antes = jeito && jeito !== 'chaoSemRepeticao' ? m.onBeforeCompile : null, assada = chao === 'assada';
   if (assada) n.userData.luzV = true;
@@ -773,24 +774,31 @@ uniform vec3 ceuSH[9]; uniform float ceuForca; uniform vec3 hemiCeu, hemiChao, s
 vec3 doCeu(vec3 n) { return ceuSH[0] * 0.886227 + ceuSH[1] * 1.023328 * n.y + ceuSH[2] * 1.023328 * n.z + ceuSH[3] * 1.023328 * n.x + ceuSH[4] * 0.858086 * n.x * n.y + ceuSH[5] * 0.858086 * n.y * n.z
   + ceuSH[6] * (0.743125 * n.z * n.z - 0.247708) + ceuSH[7] * 0.858086 * n.x * n.z + ceuSH[8] * 0.429043 * (n.x * n.x - n.y * n.y); }`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>
-{ vec3 nm = normalize(mat3(modelMatrix) * objectNormal);
+{ ${chao === 'exato' ? `
+  #ifdef USE_INSTANCING
+  vec3 nm = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
+  #else
+  vec3 nm = normalize(mat3(modelMatrix) * objectNormal);
+  #endif` : 'vec3 nm = normalize(mat3(modelMatrix) * objectNormal);'}
   vSol = solCor * max(dot(nm, solRumo), 0.0) * RECIPROCAL_PI;
   vClaro = (mix(hemiChao, hemiCeu, nm.y * 0.5 + 0.5) + max(doCeu(nm), vec3(0.0)) * ceuForca) * RECIPROCAL_PI;
-  vOnde = (modelMatrix * vec4(transformed, 1.0)).xyz; }`);
+  vOnde = (modelMatrix * vec4(transformed, 1.0)).xyz;${atras ? `
+  vAtras = (mix(hemiChao, hemiCeu, 0.5 - nm.y * 0.5) + max(doCeu(-nm), vec3(0.0)) * ceuForca + solCor * max(-dot(nm, solRumo), 0.0)) * RECIPROCAL_PI;` : ''} }`);
+    if (atras) sh.vertexShader = 'varying vec3 vAtras;\n' + sh.vertexShader;
     const de = sh.fragmentShader.indexOf('#include <normal_fragment_begin>'), fim = '#include <aomap_fragment>', ate = sh.fragmentShader.indexOf(fim) + fim.length;
     sh.fragmentShader = (sh.fragmentShader.slice(0, de) + `
-  diffuseColor.rgb = diffuseColor.rgb * 0.97 + ${claro};
+  diffuseColor.rgb = diffuseColor.rgb * ${cheia} + ${claro};
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   float aoSol = receiveShadow ? getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowBias, 1.0, vDirectionalShadowCoord[0]) : 1.0;
   #else
   float aoSol = 1.0;
   #endif
-  vec3 luz = vClaro + vSol * aoSol;
+  vec3 luz = ${atras ? 'gl_FrontFacing ? vClaro + vSol * aoSol : vAtras' : 'vClaro + vSol * aoSol'};
   if (deNoite > 0.5) for (int i = 0; i < 5; i++) { vec3 d = posteEm[i].xyz - vOnde; float q = dot(d, d) * posteEm[i].w, c = clamp(1.0 - q * q, 0.0, 1.0); luz += posteCor * (c * c * 0.62); }
   reflectedLight.indirectDiffuse = diffuseColor.rgb * luz;` + sh.fragmentShader.slice(ate))
-      .replace('#include <common>', '#include <common>\nvarying vec3 vClaro, vSol, vOnde; uniform vec3 posteCor; uniform vec4 posteEm[5]; uniform float deNoite;');
+      .replace('#include <common>', '#include <common>\n' + (atras ? 'varying vec3 vAtras; ' : '') + 'varying vec3 vClaro, vSol, vOnde; uniform vec3 posteCor; uniform vec4 posteEm[5]; uniform float deNoite;');
   };
-  n.customProgramCacheKey = () => 'processador' + (assada ? '+' : '') + claro + (antes ? jeito : '');
+  n.customProgramCacheKey = () => 'processador' + (assada ? '+' : '') + (chao === 'exato' ? 'e' : '') + (atras ? 'x' : '') + claro + (antes ? jeito : '');
   return n;
 }
 /* SEM PLACA, O CENÁRIO EM PEDAÇOS DE 60 M: as malhas vêm em quadras de 120 m, e bastava um canto dentro da câmera pra quadra toda ser calculada, ponto por
@@ -840,7 +848,7 @@ async function montarCenarioBlender(F, anisotropia) {
   let raiz;
   if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=f1d7528797');
+    const mod = await import('../dados/' + F.modelo + '?v=f3ef1d39cc');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1278,8 +1286,20 @@ void main() {
     cenaFeita = D;
     clima(J());
   }
+  /* NA ARQUIBANCADA, A LUZ É A DA PARTIDA (29/12/2026): a mesma função do jogo assistido (`luzDoJogo`, no estadio3d.js), na mesma hora, sem o céu de foto nem o tom de cinema das ruas. Quem desce pra briga e volta
+     não vê a luz mudar, e de noite os refletores estão acesos. Vale desde a espera, antes de o estádio chegar */
+  const longeDaCamera = v => { if (cam.far !== v) { cam.far = v; cam.updateProjectionMatrix(); } };
+  function climaDoEstadio(j) {
+    const D = cenaFeita, E3 = TO.jogo3d && TO.jogo3d.estadio3d; if (!VISUAL_NOVO || !D || !E3 || !E3.luzDoJogo || !(cenario ? cenario.estadio : /^estadio-/.test(D.id || '') && !D.blender && E3.temEstadio && E3.temEstadio(D.id))) return false;
+    const l = E3.luzDoJogo(j && j.horaIni), LP = TO.dados.estadiosLowPoly, esc = (LP[D.id] || LP[String(D.id).split('@')[0]] || {}).escala || 9; noite = l.noite; E3.vestirDeLuz(l, cena, hemi, sol, esc); longeDaCamera(420 * esc); rumoSol.copy(sol.position).normalize();
+    if (renderer) renderer.toneMapping = THREE.NoToneMapping; cena.environment = null; CEU.forca.value = 0; for (const q of LUZES) { q.intensity = 0; q.visible = false; }
+    LUZ.hemiCeu.value.copy(hemi.color).multiplyScalar(hemi.intensity); LUZ.hemiChao.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity); LUZ.solCor.value.copy(sol.color).multiplyScalar(sol.intensity); LUZ.solRumo.value.copy(rumoSol); LUZ.deNoite.value = 0;
+    sombraEm = null; for (const b of brilhos) b.visible = false; fundoLonge.grupo.visible = false; return true;
+  }
   /* o dia, o fim de tarde e a noite: pela hora da briga */
   function clima(j) {
+    if (climaDoEstadio(j)) return;
+    if (renderer && VISUAL_NOVO && renderer.toneMapping !== THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping; longeDaCamera((PROC ? 175 : 330) * M);
     const min = j && typeof j.horaIni === 'number' ? j.horaIni : 18 * 60, h = (min / 60) % 24;
     noite = h >= 18.6 || h < 5.5; if (cenario && cenario.noiteFechada) noite = true;
     const tarde = !noite && h >= 16.5;
@@ -1302,6 +1322,9 @@ void main() {
     if (VISUAL_NOVO && tarde) sol.position.set(-1, 0.78, -0.55);
     rumoSol.copy(sol.position).normalize();
     if (VISUAL_NOVO) { hemi.intensity *= 0.45; sol.intensity *= 1.7; }
+    /* A NOITE QUE DÁ PRA VER (29/12/2026): na chegada das 21h30 a torcida virava silhueta preta, e onde não há poste por perto (Neo Química, Couto Pereira) só se viam os anéis.
+       A lua e o clarão da cidade ficam mais fortes; o céu e a sombra continuam de noite */
+    if (VISUAL_NOVO && noite && !(cenario && cenario.salao)) { hemi.color.set('#b4b8c4'); hemi.groundColor.set('#4a4540'); hemi.intensity = 1.2; sol.color.set('#d2d8e6'); sol.intensity = 1.05; }
     /* (de dia as cinco saem da conta: apagadas, elas ainda eram calculadas em cada ponto da tela) */
     for (const l of LUZES) { l.intensity = noite ? 2.4 : 0; l.visible = noite; }
     /* (a festa é à noite, com a luz do palco e das tendas) */
@@ -1320,7 +1343,7 @@ void main() {
   /* à noite, as cinco lâmpadas mais perto do que a câmera olha acendem */
   const _lp = [];
   function luzesDosPostes() {
-    if (!noite || !cenario) return;
+    if (!noite || !cenario || cenario.estadio) return;      // (no estádio quem ilumina são os refletores)
     const P = cenario.postes;
     if (!texBrilho) {
       const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -1769,7 +1792,7 @@ na tela") */
       if (PROC && PARAM.get('rua') !== 'solta') corBarata();
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f1d7528797', t => {
+      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f3ef1d39cc', t => {
         t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
         luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
         clima(J());
@@ -1916,7 +1939,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=f1d7528797&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=f3ef1d39cc&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

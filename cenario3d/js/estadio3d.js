@@ -14,18 +14,26 @@
    Entra pela porta de sempre (`TO.jogo3d.palcoDe`), só com `config.assistir`. `?estadio3d=0` no endereço desliga.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { pirotecniaDoJogo } from './pirotecnia3d.js?v=f1d7528797';
-import { criarFestas } from './festas_dentro3d.js?v=f1d7528797';
-import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=f1d7528797';
-import { criarGente } from './gente3d.js?v=f1d7528797';
-import { criarJogadores } from './jogadores3d.js?v=f1d7528797';
-import { PROC, CEU, LUZ, deProcessador } from './briga3d.js?v=f1d7528797';
+import { pirotecniaDoJogo } from './pirotecnia3d.js?v=f3ef1d39cc';
+import { criarFestas } from './festas_dentro3d.js?v=f3ef1d39cc';
+import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=f3ef1d39cc';
+import { criarGente } from './gente3d.js?v=f3ef1d39cc';
+import { criarJogadores } from './jogadores3d.js?v=f3ef1d39cc';
+import { PROC, CEU, LUZ, deProcessador } from './briga3d.js?v=f3ef1d39cc';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
 const CEL = (() => { try { return innerWidth < 800 || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
 const PUBLICO = PROC ? 15000 : CEL ? 5000 : 22000, PULAM = 420;
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+/* A LUZ DO ESTÁDIO POR DENTRO, UMA SÓ (29/12/2026): o jogo assistido e a briga na arquibancada (`clima`, no briga3d.js) leem daqui, pra quem desce pra briga e volta não ver a luz mudar. De noite são os refletores:
+   o gramado e o degrau claros, o céu escuro. `min`: a hora da bola, em minutos do dia (sem ela, quatro da tarde) */
+function luzDoJogo(min) {
+  const h = ((typeof min === 'number' ? min : 16 * 60) / 60) % 24, noite = Q.get('noite') === '1' || (Q.get('noite') !== '0' && (h >= 18.4 || h < 5.5));
+  return noite ? { noite, ceu: '#05070c', nevoa: '#05070c', hemi: ['#aebbd0', '#2c3226', 1.15], sol: ['#dfe8ff', 1.25], rumo: [-.5, .9, .45] } : { noite, ceu: '#8fbbe2', nevoa: '#b9d2e6', hemi: ['#dbe6f2', '#6f6a58', 1.5], sol: ['#fff3df', 2.3], rumo: [-.5, .9, .45] };
+}
+function vestirDeLuz(l, cena, hemi, sol, esc) { cena.background = new THREE.Color(l.ceu); cena.fog = new THREE.Fog(l.nevoa, 130 * esc, 420 * esc); hemi.color.set(l.hemi[0]); hemi.groundColor.set(l.hemi[1]); hemi.intensity = l.hemi[2]; sol.color.set(l.sol[0]); sol.intensity = l.sol[1]; sol.position.set(...l.rumo); }
 
 /* ---------- o estádio ---------- */
 let gerador = null;
@@ -220,17 +228,18 @@ const _cor = new THREE.Color();
    `Recorte` é um LOD do Three só pra ser avisado da câmera antes de cada desenho. */
 /* A COR PRONTA (29/12/2026, o Castelão). A luz do estádio não muda durante a briga, e cada retângulo tem uma cor só. Então a conta inteira (o céu, o sol, o tom e a gama: a mesma do `deProcessador` e do Three) é feita
    aqui uma vez por canto, e de novo só se a luz, a exposição ou o destino do desenho mudar. No quadro sobra a névoa. Metade do tempo do concreto era essa conta repetida em cada ponto da tela */
-const PRONTA = { vs: 'attribute vec3 cor; varying vec3 vCor; varying float vLonge; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vCor = cor; vLonge = mv.z; }',
+const PRONTA = { vs: 'attribute vec3 cor; varying vec3 vCor; varying float vLonge;\n#ifdef DUAS\nattribute vec3 corAtras; varying vec3 vAtras;\n#endif\nvoid main() {\n#ifdef DUAS\nvAtras = corAtras;\n#endif\n vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vCor = cor; vLonge = mv.z; }',
   /* (a névoa é em cada ponto: há peça de 100 m, e com a névoa só nos cantos ela saía enevoada até do lado da câmera) */
-  fs: 'varying vec3 vCor; varying float vLonge;\n#ifdef USE_FOG\nuniform vec3 fogColor;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n#endif\nvoid main() { gl_FragColor = vec4(vCor, 1.0);\n#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat f = 1.0 - exp(-fogDensity * fogDensity * vLonge * vLonge);\n#else\nfloat f = smoothstep(fogNear, fogFar, -vLonge);\n#endif\ngl_FragColor.rgb = mix(vCor, fogColor, f);\n#endif\n}' };
-const materialPronto = mt => new THREE.ShaderMaterial({ vertexShader: PRONTA.vs, fragmentShader: PRONTA.fs, uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog), fog: true, toneMapped: false, side: mt.side, polygonOffset: mt.polygonOffset, polygonOffsetFactor: mt.polygonOffsetFactor, polygonOffsetUnits: mt.polygonOffsetUnits });
-function pintarCantos(N, C, cor, exposicao, naTela) {
+  fs: 'varying vec3 vCor; varying float vLonge;\n#ifdef DUAS\nvarying vec3 vAtras;\n#endif\n#ifdef USE_FOG\nuniform vec3 fogColor;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n#endif\nvoid main() { vec3 c = vCor;\n#ifdef DUAS\nif (!gl_FrontFacing) c = vAtras;\n#endif\ngl_FragColor = vec4(c, 1.0);\n#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat f = 1.0 - exp(-fogDensity * fogDensity * vLonge * vLonge);\n#else\nfloat f = smoothstep(fogNear, fogFar, -vLonge);\n#endif\ngl_FragColor.rgb = mix(c, fogColor, f);\n#endif\n}' };
+const materialPronto = mt => new THREE.ShaderMaterial({ vertexShader: PRONTA.vs, fragmentShader: PRONTA.fs, uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog), fog: true, toneMapped: false, defines: mt.side === THREE.DoubleSide ? { DUAS: '' } : {}, side: mt.side, polygonOffset: mt.polygonOffset, polygonOffsetFactor: mt.polygonOffsetFactor, polygonOffsetUnits: mt.polygonOffsetUnits });
+/* (`lado` -1: as costas da peça de duas faces, que no jogo assistido recebem a luz do outro lado; o forro do Castelão saía claro) */
+function pintarCantos(N, C, cor, exposicao, naTela, cinema, lado = 1) {
   const S = CEU.sh, hc = LUZ.hemiCeu.value, hb = LUZ.hemiChao.value, sc = LUZ.solCor.value, sr = LUZ.solRumo.value, cf = CEU.forca.value, K = ['x', 'y', 'z'], Q = ['r', 'g', 'b'], L = new Map(), ex = exposicao / .6, ap = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081), g = v => 255 * (v <= 0 ? 0 : v >= 1 ? 1 : v < .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055);
   const luz = (nx, ny, nz) => { const m = Math.hypot(nx, ny, nz) || 1, x = nx / m, y = ny / m, z = nz / m, h = y * .5 + .5, s = Math.max(0, x * sr.x + y * sr.y + z * sr.z); return K.map((k, i) => { const q = Q[i], c = S[0][k] * .886227 + S[1][k] * 1.023328 * y + S[2][k] * 1.023328 * z + S[3][k] * 1.023328 * x + S[4][k] * .858086 * x * y + S[5][k] * .858086 * y * z + S[6][k] * (.743125 * z * z - .247708) + S[7][k] * .858086 * x * z + S[8][k] * .429043 * (x * x - y * y); return (hb[q] + (hc[q] - hb[q]) * h + Math.max(0, c) * cf + sc[q] * s) / Math.PI; }); };
   for (let i = 0; i < N.length; i += 3) {
-    const k = (N[i] + 128) * 65536 + (N[i + 1] + 128) * 256 + N[i + 2] + 128; let l = L.get(k); if (!l) L.set(k, l = luz(N[i], N[i + 1], N[i + 2]));
-    let r = (C[i] / 65535 * .97 + .022) * l[0], v = (C[i + 1] / 65535 * .97 + .022) * l[1], a = (C[i + 2] / 65535 * .97 + .022) * l[2];
-    if (naTela) { r *= ex; v *= ex; a *= ex; const x = ap(.59719 * r + .35458 * v + .04823 * a), y = ap(.076 * r + .90834 * v + .01566 * a), z = ap(.0284 * r + .13383 * v + .83777 * a); r = g(1.60475 * x - .53108 * y - .07367 * z); v = g(-.10208 * x + 1.10813 * y - .00605 * z); a = g(-.00327 * x - .07276 * y + 1.07602 * z); } else { r *= 255; v *= 255; a *= 255; }
+    const k = (N[i] + 128) * 65536 + (N[i + 1] + 128) * 256 + N[i + 2] + 128; let l = L.get(k); if (!l) L.set(k, l = luz(N[i] * lado, N[i + 1] * lado, N[i + 2] * lado));
+    let r = (C[i] / 65535) * l[0], v = (C[i + 1] / 65535) * l[1], a = (C[i + 2] / 65535) * l[2];
+    if (naTela && !cinema) { r = g(r); v = g(v); a = g(a); } else if (naTela) { r *= ex; v *= ex; a *= ex; const x = ap(.59719 * r + .35458 * v + .04823 * a), y = ap(.076 * r + .90834 * v + .01566 * a), z = ap(.0284 * r + .13383 * v + .83777 * a); r = g(1.60475 * x - .53108 * y - .07367 * z); v = g(-.10208 * x + 1.10813 * y - .00605 * z); a = g(-.00327 * x - .07276 * y + 1.07602 * z); } else { r *= 255; v *= 255; a *= 255; }
     const o = i / 3 * 4; cor[o] = r; cor[o + 1] = v; cor[o + 2] = a;
   }
 }
@@ -238,8 +247,8 @@ class Recorte extends THREE.LOD {
   constructor() { super(); this.tipos = []; this.quem = null; this.p0 = new THREE.Vector3(1e9, 0, 0); this.r0 = new THREE.Quaternion(); this.q0 = null; this.idade = 0; this.fov = 0; this._p = new THREE.Vector3(); this._r = new THREE.Quaternion(); this._m = new THREE.Matrix4(); this._f = new THREE.Frustum(); }
   por(material, blocos, nv, ni) {
     const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint16Array(nv * 3); let a = 0; for (const b of blocos) { P.set(b.P, a * 3); N.set(b.N, a * 3); C.set(b.C, a * 3); b.I = Uint32Array.from(b.I, i => i + a); if (b.L) b.L = Uint32Array.from(b.L, i => i + a); a += b.P.length / 3; b.P = b.N = b.C = null; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const cor = new THREE.BufferAttribute(new Uint8ClampedArray(nv * 4), 4, true); g.setAttribute('cor', cor); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
-    const m = semSombra(new THREE.Mesh(g, material)); m.name = 'junto'; m.frustumCulled = false; m.onBeforeRender = R => { this.R = R; }; this.add(m); this.tipos.push({ m, blocos, N, C, cor }); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const cor = new THREE.BufferAttribute(new Uint8ClampedArray(nv * 4), 4, true); g.setAttribute('cor', cor); const atras = material.side === THREE.DoubleSide ? new THREE.BufferAttribute(new Uint8ClampedArray(nv * 4), 4, true) : null; if (atras) g.setAttribute('corAtras', atras); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
+    const m = semSombra(new THREE.Mesh(g, material)); m.name = 'junto'; m.frustumCulled = false; m.onBeforeRender = R => { this.R = R; }; this.add(m); this.tipos.push({ m, blocos, N, C, cor, atras }); return g;
   }
   /* o que fica atrás da arquibancada (a fachada, vista de dentro): some se o degrau tapa o alto do bloco em sete pontos, de uma ponta à outra, com meio metro de sobra.
      Só o degrau conta: o que fica no ar (a aba do teto, um pilar) tem fresta embaixo, e por ela se via o céu no lugar da fachada */
@@ -248,8 +257,8 @@ class Recorte extends THREE.LOD {
     for (const l of [0, 1, -1, .66, -.66, .33, -.33]) { const x = b.x + px * l, z = b.z + pz * l; let tapa = false; for (let t = passo; t < 1 - b.h / D && !tapa; t += passo) tapa = this.altura(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (b.topo - p.y) * t + .5 * this.esc; if (!tapa) return false; } return true;
   }
   luz() {
-    const R = this.R, naTela = !R || !R.getRenderTarget(), ex = R ? R.toneMappingExposure : .9, c = q => q.r + ',' + q.g + ',' + q.b, k = [naTela, ex, c(LUZ.hemiCeu.value), c(LUZ.hemiChao.value), c(LUZ.solCor.value), LUZ.solRumo.value.x, LUZ.solRumo.value.y, CEU.forca.value, CEU.sh[0].x, CEU.sh[1].y, CEU.sh[2].z].join('|');
-    if (k === this.k) return; this.k = k; for (const t of this.tipos) { pintarCantos(t.N, t.C, t.cor.array, ex, naTela); t.cor.needsUpdate = true; }
+    const R = this.R, naTela = !R || !R.getRenderTarget(), ex = R ? R.toneMappingExposure : .9, cinema = !!R && R.toneMapping !== THREE.NoToneMapping, c = q => q.r + ',' + q.g + ',' + q.b, k = [naTela, cinema, ex, c(LUZ.hemiCeu.value), c(LUZ.hemiChao.value), c(LUZ.solCor.value), LUZ.solRumo.value.x, LUZ.solRumo.value.y, CEU.forca.value, CEU.sh[0].x, CEU.sh[1].y, CEU.sh[2].z].join('|');
+    if (k === this.k) return; this.k = k; for (const t of this.tipos) { pintarCantos(t.N, t.C, t.cor.array, ex, naTela, cinema); t.cor.needsUpdate = true; if (t.atras) { pintarCantos(t.N, t.C, t.atras.array, ex, naTela, cinema, -1); t.atras.needsUpdate = true; } }
   }
   update(cam) {
     this.luz(); cam.getWorldPosition(this._p); cam.getWorldQuaternion(this._r); const l = this.quem;
@@ -296,7 +305,7 @@ async function cenarioDaBriga(D, j) {
   const pub = fazerPublico({ lugares: L }, { discos: [], setores: {} }, D, esc, { casa: 'mandante', time: cores('mandante'), fora: cores('visitante') }, null, PROC ? 2600 : 0), g2 = new THREE.Group(); novos = novos.concat(emBlocos(pub.g, 11 * esc, g2)); grupo.add(g2);
   let recorte = null; if (PROC) { const q = numDesenhoSo([{ grupo, serve: o => o.name === 'junto' && !o.isInstancedMesh, celula: 10 * esc }, { grupo: g2, serve: o => o.isInstancedMesh && !o.name && !!o.instanceColor && !!o.geometry.attributes.normal, celula: 11 * esc, de: 21 * esc, ate: 48 * esc }], esc, E); recorte = q.recorte; novos = novos.concat(q.novos); grupo.add(recorte); grupo.updateMatrixWorld(true); grupo.traverse(o => { o.matrixAutoUpdate = false; }); grupo.matrixAutoUpdate = true; }
   /* (sem placa: a luz calculada no canto da malha, como nas outras cenas da briga; a do jogo assistido passa por cada lâmpada em cada ponto da tela) */
-  if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || o.material.isShaderMaterial) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
+  if (PROC) { const T = new Map(); grupo.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || o.material.isShaderMaterial) return; let n = T.get(o.material); if (!n) { n = deProcessador(o.material, 'exato'); if (n.map) { n.map.anisotropy = 1; } T.set(o.material, n); novos.push(n); } o.material = n; }); }
   /* as faixas da cena, na parede do alambrado */
   const panos = []; for (const f of (j && j.faixas) || []) for (const q of [f, ...(f.linha || [])]) if (q.img && q.img.width && f.dir) { try { const m = fazerFaixa(E, esc, Object.assign({}, { dir: f.dir }, q)); m.dona = f; m.img = q.img; m.versao = q.img.versao; m.traverse(semSombra); panos.push(m); grupo.add(m); } catch (e) { console.warn('faixa na briga:', e); } }
   let conta = 0; const miudos = []; for (const [g, a] of [[grupo, PROC ? 13 : 90], [g2, PROC ? 48 : 160]]) g.traverse(o => { if (o.isInstancedMesh && (g !== grupo || o.parent === grupo)) { o._ate = a * esc; o._de = g === g2 ? 21 * esc : 0; miudos.push(o); } });
@@ -356,8 +365,7 @@ function criarPalco(B) {
   const entrar = () => { bonecos = B.entrarEm(cena, { escala: esc * 1.75 / 27.7, pos: (x, y) => { PB.x = x; PB.y = E ? E.pe(x, y) : 0; PB.z = y; return PB; }, chaoDaGrade: () => E && E.chaoDaGrade, rumo: d => d.rumo, camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight }); };
 
   function luz(j) {
-    const h = ((j && typeof j.horaIni === 'number' ? j.horaIni : 16 * 60) / 60) % 24; noite = Q.get('noite') === '1' || (Q.get('noite') !== '0' && (h >= 18.4 || h < 5.5));
-    cena.background = new THREE.Color(noite ? '#05070c' : '#8fbbe2'); cena.fog = new THREE.Fog(noite ? '#05070c' : '#b9d2e6', 130 * esc, 420 * esc); hemi.color.set(noite ? '#aebbd0' : '#dbe6f2'); hemi.groundColor.set(noite ? '#2c3226' : '#6f6a58'); hemi.intensity = noite ? 1.15 : 1.5; sol.color.set(noite ? '#dfe8ff' : '#fff3df'); sol.intensity = noite ? 1.25 : 2.3;
+    const l = luzDoJogo(j && j.horaIni); noite = l.noite; vestirDeLuz(l, cena, hemi, sol, esc);
   }
   let times = null;
   function limparJogo() { animo = null; if (times) times.fim(); times = null; vivosPanos = []; if (leves) leves.G.fim(); leves = null; if (publico) publico.fim(); if (piro) piro.fim(); if (festas) festas.fim(); festas = null; if (faixas) { faixas.removeFromParent(); faixas.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); } publico = piro = faixas = null; quem = null; }
@@ -488,7 +496,7 @@ function criarPalco(B) {
 /* ---------- a porta ---------- */
 window.TO = window.TO || {}; let palco = null; const TJ = TO.jogo3d = TO.jogo3d || {};
 const ligado = () => { if (Q.get('estadio3d') === '0') return false; return true; };
-const carregado = import('./bonecos3_cena.js?v=f1d7528797&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
+const carregado = import('./bonecos3_cena.js?v=f3ef1d39cc&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
 /* aqui se assiste: os comandos da briga (o teclado do celular) não aparecem */
 { const s = document.createElement('style'); s.textContent = '#djPalco.assistindo .dj-pad{display:none !important}#djPalco.assistindo.com-pad #djPrincipal{height:auto}'; document.head.appendChild(s); }
 const antes = TJ.palcoDe;
@@ -497,4 +505,4 @@ TJ.palcoDe = (local, config) => {
   if (palco && config && config.assistir && LP[local] && ligado()) { palco.id = String(local); return { renderizador: palco, local, falhou() { console.warn('o estádio em 3D não montou: a cena de cima'); } }; }
   return antes ? antes(local, config) : null;
 };
-TJ.estadio3d = { pronto: carregado, temEstadio: id => !!(palco && ligado() && TO.dados && TO.dados.estadiosLowPoly && TO.dados.estadiosLowPoly[id]), cenarioDaBriga, adiantar: id => (palco && ligado() ? palco.adiantar(id) : null), fazerEstadio, paredeEm, get palco() { return palco; } };
+TJ.estadio3d = { pronto: carregado, temEstadio: id => !!(palco && ligado() && TO.dados && TO.dados.estadiosLowPoly && TO.dados.estadiosLowPoly[id]), cenarioDaBriga, adiantar: id => (palco && ligado() ? palco.adiantar(id) : null), fazerEstadio, paredeEm, luzDoJogo, vestirDeLuz, get palco() { return palco; } };
