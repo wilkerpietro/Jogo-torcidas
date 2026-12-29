@@ -20,6 +20,7 @@ import * as Pecas from '../../cenario3d/js/pecas3d.js';
 async function porBorda(grupo, prep) { const l = pecasDaBorda(prep); if (!l.length) return; Pecas.usar(THREE); await Pecas.carregar(PECAS_DA_BORDA, true); grupo.add(Pecas.espalhar(l)); }
 import { bocaDaTrincheira } from './casas/chao.mjs';
 import { noTerreno, montarChegada } from './chegada.mjs';
+import { UNICOS, arredoresUnicos, casasNaPlanta, quarteiraoUnico, entradasUnicas } from './arredores_unico.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 import { prontas as texturasDasCasas } from './casas/casa.mjs';
 import { daCena, casasNaCena, chaoNaCena, vistaNaCena } from './casas/quadro.mjs';
@@ -35,13 +36,13 @@ var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do 
      que ele não marcou na prancheta leva na ficha `marcas` no mesmo formato ({ rumo, centro, pontos, corte }), tiradas por nós
      do satélite, do mapa e das fotos, e `ajusteArredores` no lugar da linha de AJUSTES. As do dono mandam */
   const MARCAS = Object.assign({}, ...Object.values(FICHAS).filter(f => f.marcas && !f.variante).map(f => ({ [f.id]: Object.assign({ nome: f.nome }, f.marcas) })), DO_DONO);
-  for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores || COM_PADRAO.has(id)) continue;
+  for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores || COM_PADRAO.has(id)) continue; const unico = UNICOS[id];
     /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
        aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
-    const aj = Object.assign({}, f.ajusteArredores || {}, AJUSTES[id] || {}), mapa = await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
+    const aj = Object.assign({}, f.ajusteArredores || {}, AJUSTES[id] || {}), mapa = unico ? {} : await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
     /* (o mapa de perto que já traz o entorno, as reservas e as tiras do ajuste andados e partidos nos pedaços — o Mineirão,
        em que a mata passa de um pedaço pro outro — vale no lugar dos do ajuste) */
-    f.arredores = arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS },
+    f.arredores = unico ? arredoresUnicos(f, M) : arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS },
       mapa.ENTORNO ? { entorno: mapa.ENTORNO, reservas: mapa.RESERVAS, tiras: mapa.TIRAS, entornoAndado: true } : {}) : aj);
     if (mapa.PEDACOS) PERTO[id] = { pedacos: mapa.PEDACOS, meia: mapa.default.meia };
     /* AS VARIANTES DOS ESTÁDIOS DE DOIS CLUBES (`<id>@<mandante>` e, no clássico, `<id>@<mandante>@<visitante>`): o mesmo
@@ -194,6 +195,7 @@ async function comCasas(ficha) { const id = String(ficha.id || '').split('@')[0]
   /* (e o chão da rua, lido no Street View: arredores/<id>.chao.json) */
   if (!_chao.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.chao.json?t=' + Date.now()); if (r.ok) c = await r.json(); } catch (e) { } _chao.set(id, c); }
   /* (lidas no quadro do mapa: a cena pode estar girada em relação a ele, casas/quadro.mjs) */
+  if (ficha.arredores.unico) { const r = casasNaPlanta(id, _casas.get(id) || {}, ficha.arredores.unico); ficha.arredores.casas = r.casas; if (r.sobras.length) console.warn(id + ': blocos que passam do lado: ' + r.sobras.join('; ')); return ficha; }
   const T = daCena(ficha.arredores.lev); if (_casas.get(id)) ficha.arredores.casas = casasNaCena(_casas.get(id), T); if (_chao.get(id)) ficha.arredores.chao = chaoNaCena(_chao.get(id), T); return ficha; }
 window.assarArredores = async function (id) {
   const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
@@ -204,9 +206,9 @@ window.assarArredores = async function (id) {
   /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
      entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
   /* (o estádio é o de agora, como na cena de dentro: o gramado, a cadeira, a beira do campo, a fachada da rua. Nos realistas entra também o DIA DE JOGO da sessão dos estádios — 29/12/2026) */
-  const { comQ, semQ } = await completaDe(ficha), fR0 = comQ || semQ, Q = !ar.padrao && comQ && comQ.quarteirao, dj = await import('./dia_de_jogo.mjs'); await carregarPecas(THREE, [fR0]); await prepararGramado(THREE, fR0, solDe(ficha));
+  const { comQ, semQ } = await completaDe(ficha), fR0 = ar.unico && comQ ? entradasUnicas(comQ, ar) : comQ || semQ, Q = !ar.padrao && comQ && (ar.unico ? quarteiraoUnico(comQ.quarteirao, ar.unico) : comQ.quarteirao), dj = await import('./dia_de_jogo.mjs'); await carregarPecas(THREE, [fR0]); await prepararGramado(THREE, fR0, solDe(ficha));
   const noQuintal = noTerreno(prep, ar, Q ? dj.diaDeJogo(fR0, Q, Q.cores) : fR0.pecas || [], (fR0.blocos || []).filter(b => b.arredores === false && Q), dj.pegadasDe);
-  const { scene, cena, coberturas } = montar(Object.assign({}, fR0, { quarteirao: undefined, pecas: noQuintal.pecas, entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+  const { scene, cena, coberturas } = montar(Object.assign({}, fR0, { quarteirao: undefined, pecas: noQuintal.pecas, entorno: ar.unico ? [] : (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
     telhados: (fR0.telhados || []).filter(t => t.arredores !== false), blocos: (fR0.blocos || []).filter(b => b.arredores !== false).concat(noQuintal.blocos) })); await texturasProntas(scene);
   const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo);
   /* (a trincheira do túnel: o plano de baixo de tudo também se abre nela) */
