@@ -981,3 +981,7 @@ import morumbi from './fichas/estadio-morumbi.mjs'; FICHAS[morumbi.id] = morumbi
 import curuzu from './fichas/estadio-curuzu.mjs'; FICHAS[curuzu.id] = curuzu;
 import serrinha from './fichas/estadio-serrinha.mjs'; FICHAS[serrinha.id] = serrinha;
 import romeirao from './fichas/estadio-romeirao.mjs'; FICHAS[romeirao.id] = romeirao;
+/* OS TRÊS GENÉRICOS dos clubes de fora do Brasil (29/12/2026) */
+import e10 from './fichas/estadio-sul-10.mjs'; FICHAS[e10.id] = e10;
+import e20 from './fichas/estadio-sul-20.mjs'; FICHAS[e20.id] = e20;
+import e40 from './fichas/estadio-sul-40.mjs'; FICHAS[e40.id] = e40;

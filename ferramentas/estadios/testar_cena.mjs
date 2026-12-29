@@ -33,6 +33,8 @@
      --so=arredores|estadio só uma das cenas
      --palco3d              os arredores no palco 3D (o estádio precisa do modelo publicado)
      --torcida=<id>         a nossa torcida (padrão: a maior do clube da casa)
+     --visitante=<id>       a nossa torcida, brasileira, jogando FORA nesse estádio: o dia anda até o jogo (os três genéricos, da
+                            Libertadores e da Sul-Americana: o clube de lá não tem jogo em casa na agenda de quem começa nele)
      --largura=1440 --altura=900   tamanho da janela
    Sai 0 se todas as cenas passaram, 1 se alguma falhou.
    ========================================================= */
@@ -48,7 +50,7 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const REPO = process.env.REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /* ---------- argumentos ---------- */
-const OPC = { saida: path.join(process.env.TMPDIR || '/tmp', 'teste_cenas'), url: 'http://127.0.0.1:8799', vel: 2, tempo: 200, so: null, torcida: null, palco3d: false, largura: 1440, altura: 900, todos: false };
+const OPC = { saida: path.join(process.env.TMPDIR || '/tmp', 'teste_cenas'), url: 'http://127.0.0.1:8799', vel: 2, tempo: 200, so: null, torcida: null, visitante: null, palco3d: false, largura: 1440, altura: 900, todos: false };
 const IDS = [];
 for (const a of process.argv.slice(2)) {
   const m = /^--([a-z0-9]+)(?:=(.*))?$/.exec(a);
@@ -103,7 +105,7 @@ async function abrirPagina(nav) {
 
 /* o clube da casa do estádio (a mesma busca do jogo, `estadioLowPolyDe` em jogo.js) e a nossa torcida */
 async function escolherTorcida(pg, est, torcidaPedida) {
-  return pg.evaluate(([est, pedida]) => {
+  return pg.evaluate(([est, pedida, fora]) => {
     const LP = TO.dados.estadiosLowPoly || {}, AR = TO.dados.arredoresReais || {}, lp = LP[est];
     if (!lp) return { erro: `"${est}" não existe em TO.dados.estadiosLowPoly (dados/estadios_cenas.js)` };
     /* a regra do jogo desde 24/12 (o clube na casa dele): vale a ficha em que o clube é o PRIMEIRO dos `clubes`; sem ela, a primeira que o tem */
@@ -112,13 +114,14 @@ async function escolherTorcida(pg, est, torcidaPedida) {
     const resolve = clubes.map(c => ({ clube: c, estadioDoClube: doClube(c) }));
     let o = pedida ? TO.mundo.torcida(pedida) : null;
     let clube = o ? o.clubeId : clubes.find(c => doClube(c) === est);
+    if (fora) clube = o && o.clubeId;
     if (!clube) return { erro: 'nenhum clube abre este estádio como casa (estadioLowPolyDe acha outro antes)', resolve };
     if (!o) o = TO.mundo.selecionaveis().filter(x => x.clubeId === clube).sort((a, b) => (b.membros || 0) - (a.membros || 0))[0];
     if (!o) return { erro: 'o clube ' + clube + ' não tem torcida selecionável', resolve };
     const t = TO.mundo.time(clube) || {};
     return { estadio: est, nome: lp.nome, clubes, resolve, temArredores: !!AR[est], clube, clubeNome: t.nome, divisao: t.divisao, pais: TO.competicoes.paisDe(t),
              torcida: o.id, torcidaNome: o.nome, setorDaTorcida: (lp.cena || {}).setorDaTorcida || null, setores: lp.setores || null };
-  }, [est, torcidaPedida || null]);
+  }, [est, OPC.visitante || torcidaPedida || null, !!OPC.visitante]);
 }
 
 /* JOGO NOVO PELA TELA DE SELEÇÃO: país → liga → clube → torcida → presidente → Começar */
@@ -152,25 +155,26 @@ async function novoJogo(pg, esc) {
 }
 
 /* OS DIAS PASSAM ATÉ O JOGO EM CASA (a régua de ferramentas/simular_mundo.js) e a mensagem da partida cai no feed */
-async function irAoDiaDoJogo(pg, alvo) {
-  return pg.evaluate(alvo => {
+async function irAoDiaDoJogo(pg, alvo, foraEm) {
+  return pg.evaluate(([alvo, foraEm]) => {
     const E = TO.estado.E;
     TO.tela.pausarTempo('teste');
-    const ag = TO.competicoes.agendaDoClube(E, E.torcida.clubeId) || [];
-    const j = alvo ? ag.find(a => a.semana === alvo.semana && a.dia === alvo.dia)
-                   : ag.find(a => a.casa && (a.semana > E.data.semana || (a.semana === E.data.semana && a.dia >= E.data.dia)));
-    if (!j) return { erro: alvo ? 'o jogo pedido não está na agenda' : 'sem jogo em casa na agenda' };
-    let dias = 0;
+    let ag = TO.competicoes.agendaDoClube(E, E.torcida.clubeId) || [], dias = 0;
     const deixarPraLa = () => {
       for (const m of E.feed) if (m.peso === 'decisao' && !m.respondido) {
         if (m.kind === 'partida') TO.feed.encerrarPartida(E, m.id); else m.respondido = { botao: 'teste', rot: '—' };
       }
       if (E.reuniao) for (const it of E.reuniao.pauta) if (!it.decidido) it.decidido = { botao: 'teste', rot: '—' };
     };
-    while (!(E.data.semana === j.semana && E.data.dia === j.dia) && dias < 400) {
-      deixarPraLa();
-      TO.tela.passarUmDia(E); dias++;
-      for (let k = 0; k < 40 && TO.feed.pendentes(E) > 0 && !TO.feed.travado(E); k++) TO.feed.dropar(E);
+    const umDia = () => { deixarPraLa(); TO.tela.passarUmDia(E); dias++; for (let k = 0; k < 40 && TO.feed.pendentes(E) > 0 && !TO.feed.travado(E); k++) TO.feed.dropar(E); };
+    /* (o jogo fora, num genérico: o adversário só aparece quando a copa sorteia; o dia anda até lá) */
+    const LP = TO.dados.estadiosLowPoly || {}, la = a => !a.casa && !a.neutro && ((LP[foraEm] || {}).clubes || []).includes(a.adversario) && (a.semana > E.data.semana || (a.semana === E.data.semana && a.dia >= E.data.dia));
+    for (; foraEm && !ag.some(la) && dias < 330; ag = TO.competicoes.agendaDoClube(E, E.torcida.clubeId) || []) umDia();
+    const j = foraEm ? ag.filter(la).sort((a, b) => a.semana - b.semana || a.dia - b.dia)[0] : alvo ? ag.find(a => a.semana === alvo.semana && a.dia === alvo.dia)
+                   : ag.find(a => a.casa && (a.semana > E.data.semana || (a.semana === E.data.semana && a.dia >= E.data.dia)));
+    if (!j) return { erro: foraEm ? 'nesta temporada a copa não levou a nossa torcida a este estádio (o sorteio muda a cada jogo novo: rode de novo)' : alvo ? 'o jogo pedido não está na agenda' : 'sem jogo em casa na agenda' };
+    while (!(E.data.semana === j.semana && E.data.dia === j.dia) && dias < 400 + (foraEm ? 330 : 0)) {
+      umDia();
     }
     if (!(E.data.semana === j.semana && E.data.dia === j.dia)) return { erro: 'não chegou no dia do jogo', dias };
     /* no dia: o que trava a fila sai, e a partida cai no feed */
@@ -188,7 +192,7 @@ async function irAoDiaDoJogo(pg, alvo) {
              partida: { id: m.id, texto: m.texto, dados: { casa: d.casa, fora: d.fora, casaId: d.casaId, foraId: d.foraId, somosCasa: d.somosCasa, mapa: d.mapa, estadio: d.estadio,
                presenca: (d.presenca || []).map(p => ({ id: p.id, nome: p.nome, n: p.n, casa: p.casa })) } },
              cenaEsperada: TO.tela.cenaDoEstadio(E, d) };
-  }, alvo || null);
+  }, [alvo || null, foraEm || null]);
 }
 
 /* =========================================================
@@ -588,7 +592,7 @@ async function testarEstadio(nav, est) {
       if (esc.erro) throw new Error(esc.erro);
       log(`${est}: ${esc.torcidaNome} (${esc.clubeNome}) · jogo novo`);
       rel.selecao = await novoJogo(pg, esc);
-      const dia = await irAoDiaDoJogo(pg, null);
+      const dia = await irAoDiaDoJogo(pg, null, OPC.visitante && est);
       if (dia.erro) throw new Error(dia.erro);
       rel.partida = dia; alvo = { semana: dia.jogo.semana, dia: dia.jogo.dia };
       log(`${est}: dia do jogo ${dia.partida.dados.casa} × ${dia.partida.dados.fora} (${dia.dias} dias) · presença ${dia.partida.dados.presenca.map(p => p.nome + ' ' + p.n).join(', ')}`);
@@ -612,7 +616,7 @@ async function testarEstadio(nav, est) {
       rel.escolha = esc;
       if (esc.erro) throw new Error(esc.erro);
       await novoJogo(pg, esc);
-      const dia = await irAoDiaDoJogo(pg, alvo);
+      const dia = await irAoDiaDoJogo(pg, alvo, OPC.visitante && est);
       if (dia.erro) throw new Error(dia.erro);
       rel.partidaDoEstadio = dia;
       if (rel.partida && (rel.partida.partida.dados.casaId !== dia.partida.dados.casaId || rel.partida.partida.dados.foraId !== dia.partida.dados.foraId))
