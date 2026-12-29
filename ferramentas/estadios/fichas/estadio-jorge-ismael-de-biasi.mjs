@@ -123,7 +123,7 @@ export default {
       ] }
   ],
   fachada: { cor: '#d9d3c0' },
-  refletores: [[-58, -40.2, 30], [45, -40.2, 30], [-50, 40.6, 30], [45, 40.6, 30]],
+  refletorTipo: 'concreto', refletores: [[-58, -40.2, 30], [45, -40.2, 30], [-50, 40.6, 30], [45, 40.6, 30]],
   blocos: [
     /* a circulação de trás da comprida e dos cantos: a telha ondulada caindo de 8,5 m (junto da última fileira) a 5,2 m, no muro
        amarelo de fora */

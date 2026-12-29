@@ -1643,6 +1643,21 @@ TO.diaJogo.combate = (function(){
     if(PF) marca('debandada+entrada+fim');
   }
 
+  /* O RECANTO MAIS ESTREITO QUE O CORPO (29/12/2026): é chão, mas dali o corpo não sai; quem ia pro portão e foi empurrado pra lá segurava a
+     entrada até o prazo (2 pessoas em 670 no Mangueirão do Paysandu). Volta, andando, pro lugar mais perto de onde se chega ao ponto do bonde */
+  function sairDoRecanto(J, d){
+    if(!A.alcancaveis || d._praRua) return;
+    const s = D.spawns.find(x=>x.id===d.spawn) || D.spawns.find(x=>x.lado===d.lado), por = J._alcance || (J._alcance = new Map());
+    if(!s) return;
+    if(!por.has(s.id)) por.set(s.id, A.alcancaveis(s.x, s.y, 6000));
+    const sai = por.get(s.id);
+    if(sai(d)) return;
+    for(let r = 8; r <= 96; r += 8) for(let k = 0; k < 16; k++){
+      const q = {x:d.x + Math.cos(k*Math.PI/8)*r, y:d.y + Math.sin(k*Math.PI/8)*r};
+      if(sai(q) && A.cabe(q.x, q.y, d.r || 7)){ d._praRua = q; (J._voltando = J._voltando || []).push(d); return; }
+    }
+  }
+
   /* =======================================================
      NINGUÉM MORA EM CIMA DE CASA
      A rede de segurança do nascimento e do empurra-empurra: um
@@ -1897,7 +1912,7 @@ TO.diaJogo.combate = (function(){
     }
     J.total = {mandante:J.discos.filter(d=>d.lado === 'mandante' && !d.guarda).length, visitante:deles.length};
     J.brigaFesta = {agressora:spawnA, vitima:spawnV, t:J.t};
-    J.paz = false; J.semAnel = false;
+    J.paz = false;
     /* (nos três comandos o nosso bonde entra pra separar: pra cima) */
     if(J.comandos) J.comando = 'pracima';
     logar(J, _t('Briga na festa: o camarote partiu pra cima do outro.'), 'r');
@@ -2137,7 +2152,7 @@ TO.diaJogo.combate = (function(){
        joystick, ver O JOYSTICK DE VOLTA, abaixo) */
     const auto = comandosAtivos(J);
     if(!l||l.fugindo||l.entrando||!(podeControlar||auto)) return;
-    if(l.segurando||l.seguradoPor||l.derrubado>0){ l.vx=l.vy=0; return; }
+    if(l.segurando||l.seguradoPor||l.puxando||l.derrubado>0){ l.vx=l.vy=0; return; }
     /* O JOYSTICK DE VOLTA (dono, 13/12/2026: "quando o rival dá o comando
        de chamar eu fico em desvantagem porque não tenho isso mais. Acho que
        voltar com o joystick controlando o líder e jogar bombas é o melhor
@@ -3414,6 +3429,7 @@ TO.diaJogo.combate = (function(){
       if(d.sentado){ d.vx=d.vy=0; d._ramo='sentado'; continue; }
 
       if(d.segurando || d.seguradoPor){ d.vx=d.vy=0; d._ramo='agarrao'; continue; }
+      if(d.puxando){ d.vx=d.vy=0; d._ramo='puxa-pano'; d._alvo=null; continue; }      // (a disputa do pano: `passoDaPuxada`)
       if(d.derrubado>0){
         d.vx=d.vy=0;
         if(d.noChao){
@@ -3527,7 +3543,8 @@ TO.diaJogo.combate = (function(){
         d.hostil = Math.max(d.hostil, 0.5);
         continue;
       }
-      if(!fuga && !d.fugindo && !recua && !d.socorrendo && !d.faixaIndo && !d.comFaixa && !d.comDinheiro && !d.cacaFaixa && !d.entrando) bloco = passoDoBloco(J, d);
+      if(d.vibraAte > J.t && !fuga && !d.fugindo && !recua && !d.comFaixa && fecharNaRoda(J, d, dt)) continue;
+      if(!fuga && !d.fugindo && !recua && !d.socorrendo && !d.faixaIndo && !d.comFaixa && !d.comDinheiro && !d.cacaFaixa && !(d.cacaPeca && J.t < d.cacaPeca.ate) && !d.entrando) bloco = passoDoBloco(J, d);
       if(bloco){
         /* O BONDE CEDE OU FIRMA JUNTO: o mesmo passo pra todos, de frente pro rival */
         const v = inimigoAlcancavel(J, d, 130) || (d._vistoLongo && d._vistoLongo.vivo ? d._vistoLongo : null);
@@ -3572,7 +3589,14 @@ TO.diaJogo.combate = (function(){
            bar e ficava oscilando a 60 px da faixa (correção, 09/09/2026) */
         campo = A.campoDoPonto('faixa:'+F.torcidaId+':'+F.tipo, F.x, F.y, J.grades, J.versaoGrades);
         usarCampo = true;
-      } else if((d.comFaixa || d.comDinheiro) && !d.fugindo && D.faixaAbrigo){
+      } else if(d.comFaixa && d.comFaixa.segundo === d && !d.fugindo && (gp = quemTem(d.comFaixa)) && gp !== d){
+        /* A OUTRA PONTA DA FAIXA: anda do lado de quem segura a primeira */
+        ramo='faixa-segundo'; d._olhaPara=null;
+        const a = (gp.rumo || 0) + Math.PI/2, s = d._ladoPano || (d._ladoPano = (d.x-gp.x)*Math.sin(a) + (d.y-gp.y)*Math.cos(a) < 0 ? -1 : 1);
+        ax = gp.x + Math.sin(a)*s*38; ay = gp.y + Math.cos(a)*s*38;
+        if(!A.livrePara(ax, ay, A.raioMalha(d.r))){ ax = gp.x; ay = gp.y; }
+        if(U.dist(d.x,d.y,ax,ay) < 7){ d.vx*=0.7; d.vy*=0.7; A.mover(d, d.vx*dt, d.vy*dt); d._ramo=ramo; d._alvo=null; continue; }
+      } else if(((d.comFaixa && d.comFaixa.lado === d.lado) || d.comDinheiro) && !d.fugindo && D.faixaAbrigo){
         /* O ABRIGO DA FAIXA (casa de piscina, 21/09/2026): a cena diz
            onde a peça se esconde — o depósito da casa — e quem a tirou
            corre pra lá e fica, em vez de acompanhar o bonde. Pra tomar
@@ -3715,6 +3739,10 @@ TO.diaJogo.combate = (function(){
         if(e && U.dist(d.x,d.y,e.x,e.y) < (e.raio||34)+8){
           entrarNoEstadio(J,d); continue;
         }
+        /* (de frente pra um policial parado bem na linha dele, um empurrava o outro até o prazo da entrada: 1 pessoa em 670 no Serra Dourada.
+           Quatro segundos sem sair de um raio de 24 px, e ele passa; 29/12/2026) */
+        if(!d._entraDe || U.dist(d.x, d.y, d._entraDe.x, d._entraDe.y) > 24) d._entraDe = {x:d.x, y:d.y, t:J.t};
+        else if(J.t - d._entraDe.t > 4){ d._furaPM = J.t + 1.5; d._entraDe = null; sairDoRecanto(J, d); }
         campo = A.campoDaEntrada(id, J.grades, J.versaoGrades);
         usarCampo = true;
       } else if((escolta = escoltaDaFaixa(J, d))){
@@ -3781,7 +3809,7 @@ TO.diaJogo.combate = (function(){
         const lg=lugarNoRecuo(J, d, s);
         if(U.dist(d.x,d.y,lg.x,lg.y) < 170 && A.livre(d.x,d.y,lg.x,lg.y)){ ax=lg.x; ay=lg.y; ramo='recuo'; }
         else { campo = campoDoSpawn(s, J, d); usarCampo=true; }
-      } else if(d.cacaFaixa && J.postura==='faixa' && (cf = alvoDaFaixa(J, d))){
+      } else if((d.cacaFaixa && J.postura==='faixa' && (cf = alvoDaFaixa(J, d))) || (d.cacaPeca && (cf = alvoDaRetomada(J, d)))){
         /* TOMAR A FAIXA (16/10/2026): passa pela briga do meio sem parar
            e vai em quem segura a peça; de perto, direto nele, de longe
            pelo campo de fluxo — no estádio é ele que contorna os setores */
@@ -4907,16 +4935,18 @@ TO.diaJogo.combate = (function(){
      mesma briga em momentos tensos".
        · soltar    — agarraram o presidente: soltou, o rival vai pro chão;
        · levantar  — ele caiu: levanta na hora;
-       · derrubar  — ele pegou um rival por um fio: apertou tudo, derrubou.
+       · derrubar  — ele pegou um rival por um fio: apertou tudo, derrubou;
+       · pano      — ele está puxando a faixa ou a bandeira (29/12/2026): apertou tudo, é dele. Não conta nas três.
      O bonde segue a ordem que tinha, e durante o aperto o presidente leva 40%
      do dano. Sem apertar nada, vale o que o jogo já fazia. Só nas brigas em
      bloco, no estádio inclusive.
      ======================================================= */
-  const APERTO = {max:3, folga:8, soltar:{precisa:9, dur:2.6}, levantar:{precisa:6, dur:2.0}, derrubar:{precisa:10, dur:2.6}};
+  const APERTO = {max:3, folga:8, soltar:{precisa:9, dur:2.6}, levantar:{precisa:6, dur:2.0}, derrubar:{precisa:10, dur:2.6}, pano:{precisa:9, dur:2.4}};
   function abrirAperto(J, l, tipo, rival){
-    if(J.aperto || (J.apertos||0) >= APERTO.max || J.t < (J._apertoEm||0) || !J._viva || emFuga(J)) return false;
+    const pano = tipo === 'pano';
+    if(J.aperto || emFuga(J) || (!pano && ((J.apertos||0) >= APERTO.max || J.t < (J._apertoEm||0) || !J._viva))) return false;
     const c = APERTO[tipo];
-    J.apertos = (J.apertos||0) + 1;
+    if(!pano) J.apertos = (J.apertos||0) + 1;
     J.aperto = {tipo, l, rival:rival||null, feitos:0, precisa:c.precisa, dur:c.dur, desde:J.t, ate:J.t + c.dur};
     return true;
   }
@@ -4935,6 +4965,7 @@ TO.diaJogo.combate = (function(){
     const a = J.aperto; if(!a) return;
     J.aperto = null; J._apertoEm = J.t + APERTO.folga;
     const l = a.l, r = a.rival;
+    if(a.tipo === 'pano'){ if(a.F && a.F.puxada){ if(venceu) a.F.puxada.venceu = l.lado; else a.F.puxada.fraco = l.lado; a.F.puxada.ate = J.t; } return; }
     if(a.tipo === 'soltar'){
       if(l.seguradoPor) soltar(J, l.seguradoPor);
       if(venceu){ if(r && r.vivo){ r.caiuDe = l; aoChao(J, r, 1.6); } l.cdBater = J.t; aviso(J, _t('SE SOLTOU!'), '#7fc2a0'); }
@@ -4952,6 +4983,7 @@ TO.diaJogo.combate = (function(){
     const a = J.aperto; if(!a) return;
     const l = a.l;
     if(!l.vivo || l.fugindo || J.fase !== 'ativo'){ if(l.segurando) soltar(J, l); J.aperto = null; return; }
+    if(a.tipo === 'pano'){ if(!a.F || !a.F.puxada || l.puxando !== a.F){ J.aperto = null; return; } if(J.t >= a.ate) fecharAperto(J, false); return; }
     if(a.rival && !a.rival.vivo){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
     if(a.tipo === 'soltar' && !l.seguradoPor){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
     if(a.tipo === 'levantar' && !(l.derrubado > 0)){ J.aperto = null; J._apertoEm = J.t + APERTO.folga; return; }
@@ -5421,7 +5453,7 @@ TO.diaJogo.combate = (function(){
         d._vizinhos = {perto, aliados, cercado};
       }
       /* quem caça a faixa bate em quem a segura, se ele estiver ao alcance */
-      if(d.cacaFaixa && d._alvoFaixa && d._alvoFaixa.vivo && !d._alvoFaixa.caido){
+      if((d.cacaFaixa || d.cacaPeca) && d._alvoFaixa && d._alvoFaixa.vivo && !d._alvoFaixa.caido){
         const q = U.dist(d.x,d.y,d._alvoFaixa.x,d._alvoFaixa.y);
         if(q <= alcanceDe(d,d._alvoFaixa)*1.3){ perto = d._alvoFaixa; md = q; }
       }
@@ -5431,6 +5463,7 @@ TO.diaJogo.combate = (function(){
       /* (com a mão do jogador no BATER, ou num aperto, o presidente não bate sozinho) */
       if(d.lider && d.doJogador && (J.aperto || J.t - (J._maoNoGolpe ?? -99) < 2)) continue;
       if(d.fugindo || d.atordoado>0 || d.derrubado>0 || d.fugaBomba || d.entrando) continue;
+      if(d.puxando) continue;
       if(!agressivo(J,d)) continue;
       if(maoNoBolso(J,d)) continue;
       /* RECUADO BATE DE COSTAS (correção do dono, 27/08/2026): recuar
@@ -6654,7 +6687,7 @@ TO.diaJogo.combate = (function(){
        está só de passagem — desviar dela é o que faz o posto importar */
     const pms=J.policiais.filter(p=>p.vivo);
     for(const a of t) for(const p of pms){
-      if(a._furaPM > J.t && a.fugindo) break;         // o fugitivo cercado passa pela linha
+      if(a._furaPM > J.t && (a.fugindo || a.entrando)) break;         // o fugitivo cercado passa pela linha; quem vai pro portão, pelo policial na frente dele
       const dx=a.x-p.x, dy=a.y-p.y, min=a.r+p.r;
       const q2=dx*dx+dy*dy;
       if(q2 >= (min-FOLGA)*(min-FOLGA)) continue;     // longe: nem raiz
@@ -7632,7 +7665,9 @@ TO.diaJogo.combate = (function(){
     for(const F of (J.faixas || [])) atualizarFaixa(J, F, dt);
   }
   function atualizarFaixa(J, F, dt){
-    if(!F || F.estado==='tomada') return;
+    if(!F) return;
+    if(F.puxada){ passoDaPuxada(J, F, dt); return; }
+    if(F.estado==='tomada'){ passoDaTomada(J, F); return; }
     const inimigo = OUTRO_LADO[F.lado];
     if(F.estado==='exposta'){
       /* na casa de piscina ninguém corre pra faixa antes de a casa
@@ -7659,6 +7694,7 @@ TO.diaJogo.combate = (function(){
           const equipe = F.equipe.slice();
           for(const d of F.equipe){ d.faixaIndo=false; d.tirando=false; }
           F.equipe = []; F.estado='na-mao'; F.portador=p; p.comFaixa=F;
+          { const s = F.tipo !== 'bandeira' && equipe.find(d=>d !== p && aptoARecolher(d) && !d.lider); if(s){ F.segundo = s; s.comFaixa = F; s._ladoPano = 0; } }
           logar(J, F.tipo === 'bandeira'
             ? _t('{quem} saiu com a bandeira da {nome} na mão.', {quem:p.nome, nome:F.nome})
             : _t('{quem} saiu com a faixa da {nome} na mão.', {quem:p.nome, nome:F.nome}), 'a');
@@ -7692,19 +7728,202 @@ TO.diaJogo.combate = (function(){
       }
       /* `vivo` é falso também pra quem SAIU pelo túnel — e quem saiu
          levou a peça. Só entrega quem cai ferido ou preso. */
-      if(p.caido || p.preso){
-        p.comFaixa=false; F.estado='tomada'; F.tomadaPor=inimigo; F.tTomada=J.t;
-        logar(J, F.tipo === 'bandeira' ? _t('Tomaram a bandeira da {nome}!', {nome:F.nome})
-                                       : _t('Tomaram a faixa da {nome}!', {nome:F.nome}), 'r');
-        aviso(J, F.tipo === 'bandeira' ? _t('Bandeira tomada!') : _t('Faixa tomada!'), '#ffd35a');
+      if(p.caido || p.preso){ caiuComAPeca(J, F, p); return; }
+      arrumarSegundo(J, F, p);
+      agarrarOPano(J, F, p);
+    }
+  }
+  /* =======================================================
+     O ATO DE TOMAR (dono, 28/12/2026: "o ato de tomar a bandeira deve ser mais bem trabalhado")
+     Era num quadro só: o portador caía, a peça virava 'tomada' e sumia da tela. Agora:
+       1. AGARRAR — quem encosta no portador de pé pega o pano: um puxa de cada lado por um instante. Ele se solta, ou vai ao
+          chão (sem largar a peça). Com o presidente no pano, o BATER decide: apertou tudo, derruba e leva;
+       2. A PUXADA — o portador caiu ferido ou preso. Se há gente dos dois lados em cima, dois puxam, e o número de cada
+          lado pesa; se só há de um lado, é dele. Com o presidente no pano, o BATER decide;
+       3. ARRANCOU — ergue por cima da cabeça, os dele fecham em volta, a dona sente, a câmera olha um instante;
+       4. LEVA — a peça fica na mão de quem tomou, de cabeça pra baixo, atrás do bonde dele. Dois ou três da dona correm atrás: se ele
+          cair, a puxada é de novo, e ela pode voltar pra casa.
+     Continua valendo que SÓ PERDE A PEÇA QUEM CAI (09/09/2026), e `fimDasFaixas` devolve o mesmo de sempre.
+     ======================================================= */
+  const PANO = {puxa:2.4, perto:110, amigos:110, festa:2.6, roda:135, agarra:1.2, folga:6, caca:7, vantagem:0.88, derruba:0.55};
+  const quemTem = F => F.estado === 'tomada' ? F.tomador : F.estado === 'na-mao' ? F.portador : null;
+  const inteiro = d => d.vivo && !d.caido && !d.preso && !d.sumiu && !d.entrou && !d.fugindo && !(d.derrubado > 0) && !d.noChao;
+  /* quem do `lado` alcança o pano: o presidente do jogador primeiro, depois a outra ponta da faixa, depois o mais perto */
+  function maosNoPano(J, F, lado, raio){
+    const nota = d => (d.lider && d.doJogador ? -1e6 : 0) + (d === F.segundo ? -1e5 : 0) + U.dist2(d.x, d.y, F.x, F.y);
+    return J.discos.filter(d => d.lado === lado && inteiro(d) && !d.puxando && !d.segurando && !d.seguradoPor && (!d.comFaixa || d.comFaixa === F) && !d.faixaIndo &&
+                                U.dist2(d.x, d.y, F.x, F.y) < raio*raio).sort((a, b) => nota(a) - nota(b));
+  }
+  function largarOPano(F){
+    for(const d of [F.portador, F.segundo, F.tomador]) if(d && d.comFaixa === F) d.comFaixa = false;
+    F.portador = F.segundo = F.tomador = null;
+  }
+  function soltarPuxada(F){
+    const P = F.puxada; if(!P) return;
+    for(const d of [P.a, P.b]) if(d && d.puxando === F) d.puxando = null;
+    F.puxada = null;
+  }
+  /* `a`, quem quer a peça; `b`, quem não quer largar. `dono`: o portador de pé, no agarrão */
+  function abrirPuxada(J, F, a, b, dur, dono){
+    F.puxada = {a, b, ini:J.t, ate:J.t + dur, dono:dono || null, balanco:0};
+    for(const d of [a, b]){ d.puxando = F; d.ataque = null; d.vx = d.vy = 0; }
+    const l = [a, b].find(d => d.lider && d.doJogador);
+    if(l && abrirAperto(J, l, 'pano', l === a ? b : a)){ J.aperto.F = F; F.puxada.ate = J.aperto.ate + 0.05; }
+  }
+  /* DE PÉ: quem encosta no portador agarra o pano */
+  function agarrarOPano(J, F, p){
+    if(!inteiro(p) || p.puxando || p.segurando || p.seguradoPor || J.paz || J.t < (F.cdPano || 0)) return;
+    const q = porPerto(J, p.x, p.y, 34).filter(d => inimigos(d.lado, p.lado) && d.lado !== 'pm' && inteiro(d) && !d.puxando && !d.segurando && !d.seguradoPor && !d.comFaixa && !(d.atordoado > 0) &&
+                                                    U.dist(d.x, d.y, p.x, p.y) < d.r + p.r + 12);
+    if(!q.length) return;
+    const a = q.find(d => d.lider && d.doJogador) || q[0];
+    F.cdPano = J.t + PANO.folga;
+    abrirPuxada(J, F, a, p, PANO.agarra, p);
+  }
+  function passoDaPuxada(J, F, dt){
+    const P = F.puxada, lA = P.a.lado, lB = P.b.lado;
+    /* quem caiu no meio dá lugar ao próximo do lado dele */
+    if(P.dono){
+      if(P.b.caido || P.b.preso){ soltarPuxada(F); caiuComAPeca(J, F, P.b); return; }
+      if(!inteiro(P.a) || !inteiro(P.b)){ soltarPuxada(F); return; }
+    } else for(const k of ['a', 'b']) if(!inteiro(P[k])){
+      const lado = P[k].lado; if(P[k].puxando === F) P[k].puxando = null;
+      const novo = maosNoPano(J, F, lado, PANO.amigos)[0];
+      if(!novo){ const o = P[k === 'a' ? 'b' : 'a']; soltarPuxada(F); if(inteiro(o)) ficarCom(J, F, o); else pecaNoChao(J, F); return; }
+      P[k] = novo; novo.puxando = F; novo.ataque = null;
+    }
+    const a = P.a, b = P.b;
+    /* um de cada lado do pano, esticado entre os dois, indo e vindo */
+    let dx = b.x - a.x, dy = b.y - a.y; const q = hyp(dx, dy) || 1; dx /= q; dy /= q;
+    const falta = 34 - q, passo = Math.max(-60, Math.min(60, falta*4))*dt/2, vai = Math.sin((J.t - P.ini)*7.5)*14*dt;
+    A.mover(a, -dx*passo + dx*vai, -dy*passo + dy*vai); A.mover(b, dx*passo + dx*vai, dy*passo + dy*vai);
+    a.rumo = Math.atan2(b.x - a.x, b.y - a.y); b.rumo = Math.atan2(a.x - b.x, a.y - b.y); a.viraPara = b.viraPara = null;
+    if(P.dono){ F.x = b.x; F.y = b.y; } else { F.x = (a.x + b.x)/2; F.y = (a.y + b.y)/2; }
+    if(J.t < P.ate) return;
+    soltarPuxada(F);
+    if(P.dono){
+      if(P.venceu === lA){ b.caiuDe = a; tombo(J, a, b); derrubar(J, b); largarOPano(F); ficarCom(J, F, a); return; }
+      /* sem o presidente, o portador se solta na maioria das vezes; senão vai ao chão, com a peça na mão */
+      if(P.fraco !== lA && U.rng() < PANO.derruba){ b.caiuDe = a; aoChao(J, b, 1.0); }
+      else { a.cdBater = Math.max(a.cdBater, J.t + 0.7); a.tremor = 3; }
+      return;
+    }
+    let ganhou = P.venceu;
+    if(!ganhou){
+      const nA = maosNoPano(J, F, lA, PANO.perto).length, nB = maosNoPano(J, F, lB, PANO.perto).length;
+      const chance = U.limitar(PANO.vantagem + 0.06*(nA - nB) + (P.fraco === lA ? -0.2 : P.fraco === lB ? 0.2 : 0), 0.25, 0.95);
+      ganhou = U.rng() < chance ? lA : lB;
+    }
+    const v = ganhou === lA ? a : b, o = v === a ? b : a;
+    o.atordoado = Math.max(o.atordoado, 0.5); o.tremor = 4;
+    ficarCom(J, F, v);
+  }
+  /* quem estava com a peça caiu ferido ou preso */
+  function caiuComAPeca(J, F, p){
+    const contra = OUTRO_LADO[p.lado];
+    F.x = p.x; F.y = p.y;
+    const seg = F.segundo; largarOPano(F); if(seg) F.segundo = seg;      // (a outra ponta é a primeira mão dos dela)
+    const a = maosNoPano(J, F, contra, PANO.perto)[0], b = maosNoPano(J, F, p.lado, PANO.amigos)[0];
+    F.segundo = null;
+    if(a && b){ if(F.estado === 'na-mao') F.estado = 'disputa'; abrirPuxada(J, F, a, b, PANO.puxa); }
+    else if(a) ficarCom(J, F, a);
+    else if(b && p.lado !== F.lado) ficarCom(J, F, b);
+    else pecaNoChao(J, F);
+  }
+  /* sem ninguém em cima: fica no chão, perdida pra dona como sempre foi, até alguém dos dois passar por ela */
+  function pecaNoChao(J, F){
+    const nova = F.estado !== 'tomada';
+    largarOPano(F); F.estado = 'tomada'; F.tomadaPor = OUTRO_LADO[F.lado]; F.noChao = true;
+    if(nova) avisarTomada(J, F);
+  }
+  function avisarTomada(J, F){
+    if(F.tTomada != null && J.t - F.tTomada < 3) return;
+    F.tTomada = J.t;
+    logar(J, F.tipo === 'bandeira' ? _t('Tomaram a bandeira da {nome}!', {nome:F.nome})
+                                   : _t('Tomaram a faixa da {nome}!', {nome:F.nome}), 'r');
+    aviso(J, F.tipo === 'bandeira' ? _t('Bandeira tomada!') : _t('Faixa tomada!'), '#ffd35a');
+  }
+  function ficarCom(J, F, d){
+    const eraDeles = F.estado === 'tomada' && !F.noChao || !!F.levada;
+    largarOPano(F); F.noChao = false; d.comFaixa = F; F.x = d.x; F.y = d.y; F.cdPano = J.t + PANO.folga;
+    if(d.lado === F.lado){
+      const voltou = F.estado === 'tomada';
+      F.estado = 'na-mao'; F.portador = d; F.tomadaPor = null; F.levada = false;
+      if(voltou){
+        d.ergueAte = J.t + 1.3;
+        for(const o of porPerto(J, d.x, d.y, PANO.roda)) if(o.lado === F.lado && o !== d && inteiro(o)){ o.senteAte = 0; o.vibraAte = J.t + 1.2; o.rodaDe = d; }
+        logar(J, F.tipo === 'bandeira' ? _t('A {nome} retomou a bandeira!', {nome:F.nome}) : _t('A {nome} retomou a faixa!', {nome:F.nome}), 'a');
+        aviso(J, F.tipo === 'bandeira' ? _t('Bandeira retomada!') : _t('Faixa retomada!'), '#7fc2a0');
+      }
+      return;
+    }
+    F.estado = 'tomada'; F.tomadaPor = d.lado; F.tomador = d; F.levada = true;
+    d.ergueAte = J.t + PANO.festa;
+    if(eraDeles) return;                                       // (passou de mão entre os que já tinham tomado)
+    avisarTomada(J, F);
+    J.olhaPeca = {d, ate:J.t + 1.8, ini:J.t};
+    const cacas = J.discos.length > 60 ? 3 : 2; let n = 0;
+    for(const o of J.discos.slice().sort((x, y) => U.dist2(x.x, x.y, d.x, d.y) - U.dist2(y.x, y.y, d.x, d.y))){
+      const q = U.dist(o.x, o.y, d.x, d.y); if(q > 270) break;
+      if(o === d || !inteiro(o)) continue;
+      if(o.lado === d.lado){ if(q < PANO.roda && !o.comFaixa){ o.vibraAte = J.t + PANO.festa*0.85; o.rodaDe = d; } }
+      else if(o.lado === F.lado){
+        if(q < 190) o.senteAte = J.t + 1.7;
+        if(n < cacas && !o.lider && !o.comFaixa && !o.faixaIndo){ o.cacaPeca = {F, ate:J.t + PANO.caca}; n++; }
       }
     }
+  }
+  /* com a peça tomada: quem a leva, a outra ponta dela, a que ficou no chão */
+  function passoDaTomada(J, F){
+    const d = F.tomador;
+    if(d){
+      F.x = d.x; F.y = d.y;
+      if(d.caido || d.preso){ caiuComAPeca(J, F, d); return; }
+      if(!d.vivo || d.sumiu || d.entrou) return;
+      /* o presidente ergue e passa pra um dos dele levar pra trás */
+      if(d.lider && J.t > d.ergueAte + 0.5){
+        const m = maosNoPano(J, F, d.lado, 130).find(x => !x.lider);
+        if(m){ largarOPano(F); F.tomador = m; m.comFaixa = F; m.ergueAte = 0; }
+      }
+      if(J.t > d.ergueAte){ arrumarSegundo(J, F, d); agarrarOPano(J, F, d); }
+      return;
+    }
+    if(!F.noChao) return;
+    const q = porPerto(J, F.x, F.y, 40).filter(x => ((x.lado === F.lado && F.levada) || x.lado === OUTRO_LADO[F.lado]) && inteiro(x) && !x.comFaixa && !x.puxando && U.dist(x.x, x.y, F.x, F.y) < x.r + 16)[0];
+    if(q){ F.estado = 'tomada'; ficarCom(J, F, q); }
+  }
+  /* A FAIXA SÃO DOIS: caiu a outra ponta, entra o companheiro mais perto */
+  function arrumarSegundo(J, F, p){
+    if(F.tipo === 'bandeira') return;
+    const s = F.segundo;
+    if(s && (!inteiro(s) || p.fugindo || p.sumiu || p.entrou || U.dist(s.x, s.y, p.x, p.y) > 170)){ if(s.comFaixa === F) s.comFaixa = false; F.segundo = null; }
+    if(F.segundo || J.t < (F._segEm || 0) || p.fugindo) return;
+    F._segEm = J.t + 1;
+    const m = maosNoPano(J, F, p.lado, 90).find(x => x !== p && !x.lider && !inimigoAlcancavel(J, x, 60));
+    if(m && dePe(J, p.lado) >= 6){ F.segundo = m; m.comFaixa = F; m._ladoPano = 0; }
+  }
+  /* quem da dona corre atrás da peça tomada */
+  function alvoDaRetomada(J, d){
+    const c = d.cacaPeca;
+    if(!c || J.t > c.ate || c.F.estado !== 'tomada'){ d.cacaPeca = null; return null; }
+    const q = c.F.tomador && !c.F.tomador.sumiu && !c.F.tomador.entrou ? c.F.tomador : null;
+    if(!q && !c.F.noChao){ d.cacaPeca = null; return null; }
+    return {F:c.F, quem:q, x:q ? q.x : c.F.x, y:q ? q.y : c.F.y};
+  }
+  /* A RODA: os de quem tomou, sem rival por perto, fecham em volta dele e vibram */
+  function fecharNaRoda(J, d, dt){
+    const c = d.rodaDe; if(!c || !inteiro(c) || !c.comFaixa || inimigoAlcancavel(J, d, 95)){ d.vibraAte = 0; return false; }
+    const a = Math.atan2(d.y - c.y, d.x - c.x), x = c.x + Math.cos(a)*38, y = c.y + Math.sin(a)*38, q = U.dist(d.x, d.y, x, y), v = q > 5 ? 85 : 0;
+    d.vx += ((q ? (x - d.x)/q : 0)*v - d.vx)*Math.min(1, dt*8); d.vy += ((q ? (y - d.y)/q : 0)*v - d.vy)*Math.min(1, dt*8);
+    A.mover(d, d.vx*dt, d.vy*dt); A.barrarGrades(d, J.grades); d.viraPara = rumoPara(d, c); d._ramo = 'roda-peca'; d._alvo = null;
+    return true;
   }
   /* o que a cena devolve no fim, peça a peça: tomada ou não, e por quem */
   function fimDeUmaFaixa(J, F, venceuMandante){
     if(!F) return null;
     const inimigo = OUTRO_LADO[F.lado];
-    let tomada = F.estado==='tomada', por = F.tomadaPor;
+    /* (acabou no meio da puxada: quem a tinha caiu, e a peça é perdida, como sempre foi) */
+    let tomada = F.estado==='tomada' || F.estado==='disputa', por = F.estado==='disputa' ? inimigo : F.tomadaPor;
     if(!tomada && F.estado!=='na-mao'){
       /* SÓ PERDE A PEÇA QUEM CAI (correção do dono, 09/09/2026): a
          faixa ainda na parede só é tomada se a torcida dona não tem
@@ -7714,7 +7933,7 @@ TO.diaJogo.combate = (function(){
       const inimigoVenceu = inimigo==='mandante' ? venceuMandante : !venceuMandante;
       if(!donaViva && inimigoVenceu){ tomada = true; por = inimigo; }
     }
-    return {tomada, por, tipo:F.tipo || 'faixa', lado:F.lado, torcidaId:F.torcidaId, nome:F.nome, nossa:F.nossa, estado:F.estado,
+    return {tomada, por, tipo:F.tipo || 'faixa', lado:F.lado, torcidaId:F.torcidaId, nome:F.nome, nossa:F.nossa, estado:F.estado==='disputa' ? 'tomada' : F.estado,
             variante:F.variante || 0, subsede:F.subsede || null};
   }
   function fimDasFaixas(J, venceuMandante){
@@ -7818,7 +8037,7 @@ TO.diaJogo.combate = (function(){
     fatias((k, fw) => fatia(img, k, fw, -h/2, N > 1 ? 0.6 : 0));
   }
   function desenharFaixa(c, J, F){
-    if(!F || F.estado==='tomada') return;
+    if(!F || (F.estado==='tomada' && !F.tomador)) return;
     /* as emendadas em volta da principal */
     if(F.linha && F.estado==='exposta') for(const v of F.linha)
       desenharFaixa(c, J, Object.assign({}, F, v, {linha:null}));
@@ -7916,8 +8135,8 @@ TO.diaJogo.combate = (function(){
         c.strokeRect(-w/2-3, -h/2-3, w+6, h+6);
       }
       c.restore();
-    } else if(F.estado==='na-mao' && F.portador){
-      const p = F.portador;
+    } else if(quemTem(F)){
+      const p = quemTem(F); if(p.sumiu || p.entrou) return;
       const w = bandeira ? 10 : 30, h = bandeira ? 10 : 8;
       c.save(); c.globalAlpha = 0.95; c.translate(p.x + p.r + 9, p.y - p.r - 2);
       c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(-w/2-1.5, -h/2-1.5, w+3, h+3);

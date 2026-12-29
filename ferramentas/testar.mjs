@@ -106,6 +106,20 @@ teste('pacote', 'em dia com a fonte', 1, async () => {
   exigir(r.c === 0, r.s.trim());
 });
 
+/* um carimbo só no jogo inteiro: o mesmo módulo pedido com dois ?v= carrega duas vezes (29/12/2026: dois palcos da briga, e o bonde sumiu) */
+teste('pacote', 'um carimbo só', 1, async () => {
+  const conta = {}, anda = p => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) { if (!/^(node_modules|\.git)$/.test(e.name)) anda(q); } else if (/\.(html|js|css)$/.test(e.name)) for (const m of fs.readFileSync(q, 'utf8').matchAll(/\?v=([0-9a-f]{10})/g)) (conta[m[1]] = conta[m[1]] || new Set()).add(path.relative(RAIZ, q)); } };
+  for (const p of ['cenario3d', 'js', 'dados', 'css']) if (fs.existsSync(path.join(RAIZ, p))) anda(path.join(RAIZ, p));
+  exigir(Object.keys(conta).length === 1, 'carimbos misturados, rode ferramentas/carimbo.sh: ' + Object.entries(conta).map(([v, a]) => `${v} em ${[...a].slice(0, 3).join(', ')}${a.size > 3 ? ` e mais ${a.size - 3}` : ''}`).join('; '));
+});
+
+/* a lista de quem tem a ficha casa a casa (chegada.mjs) bate com a pasta: a que falta não aparece na chegada em 3D, a que sobra dá 404 */
+teste('pacote', 'a lista das fichas casa a casa', 1, async () => {
+  const pasta = path.join(RAIZ, 'ferramentas/estadios/arredores'), tem = fs.readdirSync(pasta).filter(f => f.endsWith('.casa_a_casa.json')).map(f => f.replace('.casa_a_casa.json', '')).sort();
+  const m = fs.readFileSync(path.join(RAIZ, 'ferramentas/estadios/chegada.mjs'), 'utf8').match(/COM_CASAS = new Set\(\[([^\]]*)\]/), lista = [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1]).sort();
+  exigir(tem.join() === lista.join(), `na pasta: ${tem.join(', ')}; em COM_CASAS: ${lista.join(', ')}`);
+});
+
 /* o erro que se vê lendo o código: chave repetida num objeto, `case` repetido, nome que não existe. Usa o eslint da máquina;
    sem ele o teste avisa e não reprova */
 teste('pacote', 'chaves repetidas e nomes que não existem', 5, async () => {
@@ -137,6 +151,11 @@ for (const [u, espera] of [['/cenario3d/jogo.html', 4000], ['/index.html?2d', 15
 
 /* AS REGRAS QUE JÁ QUEBRARAM: cada uma num jogo novo, pela porta que o jogo usa. `fn` roda na página e devolve o defeito (ou nada) */
 const REGRAS = {
+  'a arquibancada recebe a hora do jogo': async () => { const E = TO.estado.E, c = TO.mundo.time(E.torcida.clubeId), o = TO.mundo.selecionaveis().find(t => t.clubeId !== E.torcida.clubeId && t.membros > 50);
+    for (let i = 0; i < 100 && !TO.diaJogo.bonecos3; i++) await new Promise(r => setTimeout(r, 100));
+    E.proximoJogo = Object.assign({}, E.proximoJogo, { hora: '21:30' }); const v = document.body.appendChild(document.createElement('div'));
+    const ok = TO.tela.montarArquibancada({ dados: { casaId: c.id, foraId: o.clubeId, somosCasa: true, mapa: c.mapa, estadio: c.estadio, festas: [], presenca: [{ id: E.torcida.id, n: 20, casa: true }, { id: o.id, n: 10, casa: false }] } }, v);
+    const h = ok && TO.diaJogo.J.horaIni; TO.diaJogo.ponte.parar(); return h === 1290 ? '' : `jogo das 21:30, e a cena recebeu ${h}`; },
   'a loja vendida na dívida entra no caixa uma vez só': () => { const E = TO.estado.E, F = TO.financeiro; E.dinheiro = -1000; E.patrimonio.lojas = [{ nivel: 1, bairro: 'Centro' }]; E.diasNoVermelho = 0;
     let n = 0; while (E.patrimonio.lojas.length && n++ < 60) F.venderLojaSeEndividado(E);
     return E.dinheiro === -1000 + F.VENDA_LOJA ? '' : `de -1000 foi pra ${E.dinheiro} (a loja vale ${F.VENDA_LOJA})`; },
@@ -353,6 +372,26 @@ for (let i = 0; i < nomes.length; i += POR_PAGINA) {
     return `${lote.length} brigas`;
   });
 }
+/* TODO MUNDO NA TELA (29/12/2026: com a briga3d.js carregada duas vezes, os bonecos iam pro palco que ninguém via, e a bateria passava): na praça em 3D, o palco
+   que desenha é o mesmo que tem a câmera andando, cada um de pé tem corpo e anel, os PMs também, e os botões da HUD cabem na tela sem se cobrir */
+teste('brigas', 'todo mundo na tela, com anel, e a HUD no lugar', 12, async () => {
+  const P = await jogoNovo('Mancha Verde'), { pg } = P;
+  await pg.waitForFunction(() => window.TO && TO.jogo3d && TO.jogo3d.briga3d, null, { timeout: 60000 }); await pg.evaluate(async () => { await TO.jogo3d.briga3d.pronto; });
+  await pg.evaluate(() => { const E = TO.estado.E, r = TO.mundo.selecionaveis().find(o => o.id !== E.torcida.id && o.mapa === E.torcida.mapa); TO.tela.abrirAcaoEmCena({ cena: 'praca', acao: 'atacar', alvo: { tipo: 'concentracao', torcidaId: r.id, nome: r.nome }, efetivoRival: 14 }, 20); });
+  await pg.waitForFunction(() => { const b = document.querySelector('#djBote:not([hidden]) .vai'); if (b) b.click(); const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco && TO.jogo3d.briga3d.palco._dbg; return J && J.t > 2.5 && d && d.cenario; }, null, { timeout: 60000 });
+  const ruins = await pg.evaluate(() => {
+    const J = TO.diaJogo.ponte.J, d = TO.jogo3d.briga3d.palco._dbg, o = [], n = { 'bonecos-aneis': 0, 'bonecos-aneis-pm': 0 }; d.cena.traverse(m => { if (m.name in n) n[m.name] = m.count; });
+    const dePe = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length, pms = (J.policiais || []).length;
+    if (Math.abs(n['bonecos-aneis'] - dePe) > 2) o.push(`${dePe} de pé e ${n['bonecos-aneis']} anéis`); if (pms && !n['bonecos-aneis-pm']) o.push(`${pms} PMs sem anel`);
+    if (!(d.bonecos.conta.vistos >= dePe)) o.push(`${dePe} de pé e ${d.bonecos.conta.vistos} desenhados`); if (d.cam.position.length() < 1) o.push('a câmera do palco está parada no zero: há outro palco desenhando');
+    const v = {}; for (const e of performance.getEntriesByType('resource')) { const u = new URL(e.name), q = u.searchParams.get('v'); if (q && /\.m?js$/.test(u.pathname)) (v[u.pathname] = v[u.pathname] || new Set()).add(q); }
+    for (const k in v) if (v[k].size > 1) o.push('carregado com dois carimbos: ' + k);
+    const c = [...document.querySelectorAll('#djPalco button, .pad-bola, #djPlacar, #djBalanca, #djRelogio')].map(q => [q.dataset.c || q.id || q.className, q.getBoundingClientRect(), q]).filter(([, b, q]) => b.width && b.height && getComputedStyle(q).visibility !== 'hidden' && !q.closest('#djAperto'));
+    for (const [k, b] of c) if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) o.push('fora da tela: ' + k);
+    for (let i = 0; i < c.length; i++) for (let k = i + 1; k < c.length; k++) { const a = c[i][1], b = c[k][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(`${c[i][0]} em cima de ${c[k][0]}`); }
+    return o; });
+  const erros = P.erros.slice(); await P.fechar(); semErro([...ruins, ...erros]); return 'praça em 3D';
+});
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {
     const E = TO.estado.E, M = TO.mundo, cid = E.torcida.mapa;

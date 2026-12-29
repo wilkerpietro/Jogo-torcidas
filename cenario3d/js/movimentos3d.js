@@ -188,6 +188,37 @@ export function duracao(clipe){ return (clipe.quadros.length - 1) / clipe.fps; }
    se cobrir, arremessar, provocar, chamar, torcer, a queda curta do
    `derrubado`) fica com a pose escrita.
    ========================================================= */
+/* A MARCHA EM LAÇO FECHADO (29/12/2026). Os clipes de andar e de correr eram um pedaço qualquer da gravação (2,4 e 1,55 ciclos): a cada volta
+   do laço a perna pulava de lado. Aqui se acha o pedaço que tem UM ciclo inteiro — o quadro final mais parecido com o inicial, na pose e na
+   velocidade —, emenda a ponta nos últimos quadros e põe o começo no mesmo instante da passada nos dois (a coxa direita à frente), pra
+   andar e correr se misturarem sem trocar o pé */
+export function fecharLaco(m, OSSOS, minimo, maximo){
+  const Q = m.quadros, n = Q.length, nq = OSSOS.length*4, fps = m.fps, EM = 5;
+  const dif = (a, b) => { let s = 0; for(let j = 0; j < nq; j += 4){ const d = Math.abs(a[j]*b[j] + a[j+1]*b[j+1] + a[j+2]*b[j+2] + a[j+3]*b[j+3]); s += 1 - Math.min(1, d); } return s; };
+  let bom = null;
+  for(let L = Math.round(minimo*fps); L <= Math.round(maximo*fps); L++) for(let i = EM; i + L < n; i++){
+    const e = dif(Q[i], Q[i + L]) + dif(Q[i - 2], Q[i + L - 2]) + 0.0004*Math.abs(L - (minimo + maximo)*fps/2);
+    if(!bom || e < bom.e) bom = {e, i, L};
+  }
+  if(!bom) return m;
+  const {i, L} = bom, A = new THREE.Quaternion(), B = new THREE.Quaternion(), saida = [];
+  for(let k = 0; k < L; k++){
+    const q = Q[i + k].slice(), w = k - (L - EM);
+    if(w > 0){                                       // (os últimos quadros viram, aos poucos, os que vêm antes do começo)
+      const o = Q[i + k - L], g = w/(EM + 1), s = g*g*(3 - 2*g);
+      for(let j = 0; j < nq; j += 4){ A.fromArray(q, j); B.fromArray(o, j); A.slerp(B, s); A.toArray(q, j); }
+      q[nq + 1] += (o[nq + 1] - q[nq + 1])*s;
+    }
+    saida.push(q);
+  }
+  /* a fase zero: a coxa direita no ponto mais à frente da esquerda */
+  const jD = OSSOS.indexOf('quadril.D')*4, jE = OSSOS.indexOf('quadril.E')*4, rD = new THREE.Vector3().fromArray(m.repouso['quadril.D']), rE = new THREE.Vector3().fromArray(m.repouso['quadril.E']);
+  const vai = new THREE.Vector3(Q[n-1][nq] - Q[0][nq], 0, Q[n-1][nq + 2] - Q[0][nq + 2]).normalize(), v = new THREE.Vector3();
+  let z = 0, mz = -9;
+  saida.forEach((q, k) => { const s = v.copy(rD).applyQuaternion(A.fromArray(q, jD)).dot(vai) - v.copy(rE).applyQuaternion(A.fromArray(q, jE)).dot(vai); if(s > mz){ mz = s; z = k; } });
+  const roda = saida.slice(z).concat(saida.slice(0, z)); roda.push(roda[0].slice());
+  return {...m, quadros: roda, laco: true, _erro: bom.e};
+}
 export function criarMotor(MOVIMENTOS, OSSOS){
   const C = {};
   for(const m of MOVIMENTOS) C[m.id] = m;
@@ -203,19 +234,35 @@ export function criarMotor(MOVIMENTOS, OSSOS){
     const a = m.quadros[0], b = m.quadros[m.quadros.length - 1];
     velNat[id] = Math.max(0.3, Math.hypot(b[nO*4] - a[nO*4], b[nO*4 + 2] - a[nO*4 + 2]) / duracao(m));
   }
+  /* (a velocidade sai do clipe inteiro, acima; daqui pra frente vale o laço fechado) */
+  if(C.andar) C.andar = fecharLaco(C.andar, OSSOS, 0.95, 1.25);
+  if(C.correr) C.correr = fecharLaco(C.correr, OSSOS, 0.62, 0.84);
+  const PASSADA = {andar: C.andar ? velNat.andar*duracao(C.andar) : 1, correr: C.correr ? velNat.correr*duracao(C.correr) : 1};     // metros por ciclo
+  const A3 = novaAmostra(OSSOS), jTronco = OSSOS.indexOf('tronco'), jCabeca = OSSOS.indexOf('cabeca'), _g = new THREE.Quaternion();
+  const degrau = (v, a, b) => { const k = Math.min(1, Math.max(0, (v - a)/(b - a))); return k*k*(3 - 2*k); };
+  const misturar = (A, B, k) => { for(let j = 0; j < nO; j++) A.q[j].slerp(B.q[j], k); A.p.lerp(B.p, k); };
+  /* A MARCHA: andar e correr na MESMA fase, misturados pela velocidade; bem devagar, o passo encolhe na direção de quem está parado — é o que
+     faz arrancar e parar em passos curtos. A fase anda pela distância percorrida: o pé que apoia não escorrega */
+  function marcha(rig, a, v, dt, saida){
+    const corre = C.correr ? C.andar ? degrau(v, 1.7, 3.0) : 1 : 0, curto = 0.4 + 0.6*degrau(v, 0.1, 1.5);
+    const S = (PASSADA.andar*(1 - corre) + PASSADA.correr*corre)*curto*(1 + 0.12*degrau(v, 3.6, 4.8));
+    if(dt > 0) a.fase = (a.fase + Math.min(0.24, v*dt/S)) % 1;
+    const id = corre > 0.02 ? 'correr' : 'andar';
+    amostrar(rig, C[id], a.fase*duracao(C[id]), saida, {noLugar: true});
+    if(id === 'correr' && corre < 0.98){ amostrar(rig, C.andar, a.fase*duracao(C.andar), A3, {noLugar: true}); misturar(saida, A3, 1 - corre); }
+    if(curto < 0.98 && C.parado){ amostrar(rig, C.parado, a.t0 || 0, A3, {noLugar: true}); misturar(saida, A3, (1 - curto)*0.9); }
+    /* os ombros contra o quadril, a cabeça quieta */
+    const g = -Math.cos(a.fase*6.2832)*(0.07 + 0.09*corre)*curto;
+    saida.q[jTronco].multiply(_g.setFromAxisAngle(ALTO, g)); saida.q[jCabeca].multiply(_g.setFromAxisAngle(ALTO, -g*0.8));
+  }
   const pico = (id, k, i) => { const p = C[id] && C[id].picos && C[id].picos[k]; return p && p.length ? p[Math.min(i || 0, p.length - 1)] : null; };
   const _s = new THREE.Vector3();
   let rigs = new WeakMap();
 
   function escolher(c, f, d, J, M){
     if(f.gestoForcado != null || d.jeito || d.sentado || d.naArquibancada) return null;
-    if(!d.vivo && !d.longe){
-      if(d.preso || !C.cair) return null;
-      if(M.caiuEm == null) M.caiuEm = J.t;
-      return {id: 'cair', tempo: Math.min(J.t - M.caiuEm, dur('cair')), fade: 0.1};
-    }
-    M.caiuEm = null;
-    if(d.derrubado > 0) return null;
+    /* (a queda, o golpe e a pancada são escritos: bonecos3_cena.js, A LUTA DE GENTE, 29/12/2026) */
+    if((!d.vivo && !d.longe) || d.derrubado > 0 || f.golpe || f.impacto || d.ataque) return null;
     if(d.atordoado > 0) return C.cambalear ? {id: 'cambalear', rate: 1} : null;
     if(d.arremesso) return null;
     if(d.ataque){
@@ -229,17 +276,16 @@ export function criarMotor(MOVIMENTOS, OSSOS){
       if(M.golpe !== at){ M.golpe = at; M.soco = (M.soco || 0) + 1; }
       return {id, tempo: pk - imp + at.t, fade: 0.08, chave: at};
     }
+    if(d.puxando || (!f._andando && (d.ergueAte > J.t || d.vibraAte > J.t || d.senteAte > J.t))) return null;      // (a disputa da faixa: `poseDaPeca`)
     if(d.segurando || d.seguradoPor || d.chamou > J.t - 1.3 || (J.reuniao && J.falante) || d.socorrendo || d.tirando || f.provoca) return null;
     if((d.defendendo > 0 || d.apanhou > 0) && !f._andando) return null;
     if(f._naLuta) return null;             // o passo de briga (de lado, pra trás) é da pose escrita
     if(f._andando){
       c.modelo.getWorldScale(_s);
       const v = (f._vel || 0) / (_s.x || 1);                 // m/s do boneco
-      const id = (f._corre || v > 2.6) && C.correr ? 'correr' : 'andar';
-      if(!C[id]) return null;
-      return {id, rate: Math.max(0.55, Math.min(1.9, v / velNat[id]))};
+      return C.andar || C.correr ? {id: 'marcha', v} : null;
     }
-    if(d.hostil > 0 && !f._corre) return C.guardaCalma ? {id: 'guardaCalma', rate: 1} : null;
+    if(d.hostil > 0 && !f._corre) return null;      // (a guarda é escrita: a gravada jogava o corpo pra trás, de mão aberta)
     if(d.linha === 'retaguarda' && !J.paz && !f._leve) return null;
     return C.parado ? {id: 'parado', rate: 1} : null;
   }
@@ -255,19 +301,20 @@ export function criarMotor(MOVIMENTOS, OSSOS){
     if(q){
       const a = M.ativo;
       if(!a || a.id !== q.id || (q.chave && a.chave !== q.chave)){
-        M.ant = a ? {id: a.id, t: a.t, rate: q.chave ? 0 : a.rate} : null;
-        const D = dur(q.id);
-        M.ativo = {id: q.id, t: q.tempo != null ? q.tempo : C[q.id].laco ? M.ofs * D : 0, rate: q.rate || 1, chave: q.chave || null};
+        M.ant = a ? {...a, rate: q.chave ? 0 : a.rate} : null;
+        const D = dur(q.id), marcha_ = q.id === 'marcha';
+        /* (arranca com o pé que estava: a fase da última passada, ou o começo de um passo) */
+        M.ativo = {id: q.id, t: marcha_ ? 0 : q.tempo != null ? q.tempo : C[q.id].laco ? M.ofs * D : 0, rate: q.rate || 1, chave: q.chave || null, fase: marcha_ ? (M.fase != null ? M.fase : 0.25) : 0, t0: a && a.id === 'parado' ? a.t : M.ofs*5, v: q.v || 0};
         M.fade = a ? 0 : 1; M.fadeDur = q.fade || 0.2;
       } else {
-        if(q.tempo != null) a.t = q.tempo; else { a.rate = q.rate || 1; a.t += dt * a.rate; }
+        if(a.id === 'marcha') a.v = q.v; else if(q.tempo != null) a.t = q.tempo; else { a.rate = q.rate || 1; a.t += dt * a.rate; }
       }
     }
-    if(M.ant){ M.ant.t += dt * M.ant.rate; }
+    if(M.ant){ M.ant.t += dt * M.ant.rate; if(M.ant.id === 'marcha') M.ant.v *= Math.exp(-dt*7); }
     M.fade = Math.min(1, M.fade + dt / M.fadeDur);
     if(M.fade >= 1) M.ant = null;
     const alvo = q ? 1 : 0;
-    M.peso += (alvo - M.peso) * Math.min(1, dt * (alvo ? 9 : 6));
+    M.peso += (alvo - M.peso) * Math.min(1, dt * (alvo ? 9 : f.golpe || f.impacto || !d.vivo || d.derrubado > 0 ? 24 : 8));
     if(!q && M.peso < 0.02){
       M.peso = 0;
       if(M.ativo){ M.ativo = null; M.ant = null; M.rig.ossos.pelvis.position.copy(M.rig.pelvisPos0); }
@@ -275,9 +322,10 @@ export function criarMotor(MOVIMENTOS, OSSOS){
     }
     if(!M.ativo) return;
     const rig = M.rig;
-    amostrar(rig, C[M.ativo.id], M.ativo.t, A1, {noLugar: true});
+    const tirar = (a, saida) => { if(a.id === 'marcha'){ marcha(rig, a, a.v, dt, saida); M.fase = a.fase; } else amostrar(rig, C[a.id], a.t, saida, {noLugar: true}); };
+    tirar(M.ativo, A1);
     if(M.ant && M.fade < 1){
-      amostrar(rig, C[M.ant.id], M.ant.t, A2, {noLugar: true});
+      tirar(M.ant, A2);
       const k = M.fade * M.fade * (3 - 2 * M.fade);
       for(let j = 0; j < nO; j++) A1.q[j].slerpQuaternions(A2.q[j], A1.q[j], k);
       A1.p.lerpVectors(A2.p, A1.p, k);
@@ -294,6 +342,8 @@ export function criarMotor(MOVIMENTOS, OSSOS){
        o agachar) saem na medida do peso: o clipe já traz os dele */
     c.modelo.rotation.x *= (1 - w); c.modelo.rotation.z *= (1 - w);
     c.modelo.position.multiplyScalar(1 - w);
+    /* O PESO DO CORPO POR CIMA DA GRAVAÇÃO: entra na curva, deita na arrancada e segura na freada (`realismo` media, e o clipe apagava) */
+    if(f._andando){ c.modelo.rotation.x += w*(f.rAcel || 0)*0.9; c.modelo.rotation.z -= w*Math.max(-0.2, Math.min(0.2, (f.rGiro || 0)*0.045*Math.min(1, (f._vel || 0)/40))); }
   }
   return {aplicar, clipes: C};
 }

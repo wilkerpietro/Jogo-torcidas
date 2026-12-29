@@ -12,7 +12,7 @@
 const PASSO = 24, CELULA = 130, BLOCO = 2, ALTOS = [2.2, 9];
 
 export function coletar(THREE, scene, ox, oz) {
-  const L = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cor = new THREE.Color(), cv = new THREE.Color(), MI = new THREE.Matrix4(), NM = new THREE.Matrix3(), uv = new THREE.Vector2();
+  const L = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cor = new THREE.Color(), cv = new THREE.Color(), MI = new THREE.Matrix4(), NM = new THREE.Matrix3(), uv = new THREE.Vector2(), w = [0, 1, 2].map(() => new THREE.Vector3()), t = [0, 0, 0];
   scene.traverse(o => {
     if (!o.isMesh) return; let doPortao = false; for (let p = o; p; p = p.parent) { if (!p.visible) return; if (p.name === 'pórticos') doPortao = true; }
     const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv, I = g.index, mats = [].concat(o.material), total = I ? I.count : P.count;
@@ -26,7 +26,7 @@ export function coletar(THREE, scene, ox, oz) {
       for (let k2 = 0; k2 < (o.isInstancedMesh ? o.count : 1); k2++) {
         MI.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k2, MI); MI.premultiply(o.matrixWorld); } NM.getNormalMatrix(MI); const vira = MI.determinant() < 0;
         cor.copy(m.color || cor.set(1, 1, 1)); if (o.isInstancedMesh && o.instanceColor) { o.getColorAt(k2, cv); cor.multiply(cv); }
-        for (let i = ini; i + 2 < fim; i += 3) { const t = vira ? [q(i), q(i + 2), q(i + 1)] : [q(i), q(i + 1), q(i + 2)], w = t.map(j => new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(MI));
+        for (let i = ini; i + 2 < fim; i += 3) { t[0] = q(i); t[1] = q(vira ? i + 2 : i + 1); t[2] = q(vira ? i + 1 : i + 2); for (let j = 0; j < 3; j++) w[j].fromBufferAttribute(P, t[j]).applyMatrix4(MI);
           a.subVectors(w[1], w[0]); b.subVectors(w[2], w[0]); n.crossVectors(a, b); if (n.lengthSq() < 1e-12) continue; n.normalize();
           for (let j = 0; j < 3; j++) { G.p.push(w[j].x - ox, w[j].y + camada, w[j].z - oz); if (N) { v.fromBufferAttribute(N, t[j]).applyMatrix3(NM).normalize(); if (vira) v.negate(); if (v.dot(n) < -0.2) v.copy(n); } else v.copy(n); G.n.push(v.x, v.y, v.z);
             if (m.vertexColors && C) G.c.push(cor.r * C.getX(t[j]), cor.g * C.getY(t[j]), cor.b * C.getZ(t[j])); else G.c.push(cor.r, cor.g, cor.b);
@@ -37,10 +37,19 @@ export function coletar(THREE, scene, ox, oz) {
 
 /* O PORTÃO DE PERTO: a marca da entrada cai dentro da fachada, e o portão da cena de cima fica enterrado nela. Aqui um pórtico na frente da parede: o vão escuro, os
    pilares, a viga com o nome virado pra rua e as catracas. A parede se acha com cinco raios que vêm de fora, na altura do peito (o do meio: a treliça e o poste não enganam) */
+/* (os triângulos a menos de 30 m de cada portão, e o raio neles: o Raycaster olhava todos os da cena a cada raio, e levava de 1 a 4 s) */
+function pertoDosPortoes(THREE, alvos, portoes) {
+  const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), L = portoes.map(() => []), R = 30, caixa = new THREE.Box3();
+  for (const o of alvos) { const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, m = o.material, lado = Array.isArray(m) ? THREE.DoubleSide : m.side; if (!g.boundingBox) g.computeBoundingBox(); caixa.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+    const dele = portoes.map((p, i) => i).filter(i => { const p = portoes[i]; return caixa.min.x < p.u + R && caixa.max.x > p.u - R && caixa.min.z < -p.v + R && caixa.max.z > -p.v - R; }); if (!dele.length) continue;
+    for (let i = 0; i + 2 < n; i += 3) { a.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).applyMatrix4(o.matrixWorld);
+      if (Math.min(a.y, b.y, c.y) > 4.1 || Math.max(a.y, b.y, c.y) < 1.2) continue; for (const k of dele) { const p = portoes[k]; if (Math.min(a.x, b.x, c.x) > p.u + R || Math.max(a.x, b.x, c.x) < p.u - R || Math.min(a.z, b.z, c.z) > -p.v + R || Math.max(a.z, b.z, c.z) < -p.v - R) continue; L[k].push([a.clone(), b.clone(), c.clone(), lado]); } } }
+  return (k, raio) => { let m = Infinity; for (const [a, b, c, lado] of L[k]) { const h = lado === THREE.BackSide ? raio.intersectTriangle(c, b, a, true, v) : raio.intersectTriangle(a, b, c, lado === THREE.FrontSide, v); if (h) m = Math.min(m, v.distanceTo(raio.origin)); } return m; };
+}
 export function porticos(THREE, scene, portoes) {
-  const g = new THREE.Group(), rc = new THREE.Raycaster(), alvos = []; g.name = 'pórticos'; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible && !o.material.transparent && !(o.material.alphaTest > 0)) alvos.push(o); }); rc.far = 26; const lista = [];
+  const g = new THREE.Group(), rc = new THREE.Raycaster(), alvos = []; g.name = 'pórticos'; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible && !o.material.transparent && !(o.material.alphaTest > 0)) alvos.push(o); }); rc.far = 26; const lista = [], bate = pertoDosPortoes(THREE, alvos, portoes);
   for (const p of portoes) { const dl = Math.hypot(p.dir[0], p.dir[1]) || 1, du = p.dir[0] / dl, dv = p.dir[1] / dl, larg = Math.min(p.larg || 9, 9), d = [];
-    for (const f of [-.4, -.2, 0, .2, .4]) for (const y of [1.3, 2.4, 4]) { rc.set(new THREE.Vector3(p.u - du * 16 - dv * f * larg, y, -(p.v - dv * 16 + du * f * larg)), new THREE.Vector3(du, 0, -dv)); const h = rc.intersectObjects(alvos, false)[0]; if (h) d.push(h.distance); }
+    for (const f of [-.4, -.2, 0, .2, .4]) for (const y of [1.3, 2.4, 4]) { rc.set(new THREE.Vector3(p.u - du * 16 - dv * f * larg, y, -(p.v - dv * 16 + du * f * larg)), new THREE.Vector3(du, 0, -dv)); const h = bate(portoes.indexOf(p), rc.ray); if (h <= rc.far) d.push(h); }
     d.sort((x, y) => x - y); const s = d.length > 4 ? Math.min(17, d[Math.floor(d.length * .3)]) - 16 : 0, base = new THREE.Group(); base.position.set(p.u + du * s, 0, -(p.v + dv * s)); base.rotation.y = Math.atan2(-du, dv);
     const cx = (w, h, e, cor, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, e), new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); base.add(m); };
     /* (o +z do grupo olha pra rua) */
@@ -81,17 +90,23 @@ export function fechar(grupos, anda, cols, rows, cel, cena) {
   for (let k = 0; k < muro.length; k++) if (muro[k] && !visto[k]) { const l = [k]; visto[k] = 1; for (let i = 0; i < l.length; i++) viz(l[i], q => { if (muro[q] && !visto[q]) { visto[q] = 1; l.push(q); } }); if (l.length < 6) for (const q of l) muro[q] = 0; }
   const de = p => [Math.floor(p.x / 8), Math.floor(p.y / 8)], novo = anda.slice(); for (let k = 0; k < novo.length; k++) if (muro[k]) novo[k] = 0;
   for (const e of cena.entradas) { const [x, y] = de(e), r = 12; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r && x + dx >= 0 && x + dx < cols && y + dy >= 0 && y + dy < rows) { const k = (y + dy) * cols + x + dx; novo[k] = anda[k]; } }
+  /* (o gradil da fila e o do cordão, que no jogo ninguém atravessa: `cena.grades`, [x0, y0, x1, y1, espessura] em px. Não tiram chão, mas o caminho não passa por eles) */
+  const gradil = new Uint8Array(novo.length); for (const [x0, y0, x1, y1, e] of cena.grades || []) { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, a = e / 2 + 5; for (let r = Math.max(0, Math.floor((Math.min(y0, y1) - a) / 8)); r <= Math.min(rows - 1, Math.floor((Math.max(y0, y1) + a) / 8)); r++) for (let c = Math.max(0, Math.floor((Math.min(x0, x1) - a) / 8)); c <= Math.min(cols - 1, Math.floor((Math.max(x0, x1) + a) / 8)); c++) { const x = c * 8 + 4 - x0, y = r * 8 + 4 - y0, ao = x * ux + y * uy; if (ao > -3 && ao < L + 3 && Math.abs(y * ux - x * uy) <= a) gradil[r * cols + c] = 1; } }
   /* (com folga: só passa por onde as oito vizinhas também são chão; vão de uma célula não passa bonde) */
-  const folga = k => { let ok = novo[k]; viz(k, q => { if (!novo[q]) ok = 0; }); return ok; };
-  const chega = new Uint8Array(novo.length), fila = []; for (const s of cena.spawns) { const [x, y] = de(s); let melhor = -1, dm = 1e9; for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const k = (y + dy) * cols + x + dx, d = dx * dx + dy * dy; if (x + dx >= 0 && x + dx < cols && y + dy >= 0 && y + dy < rows && novo[k] && folga(k) && d < dm) { dm = d; melhor = k; } } if (melhor >= 0 && !chega[melhor]) { chega[melhor] = 1; fila.push(melhor); } }
-  for (let i = 0; i < fila.length; i++) viz(fila[i], (q, quina) => { if (!quina && !chega[q] && folga(q)) { chega[q] = 1; fila.push(q); } });
-  const perto = e => { const [x, y] = de(e); for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (chega[(y + dy) * cols + x + dx]) return true; return false; };
-  /* (o portão marcado pra dentro da fachada: abre um corredor até a rua pelo chão da cena de cima, furando o menos de parede que der) */
-  for (const e of cena.entradas) { if (perto(e)) continue; const [x, y] = de(e), k0 = y * cols + x, custo = new Map([[k0, 0]]), pai = new Map(), nv = [[k0]]; let fim = -1;
-    for (let d = 0; d < 60 && fim < 0; d++) for (let i = 0; i < (nv[d] || []).length && fim < 0; i++) { const k = nv[d][i]; if (custo.get(k) < d) continue; if (chega[k]) { fim = k; break; } viz(k, (q, quina) => { if (quina || (!anda[q] && !muro[q])) return; const c = d + (novo[q] ? 0 : 1); if (custo.has(q) && custo.get(q) <= c) return; custo.set(q, c); pai.set(q, k); (nv[c] = nv[c] || []).push(q); }); }
-    const larga = []; for (let k = fim; k >= 0 && k != null; k = pai.get(k)) { const cx = k % cols, cy = (k / cols) | 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const q = (cy + dy) * cols + cx + dx; if (dx * dx + dy * dy <= 36 && cx + dx >= 0 && cx + dx < cols && cy + dy >= 0 && cy + dy < rows && (anda[q] || (!dx && !dy))) { novo[q] = 1; larga.push(q); } } }
-    const mais = fim >= 0 ? [fim] : []; for (let i = 0; i < mais.length; i++) viz(mais[i], (q, quina) => { if (!quina && !chega[q] && folga(q)) { chega[q] = 1; mais.push(q); } }); }
-  const falta = cena.entradas.filter(e => !perto(e)).map(e => e.id); for (let k = 0; k < chega.length; k++) if (chega[k] === 1) viz(k, q => { if (novo[q] && !chega[q]) chega[q] = 2; });
+  const folga = k => { let ok = novo[k] && !gradil[k]; viz(k, q => { if (!novo[q]) ok = 0; }); return ok; };
+  const perna = (e, R = 12) => { const [x, y] = de(e); let melhor = -1, dm = 1e9; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const k = (y + dy) * cols + x + dx, d = dx * dx + dy * dy; if (x + dx >= 0 && x + dx < cols && y + dy >= 0 && y + dy < rows && d < dm && folga(k)) { dm = d; melhor = k; } } return melhor; };
+  const enche = (k0, g = new Uint8Array(novo.length)) => { if (k0 < 0 || g[k0]) return g; const fila = [k0]; g[k0] = 1; for (let i = 0; i < fila.length; i++) viz(fila[i], (q, quina) => { if (!quina && !g[q] && folga(q)) { g[q] = 1; fila.push(q); } }); return g; };
+  /* CADA CHEGADA ALCANÇA O PORTÃO DELA (o cordão divide o mapa de propósito: mandante de um lado, visitante do outro). Se a parede fechou, abre um corredor pelo chão da cena de cima,
+     o mais curto, furando o menos de parede que der */
+  const falta = [], pares = new Map(); for (const s of cena.spawns) { const e = s.alvo || cena.entradas.find(x => x.id === s.entrada); if (e) pares.set(de(s) + '|' + de(e), [s, e]); }
+  for (const [s, e] of pares.values()) { const liga = () => { const k = perna(e, 6), a = perna(s); return k >= 0 && a >= 0 && enche(k)[a] === 1; }; if (liga()) continue;
+    const a = perna(s), chega = enche(a), [x, y] = de(e); let k0 = -1, d0 = 1e9; for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const q = (y + dy) * cols + x + dx, d = dx * dx + dy * dy; if (d < d0 && x + dx >= 0 && x + dx < cols && anda[q] && !gradil[q]) { d0 = d; k0 = q; } }
+    const custo = new Map([[k0, 0]]), pai = new Map(), nv = [[k0]]; let fim = -1; if (k0 >= 0 && a >= 0) for (let d = 0; d < 6000 && fim < 0; d++) { for (let i = 0; i < (nv[d] || []).length && fim < 0; i++) { const k = nv[d][i]; if (custo.get(k) < d) continue; if (chega[k]) { fim = k; break; } let colado = 0; viz(k, q => { colado |= gradil[q]; }); viz(k, (q, quina) => { if (quina || gradil[q] || (!anda[q] && !muro[q])) return; const c = d + (novo[q] ? 1 : anda[q] ? 4 : 40) + (colado ? 8 : 0); if (custo.has(q) && custo.get(q) <= c) return; custo.set(q, c); pai.set(q, k); (nv[c] = nv[c] || []).push(q); }); } nv[d] = null; }
+    for (let k = fim; k >= 0 && k != null; k = pai.get(k)) { const cx = k % cols, cy = (k / cols) | 0, fura = !anda[k]; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const q = (cy + dy) * cols + cx + dx; if (dx * dx + dy * dy <= 36 && cx + dx >= 0 && cx + dx < cols && cy + dy >= 0 && cy + dy < rows && (anda[q] || (!dx && !dy) || (fura && muro[q] && dx * dx + dy * dy <= 12))) novo[q] = 1; } }
+    if (!liga()) falta.push((s.id || 'chegada') + ' → ' + e.id); }
+  /* (o que fica do outro lado do gradil continua sendo chão: só sai o que a parede separou) */
+  const pes = [...cena.spawns, ...cena.entradas].map(q => perna(q)); gradil.fill(0); const chega = new Uint8Array(novo.length); for (const k of pes) enche(k, chega);
+  for (let k = 0; k < chega.length; k++) if (chega[k] === 1) viz(k, q => { if (novo[q] && !chega[q]) chega[q] = 2; });
   for (let k = 0; k < chega.length; k++) if (chega[k]) chega[k] = 1; let n0 = 0, n1 = 0; for (let k = 0; k < anda.length; k++) { n0 += anda[k]; n1 += chega[k]; }
   const linhas = []; for (let r = 0; r < rows; r++) { const l = []; let v = 0, n = 0; for (let c = 0; c < cols; c++) { if (chega[r * cols + c] !== v) { l.push(n); n = 0; v ^= 1; } n++; } l.push(n); linhas.push(l.join(',')); }
   return { anda: chega, mascara: linhas.join(';'), falta, de: n0, para: n1 };

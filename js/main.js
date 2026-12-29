@@ -2164,6 +2164,13 @@
             bondes:[...nSet.map(p => bondeDe(p, nossoLado)), ...dSet.map(p => bondeDe(p, outroLado))],
             deles: dSet.reduce((t, p) => t + p.n, 0)};
   }
+  /* A HORA DA BOLA NA ARQUIBANCADA (29/12/2026): a cena assistida não recebia a hora, e o estádio por dentro abria sempre de dia. A do dia
+     de jogo na linha; sem ela, a do jogo de hoje */
+  function horaDaPartida(e){
+    const it = ITN && ITN.it, j = (TO.itinerario && TO.itinerario.jogoDeHoje && TO.itinerario.jogoDeHoje(e)) || e.proximoJogo;
+    const h = minutosDe(it && it.hora);
+    return h != null ? h : minutosDe(j && j.hora);
+  }
   function montarArquibancada(m, vaga){
     const e = E(), d = m && m.dados;
     if(!e || !d || !vaga || !$('djPrincipal')) return false;
@@ -2175,7 +2182,7 @@
       montarCena({canvas:$('djPrincipal'),
         config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true, festas:d.festas || [],
                 bondes:B.bondes, efetivoRival:B.deles, local:B.local, faixaDefensor:'ambos',
-                rivalId:B.rivalId, semArmas:true, bombas:0},
+                rivalId:B.rivalId, semArmas:true, bombas:0, horaIni:horaDaPartida(e)},
         aoTerminar:()=>{}});
       /* de perto, na nossa torcida (pedido do dono, 10/10/2026): a câmera
          da ponte centra no líder, que está no nosso setor */
@@ -7185,9 +7192,8 @@
      aliadas no camarote, e o convidado com o cotidiano dele */
   function darVidaAFesta(R, J, genero){
     R.ritmo = {ritmo:5.4, fase:0};
-    /* na festa ninguém leva o anel de lado no chão (é tudo um lado só);
-       ele volta quando a briga começa */
-    J.semAnel = true;
+    /* (o anel no chão vale na festa também, uma cor por torcida — dono, 28/12/2026; a banda e o staff não são de torcida) */
+    for(const d of J.discos) if(d.spawn === 'palco' || d.spawn === 'staff') d.semAnel = true;
     const banda = (BANDAS[genero] || BANDAS.pagode).slice();
     const STAFF = [['churrasco', 248, 716, Math.PI], ['churrasco', 748, 716, Math.PI], ['escuta', 510, 724, Math.PI], ['escuta', 642, 724, Math.PI]];
     const grupos = {};
@@ -14307,7 +14313,7 @@
     abrirCaravana, abrirAtaque,
     /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
     abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
-    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
+    montarArquibancada, abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
     abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,
