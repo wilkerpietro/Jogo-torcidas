@@ -16,7 +16,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 10. **O degrau pintado sem cadeira**: a pintura ficou, porque ali a cor é do degrau.
 11. **As imagens "RWT · mobiliário aprovado"** são de um projeto dele? Com os arquivos dos modelos dá pra usar direto.
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
-13. **A câmera da briga no PC sem placa**: longe, com o bonde inteiro na tela (hoje), ou mais perto, que roda mais leve?
+13. ~~A câmera da briga no PC sem placa: longe ou mais perto?~~ **Respondido em 28/12/2026**: "deixe a câmera longe, com o bonde inteiro na tela".
 14. **A torcida visitante no Zama Maciel** (URT): hoje a primeira fica atrás do gol da esquerda e a segunda na ponta da arquibancada de cima. É isso?
 
 ## 2. Por sessão
