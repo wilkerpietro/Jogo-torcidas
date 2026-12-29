@@ -103,7 +103,7 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=6409dbb82c';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=85cb130026';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */

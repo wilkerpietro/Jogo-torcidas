@@ -1509,5 +1509,8 @@ TO.diaJogo.camisas = (function(){
 
   return {FARDA, COLETE, pintarFarda, pintarCalcaFarda, pendentes: () => faltam, colecaoDe, pecaDe, BAIXO, CALCAO_FIXO, CALCOES, calcaoDaTorcida, pintarBaixo, LETRAS, pintar, uniforme, FIXOS, debrum, corte, corteDe, modeloDe, MODELOS, SO_DA_FOTO, LADO, TOPO,
     /* os traços soltos, pra parede do bar (cenario3d/js/paredes3d.js) */
-    desenhos: {camuflagem, imagem}};
+    /* e pra bandeira (bandeiras.js). `comLetra`: a letra da torcida vale enquanto `f` desenha */
+    desenhos: {camuflagem, imagem, letra, arco, estrela, figura, adesivo, mascote, mascotesDe, legivel, luz,
+      comLetra(t, K, aoChegar, f){ const antes = [letraNome, letraAno, letreiroIm]; aCasa(t.id, {cor:K.a, cor2:K.b, cor3:K.c}); [letraNome, letraAno] = letraDe(t);
+        letreiroIm = letraNome.talho ? imagem('img/letreiros/independente.webp', aoChegar) : null; try{ f(letraNome, letraAno); } finally { [letraNome, letraAno, letreiroIm] = antes; } }}};
 })();

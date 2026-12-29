@@ -29590,9 +29590,8 @@ TO.patrimonio = (function(){
   /* (10/10/2026: o dono quer o pano como o bem mais precioso — o dobro
      de prestígio e moral junto; tudo na régua de 0 a 100) */
   const FAIXA = {custo:5000, ganho:10, perda:20, moralGanho:5, moralPerda:15};
-  /* A BANDEIRA (pedido do dono, 09/09/2026): quadrada, fundo na cor
-     primária, bordas na secundária e na terciária, o escudo da torcida
-     no meio. R$ 2.000. Um membro só recolhe. Tomada como a faixa, mas
+  /* A BANDEIRA (pedido do dono, 09/09/2026): quadrada, nas
+     cores da torcida. O desenho é de 28/12/2026 (bandeiras.js). R$ 2.000. Um membro só recolhe. Tomada como a faixa, mas
      vale menos: −5 pra quem perde, +2 pra quem toma. */
   const BANDEIRA = {custo:2000, ganho:5, perda:10, moralGanho:3, moralPerda:10};
   function faixasDe(E){
@@ -29609,7 +29608,7 @@ TO.patrimonio = (function(){
      redesenhada no MESMO canvas quando eles carregam — quem guardou o
      canvas (a cena) vê a versão nova sozinho; quem precisa de URL
      (o Patrimônio) recebe um aviso pra trocar o `src`. */
-  const FAIXA_W = 400, FAIXA_H = 100, BAND_W = 200;
+  const FAIXA_W = 400, FAIXA_H = 100, BAND_W = 400;
   const telasFaixa = new Map();        // chave → canvas (com .versao)
   const escudoSrc = (tipo, id) => {
     const m = (TO.dados && TO.dados.escudos || {})[tipo === 'c' ? 'clubes' : 'torcidas'];
@@ -29758,28 +29757,24 @@ TO.patrimonio = (function(){
     }
     if(t.ok) pronta(t.img); else if(t.erro){ if(falhou) falhou(); } else t.fila.push([pronta, falhou]);
   }
-  /* a bandeira: quadrada, fundo primário, borda de fora secundária, de
-     dentro terciária (sem terciária, a secundária escurecida) e o
-     escudo da torcida no meio; sem escudo, a sigla */
-  function pintarBandeira(c, o, escudos){
-    const x = c.getContext('2d');
-    const cores = (TO.mundo && TO.mundo.coresDaTorcida) ? TO.mundo.coresDaTorcida(o) : {};
-    const c1 = cores.cor || '#555', c2 = cores.cor2 || (c1.toLowerCase() === '#ffffff' ? '#141414' : '#f4f4f4');
-    const c3 = cores.cor3 || 'rgba(0,0,0,.35)';
-    const W = BAND_W;
-    x.clearRect(0, 0, W, W);
-    x.fillStyle = c2; x.fillRect(0, 0, W, W);
-    x.fillStyle = c3; x.fillRect(12, 12, W-24, W-24);
-    x.fillStyle = c1; x.fillRect(20, 20, W-40, W-40);
-    const esc = escudos && escudos.t;
-    if(esc){
-      const E = 112; x.drawImage(esc, (W-E)/2, (W-E)/2, E, E);
-    } else {
-      const sigla = (TO.mundo && TO.mundo.siglaTorcida) ? TO.mundo.siglaTorcida(o) : '';
-      x.fillStyle = c2; x.font = `700 64px "Barlow Condensed", system-ui, sans-serif`;
-      x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(String(sigla || (o.nome||'').slice(0,3)).toUpperCase(), W/2, W/2);
+  /* a bandeira: o desenho é do js/diajogo/bandeiras.js (o fundo, o mascote ou o brasão, os dizeres e o pano). Cada imagem que chega
+     pinta de novo, no mesmo canvas; e as letras, que são arquivo, também */
+  const temBandeiras = () => !!(TO.bandeiras && TO.diaJogo && TO.diaJogo.camisas && TO.dados && TO.dados.mascotes);
+  function pintarBandeira(c, o){
+    const chegou = ()=>{ try{ TO.bandeiras.pintar(c, o, chegou); }catch(err){ console.warn('bandeira: ' + err.message); } c.versao++; avisar(c); };
+    if(temBandeiras()) TO.bandeiras.pintar(c, o, chegou);
+    else {   /* (o desenho desce depois do menu, com as roupas dos bonecos: até lá, a cor da torcida) */
+      const x = c.getContext('2d'), k = (TO.mundo && TO.mundo.coresDaTorcida) ? TO.mundo.coresDaTorcida(o) : {};
+      x.fillStyle = k.cor2 || '#f4f4f4'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = k.cor || '#555'; x.fillRect(c.width*0.05, c.width*0.05, c.width*0.9, c.height*0.9);
     }
+    if(typeof document === 'undefined') return;
+    c.pendentes++; let n = 0;
+    (function espera(){
+      if(!temBandeiras() && n++ < 200) return void setTimeout(espera, 300);
+      if(!temBandeiras()){ c.pendentes--; avisar(c); return; }
+      /* as letras são arquivo: pinta outra vez quando elas chegam */
+      Promise.race([TO.bandeiras.letras(o), new Promise(ok=>setTimeout(ok, 4000))]).then(()=>{ c.pendentes--; chegou(); });
+    })();
   }
   function telaDaFaixa(o, tipo, variante){
     if(!o) return null;
@@ -29803,7 +29798,7 @@ TO.patrimonio = (function(){
     /* `pendentes`: as imagens que ainda vão chegar (a tira, os escudos) —
        quem pediu a URL é avisado a cada uma, até a última */
     c.versao = 1; c.avisos = []; c.pendentes = 0;
-    const pinta = (esc) => bandeira ? pintarBandeira(c, o, esc) : pintarFaixa(c, o, esc, variante);
+    const pinta = (esc) => bandeira ? pintarBandeira(c, o) : pintarFaixa(c, o, esc, variante);
     const dado = !real && TO.dados && TO.dados[bandeira ? 'bandeiras' : 'faixas'];
     const pronta = dado && dado[o.id];
     if(pronta){
@@ -29832,7 +29827,7 @@ TO.patrimonio = (function(){
     }
     const escudos = {};
     for(const [t, id] of [['t', o.id], ['c', o.clubeId]]){
-      if(bandeira && t === 'c') continue;
+      if(bandeira) continue;
       const src = escudoSrc(t, id);
       if(!src || typeof Image === 'undefined') continue;
       const im = new Image();
