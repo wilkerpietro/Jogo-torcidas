@@ -6555,6 +6555,9 @@ TO.diaJogo.combate = (function(){
        0×0 (medido: 0 caídos em 17 s, 8 corridas). Lá a PM continua
        carregando e prendendo; o que ela não faz é cancelar a briga. */
     if(D.semRecuoPM) return;
+    /* EM PAZ NINGUÉM RECUA (29/12/2026): na chegada, a PM perto do portão bastava pra "os visitantes recuaram" sem um soco dado; metade da
+       visitante já tinha entrado e a outra metade ia vadiar em volta do estádio até a cena fechar */
+    if(J.paz){ J.recuoVisitante = false; return; }
     /* COM A PM SEPARANDO, O RIVAL NÃO RECUA SOZINHO (dono, 23/11/2026: "faz
        o rival não recuar sozinho quando a PM separa"). Nos três comandos,
        com a linha no meio, quem afasta cada lado é a PM: o rival fica no
