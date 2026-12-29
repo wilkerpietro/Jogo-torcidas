@@ -13,7 +13,7 @@
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
-const BLOCO = 24, MIUDO = 45, MATO = 60, FOLGA = 4;
+const BLOCO = 12, MIUDO = 45, MATO = 60, FOLGA = 4;
 
 /* a rua se avisa da câmera antes de cada desenho: é só pra isso que ela é um LOD */
 class Rua extends THREE.LOD {
@@ -154,7 +154,10 @@ async function empilhar(R, fotos, W, H) {
 }
 
 /* O TAMANHO DE CADA PEÇA SOLTA (triângulos que dividem canto), pra saber até onde ela se nota. `P`: os pontos; `L`: as listas de triângulos; devolve a classe de cada ponto */
-const ATE = [[.6, 65], [1.2, 90], [1.8, 110], [3, 130], [5, 160]];
+const ATE = [[.12, 25], [.3, 45], [.6, 65], [1.2, 90], [1.8, 110], [3, 130], [5, 160]];
+/* O TRIÂNGULO FINO (um filete de telha, o lado de uma barra): a partir da distância em que tem menos de meio ponto de largura na tela, ele não desenha nada
+   direito, só treme. [largura em metros, até onde] */
+const FINO = [[.04, 40], [.08, 75], [.12, 110], [.2, 150]];
 function classes(P, n, L, M) {
   let tam = 4; while (tam < n * 2) tam *= 2; const H = new Int32Array(tam).fill(-1), pai = new Int32Array(n), Q = new Int32Array(n * 3), C = new Uint8Array(n), raiz = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
   for (let i = 0; i < n; i++) { const x = Q[i * 3] = Math.round(P[i * 3] * 6), y = Q[i * 3 + 1] = Math.round(P[i * 3 + 1] * 6), z = Q[i * 3 + 2] = Math.round(P[i * 3 + 2] * 6); pai[i] = i;
@@ -202,10 +205,13 @@ export async function juntarRua(cenario, { R, sol, M, LUZ }) {
             if (U) { U[k * 2] = a.uv.getX(q); U[k * 2 + 1] = a.uv.getY(q); } K[k * 4] = d.c; K[k * 4 + 1] = cl; K[k * 4 + 2] = op; }
           tri.push(de[ix[i]], de[ix[i + 1]], de[ix[i + 2]]); } marca.push([tri.length, ordem, miudo]); } }
     const cls = recorte ? null : classes(P, n, [tri], M);
+    const alcance = (c, a, b, d) => { const x = P[a * 3], y = P[a * 3 + 1], z = P[a * 3 + 2], ux = P[b * 3] - x, uy = P[b * 3 + 1] - y, uz = P[b * 3 + 2] - z, vx = P[d * 3] - x, vy = P[d * 3 + 1] - y, vz = P[d * 3 + 2] - z;
+      const lado = Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (ux - vx) ** 2 + (uy - vy) ** 2 + (uz - vz) ** 2)), h = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / (lado || 1) / M, f = FINO.find(q => h < q[0]);
+      return Math.min(c ? ATE[c - 1][1] : 255, f ? f[1] : 255) % 255; };
     { let i = 0; for (const [fim, ordem, miudo] of marca) for (; i < fim; i += 3) { {
           const A = tri[i], E = tri[i + 1], G = tri[i + 2], x = Math.floor((P[A * 3] + P[E * 3] + P[G * 3]) / 3 / CEL), z = Math.floor((P[A * 3 + 2] + P[E * 3 + 2] + P[G * 3 + 2]) / 3 / CEL);
-          const mato = recorte && Math.max(P[A * 3 + 1], P[E * 3 + 1], P[G * 3 + 1]) < .6 * M, chao = !transp && !recorte && !mato && deitado(A, E, G), cl = miudo ? 7 : mato ? 6 : cls ? cls[A] : 0, k = ((transp ? ordem : chao) * 8 + cl) * 1048576 + (x + 512) * 1024 + z + 512; let b = B.get(k);
-          if (!b) B.set(k, b = { I: [], k: transp ? ordem : -chao, chao: !!chao, ate: (cl === 7 ? MIUDO : cl === 6 ? MATO : cl ? ATE[cl - 1][1] : 0) * M }); b.I.push(A, E, G); } } }
+          const mato = recorte && Math.max(P[A * 3 + 1], P[E * 3 + 1], P[G * 3 + 1]) < .6 * M, chao = !transp && !recorte && !mato && deitado(A, E, G), ate = miudo ? MIUDO : mato ? MATO : cls ? alcance(cls[A], A, E, G) : 0, k = ((transp ? ordem : chao) * 256 + ate) * 1048576 + (x + 512) * 1024 + z + 512; let b = B.get(k);
+          if (!b) B.set(k, b = { I: [], k: transp ? ordem : -chao, chao: !!chao, ate: ate * M }); b.I.push(A, E, G); } } }
     const blocos = [...B.values()]; for (const b of blocos) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (const i of b.I) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } b.x = (x0 + x1) / 2; b.y = (y0 + y1) / 2; b.z = (z0 + z1) / 2; b.r = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2; b.I = Uint32Array.from(b.I); }
     const gt = new THREE.BufferGeometry(), g = gt; g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(0, n * 4), 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C.slice(0, n * 4), 4, true)); g.attributes.color.itemSize = 4;
     if (U) g.setAttribute('uvP', new THREE.BufferAttribute(U.slice(0, n * 2), 2)); g.setAttribute('camada', new THREE.BufferAttribute(K.slice(0, n * 4), 4));
