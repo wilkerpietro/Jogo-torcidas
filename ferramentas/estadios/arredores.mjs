@@ -281,7 +281,7 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
       for (; s + 3 < L; s += 7) { const u0 = ax + tx * s, v0 = ay + ty * s, u1 = ax + tx * (s + 3), v1 = ay + ty * (s + 3); C.quad(P(u0 + nx, v0 + ny, 0.11), P(u1 + nx, v1 + ny, 0.11), P(u1 - nx, v1 - ny, 0.11), P(u0 - nx, v0 - ny, 0.11), '#d9c36a'); }
       s = Math.max(0, s - L); } }
   /* o chão andável fora das ruas: o calçadão, o estacionamento, a rua de serviço */
-  for (const p of ar.pisos || []) { if (p.tira) continue; if (p.larg) faixa(p.pts, p.larg / 2, p.y || (prep.chao ? 0.056 : 0.07), p.cor || '#a9a59a'); else poli(p.pts, p.y || (prep.chao ? 0.054 : 0.06), p.cor || '#a9a59a'); }
+  for (const p of ar.pisos || []) { if (p.tira) continue; if (p.larg) faixa(p.pts, p.larg / 2, p.y || (prep.chao ? 0.0535 : 0.07), p.cor || '#a9a59a'); else poli(p.pts, p.y || (prep.chao ? 0.0525 : 0.06), p.cor || '#a9a59a'); }
   grupo.add(C.malha());
   /* AS CASAS (casas/casa.mjs, refeitas do zero em 25/12/2026; o dono: "o formato antigo das casas dos modelos antigos do estádio
      e do mapa 3d que existia devem ser descartados pra serem refeitos do zero com o passo a passo"):
