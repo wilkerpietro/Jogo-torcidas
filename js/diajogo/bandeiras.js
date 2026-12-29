@@ -6,7 +6,7 @@
    Por fim: "pode colocar um mascote ao lado do escudo da torcida dividindo o espaço da bandeira ou então colocar o escudo do time".
    A REGRA: o ESCUDO DA TORCIDA de um lado e, do outro, dividindo o pano, o MASCOTE dela (quem tem desenho) ou o ESCUDO DO TIME. Atrás, só as
    cores do clube: a listra de quem joga listrado, a diagonal de quem tem diagonal (`PADRAO`) e, pros outros, o pano claro com duas faixas.
-   Nada inventado: sem sigla, ano, frase ou fita.
+   Nada inventado: sem sigla, ano, frase ou fita. Torcida sem escudo no jogo leva o do clube; sem os dois, o nome dela.
    A arte de verdade, quando o dono manda, entra inteira no lugar (`ARTE`, img/bandeiras_torcidas/<id>.webp, quadrada, 512).
    Continua quadrada (dono, 09/09/2026).
 
@@ -63,12 +63,20 @@ TO.bandeiras = (function(){
       else cola(I.t, 50, 84, 84);
       return;
     }
-    /* (torcida sem escudo no jogo: a sigla dela, num disco) */
-    const aro = tintaEm(K.a, K.b, K.c);
-    x.save(); sombra(8, 3); x.fillStyle = aro; x.beginPath(); x.arc(50, 50, 40, 0, 7); x.fill(); x.restore(); x.fillStyle = K.a; x.beginPath(); x.arc(50, 50, 37, 0, 7); x.fill();
-    L.letra(x, sigla(o), 50, 50, 34, 60, aro, null);
+    /* (torcida sem escudo no jogo, as de fora do Brasil: o escudo do clube, sozinho; sem ele, o NOME dela inteiro num disco, em até três linhas.
+       Era a sigla, e saía o nome cortado, "LABAND" — visto na grade que o dono pediu em 29/12/2026) */
+    if(I.c){ cola(I.c, 50, 70, 78); return; }
+    const aro = tintaEm(K.a, K.b, K.c), ls = linhas(o.nome || o.clube || '');
+    x.save(); sombra(8, 3); x.fillStyle = aro; x.beginPath(); x.arc(50, 50, 42, 0, 7); x.fill(); x.restore(); x.fillStyle = K.a; x.beginPath(); x.arc(50, 50, 39.5, 0, 7); x.fill();
+    const n = ls.length, alt = [30, 23, 18][n - 1], passo = alt * 1.08; ls.forEach((l, i) => { const y = 50 + (i - (n - 1) / 2) * passo, meia = Math.sqrt(Math.max(0, 37 * 37 - (Math.abs(y - 50) + alt * 0.4) ** 2)); L.letra(x, l, 50, y, alt, meia * 2 - 3, aro, null); });
   }
-  const sigla = o => String(o.siglaTorcida || (TO.mundo && TO.mundo.siglaTorcida ? TO.mundo.siglaTorcida(o) : '') || String(o.nome || '').slice(0, 3)).toUpperCase();
+  /* o nome em até três linhas parecidas, sem deixar "DE" ou "DEL" sozinho numa linha */
+  function linhas(nome){
+    const P = String(nome).toUpperCase().split(/\s+/).filter(Boolean); let m = null; if(P.length < 2) return P;
+    const sola = l => l.length === 1 && /^(DE|DEL|LA|LOS|LAS|EL|Y)$/.test(l[0]), ve = c => { const o = c.map(l => l.join(' ')), v = Math.max(...o.map((l, i) => l.length * [30, 23, 18][o.length - 1])) + (c.some(sola) ? 400 : 0); if(!m || v < m.v) m = {v, o}; };
+    ve([P]); for(let i = 1; i < P.length; i++){ ve([P.slice(0, i), P.slice(i)]); for(let j = i + 1; j < P.length; j++) ve([P.slice(0, i), P.slice(i, j), P.slice(j)]); }
+    return m.o;
+  }
 
   /* o pano: a trama, a dobra leve, a bainha costurada e os ilhoses do lado do mastro */
   function pano(x, W, h){

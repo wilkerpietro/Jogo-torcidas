@@ -844,14 +844,19 @@ def ler_torcidas():
 
 
 def sigla_curta(nome):
-    """sigla da barra: iniciais das palavras que valem, no maximo 8."""
-    corta = {'de','del','da','do','la','las','los','el','y','e','a'}
-    ps = [p for p in sem_acento(nome).upper().split() if p.lower() not in corta]
-    s = ''.join(p[0] for p in ps)
-    if len(s) < 3:
-        s = sem_acento(nome).upper().replace(' ', '')[:6]
-    return s[:8]
-
+    """A sigla da barra, do jeito que elas assinam (29/12/2026; antes era o nome cortado nas 6 primeiras letras: LABAND, LABARR):
+    "La Banda del Puerto" e "La Barra de ABB" ficam com o que vem depois (PUERTO, ABB); "Los Panzers" fica PANZERS; o resto, as
+    iniciais de todas as palavras (Los de Abajo = LDA, Los Borrachos del Tablon = LBDT, Garra Blanca = GB)."""
+    P = [p for p in re.split(r"[\s/\-]+", nome.strip()) if p]
+    ini = lambda l: ''.join(p if re.fullmatch(r"\d+%?", p) or (len(p) > 1 and p == p.upper()) else p[0] for p in l).replace('%', '').upper()
+    m = re.match(r"(?i)la (barra|banda)\s+(?:del\s+|de\s+(?:la\s+|los\s+|las\s+)?)?(.+)$", nome.strip())
+    if m:
+        R = [p for p in re.split(r"[\s/\-]+", m.group(2)) if p]
+        if len(R) == 1 and R[0].lower() == 'negro': return ini(P)      # (o apelido do clube, sozinho na camisa, leria outra coisa)
+        if len(R) == 1 and not R[0].isdigit(): return R[0].upper()
+        return 'B' + ini([p for p in R if p.lower() not in ('de', 'del', 'la', 'los', 'las', 'y')])
+    if len(P) == 2 and P[0].lower() in ('la', 'los', 'las', 'el'): return (P[0] + ' ' + P[1]).upper() if P[1].isdigit() else P[1].upper()
+    return P[0].upper() if len(P) == 1 else ini(P)
 
 def montar_pracas(times):
     """as 49 pracas, com bairros, times e efetivo de rua"""
