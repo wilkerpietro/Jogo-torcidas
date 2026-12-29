@@ -61,7 +61,7 @@ import { CENAS } from '../dados/cenas_blender.js?v=b0b8c942d4';
 import { ehSalao, cenarioDoSalao } from './salao3d.js?v=b0b8c942d4';
 import { criarEsticador } from './esticador3d.js?v=b0b8c942d4';
 import { juntarRua, montarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=b0b8c942d4';
-import { fichaDaChegada, montarNaHora, montarNaLinha, adiantar, semFios, alturasDeFora, foraEm, lerGrade } from './chegada3d.js?v=b0b8c942d4';
+import { fichaDaChegada, montarNaHora, montarNaLinha, adiantar, semFios, separarMiudezas, alturasDeFora, foraEm, lerGrade } from './chegada3d.js?v=b0b8c942d4';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -693,28 +693,6 @@ function assarLuz(raiz) {
   assarLuz.vez++;
 }
 assarLuz.vez = 1;
-/* AS MIUDEZAS, sem placa (28/12/2026): cadeira, bicicleta, lixeira, barra de grade. Juntas são mais da metade dos triângulos da rua, e a mais de 45 m cada uma tem
-   dois ou três pontos na tela: custam igual e viram ruído. Aqui cada malha é separada em duas pelo tamanho do pedaço solto (menos de 1,8 m na diagonal é miudeza);
-   as miúdas vão pra pedaços de 30 m, e o `peloLonge` esconde os que ficam longe da câmera */
-function separarMiudezas(raiz) {
-  const v = new THREE.Vector3(), feitas = [];
-  raiz.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.geometry.groups.length || o.geometry.index.count < 360 || [].concat(o.material).some(m => m.alphaTest > 0 || m.transparent || CHAO.test(m.name || ''))) return;
-    const g = o.geometry, ix = g.index, p = g.attributes.position, canto = new Map(), de = new Int32Array(p.count).fill(-1), pai = [], raizDe = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
-    const c = i => { if (de[i] < 0) { const k = p.getX(i).toFixed(3) + '|' + p.getY(i).toFixed(3) + '|' + p.getZ(i).toFixed(3); let q = canto.get(k); if (q === undefined) { q = pai.length; pai.push(q); canto.set(k, q); } de[i] = q; } return de[i]; };
-    for (let i = 0; i < ix.count; i += 3) { const a = raizDe(c(ix.getX(i))), b = raizDe(c(ix.getX(i + 1))); pai[b] = a; pai[raizDe(c(ix.getX(i + 2)))] = a; }
-    const caixa = new Map(); for (let i = 0; i < p.count; i++) { if (de[i] < 0) continue; const k = raizDe(de[i]); let q = caixa.get(k); if (!q) caixa.set(k, q = new THREE.Box3()); q.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); }
-    const miudo = new Set(); for (const [k, q] of caixa) if (q.getSize(v).length() < 1.8 * M) miudo.add(k);
-    const A = [], B = []; for (let i = 0; i < ix.count; i += 3) (miudo.has(raizDe(de[ix.getX(i)])) ? B : A).push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
-    if (B.length >= 180) feitas.push([o, A, B]);
-  });
-  for (const [o, A, B] of feitas) {
-    const nova = l => { const q = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) q.setAttribute(k, o.geometry.attributes[k]); q.setIndex(o.geometry.attributes.position.count < 65536 ? new THREE.Uint16BufferAttribute(l, 1) : new THREE.Uint32BufferAttribute(l, 1)); return q; };
-    const m = new THREE.Mesh(nova(B), o.material); m.name = o.name; m.userData.miudo = true; m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m);
-    if (A.length) o.geometry = nova(A); else o.parent.remove(o);
-  }
-  raiz.updateMatrixWorld(true);
-}
 function deProcessador(m, chao) {
   const n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, alphaTest: m.alphaTest, transparent: m.transparent,
     opacity: m.opacity, vertexColors: m.vertexColors, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
@@ -794,7 +772,7 @@ async function montarCenarioBlender(F, anisotropia, linha) {
   /* (a chegada que não tem modelo gravado sai da ficha do estádio: chegada3d.js) */
   let raiz = null;
   /* (sem placa: na segunda linha do navegador, com a rua já junta; se ela não andar, aqui mesmo) */
-  if (F.naHora && linha) try { raiz = await montarNaLinha(F, M); } catch (e) { console.warn('a chegada, na segunda linha:', e); }
+  if (linha) try { raiz = await montarNaLinha(F, M); } catch (e) { console.warn('a chegada, na segunda linha:', e); }
   const pronta = raiz && raiz.userData.rua;
   if (pronta); else if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
   else {
@@ -836,7 +814,7 @@ async function montarCenarioBlender(F, anisotropia, linha) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
-  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); if (!pronta) semFios(raiz, M); if (!F.naHora) { separarMiudezas(raiz); emPedacos(raiz); } }
+  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); if (!pronta) semFios(raiz, M); if (!F.naHora && !pronta) { separarMiudezas(raiz, M); emPedacos(raiz); } }
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
