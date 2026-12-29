@@ -48,17 +48,18 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=1e5c6e24fe';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=1e5c6e24fe';
-import { criarMotor } from './movimentos3d.js?v=1e5c6e24fe';
-import { GLTFLoader } from './GLTFLoader.js?v=1e5c6e24fe';
-import { ondasDe } from './ondas3d.js?v=1e5c6e24fe';
-import { DRACOLoader } from './DRACOLoader.js?v=1e5c6e24fe';
-import { folhaDosPanos } from './panos3d.js?v=1e5c6e24fe';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=1e5c6e24fe';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=1e5c6e24fe';
-import { CENAS } from '../dados/cenas_blender.js?v=1e5c6e24fe';
-import { criarEsticador } from './esticador3d.js?v=1e5c6e24fe';
+import { criarBarras } from './barras_vida.js?v=e905497afa';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=e905497afa';
+import { criarMotor } from './movimentos3d.js?v=e905497afa';
+import { GLTFLoader } from './GLTFLoader.js?v=e905497afa';
+import { ondasDe } from './ondas3d.js?v=e905497afa';
+import { DRACOLoader } from './DRACOLoader.js?v=e905497afa';
+import { folhaDosPanos } from './panos3d.js?v=e905497afa';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=e905497afa';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=e905497afa';
+import { CENAS } from '../dados/cenas_blender.js?v=e905497afa';
+import { criarEsticador } from './esticador3d.js?v=e905497afa';
+import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=e905497afa';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -833,11 +834,17 @@ function alturasDeFora(raiz, W, H) {
   return g;
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=1e5c6e24fe');
-  const txt = atob(mod.default), bin = new Uint8Array(txt.length);
-  for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
-  const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
-  const grupo = new THREE.Group(), raiz = gltf.scene;
+  /* (a chegada que não tem modelo gravado sai da ficha do estádio: chegada3d.js) */
+  let raiz;
+  if (F.naHora) raiz = await montarNaHora(F, PROC);
+  else {
+    const mod = await import('../dados/' + F.modelo + '?v=e905497afa');
+    const txt = atob(mod.default), bin = new Uint8Array(txt.length);
+    for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
+    const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
+    raiz = gltf.scene;
+  }
+  const grupo = new THREE.Group();
   raiz.scale.setScalar(M); grupo.add(raiz);
   const liberar = [], acesas = [], trocas = new Map(), some = { value: 0 }, tetos = [], tintas = { 1: [], 2: [], 3: [], es: [], cl: [] };
   const TETO = /^teto_/, daCena = m => { const n = m.name || '', t = n.match(/torcida([123])/); if (TETO.test(n)) tetoQueSome(m, some); if (t) tintas[t[1]].push(m); if (/^parede_/.test(n)) tintas[1].push(m); const p = n.match(/^xadrez_(es|cl)/); if (p) tintas[p[1]].push(m); };
@@ -869,7 +876,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
-  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); separarMiudezas(raiz); emPedacos(raiz); }
+  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); if (!F.naHora) separarMiudezas(raiz); emPedacos(raiz); }      // (a chegada montada na hora já traz as miudezas separadas)
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
@@ -890,7 +897,7 @@ async function montarCenarioBlender(F, anisotropia) {
   }
   raiz.traverse(o => { o.matrixAutoUpdate = false; });
   /* (sem placa, o mato da calçada e a folha solta somem a mais de 45 m) */
-  const mato = []; if (PROC) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || [].concat(o.material).some(m => m.alphaTest > 0))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M) mato.push([o, e]); } });
+  const mato = []; if (PROC || F.naHora) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || [].concat(o.material).some(m => (PROC && m.alphaTest > 0) || /^miudo/.test(m.name || '')))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M || /^miudo/.test(o.name)) mato.push([o, e]); } });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
   const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
   const cel = (g, x, z) => {
@@ -910,8 +917,8 @@ async function montarCenarioBlender(F, anisotropia) {
     grupo.attach(o); o.material = m; o.castShadow = o.receiveShadow = true; o.updateMatrixWorld(true); liberar.push(m);
   }
   return {
-    grupo, postes, acesas, volta, blender: true, ondas: ondasDe(raiz, M),
-    peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < 45 * M; },
+    grupo, postes, acesas, volta, blender: true, tempos: raiz.userData.tempos, ondas: ondasDe(raiz, M),
+    peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < (PROC ? 45 : 90) * M; },
     alturaEm: (x, z) => x < 0 || z < 0 || x >= COLS * C || z >= ROWS * C ? fora.get(Math.floor(x / L_FORA) + '|' + Math.floor(z / L_FORA)) || 0 : cel(alt, x, z) / 10 * M,
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
     /* (a cada quadro: o teto some com o líder a 7 m do prédio, e só volta a 10) */
@@ -944,6 +951,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar() { if (folha) folha.liberar(); if (pintura) pintura.liberar(); for (const x of liberar) x.dispose(); }
   };
 }
+adiantar();
 /* as variações de cada cena do jogo (a "rua" tem três) */
 const VARIANTES = {};
 for (const [id, f] of Object.entries(CENAS)) { if (f.arredores) continue; const k = f.familia || f.base; (VARIANTES[k] = VARIANTES[k] || []).push(id); }
@@ -1121,6 +1129,7 @@ void main() {
   let texBrilho = null;
   const bonecos = B.entrarEm(cena, {
     escala: ESCALA_BONECO,
+    chaoDaGrade: () => cenario && cenario.chaoDaGrade,      // (só na arquibancada)
     pos: (x, y, d) => { PB.x = x; PB.y = (d && d.alt != null ? d.alt : 0) + (cenario && cenario.pisoEm ? cenario.pisoEm(x, y) : 0); PB.z = y; return PB; },
     rumo: d => d.rumo,
     camera: cam, alturaTela: () => (tela && tela.clientHeight) || innerHeight
@@ -1189,6 +1198,15 @@ void main() {
     const dono = corDoDono(J());
     if (D && D === cenaFeita && cenario && cenario.temTinta && dono && (cenario.corDe !== dono[0] + dono[1] || cenario.dono !== donoDoLugar || cenario.escrito !== escritoNoLugar)) cenaFeita = null;
     if (!D || D === cenaFeita) return;
+    /* A BRIGA NA ARQUIBANCADA (29/12/2026): o cenário é o estádio do jogo assistido, que o estadio3d.js entrega pronto */
+    const E3 = TO.jogo3d && TO.jogo3d.estadio3d;
+    if (E3 && /^estadio-/.test(D.id || '') && !D.blender && E3.temEstadio && E3.temEstadio(D.id)) {
+      if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
+      cenaFeita = D; clima(J());
+      E3.cenarioDaBriga(D, J()).then(c => { if (cenaFeita !== D) { c.liberar(); return; } cenario = c; cena.add(c.grupo); clima(J()); orb.pronta = false; })
+        .catch(e => console.error('briga 3D, o estádio:', e));
+      return;
+    }
     const F = D.blender && !semBlender.has(D.blender) && CENAS[D.blender];
     if (F) {
       if (cenario) { cena.remove(cenario.grupo); cenario.liberar(); cenario = null; }
@@ -1394,17 +1412,17 @@ na tela") */
         const meia = Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
         distBonde = Math.min(27 * M, Math.max((bondeAtras - recuo + 4.4 * M) / 0.56, (bondeLado + 0.8 * M) / meia + (bondeAtras - recuo) * 0.5));
       }
-      if (!orb.pronta) { orb.az = rumoInicial(j, l); orb.alvo.set(l.x, V.mira, l.y); orb.pronta = true; }
+      if (!orb.pronta) { orb.az = rumoInicial(j, l); if (cenario && cenario.doCampo) { const q = cenario.doCampo(l); if (q != null) orb.az = q; } orb.alvo.set(l.x, V.mira + chaoSob(l.x, l.y), l.y); orb.pronta = true; }
       const k = 1 - Math.exp(-dt * 7);
       const ax = l.x + Math.sin(orb.az) * recuo, az0 = l.y + Math.cos(orb.az) * recuo;
       orb.alvo.x += (ax - orb.alvo.x) * k; orb.alvo.z += (az0 - orb.alvo.z) * k;
-      orb.alvo.y += (V.mira + (l.alt || 0) - orb.alvo.y) * k;
+      orb.alvo.y += (V.mira + (l.alt || 0) + chaoSob(l.x, l.y) - orb.alvo.y) * k;
       /* andando pra frente, a câmera volta pra trás dele, devagar (o arrasto manda por 1,5 s) */
       const vx = l.vx || 0, vy = l.vy || 0, vel = Math.hypot(vx, vy);
       if (modo === 'perto' && vel > 12 && performance.now() / 1000 - orb.mexeuEm > 1.5) {
         const az = Math.atan2(-vx, -vy);
         let d = az - orb.az; d = Math.atan2(Math.sin(d), Math.cos(d));
-        if (Math.abs(d) < 1.2) orb.az += d * Math.min(1, dt * 0.9);
+        if (Math.abs(d) < 1.2 && !(cenario && cenario.estadio)) orb.az += d * Math.min(1, dt * 0.9);
       }
     }
     /* o tremor (chute forte, bomba, queda do líder) */
@@ -1440,6 +1458,7 @@ na tela") */
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
     const dr = orb.distReal;
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
+    if (cenario && cenario.estadio) cam.position.y = Math.max(cam.position.y, chaoSob(cam.position.x, cam.position.z) + 1.6 * M);
     olharPeca(j, l, dt, nova);
     espreitar(j, l, dt, nova);
     _v.copy(orb.alvo); _v.x += olha.x; _v.z += olha.z; _v.x += sx * 0.5; _v.z += sz * 0.5;
@@ -1464,6 +1483,8 @@ na tela") */
   const _p = new THREE.Vector3();
   /* o ponto do mundo no palco: em px do canvas do palco (os rótulos vão
      dentro dele, na mesma camada — fora, a tela cheia da cena os cobria) */
+  /* (só na arquibancada: a altura do degrau embaixo de um ponto; a rua é plana) */
+  function chaoSob(x, z) { return cenario && cenario.estadio ? cenario.pisoEm(x, z) : 0; }
   function naTela(x, y, z) {
     _p.set(x, y, z).project(cam);
     return { x: tela.offsetLeft + (_p.x + 1) / 2 * tela.offsetWidth, y: tela.offsetTop + (1 - _p.y) / 2 * tela.offsetHeight, frente: _p.z < 1 && _p.z > -1 };
@@ -1473,7 +1494,7 @@ na tela") */
     const l = lider(j);
     if (!rotulo) return;
     if (!l || !l.lider || quemFicou(j, l) !== l) { rotulo.hidden = true; return; }
-    const a = naTela(l.x, (l.alt || 0) + 2.15 * M, l.y);
+    const a = naTela(l.x, (l.alt || 0) + chaoSob(l.x, l.y) + 2.15 * M, l.y);
     if (!a.frente) { rotulo.hidden = true; return; }
     rotulo.hidden = false;
     rotulo.style.left = Math.round(a.x) + 'px'; rotulo.style.top = Math.round(a.y) + 'px';
@@ -1589,15 +1610,17 @@ na tela") */
      computador sem placa também.
      `opc`: { pano (imagem ou canvas), tipo: 'bandeira' | 'faixa', torcida: { id, cor, cor2, cor3 }, nomes: [...], onde: { x, y } }
      ========================================================= */
-  function ondePosar(onde, largura) {
-    const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && cenario.alturaEm(x, z) < 0.5 * M, sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
+  function ondePosar(onde, largura, dist) {
+    const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && (cenario.estadio || cenario.alturaEm(x, z) < 0.5 * M), sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
     for (let r = 0; r <= 42 * M; r += 2.2 * M) for (let a = 0; a < (r ? 14 : 1); a++) {
       const x = onde.x + Math.cos(a / 14 * 6.283) * r, z = onde.y + Math.sin(a / 14 * 6.283) * r; if (!livre(x, z)) continue;
       for (let g = 0; g < 12; g++) {
         const az = g / 12 * 6.283, fx = Math.sin(az), fz = Math.cos(az), lx = fz, lz = -fx; let ok = true;      // (f: do bonde pra câmera)
         for (let u = -1; u <= 1 && ok; u += 0.5) for (const v of [-1.4, 0, 1.2]) if (!livre(x + lx * u * largura / 2 + fx * v * M, z + lz * u * largura / 2 + fz * v * M)) { ok = false; break; }
         if (!ok) continue;
-        let longe = 0; while (longe < 9 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < 7) continue;
+        let longe = 0; while (longe < 10 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < dist / M + 0.8) continue;      // (o caminho até a câmera livre: nem parede, nem mureta)
+        /* (na arquibancada a câmera fica do lado de baixo: atrás da turma, o degrau que sobe) */
+        if (cenario.estadio && chaoSob(x + fx * 3 * M, z + fz * 3 * M) > chaoSob(x, z) - 0.3 * M) continue;
         /* (de frente pro sol; com um respiro atrás; perto de onde a peça foi tomada) */
         let atras = 0; while (atras < 14 && livre(x - fx * (atras + 1.5) * M, z - fz * (atras + 1.5) * M)) atras++;
         const nota = (fx * sx + fz * sz) / sl * 1.4 + Math.min(atras, 8) * 0.09 - r / M * 0.05; if (!melhor || nota > melhor.nota) melhor = { nota, x, z, fx, fz, lx, lz };
@@ -1625,8 +1648,9 @@ na tela") */
   async function fotoDoTrofeu(opc) {
     if (!renderer || !cenario || !VISUAL_NOVO || !B.temBoneco || !B.temBoneco() || !opc || !opc.pano) return null;
     const bandeira = opc.tipo === 'bandeira', dela = (opc.pano.width || 4) / (opc.pano.height || 1), alto = (bandeira ? 1.42 : 1.02) * M, largo = bandeira ? alto : Math.min(5.4 * M, alto * dela), quantos = bandeira ? 2 : Math.max(4, Math.min(6, Math.round(largo / M / 1.05)));
-    const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M); if (!L) return null;
-    const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0;
+    const larg = 1280, alt = 720, FOTO = 33, dist = (largo / M + (bandeira ? 3.1 : 1.9)) * M / 2 / Math.tan(FOTO * Math.PI / 360) / (larg / alt);
+    const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M, dist); if (!L) return null;
+    const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0, chaoDe = (x, z) => cenario.estadio ? chaoSob(x, z) : y0;
     const frente = new THREE.Vector3(L.fx, 0, L.fz), lado = new THREE.Vector3(L.lx, 0, L.lz);
     /* os jeitos da turma: os dois braços no alto, um punho no alto, apontando pra peça, a mão na cabeça de quem não acredita, palma */
     const JEITO = [
@@ -1637,7 +1661,7 @@ na tela") */
       p => { p.ombro = [-0.8, -0.8]; p.cotovelo = [-1.1, -1.1]; p.maoZ = [0.5, 0.5]; p.ombroZ = [0.15, 0.15]; p.pulso = [-0.2, -0.2]; }];
     const tirar = () => {
       const g = new THREE.Group(), gente = [], fora = [];
-      const poe = (i, dx, dz, gira, montar) => { const q = B.bonecoPosado({ nome: nomes[i % nomes.length] + (i >= nomes.length ? '|' + i : ''), lado: 'mandante', torcida: T.id, cor: T.cor, cor2: T.cor2, cor3: T.cor3 || null, lider: false }, i, montar); q.raiz.position.set(L.x + lado.x * dx * M + frente.x * dz * M, y0, L.z + lado.z * dx * M + frente.z * dz * M); q.raiz.rotation.y = rumo + gira; g.add(q.raiz); gente.push(q); return q; };
+      const poe = (i, dx, dz, gira, montar) => { const q = B.bonecoPosado({ nome: nomes[i % nomes.length] + (i >= nomes.length ? '|' + i : ''), lado: 'mandante', torcida: T.id, cor: T.cor, cor2: T.cor2, cor3: T.cor3 || null, lider: false }, i, montar); q.raiz.position.set(L.x + lado.x * dx * M + frente.x * dz * M, 0, L.z + lado.z * dx * M + frente.z * dz * M); q.raiz.position.y = chaoDe(q.raiz.position.x, q.raiz.position.z); q.raiz.rotation.y = rumo + gira; g.add(q.raiz); gente.push(q); return q; };
       const visiveis = []; for (const o of cena.children) if (o.visible && !o.isLight && o !== cenario.grupo && o !== fundoLonge.grupo && o !== sol.target) { visiveis.push(o); o.visible = false; }
       const antes = { tam: renderer.getSize(new THREE.Vector2()), pr: renderer.getPixelRatio(), auto: renderer.shadowMap.autoUpdate, exp: renderer.toneMappingExposure, sombra: sol.shadow.camera.right }, abre = v => { const q = sol.shadow.camera; q.left = q.bottom = -v; q.right = q.top = v; q.updateProjectionMatrix(); };
       let url = null;
@@ -1659,7 +1683,7 @@ na tela") */
         const ym = pts.reduce((s, q) => s + q.y, 0) / pts.length; for (const q of pts) { q.y = ym + (q.y - ym) * 0.4; q.addScaledVector(frente, 0.07 * M); }
         const pano = panoPreso(pts, Math.min(alto, ym - y0 - 0.02 * M), opc.pano, frente); g.add(pano); fora.push(pano);
         g.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
-        const larg = 1280, alt = 720, F = 1.5, cf = new THREE.PerspectiveCamera(33, larg / alt, 0.2 * M, cam.far), quadro = (largo / M + (bandeira ? 3.1 : 1.9)) * M, dist = quadro / 2 / Math.tan(cf.fov * Math.PI / 360) / cf.aspect;
+        const F = 1.5, cf = new THREE.PerspectiveCamera(FOTO, larg / alt, 0.2 * M, cam.far);
         cf.position.set(L.x + frente.x * dist - lado.x * 0.5 * M, y0 + 1.42 * M, L.z + frente.z * dist - lado.z * 0.5 * M); cf.lookAt(L.x, y0 + 1.12 * M, L.z);
         sol.target.position.set(L.x, y0, L.z); sol.position.copy(sol.target.position).addScaledVector(rumoSol, 90 * M); sol.target.updateMatrixWorld(); abre(8 * M); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
         renderer.setPixelRatio(1); renderer.setSize(larg * F, alt * F, false); if (noite) renderer.toneMappingExposure = antes.exp * 1.9;
@@ -1700,7 +1724,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=1e5c6e24fe', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=e905497afa', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1793,6 +1817,7 @@ na tela") */
       if (!r.width || !r.height) return null;
       _n.set((sx - r.left) / r.width * 2 - 1, -((sy - r.top) / r.height * 2 - 1));
       ray.setFromCamera(_n, cam);
+      plano.constant = -chaoSob(orb.alvo.x, orb.alvo.z);      // (na arquibancada o dedo aponta pro degrau de quem a câmera segue)
       if (!ray.ray.intersectPlane(plano, _hit)) return null;
       return { x: _hit.x, y: _hit.z };
     },
@@ -1830,7 +1855,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=1e5c6e24fe&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=e905497afa&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
@@ -1885,7 +1910,10 @@ TO.jogo3d.palcoDe = (local, config) => {
   if ((!id || id === 'arredores') && config && config.estadioLP) {
     registrarCenas();
     const lp = String(config.estadioLP), base = lp.split('@')[0];
-    const achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
+    let achada = Object.entries(CENAS).find(([, c]) => c.arredores && c.base === base);
+    /* (sem modelo gravado: a ficha da cena nasce aqui, da cena de cima, e o modelo se monta enquanto o jogo abre) */
+    const R = !achada && (TO.dados.arredoresReais || {})[base];
+    if (R && R.padrao !== false && R.mascara) { const f = fichaDaChegada(base, R); CENAS[f.id] = f; achada = [f.id, f]; registrarArredores(f.id, f, TO.dados.cenas); }
     const nome = achada && achada[0] + lp.slice(base.length);
     if (nome && TO.dados.cenas[nome]) {
       try { palco.pedirCenario(achada[0]); } catch (e) { console.error(e); }
@@ -1898,6 +1926,8 @@ TO.jogo3d.palcoDe = (local, config) => {
     try { palco.pedirCenario(TO.dados.cenas[id].blender); } catch (e) { console.error(e); }
     return { renderizador: palco, local: id, falhou() { console.warn('a reunião em 3D não montou: a cena de cima'); } };
   }
+  /* (dentro do estádio: a arquibancada em 3D, estadio3d.js) */
+  { const E3 = TO.jogo3d.estadio3d; if (/^estadio-/.test(id) && !(config && config.assistir) && E3 && E3.temEstadio && E3.temEstadio(id)) return { renderizador: palco, local: id, falhou() { console.warn('a briga na arquibancada em 3D não montou: a cena de cima'); } }; }
   if (!CENAS_3D.test(id) && !CENAS[id] && !VARIANTES[id]) return null;
   /* (o ataque à SEDE vem como 'bar': a cena é a da sede, com o prédio do mapa 3D) */
   if (id === 'bar' && config && config.alvoTipo === 'sede') id = 'sede';

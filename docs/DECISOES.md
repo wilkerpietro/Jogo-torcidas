@@ -24144,6 +24144,329 @@ O dono, com a tela do fim da briga: "essa imagem de tomar bandeira tá muito sim
 
 **Cuidado:** com o braço pra baixo, `ombroZ` negativo abre pro lado; com o braço no alto, também. O comentário da pose diz o contrário.
 
+## O dia de jogo na chegada dos estádios realistas, e o Castelão e o Mineirão na forma nova (29/12/2026)
+
+**De onde veio.** O quarteirão do estádio é da sessão dos estádios. Na cena de dentro ele já aparecia; na chegada, o pátio era piso liso. A base é o `quarteirao_na_cena_de_fora.patch` deles.
+
+**O que mudou**
+- As barracas, a revista e as viaturas entram na chegada dos realistas (`noTerreno`, `bancada.html`). Cada uma vira obstáculo na máscara: a torcida dá a volta nela.
+- Nada fica no asfalto da rua medida, na boca do portão nem onde um bonde nasce.
+- O muro, a cerca e o portão do terreno só entram onde ninguém anda. Onde o muro fecharia o caminho, fica de fora.
+- A catraca, o gradil da fila, o poste e o fio desta cena continuam sendo os dela.
+- **Arena MRV**: saiu a escada inventada do sudeste e entrou um caminho de concreto da esquina até o portão 2. Também é invenção: no lugar há só gramado cercado, e a marca do dono cai nele.
+- Na mesma leva: a forma nova do Castelão e do Mineirão, o tom novo das cadeiras e a espera das texturas (`texturasProntas`). O modelo 3D da chegada do Castelão e do Maracanã foi refeito.
+
+**Conferido**: as 102 cenas regravadas com 0 falha e caminho até o portão em todas; jogados os 21 estádios que mudaram de máscara, 0 falha; os 23 realistas olhados de cima.
+
+**Falta**
+- A passarela do Mineirão pro Mineirinho, já medida pelos estádios (`soltas-estadios.md`).
+- Em São Januário duas barracas caem no campo de treino; na Arena Pantanal, a pista vermelha da ficha aparece por cima das casas do padrão.
+- As barracas ainda não estão no modelo 3D da chegada.
+
+## A briga na arquibancada em 3D (29/12/2026)
+
+**O pedido.** O dono: "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". A briga dentro do estádio (o descer pra briga e a invasão) abria na vista de cima.
+
+**Como ficou.** Quem luta, a câmera e os comandos são os do palco da briga (`briga3d.js`). O estádio é o mesmo do jogo assistido, entregue como cenário por `cenarioDaBriga` (`estadio3d.js`): a altura de cada degrau, as faixas no alambrado e o
+público em volta, que abre uma roda de uns 20 m de quem o jogador controla.
+- **A câmera vem do lado do campo**, sobe com o degrau e não gira sozinha: por trás só há degrau subindo e o muro dos fundos. O arrasto continua valendo.
+- **O estádio em blocos**: só se desenha o que está na frente da câmera; cadeira e público longe somem. Sem placa, o material é o leve das outras cenas de briga.
+- Sem volta automática pra vista de cima.
+
+**Aviso ao motor.** Mexi no `cenario3d/js/briga3d.js`, como a sessão principal orientou: a porta (`palcoDe` aceita `estadio-…`), a troca de cenário, e a altura do degrau na câmera, no rótulo do líder e no toque (`chaoSob`). Nas outras cenas
+`chaoSob` é zero, então nada muda.
+
+**Conferido**, abrindo a briga pela função do jogo, com 100 pessoas, sem placa: Barradão 15 quadros por segundo, Vila Belmiro 15, Castelão 12 (meta: 15). Pacote, páginas e cenas de briga passam.
+
+**Falta**
+- Castelão abaixo da meta. A imagem sem placa ainda sai em blocos: o esticador que a sessão principal está fazendo resolve.
+- As pessoas ficam uns 50% maiores que as cadeiras: é a medida do tabuleiro do estádio, onde o soco alcança. Diminuir deixaria os golpes no vazio.
+- O fim da briga, a volta pra partida e a invasão pelo itinerário não foram jogados até o fim.
+
+## A chegada em 3D em todos os estádios, montada na hora (29/12/2026)
+
+**O pedido do dono** (pela sessão principal): "existem cenas que ainda não são geradas em 3d, precisamos corrigir isso". Só o Castelão e o Maracanã tinham a chegada em 3D; os outros 92 abriam de cima.
+
+**O que mudou**
+- **A chegada sai da ficha do estádio, na hora** (`cenario3d/js/chegada3d.js`, com o gerador em `ferramentas/estadios/chegada.mjs`). É o mesmo bairro da foto de cima. Nenhum arquivo de modelo novo: gravados como o Castelão, os 92 dariam uns 300 MB.
+- **A área de andar é a da cena de cima**, ampliada. No arredor padrão a parede de perto tira uns 0,2% dela. Onde tira mais de 1%, ou fecha um portão, vale uma máscara cortada, gravada por `ferramentas/estadios/mascaras3d.js` em `cenario3d/dados/chegadas3d.js`. Se a cena de cima for regravada com outro chão, a máscara cortada velha é ignorada até rodar a ferramenta de novo.
+- **O detalhe miúdo some de longe** (esquadria, grade, folha: a 45 m sem placa de vídeo, a 90 m com placa). É quase metade dos triângulos.
+- **O gerador desce antes**, com o jogo parado no menu, pra chegada não esperar por ele.
+- O Castelão e o Maracanã continuam com o modelo gravado.
+
+**Mexi no arquivo do motor** (`cenario3d/js/briga3d.js`), a pedido da sessão principal: cinco pontos pequenos, todos com `naHora` ou `miudo` no nome. O jogo publicado precisa levar `ferramentas/estadios/`, como o estádio por dentro já precisava.
+
+## Estádio em 3D: a faixa amarrada, a bandeira no bambu e o pano tomado de cabeça pra baixo (29/12/2026)
+
+**O pedido.** O dono: "o ato de tomar a bandeira deve ser mais bem trabalhado, bem como a forma como ela ou a faixa é estendida no estádio". Aqui é a parte do pano no estádio; o ato de tomar, na briga, é do motor.
+
+**O que mudou** (`cenario3d/js/panos_estadio3d.js`, usado pelo `estadio3d.js`)
+- **A faixa** está presa com corda de metro e meio em metro e meio. Entre uma amarra e outra ela faz barriga, a dobra nasce na amarra e abre pra baixo, a barra é torta, e em três de dez um canto soltou e caiu.
+- **A nossa bandeira e a dos outros** ficam num bambu fincado na mureta, balançando.
+- **O pano tomado**: a torcida que guarda faixa ou bandeira de outra abre uma no meio dela, de cabeça pra baixo, na mão da galera. Aparece embolada, abre com um tranco e fica sacudindo; quem está embaixo segura com os dois braços, quem está em
+  volta provoca. Se o dono do pano está no estádio, é o dele; senão, o mais novo. Vale pras rivais também: se a nossa está com elas, elas abrem a nossa.
+
+**Conferido** sem placa, no fluxo do jogo, com uma faixa da Bamor posta no armário: Barradão e Castelão. No gol nosso, a torcida pula e abre os braços e a visitante cruza os braços.
+
+**Falta.** A vista de cima segue com o pano liso (o dono reprovou a barriga nela em 09/09/2026). O pano tomado não foi visto com a nossa faixa na mão da rival.
+
+## Estádio em 3D: ninguém no telhado, nenhuma grade no ar (29/12/2026)
+
+**O pedido.** O dono: "tem torcedores em cima da casinha que fica no meio da arquibancada do barradão e tem disciplinadores voadores também".
+
+**A causa.** A altura do chão vinha de uma foto de profundidade tirada de cima, com tudo que está sobre o degrau: o teto da cabine, o muro e o parapeito contavam como lugar. E cada módulo de grade, de quase 3 m, tomava a altura de um ponto só: na ladeira do degrau a outra ponta ficava no ar.
+
+**O que mudou**
+- `estadio3d.js`: uma segunda foto, só da malha da arquibancada. Onde as duas não batem há uma peça em cima do degrau, e ali ninguém senta. Também saem a mureta e o lugar sem degrau. Quem luta ou torce pisa no degrau (`pe`), não em cima do muro.
+- `bonecos3_cena.js` (**aviso ao motor**: `apoiarGrade`, `gradesDeFerro` e uma linha em `entrarEm`): com `chaoDaGrade`, cada pedaço apoia as duas pontas e acompanha a descida. Onde o chão dá um salto ele se parte em menores; o que nem assim apoia não aparece. Sem `chaoDaGrade` (rua, praça, bar), nada muda.
+
+**Conferido nos 94 estádios** (`ferramentas/modelos/conferir_pes.mjs`)
+- Gente: antes, 60.442 de 1.641.111 lugares sobre peça ou sem degrau; agora 29, todos com diferença entre 30 e 35 cm.
+- Grade: antes, 2.680 de 3.923 módulos com ponta a mais de 30 cm do chão; agora nenhum pedaço.
+- Visto em imagem só o Barradão: a cabine, as duas divisórias da visitante e dois escanteios.
+- Velocidade sem placa, Barradão: junto da torcida 14 a 19 quadros, campo 11 a 24 (a medida varia de uma vez pra outra; sem a mudança, 15 e 17). Briga na arquibancada, 15.
+- Pacote, páginas e cenas: 13 de 13.
+
+**Falta.** A grade que não aparece ainda barra quem passa: no tabuleiro ela existe. No Independência é quase metade. Quem desenha o traçado é o gerador (`marcadores`, `estadio_lowpoly.mjs`): **pedido à sessão dos estádios**, encurtar a grade do escanteio até onde há chão.
+
+### A lista, estádio por estádio
+
+| Estádio | Gente sobre peça, antes | Módulos de grade | Com ponta no ar, antes | Grade que não aparece agora |
+|---|---|---|---|---|
+| nilton-santos | 4422 | 50 | 11 | 1% |
+| maracana | 2231 | 94 | 83 | 2% |
+| amigao | 2075 | 68 | 49 | 6% |
+| allianz-parque | 2010 | 78 | 63 | 16% |
+| independencia | 1993 | 37 | 16 | 48% |
+| castelao-ma | 1763 | 68 | 53 | 4% |
+| almeidao | 1675 | 70 | 50 | 6% |
+| brinco-de-ouro | 1658 | 30 | 28 | 10% |
+| heriberto-hulse | 1470 | 42 | 24 | 14% |
+| castelao | 1367 | 84 | 66 | 5% |
+| barradao | 1151 | 51 | 48 | 5% |
+| ilha-do-retiro | 1099 | 44 | 36 | 7% |
+| da-ressacada | 1058 | 46 | 26 | 9% |
+| vila-belmiro | 995 | 31 | 23 | 32% |
+| beira-rio | 910 | 76 | 71 | 6% |
+| couto-pereira | 906 | 49 | 46 | 23% |
+| arena-fonte-nova | 902 | 59 | 40 | 9% |
+| centenario | 899 | 23 | 18 | 7% |
+| alfredo-jaconi | 894 | 34 | 30 | 10% |
+| moises-lucarelli | 888 | 50 | 32 | 5% |
+| arena-mrv | 855 | 90 | 74 | 11% |
+| albertao | 787 | 61 | 41 | 8% |
+| aflitos | 735 | 41 | 34 | 9% |
+| novelli-junior | 725 | 29 | 10 | 4% |
+| colosso-da-lagoa | 710 | 24 | 20 | 6% |
+| mangueirao | 702 | 47 | 42 | 9% |
+| moca-bonita | 686 | 22 | 15 | 11% |
+| caninde | 674 | 30 | 27 | 11% |
+| jorge-ismael-de-biasi | 667 | 42 | 29 | 5% |
+| arena-da-baixada | 665 | 85 | 80 | 9% |
+| serejao | 662 | 55 | 47 | 5% |
+| primeiro-de-maio | 652 | 34 | 24 | 10% |
+| romeirao | 642 | 46 | 39 | 9% |
+| jayme-cintra | 633 | 23 | 16 | 17% |
+| bento-freitas | 608 | 39 | 33 | 12% |
+| arruda | 602 | 32 | 29 | 6% |
+| jonas-duarte | 597 | 54 | 26 | 7% |
+| germano-kruger | 596 | 18 | 18 | 17% |
+| morumbi | 588 | 74 | 60 | 7% |
+| arena-joinville | 581 | 54 | 35 | 8% |
+| arena-do-gremio | 572 | 83 | 74 | 13% |
+| vila-capanema | 558 | 17 | 7 | 6% |
+| rei-pele | 534 | 62 | 24 | 5% |
+| anacleto-campanella | 528 | 23 | 15 | 13% |
+| dutrinha | 522 | 17 | 11 | 21% |
+| maiao | 508 | 33 | 23 | 24% |
+| serrinha | 497 | 15 | 5 | 11% |
+| junco | 495 | 40 | 18 | 9% |
+| arena-conda | 493 | 38 | 11 | 7% |
+| barao-de-serra-negra | 481 | 47 | 26 | 5% |
+| sao-januario | 475 | 61 | 27 | 11% |
+| alfredo-de-castilho | 461 | 36 | 21 | 4% |
+| serra-dourada | 457 | 75 | 69 | 4% |
+| batistao | 437 | 46 | 33 | 7% |
+| frei-epifanio | 431 | 21 | 12 | 12% |
+| ulrico-mursa | 429 | 18 | 6 | 18% |
+| orlando-scarpelli | 429 | 35 | 28 | 7% |
+| lacerdao | 415 | 14 | 6 | 6% |
+| santa-cruz | 410 | 64 | 46 | 12% |
+| nabi-abi-chedid | 375 | 21 | 9 | 8% |
+| bezerrao | 371 | 24 | 14 | 6% |
+| fumeirao | 362 | 31 | 13 | 5% |
+| nogueirao | 352 | 58 | 22 | 3% |
+| arena-das-dunas | 331 | 76 | 45 | 22% |
+| boca-do-lobo | 320 | 19 | 11 | 11% |
+| zama-maciel | 310 | 15 | 8 | 15% |
+| arena-pantanal | 291 | 56 | 36 | 7% |
+| marizao | 288 | 22 | 8 | 5% |
+| bernardo-rubinger-de-queiroz | 279 | 30 | 11 | 9% |
+| bruno-daniel | 275 | 29 | 8 | 3% |
+| do-cafe | 259 | 50 | 32 | 4% |
+| passo-dareia | 256 | 16 | 9 | 27% |
+| conselheiro-galvao | 243 | 19 | 13 | 23% |
+| joia-da-princesa | 233 | 58 | 33 | 5% |
+| antonio-accyoly | 229 | 35 | 16 | 0% |
+| raulino-de-oliveira | 229 | 31 | 23 | 10% |
+| giulite-coutinho | 228 | 22 | 17 | 14% |
+| oba | 221 | 25 | 19 | 8% |
+| carlos-zamith | 205 | 20 | 14 | 10% |
+| etelvino-mendonca | 203 | 30 | 26 | 9% |
+| cornelio-de-barros | 194 | 22 | 12 | 2% |
+| curuzu | 193 | 31 | 12 | 5% |
+| godofredo-cruz | 190 | 32 | 23 | 17% |
+| da-colina | 168 | 50 | 18 | 10% |
+| ary-de-oliveira-e-souza | 161 | 33 | 16 | 6% |
+| presidente-vargas | 156 | 54 | 34 | 11% |
+| mineirao | 152 | 81 | 68 | 4% |
+| joaquim-portugal | 136 | 14 | 6 | 13% |
+| frasqueirao | 107 | 24 | 18 | 2% |
+| willie-davids | 91 | 38 | 17 | 5% |
+| neo-quimica-arena | 78 | 33 | 33 | 0% |
+| zinho-de-oliveira | 71 | 20 | 12 | 20% |
+| limeirao | 10 | 58 | 40 | 3% |
+| do-souza | 10 | 17 | 10 | 14% |
+
+## Estádio em 3D: o tapete da pirotecnia, o mosaico em dobro e a partida de 6 segundos (29/12/2026)
+
+**O pedido.** O dono: "o jogo vai ser no 3d". Itens 1 e 2 da lista que a sessão principal passou em 28/12.
+
+**O que mudou** (`estadio3d.js`, `festas_dentro3d.js`, `pirotecnia3d.js`)
+- **O tapete e as caixas de areia** da pirotecnia aparecem no chão, nos espaços marcados da cena. A placa, câmera ou tapete do jogo que estava em cima sai.
+- **A frase do mosaico no Castelão** aparece inteira: a bandeira do mosaico 3D foi pra trás e pra cima da última fileira do lance.
+- **O mosaico em dobro (estava no ar)**: a cena dos bonecos voltou a desenhar a festa da vista de cima, e no 3D ela saía junto com a minha. Dentro do estádio agora só a minha.
+- **O público nas cores do clube**: a cor do clube era lida de um campo que não existe, e o público saía só com as da torcida.
+
+**Conferido** sem placa, no fluxo do jogo: Castelão (mosaico 3D) e Barradão (bandeirão, trapos, papel). Pacote e páginas: 8 de 8.
+
+**Decisão do dono, em aberto: a partida dura 6 segundos.** Medido no jogo, no 4x padrão: do minuto 7 ao 90 em 5,7 s; em 1x seriam uns 22 s. O mosaico fica 10 s no alto, e o bandeirão só sobe depois dele, aos 11 s, quando o jogo já acabou:
+quem compra os dois nunca vê o bandeirão. O dono pediu o 4x duas vezes (08/09 e 17/10/2026), então não mudei nada. Propostas:
+1. **A entrada dos times antes do apito**: o relógio espera a festa (uns 12 s sem festa comprada, até uns 22 s com todas), com um botão de pular. O 4x continua igual depois.
+2. Deixar como está e encurtar as festas pra caberem em 6 s.
+
+Os jogadores e a bola (item 4) dependem disso: em 6 s não dá pra ler um lance. A hora e o público (item 3) esperam o motor: a mensagem da partida não traz nenhum dos dois.
+
+## Estádio em 3D: a torcida deixa de ser tabuleiro (29/12/2026)
+
+**O pedido.** O dono, com um print do Frasqueirão: "a torcida tá posicionada de forma muito certinha na arquibancada, veja".
+
+**As duas causas.** (1) Os lugares nasciam numa grade de passo fixo (`lugaresNaArquibancada`, `combate.js`). (2) Sem placa de vídeo, quem passa do teto de bonecos inteiros virava uma estátua parada, de braço cruzado, igual pra todo mundo.
+
+**O que mudou**
+- **Os lugares** (`desarrumarTorcida`, `combate.js`): miolo apertado em volta da bateria, beirada rala, grupinhos e buracos; na fileira ninguém se alinha com o de trás; uns poucos na escada e no corredor. Sempre no degrau, dentro do setor, sem
+  cruzar grade. Vale pras duas torcidas, no 3D, na vista de cima e na briga dentro do estádio.
+- **O jeito de cada um**: ritmo e direção próprios; na beirada, gente conversando com o vizinho, no celular, de braço cruzado, sentada (sentada só no jogo assistido).
+- **No gol**: quem fez pula e comemora uns 9 segundos, quem levou para e cruza o braço; depois cada um volta ao seu jeito.
+- **Ninguém mais vira estátua** no estádio por dentro (`cfg.semEstatua`, `bonecos3_cena.js`).
+- **O torcedor leve** (`cenario3d/js/gente3d.js`): uma malha de uns 150 triângulos, todo mundo num desenho só, com 11 poses animadas na placa. Sem placa de vídeo, quem só canta é ele; a bateria, o puxador, os bandeirões e os 12 mais perto da
+  câmera seguem os bonecos de verdade. Com placa, a torcida inteira é de bonecos. Ele também substitui o público quadrado em volta das torcidas.
+- **O resto do público** ganhou grupo, buraco, altura e direção variados.
+- **A fumaça colada na câmera** some: no Frasqueirão ela enchia a tela.
+
+**Aviso ao motor.** Mexi em `js/diajogo/combate.js` (a função nova e a chamada no fim de `vidaDaArquibancada`) e em `cenario3d/js/bonecos3_cena.js` (três linhas), como a sessão principal orientou.
+
+**Conferido**
+- Os lugares nos 94 estádios, com 250 pessoas em três setores: ninguém fora do chão andável.
+- Com foto, sem placa: Frasqueirão, Barradão e Castelão. Frasqueirão: 20 quadros por segundo na vista principal e 15 junto da torcida.
+- Pacote, páginas e cenas de briga.
+
+**Falta.** A torcida ainda não muda com a tensão da partida, só com o gol. A roupa do torcedor leve é camisa lisa com faixa, sem estampa nem escudo. A reação ao gol foi conferida só no código.
+
+## O motor depois da luta: assalto, botes, hora do jogo e a chegada sem ninguém preso (29/12/2026)
+
+O pedido: a fila que a sessão principal passou ao motor em 28/12, com o que dava pra fazer sem o dono (`PENDENCIAS.md`, Motor).
+
+### O que mudou pra quem joga
+
+- **O jogo da noite é de noite.** A arquibancada não recebia a hora da partida, e o estádio por dentro abria sempre de dia. Agora recebe (`horaDaPartida`, em `js/main.js`): às 21:30 o estádio está escuro e o relógio marca certo. A bateria ganhou um teste disso.
+- **Ninguém mais fica preso na chegada.** Com 670 pessoas, dois defeitos seguravam a cena até o prazo de 151 s:
+  - Uma pessoa dava de frente com um policial parado bem na linha dela, e um empurrava o outro. Era o preso do Serra Dourada. Quatro segundos sem sair do lugar, e ela passa. O Serra Dourada foi de 151 pra 42 s.
+  - Duas pessoas eram empurradas pra um beco mais estreito que o corpo, no Mangueirão com mando do Paysandu. Agora voltam andando pra onde há caminho (`sairDoRecanto`). De 151 pra 62 s.
+  - Medido nos 102 mapas de arredores: ninguém preso em nenhum, e o mais demorado leva 96 s.
+- **A bandeira de bambu** na mão da torcida tem a vara modelada, com os nós, no lugar do cano liso. O pano continua o que balança. O surdo, a caixa e o repique já eram os modelados desde 25/12.
+
+### O assalto, jogado até o fim
+
+Um jogador automático jogou a cena de verdade nas 18 lojas, pela porta do jogo:
+- **Saindo com o dinheiro:** as 18 fecham, e o valor do relatório é o que entra no caixa (banco, R$ 41.667 de 50 mil; joalheria, 20 mil).
+- **Pego:** nas 6 lojas, o líder cai, de 2 a 8 vão presos de verdade e não entra nada.
+- **Abortado:** ninguém cai, ninguém leva nada.
+
+Nenhum defeito achado.
+
+### O empate e o ataque em jogo da praça
+
+Vistos na tela, até o relatório:
+- **Empate:** "EMPATE NA PISTA". Prestígio e moral não mudam; só a relação com a rival cai.
+- **Jogo da praça** (São Paulo × Botafogo/SP, contra a Dragões da Real): abre no Morumbi, e o relatório fecha.
+
+### Os seis botes, com forças iguais
+
+20 contra 20, cada um dos nossos com um igual do outro lado, uma bomba pra cada, ruas A, B e C e praças A, B e C. O jogador simulado dá um golpe a cada 2 s, chama e joga a bomba. São 779 brigas:
+
+| Bote | Vitórias | Margem |
+|---|---|---|
+| Todo mundo junto | 68% | ±8 |
+| Bomba primeiro | 55% | ±9 |
+| Duas pontas | 49% | ±9 |
+| Tocaia | 44% | ±9 |
+| Pegar a rabeira | 40% | ±10 |
+| Esquina | 37% | ±8 |
+
+- **Nenhum ganha ou perde quase sempre. Mas os cinco botes elaborados ganham menos que ir todo mundo junto.**
+- A pontaria do jogador pesa mais que o bote: quem quase não bate ganha 2% indo junto; quem aperta BATER sem parar ganha 93%, com qualquer bote.
+- A rabeira não cabe nas ruas A e B e vira "junto". Na rua C, ela e a esquina ganharam 2 de 21 cada uma.
+- O simulado não é gente: não escolhe a hora do sinal nem foge da bomba. Vale pra comparar um bote com o outro.
+
+**Proposta, sem mexer no jogo.** Ensaiei só no teste um susto maior no rival (esquina 3,4; rabeira 2,4; tocaia 3,0; pontas 3,8): a rabeira foi a 51%, as pontas a 55%, a tocaia a 46% e a esquina a 41%, com 80 a 121 brigas cada. Ajuda pouco. Pra que valha a pena armar o bote, o caminho mais direto é o
+ganho de força de quem ataca de surpresa durar mais. **Pro dono decidir:** o bote elaborado deve ganhar mais que ir todo mundo junto?
+
+### O que falta
+
+- **O público da partida.** O jogo não calcula quanta gente vai a uma partida; o "Público previsto" que existe é o do show na sede. Não há dado pra entregar à sessão dos modelos. Criar essa conta é função nova: **proposta** de sair da capacidade do estádio, da fase dos dois times e do tamanho do jogo.
+- Um celular de verdade e o PC do dono.
+- Ler linha a linha `combate.js`, `ponte.js` e `bonecos3*.js`.
+
+## As peças da porta do estádio, os postes de luz e as oito fachadas que faltavam (29/12/2026)
+
+**O pedido do dono:** "Dialogue com a sessão que tá fazendo os demais modelos [...] pra puxar logo o cardápio novo de artefatos pra você ir aplicando nas frentes das fachadas do estádio". A fila (as peças que ninguém usava, as
+fachadas sem comparar, o gramado) veio da sessão principal.
+
+**Na porta, em 91 estádios** (`dia_de_jogo.mjs`), encostados na guia e fora do corredor das entradas, onde há lugar:
+- a ambulância perto da entrada principal, em 86;
+- do lado da visitante, o ônibus do choque nos grandes (37); nos outros, o micro-ônibus (46) e a van (48) da caravana;
+- a viatura pequena no lugar da maior, nos estádios menores;
+- o número do portão no alto das tendas das entradas da casa.
+
+**Os postes de luz, em 32 estádios** (`refletorTipo` na ficha; no gerador, então vale também pro estádio por dentro em 3D). Era uma vara com um caixote. Pelas fotos da rua, quase todos são postes finos com o painel de lâmpadas:
+de metal branco, ou de concreto de face dupla (Antônio Accioly, Junco, Jorjão, Etelvino Mendonça, Fumeirão, Orlando Scarpelli e OBA). Só no Giulite Coutinho a torre é de treliça, e ali entrou a peça pronta. Cada poste tem uns
+650 triângulos.
+
+**A rede alta** entrou na avenida do OBA, em cima do muro, como na foto.
+
+**As fachadas comparadas com a foto da rua**
+- **Zinho de Oliveira**: saíram as pilastras amarelas, que eram de foto velha; entraram o verde-oliva, o portão com marquise e as portas.
+- **Colina**: o azul de fora é desbotado, não marinho; a grade azul do norte, a cerca verde e a entrada aberta embaixo do nome.
+- **Amigão e Almeidão**: os arcos claros no pé da parede e as aletas de concreto. A casinha da ponta do Almeidão baixou de 14 pra 7 m.
+- **Arena das Dunas**: a grade do terreno. **Souza**: a mureta verde-água com a grade e o ginásio verde. **Frasqueirão**: o muro de concreto cru com o arame e o gradil amarelo.
+- **Godofredo Cruz**: as fotos da rua não mostram o estádio. Continua estimada.
+
+**O que não entrou, e por quê**
+- **Torre de concreto e torre de treliça** nos outros: não é o que as fotos mostram.
+- **Placar eletrônico**: os estádios em que as fotos mostram placar já têm o deles na ficha.
+- **Divisória de setor**: quem desenha a grade da visitante é o jogo, e ela anda conforme o tamanho da torcida. Na imagem, ficaria parada no lugar errado.
+- **Guichê, toldo e marquise soltos**: as bilheterias e as lojas já têm os seus; não achei foto que pedisse outro.
+- **O corte do gramado dos sete** (Joinville, Joaquim Portugal, Nabi Abi Chedid, Baixada, Mangueirão, Vila Capanema e Godofredo Cruz): no satélite o campo aparece em obra, na sombra ou coberto. Continua escolha minha.
+
+**Conferido.** As 102 cenas de dentro assadas de novo: máscara, setores e marcadores idênticos aos de antes, que passaram nos testes; nenhuma peça preta; pirotecnia 102 de 102. Os 12 estádios que mais mudaram passaram no teste
+do jogo, e os postes aparecem no estádio por dentro em 3D.
+
+**O peso no 3D sem placa de vídeo não foi medido, só contado**: os postes somam de 2 a 5 mil triângulos por estádio, contra 1 a 3 milhões do estádio inteiro, e entram no fundo parado, que é desenhado uma vez. Os carros da porta e as
+fachadas não entram nessa cena.
+
+**Pra sessão dos arredores:** a correção do quarteirão na cena de fora continua valendo, e quem a usar ganha os carros da porta e as fachadas novas. As cenas gravadas antes deste commit ficam sem eles.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;

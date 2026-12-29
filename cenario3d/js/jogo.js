@@ -50462,6 +50462,72 @@ TO.diaJogo.combate = (function(){
       }
       /* o resto canta junto, olhando pro campo */
       for(const d of livre){ d.papel = 'canta'; d.jeito = 'arquibancada'; d.gestoParam = canto; d.rumoPapel = campo; }
+      desarrumarTorcida(J, gente, [...livre], canto, campo);
+    }
+  }
+  /* GENTE, E NÃO TABULEIRO (dono, 28/12/2026: "a torcida tá posicionada de forma muito certinha na arquibancada, veja"). Os lugares nascem numa grade de passo fixo, pra caber no setor;
+     aqui, quem só canta larga a grade e procura um lugar de gente:
+     - o miolo apertado em volta da bateria e a beirada rala, com grupinhos e buracos (um ruído liso em cima da distância);
+     - o degrau continua sendo degrau (fileira a cada metro), mas na fileira ninguém se alinha com o de trás, e uns poucos ficam na escada e no corredor;
+     - cada um no seu ritmo e virado um tanto pro lado; na beirada tem quem converse com o vizinho, olhe o celular, escute de braço cruzado ou esteja sentado (só no jogo assistido).
+     Todo lugar é do setor: o degrau da máscara, o chão andável, sem cruzar grade a partir de onde a pessoa estava. Quem não acha lugar fica no que tinha. */
+  function desarrumarTorcida(J, gente, soltos, canto, campo){
+    const Fr = frenteDaCena(), Aq = arquibancadaDaCena();
+    if(!Fr || soltos.length < 6) return;
+    const L = Fr.L, dif = (a, b) => { let x = (((a - b) % L) + L) % L; return x > L/2 ? x - L : x; };
+    const miolo = gente.filter(d=>d.papel === 'bateria' || d.papel === 'puxador'), de = miolo.length ? miolo : gente;
+    const mx = de.reduce((a, d)=>a + d.x, 0) / de.length, my = de.reduce((a, d)=>a + d.y, 0) / de.length;
+    const o = Fr.proj(mx, my); if(!o) return;
+    const onde = gente.map(d => Fr.proj(d.x, d.y)).filter(Boolean), fundos = onde.map(q => q.d).sort((a, b)=>a - b);
+    const meioS = onde.reduce((a, q)=>a + dif(q.s, o.s), 0) / onde.length, d0 = fundos[0] - 5, d1 = fundos[fundos.length - 1] + 16;
+    const larg0 = Math.max(40, ...onde.map(q => Math.abs(dif(q.s, o.s) - meioS)));
+    /* o ruído liso: uma semente por torcida */
+    const sem = Math.floor(U.rng() * 1e6), h2 = (a, b) => { let k = (a * 374761393 + b * 668265263 + sem * 1274126177) | 0; k = Math.imul(k ^ (k >>> 13), 1274126177); return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
+    const liso = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, s = v => v*v*(3 - 2*v), A1 = h2(i, j) + (h2(i+1, j) - h2(i, j))*s(a), B1 = h2(i, j+1) + (h2(i+1, j+1) - h2(i, j+1))*s(a); return A1 + (B1 - A1)*s(b); };
+    const PERTO = 6.4, malha = new Map(), ch = (x, y) => Math.floor(x/8) + '|' + Math.floor(y/8);
+    const poe = (x, y) => { const k = ch(x, y); if(!malha.has(k)) malha.set(k, []); malha.get(k).push([x, y]); };
+    const cabe = (x, y) => { const a = Math.floor(x/8), b = Math.floor(y/8); for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const q of malha.get((a+i) + '|' + (b+j)) || []) if((q[0]-x)**2 + (q[1]-y)**2 < PERTO*PERTO) return false; return true; };
+    const solto = new Set(soltos);
+    for(const d of J.discos) if(d.vivo && !solto.has(d)) poe(d.x, d.y);
+    const grades = J.grades && J.grades.some(m => m.hp > 0) && A.atravessaGrade;
+    let lugares = null;
+    for(const abre of [1, 1.25, 1.6]){
+      const c = [], W = larg0 * abre, H = Math.max(20, d1 - d0);
+      for(let v = d0; v <= d1; v += 9) for(let u = -W - U.rng()*14; u <= W; u += 6.6 + U.rng()*U.rng()*9){
+        const e = u / W, f = (v - o.d) / H, longe = Math.sqrt(e*e + f*f*0.8), n = liso(u/34, v/26);
+        /* o miolo cheio, a beirada rala; no vão do ruído quase ninguém */
+        const p = (0.95*Math.exp(-longe*longe*2.6) + 0.13) * (n < 0.34 && longe > 0.3 ? 0.12 : 1);
+        if(U.rng() > p) continue;
+        const q = Fr.em(o.s + meioS + u, v + (U.rng() - 0.5)*2.6);
+        if(!Fr.temArquibancada(o.s + meioS + u) || q.x < 4 || q.y < 4 || q.x > A.W-4 || q.y > A.H-4 || !A.caminhavel(q.x, q.y)) continue;
+        if(Aq && !Aq.ok(q.x, q.y) && U.rng() > 0.12) continue;                    /* (a escada e o corredor: uns poucos) */
+        c.push({x:q.x, y:q.y, longe, nota: longe + (1 - n)*0.45 + U.rng()*0.3});
+      }
+      c.sort((a, b)=>a.nota - b.nota);
+      const fica = [], antes = [];
+      for(const q of c){ if(fica.length >= soltos.length) break; if(!cabe(q.x, q.y) || (grades && A.atravessaGrade(mx, my, q.x, q.y, J.grades))) continue; poe(q.x, q.y); antes.push(q); fica.push(q); }
+      if(!lugares || fica.length > lugares.length) lugares = fica;
+      if(fica.length >= soltos.length * 0.97) break;
+      for(const q of antes){ const l = malha.get(ch(q.x, q.y)); l.splice(l.findIndex(z => z[0] === q.x && z[1] === q.y), 1); }
+    }
+    if(!lugares || lugares.length < soltos.length * 0.6) return;
+    /* cada lugar pra quem está mais perto dele, do miolo pra fora */
+    const espera = soltos.slice().sort((a, b)=>U.dist2(a.x, a.y, mx, my) - U.dist2(b.x, b.y, mx, my));
+    lugares.sort((a, b)=>a.longe - b.longe).forEach((q, i)=>{ const d = espera[i]; if(d){ d.x = q.x; d.y = q.y; d._longe = q.longe; } });
+    /* o jeito de cada um */
+    const gira = ()=>(U.rng() + U.rng() - 1) * 0.55;
+    for(const d of soltos){
+      const longe = d._longe == null ? 0.6 : d._longe, r = U.rng();
+      d.rumoPapel = campo + gira();
+      d.gestoParam = U.rng() < 0.7 ? {ritmo:canto.ritmo, fase:canto.fase + (U.rng() + U.rng() - 1)*0.9} : null;
+      const canta = longe < 0.35 ? 0.92 : longe < 0.75 ? 0.74 : 0.46;
+      if(r < canta) continue;
+      const viz = soltos.reduce((m, q)=>{ if(q === d) return m; const z = U.dist2(q.x, q.y, d.x, d.y); return z < m[1] ? [q, z] : m; }, [null, 34*34])[0];
+      const k = U.rng();
+      if(k < 0.5 && viz){ d.jeito = 'sede'; d.rumoPapel = Math.atan2(viz.x - d.x, viz.y - d.y)*1; if(viz.papel === 'canta' && U.rng() < 0.6){ viz.jeito = 'sede'; viz.gestoParam = null; viz.rumoPapel = Math.atan2(d.x - viz.x, d.y - viz.y); } }
+      else if(k < 0.78 && J.assistir){ d.jeito = 'sentado'; d.sentado = true; d.sentaNoDegrau = true; }
+      else d.jeito = 'fila';
+      d.gestoParam = null;
     }
   }
   const luzDeCor = hex => { const v = parseInt(String(hex || '#888888').replace('#', '').slice(0, 6), 16) || 0; return ((v >> 16) & 255)*0.299 + ((v >> 8) & 255)*0.587 + (v & 255)*0.114; };

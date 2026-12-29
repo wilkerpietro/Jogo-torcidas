@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=1e5c6e24fe';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=1e5c6e24fe';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=e905497afa';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=e905497afa';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3114,16 +3114,39 @@ let escalaDoTabuleiro = () => 1;
       pivo.add(mesh);
     }
     scene.add(grupo);
-    return {grupo, pivo, cai: 0, lado: (m.x * 7 + m.y * 3) % 2 < 1 ? 1 : -1};
+    return {grupo, pivo, L, n, cai: 0, lado: (m.x * 7 + m.y * 3) % 2 < 1 ? 1 : -1};
+  }
+  /* A GRADE NA ARQUIBANCADA (29/12/2026, dono: "tem disciplinadores voadores também"): o módulo tomava a altura de um ponto só, e na
+     ladeira do degrau a outra ponta ficava no ar. Cada pedaço agora apoia as duas pontas: acompanha a descida, com as barras em pé.
+     Onde o chão dá um salto (o muro, o vão entre dois lances) ele se parte em menores; o que nem assim apoia não aparece.
+     `chao(x, y)` devolve a altura, ou null quando ali não tem chão. */
+  function apoiarGrade(v, m, chao){
+    for(const q of [...v.pivo.children]) v.pivo.remove(q);
+    const h = z => chao(m.x + m.ux * z, m.y + m.uy * z), base = h(0) ?? h(-v.L * .3) ?? h(v.L * .3) ?? 0, incl = new THREE.Matrix4(), M = new THREE.Matrix4();
+    const por = (a, b, nivel) => {
+      const c = b - a, ha = h(a + c * .06), hb = h(b - c * .06), hm = h((a + b) / 2);
+      if(ha == null || hb == null || hm == null || Math.abs(hb - ha) > c * 1.05 + 2 || Math.abs(hm - (ha + hb) / 2) > 3){
+        if(nivel < 2){ por(a, (a + b) / 2, nivel + 1); por((a + b) / 2, b, nivel + 1); }
+        return;
+      }
+      const mesh = new THREE.Mesh(modeloDaGrade(), matGrade()), k = (hb - ha) / (c * .88);
+      M.makeRotationY(Math.PI / 2).scale(new THREE.Vector3(c / (2 * UM_M), 1, 1));
+      incl.set(1,0,0,0, 0,1,k,(ha + hb) / 2 - base, 0,0,1,(a + b) / 2, 0,0,0,1);
+      mesh.matrixAutoUpdate = false; mesh.matrix.multiplyMatrices(incl, M); v.pivo.add(mesh);
+    };
+    for(let k = 0; k < v.n; k++) por(-v.L / 2 + v.L * k / v.n, -v.L / 2 + v.L * (k + 1) / v.n, 0);
+    v.base = base; v.chao = chao;
   }
   function gradesDeFerro(mods){
+    const chao = (cfg.chaoDaGrade && cfg.chaoDaGrade()) || null;
     const agora = new Set();
     for(const m of mods || []){
       agora.add(m);
       let v = gradeMeshes.get(m);
       if(!v){ v = montarGrade(m); gradeMeshes.set(m, v); }
       const qg = pos(m.x, m.y);
-      v.grupo.position.set(qg.x, qg.y, qg.z);
+      if(chao && v.chao !== chao) apoiarGrade(v, m, chao);
+      v.grupo.position.set(qg.x, chao ? v.base : qg.y, qg.z);
       v.grupo.rotation.y = Math.atan2(m.ux, m.uy);
       if(m.tipo === 'fila'){ v.pivo.rotation.z = 0; continue; }
       /* caída: deita pra um dos lados; de pé, balança com a pancada e entorta com o que já apanhou */
@@ -3172,7 +3195,7 @@ let escalaDoTabuleiro = () => 1;
      boneco de 30 px não sente a diferença; a placa do celular sente
      — 1,5× é 2,25 vezes mais pixel que 1×. */
   const DPR_NIVEIS = [1.5, 1.0, 0.75];
-  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, estatuas:false, miniEntra:0, tetoFiguras:0};
+  const cfg = {cortarForaDaTela:true, resolucaoAdaptativa:true, afinarMalha:true, afinarCelulas:48, juntarPecas:true, movimentoLeve:true, nivelLeve:false, estatuas:false, semEstatua:0, miniEntra:0, tetoFiguras:0};
   let quadroN = 0;
   /* o relógio de verdade das figuras (o do jogo, J.t, pode correr acelerado: o dia de jogo) */
   let tAnim = 0;
@@ -3307,11 +3330,11 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=1e5c6e24fe')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=e905497afa')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=1e5c6e24fe')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=e905497afa')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3493,7 +3516,7 @@ let escalaDoTabuleiro = () => 1;
   let pecas3d = null, pecasPediu = false;
   function quadroDasPecas(J, dt){
     if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
-    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=1e5c6e24fe').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=e905497afa').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
     if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
   }
   /* parado: a pose inteira. `false`: não é com a peça */
@@ -4245,12 +4268,13 @@ void main() {`)
         /* (as peças de perto pras PECAS_PERTO seguintes; o resto da multidão no nível mais leve) */
         /* (de cima o boneco tem uns 30 px: o nível mais leve serve pra todos) */
         nivelPecas = orto || doMeio2 > raioPec2 * (d._pecas === 2 ? 0.8 : 1) ? 1 : 0;
-        const pequeno = px < (d._mini ? miniSai : miniEntra);
+        /* (`cfg.semEstatua`: no estádio por dentro ninguém vira a estátua de braço cruzado, só quem tem menos que isso de altura na tela, em px — dono, 28/12/2026) */
+        const viva = cfg.semEstatua && simplificador, pequeno = px < (viva ? cfg.semEstatua : d._mini ? miniSai : miniEntra);
         /* (quem passa do teto de figuras, grande na tela: o boneco de peças,
            com a pose dele; sem o simplificador, a miniatura de blocos) */
         pecas = !pequeno && longeDoMeio && !!simplificador;
         d._pecas = pecas ? nivelPecas + 1 : 0;
-        if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
+        if(!pecas && (longeDoMeio || pequeno || (cfg.nivelLeve && !viva && !pm && px < MINI_PARADO && paradoNaMultidao(d, J)))){
           d._mini = true;
           if(!porEstatua(d, q, pm, i)) porMiniatura(d, q, pm, px);
           const fg0 = figuras.get(d);
@@ -4328,7 +4352,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=1e5c6e24fe').then(async P => {
+      import('./pecas3d.js?v=e905497afa').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));
@@ -5038,6 +5062,7 @@ void main() {`)
     scene = cenaDoDono;
     if(opc.pos) pos = opc.pos;
     if(opc.escala) escalaDeCima = opc.escala;
+    cfg.chaoDaGrade = opc.chaoDaGrade || null;
     sombraDeLuz = !!opc.sombra;
     noQuadroExterno = opc.noQuadro || null;
     rumoDe = opc.rumo || (d => d.rumo);

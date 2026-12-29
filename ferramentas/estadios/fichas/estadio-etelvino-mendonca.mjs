@@ -54,7 +54,7 @@ export default {
       ] }
   ],
   fachada: { cor: BRANCO },
-  refletores: [[-45, 56.5, 22], [0, 56.5, 22], [45, 56.5, 22], [-45, -57, 22], [48, -57, 22]],
+  refletorTipo: 'concreto', refletores: [[-45, 56.5, 22], [0, 56.5, 22], [45, 56.5, 22], [-45, -57, 22], [48, -57, 22]],
   blocos: [
     /* A RUA (fotos da rua, 03/2026): na avenida, o muro branco de listra rosa e listra azul com a portinha azul; por trás dele, as salas da tribuna, uma rosa e uma azul; no pátio do norte, as
        mesmas listras dão a volta no muro redondo */

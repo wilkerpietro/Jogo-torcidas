@@ -106,6 +106,20 @@ teste('pacote', 'em dia com a fonte', 1, async () => {
   exigir(r.c === 0, r.s.trim());
 });
 
+/* um carimbo só no jogo inteiro: o mesmo módulo pedido com dois ?v= carrega duas vezes (29/12/2026: dois palcos da briga, e o bonde sumiu) */
+teste('pacote', 'um carimbo só', 1, async () => {
+  const conta = {}, anda = p => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) { if (!/^(node_modules|\.git)$/.test(e.name)) anda(q); } else if (/\.(html|js|css)$/.test(e.name)) for (const m of fs.readFileSync(q, 'utf8').matchAll(/\?v=([0-9a-f]{10})/g)) (conta[m[1]] = conta[m[1]] || new Set()).add(path.relative(RAIZ, q)); } };
+  for (const p of ['cenario3d', 'js', 'dados', 'css']) if (fs.existsSync(path.join(RAIZ, p))) anda(path.join(RAIZ, p));
+  exigir(Object.keys(conta).length === 1, 'carimbos misturados, rode ferramentas/carimbo.sh: ' + Object.entries(conta).map(([v, a]) => `${v} em ${[...a].slice(0, 3).join(', ')}${a.size > 3 ? ` e mais ${a.size - 3}` : ''}`).join('; '));
+});
+
+/* a lista de quem tem a ficha casa a casa (chegada.mjs) bate com a pasta: a que falta não aparece na chegada em 3D, a que sobra dá 404 */
+teste('pacote', 'a lista das fichas casa a casa', 1, async () => {
+  const pasta = path.join(RAIZ, 'ferramentas/estadios/arredores'), tem = fs.readdirSync(pasta).filter(f => f.endsWith('.casa_a_casa.json')).map(f => f.replace('.casa_a_casa.json', '')).sort();
+  const m = fs.readFileSync(path.join(RAIZ, 'ferramentas/estadios/chegada.mjs'), 'utf8').match(/COM_CASAS = new Set\(\[([^\]]*)\]/), lista = [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1]).sort();
+  exigir(tem.join() === lista.join(), `na pasta: ${tem.join(', ')}; em COM_CASAS: ${lista.join(', ')}`);
+});
+
 /* o erro que se vê lendo o código: chave repetida num objeto, `case` repetido, nome que não existe. Usa o eslint da máquina;
    sem ele o teste avisa e não reprova */
 teste('pacote', 'chaves repetidas e nomes que não existem', 5, async () => {
