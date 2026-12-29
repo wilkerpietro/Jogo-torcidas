@@ -26,8 +26,8 @@
    poste vira uma haste de longe; o resto, que é miúdo, some.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { ATLAS } from './modelos_atlas.js?v=b0b8c942d4';
-import { Construtor, METRO, lerp } from './construtor3d.js?v=b0b8c942d4';
+import { ATLAS } from './modelos_atlas.js?v=c45a8aa401';
+import { Construtor, METRO, lerp } from './construtor3d.js?v=c45a8aa401';
 
 /* as cores que o vértice dá pro que sai claro na folha */
 const COR_CESTO = ['#6aa33a', '#d2b53a', '#3f82ad', '#8b6a3c', '#b8452f'];
