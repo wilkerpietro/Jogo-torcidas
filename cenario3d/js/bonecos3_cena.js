@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=781f60e133';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=781f60e133';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=fdf208a8d3';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=fdf208a8d3';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -2674,7 +2674,7 @@ let escalaDoTabuleiro = () => 1;
   }
 
   /* O CORPO QUE SOME E A ARGOLA QUE FICA (dono, 28/12/2026, no iPhone: "Boneco transparente do nada", o presidente com o nome e o anel e
-     sem corpo). Não reproduziu aqui em 90 quedas dele, com passo de tempo zero, minúsculo e grande. Ficam as duas guardas:
+     sem corpo). Não reproduziu aqui em 85 quedas dele, com passo de tempo zero, minúsculo e grande. Ficam as duas guardas:
        1. a pose parte sempre da anterior (`misturarPose`), então um número inválido uma vez apagaria o corpo pra sempre: aqui ela recomeça;
        2. a prova de vida (`provaDeVida`): a placa responde se o corpo do presidente pintou algum ponto. */
   function corpoValido(c, f){
@@ -3472,11 +3472,11 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=781f60e133')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=fdf208a8d3')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=781f60e133')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=fdf208a8d3')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3658,7 +3658,7 @@ let escalaDoTabuleiro = () => 1;
   let pecas3d = null, pecasPediu = false;
   function quadroDasPecas(J, dt){
     if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
-    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=781f60e133').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=fdf208a8d3').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
     if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
   }
   /* parado: a pose inteira. `false`: não é com a peça */
@@ -4497,7 +4497,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=781f60e133').then(async P => {
+      import('./pecas3d.js?v=fdf208a8d3').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));

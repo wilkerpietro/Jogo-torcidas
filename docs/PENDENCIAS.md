@@ -31,7 +31,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~O ato de tomar a bandeira ou a faixa na briga.~~ **Feito em 29/12/2026.** Falta ver em 3D na tela a invasão da sede com o material do armário.
 - A sede por dentro (a invasão) e a festa de aniversário ainda abrem de cima.
 - O presidente que some e deixa só o anel (print do iPhone, 28/12): causa não achada, com duas guardas no ar. Se ele vir de novo, anotar o que tinha acabado de acontecer.
-- O andar e a luta mais naturais, pelos dois vídeos do dono (28/12): com a sessão do motor.
+- ~~O andar e a luta mais naturais, pelos dois vídeos do dono.~~ **Feito em 29/12/2026.** Falta ele ver no iPhone e no PC.
 - Os instrumentos e a bandeira de bambu das peças na mão dos bonecos.
 - A câmera e o toque na rua em ladeira, depois da medida num celular.
 - Ler linha a linha `combate.js`, `ponte.js` e `bonecos3*.js`, depois da luta.

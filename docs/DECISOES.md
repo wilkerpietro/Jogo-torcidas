@@ -24520,11 +24520,56 @@ faixa são a arte que `F.img` trouxer: a nova da sessão principal entra sozinha
 **1. O bonde sumiu da tela por meia hora (defeito da junção, publicado e consertado na mesma noite).** O `carimbo.sh` só trocava o carimbo do `jogo.html`; os trechos vindos de outro ramo ficavam com o `?v=` velho. O `estadio3d.js` pedia a `briga3d.js` com um carimbo e o jogo com outro: para o navegador são dois módulos, então nasciam dois palcos, e os bonecos iam para o que não estava na tela. A bateria passou porque nada conferia isso.
 - `carimbo.sh` iguala todos os carimbos. O teste `pacote` barra carimbo misturado, e o teste novo de `brigas` conta quem está de pé, quem foi desenhado e quem tem anel.
 
-**2. "Boneco transparente do nada"** (dono, print do iPhone: o presidente só com o nome e o anel). Não reproduziu aqui em 90 quedas dele, com passo de tempo zero, minúsculo e grande, e medindo os pontos na tela. **A causa não foi achada.** Ficaram duas guardas em `bonecos3_cena.js`: a pose com número inválido recomeça (`corpoValido`), e a placa responde a cada quadro se o corpo do presidente pintou algum ponto (`provaDeVida`); vinte respostas "não" seguidas e ele é refeito, com a malha e o material mandados de novo. As duas foram provadas estragando o boneco de propósito. Quando agem, avisam no console.
+**2. "Boneco transparente do nada"** (dono, print do iPhone: o presidente só com o nome e o anel). Não reproduziu aqui em 85 quedas dele, com passo de tempo zero, minúsculo e grande, e medindo os pontos na tela. **A causa não foi achada.** Ficaram duas guardas em `bonecos3_cena.js`: a pose com número inválido recomeça (`corpoValido`), e a placa responde a cada quadro se o corpo do presidente pintou algum ponto (`provaDeVida`); vinte respostas "não" seguidas e ele é refeito, com a malha e o material mandados de novo. As duas foram provadas estragando o boneco de propósito. Quando agem, avisam no console.
 
 **3. Os anéis** (dono: "todas as cenas de torcidas tenham os anéis embaixo dos bonecos, inclusive dos policiais, fica mais fácil assim"). Saíam só quando duas torcidas tinham a mesma primeira cor, e nunca embaixo da multidão em peças nem do PM. Agora é em toda cena, a festa e o assalto inclusive: uma malha para todos e outra, tracejada, para a PM, com 2 triângulos por pessoa. A cor é a segunda da torcida, e nunca repete a de outra torcida da mesma cena. Caído e preso não têm. A vida da cidade segue sem.
 
 **4. A HUD por cima da cena** (dono, com o print de outro jogo: "Deixe a HUD do jogo nesse formato", "com a identidade visual do jogo, mas posicionado dessa forma", "o que o nosso jogo não tem como rádio, mapa, etc você não insere"). A cena é a tela inteira no celular em pé, deitado e no computador. A pausa, o relógio, a barra de quem está ganhando e a da PM no alto à direita; as torcidas à esquerda; a bola de andar embaixo à esquerda; seis botões redondos com ícone embaixo à direita, e a ordem do portão numa barra em cima deles (`css/cenas.css`, `ponte.js`). No celular em pé a câmera sobe a briga para a parte livre (`cobertoEmbaixo`). Sem placa de vídeo o total de pontos desenhados não mudou: 14,4 quadros por segundo antes, 14,2 depois, numa rua de 94 contra 94.
+
+## Andar e lutar de gente (29/12/2026)
+
+**O pedido do dono** (com dois vídeos de outro jogo): "Veja o movimento do boneco mais natural na caminhada e na dinâmica de luta". Dos vídeos
+só se tirou o jeito e o tempo do movimento.
+
+**O que estava errado** (visto em folhas de quadros a 10 por segundo, de lado):
+- os clipes de andar e correr eram pedaços soltos da gravação (2,4 e 1,55 ciclos): a cada volta uma perna **pulava 78 graus**. Era o tranco na caminhada, em todo mundo;
+- a inclinação na curva e na arrancada era calculada e o clipe apagava; parar era trocar de pose num quadro;
+- todo soco era o mesmo clipe: corpo jogado pra trás, tronco parado, mão espalmada, a quase 2 m do rival;
+- quem apanhava pulava pra trás num quadro (o empurrão do combate) e a reação era do corpo parado.
+
+**O andar** (`cenario3d/js/movimentos3d.js`)
+- `fecharLaco` acha o pedaço que tem um ciclo inteiro e emenda as pontas. Andar e correr ficam na mesma fase e se misturam pela velocidade; a passada anda pela distância, então o pé
+  de apoio não escorrega; devagar, o passo encolhe. Continuam sendo as gravações do CMU que já tínhamos: não entrou clipe novo.
+- Ombros contra o quadril, cabeça quieta; o corpo deita na curva, na arrancada e na freada.
+- `corpoNoLugar` (`bonecos3_cena.js`): o corpo desenhado persegue o disco com uma mola de uns 0,2 s. São os passos curtos de arrancar e parar, e o passo atrás de quem apanha.
+
+**A luta** (`bonecos3_cena.js`, "A LUTA DE GENTE")
+- **Guarda** com os punhos no queixo, corpo de meio lado, um pé na frente, joelho dobrado. Volta pra ela depois de cada golpe.
+- **Cada golpe** arma, estica e recolhe no relógio do desenho, com o tronco e o quadril girando e o pé da frente entrando. O soco arma e estica em 0,20 s, não nos 0,26 s da referência: o combate
+  dá o impacto aos 0,15 s, e mais que isso o som sairia antes da mão. Nunca o mesmo golpe duas vezes seguidas.
+- **A mão chega no rosto:** quem bate avança até a distância do braço (no máximo 1 m, só no desenho) e o punho, ou o pé, mira o alvo (`alcancar`).
+- **Quem apanha** responde na hora do contato: cabeça, depois tronco, um braço abre, o pé de trás recua. No corpo, dobra em cima do golpe.
+- **O último golpe** joga pra trás: os pés saem do chão, cai de costas em 0,42 s e desliza (1,25 m, menos se há parede).
+- **A mão fechada:** o corpo não tem osso de dedo; `fecharAMao` dobra os dedos na malha quando o modelo chega. Vale pra todo mundo, o tempo todo.
+
+**O que não mudou.** Dano, alcance, tempo e empurrão do combate: `combate.js` não foi tocado. O corpo desenhado fica até meio metro atrás do disco em plena corrida.
+
+**Conferido.** Antes e depois de lado (andar, parar, luta, chute, queda) e na câmera do jogo, no bolo da briga. Sem placa de vídeo, na rua: 15,8 quadros/s contra 14,8 antes (empate, dentro da
+variação). No bolo o desenho custa 1,57 ms por quadro contra 1,44.
+
+**Falta.** Ver no iPhone e no PC do dono. Gesto de mão aberta (palma, empurrão) agora sai de mão fechada; de longe não se nota.
+
+## As barracas na chegada em 3D, e a rua que sumia ao assar em lote (29/12/2026)
+
+- **As barracas, a revista e as viaturas** da sessão dos estádios aparecem também na chegada em 3D dos realistas, pela mesma conta da foto de cima (`noTerreno`, agora em `ferramentas/estadios/chegada.mjs`). O Castelão e o Maracanã, que têm modelo gravado, ficam pra quando ele for refeito.
+- **Nada no campo de treino, na quadra nem na piscina do clube**: em São Januário duas peças caíam no gramado.
+- **A rua interna sumia em lote**: ela e o piso do pátio estavam na mesma altura (0,054 m), e quem aparecia por cima dependia da ordem dos estádios. Nilton Santos e Couto Pereira já estavam no jogo sem elas; Beira-Rio e São Januário as perderam numa regravação de teste. Agora são 5 mm de diferença (`arredores.mjs`, `casas/chao.mjs`).
+- **Regravadas** as 23 cenas realistas, com as peças novas da porta. As 71 do arredor padrão não foram: entram na próxima leva.
+- **Velocidade sem placa**, com as barracas: Independência 17 quadros por segundo, Allianz Parque 16, OBA 18.
+
+**O caso da Arena do Grêmio**: no teste em 3D sobra gente na rua porque a cena termina quando a nossa torcida acaba de entrar (uns 40 s), e no 3D a caminhada é mais longa. Na vista de cima entram todos. O caminho está livre.
+
+**Falta**: a passarela do Mineirão pro Mineirinho. Na vista de cima ela cobriria a avenida e a torcida andaria por cima dela; fica pra quando a chegada for só em 3D.
 
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
