@@ -20,8 +20,16 @@ Tudo só no modo sem placa. No celular e com placa o único código que mudou é
 
 **Medido** (do pedido da cena até o primeiro quadro, umas 60 pessoas, antes e depois alternados):
 
-(medição dos 27 estádios em andamento)
+| | Antes | Agora, sem adiantar | Agora, com a rua adiantada |
+|---|---|---|---|
+| 4 do padrão (média) | 6,0 s | 5,0 s | 2,6 s |
+| 23 com casas de verdade (média) | 9,5 s | 8,0 s | 2,7 s |
+| O pior dos 27 | 12,5 s | 10,9 s | 3,2 s |
 
-**Conferido**: (em andamento: não juntar ainda)
+Sem adiantar (abrir a cena direto, sem passar pelo itinerário) o ganho é de uns 15%: não chega à metade. A metade pedida vem do adiantamento. Montar a rua antes leva de 2 a 7 s nesta máquina, conforme o estádio; nesse tempo o itinerário pode dar umas engasgadas.
+
+**A sombra das copas.** Comparando as imagens apareceu um erro da `rua_junta3d.js`: a cada sombra refeita, o Three copia o recorte do material da rua pro da sombra, e o da rua estava em zero. A copa fazia sombra de bloco cheio, sem os furos das folhas. Corrigido. A foto grande (a folha das peças da rua) também passou a entrar na junção.
+
+**Conferido**: `pacote`, `cenas` e `brigas`, com um teste novo (o itinerário abre, a chegada se monta, a cena usa a mesma e a que sobra sai da memória). Imagem contra a rua solta, quatro câmeras na Vila e em São Januário: até 0,24 tom em 255 de diferença média. No modo celular (`?qualidade=baixa`, Serrinha) a imagem é idêntica ponto a ponto. A tabela foi medida antes do conserto da sombra e da foto grande; depois deles, três estádios foram medidos de novo: REMEDIDO.
 
 **O que falta.** Dos segundos que sobram com a rua adiantada, a maior parte é a preparação da gente (`bonecos3_cena.js`, do motor): dava pra adiantar também, já que o itinerário sabe quem vai.

@@ -175,7 +175,8 @@ function classes(P, n, L, M) {
   for (let i = 0; i < n; i++) { const r = raiz(i) * 6, d = Math.hypot(B[r + 3] - B[r], B[r + 4] - B[r + 1], B[r + 5] - B[r + 2]) / M, k = ATE.findIndex(q => d < q[0]); C[i] = k < 0 ? 0 : k + 1; }
   return C;
 }
-const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x256' : '';
+/* (a foto grande, como a folha das peças da rua, vai numa pilha do tamanho dela) */
+const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x256' : i.width + 'x' + i.height;
 
 export async function juntarRua(cenario, { R, sol, M, LUZ }) {
   const t0 = performance.now(), T = new Map(), sai = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), fixas = new Set(), raiz = cenario.grupo;
@@ -224,6 +225,8 @@ export async function juntarRua(cenario, { R, sol, M, LUZ }) {
     if (U) g.setAttribute('uvP', new THREE.BufferAttribute(U.slice(0, n * 2), 2)); g.setAttribute('camada', new THREE.BufferAttribute(K.slice(0, n * 4), 4));
     const defines = {}; if (pilha) defines.FOTO = 1; if (recorte) defines.RECORTE = t.m.alphaTest.toFixed(3); if (sol.castShadow) defines.SOMBRA = 1;
     const mat = new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines, side: t.m.side, transparent: transp, depthWrite: t.m.depthWrite, uniforms: { ...rua.comuns, pilha: { value: pilha && pilha.t } } }); mat.userData.luzV = true;
+    /* (o Three copia o recorte daqui pro material da sombra, a cada sombra refeita: sem ele, a copa fazia sombra de bloco cheio) */
+    mat.alphaTest = t.m.alphaTest;
     /* O CHÃO POR ÚLTIMO, DE CIMA PRA BAIXO: terreno, asfalto e calçada estão um por cima do outro, e casa e gente por cima deles. Pintado antes, cada ponto da tela
        era feito quase quatro vezes */
     for (const doChao of transp || recorte ? [false] : [false, true]) {
