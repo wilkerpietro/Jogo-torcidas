@@ -2857,6 +2857,7 @@ let escalaDoTabuleiro = () => 1;
       if(d.atordoado > 0){ cambalear(p, f, t); rapidez = 7; f.ataque = null; }
       else if(d.arremesso){ arremessar(p, f, d.arremesso); rapidez = 26; f.ataque = null; }
       else if(d.ataque){ lutar(p, f, d, dt, t); rapidez = 30; }
+      else if((d.puxando || (!andando && !d.fugindo)) && poseDaPeca(p, f, d, t)){ rapidez = 14; f.ataque = null; f.provoca = null; }
       else if(d.segurando){ segurarPose(p, f, t); rapidez = 14; f.ataque = null; f.provoca = null; }
       else if(d.seguradoPor){ seguradoPose(p, f, t); rapidez = 14; f.ataque = null; f.provoca = null; }
       else if(d.chamou > t - 1.3){ chamarPose(p, f, t, (t - d.chamou)/1.3); rapidez = 16; f.ataque = null; f.provoca = null; }
@@ -2895,7 +2896,7 @@ let escalaDoTabuleiro = () => 1;
        movimentos3d.js escolhe o clipe pelo estado do disco e mistura com
        a pose escrita (o que não tem gravação segue com ela) */
     if(cfg.gravado && c.glb){ try{ cfg.gravado(c, f, d, J, dt); }catch(err){ cfg.gravado = null; console.error('movimento gravado desligado:', err); } }
-    panoNaMao(c, d);
+    bracosDaPeca(c, f, d, t);
     adereco(c, d, f, dt);
     if(c.anel){
       const cor = anelDe(J, d);
@@ -3310,9 +3311,6 @@ let escalaDoTabuleiro = () => 1;
     return true;
   }
 
-  /* A PEÇA NA MÃO (a invasão de sede, 23/11/2026): quem carrega a faixa
-     ou a bandeira (`d.comFaixa`) leva o pano dobrado nos braços, na cor
-     da dona — na sede o chão é 3D e a faixa do 2D fica por baixo dele */
   /* =======================================================
      A ARQUIBANCADA VIVA NO CORPO (dono, 23/11/2026: a animação do estádio
      do jogo 3D — a bateria e os bandeirões — trazida pro nosso jogo; o
@@ -3336,7 +3334,7 @@ let escalaDoTabuleiro = () => 1;
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   let semBambu = false;
-  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=85cb130026')
+  const bambuModelado = () => semBambu ? Promise.resolve(null) : import('./pecas3d.js?v=1e5c6e24fe')
     .then(async P=>{ P.usar(THREE); await P.carregar(['bandeirao']); return P; })
     .catch(e=>{ if(!semBambu) console.warn('o bambu modelado não veio: ' + (e && e.message)); semBambu = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -3514,19 +3512,34 @@ let escalaDoTabuleiro = () => 1;
     bandeiroesTodos.clear();
   }
 
-  function panoNaMao(c, d){
-    const F = d.comFaixa;
-    if(!F){ if(c.pano) c.pano.visible = false; return; }
-    if(!c.pano){
-      const g = new THREE.Group();
-      const mt = new THREE.MeshLambertMaterial({color:(F.cores && F.cores.cor) || '#c0392b'}); mt._propria = true;
-      const m2 = new THREE.MeshLambertMaterial({color:(F.cores && F.cores.cor2) || '#f2f2f2'}); m2._propria = true;
-      const a = new THREE.Mesh(new THREE.BoxGeometry(14, 6, 9), mt); a.position.set(0, 0, 0); g.add(a);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(14.2, 1.6, 9.2), m2); b.position.set(0, 1.2, 0); g.add(b);
-      g.position.set(0, 21, 7);
-      c.raiz.add(g); c.pano = g;
+  /* A PEÇA NA MÃO (a faixa e a bandeira na briga, 29/12/2026): o pano é do peca3d.js; aqui, os braços de quem segura, puxa e ergue */
+  let pecas3d = null, pecasPediu = false;
+  function quadroDasPecas(J, dt){
+    if(!(J.faixas && J.faixas.length)){ if(pecas3d) pecas3d.limpar(); return; }
+    if(!pecasPediu){ pecasPediu = true; import('./peca3d.js?v=1e5c6e24fe').then(P=>{ pecas3d = P.criarPecas(THREE); }).catch(e=>console.warn('a faixa em 3D não veio: ' + (e && e.message))); }
+    if(pecas3d) pecas3d.quadro(scene, J, dt, {figuras, pos});
+  }
+  /* parado: a pose inteira. `false`: não é com a peça */
+  function poseDaPeca(p, f, d, t){
+    if(d.puxando){
+      /* os dois braços no pano, o corpo jogado pra trás, os pés travados */
+      const w = Math.sin(t*7.5 + f.fase), F = d.puxando.puxada, eu = F && F.a === d ? 1 : -1;
+      parado(p, f, t); p.ombro = [-1.45 + 0.12*w*eu, -1.4 + 0.12*w*eu]; p.ombroZ = [0.1, 0.1]; p.cotovelo = [-0.35 - 0.3*w*eu, -0.3 - 0.3*w*eu]; p.maoZ = [0.2, 0.2]; p.punho = [1, 1];
+      p.inclina = -0.3 + 0.14*w*eu; p.olhaX = 0.25; p.coxa = [-0.75, 0.25]; p.joelho = [0.7, 0.55]; p.y = -3.2; p.gira = 0.1*w; return true;
     }
-    c.pano.visible = true;
+    if(d.ergueAte > t){ erguerPose(p, f, t*2.6, 'bandeirao'); p.punho = [1, 1]; p.y += 1.6*Math.max(0, Math.sin(t*9)); return true; }
+    if(d.vibraAte > t){ const w = Math.sin(t*9 + f.fase); parado(p, f, t); p.ombro = [-2.75 + 0.25*w, -2.6 - 0.25*w]; p.cotovelo = [-0.35, -0.45]; p.ombroZ = [0.3, 0.3]; p.punho = [1, 1]; p.olhaX = -0.2; p.y += 1.8*Math.max(0, w); return true; }
+    if(d.senteAte > t){ parado(p, f, t); p.ombro = [-2.35, -2.35]; p.ombroZ = [0.55, 0.55]; p.cotovelo = [-2.2, -2.2]; p.maoZ = [0.5, 0.5]; p.olhaX = 0.35; p.inclina = 0.22; return true; }
+    return false;
+  }
+  /* andando com ela: o passo é o de sempre (o gravado, quando há), e os braços são da peça */
+  function bracosDaPeca(c, f, d, t){
+    const F = d.comFaixa; if(!F || d.puxando || d.ataque || !d.vivo || d.derrubado > 0 || !c.glb) return;
+    const J = c.J, bz = (k, o, z, cot, mz) => { girarOsso(J.ombro[k], o, 0, (k === 0 ? 1 : -1)*z); girarOsso(J.cotovelo[k], cot, 0, (k === 0 ? 1 : -1)*mz); };
+    if(d.ergueAte > t){ const w = 0.1*Math.sin(t*9); bz(0, -2.95 + w, 0.2, -0.12, 0); bz(1, -2.95 + w, 0.2, -0.12, 0); }
+    else if(F.tipo === 'bandeira'){ bz(0, -0.95, 0.12, -1.0, 0.1); bz(1, -0.75, 0.1, -1.25, 0.55); }
+    else if(F.segundo){ bz(0, -1.0, 0.3, -0.95, 0); bz(1, -1.0, 0.3, -0.95, 0); }
+    else bz(0, -1.0, 0.2, -2.1, 0.1);
   }
 
   /* O CENÁRIO EM 3D JUNTO DOS BONECOS (a festa de aniversário, 23/11/2026):
@@ -4248,7 +4261,7 @@ void main() {`)
       }
       /* pequeno demais na tela: a miniatura (sem figura, sem pose) */
       let pecas = false, nivelPecas = 0;
-      if(camNivel && (!orto || raioFig2 < Infinity) && (pm || !d.lider)){
+      if(camNivel && (!orto || raioFig2 < Infinity) && (pm || !(d.lider || d.comFaixa || d.puxando))){
         const q = pos(d.x, d.y, d), px = pxNaTela(q);
         const doMeio2 = (q.x - camX) * (q.x - camX) + (q.z - camZ) * (q.z - camZ);
         const longeDoMeio = raioFig2 < Infinity && doMeio2 > raioFig2 * ((d._mini || d._pecas) ? 0.8 : 1);
@@ -4301,6 +4314,7 @@ void main() {`)
     efeitosDaPM(J, dt);
     atualizarParticulas(dt);
     gradesDeFerro(J.grades);
+    try{ quadroDasPecas(J, dt); }catch(e){ if(!pecas3d || !pecas3d._avisou){ if(pecas3d) pecas3d._avisou = true; console.warn('peca3d: ' + (e && e.stack)); } }
     /* o mosaico, o bandeirão, os trapos e o papel picado em 3D (festas_cena.js): o boneco antigo chamava, e este não tinha herdado a chamada (28/12/2026) */
     const FS = TO.diaJogo.festas;
     if(FS && FS.atualizar3d){ try{ FS.atualizar3d(scene, J, dt, THREE); }catch(e){ if(!FS._avisou){ FS._avisou = true; console.warn('festas3d: ' + (e && e.message)); } } }

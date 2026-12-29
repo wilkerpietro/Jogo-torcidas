@@ -1390,6 +1390,15 @@ na tela") */
       }
     }
   }
+  /* TOMARAM A PEÇA (29/12/2026): por um instante a câmera anda de lado na direção de quem ergueu. Não chega perto nem gira: o bonde
+     continua na tela (dono: "deixe a câmera longe, com o bonde inteiro na tela") e o comando segue do jogador */
+  const olha = new THREE.Vector3();
+  function olharPeca(j, l, dt, nova) {
+    const p = j && j.olhaPeca, vale = l && p && j.t < p.ate && !p.d.sumiu; let x = 0, z = 0;
+    if (vale) { x = p.d.x - l.x; z = p.d.y - l.y; const q = Math.hypot(x, z) || 1, k = Math.min(q * 0.5, 7 * M) / q; x *= k; z *= k; }
+    const a = nova ? 1 : 1 - Math.exp(-dt * (vale ? 5 : 3)); olha.x += (x - olha.x) * a; olha.z += (z - olha.z) * a;
+    cam.position.x += olha.x; cam.position.z += olha.z;
+  }
   function seguir(j, dt) {
     const l = quemFicou(j, lider(j));
     const V = VISTAS[modo];
@@ -1449,9 +1458,10 @@ na tela") */
     orb.distReal = livre < orb.distReal ? livre : orb.distReal + (livre - orb.distReal) * Math.min(1, dt * 2.5);
     const dr = orb.distReal;
     cam.position.set(orb.alvo.x + ox * dr + sx, Math.max(0.5 * M, orb.alvo.y + oy * dr), orb.alvo.z + oz * dr + sz);
+    olharPeca(j, l, dt, nova);
     if (cenario && cenario.estadio) cam.position.y = Math.max(cam.position.y, chaoSob(cam.position.x, cam.position.z) + 1.6 * M);
     espreitar(j, l, dt, nova);
-    _v.copy(orb.alvo); _v.x += sx * 0.5; _v.z += sz * 0.5;
+    _v.copy(orb.alvo); _v.x += olha.x; _v.z += olha.z; _v.x += sx * 0.5; _v.z += sz * 0.5;
     if (espreita) { cam.position.lerp(espPos, espreita); _v.lerp(espAlvo, espreita); }
     cam.lookAt(_v);
     if (l && renderer) {
@@ -1488,6 +1498,7 @@ na tela") */
     if (!a.frente) { rotulo.hidden = true; return; }
     rotulo.hidden = false;
     rotulo.style.left = Math.round(a.x) + 'px'; rotulo.style.top = Math.round(a.y) + 'px';
+    if (TO.diaJogo.J && l.ergueAte > TO.diaJogo.J.t) { rotulo.hidden = true; return; }      // (erguendo a peça: o nome tapava o pano)
     const nome = String(l.nome || ''), vida = l.hpMax ? Math.max(0, Math.min(1, l.hp / l.hpMax)) : 1;
     if (rotulo.dataset.nome !== nome) { rotulo.dataset.nome = nome; rotulo.firstChild.textContent = nome; }
     rotulo.lastChild.firstChild.style.width = Math.round(vida * 100) + '%';

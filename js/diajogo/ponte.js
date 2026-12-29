@@ -1144,7 +1144,7 @@ TO.diaJogo.ponte = (function(){
     e.hidden = false;
     if(e._a !== a){
       e._a = a; e._n = -1;
-      e.children[0].textContent = a.tipo === 'soltar' ? _t('TE AGARRARAM!') : a.tipo === 'levantar' ? _t('VOCÊ CAIU!') : _t('PEGOU ELE!');
+      e.children[0].textContent = a.tipo === 'soltar' ? _t('TE AGARRARAM!') : a.tipo === 'levantar' ? _t('VOCÊ CAIU!') : a.tipo === 'pano' ? _t('PUXA O PANO!') : _t('PEGOU ELE!');
       const pad = $('djPad'), bb = document.querySelector('#djCmd .cmd-bater');
       /* (o pad existe no PC também: é o dedo se o Bater está no pad ou a tela é de toque) */
       const dedo = !!(bb && !bb.offsetParent) || !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -1153,6 +1153,8 @@ TO.diaJogo.ponte = (function(){
       e.style.bottom = Math.round(pr.bottom - topo + (dedo ? 14 : 70)) + 'px';
       e.children[1].textContent = a.tipo === 'soltar' ? (dedo ? _t('Toque sem parar pra se soltar') : _t('Aperte Q sem parar pra se soltar'))
         : a.tipo === 'levantar' ? (dedo ? _t('Toque sem parar pra levantar') : _t('Aperte Q sem parar pra levantar'))
+        : a.tipo === 'pano' ? (a.F.puxada && a.F.puxada.b === a.l ? (dedo ? _t('Toque sem parar pra não largar') : _t('Aperte Q sem parar pra não largar'))
+                                                                  : (dedo ? _t('Toque sem parar pra tomar') : _t('Aperte Q sem parar pra tomar')))
         : (dedo ? _t('Toque sem parar pra derrubar') : _t('Aperte Q sem parar pra derrubar'));
     }
     if(e._n !== a.feitos){
