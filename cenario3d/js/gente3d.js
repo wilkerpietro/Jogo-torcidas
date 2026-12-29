@@ -11,7 +11,7 @@
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
 
-export const POSES = { palma: 0, braco: 1, festa: 2, pula: 3, soco: 4, peito: 5, cruzado: 6, conversa: 7, celular: 8, sentado: 9, parado: 10 };
+export const POSES = { palma: 0, braco: 1, festa: 2, pula: 3, soco: 4, peito: 5, cruzado: 6, conversa: 7, celular: 8, sentado: 9, parado: 10, corre: 11 };
 let forma = null;
 function fazerForma() {
   if (forma) return forma; const P = [], N = [], J = [], I = [];
@@ -30,7 +30,7 @@ function fazerForma() {
 const VERT = `attribute vec3 jt; attribute vec4 iPose; attribute vec3 iCam; attribute vec3 iFx; attribute vec3 iCal; attribute vec3 iPele; attribute vec3 iCab; uniform float uT; uniform float uF; varying vec3 vTinta;
 mat2 gira(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 void posar(inout vec3 p, inout vec3 n){
-  float id = floor(iPose.x + .5), w = uT * iPose.z + iPose.y, s1 = sin(w), bt = abs(s1), L = jt.z, om = .12, co = .15, ab = .08, pulo = 0.0, tomba = .03 * sin(w * .5), inc = 0.0, senta = 0.0;
+  float id = floor(iPose.x + .5), w = uT * iPose.z + iPose.y, s1 = sin(w), bt = abs(s1), L = jt.z, om = .12, co = .15, ab = .08, pulo = 0.0, tomba = .03 * sin(w * .5), inc = 0.0, senta = 0.0, perna = 0.0, joelho = 0.0;
   if (id < .5) { om = 2.65; co = .35; ab = -.22 + .34 * bt; }
   else if (id < 1.5) { if (L > 0.0) { om = 2.5 + .4 * s1; co = .25; ab = .1; } else { om = .15; co = .3; } }
   else if (id < 2.5) { om = 2.85; co = .12; ab = .32 + .1 * s1; tomba = .13 * sin(w * .5); }
@@ -41,11 +41,14 @@ void posar(inout vec3 p, inout vec3 n){
   else if (id < 7.5) { if (L > 0.0) { om = .55 + .25 * sin(uT * 2.3 + iPose.y); co = 1.5 + .35 * sin(uT * 3.1 + iPose.y * 1.7); } else { om = .1; } }
   else if (id < 8.5) { if (L > 0.0) { om = .7; co = 1.75; ab = -.25; } else { om = .15; co = .4; } inc = .1; }
   else if (id < 9.5) { senta = 1.0; om = .55; co = .8; ab = -.12; inc = .1 + .04 * s1; }
+  /* (quem corre: a perna de um lado com o braço do outro, o joelho dobra quando a coxa volta) */
+  else if (id > 10.5) { float q = s1 * L; om = -.75 * q + .1; co = 1.35; ab = .05; inc = .16; pulo = .05 * abs(cos(w)); tomba = 0.0; perna = .8 * q; joelho = .35 + .75 * max(0.0, -cos(w) * L); }
   /* no gol, quem não está sentado nem de braço cruzado pula */
   if (id < 5.5) { pulo = max(pulo, uF * .22 * pow(bt, .8)); if (uF > .5 && jt.y > .5 && jt.y < 2.5) { om = mix(om, 2.75, uF); co = mix(co, .3, uF); } }
   float j = jt.y;
   if (j > .5 && j < 2.5) { if (j > 1.5) { p.xy = gira(co) * (p.xy - vec2(0.0, 1.11)) + vec2(0.0, 1.11); n.xy = gira(co) * n.xy; } vec3 o = vec3(0.0, 1.36, .2 * L); p -= o; p.zy = gira(-ab * L) * p.zy; n.zy = gira(-ab * L) * n.zy; p.xy = gira(om) * p.xy; n.xy = gira(om) * n.xy; p += o; }
   if (senta > .5) { if (j > 3.5) { p.xy += vec2(.36, 0.0); } else if (j > 2.5) { p.xy = gira(1.45) * (p.xy - vec2(0.0, .76)) + vec2(0.0, .5); n.xy = gira(1.45) * n.xy; } else p.y -= .3; }
+  if (id > 10.5 && j > 2.5) { if (j > 3.5) { p.xy = gira(-joelho) * (p.xy - vec2(0.0, .46)) + vec2(0.0, .46); n.xy = gira(-joelho) * n.xy; } p.xy = gira(perna) * (p.xy - vec2(0.0, .76)) + vec2(0.0, .76); n.xy = gira(perna) * n.xy; }
   if (j < 2.5) { p.xy = gira(-inc) * (p.xy - vec2(0.0, .8)) + vec2(0.0, .8); }
   p.zy = gira(tomba) * p.zy; p.y += pulo; p *= iPose.w;
   float t = jt.x; vTinta = t < .5 ? iCam : t < 1.5 ? iFx : t < 2.5 ? iCal : t < 3.5 ? iPele : t < 4.5 ? iCab : vec3(.12);
@@ -60,5 +63,7 @@ export function criarGente(n) {
     /* (`rumo`: pra onde olha, como nos bonecos: atan2(x, z); a frente da malha é +x) */
     por(i, d) { q.setFromAxisAngle(up, (d.rumo || 0) - Math.PI / 2); M.compose(v.set(d.x, d.y, d.z), q, e.setScalar(d.metro || 1)); o.setMatrixAt(i, M); A.iPose.setXYZW(i, POSES[d.pose] ?? 10, d.fase || 0, d.ritmo || 5, d.altura || 1); cor('iCam', i, d.camisa); cor('iFx', i, d.faixa || d.camisa); cor('iCal', i, d.calca); cor('iPele', i, d.pele); cor('iCab', i, d.cabelo); if (i >= o.count) o.count = i + 1; },
     pose(i, nome, ritmo, fase) { A.iPose.setX(i, POSES[nome] ?? 10); if (fase != null) A.iPose.setY(i, fase); if (ritmo) A.iPose.setZ(i, ritmo); A.iPose.needsUpdate = true; },
+    /* (quem anda: só o lugar e o rumo; `andou` manda pra placa de uma vez) */
+    mover(i, x, y, z, rumo, metro) { q.setFromAxisAngle(up, rumo - Math.PI / 2); M.compose(v.set(x, y, z), q, e.setScalar(metro)); o.setMatrixAt(i, M); }, andou() { o.instanceMatrix.needsUpdate = true; },
     pronto() { o.instanceMatrix.needsUpdate = true; for (const a of Object.values(A)) a.needsUpdate = true; }, quadro(t, forca) { uT.value = t; uF.value = forca; }, fim() { o.removeFromParent(); g.dispose(); m.dispose(); o.dispose(); } };
 }

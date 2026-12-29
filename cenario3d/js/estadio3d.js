@@ -18,6 +18,7 @@ import { pirotecniaDoJogo } from './pirotecnia3d.js?v=bfd091e750';
 import { criarFestas } from './festas_dentro3d.js?v=bfd091e750';
 import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=bfd091e750';
 import { criarGente } from './gente3d.js?v=bfd091e750';
+import { criarJogadores } from './jogadores3d.js?v=bfd091e750';
 import { PROC, deProcessador } from './briga3d.js?v=bfd091e750';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
@@ -259,7 +260,8 @@ function criarPalco(B) {
     const h = ((j && typeof j.horaIni === 'number' ? j.horaIni : 16 * 60) / 60) % 24; noite = Q.get('noite') === '1' || (Q.get('noite') !== '0' && (h >= 18.4 || h < 5.5));
     cena.background = new THREE.Color(noite ? '#05070c' : '#8fbbe2'); cena.fog = new THREE.Fog(noite ? '#05070c' : '#b9d2e6', 130 * esc, 420 * esc); hemi.color.set(noite ? '#aebbd0' : '#dbe6f2'); hemi.groundColor.set(noite ? '#2c3226' : '#6f6a58'); hemi.intensity = noite ? 1.15 : 1.5; sol.color.set(noite ? '#dfe8ff' : '#fff3df'); sol.intensity = noite ? 1.25 : 2.3;
   }
-  function limparJogo() { animo = null; vivosPanos = []; if (leves) leves.G.fim(); leves = null; if (publico) publico.fim(); if (piro) piro.fim(); if (festas) festas.fim(); festas = null; if (faixas) { faixas.removeFromParent(); faixas.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); } publico = piro = faixas = null; quem = null; }
+  let times = null;
+  function limparJogo() { animo = null; if (times) times.fim(); times = null; vivosPanos = []; if (leves) leves.G.fim(); leves = null; if (publico) publico.fim(); if (piro) piro.fim(); if (festas) festas.fim(); festas = null; if (faixas) { faixas.removeFromParent(); faixas.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); } publico = piro = faixas = null; quem = null; }
   /* de quem é o jogo: o setor da nossa torcida, o ponto do alambrado no meio dela e o rumo do campo */
   function preparar(j) {
     limparJogo(); quem = j; luz(j); const d = D(), meu = Object.entries(j.setores || {}).find(([, b]) => b && b.nossa), F = d.faixas[meu ? meu[0] : 'mandante1'], nossos = j.discos.filter(q => q.nossaTorcida || (meu && q.spawn === meu[0]));
@@ -274,7 +276,9 @@ function criarPalco(B) {
     /* a pirotecnia no pé da arquibancada: 1,3 m da parede; a fumaça sobe rente a ela e o vento leva pro lado */
     piro = pirotecniaDoJogo(cena, j, d, { M: esc, dentro: true, leve: PROC, luz: noite ? { ceu: '#59616c', sol: '#8b8780', acesa: 1 } : { ceu: '#97a3b1', sol: '#fff0d8', acesa: .5 }, lugar: (x, y, dir) => { const g = [0, -3, 3, -6, 6, -9, 9].map(q => [x - dir[1] * q * esc, y + dir[0] * q * esc, dir]), q = paredes(E, esc, g)[0]; return [q.x + dir[0] * 1.3 * esc, .05 * esc, q.y + dir[1] * 1.3 * esc]; } });
     if (j.festa && Object.values(j.festa.janelas || {}).some(Boolean) || (j.festa && j.festa.temPapel)) { festas = criarFestas({ E, esc, foco, F: j.festa, leve: PROC }); festasDe = t; cena.add(festas.g); if (FD) FD.sujo(); }
-    golVisto = (j.golPiro || {}).n || 0; festaAte = t + 16; corta = true; if (bonecos) bonecos.limpar();
+    /* os dois times (jogadores3d.js): entram antes do apito; a cena que volta com a bola rolando já os acha no lugar */
+    festasDe = t; const T2 = j.timesDoJogo; if (T2) try { const c = id => { const q = TO.mundo.time && TO.mundo.time(id); return q && q.cores; }; times = criarJogadores({ esc, centro: [W / 2, H / 2], campo: E.ficha.campo || {}, p: [foco.p.x, foco.p.y], dir: foco.dir, nosso: T2.somosCasa ? 0 : 1, cores: [c(T2.casa), c(T2.fora)], entrada: !!j.entrada }); cena.add(times.g); } catch (e) { console.warn('os times:', e); }
+    golVisto = (j.golPiro || {}).n || 0; festaAte = t + Math.max(8, (j.entrada && j.entrada.dura) || 0) + 6; corta = true; if (bonecos) bonecos.limpar();
   }
   /* JUNTO DA TORCIDA: por trás dela, olhando o campo, do ponto mais alto de onde nada tapa a vista; se o anel de cima fecha tudo, de frente e de lado, perto dela */
   const _rc = new THREE.Raycaster();
@@ -363,18 +367,21 @@ function criarPalco(B) {
     },
     desenhar(j) {
       if (aviso) { const falta = !E && !erro; aviso.hidden = !falta; }
-      if (!montado || !renderer) return; const h = performance.now(), dt = Math.min(.1, (h - ant) / 1000); ant = h; t += dt; ajustar(); if (!E || !j) { cena.background = cena.background || new THREE.Color('#8fbbe2'); renderer.render(cena, cam); return; }
+      if (!montado || !renderer) return; const h = performance.now(), dt = Math.min(.1, (h - ant) / 1000); t += Math.min(.3, (h - ant) / 1000); ant = h; ajustar(); if (!E || !j) { cena.background = cena.background || new THREE.Color('#8fbbe2'); renderer.render(cena, cam); return; }
       if (quem !== j) { j.piroPropria = true; if (!j._visto3d) j._visto3d = h; if (h - j._visto3d < 300) { renderer.render(cena, cam); return; } preparar(j); }
-      const g = j.golPiro; if (g && g.n !== golVisto) { golVisto = g.n; festaAte = t + (g.nosso ? 12 : 3); if (g.nosso && festas) festas.gol(); reagir(j, !!g.nosso); } if (animo && t > animo.ate) voltar();
+      const g = j.golPiro; if (g && g.n !== golVisto) { golVisto = g.n; festaAte = t + (g.nosso ? 12 : 3); if (g.nosso && festas) festas.gol(); if (times) times.gol(g.nosso === !!(j.timesDoJogo || {}).somosCasa ? 0 : 1); reagir(j, !!g.nosso); } if (animo && t > animo.ate) voltar();
       publico.quadro(t, t < festaAte ? .42 : .06); for (const m of faixas.children) { const v = m.dona.estado === 'exposta'; if (!m.dona.solta && m.visible !== v) { m.visible = v; if (FD) FD.sujo(); } if (m.img.versao !== m.versao) { m.versao = m.img.versao; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.needsUpdate = true; }); if (FD) FD.sujo(); } }
       if (PROC) B.cfg.tetoFiguras = modo === 'torcida' ? 6 : 16; vigiar(h); for (const p of vivosPanos) p.quadro(t - panosDe); camera(dt); /* (a cena dos bonecos desenha a festa da vista de cima quando o jogo tem uma: aqui dentro quem desenha é o festas_dentro3d.js, senão sai em dobro) */
+      if (times) times.quadro(t - festasDe, dt, j.entrada ? Math.max(0, j.entrada.dura - (t - festasDe)) : null, j.velDoJogo);
       if (leves) { leves.G.quadro(t, 0); if (t > leves.muda) { leves.muda = t + .35; const i = Math.floor(Math.random() * leves.L.length), d = leves.L[i]; if (d) { const z = ritmoDe(d); leves.G.pose(i, poseDe(d), z.ritmo, z.fase); } } }
       const fe = j.festa, todos = j.discos; j.festa = null; j.discos = deVerdade(j); try { bonecos.atualizar(j, dt); } catch (e) { if (!erro) console.error('estádio 3D, os bonecos:', e); erro = e; } j.festa = fe; j.discos = todos; if (piro) piro.quadro(); if (festas) festas.quadro(t - festasDe); if (FD) FD.desenhar(dt); else renderer.render(cena, cam);
     },
+    /* (há quantos segundos a entrada está na tela; null enquanto o estádio não abriu: main.js, `andarEntrada`) */
+    entrada() { return montado && E && quem && quem === J() ? t - festasDe : null; },
     vetorDoTeclado() { return null; }, deltaDaTela(x, y) { return { x, y }; }, pontoDaTela() { return null; },
     trocarCamera() { const L = R.MODOS.map(m => m.nome); modo = L[(L.indexOf(modo) + 1) % L.length]; giro = sobe = 0; perto = 1; corta = true; if (FD) { nivel = 0; FD.volta(); } return modo; },
     limparDeCima() { if (!montado) return; montado = false; cv.removeEventListener('pointerdown', descer); cv.removeEventListener('wheel', rodar); removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar); limparJogo(); if (bonecos) bonecos.limpar(); tela.hidden = true; if (aviso) aviso.remove(); },
-    get _dbg() { return { porNivel(n) { nivel = n; if (FD) { FD.volta(); for (let i = 0; i < n; i++) FD.piorar(); } }, get nivel() { return nivel; }, FD, festas, tempoDaFesta: t - festasDe, refaz() { quem = null; }, cena, cam, renderer, E, publico, piro, faixas, foco, pronto, erro, get modo() { return modo; }, por(m) { modo = m; giro = sobe = 0; perto = 1; corta = true; }, girar(a, b, c) { giro = a; sobe = b; perto = c || 1; } }; },
+    get _dbg() { return { porNivel(n) { nivel = n; if (FD) { FD.volta(); for (let i = 0; i < n; i++) FD.piorar(); } }, get nivel() { return nivel; }, FD, festas, tempoDaFesta: t - festasDe, refaz() { quem = null; }, cena, cam, renderer, E, publico, piro, faixas, foco, times, pronto, erro, get modo() { return modo; }, por(m) { modo = m; giro = sobe = 0; perto = 1; corta = true; }, girar(a, b, c) { giro = a; sobe = b; perto = c || 1; } }; },
   };
   return R;
 }

@@ -5464,6 +5464,9 @@ TO.i18n.registrar({
   'solte pra jogar':       {es:'suelta para tirar',               en:'release to throw'},
   'clique · E joga · Esc cancela': {es:'clic · E tira · Esc cancela', en:'click · E throws · Esc cancels'},
   'Quadrado':           {es:'Cuadrado',           en:'Square'},
+  'Pular a entrada':    {es:'Saltar la entrada',  en:'Skip the entrance'},
+  'A bola rola agora':  {es:'La pelota rueda ya', en:'Kick off now'},
+  'JÁ JÁ':              {es:'YA VA',              en:'SOON'},
 
   /* ---------- HUD: a fita da PM e o placar ---------- */
   'PM EM CIMA':         {es:'POLICÍA ENCIMA',     en:'POLICE ON US'},
@@ -56373,6 +56376,30 @@ TO.diaJogo.festas = (function(){
     return id && m[id] ? imagem(`img/escudos/clube-${id}.png`) : null;
   }
 
+  /* O ROTEIRO DA ENTRADA (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): cada festa no seu tempo, uma depois da
+     outra, pra nenhuma tapar a outra — o mosaico, o bandeirão, e no fim a fumaça e os fogos. Em segundos do relógio da festa; `dura` é quando
+     a bola pode rolar (main.js espera). Trapos e papel não têm fila: os trapos ficam o jogo inteiro, o papel chove na entrada */
+  function roteiro(lista){
+    const tem = id => (lista || []).includes(id), J = {trapos: tem('trapos') ? [0, Infinity] : null, mosaico:null, mosaico3d:null, bandeirao:null};
+    let t = 0.8;
+    /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
+       mosaico 3D os membros sempre vão ter mosaico de papel na mão,
+       com papel picado durante a festa também"). É só a cena: o
+       bônus no placar continua sendo o do que foi comprado. */
+    if(tem('mosaico') || tem('mosaico3d')){ J.mosaico = [1, 7.6]; t = 7.8; }
+    if(tem('mosaico3d')){ J.mosaico3d = [0.5, 8.4]; t = 8.6; }
+    if(tem('bandeirao')){ J.bandeirao = [t, t + 7.2]; t += 7.4; }
+    const fumaca = tem('fumaca') ? t : null, fogos = tem('fogos') ? t + 0.4 : null;
+    const dura = fogos != null ? fogos + 10.6 : fumaca != null ? fumaca + 8 : t > 1 ? t + 0.3 : tem('papel') || tem('trapos') ? 6 : 0;
+    return {janelas:J, fumaca, fogos, dura};
+  }
+  /* pulou a entrada: o que está no alto desce, e o que faltava não sobe mais (`t`: o relógio da festa em quem desenha) */
+  function pular(J, t){
+    const F = J && J.festa; if(!F) return;
+    for(const k of ['mosaico', 'mosaico3d', 'bandeirao']){ const q = F.janelas[k]; if(q){ if(q[0] > t) q[0] = q[1] = -9; else q[1] = Math.min(q[1], t + 1); } }
+    F.pulou = true;
+  }
+
   /* ---------- o estado da festa, pendurado no J da cena ---------- */
   function iniciar(J, opc){
     if(!J) return null;
@@ -56385,11 +56412,13 @@ TO.diaJogo.festas = (function(){
     const tem = id => lista.includes(id);
     /* o roteiro: mosaico e mosaico 3D juntos na entrada (é assim nas
        fotos do dono — o 3D em pé e o listrado embaixo), o bandeirão
-       depois, papel na entrada e a cada gol, trapos o jogo inteiro */
+       depois, papel na entrada e a cada gol, trapos o jogo inteiro.
+       `depois`: a cena que volta com a bola rolando (acabou a briga) não
+       repete a entrada; ficam os trapos e o papel do gol */
+    const R = roteiro(lista); if(opc.depois){ R.janelas.mosaico = R.janelas.mosaico3d = R.janelas.bandeirao = null; R.fumaca = R.fogos = null; }
     /* O RELÓGIO É DA FESTA, em tempo real: o `J.t` da cena anda no
        passo da simulação, que trava o dt e para com o jogo pausado —
        a festa da arquibancada não espera a máquina */
-    const fimMosaico = tem('mosaico') || tem('mosaico3d') ? 10 : 0;
     const F = {
       relogio:0, ultimo:null, lista, paleta, torcida:o, clubeId:opc.clubeId || o.clubeId,
       nome: String(o.nome || '').toUpperCase(), sigla: TO.mundo.siglaTorcida ? TO.mundo.siglaTorcida(o) : '',
@@ -56401,23 +56430,14 @@ TO.diaJogo.festas = (function(){
       modoMosaico: ['escudo', 'cores', 'frase'][opc.semente != null ? Math.abs(opc.semente) % 3 : Math.floor(Math.random() * 3)],
       qualFrase: opc.semente != null ? Math.floor(Math.abs(opc.semente) / 6) : Math.floor(Math.random() * 12),
       oriListras: (opc.semente != null ? Math.floor(Math.abs(opc.semente) / 2) % 2 : (Math.random() < .5 ? 0 : 1)) === 0 ? 'vertical' : 'horizontal',
-      janelas:{
-        trapos:    tem('trapos')    ? [0, Infinity] : null,
-        /* O 3D VEM COM O PAPEL NA MÃO E A CHUVA (dono, 11/10/2026: "no
-           mosaico 3D os membros sempre vão ter mosaico de papel na mão,
-           com papel picado durante a festa também"). É só a cena: o
-           bônus no placar continua sendo o do que foi comprado. */
-        mosaico:   tem('mosaico') || tem('mosaico3d') ? [1, 10] : null,
-        mosaico3d: tem('mosaico3d') ? [0.5, 11.5] : null,
-        bandeirao: tem('bandeirao') ? [fimMosaico ? fimMosaico + 0.8 : 1, (fimMosaico ? fimMosaico + 0.8 : 1) + 9] : null
-      },
+      janelas:R.janelas, roteiro:R, depois:!!opc.depois,
       papel: []
     };
     J.festa = F;
     F.temPapel = tem('papel') || tem('mosaico3d');
-    if(F.temPapel) chuva(J, 0.2);
+    if(F.temPapel && !opc.depois) chuva(J, 0.2);
     /* no 3D, uma segunda chuva quando a arte termina de subir */
-    if(tem('mosaico3d')) chuva(J, 4.2);
+    if(tem('mosaico3d') && !opc.depois) chuva(J, 4.2);
     /* a bandeira da torcida, pro bandeirão (canvas pronto do patrimônio) */
     if(tem('bandeirao') && TO.patrimonio && TO.patrimonio.imagemDaFaixaObj)
       F.bandeira = TO.patrimonio.imagemDaFaixaObj(o, 'bandeira');
@@ -57914,7 +57934,7 @@ TO.diaJogo.festas = (function(){
     papel3(F, S, t, passo);
   }
 
-  return {iniciar, gol, desenhar, emCena, atualizar3d,
+  return {iniciar, gol, roteiro, pular, desenhar, emCena, atualizar3d,
           /* pra quem testa o traçado */ _linhasDosTrapos: linhasDosTrapos, _setor: setor};
 })();
 
@@ -68557,9 +68577,32 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   }
   function alternarPausaPartida(m){
     const d = m && m.dados;
-    if(!d || !d.iniciada || m.respondido) return;
+    if(!d || !d.iniciada || m.respondido || d.entrada) return;
     pontoDeControle(d);
     d.pausada = !d.pausada;
+  }
+  /* A ENTRADA DOS TIMES (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): a partida nasce pausada em 0', os times
+     entram, a torcida faz a festa que comprou (o roteiro: festas_cena.js) e só então a bola rola. O 1×, 2× e 4× não encurtam a festa.
+     O relógio é o de quem desenha: com o estádio ainda abrindo ele não anda, e ninguém perde o mosaico. Sem cena na tela, ou se ela
+     travar, a bola rola assim mesmo. Só a cena espera: o placar, a moral e o dinheiro já saíram da conta de sempre */
+  const ENTRADA_CURTA = 6;      // sem festa nenhuma: os times entram e saúdam
+  const duraDaEntrada = (d, em3d) => { const F = TO.diaJogo.festas, r = F && F.roteiro ? F.roteiro(d.festas || []) : null; return Math.max(em3d ? ENTRADA_CURTA : 0, r ? r.dura : 0); };
+  function encerrarEntrada(d, pulou){
+    if(!d || !d.entrada) return;
+    const J = TO.diaJogo.J, seg = segundosDaEntrada(d);
+    if(pulou && J && J.assistir && TO.diaJogo.festas.pular) TO.diaJogo.festas.pular(J, seg || 0);
+    d.entrada = null; d.pausada = false; d.t0 = Date.now();
+    if(J) J.entrada = null;
+  }
+  function segundosDaEntrada(d){
+    const P = TO.diaJogo.ponte, R = palcoEmbutido && P && P.tres && P.renderizador;
+    if(R && R.entrada) return R.entrada();
+    const F = TO.diaJogo.J && TO.diaJogo.J.festa;
+    return palcoEmbutido && F ? F.relogio || 0 : (Date.now() - d.entrada.de) / 1000;
+  }
+  function andarEntrada(d){
+    const P = TO.diaJogo.ponte, em3d = !!(palcoEmbutido && P && P.tres && P.renderizador && P.renderizador.entrada), parede = (Date.now() - d.entrada.de) / 1000, s = segundosDaEntrada(d);
+    if((!palcoEmbutido && parede > 1.5) || (s == null && parede > 25) || parede > 90 || (s != null && s >= duraDaEntrada(d, em3d))) encerrarEntrada(d);
   }
   function alternarVelPartida(m){
     const d = m && m.dados;
@@ -68583,7 +68626,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
   }
   function invadirNoEstadio(via){
     const e = E(), m = e && partidaAoVivo(e), d = m && m.dados;
-    if(!d || document.body.classList.contains('em-cena')) return false;
+    if(!d || d.entrada || document.body.classList.contains('em-cena')) return false;
     if(!d.clima) d.clima = {nivel:0, min:0};
     if(d.clima.aberto || d.clima.brigou) return false;
     d.clima.aberto = true;
@@ -68719,7 +68762,10 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       if((d.festas || []).length && TO.diaJogo.festas)
         TO.diaJogo.festas.iniciar(TO.diaJogo.J, {festas:d.festas,
           torcida:TO.mundo.torcida(e.torcida.id) || e.torcida, clubeId:e.torcida.clubeId,
-          semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+          depois:!d.entrada, semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+      /* os times em campo (jogadores3d.js), e se esta cena ainda é a da entrada */
+      const P3 = TO.diaJogo.ponte, J3 = TO.diaJogo.J;
+      if(J3){ J3.timesDoJogo = {casa:d.casaId, fora:d.foraId, somosCasa:!!d.somosCasa}; J3.velDoJogo = d.vel; J3.entrada = d.entrada ? {dura:duraDaEntrada(d, !!(P3.tres && P3.renderizador && P3.renderizador.entrada))} : null; }
     }catch(err){ console.warn('arquibancada: ' + (err && err.message)); pararArquibancada(); return false; }
     return true;
   }
@@ -68802,6 +68848,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       title:_t('Pausar/seguir (espaço)')});
     const btVel = el('button',{class:'partida-bt partida-vel',
       title:_t('Velocidade da partida')});
+    const btPular = el('button',{class:'tv-pular', texto:_t('Pular a entrada'), title:_t('A bola rola agora')});
+    btPular.onclick = ()=>{ encerrarEntrada(d, true); pintarBotoes(); };
     const trilho = el('div',{class:'partida-trilho'});
     const fill = el('i',{class:'partida-fill'});
     const meio = el('b',{class:'partida-meio'});
@@ -68834,7 +68882,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       caixa.classList.add('est-vivo');
       cenaEl = el('div',{class:'est-cena'});
       tv = placarDeTV(d);
-      tv.pe.append(btPausa, btVel);
+      tv.pe.append(btPausa, btVel, btPular);
       cenaEl.appendChild(tv.el);
       const pe = el('div',{class:'est-pe'});
       const lt = el('div',{class:'est-tensao'});
@@ -68910,6 +68958,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const pintarBotoes = ()=>{
       btPausa.textContent = d.pausada ? '▶' : '❚❚';
       btVel.textContent = `${d.vel||4}×`;
+      btPausa.hidden = btVel.hidden = !!d.entrada; btPular.hidden = !d.entrada;
+      if(TO.diaJogo.J && TO.diaJogo.J.timesDoJogo) TO.diaJogo.J.velDoJogo = d.vel;
     };
     btPausa.onclick = ()=>{ alternarPausaPartida(m); pintarBotoes(); };
     btVel.onclick   = ()=>{ alternarVelPartida(m);   pintarBotoes(); };
@@ -68925,6 +68975,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
 
     const tm = setInterval(()=>{
       if(!caixa.isConnected){ clearInterval(tm); return; }
+      if(d.entrada) andarEntrada(d);
       const min = minutoDaPartida(d);
       /* OS PÊNALTIS SÃO PARTE DO JOGO (régua do dono, 21/08/2026):
          empatou no mata-mata, a disputa sai aqui mesmo, cobrança a
@@ -68937,7 +68988,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       pintarBotoes();       /* o espaço muda o estado por fora do botão */
       fill.style.width = (min/90*100)+'%';
       rotMin.textContent = `${min}'`;
-      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : `${min}'`, min >= 90 && !naSerie);
+      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : d.entrada ? _t('JÁ JÁ') : `${min}'`, min >= 90 && !naSerie);
       /* revela os gols que a barra já alcançou */
       const vistos = (d.gols||[]).filter(g=>g.min <= min);
       /* conta só as linhas de gol: as da tensão moram na mesma lista */
@@ -70071,7 +70122,8 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     const D3 = TO.jogo3d && TO.jogo3d.dia;
     if(m.dados.minAcum === undefined){
       m.dados.minAcum = 0; m.dados.t0 = Date.now();
-      m.dados.vel = m.dados.vel || 4; m.dados.pausada = false;
+      m.dados.vel = m.dados.vel || 4; m.dados.pausada = true;
+      m.dados.entrada = {de:Date.now()};      // (os times entram e a torcida faz a festa antes do apito: `andarEntrada`)
     }
     /* SEM A CIDADE DO JOGO O PLACAR DE TV ANDA SOZINHO (o dono, 29/09/2026,
        sobre os pênaltis que não se viam): o jogo de campo neutro, o de fora do
@@ -70095,7 +70147,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     }, {estadio:true});
     caixa.classList.add('itn-partida-caixa');
     vaga.appendChild(caixa);
-    if(!montarArquibancada(m, caixa._cena)) caixa._cena.classList.add('sem-cena');
+    if(!montarArquibancada(m, caixa._cena)){ caixa._cena.classList.add('sem-cena'); encerrarEntrada(m.dados); }
     /* O AVISO DA TRAVA SAIU (dono, 12/09/2026): "os arredores só abrem
        no apito final" dizia o óbvio — a linha do itinerário já está
        parada e o placar está rodando na frente do jogador. */
