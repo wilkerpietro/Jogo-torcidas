@@ -32,13 +32,15 @@ export const SUPERFICIES = {
   sujeira_leve: { alfa: 'respingo', op: 0.5 }, sujeira_media: { alfa: 'respingo', op: 0.85 }, sujeira_forte: { alfa: 'respingo', op: 1 }, escorrido_leve: { alfa: 'escorrido', op: 0.4 }, escorrido_media: { alfa: 'escorrido', op: 0.7 }, escorrido_forte: { alfa: 'escorrido', op: 1 },
   vidro: { asp: 0.06, met: 0.55 }, vidro_claro: { asp: 0.05, met: 0.2, transp: 0.35 }, vidro_espelho: { asp: 0.03, met: 0.95 }, vidro_fosco: { asp: 0.55, met: 0 }, vidro_canelado: { rel: 'enrolar', m: 0.4, asp: 0.35, f: 1.5 } };
 const feitos = new Map(), imagens = new Map();
+/* (quem desenha sem relevo nem baixa a foto dele: o computador sem placa) */
+let relevo = true; export const semRelevo = () => { relevo = false; };
 function imagem(arq, srgb) { const k = arq + (srgb ? 's' : ''); if (imagens.has(k)) return imagens.get(k); let ok, no; cargas.push(new Promise((a, b) => { ok = a; no = b; }));
   const t = new THREE.TextureLoader().load(base + arq, ok, undefined, () => { console.error('textura: ' + base + arq); ok(); }); void no; t.wrapS = THREE.RepeatWrapping; t.wrapT = /\.(png|webp)$/.test(arq) ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; imagens.set(k, t); return t; }
 export function material(nome) { if (feitos.has(nome)) return feitos.get(nome); const s = SUPERFICIES[nome] || { asp: 0.95 };
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: s.asp != null ? s.asp : 0.95, metalness: s.met || 0 }); m.name = nome;
   const usa = (arq, srgb) => { const t = imagem(arq, srgb).clone(); t.repeat.set(1 / (Array.isArray(s.m) ? s.m[0] : s.m), 1 / (Array.isArray(s.m) ? s.m[1] : s.m)); return t; };
   if (s.tex || s.cor) { m.map = usa((s.cor || s.tex) + '_cor.jpg', true); m.color.setRGB(2, 2, 2); }
-  if (s.tex || s.rel) { m.normalMap = usa((s.rel || s.tex) + '_rel.jpg', false); const f = s.f != null ? s.f : 1; m.normalScale.set(f, f); }
+  if (relevo && (s.tex || s.rel)) { m.normalMap = usa((s.rel || s.tex) + '_rel.jpg', false); const f = s.f != null ? s.f : 1; m.normalScale.set(f, f); }
   if (s.alfa) { m.map = imagem(s.alfa + '.png', true); m.transparent = true; m.opacity = s.op; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.userData.semSombra = true; }
   /* (a tinta e as tampas do chão: a transparência da textura; a tinta se repete, a tampa não) */
   if (s.recorte) { const t = imagem(s.recorte + '.webp', true); if (s.m) { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(1 / s.m, 1 / s.m); m.map = c; } else m.map = t; m.color.setRGB(2, 2, 2); m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; }

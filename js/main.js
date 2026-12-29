@@ -2871,7 +2871,9 @@
                                   n:it.escolta.n} : null};
 
     /* o estádio em 3D já vai sendo montado, enquanto o dia passa: a partida abre sem espera (estadio3d.js) */
-    try{ const E3 = TO.jogo3d && TO.jogo3d.estadio3d; if(E3 && E3.adiantar) E3.adiantar(cenaDoEstadio(e, msg && msg.dados)); }catch(_){}
+    /* (e antes dele a chegada, que vem primeiro no dia; só no computador sem placa: briga3d.js, `adiantarCena`) */
+    try{ const J3 = TO.jogo3d, E3 = J3 && J3.estadio3d, id = cenaDoEstadio(e, msg && msg.dados), rua = J3 && J3.adiantarChegada && J3.adiantarChegada(id),
+           dentro = () => { if(E3 && E3.adiantar) E3.adiantar(id); }; if(rua) rua.then(dentro, dentro); else dentro(); }catch(_){}
     /* A LINHA MORA NA MENSAGEM (correção do dono, 20/08/2026): a tela
        cheia saiu. O nó é montado UMA vez e guardado em `ITN.raiz`; o
        cartão do feed só o adota a cada repintura, então o estado, os

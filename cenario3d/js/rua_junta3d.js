@@ -138,6 +138,13 @@ export function corBarata() {
   C.colorspace_pars_fragment = b; return a !== b;
 }
 
+/* os programas da rua compilados antes de ela chegar: o navegador compila ao lado enquanto a página monta a cena, e o primeiro quadro não espera. Ficam vivos com o renderizador */
+export function aquecerRua(R, cena, cam, sol) {
+  const g = new THREE.BufferGeometry(), grupo = new THREE.Group(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true));
+  for (const d of [{}, { FOTO: 1 }, { FOTO: 1, RECORTE: '0.420' }]) grupo.add(new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines: sol.castShadow ? { ...d, SOMBRA: 1 } : d, side: THREE.DoubleSide })));
+  R.compile(grupo, cam, cena); return grupo;
+}
+
 /* as fotos numa textura em camadas, todas do mesmo tamanho. Vai direto pra memória da placa, sem passar por lista de números: são até 100 MB */
 async function empilhar(R, fotos, W, H) {
   const imgs = await Promise.all(fotos.map(async t => { let i = t.image; if (i.data) i = new ImageData(new Uint8ClampedArray(i.data), i.width, i.height); return i.width === W && i.height === H && !t.flipY && !(i instanceof ImageData) ? i : createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: t.flipY ? 'flipY' : 'none' }); }));

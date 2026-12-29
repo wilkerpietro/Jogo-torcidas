@@ -13,7 +13,7 @@ import { coresDaCasa, pintar, ler } from './cores.mjs';
 import { abrirVaos, desenharJanelas, janelasInventadas } from './janelas.mjs';
 import { desenharVerde, verdeInventado } from './verde.mjs';
 import { desenharAcabamento, acabamentoInventado } from './acabamento.mjs';
-import { usarMateriais, material, prontas } from './materiais.mjs';
+import { usarMateriais, material, prontas, semRelevo } from './materiais.mjs';
 import { sorteador } from './nucleo.mjs';
 
 export const PARTES = [1, 2, 3, 4, 5, 6, 7];
@@ -24,6 +24,6 @@ export function casa(B, spec, ctx, partes = PARTES) { const tem = new Set(partes
   if (vaos) { const f = desenharJanelas(B, pl, spec, vaos, c, R); if (f.length && typeof console !== 'undefined' && spec.aviso !== false) (pl.avisos = pl.avisos || []).push(...f.map(o => 'sem parede: ' + JSON.stringify(o.j, (k, v) => v && typeof v === 'object' && k && !Array.isArray(v) ? undefined : v).slice(0, 90))); } if (tem.has(4)) desenharVerde(B, pl, spec.verde ? spec : Object.assign({}, spec, { verde: verdeInventado(spec, R) || [] }), R); if (tem.has(5)) desenharAcabamento(B, pl, spec.acabamento ? spec : Object.assign({}, spec, { acabamento: acabamentoInventado(spec, sorteador(m[0], m[1], 7)) }), R); void ctx; return pl; }
 /* o desvio da foto e as linhas do muro, do quadro da ficha pra planta da casa (x da ponta esquerda da frente, y pro fundo) */
 function naPlanta(spec, pl) { const q = pl.qr || pl.q0 || pl.q, o = pl.o || [0, 0]; /* (a casa girada — `giro` — gira sozinha: o muro, o portão e o jardim ficam na planta, `qs`) */ pl.qs = quadro(q.uv(o[0], -o[1]), q.uv(o[0] + 1, -o[1])); if (spec.desvio && !spec.desvio_planta) spec.desvio_planta = [spec.desvio[0] * q.tx + spec.desvio[1] * q.ty, -(spec.desvio[0] * q.ox + spec.desvio[1] * q.oy)]; if (spec.linha_uv && !spec.linha) spec.linha = spec.linha_uv.map(l => l.map(p => { const [x, d] = q.local(p[0], p[1]); return [x, -d]; })); }
-export { prontas };
+export { prontas, semRelevo };
 export function malhaDasCasas(B) { const G = B.grupo(material); G.name = 'casas'; return G; }
 export { Malha };
