@@ -60,6 +60,7 @@ import { vizinhanca, horizonte } from './horizonte3d.js?v=f505be3657';
 import { CENAS } from '../dados/cenas_blender.js?v=f505be3657';
 import { ehSalao, cenarioDoSalao } from './salao3d.js?v=f505be3657';
 import { criarEsticador } from './esticador3d.js?v=f505be3657';
+import { juntarRua, corBarata } from './rua3d.js?v=f505be3657';
 import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=f505be3657';
 
 const M = 13;                         // px do tabuleiro por metro
@@ -1233,7 +1234,9 @@ void main() {
       cenaFeita = D;
       pedirCenario(D.blender);
       const meu = pedido; pedido = null;
-      meu.p.then(c => {
+      /* (a chegada, sem placa: a rua inteira em poucas ordens de desenho; `?rua=solta` deixa como era, pra comparar) */
+      meu.p.then(async c => {
+        if (PROC && F.arredores && renderer && PARAM.get('rua') !== 'solta' && !c.rua) try { await juntarRua(c, { R: renderer, sol, M, LUZ }); } catch (e) { console.error('briga 3D, a rua junta:', e); }
         if (cenaFeita !== D) { c.liberar(); return; }
         cenario = c; cena.add(c.grupo);
         const cores = c.temTinta && corDoDono(J()); if (cores) c.pintar(cores[0], cores[1]);
@@ -1291,6 +1294,7 @@ void main() {
     LUZ.solCor.value.copy(sol.color).multiplyScalar(sol.intensity); LUZ.solRumo.value.copy(rumoSol); LUZ.posteCor.value.set('#ffb46a').multiplyScalar(2.4 / Math.PI); LUZ.deNoite.value = noite ? 1 : 0;
     sombraEm = null; if (PROC && cenario && cenario.blender) { cenario.grupo.updateMatrixWorld(true); assarLuz(cenario.grupo); }
     if (cenario && cenario.acesas) for (const m of cenario.acesas) m.emissiveIntensity = noite ? 1.6 : 0;
+    if (cenario && cenario.rua) cenario.rua.levaCeu(cena);
     for (const b of brilhos) b.visible = noite;
     fundoLonge.clima(cena.fog.color, noite); fundoLonge.grupo.visible = !!(cenario && cenario.volta);
     /* (o bairro repetido são até um milhão de triângulos: sai junto com a sombra quando o aparelho não anda) */
@@ -1751,6 +1755,7 @@ na tela") */
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           if (PROC) esticador = criarEsticador(renderer);
           if (VISUAL_NOVO) {
+            if (PROC && PARAM.get('rua') !== 'solta') corBarata();
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
             new THREE.TextureLoader().load('img/ceu_dia.jpg?v=f505be3657', t => {
