@@ -196,7 +196,7 @@ TO.diaJogo.combate = (function(){
       this.caiuRumo=this.caiuEm=this.hesita=this._praRua=this._voltaPraTras=this.cacaFaixa=this._voltaMelhor=this._semVolta=this._volta=this.tocaia=undefined;
       this.turma=this._lat=this.arranca=this._segue=this.sangue=this._fugaDe=this._furaPM=this._entraDe=this._alvoFaixa=this.vagoAte=this._recuoLugar=undefined;
       this._fugaChave=this._vad=this.ergueAte=this.senteAte=this.vibraAte=this.cacaPeca=this._b3=this._propria=this._op=this._pano3=this._agitadoAte=undefined;
-      this._est=this._pecas=this._mini=this._album=undefined;
+      this._est=this._pecas=this._mini=this._album=this._ensaio=undefined;
     }
     get vivo(){return !this.caido && !this.preso && !this.entrou && !this.sumiu;}
   }

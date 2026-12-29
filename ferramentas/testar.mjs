@@ -441,6 +441,11 @@ teste('brigas', 'a multidão sem placa de vídeo sai do álbum de poses', 25, as
     for (const t0 = performance.now(); performance.now() - t0 < 14000 && melhor < 40;) { await new Promise(k => setTimeout(k, 200)); melhor = Math.max(melhor, d.bonecos.conta.album);
       const c = d.bonecos.conta, fora = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length; if (c.vistos + c.cortados < fora - 2) { o.push(`${fora} de pé e ${c.vistos + c.cortados} contados`); break; } }
     if (melhor < 40) o.push('só ' + melhor + ' saíram do álbum');
+    /* (os PMs também, com o cassetete na malha; e cada um no álbum continua com o anel) */
+    for (const t0 = performance.now(); performance.now() - t0 < 12000;) { await new Promise(k => setTimeout(k, 200)); const f = d.bonecos._dbg.folhas.get('corpo|pm'); if (f && f.linhas.size) break; }
+    const pm = (J.policiais || []).length, X = d.bonecos._dbg, fp = X.folhas.get('corpo|pm'); /* (só cobra se algum esteve longe o bastante e na tela) */ if (pm && !(fp && fp.linhas.size) && J.policiais.some(p => p._album)) o.push('nenhum PM entrou no álbum'); if (fp && !fp.doObjeto.length) o.push('o PM do álbum está sem o cassetete');
+    const an = {}; d.cena.traverse(m => { if (/^bonecos-aneis/.test(m.name)) an[m.name] = m.count; }); const dePe = J.discos.filter(q => q.vivo && !q.preso && !q.entrou && !q.sumiu).length; if (d.bonecos.conta.cortados < 5 && Math.abs((an['bonecos-aneis'] || 0) - dePe) > 4) o.push(`${dePe} de pé e ${an['bonecos-aneis']} anéis`);
+    for (const f of X.folhas.values()) if (f && !(f.lotes[1].idx.count < f.lotes[0].idx.count * 0.7)) o.push('a malha leve de ' + f.kc + ' não é mais leve');
     const F = [...d.bonecos._dbg.folhas.values()].filter(Boolean); if (F.some(f => f.dados.some(v => !Number.isFinite(v)))) o.push('pose com número inválido'); const gl = d.renderer.getContext(); if (gl.getError()) o.push('erro da placa ao desenhar o álbum');
     for (const f of F) { let alto = 0; for (let i = 1; i < f.n * 4 * f.linhas.size; i += 4) alto = Math.max(alto, f.dados[i]); if (alto < 25 || alto > 60) o.push('pose com altura estranha: ' + alto.toFixed(1)); }
     return o; });
