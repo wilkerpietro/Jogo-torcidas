@@ -19,7 +19,7 @@ import * as Pecas from '../../cenario3d/js/pecas3d.js';
 /* (a borda fechada com cavaletes e grades: borda.mjs) */
 async function porBorda(grupo, prep) { const l = pecasDaBorda(prep); if (!l.length) return; Pecas.usar(THREE); await Pecas.carregar(PECAS_DA_BORDA, true); grupo.add(Pecas.espalhar(l)); }
 import { bocaDaTrincheira } from './casas/chao.mjs';
-import { noTerreno } from './chegada.mjs';
+import { noTerreno, montarChegada } from './chegada.mjs';
 import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
 import { prontas as texturasDasCasas } from './casas/casa.mjs';
 import { daCena, casasNaCena, chaoNaCena, vistaNaCena } from './casas/quadro.mjs';
@@ -287,12 +287,10 @@ window.exportar3d = async function (id, parte, fatia, fatias) {
 /* A CENA LEVE PRO PALCO 3D (dono, 28/12/2026: "as cenas de arredores e dentro do estádio vão ocorrer em 3d"): a mesma cena da foto de cima, montada, pro
    leve3d.mjs juntar as malhas e tirar o que ninguém vê da rua (publicar3d.js) */
 window.montar3d = async function (id) {
-  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha); const prep = preparar(ficha);
-  const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
-    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
-  /* (os portões daqui são os pórticos do leve3d.mjs) */
-  const dados = window.dadosArredores(id, 13), ar = ficha.arredores, portoes = ar.portoes; ar.portoes = []; const fora = construirArredores(THREE, ficha, prep); ar.portoes = portoes; fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas(); scene.updateMatrixWorld(true);
-  return { THREE, scene, fora: fora.grupo, renderer, dados, itens: (ficha.arredores.chao && ficha.arredores.chao.itens) || [] };
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
+  /* (a mesma montagem do jogo, chegada.mjs: com as barracas e sem os portões, que são os pórticos do leve3d.mjs) */
+  const M = await montarChegada(THREE, id), scene = new THREE.Scene(); scene.add(M.estadio, M.fora); scene.updateMatrixWorld(true);
+  return { THREE, scene, fora: M.fora, renderer, dados: window.dadosArredores(id, 13), itens: M.postes.map(([u, v]) => ({ t: 'poste', u, v })) };
 };
 /* OS ARREDORES EM 3D, FEITOS NO BLENDER (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos desenvolvido pra
    aprimorar eles e transformar em cena 3d"): tudo o que o gerador sabe da cena de fora — as ruas, os lotes das casas, os

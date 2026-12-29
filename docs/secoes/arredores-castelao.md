@@ -14,7 +14,7 @@
 - **No motor**: a `trincheira` no `.chao.json` (o chão se abre, com paredes, rampa e canteiro no fundo; só se anda na rua que passa por cima, `ponte: true`) e `so_medidas`.
 - **O chão**: as pistas, os canteiros, as calçadas de bloquete vermelho, as faixas e os postes, do satélite de 7 cm. A fonte está em `arredores/fontes/estadio-castelao/`.
 
-**Estimado, até as fotos da rua**: as cores e as alturas dos prédios, os muros, os postes e a fachada do ginásio. As casas ainda não têm janela nem porta.
+**Ainda estimado**: a fachada do anexo do CFO.
 
 **Pra sessão dos estádios**: o concreto liso do quarteirão e a calçada do lado do estádio são provisórios, só pra fechar a rua. Faltam nele o gradil, as escadas, as covas e o campinho.
 
@@ -27,4 +27,18 @@ terceiro bonde do clássico nasciam fora do contorno; a chegada da Regina de Fá
 - Um alerta com o Ceará em casa: o assento da Aliança não bate com o setor dela na cena de dentro (78° contra 159°). É da cena de dentro, da sessão dos estádios.
 - Os clássicos foram conferidos só pelo caminho: o teste não deixa escolher o adversário.
 - `cruza.py` sem casa dentro de casa. `conferir.mjs` ainda avisa de quatro paredes sobre a calçada (2003, 2011, 2013 e 2014): ficam pra acertar com as fotos.
-- **Falta**: a fachada de cada casa pelas fotos da rua, e as duas rodadas de foto × jogo.
+
+**As fotos da rua (29/12/2026).** 81 panoramas, quase todos de novembro e dezembro de 2024 (os da Pedro Sampaio, de maio de 2023), alinhados com o satélite. As fachadas do lado leste da Paulino Rocha e da Pedro Sampaio foram lidas em metros.
+- **O que o satélite tinha enganado**: o "galpão grande" da esquina da Trajano é a **cobertura de um posto de gasolina**, aberta embaixo; o "galpão cinza" da Regina de Fátima é um **armazém velho de telhado em arco**, grafitado; a "casa de cobertas azul e branca" é um **restaurante marrom de dois andares**, com terraço; e as "casas de telha" da Pedro Sampaio são **três sobrados**, o amarelo, o branco e o rosa.
+- **O que entrou**: o muro de painéis pintados do norte, com o outdoor; o muro escuro de cacos de vidro e o abrigo de ônibus; a lanchonete de testa amarela com os fícus podados; o muro branco do depósito; a loja verde do posto; a pizzaria e a loja bege; os muros e outdoors até a Pedro Sampaio; e a locadora de máquinas.
+- **Os postes** do lado leste são os de verdade, um por um, com a fiação e os transformadores. O guarda-corpo da trincheira é de mourão e cano, como nas fotos.
+- Letreiro e outdoor saem com texto genérico, e o grafite com desenho nosso.
+- As paredes sobre a calçada (2011, 2013 e 2014) se resolveram com as fotos. Sobra a 2012, 0,6 m.
+
+**Conferido (29/12)**: duas rodadas de foto contra jogo, 14 vistas; a assada das quatro cenas, 0 falha, caminho até o portão em todas; no jogo, com o Fortaleza e com o Ceará em casa, todos os bondes entraram.
+
+**O ginásio do CFO** é um mosaico de placas verdes, bege e cinza com o topo branco (era branco inteiro); a altura de 23 m foi conferida pela distância.
+
+**O modelo 3D** do Castelão e o do Maracanã foram refeitos com isso e com as barracas em volta (a `montar3d` da bancada passou a usar a montagem do jogo, `chegada.mjs`). Sem placa de vídeo: 19 a 20 quadros por segundo.
+
+**Falta**: o interior do pátio da locadora, que ainda tem casas do mapa.
