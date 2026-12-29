@@ -49742,6 +49742,21 @@ TO.diaJogo.combate = (function(){
     if(PF) marca('debandada+entrada+fim');
   }
 
+  /* O RECANTO MAIS ESTREITO QUE O CORPO (29/12/2026): é chão, mas dali o corpo não sai; quem ia pro portão e foi empurrado pra lá segurava a
+     entrada até o prazo (2 pessoas em 670 no Mangueirão do Paysandu). Volta, andando, pro lugar mais perto de onde se chega ao ponto do bonde */
+  function sairDoRecanto(J, d){
+    if(!A.alcancaveis || d._praRua) return;
+    const s = D.spawns.find(x=>x.id===d.spawn) || D.spawns.find(x=>x.lado===d.lado), por = J._alcance || (J._alcance = new Map());
+    if(!s) return;
+    if(!por.has(s.id)) por.set(s.id, A.alcancaveis(s.x, s.y, 6000));
+    const sai = por.get(s.id);
+    if(sai(d)) return;
+    for(let r = 8; r <= 96; r += 8) for(let k = 0; k < 16; k++){
+      const q = {x:d.x + Math.cos(k*Math.PI/8)*r, y:d.y + Math.sin(k*Math.PI/8)*r};
+      if(sai(q) && A.cabe(q.x, q.y, d.r || 7)){ d._praRua = q; (J._voltando = J._voltando || []).push(d); return; }
+    }
+  }
+
   /* =======================================================
      NINGUÉM MORA EM CIMA DE CASA
      A rede de segurança do nascimento e do empurra-empurra: um
@@ -51748,6 +51763,10 @@ TO.diaJogo.combate = (function(){
         if(e && U.dist(d.x,d.y,e.x,e.y) < (e.raio||34)+8){
           entrarNoEstadio(J,d); continue;
         }
+        /* (de frente pra um policial parado bem na linha dele, um empurrava o outro até o prazo da entrada: 1 pessoa em 670 no Serra Dourada.
+           Quatro segundos sem sair de um raio de 24 px, e ele passa; 29/12/2026) */
+        if(!d._entraDe || U.dist(d.x, d.y, d._entraDe.x, d._entraDe.y) > 24) d._entraDe = {x:d.x, y:d.y, t:J.t};
+        else if(J.t - d._entraDe.t > 4){ d._furaPM = J.t + 1.5; d._entraDe = null; sairDoRecanto(J, d); }
         campo = A.campoDaEntrada(id, J.grades, J.versaoGrades);
         usarCampo = true;
       } else if((escolta = escoltaDaFaixa(J, d))){
@@ -54687,7 +54706,7 @@ TO.diaJogo.combate = (function(){
        está só de passagem — desviar dela é o que faz o posto importar */
     const pms=J.policiais.filter(p=>p.vivo);
     for(const a of t) for(const p of pms){
-      if(a._furaPM > J.t && a.fugindo) break;         // o fugitivo cercado passa pela linha
+      if(a._furaPM > J.t && (a.fugindo || a.entrando)) break;         // o fugitivo cercado passa pela linha; quem vai pro portão, pelo policial na frente dele
       const dx=a.x-p.x, dy=a.y-p.y, min=a.r+p.r;
       const q2=dx*dx+dy*dy;
       if(q2 >= (min-FOLGA)*(min-FOLGA)) continue;     // longe: nem raiz
@@ -68376,6 +68395,13 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
             bondes:[...nSet.map(p => bondeDe(p, nossoLado)), ...dSet.map(p => bondeDe(p, outroLado))],
             deles: dSet.reduce((t, p) => t + p.n, 0)};
   }
+  /* A HORA DA BOLA NA ARQUIBANCADA (29/12/2026): a cena assistida não recebia a hora, e o estádio por dentro abria sempre de dia. A do dia
+     de jogo na linha; sem ela, a do jogo de hoje */
+  function horaDaPartida(e){
+    const it = ITN && ITN.it, j = (TO.itinerario && TO.itinerario.jogoDeHoje && TO.itinerario.jogoDeHoje(e)) || e.proximoJogo;
+    const h = minutosDe(it && it.hora);
+    return h != null ? h : minutosDe(j && j.hora);
+  }
   function montarArquibancada(m, vaga){
     const e = E(), d = m && m.dados;
     if(!e || !d || !vaga || !$('djPrincipal')) return false;
@@ -68387,7 +68413,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
       montarCena({canvas:$('djPrincipal'),
         config:{escalacao:B.aptos, intencao:'paz', paz:true, assistir:true, setores:true, festas:d.festas || [],
                 bondes:B.bondes, efetivoRival:B.deles, local:B.local, faixaDefensor:'ambos',
-                rivalId:B.rivalId, semArmas:true, bombas:0},
+                rivalId:B.rivalId, semArmas:true, bombas:0, horaIni:horaDaPartida(e)},
         aoTerminar:()=>{}});
       /* de perto, na nossa torcida (pedido do dono, 10/10/2026): a câmera
          da ponte centra no líder, que está no nosso setor */
@@ -80514,7 +80540,7 @@ TO.assaltoMotor = { REGUA, criarAssalto, passoAssalto, acaoPossivel, olhosEm, al
     abrirCaravana, abrirAtaque,
     /* o planejamento do assalto e a operação do dia em 3D (30/09/2026) */
     abrirAssalto, abrirAssaltoCena, get assaltoNoAr(){ return assaltoNoAr; },
-    abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
+    montarArquibancada, abrirGuerra, abrirDefesa, abrirEscolta, abrirBrigaBairro, abrirAcaoEmCena, abrirInvasaoDaSede,
     abrirBrigaDoTutorial, abrirBrigaLivre,
     /* o clima do estádio e a briga na arquibancada (dono, 19/08/2026) */
     widgetPartida, abrirBrigaNoEstadio, cenaDoEstadio, chanceDeClima,
