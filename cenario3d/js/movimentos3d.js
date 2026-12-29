@@ -229,6 +229,7 @@ export function criarMotor(MOVIMENTOS, OSSOS){
       if(M.golpe !== at){ M.golpe = at; M.soco = (M.soco || 0) + 1; }
       return {id, tempo: pk - imp + at.t, fade: 0.08, chave: at};
     }
+    if(d.puxando || (!f._andando && (d.ergueAte > J.t || d.vibraAte > J.t || d.senteAte > J.t))) return null;      // (a disputa da faixa: `poseDaPeca`)
     if(d.segurando || d.seguradoPor || d.chamou > J.t - 1.3 || (J.reuniao && J.falante) || d.socorrendo || d.tirando || f.provoca) return null;
     if((d.defendendo > 0 || d.apanhou > 0) && !f._andando) return null;
     if(f._naLuta) return null;             // o passo de briga (de lado, pra trás) é da pose escrita

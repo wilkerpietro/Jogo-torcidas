@@ -314,6 +314,11 @@ TO.i18n.registrar({
   'Aperte Q sem parar pra se soltar': {es:'Pulsa Q sin parar para soltarte', en:'Mash Q to break free'},
   'Toque sem parar pra levantar': {es:'Toca sin parar para levantarte', en:'Tap fast to get up'},
   'Aperte Q sem parar pra levantar': {es:'Pulsa Q sin parar para levantarte', en:'Mash Q to get up'},
+  'PUXA O PANO!': {es:'¡TIRA DE LA TELA!', en:'PULL THE CLOTH!'},
+  'Toque sem parar pra tomar': {es:'Toca sin parar para robarla', en:'Tap fast to take it'}, 'Aperte Q sem parar pra tomar': {es:'Pulsa Q sin parar para robarla', en:'Mash Q to take it'},
+  'Toque sem parar pra não largar': {es:'Toca sin parar para no soltarla', en:'Tap fast to hold on'}, 'Aperte Q sem parar pra não largar': {es:'Pulsa Q sin parar para no soltarla', en:'Mash Q to hold on'},
+  'Bandeira retomada!': {es:'¡Bandera recuperada!', en:'Flag taken back!'}, 'Faixa retomada!': {es:'¡Pancarta recuperada!', en:'Banner taken back!'},
+  'A {nome} retomou a bandeira!': {es:'¡{nome} recuperó la bandera!', en:'{nome} took the flag back!'}, 'A {nome} retomou a faixa!': {es:'¡{nome} recuperó la pancarta!', en:'{nome} took the banner back!'},
   'Toque sem parar pra derrubar': {es:'Toca sin parar para derribarlo', en:'Tap fast to take him down'},
   'Aperte Q sem parar pra derrubar': {es:'Pulsa Q sin parar para derribarlo', en:'Mash Q to take him down'},
 
