@@ -15,6 +15,7 @@
      ano       um ano simulado sem erro e com o caixa dentro da faixa: quieto (ninguém responde nada) e respondendo (um
                botão sorteado em cada decisão)
      cenas     as cenas de briga, sem desenho: a briga começa, anda e termina, com todo mundo no chão da cena
+     entrada   a festa antes do apito: mosaico e bandeirão inteiros com o jogo em 0', o botão de pular, em 3D e na vista de cima
      brigas    cada tipo de briga pela porta do jogo: abre (desenhando), termina, fecha o relatório e devolve o relógio
      estadios  a cena dos arredores e a do estádio (ferramentas/estadios/testar_cena.mjs) numa amostra
 
@@ -79,7 +80,7 @@ async function abrir(caminho, o = {}) {
 }
 /* o jogo no ar com uma torcida: `nome` é um começo de nome; a semente deixa a rodada repetível */
 async function jogoNovo(nome, o = {}) {
-  const P = await abrir('/cenario3d/jogo.html', o), { pg } = P;
+  const P = await abrir('/cenario3d/jogo.html' + (o.busca || ''), o), { pg } = P;
   await pg.waitForFunction(() => window.TO && TO.tela && TO.diaJogo && TO.diaJogo.ponte && TO.portal, null, { timeout: 60000 });
   await pg.evaluate(s => TO.util.usarSemente(s), OPC.semente);
   /* (o clique vai direto no botão, que tem de estar à vista: com a máquina cheia, o clique com mouse estoura o tempo) */
@@ -440,6 +441,31 @@ teste('brigas', 'o pé e o anel por cima do piso, na chegada', 14, async () => {
     if (r.n < 60) ruins.push(`${id}: só ${r.n} pontos de rua`); if (r.fora > r.n * 0.12) ruins.push(`${id}: em ${r.fora} de ${r.n} pontos o piso desenhado está acima do pé (até ${r.pior} cm)`); await fechar();
   }
   semErro(ruins); return '3 chegadas';
+});
+/* A ENTRADA DOS TIMES (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): quem comprou mosaico e bandeirão vê os dois, um de cada vez e com o jogo
+   em 0'; a fumaça e os fogos vêm depois; o 1×, 2× e 4× não encurtam; pular solta a bola na hora; e a cena que volta com o jogo andando não repete a entrada */
+for (const [como, busca] of [['no estádio em 3D', '?semplaca=1'], ['na vista de cima', '?estadio3d=0']]) teste('entrada', 'a festa antes do apito, ' + como, 60, async () => {
+  const P = await jogoNovo('Os Imbat', { busca }), { pg } = P, ruins = [], em3d = !/estadio3d=0/.test(busca);
+  /* (os bonecos chegam depois do menu: antes deles a vista de cima abre com o desenho de reserva) */
+  await pg.waitForFunction(em3d => TO.diaJogo.bonecos3 && TO.jogo3d && (!em3d || TO.jogo3d.estadio3d), em3d, { timeout: 60000 }); if (!em3d) await pg.waitForTimeout(1500);
+  const abre = (festas, minuto) => pg.evaluate(async ([festas, minuto, em3d]) => {
+    if (em3d) await TO.jogo3d.estadio3d.pronto; const pal = document.getElementById('djPalco'); if (window.__cx) { document.getElementById('djGrade').prepend(pal); window.__cx.remove(); } const E = TO.estado.E, eu = TO.mundo.torcida(E.torcida.id) || E.torcida, r = TO.mundo.selecionaveis().find(o => o.clubeId !== eu.clubeId && o.mapa === eu.mapa), nome = id => (TO.mundo.time(id) || {}).nome;
+    const d = { casaId: eu.clubeId, foraId: r.clubeId, casa: nome(eu.clubeId), fora: nome(r.clubeId), somosCasa: true, iniciada: true, minAcum: minuto || 0, t0: Date.now(), vel: 4, pausada: !minuto, entrada: minuto ? null : { de: Date.now() }, gols: [], festas,
+      presenca: [{ id: E.torcida.id, casa: true, n: 60, nome: eu.nome }, { id: r.id, casa: false, n: 20, nome: r.nome }] }, m = window.__m = { id: 'teste-entrada', kind: 'partida', dados: d };
+    const c = window.__cx = TO.tela.widgetPartida(m, () => {}, { estadio: true }); c.style.cssText = 'position:fixed;left:0;top:0;width:900px;z-index:99'; document.body.appendChild(c); return TO.tela.montarArquibancada(m, c._cena);
+  }, [festas, minuto, em3d]);
+  const olha = () => pg.evaluate(() => { const d = window.__m.dados, J = TO.diaJogo.J, F = J && J.festa, R = TO.diaJogo.ponte.renderizador, s = R && R.entrada ? R.entrada() : F ? F.relogio : null, g = R && R._dbg && R._dbg.festas, no = k => !!(F && F.janelas[k] && s > F.janelas[k][0] + 2 && s < F.janelas[k][1] - 2);
+    return { entrada: !!d.entrada, min: parseInt((document.querySelector('.tv-rel') || {}).textContent) || 0, s, mosaico: no('mosaico'), bandeirao: no('bandeirao'), visiveis: g ? g.g.children.filter(o => o.visible).length : null, tres: !!TO.diaJogo.ponte.tres, R: F && F.roteiro, jan: F && F.janelas, pular: !!(document.querySelector('.tv-pular') || {}).offsetParent, times: !!(R && R._dbg && R._dbg.times) }; });
+  exigir(await abre(['mosaico', 'bandeirao', 'fumaca', 'fogos']), 'a arquibancada não abriu'); const v = { mosaico: 0, bandeirao: 0 }; let o = await olha(); const fim = Date.now() + 80000, R = o.R, J = o.jan;
+  if (o.tres !== em3d) ruins.push('abriu ' + (o.tres ? 'em 3D' : 'de cima'));
+  if (!(J.mosaico[1] <= J.bandeirao[0] && J.bandeirao[1] <= R.fumaca && R.fumaca <= R.fogos && R.fogos < R.dura)) ruins.push('as festas se atropelam: ' + JSON.stringify([J, R]));
+  for (; o.entrada && Date.now() < fim; o = await olha()) { if (o.min) ruins.push(`o relógio andou na entrada: ${o.min}'`); if (!o.pular) ruins.push('sem o botão de pular'); for (const k in v) if (o[k] && (!em3d || o.visiveis)) v[k]++; if (em3d && o.s != null && !o.times) ruins.push('sem os times em campo'); await pg.waitForTimeout(150); }
+  if (o.entrada) ruins.push('a entrada não acabou'); else if (o.s < R.dura - 1) ruins.push(`a bola rolou aos ${o.s} s, antes de a festa acabar (${R.dura} s)`); for (const k in v) if (v[k] < 3) ruins.push(`${k}: não apareceu antes do apito`);
+  await pg.waitForTimeout(1200); if (!(await olha()).min) ruins.push('acabou a festa e o relógio não andou');
+  await abre(['mosaico', 'bandeirao']); await pg.waitForFunction(() => { const R = TO.diaJogo.ponte.renderizador, F = TO.diaJogo.J && TO.diaJogo.J.festa; return (R && R.entrada ? R.entrada() : F && F.relogio) > 1; }, null, { timeout: 40000 }); await pg.evaluate(() => document.querySelector('.tv-pular').click()); await pg.waitForTimeout(1200);
+  o = await olha(); if (o.entrada || !o.min) ruins.push('pulou e a bola não rolou'); if (o.pular) ruins.push('o botão de pular ficou na tela');
+  await abre(['mosaico', 'bandeirao'], 20); await pg.waitForTimeout(600); o = await olha(); if (o.entrada || o.jan.mosaico || o.jan.bandeirao) ruins.push('a cena que voltou com o jogo andando repetiu a entrada');
+  const erros = P.erros.slice(); await P.fechar(); semErro([...new Set(ruins), ...erros]); return `mosaico, bandeirão, fumaça e fogos em ${R.dura} s`;
 });
 async function umaBriga(pg, nome) {
   await pg.evaluate(([fonte]) => {

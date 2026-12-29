@@ -2033,9 +2033,32 @@
   }
   function alternarPausaPartida(m){
     const d = m && m.dados;
-    if(!d || !d.iniciada || m.respondido) return;
+    if(!d || !d.iniciada || m.respondido || d.entrada) return;
     pontoDeControle(d);
     d.pausada = !d.pausada;
+  }
+  /* A ENTRADA DOS TIMES (dono, 29/12/2026: "pode por antes do apito e com relógio esperando a festa"): a partida nasce pausada em 0', os times
+     entram, a torcida faz a festa que comprou (o roteiro: festas_cena.js) e só então a bola rola. O 1×, 2× e 4× não encurtam a festa.
+     O relógio é o de quem desenha: com o estádio ainda abrindo ele não anda, e ninguém perde o mosaico. Sem cena na tela, ou se ela
+     travar, a bola rola assim mesmo. Só a cena espera: o placar, a moral e o dinheiro já saíram da conta de sempre */
+  const ENTRADA_CURTA = 6;      // sem festa nenhuma: os times entram e saúdam
+  const duraDaEntrada = (d, em3d) => { const F = TO.diaJogo.festas, r = F && F.roteiro ? F.roteiro(d.festas || []) : null; return Math.max(em3d ? ENTRADA_CURTA : 0, r ? r.dura : 0); };
+  function encerrarEntrada(d, pulou){
+    if(!d || !d.entrada) return;
+    const J = TO.diaJogo.J, seg = segundosDaEntrada(d);
+    if(pulou && J && J.assistir && TO.diaJogo.festas.pular) TO.diaJogo.festas.pular(J, seg || 0);
+    d.entrada = null; d.pausada = false; d.t0 = Date.now();
+    if(J) J.entrada = null;
+  }
+  function segundosDaEntrada(d){
+    const P = TO.diaJogo.ponte, R = palcoEmbutido && P && P.tres && P.renderizador;
+    if(R && R.entrada) return R.entrada();
+    const F = TO.diaJogo.J && TO.diaJogo.J.festa;
+    return palcoEmbutido && F ? F.relogio || 0 : (Date.now() - d.entrada.de) / 1000;
+  }
+  function andarEntrada(d){
+    const P = TO.diaJogo.ponte, em3d = !!(palcoEmbutido && P && P.tres && P.renderizador && P.renderizador.entrada), parede = (Date.now() - d.entrada.de) / 1000, s = segundosDaEntrada(d);
+    if((!palcoEmbutido && parede > 1.5) || (s == null && parede > 25) || parede > 90 || (s != null && s >= duraDaEntrada(d, em3d))) encerrarEntrada(d);
   }
   function alternarVelPartida(m){
     const d = m && m.dados;
@@ -2059,7 +2082,7 @@
   }
   function invadirNoEstadio(via){
     const e = E(), m = e && partidaAoVivo(e), d = m && m.dados;
-    if(!d || document.body.classList.contains('em-cena')) return false;
+    if(!d || d.entrada || document.body.classList.contains('em-cena')) return false;
     if(!d.clima) d.clima = {nivel:0, min:0};
     if(d.clima.aberto || d.clima.brigou) return false;
     d.clima.aberto = true;
@@ -2195,7 +2218,10 @@
       if((d.festas || []).length && TO.diaJogo.festas)
         TO.diaJogo.festas.iniciar(TO.diaJogo.J, {festas:d.festas,
           torcida:TO.mundo.torcida(e.torcida.id) || e.torcida, clubeId:e.torcida.clubeId,
-          semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+          depois:!d.entrada, semente:(e.data.ano * 400 + e.data.semana * 7 + e.data.dia)});
+      /* os times em campo (jogadores3d.js), e se esta cena ainda é a da entrada */
+      const P3 = TO.diaJogo.ponte, J3 = TO.diaJogo.J;
+      if(J3){ J3.timesDoJogo = {casa:d.casaId, fora:d.foraId, somosCasa:!!d.somosCasa}; J3.velDoJogo = d.vel; J3.entrada = d.entrada ? {dura:duraDaEntrada(d, !!(P3.tres && P3.renderizador && P3.renderizador.entrada))} : null; }
     }catch(err){ console.warn('arquibancada: ' + (err && err.message)); pararArquibancada(); return false; }
     return true;
   }
@@ -2278,6 +2304,8 @@
       title:_t('Pausar/seguir (espaço)')});
     const btVel = el('button',{class:'partida-bt partida-vel',
       title:_t('Velocidade da partida')});
+    const btPular = el('button',{class:'tv-pular', texto:_t('Pular a entrada'), title:_t('A bola rola agora')});
+    btPular.onclick = ()=>{ encerrarEntrada(d, true); pintarBotoes(); };
     const trilho = el('div',{class:'partida-trilho'});
     const fill = el('i',{class:'partida-fill'});
     const meio = el('b',{class:'partida-meio'});
@@ -2310,7 +2338,7 @@
       caixa.classList.add('est-vivo');
       cenaEl = el('div',{class:'est-cena'});
       tv = placarDeTV(d);
-      tv.pe.append(btPausa, btVel);
+      tv.pe.append(btPausa, btVel, btPular);
       cenaEl.appendChild(tv.el);
       const pe = el('div',{class:'est-pe'});
       const lt = el('div',{class:'est-tensao'});
@@ -2386,6 +2414,8 @@
     const pintarBotoes = ()=>{
       btPausa.textContent = d.pausada ? '▶' : '❚❚';
       btVel.textContent = `${d.vel||4}×`;
+      btPausa.hidden = btVel.hidden = !!d.entrada; btPular.hidden = !d.entrada;
+      if(TO.diaJogo.J && TO.diaJogo.J.timesDoJogo) TO.diaJogo.J.velDoJogo = d.vel;
     };
     btPausa.onclick = ()=>{ alternarPausaPartida(m); pintarBotoes(); };
     btVel.onclick   = ()=>{ alternarVelPartida(m);   pintarBotoes(); };
@@ -2401,6 +2431,7 @@
 
     const tm = setInterval(()=>{
       if(!caixa.isConnected){ clearInterval(tm); return; }
+      if(d.entrada) andarEntrada(d);
       const min = minutoDaPartida(d);
       /* OS PÊNALTIS SÃO PARTE DO JOGO (régua do dono, 21/08/2026):
          empatou no mata-mata, a disputa sai aqui mesmo, cobrança a
@@ -2413,7 +2444,7 @@
       pintarBotoes();       /* o espaço muda o estado por fora do botão */
       fill.style.width = (min/90*100)+'%';
       rotMin.textContent = `${min}'`;
-      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : `${min}'`, min >= 90 && !naSerie);
+      if(tv) tv.rel(min >= 90 && !d.pen ? _t('FIM') : naSerie ? _t('PÊN') : d.entrada ? _t('JÁ JÁ') : `${min}'`, min >= 90 && !naSerie);
       /* revela os gols que a barra já alcançou */
       const vistos = (d.gols||[]).filter(g=>g.min <= min);
       /* conta só as linhas de gol: as da tensão moram na mesma lista */
@@ -3547,7 +3578,8 @@
     const D3 = TO.jogo3d && TO.jogo3d.dia;
     if(m.dados.minAcum === undefined){
       m.dados.minAcum = 0; m.dados.t0 = Date.now();
-      m.dados.vel = m.dados.vel || 4; m.dados.pausada = false;
+      m.dados.vel = m.dados.vel || 4; m.dados.pausada = true;
+      m.dados.entrada = {de:Date.now()};      // (os times entram e a torcida faz a festa antes do apito: `andarEntrada`)
     }
     /* SEM A CIDADE DO JOGO O PLACAR DE TV ANDA SOZINHO (o dono, 29/09/2026,
        sobre os pênaltis que não se viam): o jogo de campo neutro, o de fora do
@@ -3571,7 +3603,7 @@
     }, {estadio:true});
     caixa.classList.add('itn-partida-caixa');
     vaga.appendChild(caixa);
-    if(!montarArquibancada(m, caixa._cena)) caixa._cena.classList.add('sem-cena');
+    if(!montarArquibancada(m, caixa._cena)){ caixa._cena.classList.add('sem-cena'); encerrarEntrada(m.dados); }
     /* O AVISO DA TRAVA SAIU (dono, 12/09/2026): "os arredores só abrem
        no apito final" dizia o óbvio — a linha do itinerário já está
        parada e o placar está rodando na frente do jogador. */

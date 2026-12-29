@@ -18,7 +18,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.
 13. ~~A câmera da briga no PC sem placa: longe ou mais perto?~~ **Respondido em 28/12/2026**: "deixe a câmera longe, com o bonde inteiro na tela".
 14. ~~A torcida visitante no Zama Maciel.~~ **Respondido em 29/12/2026**: "é isso mesmo".
-15. ~~A partida dura 6 segundos e as festas não cabem.~~ **Respondido em 29/12/2026**: "pode por antes do apito e com relógio esperando a festa". Com a sessão dos modelos.
+15. ~~A partida dura 6 segundos e as festas não cabem.~~ **Respondido em 29/12/2026**: "pode por antes do apito e com relógio esperando a festa". Feito em 29/12/2026 (`docs/secoes/entrada-dos-times.md`).
 16. **As bandeiras**: a grade numerada das 139 brasileiras foi mandada em 29/12/2026; falta ele dizer qual está errada e mandar as artes de verdade que tiver.
 17. **O formato das ruas em volta dos estádios** (dono, 29/12/2026): "to com vontade é de remodelar o formato de todas as ruas pra ficar padrão mas aproveitando as casas que o jogo mostra pra gerar uma identificação com o jogador". O piloto é o Castelão, com a sessão dos arredores; os outros 22 esperam ele jogar.
 
@@ -45,7 +45,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 - ~~A faixa picada no Mineirão e sumida na Vila Belmiro.~~ **Feito.**
 - ~~A vista junto da torcida, sem placa.~~ **Feito em 28/12/2026**: 16 quadros no Barradão; no Castelão com todas as festas ao mesmo tempo, 9.
 - ~~A torcida certinha na arquibancada; a briga na arquibancada de cima; a peça tomada estendida; gente no telhado e grade no ar.~~ **Feito em 29/12/2026.**
-- Estádio por dentro: ~~a imagem em blocos no PC do dono~~ (feito em 29/12/2026, falta ele ver); girar a câmera (9 a 10 quadros sem placa); o público da partida; os jogadores e a bola (dependem da pergunta 15); a briga no Castelão, que está em 12 quadros; o fim dela e a invasão jogados até o fim.
+- Estádio por dentro: ~~a imagem em blocos no PC do dono~~ (feito em 29/12/2026, falta ele ver); girar a câmera (9 a 10 quadros sem placa); o público da partida; ~~os jogadores e a bola~~ (feito em 29/12/2026); a briga no Castelão, que está em 12 quadros; o fim dela e a invasão jogados até o fim.
 - Do pedido das quatro imagens: interior de loja e oficina com porta que abre, e gente sentada.
 - `grade_janela` nas cenas; `modelos-inventario.md` está velho em cinco linhas.
 
