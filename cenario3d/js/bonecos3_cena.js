@@ -103,8 +103,8 @@
       numa fase sorteada (quem sai junto não sai no mesmo pé).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=d6e093a07e';
-import { quadroDaPirotecnia } from './pirotecnia3d.js?v=d6e093a07e';
+import { GLTFLoader, SkeletonUtils } from './GLTFLoader.js?v=d36b1b4a5e';
+import { quadroDaPirotecnia } from './pirotecnia3d.js?v=d36b1b4a5e';
 
 /* onde o modelo mora, quando não vem embutido em base64: o detalhado
    (o do Blender) e os dois níveis afinados dele (ferramentas/afinar_boneco.mjs) */
@@ -3309,7 +3309,7 @@ let escalaDoTabuleiro = () => 1;
   let semBateria = false;
   /* (pede a cada boneco: o módulo é o mesmo da viatura e do palco 3D, e larga as geometrias se outro three entrar nele; sem ele fica
      o cilindro) */
-  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=d6e093a07e')
+  const pecasDaBateria = () => semBateria ? Promise.resolve(null) : import('./pecas3d.js?v=d36b1b4a5e')
     .then(async P=>{ P.usar(THREE); await P.carregar(PECAS_INST); return P; })
     .catch(e=>{ if(!semBateria) console.warn('os instrumentos modelados não vieram: ' + (e && e.message)); semBateria = true; return null; });
   const quietoNaArq = d => d.vivo && !d.noChao && !(d.derrubado > 0) && !(d.golpe > 0 || d.apanhou > 0 || d.hostil > 0)
@@ -4301,7 +4301,7 @@ void main() {`)
     const v = J.viatura, tem = !!(v && (v.chegou || v.andando) && !v.aPe && !v.semCarro);
     if(tem && !carroPM){
       const grupo = new THREE.Group(), dono = carroPM = {grupo}; scene.add(grupo);
-      import('./pecas3d.js?v=d6e093a07e').then(async P => {
+      import('./pecas3d.js?v=d36b1b4a5e').then(async P => {
         P.usar(THREE); await P.carregar('viatura'); if(carroPM !== dono) return;
         const c = P.peca('viatura', {rumo: -Math.PI/2, escala: 13}); grupo.add(c); dono.pecas = P; dono.carro = c;
       }).catch(e => console.error('a viatura não veio:', e));
@@ -4403,6 +4403,18 @@ void main() {`)
     ROUPAS.renovar();
     return ROUPAS.comRoupas(tirar);
   }
+  /* UM BONECO POSADO, solto, pra foto em 3D (briga3d.js): `montar(pose, ficha, jeitos)` mexe na pose; `maos` são os ossos das mãos, pra
+     prender o pano nelas */
+  function bonecoPosado(d, i, montar){
+    const f = fichaDe(d, i); f.escala = 1;
+    const c = construirCorpoGLB(f, false), p = poseNeutra();
+    if(c.anel) c.anel.visible = false;
+    if(c.anelFundo) c.anelFundo.visible = false;
+    parado(p, f, 1.3 + i*0.71); montar(p, f, {torcer, provocar, sentar, falarEmPe, parado});
+    aplicarPoseGLB(c, p, escalaDeCima * 0.86);
+    return {raiz:c.raiz, corpo:c, maos:((c.J && c.J.mao) || []).map(j => j && j.b), soltar(){ liberar({corpo:c}); }};
+  }
+  const temBoneco = () => !!modeloGLB;
   function fotoDoTrofeu(opc){
     if(typeof THREE === 'undefined') return Promise.resolve(null);
     carregarGLB();
@@ -5057,7 +5069,7 @@ void main() {`)
   /* o contexto deste canvas caiu e não voltou: quem monta troca o canvas (main.js, 02/10/2026) */
   function perdeu(canvas){ return !!(renderer && cv === canvas && !ativo); }
 
-export { montar, desenharDeCima, desenharVitrine, limparDeCima, entrarEm, fotoDoTrofeu, fotoDaBriga, fotoDaCena, perdeu, porCenario,
+export { montar, desenharDeCima, desenharVitrine, limparDeCima, entrarEm, bonecoPosado, temBoneco, fotoVestida, fotoDoTrofeu, fotoDaBriga, fotoDaCena, perdeu, porCenario,
          paletaDaCena, anelDe, desenhoDaTorcida, DESENHOS, estudo, cfg };
 export const bonecos = {
   get escala(){ return escalaDeCima; }, set escala(v){ escalaDeCima = v; },

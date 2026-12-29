@@ -36,10 +36,10 @@
    sul, 1 m = P.M unidades).
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { plantarMato, montarMato, LONGE_M } from './mato3d.js?v=d6e093a07e';
-import { FAIXA_M, riscosDaFaixa, Paredes, PisoDaRua } from './passo.js?v=d6e093a07e';
-import { Subsolo } from './subsolo.js?v=d6e093a07e';
-import { ATLAS } from './modelos_atlas.js?v=d6e093a07e';
+import { plantarMato, montarMato, LONGE_M } from './mato3d.js?v=d36b1b4a5e';
+import { FAIXA_M, riscosDaFaixa, Paredes, PisoDaRua } from './passo.js?v=d36b1b4a5e';
+import { Subsolo } from './subsolo.js?v=d36b1b4a5e';
+import { ATLAS } from './modelos_atlas.js?v=d36b1b4a5e';
 
 /* O CHÃO: ladrilho de 1024 px (e 2 de sobra em volta, pra costura não
    aparecer), na resolução da qualidade */
@@ -2964,8 +2964,8 @@ void main() {`)
     if (!chamando) chamando = (async () => {
       const TO = window.TO || (window.TO = { dados: {} });
       TO.dados = TO.dados || {}; TO.diaJogo = TO.diaJogo || {};
-      if (!TO.dados.bonecoPertoGLB) await carregarScript(new URL('../dados/boneco_glb.js?v=d6e093a07e', import.meta.url).href);
-      const mod = await import('./bonecos3.js?v=d6e093a07e');
+      if (!TO.dados.bonecoPertoGLB) await carregarScript(new URL('../dados/boneco_glb.js?v=d36b1b4a5e', import.meta.url).href);
+      const mod = await import('./bonecos3.js?v=d36b1b4a5e');
       /* (só vale se o modelo for o detalhado, afinado na chegada: a câmera
          chega a um metro dele, e a malha afina menos que no jogo) */
       mod.cfg.afinarCelulas = 72;
@@ -3097,7 +3097,7 @@ void main() {`)
     try {
       if (!povo) { carga.hidden = false; aviso('Chamando os bonecos…', 0.4); try { await chamarBoneco(); } finally { carga.hidden = true; } }
       if (!dia) {
-        const { criarDiaDeJogo } = await import('./dia_de_jogo.js?v=d6e093a07e');
+        const { criarDiaDeJogo } = await import('./dia_de_jogo.js?v=d36b1b4a5e');
         dia = criarDiaDeJogo(contextoDoJogo());
       }
       if (montando || !grade) return;
@@ -3899,7 +3899,7 @@ void main() {`)
     /* O DIA DE JOGO DO JOGO 3D (dia3d.js): o mesmo do botão, montado com o jogo */
     async diaDeJogo() {
       if (!povo) await chamarBoneco();
-      if (!dia) { const { criarDiaDeJogo } = await import('./dia_de_jogo.js?v=d6e093a07e'); dia = criarDiaDeJogo(contextoDoJogo()); }
+      if (!dia) { const { criarDiaDeJogo } = await import('./dia_de_jogo.js?v=d36b1b4a5e'); dia = criarDiaDeJogo(contextoDoJogo()); }
       return dia;
     },
     get dia() { return dia; },

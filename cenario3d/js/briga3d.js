@@ -48,17 +48,17 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=d6e093a07e';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d6e093a07e';
-import { criarMotor } from './movimentos3d.js?v=d6e093a07e';
-import { GLTFLoader } from './GLTFLoader.js?v=d6e093a07e';
-import { ondasDe } from './ondas3d.js?v=d6e093a07e';
-import { DRACOLoader } from './DRACOLoader.js?v=d6e093a07e';
-import { folhaDosPanos } from './panos3d.js?v=d6e093a07e';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d6e093a07e';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=d6e093a07e';
-import { CENAS } from '../dados/cenas_blender.js?v=d6e093a07e';
-import { criarEsticador } from './esticador3d.js?v=d6e093a07e';
+import { criarBarras } from './barras_vida.js?v=d36b1b4a5e';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d36b1b4a5e';
+import { criarMotor } from './movimentos3d.js?v=d36b1b4a5e';
+import { GLTFLoader } from './GLTFLoader.js?v=d36b1b4a5e';
+import { ondasDe } from './ondas3d.js?v=d36b1b4a5e';
+import { DRACOLoader } from './DRACOLoader.js?v=d36b1b4a5e';
+import { folhaDosPanos } from './panos3d.js?v=d36b1b4a5e';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d36b1b4a5e';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=d36b1b4a5e';
+import { CENAS } from '../dados/cenas_blender.js?v=d36b1b4a5e';
+import { criarEsticador } from './esticador3d.js?v=d36b1b4a5e';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -833,7 +833,7 @@ function alturasDeFora(raiz, W, H) {
   return g;
 }
 async function montarCenarioBlender(F, anisotropia) {
-  const mod = await import('../dados/' + F.modelo + '?v=d6e093a07e');
+  const mod = await import('../dados/' + F.modelo + '?v=d36b1b4a5e');
   const txt = atob(mod.default), bin = new Uint8Array(txt.length);
   for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
   const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1570,6 +1570,103 @@ na tela") */
   }
   bonecosDoNivel(); if (PROC) { B.cfg.nivelLeve = true; B.cfg.pecasTri = 0.25; B.cfg.grade = 0.055; B.cfg.pecasPerto = 6; }
 
+  /* =========================================================
+     A FOTO DO TROFÉU (dono, 28/12/2026: "essa imagem de tomar bandeira tá muito simples"). Eram quatro bonecos vistos de cima e um quadrado. Agora é a foto que a
+     torcida tira de verdade: no lugar da briga, em 3D, o bonde junto, dois segurando a peça tomada DE CABEÇA PRA BAIXO, o resto comemorando atrás, e a câmera na altura
+     do peito. O cenário é o da briga, que fica guardado depois do fim; o quadro sai uma vez, grande e encolhido (as beiradas ficam lisas), então serve pro
+     computador sem placa também.
+     `opc`: { pano (imagem ou canvas), tipo: 'bandeira' | 'faixa', torcida: { id, cor, cor2, cor3 }, nomes: [...], onde: { x, y } }
+     ========================================================= */
+  function ondePosar(onde, largura) {
+    const A = TO.diaJogo.arredores, livre = (x, z) => A.caminhavel(x, z) && cenario.alturaEm(x, z) < 0.5 * M, sx = rumoSol.x, sz = rumoSol.z, sl = Math.hypot(sx, sz) || 1; let melhor = null;
+    for (let r = 0; r <= 42 * M; r += 2.2 * M) for (let a = 0; a < (r ? 14 : 1); a++) {
+      const x = onde.x + Math.cos(a / 14 * 6.283) * r, z = onde.y + Math.sin(a / 14 * 6.283) * r; if (!livre(x, z)) continue;
+      for (let g = 0; g < 12; g++) {
+        const az = g / 12 * 6.283, fx = Math.sin(az), fz = Math.cos(az), lx = fz, lz = -fx; let ok = true;      // (f: do bonde pra câmera)
+        for (let u = -1; u <= 1 && ok; u += 0.5) for (const v of [-1.4, 0, 1.2]) if (!livre(x + lx * u * largura / 2 + fx * v * M, z + lz * u * largura / 2 + fz * v * M)) { ok = false; break; }
+        if (!ok) continue;
+        let longe = 0; while (longe < 9 && livre(x + fx * (longe + 1) * M, z + fz * (longe + 1) * M)) longe++; if (longe < 7) continue;
+        /* (de frente pro sol; com um respiro atrás; perto de onde a peça foi tomada) */
+        let atras = 0; while (atras < 14 && livre(x - fx * (atras + 1.5) * M, z - fz * (atras + 1.5) * M)) atras++;
+        const nota = (fx * sx + fz * sz) / sl * 1.4 + Math.min(atras, 8) * 0.09 - r / M * 0.05; if (!melhor || nota > melhor.nota) melhor = { nota, x, z, fx, fz, lx, lz };
+      }
+    }
+    return melhor;
+  }
+  /* o pano: preso nos pontos `P` (a linha de cima, da esquerda pra direita), cai com o peso dele; entre dois pontos a beirada faz barriga e as dobras nascem neles */
+  function panoPreso(P, alto, img, frente) {
+    const NX = 48, NY = 26, g = new THREE.PlaneGeometry(1, 1, NX, NY), p = g.attributes.position, uv = g.attributes.uv, n = P.length - 1, v = new THREE.Vector3();
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const k = j * (NX + 1) + i, u = i / NX, d = j / NY, q = Math.min(n - 1, Math.floor(u * n)), t = u * n - q, vao = P[q].distanceTo(P[q + 1]), barriga = 4 * t * (1 - t), perto = 1 - Math.min(1, barriga * 1.4);
+      v.lerpVectors(P[q], P[q + 1], t); v.y -= barriga * vao * 0.075 * (1 - d * 0.45) + d * alto;
+      const onda = (Math.sin(u * 17 + d * 2.4) * 0.030 + Math.sin(u * 7.3 - d * 3.1 + 1.7) * 0.045) * (0.25 + d) + perto * Math.sin(d * 9 + u * 5) * 0.02 + Math.sin(u * 3.1 + 0.4) * 0.03;
+      v.addScaledVector(frente, (onda + 0.03) * M); p.setXYZ(k, v.x, v.y, v.z);
+      uv.setXY(k, 1 - u, d);      // (de cabeça pra baixo: é assim que se mostra a peça dos outros)
+    }
+    g.computeVertexNormals();
+    const c = document.createElement('canvas'), esc = Math.min(2, 1024 / Math.max(img.width, img.height)); c.width = Math.round(img.width * esc); c.height = Math.round(img.height * esc);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const m0 = new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, side: THREE.DoubleSide, alphaTest: 0.4 }), m = PROC ? deProcessador(m0) : m0, malha = new THREE.Mesh(g, m);
+    malha.castShadow = malha.receiveShadow = true; malha.userData.fim = () => { g.dispose(); t.dispose(); m.dispose(); m0.dispose(); }; return malha;
+  }
+  async function fotoDoTrofeu(opc) {
+    if (!renderer || !cenario || !VISUAL_NOVO || !B.temBoneco || !B.temBoneco() || !opc || !opc.pano) return null;
+    const bandeira = opc.tipo === 'bandeira', dela = (opc.pano.width || 4) / (opc.pano.height || 1), alto = (bandeira ? 1.42 : 1.02) * M, largo = bandeira ? alto : Math.min(5.4 * M, alto * dela), quantos = bandeira ? 2 : Math.max(4, Math.min(6, Math.round(largo / M / 1.05)));
+    const L = ondePosar(opc.onde || { x: orb.alvo.x, y: orb.alvo.z }, largo + 2.6 * M); if (!L) return null;
+    const T = opc.torcida || {}, nomes = opc.nomes && opc.nomes.length ? opc.nomes : ['Tico', 'Rafinha', 'Bidu', 'Neguinho'], rumo = Math.atan2(L.fx, L.fz), y0 = cenario.pisoEm ? cenario.pisoEm(L.x, L.z) : 0;
+    const frente = new THREE.Vector3(L.fx, 0, L.fz), lado = new THREE.Vector3(L.lx, 0, L.lz);
+    /* os jeitos da turma: os dois braços no alto, um punho no alto, apontando pra peça, a mão na cabeça de quem não acredita, palma */
+    const JEITO = [
+      p => { p.ombro = [-2.75, -2.6]; p.ombroZ = [-0.36, -0.3]; p.cotovelo = [-0.2, -0.16]; p.punho = [1, 1]; p.olhaX = -0.18; },
+      p => { p.ombro[0] = -2.8; p.ombroZ[0] = -0.2; p.cotovelo[0] = -0.2; p.punho[0] = 1; p.olhaX = -0.1; p.tomba = 0.05; },
+      p => { p.ombro[1] = -1.0; p.ombroZ[1] = 0.1; p.cotovelo[1] = -0.3; p.inclina = 0.12; p.olhaX = 0.2; },
+      p => { p.ombro[1] = -2.7; p.ombroZ[1] = -0.26; p.cotovelo[1] = -0.2; p.punho[1] = 1; p.ombro[0] = -0.5; p.cotovelo[0] = -1.5; p.punho[0] = 1; p.olhaX = -0.2; },
+      p => { p.ombro = [-0.8, -0.8]; p.cotovelo = [-1.1, -1.1]; p.maoZ = [0.5, 0.5]; p.ombroZ = [0.15, 0.15]; p.pulso = [-0.2, -0.2]; }];
+    const tirar = () => {
+      const g = new THREE.Group(), gente = [], fora = [];
+      const poe = (i, dx, dz, gira, montar) => { const q = B.bonecoPosado({ nome: nomes[i % nomes.length] + (i >= nomes.length ? '|' + i : ''), lado: 'mandante', torcida: T.id, cor: T.cor, cor2: T.cor2, cor3: T.cor3 || null, lider: false }, i, montar); q.raiz.position.set(L.x + lado.x * dx * M + frente.x * dz * M, y0, L.z + lado.z * dx * M + frente.z * dz * M); q.raiz.rotation.y = rumo + gira; g.add(q.raiz); gente.push(q); return q; };
+      const visiveis = []; for (const o of cena.children) if (o.visible && !o.isLight && o !== cenario.grupo && o !== fundoLonge.grupo && o !== sol.target) { visiveis.push(o); o.visible = false; }
+      const antes = { tam: renderer.getSize(new THREE.Vector2()), pr: renderer.getPixelRatio(), auto: renderer.shadowMap.autoUpdate, exp: renderer.toneMappingExposure, sombra: sol.shadow.camera.right }, abre = v => { const q = sol.shadow.camera; q.left = q.bottom = -v; q.right = q.top = v; q.updateProjectionMatrix(); };
+      let url = null;
+      try {
+        let i = 0; const segura = [];
+        if (bandeira) {
+          /* dois na ponta, cada um com o braço de dentro esticado; o outro braço, no alto */
+          for (const s of [-1, 1]) segura.push([poe(i++, s * (largo / M / 2 + 0.6), 0.05, -s * 0.12, (p, f) => { const k = s < 0 ? 1 : 0, o = 1 - k; p.ombro[k] = -0.3; p.ombroZ[k] = -1.22; p.cotovelo[k] = -0.12; p.punho[k] = 1; p.ombro[o] = -2.8; p.ombroZ[o] = -0.22; p.cotovelo[o] = -0.22; p.punho[o] = 1; p.olhaX = -0.12; p.olhaY = -s * 0.25; }), s]);
+          for (const [dx, dz] of [[-0.6, -0.6], [0.02, -0.7], [0.62, -0.58]]) poe(i++, dx, dz, (i % 3 - 1) * 0.12, JEITO[[0, 3, 1][i % 3]]);
+        } else for (let k = 0; k < quantos; k++) segura.push([poe(i++, (k / (quantos - 1) - 0.5) * (largo / M - 0.25), -0.12, 0, (p, f) => { p.ombro = [-1.15, -1.15]; p.ombroZ = [0.16, 0.16]; p.cotovelo = [-0.42, -0.42]; p.maoZ = [0.1, 0.1]; p.punho = [1, 1]; p.olhaX = k % 3 === 1 ? 0.18 : -0.06; p.olhaY = (k % 3 - 1) * 0.22; }), 0]);
+        /* a turma de trás e as beiradas: braço no alto, provocando, apontando pra peça */
+        const lg = largo / M / 2, atras = bandeira ? [-1.85, -1.1, -0.32, 0.4, 1.12, 1.9] : Array.from({ length: Math.max(5, quantos + 1) }, (_, k, n = Math.max(5, quantos + 1)) => (k / (n - 1) - 0.5) * (largo / M + 0.9));
+        for (const dx of atras) poe(i++, dx + ((i * 37) % 10 - 5) * 0.02, -1.25 - (i % 2) * 0.32, (i % 3 - 1) * 0.15, JEITO[[1, 0, 3, 0, 4, 1][i % 6]]);
+        for (const s of [-1, 1]) poe(i++, s * (lg + (bandeira ? 1.5 : 1.15)), 0.15 + (s > 0 ? 0.15 : 0), -s * 0.42, (p, f, J) => { if (s > 0) { p.ombro[0] = -1.2; p.ombroZ[0] = -0.5; p.cotovelo[0] = -0.08; p.punho[0] = 1; p.inclina = 0.08; p.olhaY = 0.3; } else { f.provoca = { t: 0.5, dur: 1, tipo: 4 }; J.provocar(p, f, 1.4, 0); } });
+        g.updateMatrixWorld(true); cena.add(g);
+        /* o pano, preso onde as mãos estão */
+        const pts = []; for (const [q, s] of segura) for (const [k, b] of q.maos.entries()) if (b && (!bandeira || k === (s < 0 ? 1 : 0))) pts.push(b.getWorldPosition(new THREE.Vector3()));
+        pts.sort((a, b) => a.dot(lado) - b.dot(lado));
+        const ym = pts.reduce((s, q) => s + q.y, 0) / pts.length; for (const q of pts) { q.y = ym + (q.y - ym) * 0.4; q.addScaledVector(frente, 0.07 * M); }
+        const pano = panoPreso(pts, Math.min(alto, ym - y0 - 0.02 * M), opc.pano, frente); g.add(pano); fora.push(pano);
+        g.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
+        const larg = 1280, alt = 720, F = 1.5, cf = new THREE.PerspectiveCamera(33, larg / alt, 0.2 * M, cam.far), quadro = (largo / M + (bandeira ? 3.1 : 1.9)) * M, dist = quadro / 2 / Math.tan(cf.fov * Math.PI / 360) / cf.aspect;
+        cf.position.set(L.x + frente.x * dist - lado.x * 0.5 * M, y0 + 1.42 * M, L.z + frente.z * dist - lado.z * 0.5 * M); cf.lookAt(L.x, y0 + 1.12 * M, L.z);
+        sol.target.position.set(L.x, y0, L.z); sol.position.copy(sol.target.position).addScaledVector(rumoSol, 90 * M); sol.target.updateMatrixWorld(); abre(8 * M); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+        renderer.setPixelRatio(1); renderer.setSize(larg * F, alt * F, false); if (noite) renderer.toneMappingExposure = antes.exp * 1.9;
+        renderer.render(cena, cf);
+        const c = document.createElement('canvas'); c.width = larg; c.height = alt; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; 
+        /* (a turma na sombra sai escura: a foto clareia até o meio do quadro ficar numa luz boa) */
+        const mini = document.createElement('canvas'); mini.width = 32; mini.height = 18; const xm = mini.getContext('2d', { willReadFrequently: true }); xm.drawImage(renderer.domElement, 0, 0, 32, 18);
+        const D = xm.getImageData(6, 4, 20, 12).data; let luz = 0; for (let k = 0; k < D.length; k += 4) luz += (D[k] * 0.3 + D[k + 1] * 0.59 + D[k + 2] * 0.11) / 255; luz /= D.length / 4;
+        x.filter = `brightness(${Math.max(1, Math.min(1.32, 0.36 / Math.max(luz, 0.05))).toFixed(2)}) contrast(1.04)`; x.drawImage(renderer.domElement, 0, 0, larg, alt); x.filter = 'none';
+        const v = x.createRadialGradient(larg / 2, alt * 0.52, alt * 0.45, larg / 2, alt * 0.52, larg * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.42)'); x.fillStyle = v; x.fillRect(0, 0, larg, alt);
+        url = c.toDataURL('image/jpeg', 0.9);
+      } finally {
+        cena.remove(g); for (const q of gente) q.soltar(); for (const q of fora) q.userData.fim(); for (const o of visiveis) o.visible = true;
+        renderer.setPixelRatio(antes.pr); renderer.setSize(antes.tam.x, antes.tam.y, false); renderer.shadowMap.autoUpdate = antes.auto; renderer.toneMappingExposure = antes.exp; abre(antes.sombra); sombraEm = null;
+      }
+      return url;
+    };
+    return B.fotoVestida(tirar);
+  }
   /* ---------- a tela → o tabuleiro ---------- */
   const frenteDaCamera = () => { const fx = -Math.sin(orb.az), fz = -Math.cos(orb.az); return { fx, fz, rx: -fz, rz: fx }; };
   const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _n = new THREE.Vector2(), _hit = new THREE.Vector3();
@@ -1591,7 +1688,7 @@ na tela") */
           if (VISUAL_NOVO) {
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
             renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d6e093a07e', t => {
+            new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d36b1b4a5e', t => {
               t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
               luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
               clima(J());
@@ -1707,6 +1804,7 @@ na tela") */
       /* o cenário fica guardado: a próxima briga no mesmo lugar abre na hora */
     },
     pedirCenario,
+    fotoDoTrofeu: opc => fotoDoTrofeu(opc),
     /* (os testes) */
     get _dbg() { return { esticador, porNitidez(n) { nitidez = n; }, cena, cam, orb, renderer, cenario, bonecos, clima, pintar, get modo() { return modo; }, get nivel() { return QUALIDADE; } }; }
   };
@@ -1720,7 +1818,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=d6e093a07e&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=d36b1b4a5e&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;

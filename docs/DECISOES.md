@@ -24132,6 +24132,18 @@ O dono: "essa imagem de tomar bandeira tá muito simples assim como o design da 
 
 **A fumaça.** "nem todo jogo vai ter fumaça, só quando eu contratar": saiu a de brinde, a nossa e a dos rivais. Só acende com a festa "Fumaça colorida" (ou os fogos) contratada.
 
+## A foto do troféu em 3D (28/12/2026)
+
+O dono, com a tela do fim da briga: "essa imagem de tomar bandeira tá muito simples." Eram quatro bonecos vistos de cima e um quadrado.
+
+**Como ficou.** A foto que a torcida tira de verdade: no cenário da briga, uns onze do bonde, dois segurando a bandeira (na faixa, quatro a seis) de cabeça pra baixo, o resto comemorando, e a câmera na altura do peito. O pano fica preso no osso da mão de cada um e cai com dobra. O lugar é procurado: chão livre, espaço pra câmera, de frente pro sol, perto de onde foi a briga. Na sombra, a foto clareia.
+
+**Onde está.** `fotoDoTrofeu`, no palco (`briga3d.js`), e `bonecoPosado` (`bonecos3_cena.js`). Sai uma vez, em 1920 × 1080 encolhido pra 1280 × 720; sem placa leva de 0,5 a 1 s. Se a briga não tem cenário em 3D, vale a de cima, como antes.
+
+**Conferido** pelo caminho do jogo (briga, tomada, relatório), e em praça, rua, bar de noite e beco, com e sem placa.
+
+**Cuidado:** com o braço pra baixo, `ombroZ` negativo abre pro lado; com o braço no alto, também. O comentário da pose diz o contrário.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
