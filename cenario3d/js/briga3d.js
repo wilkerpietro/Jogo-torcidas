@@ -60,8 +60,8 @@ import { vizinhanca, horizonte } from './horizonte3d.js?v=b0b8c942d4';
 import { CENAS } from '../dados/cenas_blender.js?v=b0b8c942d4';
 import { ehSalao, cenarioDoSalao } from './salao3d.js?v=b0b8c942d4';
 import { criarEsticador } from './esticador3d.js?v=b0b8c942d4';
-import { juntarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=b0b8c942d4';
-import { fichaDaChegada, montarNaHora, adiantar } from './chegada3d.js?v=b0b8c942d4';
+import { juntarRua, montarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=b0b8c942d4';
+import { fichaDaChegada, montarNaHora, montarNaLinha, adiantar, semFios, alturasDeFora, foraEm, lerGrade } from './chegada3d.js?v=b0b8c942d4';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -490,18 +490,6 @@ function carregador() {
   return _carregador;
 }
 /* a grade linha a linha, `valor*vezes` (a altura em dm, o piso em cm) */
-function lerGrade(txt, cols, rows) {
-  const a = new Float32Array(cols * rows);
-  String(txt || '').split(';').forEach((linha, r) => {
-    if (r >= rows) return;
-    let k = 0;
-    for (const p of linha.split(',')) {
-      const i = p.indexOf('*'), v = +(i < 0 ? p : p.slice(0, i)), n = i < 0 ? 1 : +p.slice(i + 1);
-      a.fill(v, r * cols + k, r * cols + Math.min(cols, k + n)); k += n;
-    }
-  });
-  return a;
-}
 /* O CHÃO SEM REPETIÇÃO (o dono, 22/12/2026: "As texturas no chão estão muito
    repetidas, corrija"). A textura do chão repete a cada poucos metros; aqui
    cada ladrilho dela é espelhado ao acaso (em u, em v ou nos dois — a textura
@@ -705,29 +693,6 @@ function assarLuz(raiz) {
   assarLuz.vez++;
 }
 assarLuz.vez = 1;
-/* OS FIOS DE LUZ, sem placa: têm 3 cm, menos que um ponto da tela, e viravam pontinhos pretos piscando no céu e na rua. Sai o triângulo comprido e fino que
-   está acima de 3 m (o fio, o varal); a grade e o poste ficam */
-function semFios(raiz) {
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(); let fora = 0;
-  raiz.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.geometry.groups.length) return;
-    const ix = o.geometry.index, p = o.geometry.attributes.position, fica = [];
-    for (let i = 0; i < ix.count; i += 3) {
-      const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2);
-      A.fromBufferAttribute(p, a).applyMatrix4(o.matrixWorld);
-      if (A.y > 3 * M) {
-        B.fromBufferAttribute(p, b).applyMatrix4(o.matrixWorld); C.fromBufferAttribute(p, c).applyMatrix4(o.matrixWorld);
-        const m = Math.max(A.distanceToSquared(B), B.distanceToSquared(C), C.distanceToSquared(A)) ** 0.5, area2 = L.subVectors(B, A).cross(Q.subVectors(C, A)).length();
-        if (m > 1.2 * M && area2 / m < 0.055 * M && Math.min(A.y, B.y, C.y) > 3 * M) { fora++; continue; }
-      }
-      fica.push(a, b, c);
-    }
-    if (fica.length === ix.count) return;
-    const g = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]);
-    g.setIndex(p.count < 65536 ? new THREE.Uint16BufferAttribute(fica, 1) : new THREE.Uint32BufferAttribute(fica, 1)); o.geometry = g; if (!fica.length) o.visible = false;
-  });
-  return fora;
-}
 /* AS MIUDEZAS, sem placa (28/12/2026): cadeira, bicicleta, lixeira, barra de grade. Juntas são mais da metade dos triângulos da rua, e a mais de 45 m cada uma tem
    dois ou três pontos na tela: custam igual e viram ruído. Aqui cada malha é separada em duas pelo tamanho do pedaço solto (menos de 1,8 m na diagonal é miudeza);
    as miúdas vão pra pedaços de 30 m, e o `peloLonge` esconde os que ficam longe da câmera */
@@ -825,28 +790,13 @@ function emPedacos(raiz) {
     o.parent.remove(o);
   }
 }
-/* AS CASAS DE FORA DO MAPA (28/12/2026): o modelo tem casa até uns 30 m além da beira da cena, mas o mapa de alturas para na beira. Com o líder num beco do canto, a câmera
-   ia pra trás dele, fora do mapa, e ficava dentro de uma casa que ela não sabia que existia. Aqui a altura do que há lá fora, em casas de 1 m, tirada do próprio modelo */
-const L_FORA = M;
-function alturasDeFora(raiz, W, H) {
-  const g = new Map(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), sai = p => p.x < 0 || p.z < 0 || p.x > W || p.z > H;
-  raiz.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry.index || o.userData.miudo || [].concat(o.material).some(m => m.alphaTest > 0)) return;
-    const ix = o.geometry.index, p = o.geometry.attributes.position;
-    for (let i = 0; i < ix.count; i += 3) {
-      A.fromBufferAttribute(p, ix.getX(i)).applyMatrix4(o.matrixWorld); B.fromBufferAttribute(p, ix.getX(i + 1)).applyMatrix4(o.matrixWorld); C.fromBufferAttribute(p, ix.getX(i + 2)).applyMatrix4(o.matrixWorld);
-      if (Math.max(A.y, B.y, C.y) < 2.2 * M || !(sai(A) || sai(B) || sai(C))) continue;
-      const n = Math.min(60, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A)) / (0.8 * M)));
-      if (Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A)) < 0.6 * M) continue;
-      for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const w = n - u - v, x = (A.x * u + B.x * v + C.x * w) / n, z = (A.z * u + B.z * v + C.z * w) / n; if (x >= 0 && z >= 0 && x <= W && z <= H) continue; const y = (A.y * u + B.y * v + C.y * w) / n, k = Math.floor(x / L_FORA) + '|' + Math.floor(z / L_FORA); if (y > (g.get(k) || 0)) g.set(k, y); }
-    }
-  });
-  return g;
-}
-async function montarCenarioBlender(F, anisotropia) {
+async function montarCenarioBlender(F, anisotropia, linha) {
   /* (a chegada que não tem modelo gravado sai da ficha do estádio: chegada3d.js) */
-  let raiz;
-  if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
+  let raiz = null;
+  /* (sem placa: na segunda linha do navegador, com a rua já junta; se ela não andar, aqui mesmo) */
+  if (F.naHora && linha) try { raiz = await montarNaLinha(F, M); } catch (e) { console.warn('a chegada, na segunda linha:', e); }
+  const pronta = raiz && raiz.userData.rua;
+  if (pronta); else if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
   else {
     const mod = await import('../dados/' + F.modelo + '?v=b0b8c942d4');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
@@ -886,7 +836,7 @@ async function montarCenarioBlender(F, anisotropia) {
     liberar.push(n); m.dispose(); trocas.set(m, n);
     return n;
   };
-  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); semFios(raiz); if (!F.naHora) { separarMiudezas(raiz); emPedacos(raiz); } }
+  const repetidas = new Set(); if (PROC) { raiz.updateMatrixWorld(true); raiz.traverse(o => { if (o.isInstancedMesh || (o.isMesh && !o.geometry.attributes.normal)) for (const m of [].concat(o.material)) repetidas.add(m); }); if (!pronta) semFios(raiz, M); if (!F.naHora) { separarMiudezas(raiz); emPedacos(raiz); } }
   raiz.traverse(o => {
     if (!o.isMesh) return;
     o.material = Array.isArray(o.material) ? o.material.map(lambert) : lambert(o.material);
@@ -909,12 +859,12 @@ async function montarCenarioBlender(F, anisotropia) {
   /* (sem placa, o mato da calçada e a folha solta somem a mais de 45 m) */
   const mato = []; if (PROC || F.naHora) raiz.traverse(o => { if (o.isMesh && (o.userData.miudo || (PROC && [].concat(o.material).some(m => m.alphaTest > 0)))) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const e = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (o.userData.miudo || e.center.y < 1.2 * M) mato.push([o, e]); } });
   const COLS = Math.round(F.largura / F.celula), ROWS = Math.round(F.altura / F.celula), C = F.celula;
-  const alt = lerGrade(F.alturas, COLS, ROWS), piso = lerGrade(F.pisos, COLS, ROWS);
+  const [alt, piso] = (pronta && raiz.userData.grades) || [lerGrade(F.alturas, COLS, ROWS), lerGrade(F.pisos, COLS, ROWS)];
   const cel = (g, x, z) => {
     const k = Math.max(0, Math.min(COLS - 1, Math.floor(x / C))), r = Math.max(0, Math.min(ROWS - 1, Math.floor(z / C)));
     return g[r * COLS + k];
   };
-  const fora = alturasDeFora(raiz, COLS * C, ROWS * C);
+  const fora = pronta ? raiz.userData.fora : alturasDeFora(raiz, COLS * C, ROWS * C, M);
   const postes = (F.postes || []).map(([x, z, lx, lz]) => ({ x, z, lx, lz, ly: 7.25 * M }));
   /* (o bairro continua em volta: horizonte3d.js. Os arredores de verdade têm o seu próprio tamanho, e o computador sem placa fica sem ele) */
   const volta = F.arredores || PROC ? null : vizinhanca(raiz, postes);
@@ -927,9 +877,9 @@ async function montarCenarioBlender(F, anisotropia) {
     grupo.attach(o); o.material = m; o.castShadow = o.receiveShadow = true; o.updateMatrixWorld(true); liberar.push(m);
   }
   return {
-    grupo, postes, acesas, volta, blender: true, tempos: raiz.userData.tempos, ondas: ondasDe(raiz, M),
+    grupo, postes, acesas, volta, blender: true, contas: pronta || null, tempos: raiz.userData.tempos, ondas: ondasDe(raiz, M),
     peloLonge(c) { for (const [o, e] of mato) o.visible = e.distanceToPoint(c.position) < (PROC ? 45 : 90) * M; },
-    alturaEm: (x, z) => x < 0 || z < 0 || x >= COLS * C || z >= ROWS * C ? fora.get(Math.floor(x / L_FORA) + '|' + Math.floor(z / L_FORA)) || 0 : cel(alt, x, z) / 10 * M,
+    alturaEm: (x, z) => x < 0 || z < 0 || x >= COLS * C || z >= ROWS * C ? foraEm(fora, x, z) : cel(alt, x, z) / 10 * M,
     pisoEm: (x, z) => cel(piso, x, z) / 100 * M,
     /* (a cada quadro: o teto some com o líder a 7 m do prédio, e só volta a 10) */
     tetos, corDe: '',
@@ -1205,8 +1155,10 @@ void main() {
   /* (a chegada, sem placa: a rua inteira em poucas ordens de desenho; `?rua=solta` deixa como era, pra comparar) */
   async function montarCena(id) {
     const F = CENAS[id], junta = PROC && F.arredores && PARAM.get('rua') !== 'solta'; if (junta && !renderer) try { criarTela(); } catch (e) { renderer = tela = null; }
-    const c = await montarCenarioBlender(F, renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 4);
-    if (junta && renderer && !c.rua) try { await juntarRua(c, { R: renderer, sol, M, LUZ }); } catch (e) { console.error('briga 3D, a rua junta:', e); }
+    const c = await montarCenarioBlender(F, renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 4, junta && renderer && renderer.capabilities.isWebGL2);
+    /* (devolve a vez pra página a cada 8 ms, enquanto ninguém espera a cena) */
+    let vez = performance.now(); const pausa = async () => { if ((adiantada || {}).id !== id || performance.now() - vez < 8) return false; await new Promise(r => setTimeout(r, 0)); vez = performance.now(); return true; };
+    if (junta && renderer && !c.rua) try { const o = { R: renderer, sol, M, LUZ, pausa }; if (c.contas) await montarRua(c, c.contas, o); else await juntarRua(c, o); c.contas = null; } catch (e) { console.error('briga 3D, a rua junta:', e); }
     return c;
   }
   function pedirCenario(id) {
@@ -1792,9 +1744,10 @@ na tela") */
       if (PROC && PARAM.get('rua') !== 'solta') corBarata();
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=b0b8c942d4', t => {
+      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=b0b8c942d4', async t => {
         t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
-        luzDoCeu(t.image); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose();
+        /* (sem placa, em três pedaços: de uma vez a página parava) */
+        const vez = () => PROC && new Promise(r => setTimeout(r, 0)); await vez(); luzDoCeu(t.image); await vez(); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose(); await vez();
         clima(J());
       });
     }

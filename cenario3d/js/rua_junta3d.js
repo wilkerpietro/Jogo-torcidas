@@ -146,13 +146,17 @@ export function aquecerRua(R, cena, cam, sol) {
 }
 
 /* as fotos numa textura em camadas, todas do mesmo tamanho. Vai direto pra memória da placa, sem passar por lista de números: são até 100 MB */
-async function empilhar(R, fotos, W, H) {
-  const imgs = await Promise.all(fotos.map(async t => { let i = t.image; if (i.data) i = new ImageData(new Uint8ClampedArray(i.data), i.width, i.height); return i.width === W && i.height === H && !t.flipY && !(i instanceof ImageData) ? i : createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: t.flipY ? 'flipY' : 'none' }); }));
+export const noTamanho = (i, W, H, vira) => { if (i.data) i = new ImageData(new Uint8ClampedArray(i.data), i.width, i.height); return i.width === W && i.height === H && !vira && !(i instanceof ImageData) ? i : createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: vira ? 'flipY' : 'none' }); };
+async function empilhar(R, fotos, W, H, pausa) {
+  /* (a foto que veio da segunda linha já é a imagem pronta, no tamanho) */
+  const imgs = await Promise.all(fotos.map(t => t.isTexture ? noTamanho(t.image, W, H, t.flipY) : t));
   const gl = R.getContext(), g = gl.createTexture(), T = gl.TEXTURE_2D_ARRAY, niveis = Math.floor(Math.log2(Math.max(W, H))) + 1;
-  R.state.activeTexture(gl.TEXTURE0); R.state.bindTexture(T, g);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  /* (depois de cada pausa a página pode ter desenhado outra coisa: tudo se liga de novo) */
+  const liga = () => { R.state.activeTexture(gl.TEXTURE0); R.state.bindTexture(T, g); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); };
+  liga();
   gl.texStorage3D(T, niveis, gl.SRGB8_ALPHA8, W, H, imgs.length);
-  imgs.forEach((i, k) => gl.texSubImage3D(T, 0, 0, 0, k, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, i)); gl.generateMipmap(T);
+  for (let k = 0; k < imgs.length; k++) { if (pausa && k && await pausa()) liga(); gl.texSubImage3D(T, 0, 0, 0, k, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, imgs[k]); }
+  gl.generateMipmap(T);
   gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.REPEAT);
   R.state.unbindTexture();
   const t = new THREE.DataArrayTexture(null, W, H, imgs.length), P = R.properties.get(t); P.__webglTexture = g; P.__webglInit = true; P.__version = t.version;
@@ -175,35 +179,38 @@ function classes(P, n, L, M) {
   for (let i = 0; i < n; i++) { const r = raiz(i) * 6, d = Math.hypot(B[r + 3] - B[r], B[r + 4] - B[r + 1], B[r + 5] - B[r + 2]) / M, k = ATE.findIndex(q => d < q[0]); C[i] = k < 0 ? 0 : k + 1; }
   return C;
 }
+/* (o letreiro comprido, como o nome da rua no asfalto, numa pilha da altura dele: esticado, saía borrado) */
 /* (a foto grande, como a folha das peças da rua, vai numa pilha do tamanho dela) */
-const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x256' : i.width + 'x' + i.height;
+const gavetaDe = i => i.width <= 512 && i.height <= 512 ? '512x512' : i.width <= 1024 && i.height <= 256 ? '1024x' + (i.height <= 64 ? 64 : i.height <= 128 ? 128 : 256) : i.width + 'x' + i.height;
 
-export async function juntarRua(cenario, { R, sol, M, LUZ }) {
-  const t0 = performance.now(), T = new Map(), sai = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), fixas = new Set(), raiz = cenario.grupo;
-  if (!R.capabilities.isWebGL2) return null;
+/* o que o `deProcessador` pôs de claro no material, em milésimos; 0: tem jeito próprio e fica de fora */
+const doProcessador = m => { const c = m.userData.luzV && /^processador\+0\.0\d\d$/.test(m.customProgramCacheKey()) ? m.customProgramCacheKey().slice(12) : 0; return Math.round(c * 1000); };
+
+/* A CONTA DA RUA, sem nada de vídeo: serve na página e na segunda linha (chegada_linha.js). `raiz`: as malhas; `jeito`: o claro do material, ou 0 se ele não entra. As que entram saem de `raiz`.
+   Devolve um grupo por tipo de desenho: os pontos, as fotos e os blocos (a tabela e a lista de triângulos, uma só pra todos) */
+export function contasDaRua(raiz, M, jeito = doProcessador) {
+  const T = new Map(), sai = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), fixas = new Set(), CEL = BLOCO * M;
   raiz.updateMatrixWorld(true);
   /* (a foto que não se repete num sentido só entra se ninguém passa da beira dela) */
   const cabe = new Map(), dentro01 = (u, eixo) => { let q = cabe.get(u); if (!q) { const l = [9, -9, 9, -9]; for (let i = 0; i < u.count; i++) { const x = u.getX(i), y = u.getY(i); l[0] = Math.min(l[0], x); l[1] = Math.max(l[1], x); l[2] = Math.min(l[2], y); l[3] = Math.max(l[3], y); } cabe.set(u, q = [l[0] > -.001 && l[1] < 1.001, l[2] > -.001 && l[3] < 1.001]); } return q[eixo]; };
   raiz.traverse(o => {
     if (!o.isMesh) return; const m = o.material, g = o.geometry, a = g.attributes, i = m.map && m.map.image, fica = () => { if (m.map) fixas.add(m.map); };
-    if (o.isInstancedMesh || o.isSkinnedMesh || !o.visible || Array.isArray(m) || !m.userData.luzV || !g.index || g.groups.length || !a.normal || !a.color || (m.map && !a.uv) || m.alphaMap || o.renderOrder || m.polygonOffset || (m.emissive && m.emissive.getHex()) || !/^processador\+0\.0\d\d$/.test(m.customProgramCacheKey())) return fica();
+    if (o.isInstancedMesh || o.isSkinnedMesh || !o.visible || Array.isArray(m) || !g.index || g.groups.length || !a.normal || !a.color || (m.map && !a.uv) || m.alphaMap || o.renderOrder || m.polygonOffset || (m.emissive && m.emissive.getHex()) || !jeito(m)) return fica();
     let gav = 'liso'; if (m.map) { const t = m.map; gav = i ? gavetaDe(i) : ''; if (!gav || t.offset.x || t.offset.y || t.repeat.x !== 1 || t.repeat.y !== 1 || t.rotation || t.colorSpace !== THREE.SRGBColorSpace) return fica();
       if (![t.wrapS, t.wrapT].every((w, e) => w === THREE.RepeatWrapping || (w === THREE.ClampToEdgeWrapping && dentro01(a.uv, e)))) return fica(); }
     const k = gav + '|' + (m.transparent ? 'v' + m.depthWrite : m.alphaTest ? 'r' + m.alphaTest : 'i'); let t = T.get(k); if (!t) T.set(k, t = { gav, m, L: [], fotos: [] });
     let c = 0; if (m.map) { c = t.fotos.indexOf(m.map); if (c < 0) { if (t.fotos.length > 254) return fica(); c = t.fotos.push(m.map) - 1; } }
     t.L.push([o, c]); sai.push(o);
   });
-  const rua = new Rua(R, sol, M, LUZ), fins = [], CEL = BLOCO * M;
-  for (const t of T.values()) {
-    const pilha = t.fotos.length ? await empilhar(R, t.fotos, ...t.gav.split('x').map(Number)) : null; if (pilha) fins.push(pilha.fim);
+  const grupos = []; for (const t of T.values()) {
     /* os pontos: os pedaços da mesma malha dividem a lista de pontos, e cada ponto usado entra uma vez */
     let total = 0; const donos = new Map(); for (const [o, c] of t.L) { const p = o.geometry.attributes.position; let q = donos.get(p); if (!q) donos.set(p, q = []); let d = q.find(x => x.m === o.material && x.w.equals(o.matrixWorld)); if (!d) q.push(d = { m: o.material, w: o.matrixWorld, de: new Int32Array(p.count).fill(-1), a: o.geometry.attributes, c }); (d.o = d.o || []).push(o); total += o.geometry.index.count; }
-    const teto = [...donos.values()].flat().reduce((s, d) => s + d.de.length, 0), nv = Math.min(teto, total), P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint16Array(nv * 4), U = pilha && new Float32Array(nv * 2), K = new Uint8Array(nv * 4), B = new Map(); let n = 0;
+    const teto = [...donos.values()].flat().reduce((s, d) => s + d.de.length, 0), nv = Math.min(teto, total), P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint16Array(nv * 4), U = t.fotos.length ? new Float32Array(nv * 2) : null, K = new Uint8Array(nv * 4), B = new Map(); let n = 0;
     /* (o chão: triângulo deitado a menos de meio metro. Devolve a altura, de 2 em 2 cm, a contar de 1) */
     const deitado = (a, b, c) => { const y0 = P[a * 3 + 1], y1 = P[b * 3 + 1], y2 = P[c * 3 + 1], y = Math.max(y0, y1, y2); if (y > .5 * M || y - Math.min(y0, y1, y2) > .06 * M) return 0; const ux = P[b * 3] - P[a * 3], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vz = P[c * 3 + 2] - P[a * 3 + 2]; return Math.abs(ux * vz - uz * vx) > .02 * M * M ? 1 + Math.max(0, Math.round(y / M * 50)) : 0; };
     const tri = [], marca = []; const transp = t.m.transparent, recorte = t.m.alphaTest > 0; let ordem = 0;
     for (const l of donos.values()) for (const d of l) {
-      const { a, de, m } = d, cl = Math.round(+m.customProgramCacheKey().slice(12) * 1000), op = Math.round(m.opacity * 255), cor = m.color; n3.getNormalMatrix(d.w); ordem++;
+      const { a, de, m } = d, cl = jeito(m), op = Math.round(m.opacity * 255), cor = m.color; n3.getNormalMatrix(d.w); ordem++;
       for (const o of d.o) { const ix = o.geometry.index.array, miudo = !!o.userData.miudo;
         for (let i = 0; i < ix.length; i += 3) {
           for (let z = 0; z < 3; z++) { const q = ix[i + z]; if (de[q] >= 0) continue; const k = de[q] = n++;
@@ -213,34 +220,55 @@ export async function juntarRua(cenario, { R, sol, M, LUZ }) {
             if (U) { U[k * 2] = a.uv.getX(q); U[k * 2 + 1] = a.uv.getY(q); } K[k * 4] = d.c; K[k * 4 + 1] = cl; K[k * 4 + 2] = op; }
           tri.push(de[ix[i]], de[ix[i + 1]], de[ix[i + 2]]); } marca.push([tri.length, ordem, miudo]); } }
     const cls = recorte ? null : classes(P, n, [tri], M);
+    /* (a pintura do asfalto, branca no escuro, se nota de mais longe que uma peça do mesmo tamanho) */
     const alcance = (c, a, b, d) => { const x = P[a * 3], y = P[a * 3 + 1], z = P[a * 3 + 2], ux = P[b * 3] - x, uy = P[b * 3 + 1] - y, uz = P[b * 3 + 2] - z, vx = P[d * 3] - x, vy = P[d * 3 + 1] - y, vz = P[d * 3 + 2] - z;
       const lado = Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (ux - vx) ** 2 + (uy - vy) ** 2 + (uz - vz) ** 2)), h = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / (lado || 1) / M, f = FINO.find(q => h < q[0]);
       return Math.min(c ? ATE[c - 1][1] : 255, f ? f[1] : 255) % 255; };
     { let i = 0; for (const [fim, ordem, miudo] of marca) for (; i < fim; i += 3) { {
           const A = tri[i], E = tri[i + 1], G = tri[i + 2], x = Math.floor((P[A * 3] + P[E * 3] + P[G * 3]) / 3 / CEL), z = Math.floor((P[A * 3 + 2] + P[E * 3 + 2] + P[G * 3 + 2]) / 3 / CEL);
-          const mato = recorte && Math.max(P[A * 3 + 1], P[E * 3 + 1], P[G * 3 + 1]) < .6 * M, chao = !transp && !recorte && !mato && deitado(A, E, G), ate = miudo ? MIUDO : mato ? MATO : cls ? alcance(cls[A], A, E, G) : 0, k = ((transp ? ordem : chao) * 256 + ate) * 1048576 + (x + 512) * 1024 + z + 512; let b = B.get(k);
+          const mato = recorte && Math.max(P[A * 3 + 1], P[E * 3 + 1], P[G * 3 + 1]) < .6 * M, chao = !transp && !recorte && !mato && deitado(A, E, G), ate = miudo && !transp ? MIUDO : mato ? MATO : cls ? Math.min(250, Math.round(alcance(cls[A], A, E, G) * (transp ? 1.5 : 1))) : 0, k = ((transp ? ordem : chao) * 256 + ate) * 1048576 + (x + 512) * 1024 + z + 512; let b = B.get(k);
           if (!b) B.set(k, b = { I: [], k: transp ? ordem : -chao, chao: !!chao, ate: ate * M }); b.I.push(A, E, G); } } }
     const blocos = [...B.values()]; for (const b of blocos) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (const i of b.I) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } b.x = (x0 + x1) / 2; b.y = (y0 + y1) / 2; b.z = (z0 + z1) / 2; b.r = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2; b.I = Uint32Array.from(b.I); }
-    const gt = new THREE.BufferGeometry(), g = gt; g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(0, n * 4), 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C.slice(0, n * 4), 4, true)); g.attributes.color.itemSize = 4;
-    if (U) g.setAttribute('uvP', new THREE.BufferAttribute(U.slice(0, n * 2), 2)); g.setAttribute('camada', new THREE.BufferAttribute(K.slice(0, n * 4), 4));
-    const defines = {}; if (pilha) defines.FOTO = 1; if (recorte) defines.RECORTE = t.m.alphaTest.toFixed(3); if (sol.castShadow) defines.SOMBRA = 1;
-    const mat = new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines, side: t.m.side, transparent: transp, depthWrite: t.m.depthWrite, uniforms: { ...rua.comuns, pilha: { value: pilha && pilha.t } } }); mat.userData.luzV = true;
+    /* (a tabela: meio, raio, até onde aparece, ordem, se é chão, e onde começa e quanto tem na lista de triângulos) */
+    const tab = new Float64Array(blocos.length * 9), I = new Uint32Array(tri.length); let onde = 0; blocos.forEach((b, i) => { tab.set([b.x, b.y, b.z, b.r, b.ate, b.k, b.chao ? 1 : 0, onde, b.I.length], i * 9); I.set(b.I, onde); onde += b.I.length; });
+    grupos.push({ gav: t.gav, fotos: t.fotos, side: t.m.side, transparent: transp, depthWrite: t.m.depthWrite, alphaTest: t.m.alphaTest, P: P.slice(0, n * 3), N: N.slice(0, n * 4), C: C.slice(0, n * 4), U: U && U.slice(0, n * 2), K: K.slice(0, n * 4), tab, I });
+  }
+  for (const o of sai) { o.removeFromParent(); o.geometry.dispose(); }
+  return { grupos, fixas };
+}
+
+/* a rua montada: as fotos e as malhas na memória de vídeo. `pausa`: devolve a vez pra página, quando ninguém está esperando a cena */
+export async function montarRua(cenario, contas, { R, sol, M, LUZ, pausa = () => {} }) {
+  const t0 = performance.now(), rua = new Rua(R, sol, M, LUZ), fins = [], raiz = cenario.grupo;
+  for (const t of contas.grupos) { const transp = t.transparent, recorte = t.alphaTest > 0;
+    const pilha = t.fotos.length ? await empilhar(R, t.fotos, ...t.gav.split('x').map(Number), pausa) : null; if (pilha) fins.push(pilha.fim); await pausa();
+    const blocos = []; for (let i = 0; i < t.tab.length; i += 9) { const q = t.tab; blocos.push({ x: q[i], y: q[i + 1], z: q[i + 2], r: q[i + 3], ate: q[i + 4], k: q[i + 5], chao: q[i + 6] === 1, I: t.I.subarray(q[i + 7], q[i + 7] + q[i + 8]) }); }
+    const gt = new THREE.BufferGeometry(); gt.setAttribute('position', new THREE.BufferAttribute(t.P, 3)); gt.setAttribute('normal', new THREE.BufferAttribute(t.N, 4, true)); gt.setAttribute('color', new THREE.BufferAttribute(t.C, 4, true));
+    if (t.U) gt.setAttribute('uvP', new THREE.BufferAttribute(t.U, 2)); gt.setAttribute('camada', new THREE.BufferAttribute(t.K, 4));
+    const defines = {}; if (pilha) defines.FOTO = 1; if (recorte) defines.RECORTE = t.alphaTest.toFixed(3); if (sol.castShadow) defines.SOMBRA = 1;
+    const mat = new THREE.ShaderMaterial({ name: 'rua', vertexShader: VS, fragmentShader: FS, defines, side: t.side, transparent: transp, depthWrite: t.depthWrite, uniforms: { ...rua.comuns, pilha: { value: pilha && pilha.t } } }); mat.userData.luzV = true;
     /* (o Three copia o recorte daqui pro material da sombra, a cada sombra refeita: sem ele, a copa fazia sombra de bloco cheio) */
-    mat.alphaTest = t.m.alphaTest;
+    mat.alphaTest = t.alphaTest;
     /* O CHÃO POR ÚLTIMO, DE CIMA PRA BAIXO: terreno, asfalto e calçada estão um por cima do outro, e casa e gente por cima deles. Pintado antes, cada ponto da tela
        era feito quase quatro vezes */
     for (const doChao of transp || recorte ? [false] : [false, true]) {
     const meus = blocos.filter(b => b.chao === doChao); if (!meus.length) continue; const g = new THREE.BufferGeometry(); for (const k in gt.attributes) g.setAttribute(k, gt.attributes[k]);
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(meus.reduce((s, b) => s + b.I.length, 0)), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
     const o = new THREE.Mesh(g, mat); o.name = 'rua'; o.renderOrder = doChao ? .5 : recorte ? .3 : 0; o.frustumCulled = false; o.castShadow = !transp; o.matrixAutoUpdate = false; o.onBeforeRender = rua.antes;
-    if (recorte) { o.customDepthMaterial = sombraNaPilha(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: t.m.alphaTest, side: THREE.DoubleSide }), pilha.t); fins.push(() => o.customDepthMaterial.dispose()); }
+    if (recorte) { o.customDepthMaterial = sombraNaPilha(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: t.alphaTest, side: THREE.DoubleSide }), pilha.t); fins.push(() => o.customDepthMaterial.dispose()); }
     rua.add(o); rua.tipos.push({ m: o, blocos: meus, ordem: transp || doChao, sombra: !transp && !doChao }); fins.push(() => { g.dispose(); mat.dispose(); }); }
+    await pausa();
   }
-  for (const o of sai) { o.removeFromParent(); o.geometry.dispose(); }
-  /* (a foto que foi pra pilha não precisa mais existir sozinha) */
-  for (const t of T.values()) for (const f of t.fotos) if (!fixas.has(f)) f.dispose();
   const ab = abobada(); rua.add(ab); fins.push(() => { ab.geometry.dispose(); ab.material.dispose(); });
   rua.levaCeu = cena => { const c = cena.background; ab.visible = !!(c && c.isTexture); if (ab.visible) { ab.material.uniforms.t.value = c; cena.background = cena.fog.color.clone(); } };
   raiz.add(rua); cenario.rua = rua; const antes = cenario.liberar; cenario.liberar = () => { for (const f of fins) f(); antes.call(cenario); };
+  rua.demorou = Math.round(performance.now() - t0); return rua;
+}
+
+/* as duas coisas em seguida, na página: a cena que já veio com os materiais do palco (o modelo gravado, ou quando a segunda linha não anda) */
+export async function juntarRua(cenario, o) {
+  if (!o.R.capabilities.isWebGL2) return null; const t0 = performance.now(), contas = contasDaRua(cenario.grupo, o.M), rua = await montarRua(cenario, contas, o);
+  /* (a foto que foi pra pilha não precisa mais existir sozinha) */
+  for (const t of contas.grupos) for (const f of t.fotos) if (!contas.fixas.has(f)) f.dispose();
   rua.demorou = Math.round(performance.now() - t0); return rua;
 }
