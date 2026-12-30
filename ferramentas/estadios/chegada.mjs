@@ -30,7 +30,7 @@ async function comArredores(id) {
   if (!f.arredores) throw new Error('sem arredores: ' + id); return f;
 }
 /* quem tem a ficha casa a casa (arredores/<id>.casa_a_casa.json). Pedir a que não existe dava 404 em 19 estádios; `testar.mjs pacote` confere esta lista com a pasta */
-export const COM_CASAS = new Set(['estadio-brinco-de-ouro', 'estadio-castelao', 'estadio-independencia', 'estadio-maracana', 'estadio-presidente-vargas', 'estadio-sao-januario', 'estadio-vila-belmiro']);
+export const COM_CASAS = new Set(['estadio-brinco-de-ouro', 'estadio-castelao', 'estadio-independencia', 'estadio-maracana', 'estadio-nilton-santos', 'estadio-presidente-vargas', 'estadio-sao-januario', 'estadio-vila-belmiro']);
 const lidos = new Map();
 async function comCasas(f) { const id = f.id; if (f.arredores.padrao) return f;
   if (!lidos.has(id)) { const le = async s => { const r = await fetch(aqui('./arredores/' + id + s)).catch(() => null); return r && r.ok ? r.json() : null; }, [c, h] = await Promise.all([COM_CASAS.has(id) ? le('.casa_a_casa.json') : null, le('.chao.json')]); lidos.set(id, { casas: c && c.casas, chao: h }); }

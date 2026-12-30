@@ -58,6 +58,16 @@ def casa(n, l, s0, s1, nota, formato, cores, janelas=(), verde=(), muro=(), port
     c.update(k); CASAS[str(n)] = c
 def fora(*ns):
     for n in ns: CASAS[str(n)] = {'fora': True}
+def fora_do_mapa(mapa, corte=.2):
+    """tira os prédios do mapa (`mapa`: o .osm.mjs ou o .perto.mjs) que caem em cima das casas medidas: sem isso a casa do mapa aparece na frente da lida na foto"""
+    import re
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    d = json.loads(re.search(r'export default (\{.*?\});?\s*(?=\nexport|\Z)', open(mapa).read(), re.S).group(1)); U = unary_union([Polygon(c['contorno']).buffer(0) for c in CASAS.values() if c.get('contorno') and not c.get('fora')]); r = []
+    for i, q in enumerate(d['predios']):
+        g = Polygon(q['pts']).buffer(0) if len(q['pts']) > 3 else None
+        if g is not None and g.area > 1 and str(q.get('id', i)) not in CASAS and g.intersection(U).area / g.area > corte: r.append(q.get('id', i))
+    fora(*r); return r
 def J(t, x0, x1, z0, z1, **k): return dict(t=t, x0=x0, x1=x1, z0=z0, z1=z1, **k)
 def M(t, x0, x1, topo, cor, **k): return dict(t=t, x0=x0, x1=x1, topo=topo, cor=cor, y=k.pop('y', 0), **k)
 def G(t, x0, x1, topo, cor, **k): return dict(t=t, x0=x0, x1=x1, topo=topo, cor=cor, y=k.pop('y', 0), **k)

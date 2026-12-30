@@ -43682,7 +43682,7 @@ window.__ARREDORES = {
  "estadio-sao-januario": {
   "nome": "São Januário",
   "escala": 6.352,
-  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=c4bf774f",
+  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=e72fc2cb",
   "largura": 2528,
   "altura": 2488,
   "celula": 8,
@@ -44020,7 +44020,7 @@ window.__ARREDORES = {
  "estadio-nilton-santos": {
   "nome": "Nilton Santos",
   "escala": 4.266,
-  "imagem": "img/cenas/arredores_estadio_nilton_santos.webp?v=92353322",
+  "imagem": "img/cenas/arredores_estadio_nilton_santos.webp?v=03d55a72",
   "largura": 2312,
   "altura": 2728,
   "celula": 8,
