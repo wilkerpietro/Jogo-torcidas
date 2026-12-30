@@ -39321,7 +39321,7 @@ window.__ARREDORES = {
  "estadio-maracana": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -47324,7 +47324,7 @@ window.__ARREDORES = {
  "estadio-maracana@flamengo@fluminense": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -47788,7 +47788,7 @@ window.__ARREDORES = {
  "estadio-maracana@fluminense@flamengo": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
