@@ -39,4 +39,11 @@ verde-água pintado, o sobrado azul e branco, o prédio de dez andares do recuo,
 
 **Conferido (30/12)**: a assada (e as duas dos clássicos), 0 falha, caminho até o portão; de cima e em 3D, todo mundo da casa entra (250 e 174 a 210) e a visitante também, menos a segurada de propósito; sete vistas contra as fotos, uma rodada.
 
-**Falta**: a segunda rodada de foto contra jogo no resto da avenida e as bocas das ruas.
+**As bocas das quatro ruas (30/12)**: mais 20 peças, das fotos de maio de 2024, os primeiros 30 a 45 m de cada lado. Visconde de Itamarati: o muro grafitado que dobra a esquina, o prédio branco de frisos azuis, o condomínio de sacadas. Isidro de Figueiredo: a casa do muro de tijolinho, o casarão atrás da primavera, o prédio estreito de tijolinho. Artur
+Menezes: a continuação do condomínio de varandas, o prédio creme e telha, o muro do conjunto. Conselheiro Olegário: a casa verde-menta, o prédio creme de grade em losango, a casa azul e o prédio do jardim pendurado.
+- No jogo a Eurico Rabelo é encurtada: cada lado de rua anda junto com o trecho em que encosta (`TRECHOS`). A primeira versão saiu no lugar real, e não no do jogo, e foi corrigida.
+- Os prédios do mapa que caíam em cima das casas medidas saem sozinhos (`fora_do_mapa`).
+
+**Conferido (30/12)**: a assada (e as duas dos clássicos), 0 falha, caminho até o portão; de cima e em 3D, todo mundo da casa entra e a visitante também, menos a segurada de propósito; `pacote`, `cenas` e `brigas`, 28 de 28; 12 vistas, duas rodadas.
+
+**Falta**: a segunda rodada de foto contra jogo no resto da avenida. Do lado norte da Isidro de Figueiredo sobra um terreno vazio depois das casas medidas.
