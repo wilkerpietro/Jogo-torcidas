@@ -312,12 +312,13 @@ export function construirArredores(THREE, ficha, prep, casasMod) {
   if (partes.includes(4)) for (const [u, v, k] of prep.miolo.arvores) planta(B, ['mangueira', 'goiabeira', 'bananeira', 'oiti', 'coqueiro', 'arvorezinha', 'pata_de_vaca'][Math.floor(k * 6.99)], u, v, 0, { h: 3.4 + 3 * ((k * 7) % 1), w: 3 + 2 * ((k * 7) % 1), leve: true }, sorteadorVerde(u, v));
   const noChao = f => ch ? casaNoChao(f, ch) : f;
   /* os prédios que o mapa tem (o contorno é do mapa; a altura e a cor, da ficha do estádio em `ar.predios`, pelo nome) */
-  for (const p of osm.predios) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue; const o = (ar.predios && ar.predios[p.nome]) || {}, d = p.d || [0, 0], f = p.id != null ? fichas[p.id] : null, an = q => q && q.map(x => [x[0] + d[0], x[1] + d[1]]);
+  /* (o mapa que não numera os prédios: vale a ordem deles) */
+  for (const [i, p] of osm.predios.entries()) { if (p.tipo === 'stadium' || dentroDoEstadio(osm, p.pts)) continue; const id = p.id != null ? p.id : i; const o = (ar.predios && ar.predios[p.nome]) || {}, d = p.d || [0, 0], f = fichas[id] || null, an = q => q && q.map(x => [x[0] + d[0], x[1] + d[1]]);
     if (f && f.fora) continue;
-    if (f && f.formato) { poe(noChao(Object.assign({}, f, { contorno: an(f.contorno) || p.pts, frente: an(f.frente) })), String(p.id)); continue; }
+    if (f && f.formato) { poe(noChao(Object.assign({}, f, { contorno: an(f.contorno) || p.pts, frente: an(f.frente) })), String(id)); continue; }
     const s = casaDoMapa(o.h ? Object.assign({}, p, { altura: o.h, tipo: 'office' }) : p, ctx); if (o.h) s.formato = Object.assign(s.formato, { h: o.h, andares: Math.max(1, Math.round(o.h / 3.2)) }); if (o.cor) s.cores = { parede: o.cor }; poe(s, p.nome || p.tipo); }
   /* (as casas medidas que o mapa não tinha: `contorno` na ficha, sem prédio com esse id) */
-  for (const [k, f] of Object.entries(fichas)) if (f.contorno && f.formato && !f.fora && !osm.predios.some(p => String(p.id) === k)) poe(noChao(Object.assign({}, f)), k);
+  for (const [k, f] of Object.entries(fichas)) if (f.contorno && f.formato && !f.fora && !osm.predios.some((p, i) => String(p.id != null ? p.id : i) === k)) poe(noChao(Object.assign({}, f)), k);
   /* as árvores do satélite (postas em ordem no preparar): as da pasta casas/, no lugar das bolotas do estádio; onde a ficha de uma
      casa já põe a árvore da foto, a do satélite sai */
   if (partes.includes(4)) { const h = (u, v) => { const x = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return x - Math.floor(x); }, daCasa = arvoresDasCasas();
