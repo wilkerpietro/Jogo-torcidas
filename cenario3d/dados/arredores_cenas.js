@@ -6,7 +6,7 @@ window.__ARREDORES = {
  "estadio-independencia": {
   "nome": "Independência",
   "escala": 7.056,
-  "imagem": "img/cenas/arredores_estadio_independencia.webp?v=3a4a4660",
+  "imagem": "img/cenas/arredores_estadio_independencia.webp?v=ee2899e4",
   "largura": 2512,
   "altura": 2496,
   "celula": 8,
@@ -39321,7 +39321,7 @@ window.__ARREDORES = {
  "estadio-maracana": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -43682,7 +43682,7 @@ window.__ARREDORES = {
  "estadio-sao-januario": {
   "nome": "São Januário",
   "escala": 6.352,
-  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=9cb5573a",
+  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=c34c9f66",
   "largura": 2528,
   "altura": 2488,
   "celula": 8,
@@ -44020,7 +44020,7 @@ window.__ARREDORES = {
  "estadio-nilton-santos": {
   "nome": "Nilton Santos",
   "escala": 4.266,
-  "imagem": "img/cenas/arredores_estadio_nilton_santos.webp?v=92353322",
+  "imagem": "img/cenas/arredores_estadio_nilton_santos.webp?v=03d55a72",
   "largura": 2312,
   "altura": 2728,
   "celula": 8,
@@ -47324,7 +47324,7 @@ window.__ARREDORES = {
  "estadio-maracana@flamengo@fluminense": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,
@@ -47788,7 +47788,7 @@ window.__ARREDORES = {
  "estadio-maracana@fluminense@flamengo": {
   "nome": "Maracanã",
   "escala": 4.409,
-  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=7615fefe",
+  "imagem": "img/cenas/arredores_estadio_maracana.webp?v=e4f97ae7",
   "largura": 2328,
   "altura": 2696,
   "celula": 8,

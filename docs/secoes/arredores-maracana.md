@@ -34,4 +34,9 @@
 
 **Conferido (29/12)**: uma rodada de foto contra jogo em oito prédios da Eurico Rabelo, e seis vistas da rua; o lado da Avenida Maracanã foi olhado só no jogo, sem a foto do lado.
 
-**Falta**: os primeiros 150 m da Avenida Maracanã, do lado da Mata Machado (nenhuma foto de frente até agora); a segunda rodada de foto contra jogo; e as bocas das ruas.
+**O trecho que faltava da Avenida Maracanã (30/12)**: os primeiros 150 m, do lado da Mata Machado, agora saem de 13 fotos de frente de maio de 2024. Onze peças: o muro verde pichado com a árvore grande, o prédio creme de quatro pavimentos, o galpão antigo com o muro
+verde-água pintado, o sobrado azul e branco, o prédio de dez andares do recuo, as duas casas do portão verde, os chalés geminados laranja e branco, o condomínio de dez andares das varandas de toldo azul e a casa azul-clara. A pintura dos muros é desenho nosso.
+
+**Conferido (30/12)**: a assada (e as duas dos clássicos), 0 falha, caminho até o portão; de cima e em 3D, todo mundo da casa entra (250 e 174 a 210) e a visitante também, menos a segurada de propósito; sete vistas contra as fotos, uma rodada.
+
+**Falta**: a segunda rodada de foto contra jogo no resto da avenida e as bocas das ruas.
