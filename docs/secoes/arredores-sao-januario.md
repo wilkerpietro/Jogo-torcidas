@@ -25,4 +25,9 @@
 
 **Conferido (30/12)**: a assada, 0 falha, caminho até o portão; de cima e em 3D, todo mundo entra (200 a 205 da primeira torcida); os testes `pacote` e `cenas`, 10 de 10; 14 vistas contra as fotos, uma rodada.
 
-**Falta**: a Roberto Dinamite do lado sul (as fotos já estão baixadas) e a boca da rua do Bonfim.
+**A Avenida Roberto Dinamite, do lado sul (30/12)**: mais 17 peças, das fotos de 2026 (o trecho atrás das árvores é de 2019 e 2021): o sobrado de cimento da lojinha azul, o sobrado antigo preto e cinza da esquina com o bar em arco, os muros pretos compridos com letra branca grande, a escola
+creme de cinco andares no fundo, os quiosques verdes, o prédio branco dos bares de testa vermelha, a guarita e os dois bares vermelhos da ponta. **As letras e os escudos dos muros não foram copiados**: o texto é o genérico do jogo e a pintura é nossa.
+
+**Conferido de novo (30/12)**: a assada, 0 falha, caminho até o portão; de cima e em 3D, todo mundo da casa entra e a visitante também, menos a segurada de propósito; `pacote` e `cenas`; 11 vistas, uma rodada.
+
+**Falta**: a boca da rua do Bonfim.

@@ -6,7 +6,7 @@ window.__ARREDORES = {
  "estadio-independencia": {
   "nome": "Independência",
   "escala": 7.056,
-  "imagem": "img/cenas/arredores_estadio_independencia.webp?v=e0e4ed86",
+  "imagem": "img/cenas/arredores_estadio_independencia.webp?v=ee2899e4",
   "largura": 2512,
   "altura": 2496,
   "celula": 8,
@@ -43682,7 +43682,7 @@ window.__ARREDORES = {
  "estadio-sao-januario": {
   "nome": "São Januário",
   "escala": 6.352,
-  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=e72fc2cb",
+  "imagem": "img/cenas/arredores_estadio_sao_januario.webp?v=c34c9f66",
   "largura": 2528,
   "altura": 2488,
   "celula": 8,

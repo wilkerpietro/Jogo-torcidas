@@ -18,4 +18,9 @@
 
 **Conferido (30/12)**: a assada, 0 falha, caminho até o portão; jogado de cima e em 3D, todo mundo entra; oito vistas de cada rua contra as fotos, uma rodada.
 
-**Falta**: a Alexandre Tourinho e a Montijo (as fotos já estão baixadas), a Genoveva de Souza, e o morro.
+**As duas ruas de lado (30/12)**: mais 25 peças. Na Alexandre Tourinho, do lado oeste (fotos de 2015 a 2022): o galpão rosa, a casa de tijolo em cima do muro velho, o paredão salmão, a parede branca alta, as garagens de chapisco e azul-clara, o galpão de parede verde pichada e o paredão de concreto. Na Montijo, do lado leste (abril de
+2024): o predinho rosado de quatro andares com as sacadas curvas, o barzinho vermelho, o muro de almofadas coberto de trepadeira, a parede amarelo-palha, a casa em obra, o muro grafitado (desenho nosso) e a casa amarela do óculo redondo. O alinhamento da Tourinho foi acertado à mão (as paredes estavam 3 m pra dentro da rua).
+
+**Conferido de novo (30/12)**: a assada, 0 falha, caminho até o portão; de cima e em 3D, 20 de 20 da casa e a visitante, menos a segurada; `pacote` e `cenas`; 11 vistas, uma rodada (o que apareceu errado, os muros de concreto que não montavam, foi consertado).
+
+**Falta**: a Genoveva de Souza, e o morro.
