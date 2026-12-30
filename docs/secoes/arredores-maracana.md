@@ -39,4 +39,6 @@ verde-água pintado, o sobrado azul e branco, o prédio de dez andares do recuo,
 
 **Conferido (30/12)**: a assada (e as duas dos clássicos), 0 falha, caminho até o portão; de cima e em 3D, todo mundo da casa entra (250 e 174 a 210) e a visitante também, menos a segurada de propósito; sete vistas contra as fotos, uma rodada.
 
+**Na junção (30/12)**: o modelo 3D gravado do Maracanã foi refeito (`publicar3d.js` e `publica3d.sh`). Ele não se atualiza sozinho, e sem isso as onze casas só apareceriam na vista de cima.
+
 **Falta**: a segunda rodada de foto contra jogo no resto da avenida e as bocas das ruas.
