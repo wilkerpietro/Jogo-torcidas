@@ -38983,7 +38983,7 @@ window.__ARREDORES = {
  "estadio-aflitos": {
   "nome": "Aflitos",
   "escala": 5.882,
-  "imagem": "img/cenas/arredores_estadio_aflitos.webp?v=f6469962",
+  "imagem": "img/cenas/arredores_estadio_aflitos.webp?v=dcf05ac4",
   "largura": 2688,
   "altura": 2336,
   "celula": 8,

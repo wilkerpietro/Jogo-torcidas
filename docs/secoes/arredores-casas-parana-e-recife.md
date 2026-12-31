@@ -18,8 +18,15 @@
 - **Petronila Botelho**: o sobrado de molduras verde-limão, os galpões pichados, o muro verde comprido e o cortiço da quina.
 - **Avenida Beberibe**: o posto, o atacadista laranja, o laboratório vermelho e a clínica azul.
 
-**No motor das fichas** (`ferramentas/estadios/casas/regua.py`): os atalhos que cada ficha repetia (`lote`, `frente`, `predio`, `andar`, `faixa`) agora moram lá; o letreiro que cai em cima de uma testa saliente vai pra frente dela sozinho (antes sumia dentro).
+**Aflitos** (59 panoramas: a Angustura e a Manuel de Carvalho de junho de 2024, a Rosa e Silva de março de 2026; 42 peças em `afl_casas.py`)
+- **Rua da Angustura**: a casa do portão cinza de frisos, os dois casarões amarelos (o antigo, de barra azul), o muro velho pichado com o mato por cima, o prédio comercial do gramado e o tapume do casario em ruína.
+- **Rosa e Silva**: a loja de caixas saltadas, a casa do cobogó branco, a loja da moldura preta, o sobrado de pedra, a loja azul de frontão, o casarão dos arcos e os prédios altos.
+- **Manuel de Carvalho**: a casa da faixa laranja, a casinha de tijolo e telha, o paredão cor de tijolo, a casa verde e as torres.
+
+**No motor das fichas** (`ferramentas/estadios/casas/regua.py`): os atalhos que cada ficha repetia (`lote`, `frente`, `predio`, `andar`, `faixa`) agora moram lá; o letreiro que cai em cima de uma testa saliente vai pra frente dela sozinho (antes sumia dentro); e `fora_do_mapa` usa o mapa aproximado quando o estádio tem um (nos Aflitos, 22 casas inventadas apareciam na frente das medidas).
 
 **Conferido (31/12)**: os três assados com 0 falha e "caminho até o portão: todos"; a chegada jogada de cima e em 3D até o fim (Couto 130 de 130, Baixada 121 de 121, Arruda 150 a 154); `testar.mjs pacote cenas`, 10 de 10 (antes da última assada do Arruda). Na Baixada em 3D, uma vez, dois visitantes ficaram brigando e largaram o portão (23 de 25 entraram). Vistas de todas as ruas, uma rodada (a Getúlio Vargas, duas).
 
-**Falta**: no Arruda, a margem do canal (José dos Anjos); na Baixada, a Madre Maria dos Anjos e a praça da Buenos Aires.
+**Os Aflitos, conferidos (31/12)**: a assada, 0 falha, caminho até o portão; de cima e em 3D, 101 a 102 da casa e a visitante inteira, menos a segurada de propósito; `pacote`, `cenas` e `brigas`, 28 de 28, já com os quatro estádios; 18 vistas, duas rodadas.
+
+**Falta**: nos Aflitos, a Carneiro Vilela; no Arruda, a margem do canal (José dos Anjos); na Baixada, a Madre Maria dos Anjos e a praça da Buenos Aires.

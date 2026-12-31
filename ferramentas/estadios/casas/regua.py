@@ -67,8 +67,9 @@ def casa(n, l, s0, s1, nota, formato, cores, janelas=(), verde=(), muro=(), port
 def fora(*ns):
     for n in ns: CASAS[str(n)] = {'fora': True}
 def fora_do_mapa(mapa, corte=.2):
-    """tira os prédios do mapa (`mapa`: o .osm.mjs ou o .perto.mjs) que caem em cima das casas medidas: sem isso a casa do mapa aparece na frente da lida na foto"""
-    import re
+    """tira os prédios do mapa (`mapa`: o .osm.mjs ou o .perto.mjs) que caem em cima das casas medidas: sem isso a casa do mapa aparece na frente da lida na foto. Quando há o mapa aproximado (.perto.mjs), é ele que o jogo usa"""
+    import re, os
+    perto = mapa.replace('.osm.mjs', '.perto.mjs'); mapa = perto if os.path.exists(perto) else mapa
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     d = json.loads(re.search(r'export default (\{.*?\});?\s*(?=\nexport|\Z)', open(mapa).read(), re.S).group(1)); U = unary_union([Polygon(c['contorno']).buffer(0) for c in CASAS.values() if c.get('contorno') and not c.get('fora')]); r = []
