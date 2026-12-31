@@ -24,8 +24,8 @@ def fx(a, b, n, larg, w=.42):
 zebra = lambda pol, giro=60, passo=1.7, w=.35: {'t': 'zebrado', 'pol': P(pol), 'giro': giro, 'passo': passo, 'w': w}
 canteiro = lambda pol, piso='grama', cor='#6d8a4c', fio='cimento', k=0: {'pol': (liso(P(pol) + P(pol)[:1], k)[:-1] if k else P(pol)), 'piso': piso, 'cor': cor, 'cor_fio': fio}
 def fita(e, w, a=0, b=None): e = P(e)[a:b]; return desl(e, w / 2) + desl(e, -w / 2)[::-1]
-def arvores(itens, pts, de='oiti', h=8, w=8):
-    for i, p in enumerate(P(pts)): itens.append(I('planta', p, de=de, h=round(h * (.84 + .08 * ((i * 7) % 5)), 1), w=round(w * (.84 + .08 * ((i * 3) % 5)), 1), na_rua=True))
+def arvores(itens, pts, de='oiti', h=8, w=8, **k):      # (copa, torto, rala, troncos: os da planta)
+    for i, p in enumerate(P(pts)): itens.append(I('planta', p, de=de, h=round(h * (.84 + .08 * ((i * 7) % 5)), 1), w=round(w * (.84 + .08 * ((i * 3) % 5)), 1), na_rua=True, **k))
 def postes(itens, e, passo=30, t='poste_luz', h=8.6, ini=10):
     """um poste a cada `passo` metros da linha"""
     e = P(e); falta = ini

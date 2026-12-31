@@ -37966,7 +37966,7 @@ window.__ARREDORES = {
  "estadio-couto-pereira": {
   "nome": "Couto Pereira",
   "escala": 6.189,
-  "imagem": "img/cenas/arredores_estadio_couto_pereira.webp?v=a6776609",
+  "imagem": "img/cenas/arredores_estadio_couto_pereira.webp?v=57cc752b",
   "largura": 2488,
   "altura": 2528,
   "celula": 8,
@@ -38983,7 +38983,7 @@ window.__ARREDORES = {
  "estadio-aflitos": {
   "nome": "Aflitos",
   "escala": 5.882,
-  "imagem": "img/cenas/arredores_estadio_aflitos.webp?v=f6469962",
+  "imagem": "img/cenas/arredores_estadio_aflitos.webp?v=dcf05ac4",
   "largura": 2688,
   "altura": 2336,
   "celula": 8,
@@ -40680,7 +40680,7 @@ window.__ARREDORES = {
  "estadio-arruda": {
   "nome": "Arruda",
   "escala": 6.541,
-  "imagem": "img/cenas/arredores_estadio_arruda.webp?v=d75f83ee",
+  "imagem": "img/cenas/arredores_estadio_arruda.webp?v=8ff2aa1c",
   "largura": 2224,
   "altura": 2840,
   "celula": 8,
@@ -41708,7 +41708,7 @@ window.__ARREDORES = {
  "estadio-arena-da-baixada": {
   "nome": "Arena da Baixada",
   "escala": 6.492,
-  "imagem": "img/cenas/arredores_estadio_arena_da_baixada.webp?v=a54fa04a",
+  "imagem": "img/cenas/arredores_estadio_arena_da_baixada.webp?v=4feeed19",
   "largura": 2480,
   "altura": 2544,
   "celula": 8,
