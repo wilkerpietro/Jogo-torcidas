@@ -48,20 +48,20 @@
    a briga volta pra cena de cima.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { criarBarras } from './barras_vida.js?v=d4ac9c9314';
-import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=d4ac9c9314';
-import { criarMotor } from './movimentos3d.js?v=d4ac9c9314';
-import { GLTFLoader } from './GLTFLoader.js?v=d4ac9c9314';
-import { ondasDe } from './ondas3d.js?v=d4ac9c9314';
-import { DRACOLoader } from './DRACOLoader.js?v=d4ac9c9314';
-import { folhaDosPanos } from './panos3d.js?v=d4ac9c9314';
-import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=d4ac9c9314';
-import { vizinhanca, horizonte } from './horizonte3d.js?v=d4ac9c9314';
-import { CENAS } from '../dados/cenas_blender.js?v=d4ac9c9314';
-import { ehSalao, cenarioDoSalao } from './salao3d.js?v=d4ac9c9314';
-import { criarEsticador } from './esticador3d.js?v=d4ac9c9314';
-import { juntarRua, montarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=d4ac9c9314';
-import { fichaDaChegada, montarNaHora, montarNaLinha, adiantar, semFios, separarMiudezas, alturasDeFora, foraEm, lerGrade } from './chegada3d.js?v=d4ac9c9314';
+import { criarBarras } from './barras_vida.js?v=8c302157ba';
+import { OSSOS, MOVIMENTOS } from '../dados/movimentos_cmu.js?v=8c302157ba';
+import { criarMotor } from './movimentos3d.js?v=8c302157ba';
+import { GLTFLoader } from './GLTFLoader.js?v=8c302157ba';
+import { ondasDe } from './ondas3d.js?v=8c302157ba';
+import { DRACOLoader } from './DRACOLoader.js?v=8c302157ba';
+import { folhaDosPanos } from './panos3d.js?v=8c302157ba';
+import { folhasDaParede, coresDaCasa } from './paredes3d.js?v=8c302157ba';
+import { vizinhanca, horizonte } from './horizonte3d.js?v=8c302157ba';
+import { CENAS } from '../dados/cenas_blender.js?v=8c302157ba';
+import { ehSalao, cenarioDoSalao } from './salao3d.js?v=8c302157ba';
+import { criarEsticador } from './esticador3d.js?v=8c302157ba';
+import { juntarRua, montarRua, corBarata, aquecerRua } from './rua_junta3d.js?v=8c302157ba';
+import { fichaDaChegada, montarNaHora, montarNaLinha, adiantar, semFios, separarMiudezas, alturasDeFora, foraEm, lerGrade } from './chegada3d.js?v=8c302157ba';
 
 const M = 13;                         // px do tabuleiro por metro
 const ANDAR = 3.0 * M;                // a altura de um andar
@@ -776,7 +776,7 @@ async function montarCenarioBlender(F, anisotropia, linha) {
   const pronta = raiz && raiz.userData.rua;
   if (pronta); else if (F.naHora) raiz = await montarNaHora(F, PROC, PROC && PARAM.get('rua') !== 'solta');
   else {
-    const mod = await import('../dados/' + F.modelo + '?v=d4ac9c9314');
+    const mod = await import('../dados/' + F.modelo + '?v=8c302157ba');
     const txt = atob(mod.default), bin = new Uint8Array(txt.length);
     for (let i = 0; i < txt.length; i++) bin[i] = txt.charCodeAt(i);
     const gltf = await new Promise((ok, erro) => carregador().parse(bin.buffer, '', ok, erro));
@@ -1722,7 +1722,7 @@ na tela") */
       if (PROC && PARAM.get('rua') !== 'solta') corBarata();
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = comSombra(); renderer.shadowMap.type = PROC ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=d4ac9c9314', async t => {
+      new THREE.TextureLoader().load('img/ceu_dia.jpg?v=8c302157ba', async t => {
         t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ceu = t;
         /* (sem placa, em três pedaços: de uma vez a página parava) */
         const vez = () => PROC && new Promise(r => setTimeout(r, 0)); await vez(); luzDoCeu(t.image); await vez(); const pm = new THREE.PMREMGenerator(renderer); ceuEnv = pm.fromEquirectangular(t).texture; pm.dispose(); await vez();
@@ -1870,7 +1870,7 @@ window.TO = window.TO || {};
 let palco = null;
 const pronto = (async () => {
   /* a instância dos bonecos só deste palco (o `&palco=` faz o navegador carregar outro módulo) */
-  const B = await import('./bonecos3_cena.js?v=d4ac9c9314&palco=briga3d');
+  const B = await import('./bonecos3_cena.js?v=8c302157ba&palco=briga3d');
   B.cfg.afinarCelulas = 72;
   /* (o bonde deles no fim da rua: boneco inteiro até uns 50 m, e dali pra lá a estátua com a roupa dele, não o de blocos) */
   B.cfg.estatuas = true; B.cfg.miniEntra = 15;
