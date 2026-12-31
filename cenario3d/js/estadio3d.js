@@ -14,12 +14,12 @@
    Entra pela porta de sempre (`TO.jogo3d.palcoDe`), só com `config.assistir`. `?estadio3d=0` no endereço desliga.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { pirotecniaDoJogo } from './pirotecnia3d.js?v=8c302157ba';
-import { criarFestas } from './festas_dentro3d.js?v=8c302157ba';
-import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=8c302157ba';
-import { criarGente } from './gente3d.js?v=8c302157ba';
-import { criarJogadores } from './jogadores3d.js?v=8c302157ba';
-import { PROC, CEU, LUZ, deProcessador } from './briga3d.js?v=8c302157ba';
+import { pirotecniaDoJogo } from './pirotecnia3d.js?v=169fae9596';
+import { criarFestas } from './festas_dentro3d.js?v=169fae9596';
+import { faixaAmarrada, bandeiraNoBambu, panoTomado } from './panos_estadio3d.js?v=169fae9596';
+import { criarGente } from './gente3d.js?v=169fae9596';
+import { criarJogadores } from './jogadores3d.js?v=169fae9596';
+import { PROC, CEU, LUZ, deProcessador } from './briga3d.js?v=169fae9596';
 
 const W = 3072, H = 2048, GER = '../../ferramentas/estadios/';
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new Map(); } })();
@@ -496,7 +496,7 @@ function criarPalco(B) {
 /* ---------- a porta ---------- */
 window.TO = window.TO || {}; let palco = null; const TJ = TO.jogo3d = TO.jogo3d || {};
 const ligado = () => { if (Q.get('estadio3d') === '0') return false; return true; };
-const carregado = import('./bonecos3_cena.js?v=8c302157ba&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
+const carregado = import('./bonecos3_cena.js?v=169fae9596&palco=estadio3d').then(B => { B.cfg.afinarCelulas = 72; B.cfg.tetoFiguras = PROC ? 16 : CEL ? 24 : 70; if (PROC) Object.assign(B.cfg, { nivelLeve: true, pecasTri: 0.45, grade: 0.04, pecasPerto: 6 }); B.cfg.semEstatua = 13; palco = criarPalco(B); return palco; }).catch(e => { console.error('o estádio em 3D não carregou:', e); return null; });
 /* aqui se assiste: os comandos da briga (o teclado do celular) não aparecem */
 { const s = document.createElement('style'); s.textContent = '#djPalco.assistindo .dj-pad{display:none !important}#djPalco.assistindo.com-pad #djPrincipal{height:auto}'; document.head.appendChild(s); }
 const antes = TJ.palcoDe;

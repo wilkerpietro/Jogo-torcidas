@@ -10,7 +10,7 @@
    O PESO. Tudo vira malha junta por material e por quadra; o detalhe miúdo (a esquadria, a grade, a folha) vai separado, em malhas marcadas `miudo`, e o palco só o desenha de perto.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import CORTADAS from '../dados/chegadas3d.js?v=8c302157ba';
+import CORTADAS from '../dados/chegadas3d.js?v=169fae9596';
 const GER = '../../ferramentas/estadios/', PX = 13, CEL = 8;
 
 const corridas = (txt, cols) => { const l = txt.split(';'), g = new Uint8Array(l.length * cols); l.forEach((q, r) => { let k = 0, v = 0; for (const n of q.split(',')) { if (v) g.fill(1, r * cols + k, r * cols + k + (+n)); k += +n; v ^= 1; } }); return g; };
@@ -65,7 +65,7 @@ export async function montarNaHora(F, semPlaca, inteira) {
 let linha = null, nPedido = 0; const esperam = new Map();
 function abrirLinha() {
   if (linha) return linha;
-  linha = new Worker(new URL('./chegada_linha.js?v=8c302157ba', import.meta.url), { type: 'module' });
+  linha = new Worker(new URL('./chegada_linha.js?v=169fae9596', import.meta.url), { type: 'module' });
   linha.onmessage = e => { const q = esperam.get(e.data.n); if (!q) return; if (e.data.grupo) { q.grupos.push(e.data.grupo); return; } esperam.delete(e.data.n); if (e.data.erro) q.no(new Error(e.data.erro)); else q.ok(e.data); };
   linha.onerror = e => { const l = [...esperam.values()]; esperam.clear(); linha = null; for (const q of l) q.no(new Error('a segunda linha caiu: ' + (e.message || 'sem motivo'))); };
   return linha;

@@ -27,7 +27,7 @@
    modeladas da oficina (pecas3d.js), no lugar dos blocos do kit.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import * as K from './detalhe3d.js?v=8c302157ba';
+import * as K from './detalhe3d.js?v=169fae9596';
 
 const M = 24;                                   // px do tabuleiro por metro
 const ROT = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 };
@@ -246,7 +246,7 @@ export function cenarioDaFesta(D) {
   raiz.userData.pronto = carregarPecas().then(() => { if (atual === raiz) montarPecas(raiz, D, o); }).catch(e => console.error('as peças da festa não vieram:', e));
   return raiz;
 }
-const carregarPecas = () => import('./pecas3d.js?v=8c302157ba').then(async m => { m.usar(THREE); await m.carregar(DA_OFICINA); oficina = m; });
+const carregarPecas = () => import('./pecas3d.js?v=169fae9596').then(async m => { m.usar(THREE); await m.carregar(DA_OFICINA); oficina = m; });
 function montarPecas(raiz, D, o) {
   for (const p of D.pecas) {
     const f = PECAS[p.tipo];
