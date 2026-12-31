@@ -37,9 +37,17 @@ def _x(o, s0):
         return r
     if isinstance(o, list): return [_x(i, s0) if isinstance(i, (dict, list)) else (round(i - s0, 3) if isinstance(i, (int, float)) else i) for i in o]
     return o
+def sai(itens, cores, formato):
+    """o letreiro ou a placa que cai em cima de uma faixa saliente (a testa da loja) vai pra frente dela, senão some lá dentro"""
+    y0 = min([r[2] for r in formato.get('corpo', []) if isinstance(r, (list, tuple))] or [0]); R = []
+    for q in itens:
+        r = max([f.get('relevo', 0) for f in cores.get('faixas', []) if f['x0'] <= q.get('x', -1e9) <= f['x1'] and f['z0'] < q.get('z', 0) + q.get('h', 0) / 2 < f['z1']] or [0])
+        if q.get('no') == 'casa' and q['t'] in ('letreiro', 'placa') and r > .05: q = dict(q, y=round(y0 - r - .05, 3)); q.pop('no')
+        R.append(q)
+    return R
 def casa(n, l, s0, s1, nota, formato, cores, janelas=(), verde=(), muro=(), portoes=(), itens=(), fundo=None, **k):
     """formato: corpo em [s0, s1, y0, y1] ou {x0, x1, y0, y1, h...}, tudo na régua s"""
-    F = dict(formato); co = []
+    F = dict(formato); co = []; itens = sai(itens, cores, F)
     for r in F.get('corpo', []): co.append([round(r[0] - s0, 3), round(r[1] - s0, 3), r[2], r[3]] if isinstance(r, (list, tuple)) else _x(r, s0))
     if co: F['corpo'] = co
     if F.get('contorno_xy'): F['contorno_xy'] = [[round(a - s0, 3), b] for a, b in F['contorno_xy']]
@@ -96,3 +104,24 @@ def fundo(n, y1, l=0, r=0):
     F = CASAS[str(n)]['formato']; c = F['corpo'][0]
     if not (l or r): c[3] = y1; return
     x0, x1, y0 = c[0], c[1], c[2]; F.pop('corpo'); F['contorno_xy'] = [[x0, y0], [x1, y0], [round(x1 - r, 2), y1], [round(x0 + l, 2), y1]]
+# ---- o que toda ficha de rua usa (as fichas antigas têm a cópia delas, que vale por cima desta) ----
+def lote(l, n, s0, s1, nota, x0, x1, y0, y1, telhado, cores, h, janelas=(), **k):
+    """o lote de s0 a s1, com a casa de x0 a x1 e de y0 a y1; h: a altura, ou a de cada andar"""
+    casa(n, l, s0, s1, nota, dict(corpo=[[x0, x1, y0, y1]], andares=len(h) if isinstance(h, (list, tuple)) else 1, telhado=telhado, **({'niveis': N(*h)} if isinstance(h, (list, tuple)) else {'h': h}), **k.pop('formato', {})), cores, janelas, **k)
+def frente(l, n, s0, s1, nota, **k):
+    """só o muro, os portões e o verde, sem casa"""
+    casa(n, l, s0, s1, nota, dict(corpo=[[s0, s1, 0, 4]], vazio=True, telhado=laje(0)), {}, auto=False, **k)
+def FB(cai='fundo', c=6, telha='fibro', **k): return dict(forma='uma', telha=telha, caimento=c, beiral=.1, cai=cai, **k)
+def EM(p=.6): return dict(forma='embutido', peitoril=p)
+def LT(x, z, w, h, cor='#f1efe6', **k): return NC('letreiro', x, z, w=w, h=h, cor=False, texto=cor, **k)
+def LB(x, z, w, h, y, cor='#dcdcd6'): return NM('letreiro', x, z, w=w, h=h, cor=False, texto=cor, y=y)      # (letra grande pintada no muro: genérica)
+def PL(x, z, w, h, cor, texto='#f1efe6'): return NC('placa', x, z, w=w, h=h, cor=cor, texto=texto)
+def LISO(x, w, z, h, cor, y=-.03): return NM('placa', x, z, w=w, h=h, cor=cor, texto=cor, y=y)      # (mancha de tinta, sem letra)
+def PX(x, w=2.4, z=.4, h=1.3, **k): return NM('grafite', x, z, w=w, h=h, y=k.pop('y', -.03), **k)
+def PG(x, w=4, z=.3, h=1.6, **k): return NM('painel_grafite', x, z, w=w, h=h, y=k.pop('y', -.03), **k)
+def jan(z, dz, *vs, t='correr2', **k): return [J(t, a, b, round(z, 2), round(z + dz, 2), **k) for a, b in vs]
+def andar(z0, passo, n, *vs, dz=1.4, t='correr2', **k): return [J(t, a, b, round(z0 + passo * i, 2), round(z0 + passo * i + dz, 2), **k) for i in range(n) for a, b in vs]
+def faixa(z0, passo, n, a, b, h, cor, relevo=.9): return [FX(a, b, round(z0 + passo * i, 2), round(z0 + passo * i + h, 2), cor, relevo=relevo) for i in range(n)]
+def predio(l, n, s0, s1, nota, x0, x1, y0, y1, andares, cor, vaos, terreo=3.6, passo=2.85, faixas=(), extra=(), dz=1.4, **k):
+    """prédio de andares iguais: `vaos` são as janelas de um andar"""
+    lote(l, n, s0, s1, nota, x0, x1, y0, y1, laje(1.0), dict(parede=cor, lados=cor, telha='laje', manchas='leve', faixas=list(faixas)), [terreo] + [passo] * (andares - 1), andar(terreo + 1.0, passo, andares - 1, *vaos, dz=dz) + list(extra), **k)
