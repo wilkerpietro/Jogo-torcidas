@@ -25200,6 +25200,46 @@ Os 97 estádios montados em sequência: todos vieram da segunda linha, e a pior 
 
 **Falta**: nos Aflitos, a Carneiro Vilela; no Arruda, a margem do canal (José dos Anjos); na Baixada, a Madre Maria dos Anjos e a praça da Buenos Aires.
 
+## Casas de verdade no Allianz Parque e na Ilha do Retiro (1º/1/2027)
+
+**O pedido.** Aproveitar no jogo as casas que existem em volta dos estádios, pra quem conhece o lugar reconhecer a rua. O formato das ruas não mudou; as fichas servem também pro formato único, se o dono aprovar.
+
+**Allianz Parque** (77 panoramas: a Palestra Itália de abril e outubro de 2024, a Padre Antônio Tomás de outubro de 2024, a Matarazzo de 2024 e 2025; 51 peças em `fontes/estadio-allianz-parque/all_casas.py`)
+- **Rua Palestra Itália**: a fila dos bares e lojas da torcida, com a cantina quadriculada e listrada de verde e branco na esquina, a sede de grades azuis, a barbearia de xadrez, a loja preta das placas coloridas, o bar da varanda comprida; depois o hotel dos toldos redondos, o condomínio rosa dos fícus em cubo e os sobrados velhos do leste.
+- **Rua Padre Antônio Tomás**: o boteco azul, os sobrados de tijolinho, o prédio velho pichado, o prédio cor de barro da quina redonda, o rosa e a loja de molduras vermelhas.
+- **Avenida Francisco Matarazzo**: as torres, os galpões de tijolinho e **as três chaminés da casa das caldeiras**. Só havia dois panoramas desse lado: foi lido de longe, e a distância das chaminés é estimada.
+- **Nenhum nome nem escudo foi copiado**: bar, loja e sede saem com a letra genérica do jogo.
+
+**Ilha do Retiro** (35 panoramas, de 2024 a 2026; 30 peças em `ilh_casas.py`, no quadro do levantamento, como o chão)
+- **Prefeito Lima Castro**: a garagem branca do condomínio com as torres, o edifício-garagem de tela verde, a casa do muro de quadradinhos, as casas de muro de pedra e portão de madeira, a casa branca recortada.
+- **José Múcio Monteiro**: o bar amarelo de grade preta, o muro do portão pichado, o colégio de testa cinza, a casinha laranja e o bar amarelo de toldo, e a escola de faixas azuis.
+- **Avenida Sport, do lado de fora**: o casarão cinza abandonado, as lojinhas laranja e a praça. O pedaço do sul só tem três panoramas: a escola e o estacionamento foram lidos de longe.
+
+**Conferido (1º/1)**: os dois assados com 0 falha e "caminho até o portão: todos"; a chegada jogada de cima e em 3D até o fim (Allianz 200 e 72 a 77 da casa; Ilha 150 e 66 a 75, mais a visitante, menos a segurada de propósito); 31 vistas do Allianz e 23 da Ilha, uma rodada.
+
+**Falta**: na Ilha, a Rua Benfica e a avenida do sul de perto.
+
+## Casas de verdade na Fonte Nova e no Morumbi (1º/1/2027)
+
+**O pedido.** O mesmo da leva anterior: aproveitar no jogo as casas que existem em volta dos estádios. O formato das ruas não mudou.
+
+**Fonte Nova** (39 panoramas de 2024; `fontes/estadio-arena-fonte-nova/fon_casas.py`)
+- **Ladeira da Fonte das Pedras**: a antiga fábrica branca e vermelha atrás do tapume, o sobrado de azulejo, o sobrado creme de folhas vermelhas, **o arrimo de pedra escura com as casinhas coloridas em cima** (rosada, azul de arco branco, laranja, de pedrinha), a casa de frisos azuis, a garagem do portão verde e o muro que desce a ladeira.
+- **Anfrísia Santiago**: o edifício-garagem, o muro de pedra de rejunte branco e a cerca viva. A garagem do mapa que fechava o fim da rua saiu.
+- Da metade da ladeira pra cima não há foto de perto: fica o que o mapa tem.
+
+**Morumbi** (79 panoramas, quase todos de 2024; 45 peças em `fontes/estadio-morumbi/mor_casas.py`)
+- **Avenida Jules Rimet**: a fila de muros pintados de vermelho, branco e preto, a casa amarela em cima do mural, a oficina azul, a loja verde e amarela, o paredão de trepadeira, a sede da torcida e o anexo de letras.
+- **Giovanni Gronchi**: o terreno de cascalho, o muro das letras grandes, o muro preto, a casa do alto e a loja preta e vermelha.
+- **Erasmo Teixeira de Assunção**: as casas grandes (a da escadaria com o chorão, a de ciprestes, a cinza em degrau, a de tijolo em ponta), o prédio de vidro e o sobrado de balaústres.
+- **Os murais têm rosto de jogador, escudo, mascote, nome de torcida e patrocínio: nada disso foi copiado.** Ficaram as cores, as faixas e a letra genérica do jogo.
+
+**Conferido (1º/1)**: os dois assados com 0 falha e "caminho até o portão: todos"; a chegada jogada de cima e em 3D até o fim (Fonte Nova 141 e 68 a 71 da casa; Morumbi 200 e 68 a 87; a visitante inteira, menos a segurada de propósito); `testar.mjs pacote cenas brigas`, 28 de 28, com os quatro estádios do dia; 15 vistas da Fonte Nova e 42 do Morumbi, uma rodada.
+
+**O Barradão ficou fora desta leva**: em volta dele só há mata e muro, não há casa pra reconhecer.
+
+**Falta**: o morro do Morumbi e a ladeira da Fonte Nova continuam planos no jogo.
+
 ## Descartado (decisão do dono, 17/08/2026)
 Indicador de tensão (permanente); Gestão como tela de menu; trair
 aliado; formação da saída; escalação manual; plano padrão-retrato;
