@@ -97,7 +97,8 @@ const semErro = erros => exigir(!erros.length, `${erros.length} erro(s): ` + [..
 
 /* ---------- os testes ---------- */
 const TESTES = [];
-const teste = (grupo, nome, peso, fn) => TESTES.push({ grupo, nome, peso, fn });
+/* (`sozinho`: o teste que mede velocidade roda por último, sem outro ao lado. No meio da bateria ele media a disputa pela máquina, e reprovava à toa: 31/12/2026 e 1º/1/2027) */
+const teste = (grupo, nome, peso, fn, sozinho = false) => TESTES.push({ grupo, nome, peso, fn, sozinho });
 const rodar = (arq, args) => new Promise(ok => {
   const p = spawn(process.execPath, [path.join(RAIZ, arq), ...args], { cwd: RAIZ }); let s = '';
   p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('close', c => ok({ c, s }));
@@ -446,7 +447,7 @@ teste('brigas', 'o passo da briga com 300 pessoas', 14, async () => {
   const erros = P.erros.slice(); await P.fechar(); semErro(erros);
   exigir(r.gente >= 290, `só ${r.gente} na cena`); exigir(r.formatos <= 3, `${r.formatos} formatos de boneco: há campo novo fora da lista do construtor de Disco`); exigir(r.melhor < TETO_DO_PASSO, `o passo custa ${r.melhor} contas (${r.ms} ms); o teto é ${TETO_DO_PASSO}`);
   return `${r.gente} pessoas, ${r.ms} ms, ${r.melhor} contas`;
-});
+}, true);
 /* O ÁLBUM DE POSES (sem placa de vídeo, briga cheia): quem está longe sai do álbum, e ninguém some */
 /* A BRIGA ESPERA O ESTÁDIO (29/12/2026): no computador lento o Castelão passava dos 12 s de espera e a torcida brigava em pé no céu. Com o cenário a caminho a espera vai até 45 s;
    se ele deu erro, vale o prazo de 12 s. (o relógio da página é adiantado, pra não esperar de verdade) */
@@ -492,10 +493,10 @@ teste('brigas', 'a página não para enquanto a chegada se monta', 25, async () 
   const r = await pg.evaluate(async () => { const o = [], J3 = TO.jogo3d, dorme = t => new Promise(k => setTimeout(k, t)); let maior = 0, vivo = true, u = performance.now(); const bate = () => { const t = performance.now(); maior = Math.max(maior, t - u); u = t; if (vivo) setTimeout(bate, 0); }; bate();
     await dorme(1500); const parada = maior, v = []; let c; for (const e of ['estadio-allianz-parque', 'estadio-beira-rio']) { maior = 0; c = await J3.adiantarChegada(e); await dorme(100); v.push(Math.round(maior)); if (!c || !c.rua) return ['a chegada adiantada não veio: ' + e]; if (!/contas/.test(c.tempos || '')) o.push(e + ': a segunda linha não montou, foi a página'); } vivo = false;
     /* (a melhor de duas: com outros navegadores desenhando ao lado, uma parada à toa acontece) */
-    const m = Math.min(...v), teto = 600 + parada * 2; if (m > teto) o.push(`a página parou ${v.join(' e ')} ms (cabiam ${Math.round(teto)})`);
+    const m = Math.min(...v), teto = 300 + parada * 2; if (m > teto) o.push(`a página parou ${v.join(' e ')} ms (cabiam ${Math.round(teto)})`);
     return o; });
   const erros = P.erros.slice(); await P.fechar(); semErro([...r, ...erros]);
-});
+}, true);
 /* (na primeira montagem da sessão as fotos ainda estavam descendo, a segunda linha caía, e a página travava montando sozinha: 29/12/2026) */
 teste('brigas', 'com a internet lenta, a segunda linha espera as fotos', 20, async () => {
   const P = await jogoNovo('Mancha Verde', { busca: '?semplaca=1&nitidez=0.36' }), { pg } = P; let fotos = 0;
@@ -696,9 +697,9 @@ if (soLista) { for (const t of TESTES) console.log(`${t.grupo.padEnd(9)} ${t.nom
 const T0 = Date.now(), srv = OPC.url ? null : await subirServidor();
 URLB = OPC.url ? OPC.url.replace(/\/$/, '') : 'http://127.0.0.1:' + srv.address().port;
 nav = await chromium.launch();
-let ruins = 0; const total = fila.length;
-await Promise.all(Array.from({ length: OPC.paralelo }, async () => {
-  for (let t; (t = fila.shift());) {
+let ruins = 0; const total = fila.length, sos = fila.filter(t => t.sozinho), juntos = fila.filter(t => !t.sozinho);
+for (const [vez, lado] of [[juntos, OPC.paralelo], [sos, 1]]) await Promise.all(Array.from({ length: lado }, async () => {
+  for (let t; (t = vez.shift());) {
     const t0 = Date.now(); let msg = '', ok = true;
     try { msg = await t.fn() || ''; } catch (e) { ok = false; ruins++; msg = e.message; }
     console.log(`${ok ? 'passou' : 'FALHOU'}  ${t.grupo.padEnd(9)} ${t.nome}  (${((Date.now() - t0) / 1000).toFixed(0)} s)${msg ? '\n          ' + msg.slice(0, 4000) : ''}`);
