@@ -39785,7 +39785,7 @@ window.__ARREDORES = {
  "estadio-morumbi": {
   "nome": "Morumbi",
   "escala": 5.367,
-  "imagem": "img/cenas/arredores_estadio_morumbi.webp?v=81add207",
+  "imagem": "img/cenas/arredores_estadio_morumbi.webp?v=4fcd9e5e",
   "largura": 2544,
   "altura": 2472,
   "celula": 8,
@@ -44952,7 +44952,7 @@ window.__ARREDORES = {
  "estadio-arena-fonte-nova": {
   "nome": "Arena Fonte Nova",
   "escala": 5.707,
-  "imagem": "img/cenas/arredores_estadio_arena_fonte_nova.webp?v=e1f6f083",
+  "imagem": "img/cenas/arredores_estadio_arena_fonte_nova.webp?v=2d44339b",
   "largura": 2648,
   "altura": 2376,
   "celula": 8,
