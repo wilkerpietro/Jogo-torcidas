@@ -38661,7 +38661,7 @@ window.__ARREDORES = {
  "estadio-ilha-do-retiro": {
   "nome": "Ilha do Retiro",
   "escala": 6.664,
-  "imagem": "img/cenas/arredores_estadio_ilha_do_retiro.webp?v=d0aaff91",
+  "imagem": "img/cenas/arredores_estadio_ilha_do_retiro.webp?v=35a8acd8",
   "largura": 3072,
   "altura": 2056,
   "celula": 8,
@@ -39785,7 +39785,7 @@ window.__ARREDORES = {
  "estadio-morumbi": {
   "nome": "Morumbi",
   "escala": 5.367,
-  "imagem": "img/cenas/arredores_estadio_morumbi.webp?v=81add207",
+  "imagem": "img/cenas/arredores_estadio_morumbi.webp?v=4fcd9e5e",
   "largura": 2544,
   "altura": 2472,
   "celula": 8,
@@ -42090,7 +42090,7 @@ window.__ARREDORES = {
  "estadio-allianz-parque": {
   "nome": "Allianz Parque",
   "escala": 5.717,
-  "imagem": "img/cenas/arredores_estadio_allianz_parque.webp?v=31025fc7",
+  "imagem": "img/cenas/arredores_estadio_allianz_parque.webp?v=8e8a820d",
   "largura": 2584,
   "altura": 2432,
   "celula": 8,
@@ -44952,7 +44952,7 @@ window.__ARREDORES = {
  "estadio-arena-fonte-nova": {
   "nome": "Arena Fonte Nova",
   "escala": 5.707,
-  "imagem": "img/cenas/arredores_estadio_arena_fonte_nova.webp?v=e1f6f083",
+  "imagem": "img/cenas/arredores_estadio_arena_fonte_nova.webp?v=2d44339b",
   "largura": 2648,
   "altura": 2376,
   "celula": 8,
