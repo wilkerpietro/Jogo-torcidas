@@ -38661,7 +38661,7 @@ window.__ARREDORES = {
  "estadio-ilha-do-retiro": {
   "nome": "Ilha do Retiro",
   "escala": 6.664,
-  "imagem": "img/cenas/arredores_estadio_ilha_do_retiro.webp?v=d0aaff91",
+  "imagem": "img/cenas/arredores_estadio_ilha_do_retiro.webp?v=35a8acd8",
   "largura": 3072,
   "altura": 2056,
   "celula": 8,
@@ -42090,7 +42090,7 @@ window.__ARREDORES = {
  "estadio-allianz-parque": {
   "nome": "Allianz Parque",
   "escala": 5.717,
-  "imagem": "img/cenas/arredores_estadio_allianz_parque.webp?v=31025fc7",
+  "imagem": "img/cenas/arredores_estadio_allianz_parque.webp?v=8e8a820d",
   "largura": 2584,
   "altura": 2432,
   "celula": 8,
