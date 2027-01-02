@@ -1,6 +1,6 @@
 # Pontos turísticos das 73 cidades (133 pontos)
 
-Para o mapa único do Brasil. Três ou mais nas 27 cidades grandes e médias, um ou dois nas 46 pequenas. Todo ponto é urbano: prédio, praça, estação, relógio, ponte ou monumento de dentro da cidade.
+Para o mapa único do Brasil. Três ou mais nas 27 cidades de nível 2 a 5, um ou dois nas 46 de nível 1 (3 × 3 quarteirões). Todo ponto é urbano: prédio, praça, estação, relógio, ponte ou monumento de dentro da cidade.
 
 - **Parte 1:** o texto pra colar no Claude in Chrome.
 - **Parte 2:** a lista, em 5 lotes. Cada lote volta como um arquivo zipado.
@@ -194,7 +194,7 @@ No fim, junte tudo num arquivo zipado chamado pontos-lote-N.zip, com N sendo o n
 - Um modelo low poly por código, com o mesmo nome do código.
 - A câmera do mapa é de cima e inclinada: capriche no telhado, no contorno e nas cores. Detalhe pequeno de fachada não aparece.
 - O tamanho é reduzido como o dos estádios: por volta de metade do real. Morro, ponte e estátua gigante podem encolher mais, desde que continuem fáceis de reconhecer. O ponto tem de caber em 1 quarteirão (60 m), fora as pontes.
-- A coluna "Onde fica" manda no lugar do mapa nas cidades grandes e médias. Nas pequenas (3 × 3), o ponto fica sempre na avenida que corre ao lado da rodovia, virado pra ela.
+- A coluna "Onde fica" manda no lugar do mapa nas cidades de nível 2 a 5. Nas de nível 1 (3 × 3), o ponto fica sempre na avenida que corre ao lado da rodovia, virado pra ela.
 - Sem marca, nome de empresa ou retrato. As fotos e os zips ficam fora do repositório.
 - A coluna "Como é" é uma descrição curta pra reconhecer o ponto. Se a foto mostrar diferente, vale a foto.
 - Ordem: lote 1 primeiro, começando por Fortaleza e Sobral.
