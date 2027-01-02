@@ -57,9 +57,40 @@ O dono: "no canto inferior direito vai aparecer recados que hoje aparecem no fee
 
 Proposta de funcionamento, a ajustar jogando:
 - o jogo não para; a informação some sozinha em uns 6 segundos, e a decisão espera com uma barra de tempo;
-- se o tempo acaba, vale a opção de não fazer nada;
+- se o tempo acaba, os que estão lá se viram sozinhos;
 - no máximo 3 na tela; o resto fica no contador "Recados", que abre a lista;
 - no meio da briga só entra o urgente.
+
+## Quando acontece longe de você (fixo)
+O dono: "quando eu estiver viajando e invadir a minha sede, eu devo ter um botão [...] de spawnar e assumir outro boneco que esteja na sede para defender, enquanto a caravana corre em paralelo". E depois: "são 2 [opções]. Tentar ir ao local, com o meu boneco do presidente, ou então spawnar em algum boneco que esteja na cena".
+
+O recado traz dois botões:
+- **Ir até lá:** o presidente larga o que está fazendo e vai. Pode não dar tempo.
+- **Assumir um de lá:** a câmera corta pro lugar e você vira um dos nossos que já estavam ali. A caravana continua a viagem sozinha, ao mesmo tempo.
+
+Proposta de funcionamento, a ajustar jogando:
+- vale pra sede, bar, loja, subsede e filial, sempre que tiver gente nossa lá; sem ninguém, só aparece "Ir até lá";
+- enquanto você está no outro boneco, tem o botão "Voltar pro presidente";
+- caiu o boneco que você controla, você passa pro próximo que está de pé;
+- se atacarem a caravana enquanto você defende, chega outro recado, com os mesmos dois botões;
+- quem não responde deixa a defesa com os que estão lá, no mesmo motor da briga.
+
+## O patrimônio no mapa (fixo)
+O dono: "importar os tamanhos das sedes nível 1 a 5 que estão no arquivo do jogo" e "quando eu compro um bar, uma casa do bairro some, para o bar aparecer". Os modelos são os do mapa 3D que já existia (`ferramentas/mapa_brasil/patrimonio_no_mapa.mjs`).
+
+| | Nível 1 | Nível 2 | Nível 3 | Nível 4 | Nível 5 |
+|---|---|---|---|---|---|
+| Sede | 12,9 × 9,3 m | 16,2 × 12,8 m | 22,1 × 12,8 m | 22,1 × 12,8 m | 30,6 × 12,8 m |
+| Bar e loja | 7,4 × 8,6 m | 13 × 10 m | 15 × 11,8 m | | |
+| Filial (outra cidade) | 9,5 × 13 m | 15 × 17 m | 21 × 20 m | | |
+| Subsede de bairro | 7,4 × 9 m | | | | |
+| Fábrica | 7 × 8 m | | | | |
+
+- **Sede:** o lugar dela guarda o terreno do nível 5. Enquanto é menor, o que sobra é casa; quando sobe de nível, as casas saem e ela cresce ali mesmo. Torcida de até 30 membros começa sem sede, no ponto de encontro. O nível 6 do jogo usa o prédio do 5.
+- **Bar, loja, subsede, filial e fábrica:** você escolhe o bairro, e uma casa dele some. Ampliar toma a casa do lado. Vendeu, a casa volta igual.
+- **Que casa some:** a mais perto do meio do bairro, a 50 m do estádio, a 30 m de outro bar e a 15 m de outro ponto. Prédio, comércio e praça não saem.
+- **Dentro da sede:** enfermaria, galpão de material, cofre, área de treino e a garagem dos ônibus.
+- Vale igual pras torcidas da IA.
 
 ## As dinâmicas aprovadas
 Valem pro jogador e pra IA. ✔ = a regra já existe no jogo e falta levar pro mapa. Os números são os da lista que o dono revisou.
@@ -111,4 +142,4 @@ Valem pro jogador e pra IA. ✔ = a regra já existe no jogo e falta levar pro m
 Festa, treino, diretoria e fiança já existem no jogo. Como tudo o que cai no feed vira recado, eles continuam sendo resolvidos pelo recado e só não viram cena no mapa.
 
 ## O que já existe deste plano
-Em `ferramentas/mapa_brasil/` (o `LEIA-ME.md` explica): os dados do mapa, as peças da estrada modeladas, os cinco lugares entráveis e a dinâmica do assalto, que roda no motor de assalto do jogo e passa no `testar_assalto.mjs`. Ainda não dá pra jogar nada disso.
+Em `ferramentas/mapa_brasil/` (o `LEIA-ME.md` explica): os dados do mapa, as peças da estrada modeladas, os cinco lugares entráveis, a dinâmica do assalto (`testar_assalto.mjs`) e o patrimônio que toma o lugar das casas (`testar_patrimonio.mjs`). Ainda não dá pra jogar nada disso.

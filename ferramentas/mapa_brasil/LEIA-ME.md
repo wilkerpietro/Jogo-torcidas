@@ -25,6 +25,12 @@ Estudo de 02/01/2027, a pedido do dono. Nada aqui entra no jogo que está no ar.
 
 `paradas_entraveis.mjs` tem os cinco lugares em que se entra (conveniência, borracharia, churrascaria, hotel, casa abandonada). Cada um tem uma planta só, que serve pro desenho e pro motor do assalto (`mapaDaParada`). `assalto_na_estrada.mjs` é a dinâmica (apontar, sacola, código do cofre, gravação) por cima do `cenario3d/js/assalto.js`, sem mexer nele. `node testar_assalto.mjs` assalta os cinco de ponta a ponta.
 
+## O patrimônio da torcida
+
+`patrimonio_no_mapa.mjs` traz pro mapa novo as sedes de nível 1 a 5, o bar, a loja, a subsede, a filial e a fábrica, com os modelos do mapa 3D (`cenario3d/js/sede3d.js` e `casas3d.js`) e os tamanhos deles. `comprar` escolhe a casa do bairro que some e devolve o ponto; `volta()` desfaz. `node testar_patrimonio.mjs` confere as regras.
+
+## Cuidados
+
 O chão tem de ser em ladrilhos (100 m): um polígono de quilômetros erra a profundidade e engole a pista.
 
 ## Refazer as imagens
@@ -34,7 +40,7 @@ O chão tem de ser em ladrilhos (100 m): um polígono de quilômetros erra a pro
 1. Baixar em `geo/bioma250.png` a camada `CREN:lm_bioma_250` do IBGE (WMS de geoservicos.ibge.gov.br, EPSG:4674, bbox -75,-35,-33,7, 2000×2000, PNG transparente).
 2. `node rivais.mjs $PASTA/rivais.json` tira do jogo as torcidas, os clubes e os rivais.
 3. Com `PASTA=...` na frente: `python3 posicoes.py`, `biomas.py`, `mapa.py` (saem `brasil10.png`, `brasil-estradas.png` e `brasil-interdicao.png`), `plantas.py` e `folha_das_plantas.py` (sai `plantas-cidades.png`).
-4. Fortaleza: copiar os `fort_*.json` pra `PASTA` e rodar `node fortaleza.mjs fort_geral` (ou `fort_perto`, `fort_praia`); `python3 etiquetas.py` põe os nomes.
-5. Estradas: gravar em `PASTA` cada câmera de `estrada_cameras.json` num arquivo com o nome dela e rodar `node estrada.mjs e_folha` (ou `e_sertao`, `e_ponte`, `e_serra`, `e_cerrado`, `e_rotatoria`, `e_longa`, `e_entraveis`). A `e_entraveis` abre a página do jogo, porque usa os bonecos dele.
+4. Fortaleza: copiar os `fort_*.json` pra `PASTA` e rodar `node fortaleza.mjs fort_geral` (ou `fort_perto`, `fort_praia`, `fort_comprou`); `python3 etiquetas.py` põe os nomes.
+5. Estradas: gravar em `PASTA` cada câmera de `estrada_cameras.json` num arquivo com o nome dela e rodar `node estrada.mjs e_folha` (ou `e_sertao`, `e_ponte`, `e_serra`, `e_cerrado`, `e_rotatoria`, `e_longa`, `e_entraveis`, `e_torcida`). A `e_entraveis` abre a página do jogo, porque usa os bonecos dele.
 
 Fonte dos biomas: IBGE, Biomas do Brasil 1:250.000. Os rios foram traçados à mão pelo curso de verdade e desviados das cidades.
