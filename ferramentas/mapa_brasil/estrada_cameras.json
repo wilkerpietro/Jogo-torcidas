@@ -155,5 +155,25 @@
   ],
   "fov": 40,
   "sombra": 110
+ },
+ "e_entraveis": {
+  "trecho": "entraveis",
+  "tam": [
+   1000,
+   560
+  ],
+  "cols": 2,
+  "alvo": [
+   0,
+   0,
+   0
+  ],
+  "cam": [
+   0,
+   10,
+   10
+  ],
+  "fov": 40,
+  "sombra": 40
  }
 }

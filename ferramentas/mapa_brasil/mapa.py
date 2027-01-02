@@ -299,5 +299,33 @@ for i in IT:
 NM={'posto':'Posto de gasolina','borracharia':'Borracharia','restaurante':'Churrascaria / restaurante','policia':'Polícia rodoviária','pedagio':'Pedágio','casa_abandonada':'Casa abandonada','posto_abandonado':'Posto abandonado','barraca':'Barraca de fruta e coco','capela':'Capela de beira de estrada','hotel':'Hotel','trem':'Passagem de nível','silos':'Silos e lavoura','eolica':'Parque eólico','taipa':'Casa de taipa','balsa':'Balsa','obra':'Obra na pista'}
 x0=40; y0=I.height-1010; d.rectangle([20,y0-60,620,I.height-30],fill=(20,30,26),outline=(200,210,200),width=2); d.text((40,y0-46),'O que tem na estrada',font=F(30),fill=(255,255,255))
 for n_,(k,(l,c_)) in enumerate(TIPOS.items()): y=y0+26+n_*53; d.ellipse([x0,y-18,x0+36,y+18],fill=c_,outline=(255,255,255),width=2); f=F(21 if len(l)==1 else 16); w=d.textlength(l,font=f); d.text((x0+18-w/2,y-13 if len(l)==1 else y-10),l,font=f,fill=(255,255,255)); d.text((x0+54,y-14),'%s (%d)'%(NM[k],cont.get(k,0)),font=F(23),fill=(235,240,235))
-d.rectangle([x0,y0+26+16*53-9,x0+36,y0+26+16*53+9],fill=(236,226,204),outline=(40,32,26),width=3); d.text((x0+54,y0+26+16*53-14),'Ponte (%d)'%len(PONTES),font=F(23),fill=(235,240,235)); desenha_rot(); _y=y0+26+17*53; d.ellipse([x0+3,_y-15,x0+33,_y+15],fill=VIAC,outline=(250,214,90),width=2); d.ellipse([x0+11,_y-7,x0+25,_y+7],fill=(92,170,84),outline=(240,240,230),width=2); d.text((x0+54,_y-14),'Rotatória (%d)'%len(ROT),font=F(23),fill=(235,240,235)); I.save(S+'brasil-estradas.png'); print(I.size,'cidades',len(C),'pequenas',len(PEQ)); json.dump({'X':X,'L':L,'T':{k:('Pequena' if k in PEQ else v[2]) for k,v in C.items()},'via':TRACO,'fora':FORA,'rotatorias':[{'p':[round(v) for v in r['p']],'cidade':r['cidade'],'saidas':[[n_,g_] for (n_,_),g_ in zip(r['saidas'],r['graus'])]} for r in ROT]},open(S+'brasil10.json','w'))
+d.rectangle([x0,y0+26+16*53-9,x0+36,y0+26+16*53+9],fill=(236,226,204),outline=(40,32,26),width=3); d.text((x0+54,y0+26+16*53-14),'Ponte (%d)'%len(PONTES),font=F(23),fill=(235,240,235)); desenha_rot(); _y=y0+26+17*53; d.ellipse([x0+3,_y-15,x0+33,_y+15],fill=VIAC,outline=(250,214,90),width=2); d.ellipse([x0+11,_y-7,x0+25,_y+7],fill=(92,170,84),outline=(240,240,230),width=2); d.text((x0+54,_y-14),'Rotatória (%d)'%len(ROT),font=F(23),fill=(235,240,235)); I.save(S+'brasil-estradas.png'); estradas_=I.copy(); print(I.size,'cidades',len(C),'pequenas',len(PEQ)); json.dump({'X':X,'L':L,'T':{k:('Pequena' if k in PEQ else v[2]) for k,v in C.items()},'via':TRACO,'fora':FORA,'rotatorias':[{'p':[round(v) for v in r['p']],'cidade':r['cidade'],'saidas':[[n_,g_] for (n_,_),g_ in zip(r['saidas'],r['graus'])]} for r in ROT]},open(S+'brasil10.json','w'))
 tp=sorted(math.dist(X[a],X[b])*SIN(a,b)/VEL/60 for a,b in L if a in PEQ and b in PEQ and raiz(a)!=raiz(b)); print('entre pequenas: %.2f a %.2f, mediana %.2f'%(tp[0],tp[-1],tp[len(tp)//2]))
+# ---- o dono, 02/01: "acidente ou obra pode fechar a pista e gera aviso no mapa dizendo que aquela estrada está interditada"
+def sem(ab,o,f):
+    d_={o:0}; q_=[(0,o)]; pai={}
+    while q_:
+        x,u=heapq.heappop(q_)
+        if u==f: break
+        if x>d_[u]: continue
+        for v_,w in W[u]:
+            if {u,v_}==set(ab): continue
+            if x+w<d_.get(v_,1e18): d_[v_]=x+w; pai[v_]=u; heapq.heappush(q_,(x+w,v_))
+    if f not in d_: return None,[]
+    c_=[f]
+    while c_[-1]!=o: c_.append(pai[c_[-1]])
+    return d_[f],c_[::-1]
+DESV=[]
+for a,b in SEG:
+    dr=dict(W[a])[b]; x,cam_=sem((a,b),a,b); DESV.append({'estrada':[a,b],'fecha':bool(x) and (x-dr)/VEL/60<=3.5,'desvio':cam_,'mais_min':round((x-dr)/VEL/60,1) if x else None})
+fe=[z for z in DESV if z['fecha']]; print('interdição: %d estradas têm desvio e podem fechar; %d ficam em pare e siga'%(len(fe),len(DESV)-len(fe))); J_=json.load(open(S+'paradas.json')); J_['interdicao']=DESV; json.dump(J_,open(S+'paradas.json','w'),ensure_ascii=False)
+ex=next(z for z in DESV if set(z['estrada'])=={'Maceió','Aracaju'}); I=estradas_; d=ImageDraw.Draw(I)
+def traco(a,b,cor_,w):
+    s=SEG.get((a,b)) or SEG.get((b,a)); d.line([T(s[0]),T(s[1])],fill=cor_,width=w)
+for a,b in zip(ex['desvio'],ex['desvio'][1:]): traco(a,b,(255,170,30),16)
+for k_ in ex['desvio'][1:-1]:
+    if k_ in TRACO: q_=pontas(k_); d.line([T(q_[0]),T(q_[1])],fill=(255,170,30),width=16)
+desenha_rot(); traco(*ex['estrada'],(214,40,40),16); s=SEG.get(tuple(ex['estrada'])) or SEG[tuple(ex['estrada'][::-1])]; mx_,my_=T(((s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2)); d.ellipse([mx_-30,my_-30,mx_+30,my_+30],fill=(214,40,40),outline='white',width=4); d.rectangle([mx_-18,my_-6,mx_+18,my_+6],fill='white')
+x0_,y0_=min(int(mx_)-700,I.width-1262),int(my_)-470; I=I.crop((x0_,y0_,x0_+1260,y0_+1120)); d=ImageDraw.Draw(I); X0,Y0=24,I.height-318; d.rounded_rectangle([X0,Y0,X0+640,Y0+300],26,fill=(18,22,26),outline=(90,98,104),width=3); d.ellipse([X0+26,Y0+26,X0+74,Y0+74],fill=(214,40,40)); d.rectangle([X0+36,Y0+46,X0+64,Y0+54],fill='white')
+for i_,(tx,fz,co) in enumerate([('ESTRADA INTERDITADA',26,(255,255,255)),('%s – %s'%tuple(ex['estrada']),24,(255,210,90)),('Carreta tombou e fechou as duas pistas.',21,(220,226,228)),('Desvio por '+' e '.join(ex['desvio'][1:-1]),21,(255,170,30)),('Fica %s min mais longo'%str(ex['mais_min']).replace('.',','),21,(255,170,30)),('Libera amanhã às 8h',21,(220,226,228))]): d.text((X0+(90 if i_==0 else 30),Y0+(34 if i_==0 else 56+i_*40)),tx,font=F(fz),fill=co)
+I.save(S+'brasil-interdicao.png'); print('exemplo',ex)
