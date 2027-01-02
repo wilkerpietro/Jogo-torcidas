@@ -41,8 +41,8 @@
    detalhadas (detalhe3d.js) e juntada por material.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import * as K from './detalhe3d.js?v=aa99575dc4';
-import { METRO } from './construtor3d.js?v=aa99575dc4';
+import * as K from './detalhe3d.js?v=2fb69a80de';
+import { METRO } from './construtor3d.js?v=2fb69a80de';
 
 const M = METRO;
 export const TABULEIRO = { W: 1536, H: 1024, CEL: 8 };

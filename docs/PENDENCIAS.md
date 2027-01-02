@@ -12,7 +12,7 @@ Feito em 28/12/2026 a partir do que as quatro sessões escreveram e conferido no
 6. **O bonde que vem brigar** agora chega no rival e às vezes larga o portão no meio da entrada. Ficou briga demais?
 7. **O cordão da PM fecha a passagem** em muitos estádios: o ataque derruba uma grade e recua. É regra, ou é pra dar pra passar?
 8. **Preços da pirotecnia** (escolha da sessão dos modelos): fumaça colorida R$ 5.000 e +5%; show de fogos R$ 15.000 e +9%.
-9. ~~O assento sem encosto: em que estádios?~~ **Respondido em 29/12/2026**: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". **Feito em 29/12/2026.**
+9. ~~O assento sem encosto: em que estádios?~~ **Respondido em 29/12/2026**: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". **Feito em 29/12/2026.** Em 02/01/2027, na sessão dos estádios: "No arruda, Morumbi, presidente Vargas, o assento é sem encosto". **Feito**: os três anéis do Morumbi e a social de cima do Arruda.
 10. ~~O degrau pintado sem cadeira.~~ **Respondido em 29/12/2026**: a pintura fica ("isso mesmo").
 11. **As imagens "RWT · mobiliário aprovado"** são de um projeto dele? Com os arquivos dos modelos dá pra usar direto.
 12. **Quadros por segundo** no PC dele (depois do modo sem placa) e no celular, e qual é o aparelho.

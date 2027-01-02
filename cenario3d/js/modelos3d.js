@@ -32,8 +32,8 @@
    requadro da janela, toldo, ar-condicionado. O resto é pintura.
    ========================================================= */
 import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
-import { ATLAS } from './modelos_atlas.js?v=aa99575dc4';
-import { Construtor, METRO, lerp, sub, soma, esc, pv, pe, unit, recuoPoligono, mureta, toldo, arSplit } from './construtor3d.js?v=aa99575dc4';
+import { ATLAS } from './modelos_atlas.js?v=2fb69a80de';
+import { Construtor, METRO, lerp, sub, soma, esc, pv, pe, unit, recuoPoligono, mureta, toldo, arSplit } from './construtor3d.js?v=2fb69a80de';
 
 /* =======================================================
    1. A IGREJA MATRIZ
