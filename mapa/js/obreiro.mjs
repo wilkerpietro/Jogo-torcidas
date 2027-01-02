@@ -1,0 +1,3 @@
+/* o operário: recebe o quarteirão que falta e devolve a malha pronta, sem segurar o quadro do jogo */
+import { criarCidade } from './cidade.mjs'; import { construir } from './obra.mjs';
+let K = null; onmessage = async e => { const m = e.data; if (m.cidade) { K = criarCidade((await import(m.cidade)).default); postMessage({ pronto: true }); return; } const t = performance.now(), r = construir(K, m.i, m.j, m.leve), tr = []; for (const k of ['liso', 'folha', 'mancha']) if (r[k]) for (const v of Object.values(r[k])) if (v.buffer.byteLength) tr.push(v.buffer); postMessage({ i: m.i, j: m.j, vez: m.vez, ms: performance.now() - t, ...r }, [...new Set(tr)]); };

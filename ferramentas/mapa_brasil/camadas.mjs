@@ -1,0 +1,19 @@
+/* =========================================================
+   AS TEXTURAS EM CAMADAS, PRO MAPA QUE SE JOGA (a etapa 1, 02/01/2027)
+
+   As casas usam umas setenta texturas. Uma por uma, cada quarteirão sairia em dezenas de desenhos; aqui elas viram uma folha só, de
+   quadros de 256 × 256, que a página monta numa textura em camadas (um desenho por quarteirão). Sai também a cor média de cada uma,
+   que é o que o PC sem placa de vídeo usa.
+
+     node ferramentas/mapa_brasil/camadas.mjs        → mapa/img/camadas.webp e mapa/js/camadas.js
+   ========================================================= */
+import { createRequire } from 'module'; import fs from 'fs'; import { fileURLToPath } from 'url'; import { SUPERFICIES } from '../estadios/casas/materiais.mjs';
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url)), { chromium } = createRequire(RAIZ + 'ferramentas/testar.mjs')('playwright'), PASTA = RAIZ + 'ferramentas/estadios/casas/texturas/', LADO = 256, COLS = 9;
+/* a imagem de cada material: a cor (neutra, na metade da escala), a folha recortada ou a mancha */
+const arq = s => s.tex || s.cor ? (s.cor || s.tex) + '_cor.jpg' : s.folha ? s.folha + '.webp' : s.recorte ? s.recorte + '.webp' : s.alfa ? s.alfa + '.png' : null, imgs = [null], de = {};
+for (const [n, s] of Object.entries(SUPERFICIES)) { const a = arq(s); let k = a ? imgs.indexOf(a) : 0; if (k < 0) { if (!fs.existsSync(PASTA + a)) { console.log('falta', n, a); k = 0; } else { k = imgs.length; imgs.push(a); } } const m = Array.isArray(s.m) ? s.m : [s.m || 1, s.m || 1]; de[n] = [k, +(1 / m[0]).toFixed(4), +(1 / m[1]).toFixed(4), s.folha ? 1 : s.alfa || s.recorte ? 2 : /^vidro/.test(n) ? 3 : 0, s.op || 1]; if (!a || s.folha || s.alfa || (s.recorte && !s.m)) de[n][1] = de[n][2] = 1; }
+const b64 = f => 'data:image/' + (/\.jpg$/.test(f) ? 'jpeg' : /\.png$/.test(f) ? 'png' : 'webp') + ';base64,' + fs.readFileSync(PASTA + f).toString('base64'), nav = await chromium.launch(), pg = await nav.newPage();
+const r = await pg.evaluate(async ([L, lado, cols]) => { const c = document.createElement('canvas'); c.width = cols * lado; c.height = Math.ceil(L.length / cols) * lado; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const media = []; for (let k = 0; k < L.length; k++) { const X = k % cols * lado, Y = Math.floor(k / cols) * lado; if (!L[k]) { x.fillStyle = 'rgb(188,188,188)'; x.fillRect(X, Y, lado, lado); media.push([1, 1, 1, 1]); continue; } const i = new Image(); i.src = L[k]; await i.decode(); x.drawImage(i, X, Y, lado, lado); const d = x.getImageData(X, Y, lado, lado).data, s = [0, 0, 0, 0]; for (let p = 0; p < d.length; p += 4) { const a = d[p + 3] / 255; for (let q = 0; q < 3; q++) { const v = d[p + q] / 255; s[q] += a * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4) * 2; } s[3] += a; } media.push([...s.slice(0, 3).map(v => +(v / (s[3] || 1)).toFixed(3)), +(s[3] / (d.length / 4)).toFixed(3)]); } return { url: c.toDataURL('image/webp', .86), media, w: c.width, h: c.height }; }, [imgs.map(f => f && b64(f)), LADO, COLS]); await nav.close();
+fs.mkdirSync(RAIZ + 'mapa/img', { recursive: true }); fs.writeFileSync(RAIZ + 'mapa/img/camadas.webp', Buffer.from(r.url.split(',')[1], 'base64'));
+fs.writeFileSync(RAIZ + 'mapa/js/camadas.js', `/* GERADO por ferramentas/mapa_brasil/camadas.mjs — não edite à mão.\n   MATERIAL: [camada, repetição por metro em x e em y, tipo (0 liso, 1 folha recortada, 2 mancha por cima, 3 vidro), força]; MEDIA: a cor média de cada camada */\nexport const LADO = ${LADO}, COLS = ${COLS}, CAMADAS = ${imgs.length};\nexport const MATERIAL = ${JSON.stringify(de)};\nexport const MEDIA = ${JSON.stringify(r.media)};\n`);
+console.log(imgs.length, 'camadas,', Object.keys(de).length, 'materiais,', r.w + ' × ' + r.h + ',', Math.round(fs.statSync(RAIZ + 'mapa/img/camadas.webp').size / 1024), 'KB');

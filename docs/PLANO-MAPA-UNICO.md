@@ -43,6 +43,10 @@ As torcidas da IA podem fazer o mesmo.
 
 ## As metas (fixo)
 1. **Fortaleza inteira (9×9):** andar, dirigir, entrar na sede e no estádio, brigar na rua. O primeiro teste é desenhar só o que está perto do jogador, pra rodar no PC sem placa de vídeo.
+   - **Pronta pra teste em 02/01/2027**, numa página separada do jogo: `mapa/` (https://wilkerpietro.github.io/Jogo-torcidas/mapa/). O jogo no ar não usa nada dela.
+   - Tem: a cidade inteira, as 7 torcidas (4 com sede, 3 ainda sem), 4 bares, carros parados e no trânsito, gente na calçada, sede por dentro, Castelão e Presidente Vargas por dentro, recados no canto, mapa pequeno e mapa grande.
+   - Os estádios (pedidos do dono nesse dia): a fachada é a de verdade, peça por peça; são três entradas, duas do mandante e uma do visitante, onde ele já tinha marcado nos arredores; as barraquinhas, os ambulantes e a polícia dos arredores ficam em volta; a grade cerca o estádio, abre na frente e nas entradas, e de cada lado da abertura vai até a parede, então cada entrada é um bolsão e o resto da volta ninguém alcança.
+   - Falta pra fechar a etapa: o dono jogar e dizer o que muda. A briga na rua ainda é uma troca de socos simples; o motor de briga do jogo entra com a cidade viva (etapa 2). A garagem da sede está fechada, e as rodovias acabam a uns 200 m da cidade (etapa 3).
 2. **Cidade viva:** as 7 torcidas agindo sozinhas, e o celular avisando.
 3. **Estrada:** Fortaleza → Iguatu → Juazeiro, com parada, assalto, ataque no caminho e a sede exposta.
 4. **Brasil:** as 72 cidades.

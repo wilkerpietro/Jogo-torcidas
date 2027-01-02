@@ -1,0 +1,17 @@
+/* AS SEDES E OS PONTOS NO MAPA: o modelo do jogo, no tamanho do nível (ferramentas/mapa_brasil/patrimonio_no_mapa.mjs). A sede abre: o jogador
+   entra pelo portão, o telhado some, e as paredes e os móveis da planta dela é que barram. */
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+import { montarSede } from '../../cenario3d/js/sede3d.js';
+import * as CASAS from '../../cenario3d/js/casas3d.js';
+import { ATLAS } from '../../cenario3d/js/modelos_atlas.js';
+import { criarPatrimonio } from '../../ferramentas/mapa_brasil/patrimonio_no_mapa.mjs';
+const M = 34 / 1.75, ESP = .02;
+export function criarSedes({ K, barreira, leve, raizDoSite, preparar }) { const PAT = criarPatrimonio(THREE, { montarSede, ...CASAS, ATLAS }, raizDoSite + 'cenario3d/', leve), feitas = new Map(), pontos = new Map();
+  const arruma = g => { g.traverse(o => { if (!o.isMesh) return; o.castShadow = !leve; o.receiveShadow = !leve; const m = o.material; if (leve && !m.userData.cru) { m.userData.cru = true; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb = sqrt(max(gl_FragColor.rgb, 0.0));'); }; m.customProgramCacheKey = () => 'cru2'; } if (!m.userData.furo) { m.userData.furo = true; preparar(m); m.needsUpdate = true; } }); return g; };
+  function sede(q) { if (feitas.has(q)) return feitas.get(q); const r = PAT.sede(q.u, q.v, q.sede.nivel, q.sede.t), P = r.r.plano, x0 = q.u - r.W / 2, caixas = []; arruma(r.grupo); r.grupo.position.y = .14;
+    for (const p of P.paredes) { const vaos = (p.vaos || []).filter(v => /^(portao|porta|bar)$/.test(v.tipo || '')).sort((a, b) => a.a0 - b.a0), lado = p.ao === 'u', a = lado ? p.u0 : p.v0, z = lado ? p.u1 : p.v1, poe = (s, e) => { if (e - s > 1) caixas.push(lado ? [x0 + s / M, x0 + e / M, q.v + p.v0 / M - ESP, q.v + p.v1 / M + ESP] : [x0 + p.u0 / M - ESP, x0 + p.u1 / M + ESP, q.v + s / M, q.v + e / M]); }; let s = a; for (const v of vaos) { poe(s, v.a0); s = Math.max(s, v.a1); } poe(s, z); }
+    for (const m of r.r.planta2d || []) if (m.tipo === 'movel') { const c = [m.x0 / M, m.x1 / M, -m.y1 / M, -m.y0 / M]; if (c[1] - c[0] > .25 && c[3] - c[2] > .25) caixas.push(c); }
+    const k = barreira.ch(q.i, q.j); if (!barreira.extras.has(k)) barreira.extras.set(k, []); barreira.extras.get(k).push(...caixas);
+    const S = { q, grupo: r.grupo, alto: r.alto, W: r.W, D: r.D, r: r.r, caixas, dentro: (u, v) => u > x0 + .1 && u < x0 + r.W - .1 && v > q.v + .55 && v < q.v + r.D - .1, comodo: (u, v) => (r.r.comodos || []).find(c => !c.andar && u * M > c.x0 && u * M < c.x1 && -v * M > c.z0 && -v * M < c.z1), porta: (() => { const v = P.paredes.filter(p => p.fachada).flatMap(p => p.vaos || []).find(x => x.tipo === 'portao'); return v ? [x0 + (v.a0 + v.a1) / 2 / M, q.v] : [q.u, q.v]; })() }; feitas.set(q, S); return S; }
+  function ponto(p) { if (pontos.has(p)) return pontos.get(p); const r = PAT.ponto(p, p.de.t); arruma(r.grupo); r.grupo.position.y = .14; pontos.set(p, r.grupo); return r.grupo; }
+  return { feitas, chegou(i, j, raiz) { for (const q of K.sedes) if (!q.vaga && q.i === i && q.j === j) raiz.add(sede(q).grupo); for (const p of K.pontos) if (p.i === i && p.j === j) raiz.add(ponto(p)); }, saiu(i, j) { for (const [q, S] of feitas) if (q.i === i && q.j === j) S.grupo.removeFromParent(); for (const [p, g] of pontos) if (p.i === i && p.j === j) g.removeFromParent(); }, em: (u, v) => { for (const S of feitas.values()) if (S.dentro(u, v)) return S; return null; } }; }
