@@ -21,6 +21,8 @@ export default {
   avenidas: { ns: [5], lo: [5] },
   /* as rodovias: pra onde vai, de que lado sai e em que rua (k) */
   saidas: [{ lado: 'O', k: 5, nome: 'SOBRAL' }, { lado: 'L', k: 5, nome: 'MOSSORÓ' }, { lado: 'S', k: 5, nome: 'IGUATU' }],
+  /* o jogo do dia, pra teste (o calendário entra na etapa 2): quem joga em cada estádio e a torcida que vai */
+  jogos: { castelao: { nome: 'Fortaleza x Sport', casa: ['leoes_da_tuf', 'jovem_garra_tricolor'], fora: 'jovem_sport' }, pv: { nome: 'Ferroviário x Sport', casa: ['falange_coral', 'falange_coral'], fora: 'jovem_sport' } },
   /* (`nasce`: a partir do meio da frente da sede) */
   jogador: { torcida: 'tuf', nasce: [5, -1.8] }
 };

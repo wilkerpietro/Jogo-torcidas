@@ -35,10 +35,12 @@ A página é `mapa/index.html` e o código fica em `mapa/js/`. Nada vem pronto: 
 
 - `mundo.mjs` põe e tira os quarteirões (no máximo três desenhos cada). `furo.mjs` abre o buraco em volta do jogador quando um prédio o tapa. `pecas_mapa.mjs` junta os carros num desenho por modelo e, sem placa de vídeo, troca cada árvore por uma foto tirada do ângulo da câmera.
 - `barreira.mjs` é o que barra; `gente.mjs`, `carros.mjs`, `sedes.mjs`, `estadio.mjs`, `recados.mjs` e `mapinha.mjs` são o que o nome diz; `jogo.mjs` junta tudo.
+- `dia_de_jogo.mjs` calcula o cordão (o caminho do visitante, as grades, a polícia e os cavaletes) pra qualquer cidade e estádio; `grade.mjs` desenha a grade.
+- As ruas duplicadas: `avenidas.py` escolhe, pras 72 cidades, e grava em `plantas.json` (rodar depois do `plantas.py`). No mapa, a avenida é a rua comum com uma faixa a mais de 10,7 m entre os dois quarteirões (`AVENIDA`, em `cidade.mjs`); `cu`/`cv` dão o meio do quarteirão e `linhaU`/`linhaV` o eixo da rua, já com ela.
 - `camadas.mjs` faz a folha de texturas das casas (`mapa/img/camadas.webp`). Refazer quando mudar `SUPERFICIES`.
 - `assar_estadios.mjs` fotografa o estádio de cima e escolhe as peças da fachada que a câmera do mapa vê. Depois dele, rodar `volta_dos_estadios.mjs`, que põe a feira, a grade e as três entradas.
 - `testar_mapa.mjs` é o robô: monta a cidade toda, anda a esmo, entra nas sedes, dá a volta de carro, passa pelas três entradas de cada estádio, prova que a parte atrás da grade é isolada, briga e confere o telefone.
-- Na página: `?semplaca=1` liga o modo sem placa (ele liga sozinho quando precisa), `?fps=1` mostra os quadros, `?em=u,v` começa noutro lugar.
+- Na página: `?semplaca=1` liga o modo sem placa (ele liga sozinho quando precisa), `?fps=1` mostra os quadros, `?em=u,v` começa noutro lugar, `?jogo=pv` (ou `?jogo=`, vazio) troca o jogo do dia.
 
 ## Cuidados
 
