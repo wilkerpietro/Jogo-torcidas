@@ -1,6 +1,6 @@
-# Pontos turísticos das 73 cidades (133 pontos)
+# Pontos turísticos das 72 cidades (130 pontos)
 
-Para o mapa único do Brasil. Três ou mais nas 27 cidades de nível 2 a 5, um ou dois nas 46 de nível 1 (3 × 3 quarteirões). Todo ponto é urbano: prédio, praça, estação, relógio, ponte ou monumento de dentro da cidade.
+Para o mapa único do Brasil. Três ou mais nas 26 cidades de nível 2 a 5, um ou dois nas 46 de nível 1 (3 × 3 quarteirões). Todo ponto é urbano: prédio, praça, estação, relógio, ponte ou monumento de dentro da cidade.
 
 - **Parte 1:** o texto pra colar no Claude in Chrome.
 - **Parte 2:** a lista, em 5 lotes. Cada lote volta como um arquivo zipado.
@@ -92,13 +92,10 @@ No fim, junte tudo num arquivo zipado chamado pontos-lote-N.zip, com N sendo o n
 | manaus-2 | Manaus | Ponte do Rio Negro | ponte estaiada comprida | rio, na saída da cidade |
 | manaus-3 | Manaus | Mercado Adolpho Lisboa | mercado de ferro antigo | beira do rio |
 
-### Lote 3: Centro-Oeste, Minas e Rio de Janeiro (35 pontos)
+### Lote 3: Centro-Oeste, Minas e Rio de Janeiro (32 pontos)
 
 | Código | Cidade | Ponto | Como é | Onde fica |
 |---|---|---|---|---|
-| brasilia-1 | Brasília | Congresso Nacional | duas torres com uma cúpula pra cima e outra virada | gramado da Esplanada |
-| brasilia-2 | Brasília | Catedral | colunas curvas em círculo, com vitral | Esplanada |
-| brasilia-3 | Brasília | Ponte JK | três arcos cruzados sobre a pista | lago |
 | taguatinga-1 | Taguatinga | Relógio da Praça do Relógio | torre de concreto de mais de 10 metros, com relógio nos quatro lados | praça central |
 | ceilandia-1 | Ceilândia | Caixa d'Água | caixa d'água em forma de taça | Centro |
 | gama-1 | Gama | Paróquia São Sebastião | a primeira igreja da cidade | praça |
