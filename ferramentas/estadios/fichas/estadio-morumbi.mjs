@@ -89,7 +89,7 @@ const escudo = (a, k) => { const p = foraDe(BORDA, a, 0.6), q = foraDe(BORDA, a 
 const plano = (pts, cor, y = 0.05) => ({ pontos: SS(pts), y, h: 0.05, cor, cobertura: false });
 
 export default {
-  id: 'estadio-morumbi', nome: 'Morumbi', clubes: ['sao-paulo'], norte: 172.8, vazado: 0.3, folga: 16,
+  id: 'estadio-morumbi', nome: 'Morumbi', clubes: ['sao-paulo'], norte: 172.8, cadeiras: 'baixo', vazado: 0.3, folga: 16,
   chao: { cor: '#8d8a82' },
   campo: { corMargem: '#4f8a4b', corFosso: GRAMA, pista: { dentro: P0, fora: P1, cor: '#b9564a', raias: 0 } },
   corMureta: CONC, corPiso: PASSEIO, alambrado: false, muro: { cor: CONC },
