@@ -484,7 +484,7 @@ export async function prepararGramado(THREE, ficha, sol) {
   const M = await chaoDoCampo(THREE, so({ contorno: volta, furos: [[[-x, -z], [x, -z], [x, z], [-x, z]]], tipo: g.tipoMargem, verde: g.verdeMargem || g.verde, y: -0.025 })); G.add(M);
 }
 /* A CADEIRA de cada estádio: a recolhível nas arenas (escolha minha, pelo tipo do estádio), a concha nos demais; `cadeiras: 'concha' | 'recolhivel' | 'baixo'` na ficha ou no trecho manda mais
-   (`baixo` é o assento sem encosto; dono, 29/12/2026: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto". Nenhum outro usa).
+   (`baixo` é o assento sem encosto; dono, 29/12/2026: "presidente Vargas, parte com arquibancada do arruda e a parte central do barradao, por enquanto"; em 02/01/2027: "No arruda, Morumbi, presidente Vargas, o assento é sem encosto").
    E O DEGRAU É SEMPRE CONCRETO onde há cadeira (dono, 28/12/2026: "a parte da arquibancada sempre tem cor de concreto, somente as cadeiras que tem essas cores"): `pisoPintado`, o
    `corDegrau` colorido ou escuro e o `corEspelho` não valem mais debaixo de cadeira; só o `corDegrau` de tom de concreto (claro e sem cor) continua valendo */
 const RECOLHIVEIS = new Set(['neo-quimica-arena', 'arena-do-gremio', 'arena-da-baixada', 'allianz-parque', 'arena-mrv', 'arena-pantanal', 'arena-fonte-nova', 'arena-das-dunas', 'maracana', 'mineirao', 'beira-rio', 'castelao', 'independencia'].map(i => 'estadio-' + i));

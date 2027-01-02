@@ -69,7 +69,7 @@ const BOCAS_CIMA = [[102, -30], [105.5, 4], [92.5, 38.6], [73.4, 57.6], [46, 67]
 const socB = u => aF(u, -61), B0 = aF(-86, 0);
 const PORTAO = (u, v, larg, fil, mais) => ({ em: aF(u, v), larg, fileiras: fil, porta: 2.4, larguraPorta: larg - 1.5, corParede: '#e6e3da', corBeira: '#f2f0ea', corPiso: '#b9b2a3', ...mais });
 /* O ASSENTO SEM ENCOSTO (dono, 29/12/2026): na social de baixo, da escada de u -57 à de u 55, onde o satélite mostra os assentos um a um (e os que faltam, em pontinhos escuros). Dali pros lados e no resto da volta é degrau
-   pintado e liso; a social de cima é cadeira com encosto. O vermelho é vivo no meio e desbotado nas pontas */
+   pintado e liso. A social de cima também é sem encosto (dono, 02/01/2027). O vermelho é vivo no meio e desbotado nas pontas */
 const ASSENTO = { cadeiras: 'baixo', semCadeiras: false, espelhoPintado: false };
 const DIV_BAIXO = [[aF(84.6, -12) - 360, { portoes: [PORTAO(85.4, -6.8, 5.4, 7)] }], [aF(85, 8), {}], [aF(76, 35), {}], [aF(50.5, 53), { f: 0.12 }], [aF(23, 54), { portoes: [PORTAO(6, 54, 4.6, 4)], f: 0.1 }], [aF(-20, 54), {}],
   [aF(-52, 51.4), { portoes: [PORTAO(-68, 42.4, 8, 6)] }], [aF(-81, 23), {}], [aF(-85.3, -9), {}], [aF(-79, -30), {}], [aF(-73.5, -39), { portoes: [PORTAO(-65.6, -46.4, 8.4, 7)] }],
@@ -95,7 +95,7 @@ const LETRA = (texto, a, larg, y, h) => { const [u, v] = noAng(LAJE_FORA, a, 0.3
 const [q1u, q1v] = S(92, -51.5, 9), [q2u, q2v] = S(-85.5, -57, 9);
 
 export default {
-  id: 'estadio-arruda', nome: 'Arruda', clubes: ['santa-cruz'], norte: 180.0, vazado: 0.42, folga: 17,
+  id: 'estadio-arruda', nome: 'Arruda', clubes: ['santa-cruz'], norte: 180.0, cadeiras: 'baixo', vazado: 0.42, folga: 17,
   chao: { cor: '#96918a' },
   campo: { corMargem: '#bba995', pista: { dentro: VERDE_D, fora: MURO, cor: '#7fbca9' }, corFosso: '#5f5c56' },
   corMureta: '#eeece6', corPiso: '#a9a59a', alambrado: false,
