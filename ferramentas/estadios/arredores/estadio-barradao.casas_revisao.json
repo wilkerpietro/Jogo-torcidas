@@ -1,0 +1,11 @@
+{
+"82":{"n": 1, "terreo": "loja", "parede": "#e9e7e2", "parede2": "#c0262c", "onde2": "portao", "nota": "os portões da arquibancada e da visitante na beira do estacionamento: térreo branco com a faixa vermelha no alto e as portas de enrolar vermelhas, atrás da grade vermelha", "fonte": "foto"},
+"83":{"n": 3, "terreo": "portaria", "parede": "#e9e7e2", "parede2": "#1f1f22", "onde2": "letreiro", "nota": "a entrada do clube, de uns 10 m de altura: branca com as portas vermelhas embaixo e, em cima, a faixa preta alta com o escudo e o nome do clube e a faixa vermelha com o nome do estádio", "fonte": "foto"},
+"84":{"n": 1, "terreo": "loja", "parede": "#c9b597", "parede2": "#55575b", "onde2": "letreiro", "nota": "a loja do clube: térrea, bege, com a marquise cinza-escura do letreiro e a entrada vermelha", "fonte": "foto"},
+"85":{"n": 1, "terreo": "loja", "parede": "#e9e7e2", "parede2": "#c0262c", "onde2": "portao", "nota": "mais portões da arquibancada: térreo branco com a faixa vermelha no alto e as portas de enrolar vermelhas", "fonte": "foto"},
+"86":{"n": 1, "terreo": "loja", "parede": "#e9e7e2", "parede2": "#c0262c", "onde2": "faixas", "nota": "a bilheteria da ponta: branca, a faixa vermelha do letreiro no alto, as portas vermelhas e o painel preto do escudo, com a casinha branca em cima", "fonte": "foto"},
+"87":{"n": 1, "terreo": "loja", "parede": "#ecebe6", "nota": "o quiosque branco de telhado em pirâmide no estacionamento da avenida (a foto não mostra)", "fonte": "satelite"},
+"88":{"n": 1, "terreo": "galpao", "parede": "#cf8f7f", "telhado": "telha", "nota": "o pavilhão de telha do pé da arquibancadinha dos campos, atrás do barranco gramado da avenida: só o alto da parede rosa-avermelhada aparece", "fonte": "arvore"},
+"89":{"n": 1, "terreo": "casa", "parede": "#cf8f7f", "telhado": "telha", "nota": "o anexo de telha laranja do pavilhão, também atrás do barranco", "fonte": "arvore"},
+"90":{"n": 1, "terreo": "casa", "parede": "#e3ded3", "nota": "o prédio de telha laranja da beira do campo, escondido pelo mato do barranco (só o satélite)", "fonte": "satelite"}
+}

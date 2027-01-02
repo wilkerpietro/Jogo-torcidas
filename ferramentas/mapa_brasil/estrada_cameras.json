@@ -1,0 +1,179 @@
+{
+ "e_sertao": {
+  "trecho": "sertao",
+  "tam": [
+   2000,
+   1125
+  ],
+  "alvo": [
+   4,
+   0,
+   -20
+  ],
+  "cam": [
+   -24,
+   76,
+   98
+  ],
+  "fov": 40,
+  "sombra": 165
+ },
+ "e_ponte": {
+  "trecho": "ponte",
+  "tam": [
+   2000,
+   1125
+  ],
+  "alvo": [
+   0,
+   0,
+   -14
+  ],
+  "cam": [
+   -28,
+   80,
+   108
+  ],
+  "fov": 40,
+  "sombra": 165
+ },
+ "e_serra": {
+  "trecho": "serra",
+  "tam": [
+   2000,
+   1125
+  ],
+  "alvo": [
+   4,
+   0,
+   -18
+  ],
+  "cam": [
+   -24,
+   80,
+   104
+  ],
+  "fov": 40,
+  "sombra": 165
+ },
+ "e_cerrado": {
+  "trecho": "cerrado",
+  "tam": [
+   2000,
+   1125
+  ],
+  "alvo": [
+   0,
+   0,
+   -18
+  ],
+  "cam": [
+   -28,
+   82,
+   108
+  ],
+  "fov": 40,
+  "sombra": 165
+ },
+ "e_longa": {
+  "trecho": "sertao",
+  "tam": [
+   2400,
+   560
+  ],
+  "alvo": [
+   5,
+   0,
+   20
+  ],
+  "cam": [
+   5,
+   520,
+   560
+  ],
+  "fov": 21,
+  "sombra": 760,
+  "semNevoa": true,
+  "pontos": {
+   "borracharia": [
+    -600,
+    4,
+    -20
+   ],
+   "posto": [
+    8,
+    7,
+    -25
+   ],
+   "casa": [
+    610,
+    5,
+    -20
+   ],
+   "onibus": [
+    -57,
+    4,
+    2
+   ]
+  },
+  "perto": 200
+ },
+ "e_folha": {
+  "trecho": "folha",
+  "tam": [
+   500,
+   300
+  ],
+  "alvo": [
+   0,
+   0,
+   0
+  ],
+  "cam": [
+   0,
+   10,
+   10
+  ],
+  "fov": 40,
+  "sombra": 46
+ },
+ "e_rotatoria": {
+  "trecho": "rotatoria",
+  "tam": [
+   2000,
+   1125
+  ],
+  "alvo": [
+   4,
+   0,
+   -4
+  ],
+  "cam": [
+   -16,
+   62,
+   72
+  ],
+  "fov": 40,
+  "sombra": 110
+ },
+ "e_entraveis": {
+  "trecho": "entraveis",
+  "tam": [
+   1000,
+   560
+  ],
+  "cols": 2,
+  "alvo": [
+   0,
+   0,
+   0
+  ],
+  "cam": [
+   0,
+   10,
+   10
+  ],
+  "fov": 40,
+  "sombra": 40
+ }
+}

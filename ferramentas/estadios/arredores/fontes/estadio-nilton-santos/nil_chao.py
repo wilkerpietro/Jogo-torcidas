@@ -1,0 +1,24 @@
+"""O chão do Nilton Santos pelo satélite de 7 cm, no quadro do levantamento: a Rua das Oficinas (leste), a José dos Reis (norte), a Arquias Cordeiro (oeste, ao lado da
+estação) e a Doutor Padilha (sul). Lidas na faixa desenrolada. O quarteirão, com as praças e o campo de apoio, é da sessão dos estádios."""
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from ruas import *
+l = faixa('239,-290 236,-240 231,-137 222,-19 220,2 184,260 179,290'); n = faixa('172,298 -16,267 -193,238 -211,234 -278,222'); o = faixa('-290,90 -229,-30 -171,-291'); u = faixa('-180,-213 -136,-242 199,-296 234,-297')
+CI = [T('cimento_velho', cor=CC, mato=.2)]; PL = [T('cimento_placas', cor=CL, mato=.05)]
+c = lambda nome, fio, t=CI, **k: calcada(nome, fio, t, **dict({'larg': 2.2}, **k))
+fora = [c('Rua das Oficinas, as casas do leste, abaixo da Gentil de Araújo', l('8,-16 9,-8 12,-4.4 50,-4.2 100,-4.2 140,-4.2 146,-5.4 149,-9 150,-16')), c('Rua das Oficinas, da Gentil de Araújo à Henrique Scheid', l('159,-16 160,-8 163,-5 168,-4.2 220,-4.2 270,-4.2 278,-5 281,-9 282,-16')), c('Rua das Oficinas, da Henrique Scheid à Abolição', l('292,-16 293,-8 297,-4 330,-2.6 400,-1.8 470,-1.8 530,-1.8 545,-2.6 556,-8 566,-16')),
+ c('José dos Reis, as casas do norte, a leste', n('6,-4.4 40,-4.2 76,-4.2 82,-5.6 86,-10 88,-16')), c('José dos Reis, da Benício de Abreu à General Clarindo', n('95,-16 96,-7 100,-4.2 140,-4.2 182,-4.2 186,-6 188,-16')), c('José dos Reis, da General Clarindo à Bento Gonçalves', n('200,-16 199,-7 203,-4.2 260,-4.2 320,-4.4 366,-4.8 371,-7 373,-16')), c('José dos Reis, o estacionamento do oeste', n('383,-16 386,-8 394,-4.6 420,-4.6 456,-4.6')),
+ c('Doutor Padilha, as casas do sul', u('28,-12 36,-6.6 46,-4 90,-3.8 160,-3.8 230,-3.8 300,-4 360,-4.2 410,-4.4 427,-6')), c('Arquias Cordeiro, a beira da estação', o('0,2.4 60,2 100,-1.4 130,-4.6 160,-3 200,0 250,2.4 300,3.4 380,4'), larg=1.2)]
+dentro = [c('Rua das Oficinas, o muro do sul (provisória)', l('14,16 13,9 17,6 40,5.8 100,5.8 180,5.8 200,6'), fundo=0), c('Rua das Oficinas, a praça do leste (provisória)', l('200,6 270,5.6 300,5.4 340,5.2 420,5'), PL, larg=3, fundo=0), c('Rua das Oficinas, as casas do quarteirão (provisória)', l('420,5 470,5 540,5.4 572,6 578,10'), fundo=0),
+ c('José dos Reis, as casas do quarteirão (provisória)', n('8,5.4 60,5.2 104,5.2'), fundo=0), c('José dos Reis, a praça do norte (provisória)', n('104,5.2 200,5.2 300,5.2 366,5.4 400,6 456,6.4'), PL, larg=3, fundo=0),
+ c('Doutor Padilha, do lado do estádio (provisória)', u('10,8 24,4.4 44,6.2 60,6.4 120,6.4 180,6.2 240,6 300,6 370,6.2 412,6.4 420,9 424,16'), larg=2.4, fundo=0), c('Arquias Cordeiro, a praça do oeste (provisória)', o('0,12 40,11.4 80,8.6 110,4.8 134,3.4 160,4.8 190,8 240,9.6 290,10.4 330,11'), PL, larg=3, fundo=0)]
+EL, EN, EU, EO = l('-30,.9 60,.8 200,.8 290,.8 340,1.4 470,1.7 560,1.8 600,1.8'), n('-10,.6 100,.5 300,.4 370,.4 400,.8 470,.9'), u('-6,-4 14,-4.4 30,-1.6 46,1 90,1.3 230,1.1 360,1 427,.6 460,0'), liso(o('-20,7.2 40,6.8 80,3.8 110,1.2 134,-.4 160,1 200,4.4 250,6.2 300,7 400,7.6'), 1)
+ruas = {'Rua das Oficinas Jornalista Luiz Mendes': [R(EL, 10)], 'Rua José dos Reis': [R(EN, 9.8)], 'Rua Doutor Padilha': [R(EU, 10.2)], 'Rua Arquias Cordeiro': [R(EO, 7.8)], 'Viaduto da Abolição': [R('184,268 192,284 201,300 212,319', 9)]}
+AM = '#c9a24a'
+pintura = [tr(EL), tr(EN), tr(EU), tr(desl(EO, .6))]
+def tv(f, s, a, b, n_, larg=3.6): p, q = f(f'{s},{a}')[0], f(f'{s},{b}')[0]; return fx([p], [q], n_, larg)
+pintura += [tv(l, 156, -4, 5.6, 9), tv(l, 272, -4, 5.4, 9), tv(l, 288, -3.6, 5.2, 9, 3), tv(n, 56, -4, 5, 9), tv(n, 456, -4, 6, 9, 4), tv(u, 53, -3.6, 6, 9, 5), tv(u, 215, -3.6, 6, 9, 5), tv(u, 413, -4, 6, 9, 5), tv(o, 24, 3, 11, 8, 4), zebra(n('86,-3.6 96,-3.6 91,-8'), 40), zebra(n('374,-2 392,-3.6 382,-8'), 40), zebra(u('14,-7 34,-9.6 30,-11 10,-10'), 60)]
+pintura += [{'t': 'zebrado', 'pol': o('26,2.8 60,2.2 100,-1 132,-4.2 160,-2.6 200,.4 250,2.8 330,3.8 330,5 250,4 200,1.8 160,-1.2 132,-2.8 100,.6 60,3.8 26,4.4'), 'giro': 70, 'passo': 1.5, 'w': .4}]
+itens = []
+arvores(itens, l('338,-6 346,-7 353,-6 375,-1 372,-8 482,-3 488,-3.6'), h=9, w=10); arvores(itens, n('270,10 282,11 290,10 300,11 311,10 318,11 325,10 338,10.6 351,11 365,10 392,10 418,9 432,9'), h=5, w=5)
+arvores(itens, u('16,2 44,7 24,-8 105,-7 128,8 122,-6 145,9 152,-6 228,9 240,7.4 252,8 270,8 280,7 288,8 304,-4 350,8 380,6 392,7 400,6 350,-7 402,-7 412,-8'), h=8, w=9); arvores(itens, o('218,10.6 232,11 268,12'), h=7, w=8); arvores(itens, n('176,-9 183,-8 192,-10'), h=8, w=9)
+for e in (desl(EL, -5.8), desl(EN, -5.6), desl(EU, -5.8)): postes(itens, e, 32)
+grava('O chão das ruas do Nilton Santos, lido no satélite de perto (28/12/2026); no quadro do levantamento.', ruas, fora + dentro, pintura=pintura, itens=itens, quintal='#968e80', tirar=P('-184,-135 -130,80 43,203'))

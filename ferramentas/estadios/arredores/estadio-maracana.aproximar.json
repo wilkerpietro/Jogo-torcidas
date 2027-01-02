@@ -1,0 +1,178 @@
+{
+ "nota": "O quarteirão do Maracanã reduzido como no Castelão (dono, 23/12/2026). Dois pedaços do bairro do oeste andam pro leste, sem entortar, deslizando ao longo da rua de baixo deles: o de entre a Rua Isidro de Figueiredo e a Rua Artur Menezes, com a Rua Professor Eurico Rabelo, até a calçada da Eurico ficar a 6 m da rampa curva do canto noroeste; o de cima da Artur Menezes anda junto com ele e depois desliza na Artur até a esquina da Eurico com a Artur ficar a 6 m do estádio. O Maracanãzinho, o parque aquático, as rampas compridas, a praça do Bellini, a Avenida Maracanã e a Avenida Rei Pelé ficam onde estão.",
+ "folga": 6,
+ "calcada": 2.6,
+ "linhas": {
+  "eurico": [
+   [
+    -219.2,
+    -164.4
+   ],
+   [
+    -218.7,
+    -147.4
+   ],
+   [
+    -216.9,
+    -102.0
+   ],
+   [
+    -214.9,
+    -28.9
+   ],
+   [
+    -214.6,
+    -23.7
+   ],
+   [
+    -213.9,
+    -2.3
+   ],
+   [
+    -213.6,
+    8.7
+   ],
+   [
+    -213.3,
+    13.7
+   ],
+   [
+    -213.1,
+    22.2
+   ],
+   [
+    -209.8,
+    116.5
+   ],
+   [
+    -209.0,
+    130.8
+   ],
+   [
+    -208.5,
+    151.8
+   ],
+   [
+    -206.1,
+    223.1
+   ],
+   [
+    -205.9,
+    227.9
+   ],
+   [
+    -207.0,
+    301.8
+   ],
+   [
+    -207.3,
+    305.3
+   ],
+   [
+    -207.9,
+    308.8
+   ],
+   [
+    -210.2,
+    318.3
+   ]
+  ],
+  "isidro": [
+   [
+    -432.8,
+    -34.1
+   ],
+   [
+    -407.3,
+    -33.6
+   ],
+   [
+    -401.6,
+    -33.5
+   ],
+   [
+    -214.9,
+    -28.9
+   ]
+  ],
+  "artur": [
+   [
+    -397.2,
+    106.5
+   ],
+   [
+    -209.8,
+    116.5
+   ]
+  ]
+ },
+ "pedacos": [
+  {
+   "nome": "oeste",
+   "rumo": "isidro",
+   "lados": [
+    {
+     "linha": "eurico",
+     "lado": "oeste",
+     "desloca": 8.0
+    },
+    {
+     "linha": "isidro",
+     "lado": "norte",
+     "desloca": -7.0
+    },
+    {
+     "linha": "artur",
+     "lado": "sul",
+     "desloca": 7.0
+    }
+   ]
+  },
+  {
+   "nome": "noroeste",
+   "rumo": "artur",
+   "lados": [
+    {
+     "linha": "eurico",
+     "lado": "oeste",
+     "desloca": 8.0
+    },
+    {
+     "linha": "artur",
+     "lado": "norte",
+     "desloca": -7.0
+    }
+   ],
+   "depois": "oeste"
+  }
+ ],
+ "prolongar": [
+  {
+   "rua": "Rua Isidro de Figueiredo",
+   "ponta": [
+    -214.9,
+    -28.9
+   ],
+   "ate": "oeste"
+  },
+  {
+   "rua": "Rua Artur Menezes",
+   "ponta": [
+    -209.8,
+    116.5
+   ],
+   "pedaco": "oeste",
+   "ate": "noroeste"
+  }
+ ],
+ "fronteiras": [
+  "Rua Professor Eurico Rabelo",
+  "Rua Isidro de Figueiredo",
+  "Rua Artur Menezes"
+ ],
+ "ruas_das_linhas": {
+  "eurico": "Rua Professor Eurico Rabelo",
+  "isidro": "Rua Isidro de Figueiredo",
+  "artur": "Rua Artur Menezes"
+ }
+}

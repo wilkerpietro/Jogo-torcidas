@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bancada dos estádios low-poly</title>
+<style>html,body{margin:0;background:#111;color:#ddd;font:14px system-ui}</style>
+<canvas id="cv" width="3072" height="2048"></canvas>
+<script type="module">
+/* A BANCADA: monta o estádio da ficha e o fotografa — de cima, no tamanho da
+   cena do jogo (1536 × 1024), com as coberturas vazadas por cima, e de dois
+   ângulos de conferência (aérea e TV). ferramentas/estadios/assar.js chama. */
+import * as THREE from '../../js/lib/three-0.160.0/three.module.min.js';
+import { construir, carregarPecas, prepararGramado, solDe, marcadores, mascara, mascaraDaArquibancada, limites, raioDe } from './estadio_lowpoly.mjs';
+import { FICHAS } from './fichas.mjs';
+import { QUARTEIROES } from './quarteiroes.mjs';
+import { comEntradas } from './dia_de_jogo.mjs';
+import { preparar, construirArredores, marcadoresArredores, mascaraArredores } from './arredores.mjs';
+import { chaoAberto } from './arredores.mjs';
+import { pecasDaBorda, PECAS_DA_BORDA } from './borda.mjs';
+import * as Pecas from '../../cenario3d/js/pecas3d.js';
+/* (a borda fechada com cavaletes e grades: borda.mjs) */
+async function porBorda(grupo, prep) { const l = pecasDaBorda(prep); if (!l.length) return; Pecas.usar(THREE); await Pecas.carregar(PECAS_DA_BORDA, true); grupo.add(Pecas.espalhar(l)); }
+import { bocaDaTrincheira } from './casas/chao.mjs';
+import { noTerreno, montarChegada } from './chegada.mjs';
+import { UNICOS, arredoresUnicos, casasNaPlanta, quarteiraoUnico, entradasUnicas } from './arredores_unico.mjs';
+import { arredoresPadrao, COM_PADRAO } from './arredores_padrao.mjs';
+import { prontas as texturasDasCasas } from './casas/casa.mjs';
+import { daCena, casasNaCena, chaoNaCena, vistaNaCena } from './casas/quadro.mjs';
+/* UMA FICHA AVULSA, pra conferir sem mexer nas outras: bancada.html?ficha=/ferramentas/estadios/fichas/<id>.mjs
+   (o arquivo exporta a ficha como `default`). É como quem modela um estádio novo testa o dele (assar.js, FICHA=...). */
+{ const extra = new URLSearchParams(location.search).get('ficha');
+  if (extra) { const m = await import(extra + (extra.includes('?') ? '&' : '?') + 't=' + Date.now()); const f = m.default || m.FICHA; FICHAS[f.id] = f; window.SO_FICHA = f.id; } }
+/* OS ARREDORES DE VERDADE PELAS MARCAS DO DONO (17/11/2026): a ficha diferenciada que não tem `arredores` escrito à mão e
+   tem marcas na prancheta ganha o dela, montado por arredores_marcas.mjs com as ruas do mapa (arredores/<id>.osm.mjs) */
+var PERTO = {};      /* (os pedaços que andaram no mapa de perto e a `meia` do mapa, por estádio: a planta 3D leva junto o satélite e os pontos) */
+{ const { MARCAS: DO_DONO } = await import('./marcas_do_dono.mjs'), { arredoresDasMarcas, AJUSTES } = await import('./arredores_marcas.mjs');
+  /* AS MARCAS NOSSAS (dono, 24/12/2026: os 31 estádios das fotos dele, "fachada e arredores com a máxima precisão"): o estádio
+     que ele não marcou na prancheta leva na ficha `marcas` no mesmo formato ({ rumo, centro, pontos, corte }), tiradas por nós
+     do satélite, do mapa e das fotos, e `ajusteArredores` no lugar da linha de AJUSTES. As do dono mandam */
+  const MARCAS = Object.assign({}, ...Object.values(FICHAS).filter(f => f.marcas && !f.variante).map(f => ({ [f.id]: Object.assign({ nome: f.nome }, f.marcas) })), DO_DONO);
+  for (const [id, M] of Object.entries(MARCAS)) { const f = FICHAS[id]; if (!f || f.arredores || COM_PADRAO.has(id)) continue; const unico = UNICOS[id];
+    /* (o quarteirão reduzido, como no Castelão — dono, 23/12/2026: o ajuste que pede `perto` usa o mapa de
+       aproximar_arredores.py, em que pedaços inteiros do bairro andaram até o estádio, e os pedaços levam as marcas junto) */
+    const aj = Object.assign({}, f.ajusteArredores || {}, AJUSTES[id] || {}), mapa = unico ? {} : await import('./arredores/' + id + (aj.perto ? '.perto' : '.osm') + '.mjs');
+    /* (o mapa de perto que já traz o entorno, as reservas e as tiras do ajuste andados e partidos nos pedaços — o Mineirão,
+       em que a mata passa de um pedaço pro outro — vale no lugar dos do ajuste) */
+    f.arredores = unico ? arredoresUnicos(f, M) : arredoresDasMarcas(f, mapa.default, M, mapa.PEDACOS ? Object.assign({}, aj, { pedacos: mapa.PEDACOS },
+      mapa.ENTORNO ? { entorno: mapa.ENTORNO, reservas: mapa.RESERVAS, tiras: mapa.TIRAS, entornoAndado: true } : {}) : aj);
+    if (mapa.PEDACOS) PERTO[id] = { pedacos: mapa.PEDACOS, meia: mapa.default.meia };
+    /* AS VARIANTES DOS ESTÁDIOS DE DOIS CLUBES (`<id>@<mandante>` e, no clássico, `<id>@<mandante>@<visitante>`): o mesmo
+       estádio e os mesmos portões, com outros bondes e outros setores; o jogo escolhe pela partida */
+    for (const [k, v] of Object.entries(f.arredores.variantes || {})) {
+      const vid = id + '@' + k, ar = Object.assign({}, f.arredores, { bondes: v.bondes }); delete ar.variantes;
+      FICHAS[vid] = Object.assign({}, f, { id: vid, variante: true, jogo: Object.assign({}, f.jogo, v.jogo), arredores: ar }); } } }
+/* OS ARREDORES PADRÃO (os 9 quarteirões, as grades e a PM): a ficha que pede `arredoresPadrao` e não tem `arredores` próprio
+   ganha o dela, montado por arredores_padrao.mjs */
+for (const f of Object.values(FICHAS)) if ((f.arredoresPadrao || COM_PADRAO.has(f.id)) && !f.arredores) f.arredores = arredoresPadrao(f);
+/* A CENA DO ESTÁDIO TEM O DOBRO DA CENA COMUM (dono, 14/11/2026: "deixe os
+   estádios maiores em proporção aos bonecos"): 3072 × 2048, a mesma célula
+   de 8 px. O jogo abre com a câmera no líder; afastando, vê o estádio todo. */
+const W = 3072, H = 2048, CEL = 8;
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+function montar(ficha) {
+  const scene = new THREE.Scene();
+  const { cena, coberturas } = construir(THREE, ficha);
+  scene.add(cena, coberturas);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 1.15));
+  const sol = new THREE.DirectionalLight(0xfff4e2, 2.1);
+  /* o sol do meio da tarde, vindo do noroeste da ficha */
+  const an = ((ficha.norte == null ? 90 : ficha.norte) + 50) * Math.PI / 180;
+  sol.position.set(Math.cos(an) * 260, 330, -Math.sin(an) * 260);
+  sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096);
+  const c = sol.shadow.camera; c.left = -330; c.right = 330; c.top = 330; c.bottom = -330; c.near = 10; c.far = 1200; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.6;
+  scene.add(sol);
+  return { scene, cena, coberturas };
+}
+/* quanto do estádio cabe: a escala em px por metro */
+function escalaDe(ficha) {
+  const f = limites(ficha).fora, folga = ficha.folga == null ? 14 : ficha.folga;
+  let mu = 0, mv = 0;
+  for (let a = 0; a < 360; a += 2) { const r = raioDe(a, f); mu = Math.max(mu, Math.abs(Math.cos(a * Math.PI / 180) * r)); mv = Math.max(mv, Math.abs(Math.sin(a * Math.PI / 180) * r)); }
+  const extra = ficha.fachada && ficha.fachada.pilares ? (ficha.fachada.pilares.pe || 9) + 3 : 0;
+  return Math.min(W / (2 * (mu + extra + folga)), H / (2 * (mv + extra + folga)));
+}
+const tela = (w, h) => { renderer.setSize(w, h, false); };
+function pegar(tipo, q) { return cv.toDataURL(tipo || 'image/png', q); }
+
+/* O ESPAÇO DA PIROTECNIA (dono, 28/12/2026; a regra em pirotecnia.mjs): os seis espaços da cena `id` e o que se desenha no chão. O estádio de dois clubes tem uma imagem só pras
+   variantes todas: elas são contadas em ordem, uma aproveitando os espaços da outra, e o chão leva a soma */
+async function pirotecniaDe(id, completa, base) {
+  const P = await import('./pirotecnia.mjs'), b = id.split('@')[0], s = escalaDe(base), paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], ids = window.SO_FICHA ? [id] : [b, ...Object.keys(FICHAS).filter(k => k.startsWith(b + '@'))];
+  const usados = [], saem = new Set(); let minha = null; for (const k of ids) { const r = P.espacos(completa, marcadores(FICHAS[k], paraPx, s), s, usados); if (k === id) minha = r; for (const q of r.usados) if (!usados.some(x => x.p === q.p && x.L === q.L)) usados.push(q); r.saem.forEach(i => saem.add(i)); }
+  return { minha, usados, ficha: P.comPirotecnia(completa, [...saem], usados) };
+}
+/* a ficha com a rua e a beira do campo, como a cena de dentro a desenha */
+async function completaDe(ficha) {
+  const fE = window.SO_FICHA && !ficha.entradas ? null : comEntradas(ficha, (await import('./marcas_do_dono.mjs')).MARCAS, (await import('./arredores_marcas.mjs')).AJUSTES), Q = fE && ficha.diaDeJogo !== false ? QUARTEIROES[ficha.id] : null;
+  return Q ? { comQ: Object.assign({}, fE, { quarteirao: Q }) } : { semQ: window.SO_FICHA ? ficha : (await import('./dentro.mjs')).comDentro(ficha) };
+}
+/* a altura da cobertura (ou do anel de cima) em cima de cada linha de fogos, medida na cena montada, de baixo pra cima e de cima pra baixo; sem nada em cima, não vai */
+function comTeto(P, scene, s) {
+  scene.updateMatrixWorld(true); const R = new THREE.Raycaster(), out = {}; for (const [k, q] of Object.entries(P)) { let t = Infinity, n = 0; for (const f of [0.05, 0.27, 0.5, 0.73, 0.95]) { const x = (q.de[0] + (q.ate[0] - q.de[0]) * f - W / 2) / s, z = (q.de[1] + (q.ate[1] - q.de[1]) * f - H / 2) / s;
+      let aqui = Infinity; for (const [y, d] of [[2.5, 1], [150, -1]]) { R.set(new THREE.Vector3(x, y, z), new THREE.Vector3(0, d, 0)); R.far = 147; for (const h of R.intersectObject(scene, true)) if (h.point.y > 4.5) aqui = Math.min(aqui, h.point.y); } if (isFinite(aqui)) { n++; t = Math.min(t, aqui); } }
+    out[k] = Object.assign({}, q, n > 1 ? { teto: +t.toFixed(1) } : {}); }
+  return out;
+}
+/* espera as texturas da cena: as peças têm a do desgaste, que carrega por fora, e o primeiro estádio de cada lote era fotografado antes dela, com guarda-sol, túnel e barraca pretos (28/12/2026) */
+async function texturasProntas(scene) {
+  const ts = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'aoMap', 'emissiveMap', 'bumpMap']) if (m[k]) ts.add(m[k]); });
+  const falta = () => [...ts].filter(t => { const i = t.image; return !i || (typeof HTMLImageElement !== 'undefined' && i instanceof HTMLImageElement && !(i.complete && i.naturalWidth)); });
+  for (let k = 0; k < 300 && falta().length; k++) await new Promise(ok => setTimeout(ok, 50)); for (const t of ts) if (t.image && t.version === 0) t.needsUpdate = true; if (falta().length) throw new Error('textura que não carregou: ' + falta().length);
+}
+window.assar = async function (id, opc) {
+  opc = opc || {};
+  const daCena = FICHAS[id], ficha = FICHAS[id.split('@')[0]] || daCena; if (!daCena) throw new Error('sem ficha: ' + id);   /* (a variante de dois clubes desenha o estádio de base: a imagem é a mesma, só os marcadores mudam) */
+  /* (o estádio com os arredores padrão mostra em volta, na cena de dentro, o quarteirão dele: a calçada, os canteiros, as
+     árvores e os ambulantes — o mesmo desenho da cena de fora, sem as ruas, que ficam fora do quadro) */
+  const pad = ficha.arredores && ficha.arredores.padrao ? ficha.arredores : null;
+  /* O QUARTEIRÃO DE VERDADE (dono, 28/12/2026: "Todo o quarteirão do estádio é responsabilidade sua" e "os detalhes de dia de jogo do lado de fora"): o estádio com
+     o quarteirão medido (quarteiroes.mjs) e as entradas marcadas mostra o que a ficha dele põe em volta, a calçada no meio-fio e as peças do dia de jogo */
+  let { comQ, semQ } = await completaDe(ficha); const piro = await pirotecniaDe(id, comQ || semQ, ficha); if (comQ) comQ = piro.ficha; else semQ = piro.ficha;
+  await carregarPecas(THREE, [comQ || semQ]); await prepararGramado(THREE, comQ || semQ, solDe(ficha));   /* (sem quarteirão — o Presidente Vargas e a Vila — entram as cadeiras e a beira do campo) */
+  const { scene, cena, coberturas } = montar(comQ || (pad ? Object.assign({}, semQ, { entorno: pad.entorno, chao: Object.assign({}, ficha.chao, { cor: pad.corCalcadao }) }) : semQ));
+  await texturasProntas(scene);
+  const s = escalaDe(ficha);
+  const paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
+  /* ---- de cima ---- */
+  /* AS CADEIRAS SEM CHUVISCO (dono, 28/12/2026: "o mineirão também tá ruidoso"; a causa e a correção são da sessão dos modelos, docs/secoes/pedido-cadeiras-sem-ruido.md): a cadeira não faz
+     sombra própria, que virava um contorno escuro em cada uma, e a foto sai com o dobro do tamanho e é reduzida pro tamanho do jogo */
+  scene.traverse(o => { if (o.isInstancedMesh && /^cadeira/.test(o.name)) o.castShadow = false; });
+  const Z = 2; tela(W * Z, H * Z); if (cv.width !== W * Z) throw new Error('a tela não chegou no dobro: ' + cv.width);
+  const cam = new THREE.OrthographicCamera(-W / 2 / s, W / 2 / s, H / 2 / s, -H / 2 / s, 1, 1000);
+  cam.position.set(0, 500, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+  /* 1. tudo menos a cobertura (que ainda faz sombra) */
+  const telhas = []; coberturas.traverse(o => { if (o.isMesh) telhas.push(o); });
+  /* (a cobertura é vazada: de cima ela não aparece nem faz sombra nesta passada) */
+  coberturas.visible = false;
+  renderer.setClearColor(0x000000, 1); renderer.render(scene, cam);
+  coberturas.visible = true;
+  const base = document.createElement('canvas'); base.width = W; base.height = H;
+  const bx = base.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(cv, 0, 0, W, H);
+  /* 2. só a cobertura, vazada por cima */
+  cena.visible = false; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); cena.visible = true;
+  bx.globalAlpha = opc.vazado != null ? opc.vazado : ficha.vazado != null ? ficha.vazado : 0.34; bx.drawImage(cv, 0, 0, W, H); bx.globalAlpha = 1;
+  const imagem = base.toDataURL('image/webp', 0.84);
+  /* (e a mesma vista com a cobertura fechada, pra conferir com o satélite) */
+  renderer.setClearColor(0x000000, 1); renderer.render(scene, cam); const satelite = pegar('image/jpeg', 0.85);
+  /* ---- as fotos de conferência ---- */
+  tela(960, 540);
+  const persp = new THREE.PerspectiveCamera(38, 960 / 540, 1, 3000);
+  const olhar = (px, py, pz, ax, ay, az) => { if (window.SO_CIMA) return null; persp.position.set(px, py, pz); persp.up.set(0, 1, 0); persp.lookAt(ax, ay, az); renderer.setClearColor(0xbcd7f0, 1); renderer.render(scene, persp); return pegar('image/jpeg', 0.85); };
+  const fora = limites(ficha).fora;
+  const aerea = olhar(-fora.a * 1.9, fora.a * 1.55, fora.b * 2.6, 0, 0, 0);
+  /* (e a aérea do lado oposto, pra conferir a volta inteira) */
+  const aerea2 = olhar(fora.a * 1.9, fora.a * 1.55, -fora.b * 2.6, 0, 0, 0);
+  persp.fov = 62; persp.updateProjectionMatrix();
+  const tv = olhar(0, 16, raioDe(270, fora) - 6, 0, 6, -20);
+  /* (a vista de perto que a ficha pedir — `vista: [u, altura, v, alvoU, alvoAltura, alvoV, abertura]` —, pra conferir uma
+     fachada; a abertura vertical, em graus, é 38 se não vier — com ela dá pra pôr a câmera calibrada de uma foto) */
+  persp.fov = (ficha.vista && ficha.vista[6]) || 38; persp.updateProjectionMatrix();
+  const perto = ficha.vista ? olhar(ficha.vista[0], ficha.vista[1], -ficha.vista[2], ficha.vista[3], ficha.vista[4], -ficha.vista[5]) : null;
+  /* ---- a máscara e os marcadores ---- */
+  const m = marcadores(daCena, paraPx, s); m.pirotecnia = comTeto(piro.minha.pirotecnia, scene, s);
+  return { id, faltaPirotecnia: piro.minha.erros, largura: W, altura: H, nome: ficha.nome, clubes: ficha.clubes, soFora: !!ficha.soFora, escala: +s.toFixed(3), imagem, satelite, aerea, aerea2, tv, perto, mascara: mascara(ficha, paraMetros, W, H, CEL), cena: Object.assign({ nome: ficha.nome }, m, { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } }) };
+};
+/* SÓ OS MARCADORES da cena de dentro, sem fotografar (MARCAS=1 no assar.js): a mesma escala e o mesmo quadro de `assar` */
+window.marcasDe = async function (id) {
+  const ficha = FICHAS[id]; if (!ficha) throw new Error('sem ficha: ' + id);
+  const s = escalaDe(ficha), paraPx = (u, v) => [W / 2 + u * s, H / 2 - v * s], paraMetros = (x, y) => [(x - W / 2) / s, (H / 2 - y) / s];
+  const base = FICHAS[id.split('@')[0]] || ficha, { comQ, semQ } = await completaDe(base), piro = await pirotecniaDe(id, comQ || semQ, base);
+  return Object.assign({ nome: ficha.nome }, marcadores(ficha, paraPx, s), { pirotecnia: piro.minha.pirotecnia }, { arquibancada: { cel: 16, mascara: mascaraDaArquibancada(ficha, paraMetros, W, H, 16) } });
+};
+/* O LUGAR DE CADA ESCALÃO NA ARQUIBANCADA, na cena de arredores (dono, 16/11/2026: "quando a torcida chega no seu ponto de
+   entrada no estádio ela spawna automaticamente pro seu local na arquibancada"). É o mesmo ponto em que o bonde nasce na cena
+   de dentro (o meio do setor da ficha), passado pro quadro dos arredores: `raio` aponta do fundo pra frente do lance (as
+   fileiras empilham nele), `dir` corre ao longo do lance (as colunas abrem pros dois lados) e `prof` é a fundura do lance em
+   pixels, que diz quantas fileiras cabem. O jogo (combate.js, `entrarNoEstadio`) põe ali quem cruza o portão. */
+function assentosDe(ficha, paraPx, s) {
+  const m = marcadores(ficha, paraPx, s), j = ficha.jogo || {}, out = {};
+  for (const sp of m.spawns) { const fx = m.faixas[sp.id]; if (!fx) continue;
+    const dx = fx.x - sp.x, dy = fx.y - sp.y, q = Math.hypot(dx, dy) || 1, f = (j.fracao && j.fracao[sp.id] != null) ? j.fracao[sp.id] : 0.5;
+    const raio = [+(dx / q).toFixed(2), +(dy / q).toFixed(2)];
+    out[sp.id] = { x: sp.x, y: sp.y, raio, dir: [-raio[1], raio[0]], prof: Math.round(Math.min(40 * s, q / Math.max(0.2, f))) }; }
+  return out;
+}
+/* OS ARREDORES DE VERDADE (dono, 16/11/2026): o estádio com os quarteirões em volta — as ruas do mapa, as casas do jogo 3D
+   antigo, os portões —, fotografado de cima na cena de arredores do jogo. A cobertura do estádio sai quase fechada: a briga
+   aqui é do lado de fora. */
+/* AS CASAS MEDIDAS UMA POR UMA (dono, 25/12/2026: "refeitos do zero com o passo a passo"): arredores/<id>.casa_a_casa.json, se
+   o estádio já tem; a cena com as variantes de clube usa as do estádio */
+const _casas = new Map(), _chao = new Map();
+async function comCasas(ficha) { const id = String(ficha.id || '').split('@')[0]; if (!_casas.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.casa_a_casa.json?t=' + Date.now()); if (r.ok) c = (await r.json()).casas; } catch (e) { } _casas.set(id, c); }
+  /* (e o chão da rua, lido no Street View: arredores/<id>.chao.json) */
+  if (!_chao.has(id)) { let c = null; try { const r = await fetch('./arredores/' + id + '.chao.json?t=' + Date.now()); if (r.ok) c = await r.json(); } catch (e) { } _chao.set(id, c); }
+  /* (lidas no quadro do mapa: a cena pode estar girada em relação a ele, casas/quadro.mjs) */
+  if (ficha.arredores.unico) { const r = casasNaPlanta(id, _casas.get(id) || {}, ficha.arredores.unico); ficha.arredores.casas = r.casas; if (r.sobras.length) console.warn(id + ': blocos que passam do lado: ' + r.sobras.join('; ')); return ficha; }
+  const T = daCena(ficha.arredores.lev); if (_casas.get(id)) ficha.arredores.casas = casasNaCena(_casas.get(id), T); if (_chao.get(id)) ficha.arredores.chao = chaoNaCena(_chao.get(id), T); return ficha; }
+window.assarArredores = async function (id) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
+  /* (a cena tem a área da cena do estádio, 3072 × 2048, na proporção do quadro dos arredores) */
+  const ar = ficha.arredores, cu = ar.quadro.cu || 0, cq = ar.quadro.cv || 0;
+  const WA = ar.quadro.px || Math.round(Math.sqrt(W * H * ar.quadro.u / ar.quadro.v) / CEL) * CEL, s = WA / (2 * ar.quadro.u), HA = Math.round(2 * ar.quadro.v * s / CEL) * CEL;
+  const prep = preparar(ficha); window.LOTES = prep.lotes.map(l => ({ u: +l.u.toFixed(2), v: +l.v.toFixed(2), w: +l.w.toFixed(2), d: +l.d.toFixed(2), nx: +l.nx.toFixed(3), ny: +l.ny.toFixed(3), tipo: l.tipo }));
+  /* (o que a ficha marca `arredores: false` não vai pra esta cena: o prédio de vidro do Maracanã, onde a rua chegou; o
+     entorno vem do preparar(), que põe em ordem as árvores do satélite com `arvoresEmOrdem`) */
+  /* (o estádio é o de agora, como na cena de dentro: o gramado, a cadeira, a beira do campo, a fachada da rua. Nos realistas entra também o DIA DE JOGO da sessão dos estádios — 29/12/2026) */
+  const { comQ, semQ } = await completaDe(ficha), fR0 = ar.unico && comQ ? entradasUnicas(comQ, ar) : comQ || semQ, Q = !ar.padrao && comQ && (ar.unico ? quarteiraoUnico(comQ.quarteirao, ar.unico) : comQ.quarteirao), dj = await import('./dia_de_jogo.mjs'); await carregarPecas(THREE, [fR0]); await prepararGramado(THREE, fR0, solDe(ficha));
+  const noQuintal = noTerreno(prep, ar, Q ? dj.diaDeJogo(fR0, Q, Q.cores) : fR0.pecas || [], (fR0.blocos || []).filter(b => b.arredores === false && Q), dj.pegadasDe);
+  const { scene, cena, coberturas } = montar(Object.assign({}, fR0, { quarteirao: undefined, pecas: noQuintal.pecas, entorno: ar.unico ? [] : (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+    telhados: (fR0.telhados || []).filter(t => t.arredores !== false), blocos: (fR0.blocos || []).filter(b => b.arredores !== false).concat(noQuintal.blocos) })); await texturasProntas(scene);
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo);
+  /* (a trincheira do túnel: o plano de baixo de tudo também se abre nela) */
+  if (prep.chao && prep.chao.ch.trincheira) { const l = []; cena.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 1400) l.push(o); }); for (const o of l) { o.parent.add(chaoAberto(THREE, bocaDaTrincheira(prep.chao.ch.trincheira), [-700, -700, 700, 700], o.material, o.position.y)); o.parent.remove(o); } } await texturasDasCasas();
+  /* A SONDA (`window.SONDA`: [[u, v], ...]): o que está por cima em cada ponto, de cima pra baixo: o material, a cor e a altura */
+  if (window.SONDA) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(), Ts = window.VISTAS_DO_MAPA ? daCena(ar.lev) : null; window.SONDAGEM = window.SONDA.map(q0 => { const q = Ts ? Ts.p(q0) : q0; rc.set(new THREE.Vector3(q[0], 300, -q[1]), new THREE.Vector3(0, -1, 0)); return rc.intersectObjects(scene.children, true).slice(0, 6).map(h => { const m = Array.isArray(h.object.material) ? h.object.material[(h.face && h.face.materialIndex) || 0] : h.object.material, c = h.object.geometry.attributes.color, k = c && h.face ? new THREE.Color(c.getX(h.face.a), c.getY(h.face.a), c.getZ(h.face.a)) : m && m.color; return [+h.point.y.toFixed(3), (m && m.name) || h.object.name || h.object.type, k ? '#' + k.getHexString() : '']; }); }); }
+  const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
+  tela(WA, HA);
+  const cam = new THREE.OrthographicCamera(-WA / 2 / s, WA / 2 / s, HA / 2 / s, -HA / 2 / s, 1, 1000);
+  cam.position.set(cu, 500, -cq); cam.up.set(0, 0, -1); cam.lookAt(cu, 0, -cq);
+  coberturas.visible = false; renderer.setClearColor(0x000000, 1); renderer.render(scene, cam); coberturas.visible = true;
+  const base = document.createElement('canvas'); base.width = WA; base.height = HA; const bx = base.getContext('2d'); bx.drawImage(cv, 0, 0);
+  cena.visible = false; fora.grupo.visible = false; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); cena.visible = true; fora.grupo.visible = true;
+  bx.globalAlpha = ar.vazado == null ? 0.6 : ar.vazado; bx.drawImage(cv, 0, 0); bx.globalAlpha = 1;
+  /* fora do limite da cena a cidade continua, mais escura: ali não se pisa */
+  if (ar.limite) { bx.beginPath(); bx.rect(0, 0, WA, HA); ar.limite.forEach((p, i) => { const q = paraPx(p[0], p[1]); if (i) bx.lineTo(q[0], q[1]); else bx.moveTo(q[0], q[1]); }); bx.closePath();
+    bx.fillStyle = 'rgba(22,22,26,0.46)'; bx.fill('evenodd'); }
+  /* o crédito das ruas, no canto direito de baixo (dono, 16/11/2026: "Crédito dos colaboradores do openstreetmap no canto
+     direito"); a licença do mapa (ODbL) pede que ele apareça */
+  if (!ar.padrao && ar.osm && ar.osm.ruas && ar.osm.ruas.length) { const txt = '© colaboradores do OpenStreetMap', px = Math.round(WA / 105); bx.font = '600 ' + px + 'px Arial, Helvetica, sans-serif'; const lw = bx.measureText(txt).width;
+    bx.fillStyle = 'rgba(16,16,20,0.62)'; bx.fillRect(WA - lw - px * 1.6, HA - px * 2.1, lw + px * 1.6, px * 2.1);
+    bx.fillStyle = 'rgba(244,243,236,0.95)'; bx.textAlign = 'right'; bx.textBaseline = 'middle'; bx.fillText(txt, WA - px * 0.8, HA - px * 1.02); }
+  const imagem = base.toDataURL('image/webp', 0.86);
+  tela(1280, 720);
+  const persp = new THREE.PerspectiveCamera(40, 1280 / 720, 0.3, 4000);
+  const olhar = (px, py, pz, ax, ay, az) => { persp.position.set(px, py, pz); persp.up.set(0, 1, 0); persp.lookAt(ax, ay, az); renderer.setClearColor(0xbcd7f0, 1); renderer.render(scene, persp); return pegar('image/jpeg', 0.86); };
+  const aerea = olhar(cu - ar.quadro.u * 1.25, ar.quadro.u * 0.95, -cq + ar.quadro.v * 1.7, cu, 0, -cq), aerea2 = olhar(cu + ar.quadro.u * 1.25, ar.quadro.u * 0.95, -cq - ar.quadro.v * 1.7, cu, 0, -cq);
+  const perto = ar.vista ? olhar(ar.vista[0], ar.vista[1], -ar.vista[2], ar.vista[3], ar.vista[4], -ar.vista[5]) : null;
+  /* (as vistas de rua pedidas de fora, `window.VISTAS`: [u, altura, v, alvo u, alvo altura, alvo v, abertura vertical em graus]
+     cada — a foto de frente de cada casa, casas_fachadas.py; o jogo não pede nenhuma) */
+  /* (a sombra fina: o mapa de sombra anda com cada vista, 70 m de lado; o céu CC0 atrás) */
+  if ((window.VISTAS || []).length) { const vw = window.VW || 1280, vh = window.VH || 720; tela(vw, vh); persp.aspect = vw / vh;
+    try { const t = await new Promise((ok, no) => new THREE.TextureLoader().load('/cenario3d/img/ceu_dia.jpg', ok, undefined, no)); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; scene.background = t; scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(t).texture; } catch (e) { }
+    const sol = scene.children.find(o => o.isDirectionalLight), rumo = sol.position.clone().normalize(), q = sol.shadow.camera; q.left = -35; q.right = 35; q.top = 35; q.bottom = -35; q.near = 1; q.far = 400; q.updateProjectionMatrix(); sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.03; scene.add(sol.target); window._foco = (x, y, z) => { sol.target.position.set(x, y, z); sol.position.set(x + rumo.x * 160, y + rumo.y * 160, z + rumo.z * 160); sol.target.updateMatrixWorld(); sol.updateMatrixWorld(); }; }
+  const pertos = (window.VISTAS || []).map(V0 => { const V = window.VISTAS_DO_MAPA ? vistaNaCena(V0, daCena(ar.lev)) : V0; persp.fov = V[6] || 40; persp.updateProjectionMatrix(); const f = 1.6; if (window._foco) window._foco(V[0] + (V[3] - V[0]) * f, 1, -(V[2] + (V[5] - V[2]) * f)); return olhar(V[0], V[1], -V[2], V[3], V[4], -V[5]); });
+  persp.fov = 40; persp.updateProjectionMatrix();
+  return { id, largura: WA, altura: HA, escala: +s.toFixed(3), nome: ficha.nome, imagem, aerea, aerea2, perto, pertos, casas: fora.casas, falhas: fora.falhas, lotes: prep.lotes.length, soFora: !!ar.soFora,
+    mascara: mascaraArredores(prep, paraMetros, WA, HA, CEL), cena: Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) };
+};
+/* O PROTÓTIPO 3D DOS ARREDORES (dono, 17/11/2026: "eu quero fazer um protótipo 3d dos arredores e dos estádios pra ver se
+   fica legal"): a mesma cena que a foto de cima fotografa — o estádio, as ruas, as casas, os portões —, exportada em .glb
+   pra ser vista girando (ferramentas/estadios/exportar3d.js) */
+window.exportar3d = async function (id, parte, fatia, fatias) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
+  await comCasas(ficha); const ar = ficha.arredores, prep = preparar(ficha);
+  /* (o que a ficha marca `arredores: false` fica de fora, como na foto de cima: antes o salão do prédio de vidro do Maracanã
+     ia pro GLB e ficava em cima da rua — 24/12/2026) */
+  const { scene } = montar(Object.assign({}, ficha, { entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)),
+    telhados: (ficha.telhados || []).filter(t => t.arredores !== false), blocos: (ficha.blocos || []).filter(b => b.arredores !== false) }));
+  const fora = construirArredores(THREE, ficha, prep); fora.grupo.position.y = (ficha.chao && ficha.chao.nivel) || 0; await porBorda(fora.grupo, prep); scene.add(fora.grupo); await texturasDasCasas();
+  /* (só o que tem forma: luzes e câmeras ficam de fora; o visualizador acende as dele) */
+  /* (`parte`: 'estadio' ou 'arredores', pra caber em arquivos menores; sem ela, os dois juntos) */
+  const raiz = new THREE.Group(); raiz.name = id + (parte ? '-' + parte : '');
+  const deFora = new Set(); fora.grupo.traverse(o => deFora.add(o));
+  scene.traverse(o => { if (o.isMesh && o.visible && (!parte || (parte === 'arredores') === deFora.has(o))) { const c = o.clone(); o.updateWorldMatrix(true, false);
+    /* (sem normais e sem coordenada de textura — o visualizador recalcula as normais —, o estádio cabe em menos da metade) */
+    if (!(o.material && o.material.map)) { c.geometry = o.geometry.clone(); c.geometry.deleteAttribute('normal'); c.geometry.deleteAttribute('uv'); } c.matrix.copy(o.matrixWorld); c.matrix.decompose(c.position, c.quaternion, c.scale); raiz.add(c); } });
+  const { GLTFExporter } = await import('/cenario3d/js/GLTFExporter.js');
+  /* (em fatias, em .gltf de texto com os dados dentro: é o que a página publicada serve, e cada fatia cabe no limite dela) */
+  if (fatias) {
+    /* (a arquibancada é um objeto só, de meio milhão de vértices: os objetos grandes sem índice viram pedaços de até 120 mil
+       vértices; as cores vão em 1 byte por canal; e os pedaços se repartem pelas fatias pelo tamanho) */
+    const todas = []; for (const c of raiz.children.slice()) { raiz.remove(c); const g = c.geometry, n = g.attributes.position.count;
+      const corB = gg => { const cor = gg.attributes.color; if (cor && !(cor.array instanceof Uint8Array)) { const a8 = new Uint8Array(cor.count * cor.itemSize); for (let i = 0; i < a8.length; i++) a8[i] = Math.round(Math.min(1, Math.max(0, cor.array[i])) * 255); gg.setAttribute('color', new THREE.BufferAttribute(a8, cor.itemSize, true)); } return gg; };
+      if (g.index || n <= 120000) { c.geometry = corB(g.clone()); todas.push(c); continue; }
+      for (let i0 = 0; i0 < n; i0 += 120000) { const i1 = Math.min(n, i0 + 120000), gg = new THREE.BufferGeometry();
+        for (const [k, at] of Object.entries(g.attributes)) gg.setAttribute(k, new THREE.BufferAttribute(at.array.slice(i0 * at.itemSize, i1 * at.itemSize), at.itemSize, at.normalized));
+        const p = c.clone(); p.geometry = corB(gg); todas.push(p); } }
+    const peso = c => c.geometry.attributes.position.count, cestos = Array.from({ length: fatias }, () => ({ n: 0, l: [] }));
+    for (const c of todas.sort((a, b) => peso(b) - peso(a))) { const k = cestos.reduce((m, x, i) => x.n < cestos[m].n ? i : m, 0); cestos[k].l.push(c); cestos[k].n += peso(c); }
+    for (const c of cestos[fatia].l) raiz.add(c);
+    const js = await new Promise((ok, erro) => new GLTFExporter().parse(raiz, ok, erro, { binary: false }));
+    return { gltf: JSON.stringify(js), malhas: raiz.children.length, quadro: ar.quadro, portoes: (ar.portoes || []).map(g => ({ n: g.n, nome: g.nome, u: g.u, v: g.v })) }; }
+  const bin = await new Promise((ok, erro) => new GLTFExporter().parse(raiz, ok, erro, { binary: true }));
+  let s = ''; const b = new Uint8Array(bin); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return { glb: btoa(s), malhas: raiz.children.length, quadro: ar.quadro, portoes: (ar.portoes || []).map(g => ({ n: g.n, nome: g.nome, u: g.u, v: g.v })) };
+};
+/* A CENA LEVE PRO PALCO 3D (dono, 28/12/2026: "as cenas de arredores e dentro do estádio vão ocorrer em 3d"): a mesma cena da foto de cima, montada, pro
+   leve3d.mjs juntar as malhas e tirar o que ninguém vê da rua (publicar3d.js) */
+window.montar3d = async function (id) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id); await comCasas(ficha);
+  /* (a mesma montagem do jogo, chegada.mjs: com as barracas e sem os portões, que são os pórticos do leve3d.mjs) */
+  const M = await montarChegada(THREE, id), scene = new THREE.Scene(); scene.add(M.estadio, M.fora); scene.updateMatrixWorld(true);
+  return { THREE, scene, fora: M.fora, renderer, dados: window.dadosArredores(id, 13), itens: M.postes.map(([u, v]) => ({ t: 'poste', u, v })) };
+};
+/* OS ARREDORES EM 3D, FEITOS NO BLENDER (dono, 22/12/2026: "veja os projetos dos arredores que já tínhamos desenvolvido pra
+   aprimorar eles e transformar em cena 3d"): tudo o que o gerador sabe da cena de fora — as ruas, os lotes das casas, os
+   prédios e as áreas do mapa, o chão andável, os portões, as grades, as filas, a PM —, em metros do quadro da ficha, pro
+   ferramentas/blender/arredores.py montar a cena 3D em cima do mesmo mapa. Com `px` (px por metro da cena 3D, 13 como as
+   outras cenas do palco), vêm também a máscara e os marcadores da cena no tamanho de verdade. */
+window.dadosArredores = function (id, px) {
+  const ficha = FICHAS[id]; if (!ficha || !ficha.arredores) throw new Error('sem arredores: ' + id);
+  const ar = ficha.arredores, prep = preparar(ficha), cu = ar.quadro.cu || 0, cq = ar.quadro.cv || 0, s = px || 13;
+  const WA = Math.round(2 * ar.quadro.u * s / CEL) * CEL, HA = Math.round(2 * ar.quadro.v * s / CEL) * CEL;
+  const paraPx = (u, v) => [WA / 2 + (u - cu) * s, HA / 2 - (v - cq) * s], paraMetros = (x, y) => [(x - WA / 2) / s + cu, (HA / 2 - y) / s + cq];
+  return { id, nome: ficha.nome, soFora: !!ar.soFora, padrao: !!ar.padrao, quadro: ar.quadro, largura: WA, altura: HA, escala: s, calcada: prep.calc,
+    ruas: prep.ruas.map(r => ({ nome: r.nome || '', tipo: r.tipo, larg: r.larg, ponte: !!r.ponte, tunel: !!r.tunel, pts: r.pts })),
+    lotes: prep.lotes, predios: prep.osm.predios.filter(p => p.tipo !== 'stadium').map(p => Object.assign({}, p, (ar.predios && ar.predios[p.nome]) || {})),
+    areas: prep.osm.areas, pisos: ar.pisos || [], portoes: ar.portoes || [], grades: ar.grades || [], filas: ar.filas || [], pm: ar.pm || [], muros: ar.muros || [],
+    limite: ar.limite || null, lotesSo: ar.lotesSo || null, entorno: (prep.entorno || []).filter(e => !(e.tipo === 'arvores' && e.pts)), corQuadra: ar.corQuadra || null, terreno: ar.terreno || null, arvores: ar.arvores || [], visual: ar.visual || null,
+    pedacos: (PERTO[id.split('@')[0]] || {}).pedacos || null, meia: (PERTO[id.split('@')[0]] || {}).meia || null,
+    mascara: px ? mascaraArredores(prep, paraMetros, WA, HA, CEL) : null,
+    cena: px ? Object.assign(marcadoresArredores(ficha, prep, paraPx), { assentos: assentosDe(ficha, paraPx, s) }) : null };
+};
+window.FICHAS = Object.keys(FICHAS);
+window.COM_ARREDORES = Object.keys(FICHAS).filter(id => FICHAS[id].arredores);
+window.pronto = true;
+</script>
