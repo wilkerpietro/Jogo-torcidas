@@ -1,18 +1,37 @@
-# O mapa único do Brasil e a prova visual de Fortaleza
+# O mapa único do Brasil, a prova visual de Fortaleza e as estradas
 
 Estudo de 02/01/2027, a pedido do dono. Nada aqui entra no jogo que está no ar.
 
-- `mapa.json`: as 72 cidades. `X` é o meio de cada uma, em metros (x pro leste, y pro sul); `T`, o nível; `L`, as estradas.
+## Os dados
+
+- `mapa.json`: as 72 cidades. `X` é o meio de cada uma, em metros (x pro leste, y pro sul); `T`, o nível; `L`, as estradas; `fora`, o lado do estádio que fica fora da grade; `rotatorias`, o lugar, a cidade e as saídas (com o ângulo, 0 = leste, 90 = norte).
+- `plantas.json`: a planta de cada cidade, com a casa dos estádios e das sedes na grade.
+- `paradas.json`: o que aparece em cada estrada (tipo, lugar, entre quais cidades, lado) e as pontes.
 - `rios.json`: os 21 rios, `[nome, largura em metros, pontos]`, nas mesmas coordenadas.
-- Níveis: 5 = 14×14 quarteirões, 4 = 9×9, 3 = 8×8, 2 = 5×5, 1 = 3×3. O quarteirão tem 60 m, já com a rua.
-- Estádio fora da grade nos níveis 1 e 2; dentro da cidade nos outros.
+
+## As regras que o dono deu
+
+- Níveis: 5 = 11×11 quarteirões, 4 = 9×9, 3 = 6×6, 2 = 5×5, 1 = 3×3. O quarteirão tem 60 m, já com a rua.
+- Estádio fora da grade nos níveis 1, 2 e 3; dentro da cidade nos níveis 4 e 5. Os estádios da mesma cidade ficam longe um do outro.
+- Sedes de torcidas rivais em lados opostos da cidade.
+- A rua da borda da cidade tem casa dos dois lados.
+- Estrada quase sempre vazia: 53 paradas no Brasil todo (eram 160, o dono pediu 3 vezes menos), com 594 m ou mais entre duas.
+- No encontro de duas estradas ou mais, uma rotatória: são 19, sempre a uns 45 m das casas.
+
+## As peças da estrada
+
+`estrada_pecas.mjs` desenha cada uma na malha das casas (`../estadios/casas/`): pista, defensa, placas, outdoor, posto (e o abandonado), borracharia, churrascaria, casa de taipa, casa abandonada, capela, cruz, polícia, pedágio, pontes de concreto e de ferro, balsa, trilho, trem, passagem de nível, silos, eólica, torre de alta tensão, cerca, porteira, lavoura, mandacaru, caixa d'água e rotatória. O nome vai também em cima da cobertura, porque a câmera do jogo olha de cima.
+
+O chão tem de ser em ladrilhos (100 m): um polígono de quilômetros erra a profundidade e engole a pista.
 
 ## Refazer as imagens
 
-`PASTA` é uma pasta de rascunho fora do repositório, com uma subpasta `geo`. Pôr nela o `reais.py` daqui.
+`PASTA` é uma pasta de rascunho fora do repositório, com uma subpasta `geo`. Pôr nela o `reais.py` daqui. Servir a raiz do repositório na porta 8799.
 
 1. Baixar em `geo/bioma250.png` a camada `CREN:lm_bioma_250` do IBGE (WMS de geoservicos.ibge.gov.br, EPSG:4674, bbox -75,-35,-33,7, 2000×2000, PNG transparente).
-2. `PASTA=... python3 posicoes.py`, depois `biomas.py`, depois `mapa.py`: sai `brasil9.png`.
-3. Fortaleza: servir a raiz do repositório na porta 8799, copiar os `fort_*.json` pra `PASTA` e rodar `PASTA=... node fortaleza.mjs fort_geral` (ou `fort_perto`, `fort_praia`).
+2. `node rivais.mjs $PASTA/rivais.json` tira do jogo as torcidas, os clubes e os rivais.
+3. Com `PASTA=...` na frente: `python3 posicoes.py`, `biomas.py`, `mapa.py` (saem `brasil10.png` e `brasil-estradas.png`), `plantas.py` e `folha_das_plantas.py` (sai `plantas-cidades.png`).
+4. Fortaleza: copiar os `fort_*.json` pra `PASTA` e rodar `node fortaleza.mjs fort_geral` (ou `fort_perto`, `fort_praia`); `python3 etiquetas.py` põe os nomes.
+5. Estradas: gravar em `PASTA` cada câmera de `estrada_cameras.json` num arquivo com o nome dela e rodar `node estrada.mjs e_folha` (ou `e_sertao`, `e_ponte`, `e_serra`, `e_cerrado`, `e_rotatoria`, `e_longa`).
 
 Fonte dos biomas: IBGE, Biomas do Brasil 1:250.000. Os rios foram traçados à mão pelo curso de verdade e desviados das cidades.

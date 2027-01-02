@@ -1,7 +1,7 @@
 import json,math,heapq
 from PIL import Image,ImageDraw,ImageFont
 import os; S=os.environ['PASTA'].rstrip('/')+'/'
-G,M,P,V='Nível 5','Nível 3','Nível 2','Nível 1'; N4='Nível 4'; Q={G:(14,14),N4:(9,9),M:(8,8),P:(5,5),V:(5,5)}
+G,M,P,V='Nível 5','Nível 3','Nível 2','Nível 1'; N4='Nível 4'; Q={G:(11,11),N4:(9,9),M:(6,6),P:(5,5),V:(5,5)}
 C={'Fortaleza':(-38.5,-3.7,N4),'Sobral':(-41.2,-3.7,V),'Iguatu':(-38.5,-5.9,V),'Juazeiro do Norte':(-38.5,-7.5,V),'Mossoró':(-35.3,-3.6,P),'Natal':(-32.2,-3.4,M),'João Pessoa':(-32.2,-6.2,P),'Campina Grande':(-35.3,-6.2,P),'Sousa':(-37.0,-6.4,V),
 'Recife':(-32.5,-9.1,N4),'Caruaru':(-35.2,-9.1,V),'Santa Cruz do Capibaribe':(-36.85,-9.1,V),'Salgueiro':(-38.5,-9.1,V),'Maceió':(-32.9,-12.2,M),'Arapiraca':(-34.9,-11.6,V),'Aracaju':(-34.2,-15.2,M),'Itabaiana':(-36.3,-13.4,V),'Salvador':(-36.4,-17.0,N4),'Feira de Santana':(-38.4,-15.2,V),
 'São Luís':(-44.3,-2.6,M),'Imperatriz':(-47.3,-5.6,V),'Teresina':(-42.9,-4.9,V),'Belém':(-48.3,-1.8,M),'Marabá':(-49.3,-5.0,V),'Manaus':(-57.0,-3.2,M),
@@ -19,16 +19,18 @@ R.update({'Guarulhos':(-46.5,-23.3),'Osasco':(-46.9,-23.5),'São Caetano':(-46.5
 R['Santa Cruz do Capibaribe']=(-37.1,-8.1)
 X={k:proj(*R[k]) for k in C}
 SPX,SPY=proj(*R['São Paulo']); SPY+=300
-for k,(dx,dy) in {'São Paulo':(0,0),'Jundiaí':(-470,-620),'Campinas':(-480,-1090),'Bragança Paulista':(150,-1000),'Itu':(-930,-430),'Piracicaba':(-930,-880),'Limeira':(-930,-1330),'Ribeirão Preto':(-560,-1620),'Bauru':(-1380,-520),'Novo Horizonte':(-1380,-970),'Mirassol':(-1380,-1420),'Londrina':(-1480,20),'Maringá':(-1930,0),'Santos':(30,1150),'Curitiba':(-900,640),'Ponta Grossa':(-1400,480),'Joinville':(-640,1150),'Balneário Camboriú':(-600,1600),'Florianópolis':(-470,2050),'Criciúma':(-850,2200),'Chapecó':(-1850,900),'Erechim':(-1800,1350),'Caxias do Sul':(-1450,1800),'Porto Alegre':(-1400,2330),'Pelotas':(-1650,2900),'Rio de Janeiro':(1500,-60),'Volta Redonda':(640,-800),'São João del-Rei':(740,-1250),'Belo Horizonte':(800,-1800),'Campos':(2030,-950),'Patos de Minas':(170,-2030),'Taguatinga':(20,-3000),'Goiânia':(-1020,-2430),'Anápolis':(-560,-2480)}.items(): X[k]=[SPX+dx,SPY+dy]
+for k,(dx,dy) in {'São Paulo':(0,0),'Jundiaí':(-470,-620),'Campinas':(-480,-1090),'Bragança Paulista':(150,-1000),'Itu':(-930,-430),'Piracicaba':(-930,-880),'Limeira':(-930,-1330),'Ribeirão Preto':(-560,-1620),'Bauru':(-1380,-520),'Novo Horizonte':(-1380,-970),'Mirassol':(-1380,-1420),'Londrina':(-1480,20),'Maringá':(-1930,0),'Santos':(30,1150),'Curitiba':(-900,640),'Ponta Grossa':(-1400,480),'Joinville':(-640,1150),'Balneário Camboriú':(-600,1600),'Florianópolis':(-470,2050),'Criciúma':(-850,2200),'Chapecó':(-1850,900),'Erechim':(-1800,1350),'Caxias do Sul':(-1450,1800),'Porto Alegre':(-1400,2330),'Pelotas':(-1650,2900),'Rio de Janeiro':(1500,-60),'Volta Redonda':(640,-800),'São João del-Rei':(740,-1250),'Belo Horizonte':(800,-1800),'Campos':(2030,-950),'Patos de Minas':(170,-2030),'Taguatinga':(20,-3000),'Goiânia':(-1020,-2430),'Anápolis':(-560,-2480)}.items(): X[k]=[SPX+dx*.9,SPY+dy*.9]
 for k,p in {'Maceió':(-35.6,-10.0),'Arapiraca':(-37.1,-10.1),'Itabaiana':(-37.9,-10.9),'Aracaju':(-36.7,-11.7),'Salvador':(-38.2,-13.5),'Feira de Santana':(-39.3,-12.3),'Natal':(-35.0,-5.3),'João Pessoa':(-34.6,-6.8),'Mossoró':(-37.0,-4.9),'Campina Grande':(-36.1,-7.0),'Sobral':(-41.0,-3.7)}.items(): X[k]=proj(*p)
-X['Cuiabá'][1]-=150; X['Rondonópolis'][1]-=150; O={k:v[:] for k,v in X.items()}; R={k:max(Q[v[2]])*MOD/2 for k,v in C.items()}; ks=list(C); GRUDA={'Guarulhos':('São Paulo',210,-510),'Osasco':('São Paulo',-510,-210),'São Bernardo':('São Paulo',-30,510),'São Caetano':('São Paulo',150,510),'Santo André':('São Paulo',330,510),'Mesquita':('Rio de Janeiro',-330,-510),'Madureira':('Rio de Janeiro',-510,-150),'Bangu':('Rio de Janeiro',-510,30),'Niterói':('Rio de Janeiro',630,-60),'Ceilândia':('Taguatinga',-430,0),'Gama':('Taguatinga',240,330)}
+X['Cuiabá'][1]-=150; X['Rondonópolis'][1]-=150; O={k:v[:] for k,v in X.items()}; R={k:max(Q[v[2]])*MOD/2 for k,v in C.items()}; ks=list(C); GRUDA={'Guarulhos':('São Paulo',180,-420),'Osasco':('São Paulo',-420,-180),'São Bernardo':('São Paulo',-180,420),'São Caetano':('São Paulo',0,420),'Santo André':('São Paulo',180,420),'Mesquita':('Rio de Janeiro',-240,-420),'Madureira':('Rio de Janeiro',-420,-120),'Bangu':('Rio de Janeiro',-420,60),'Niterói':('Rio de Janeiro',540,-60),'Ceilândia':('Taguatinga',-430,0),'Gama':('Taguatinga',240,330)}
 raiz=lambda k:GRUDA[k][0] if k in GRUDA else k
 cola={frozenset((a,b)) for a in C for b in C if a!=b and raiz(a)==raiz(b)}
 FOLGA=150; HX={k:Q[v[2]][0]*MOD/2 for k,v in C.items()}; HY={k:Q[v[2]][1]*MOD/2 for k,v in C.items()}
 
 for k,v in C.items():
-    if v[2]==P: HX[k]=HY[k]=215
-HX.update({'Madureira':340,'Bangu':340,'Guarulhos':290,'Mesquita':290}); HY.update({'São Bernardo':290,'São Caetano':290,'Santo André':290})
+    if v[2]==P: HX[k]=HY[k]=228
+    elif v[2]==M: HX[k]=HY[k]=258
+    elif v[2] in(G,N4): HX[k]+=25; HY[k]+=25
+HX.update({'Madureira':340,'Bangu':340,'Guarulhos':290,'Mesquita':290,'Niterói':170}); HY.update({'São Bernardo':290,'São Caetano':290,'Santo André':290})
 def vao(a,b): return max(abs(X[b][0]-X[a][0])-HX[a]-HX[b],abs(X[b][1]-X[a][1])-HY[a]-HY[b])
 def igual(l,z):
     m=sum(X[k][z] for k in l)/len(l)
@@ -71,6 +73,7 @@ print(' > '.join(cam[::-1]))
 
 for k,v in C.items():
     if v[2]==P: HX[k]=HY[k]=150
+    else: HX[k]=Q[v[2]][0]*30; HY[k]=Q[v[2]][1]*30
 PEQ={k for k,v in C.items() if v[2]==V}; SEM={'Guarulhos','Osasco','Niterói'}; DOIS=set(); h=90; E_=120; VIA=118
 TRACO={'Guarulhos':('h',-1),'Osasco':('v',-1),'São Bernardo':('v',-1),'Mesquita':('h',-1),'Niterói':('v',1),'Taguatinga':('h',-1),'Ceilândia':('h',-1),'Gama':('v',-1)}; SO_AV={'São Caetano','Santo André','Madureira','Bangu'}
 viz={k:[] for k in C}
@@ -100,7 +103,7 @@ def quadras(k):
     if k in('São Bernardo','São Caetano','Santo André'): cand=[(0,1)]
     elif k in SO_AV: cand=[(1 if x>X[cap][0] else -1,0)]
     for dx,dy in cand:
-        c=(x+dx*(h+12+E_/2),y+dy*(h+12+E_/2))
+        c=(x+dx*(h+22+E_/2),y+dy*(h+22+E_/2))
         if cap==k or not(abs(c[0]-X[cap][0])<HX[cap]+E_/2 and abs(c[1]-X[cap][1])<HY[cap]+E_/2): break
     if k in DOIS: return [(c[0]+(64*i if dy else 0),c[1]+(64*i if dx else 0)) for i in (-1,1)]
     return [c]
@@ -114,6 +117,32 @@ for nome,w,pts in RIOS:
 d.rectangle([0,0,I.width,104],fill=(24,40,30))
 p=T((rj[0]+HX['Rio de Janeiro'],rj[1]-420)); q=T((X['Niterói'][0]-h,rj[1]+470)); d.rectangle([*p,*q],fill=(86,158,196))
 VIAC=(60,60,64)
+# ---- o dono, 02/01: "no encontro entre duas estradas ou mais, faça uma rotatória conectando-as"
+ROT=[]; ESTICA={}; LIG={}
+def normais(): return [(a,b) for a,b in L if a not in SO_AV and b not in SO_AV and not (frozenset((a,b)) in cola and raiz(a)!='Taguatinga')]
+for a,b in normais(): LIG[a,b]=[tuple(p) for p in liga(a,b)]
+_ch=lambda p:(round(p[0]),round(p[1])); _pt={}
+for ab,s in LIG.items():
+    for z in (0,1): _pt.setdefault(_ch(s[z]),[]).append((ab,z))
+def faz_rot(c,lst,extra,cid):
+    for ab,z in lst: LIG[ab][z]=c
+    br=[]
+    for ab,z in lst: o=LIG[ab][1-z]; br.append([ab[1] if ab[0]==cid else ab[0],o])
+    br.append([cid,extra]); ROT.append({'p':c,'cidade':cid,'saidas':br})
+for ch,lst in _pt.items():
+    if len(lst)<2: continue
+    k=min(TRACO,key=lambda k:min(math.dist(ch,p) for p in pontas(k))); ps=pontas(k); i=0 if math.dist(ps[0],ch)<math.dist(ps[1],ch) else 1; p,q=ps[i],ps[1-i]; L0=math.dist(p,q); c=(p[0]+(p[0]-q[0])/L0*46,p[1]+(p[1]-q[1])/L0*46); ESTICA[k,i]=c; faz_rot(c,lst,q,k)
+_k=list(_pt)
+for i,a in enumerate(_k):
+    for b in _k[i+1:]:
+        if 1<math.dist(a,b)<70:
+            lst=_pt[a]+_pt[b]; cid=set(lst[0][0])&set(lst[1][0])
+            if len(lst)==2 and cid: cid=cid.pop(); m=((a[0]+b[0])/2,(a[1]+b[1])/2); u_=(m[0]-X[cid][0],m[1]-X[cid][1]); n_=math.hypot(*u_); c=(m[0]+u_[0]/n_*62,m[1]+u_[1]/n_*62); faz_rot(c,lst,m,cid); LIG['acesso',cid]=[c,m]
+_pontas=pontas
+def pontas(k): r=list(_pontas(k)); return [ESTICA.get((k,i),r[i]) for i in (0,1)]
+for r in ROT:
+    a=sorted(math.degrees(math.atan2(-(o[1]-r['p'][1]),o[0]-r['p'][0]))%360 for _,o in r['saidas']); r['graus']=[round(math.degrees(math.atan2(-(o[1]-r['p'][1]),o[0]-r['p'][0])))%360 for _,o in r['saidas']]; r['aperto']=min((a[(i+1)%len(a)]-a[i])%360 for i in range(len(a)))
+print('rotatórias',len(ROT),'menor ângulo entre duas saídas %.0f'%min(r['aperto'] for r in ROT),[r['cidade'] for r in ROT])
 for k in TRACO: d.line([T(p) for p in pontas(k)],fill=VIAC,width=10)
 SEG={}
 for a,b in L:
@@ -122,8 +151,10 @@ for a,b in L:
         if 'Niterói' in (a,b): d.line([T((rj[0]+400,X['Niterói'][1])),T(X['Niterói'])],fill=(220,220,210),width=5)
         else: c=a if a in TRACO else b; [d.line([T(p),T(borda(raiz(c),p))],fill=VIAC,width=10) for p in pontas(c)[1:]]
         continue
-    s=liga(a,b); SEG[a,b]=s; d.line([T(s[0]),T(s[1])],fill=VIAC,width=10)
+    s=LIG[a,b]; SEG[a,b]=s; d.line([T(s[0]),T(s[1])],fill=VIAC,width=10)
 ESTR=[]
+for k_,s_ in LIG.items():
+    if k_[0]=='acesso': d.line([T(s_[0]),T(s_[1])],fill=VIAC,width=10); ESTR.append(list(s_))
 for k in TRACO: ESTR.append(pontas(k))
 for s in SEG.values(): ESTR.append(list(s))
 for p,q in ESTR: d.line([T(p),T(q)],fill=(250,214,90),width=2)
@@ -140,6 +171,9 @@ for p,q in ESTR:
             x=cruza(p,q,c,e)
             if x and all(math.dist(x,o[1])>120 for o in PONTES):
                 PONTES.append((nome,x)); m=w/2+26; a1=T((x[0]-ux*m,x[1]-uy*m)); b1=T((x[0]+ux*m,x[1]+uy*m)); d.line([a1,b1],fill=(40,32,26),width=17); d.line([a1,b1],fill=(236,226,204),width=13); d.line([a1,b1],fill=(70,70,74),width=6)
+def desenha_rot():
+    for r in ROT: x,y=T(r['p']); d.ellipse([x-15,y-15,x+15,y+15],fill=VIAC,outline=(250,214,90),width=2); d.ellipse([x-7,y-7,x+7,y+7],fill=(92,170,84),outline=(240,240,230),width=2)
+desenha_rot()
 from collections import Counter; print('pontes',len(PONTES),dict(Counter(n for n,_ in PONTES)))
 cor={G:(222,72,52),N4:(240,140,60),M:(242,200,80),P:(125,190,235)}; VERDE=(160,220,140); EST=(245,245,245)
 for k,v in C.items():
@@ -150,22 +184,28 @@ for k,v in C.items():
             cxa(c,58,58,(170,190,215) if k=='Guarulhos' else EST)
             if k!='Guarulhos': p=T((c[0]-30,c[1]-38)); q=T((c[0]+30,c[1]+38)); d.ellipse([*p,*q],fill=(70,150,70))
     else:
-        cxa(X[k],HX[k],HY[k],cor[v[2]]); esc_=tuple(int(c*.84) for c in cor[v[2]])
+        cxa(X[k],HX[k]+25,HY[k]+25,tuple(int(c*.72) for c in cor[v[2]])); cxa(X[k],HX[k],HY[k],cor[v[2]]); esc_=tuple(int(c*.84) for c in cor[v[2]])
         for n in range(1,Q[v[2]][0]): q=X[k][0]-HX[k]+60*n; d.line([T((q,X[k][1]-HY[k]+6)),T((q,X[k][1]+HY[k]-6))],fill=esc_)
         for n in range(1,Q[v[2]][1]): q=X[k][1]-HY[k]+60*n; d.line([T((X[k][0]-HX[k]+6,q)),T((X[k][0]+HX[k]-6,q))],fill=esc_)
-UM={'João Pessoa','Mossoró','Campina Grande'}; EX={}
+import sys; sys.path.insert(0,S); import plantas as PL, itertools as IT
+EX={}; FORA={}
+def bola(c,r=58): cxa(c,r,r,EST); p=T((c[0]-r*.52,c[1]-r*.66)); q=T((c[0]+r*.52,c[1]+r*.66)); d.ellipse([*p,*q],fill=(70,150,70))
 for k,v in C.items():
-    if v[2]!=P: continue
-    mel=None
-    for dx,dy in ((0,1),(-1,0),(1,0),(0,-1)):
-        c=(X[k][0]+dx*(150+12+60),X[k][1]+dy*(150+12+60)); la,lb=(60,60) if k in UM else ((124,60) if dy else (60,124))
-        f=min(max(abs(X[b][0]-c[0])-HX[b]*(.6 if b in PEQ else 1)-la,abs(X[b][1]-c[1])-HY[b]*(.6 if b in PEQ else 1)-lb) for b in ks if b!=k)
+    if v[2] in(G,N4):
+        n_=Q[v[2]][0]; L_=PL.dentroDaGrade(k,n_)
+        for e in L_: q_=e['k']*30; bola((X[k][0]-HX[k]+e['cel'][0]*60+q_,X[k][1]+HY[k]-e['cel'][1]*60-q_),q_-5)
+        continue
+    if v[2] not in(P,M): continue
+    ne=len(PL.EST[k]); hh=HX[k]+37+60; S4={'S':(0,1),'O':(-1,0),'L':(1,0),'N':(0,-1)}; fo={}
+    for l,(dx,dy) in S4.items():
+        c=(X[k][0]+dx*hh,X[k][1]+dy*hh); f=min(max(abs(X[b][0]-c[0])-HX[b]*(.6 if b in PEQ else 1)-60,abs(X[b][1]-c[1])-HY[b]*(.6 if b in PEQ else 1)-60) for b in ks if b!=k)
         for s in SEG.values():
-            for q in range(21): p=(s[0][0]+(s[1][0]-s[0][0])*q/20,s[0][1]+(s[1][1]-s[0][1])*q/20); f=min(f,max(abs(p[0]-c[0])-la,abs(p[1]-c[1])-lb))
-        if mel is None or f>mel[0]: mel=(f,c,dy)
-    f,c,dy=mel; EX[k]=round(f)
-    for c in ([c] if k in UM else [(c[0]+(64*i if dy else 0),c[1]+(0 if dy else 64*i)) for i in (-1,1)]): cxa(c,58,58,EST); p=T((c[0]-30,c[1]-38)); q=T((c[0]+30,c[1]+38)); d.ellipse([*p,*q],fill=(70,150,70))
-print('folga dos estádios do nível 2',EX)
+            for q in range(31): p=(s[0][0]+(s[1][0]-s[0][0])*q/30,s[0][1]+(s[1][1]-s[0][1])*q/30); f=min(f,max(abs(p[0]-c[0])-60,abs(p[1]-c[1])-60)+25)
+        if PL.MAR.get(k)==l or {'Natal':'L','João Pessoa':'L','Santos':'S','Florianópolis':'L','Maceió':'L','Aracaju':'L','São Luís':'N','Belém':'N'}.get(k)==l: f-=60
+        fo[l]=(f,c)
+    op={frozenset('NS'),frozenset('LO')}; mel=max(IT.permutations(S4,ne),key=lambda cb:sum(min(fo[l][0],120)-(400 if fo[l][0]<5 else 0) for l in cb)+(140 if ne>1 and any(frozenset(z) in op for z in IT.combinations(cb,2)) else 0)); FORA[k]=list(mel); EX[k]=[round(fo[l][0]) for l in mel]
+    for l in mel: bola(fo[l][1])
+print('folga dos estádios de fora',EX)
 def nome_solto(txt,x,y,n,cor_,ang=0,esp=0,it=True):
     global I,d
     f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if it else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n); w=int(sum(d.textlength(c,font=f)+esp for c in txt))+20; L_=Image.new('RGBA',(w,n*2),(0,0,0,0)); dl=ImageDraw.Draw(L_); px=10
@@ -174,7 +214,7 @@ def nome_solto(txt,x,y,n,cor_,ang=0,esp=0,it=True):
 BR=(255,255,255,225)
 try: nome_solto
 except NameError: pass
-for txt,x,y,n in [('AMAZÔNIA',285,655,96),('CERRADO',852,1290,50),('CAATINGA',1408,690,36),('MATA',1462,1112,36),('ATLÂNTICA',1462,1142,36),('PANTANAL',808,1205,30),('PAMPA',852,1745,52)]: nome_solto(txt,(x*1.5696-10)/Kk+mx,(y*1.5696-110)/Kk+my,n,BR,0,n*.14,False)
+for txt,x,y,n in [('AMAZÔNIA',225,520,96),('CERRADO',705,1040,48),('CAATINGA',1112,548,38),('MATA',1148,868,36),('ATLÂNTICA',1148,893,36),('PANTANAL',640,950,30),('PAMPA',700,1372,46)]: nome_solto(txt,(x*2-10)/Kk+mx,(y*2-110)/Kk+my,n,BR,0,n*.14,False)
 AZ=(214,238,255,255)
 for nome,w,pts in RIOS:
     if nome in ('Cuiabá','Jacuí','Jaguaribe','Tietê','Paranaíba'): continue
@@ -185,7 +225,7 @@ for (a,b),s in SEG.items():
     m=('%.1f'%(math.dist(X[a],X[b])*SIN(a,b)/VEL/60)).replace('.',','); x,y=T(((s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2)); w=d.textlength(m,font=F(17)); d.rectangle([x-w/2-3,y-10,x+w/2+3,y+11],fill=(24,40,30)); d.text((x-w/2,y-10),m,font=F(17),fill=(255,255,255))
 for k,v in C.items():
     if k not in PEQ:
-        n={G:27,N4:24,M:20,P:16}[v[2]]
+        n={G:25,N4:22,M:18,P:16}[v[2]]
         while True:
             f=F(n); ls=[]
             for w in k.split():
@@ -215,7 +255,49 @@ for k,v in C.items():
         y=T((0,max([X[k][1]+h]+[c[1]+58 for c in qs if c[1]>X[k][1]+h or len(qs)>1])))[1]+3
         if o=='v': poe(x1-w-12 if s>0 else x0+12,y,'d' if s>0 else 'e')
         else: poe((x0+x1)/2-w/2,y,'c')
-for i,(c,s) in enumerate([(cor[G],'Nível 5: 14×14'),(cor[N4],'Nível 4: 9×9'),(cor[M],'Nível 3: 8×8'),(cor[P],'Nível 2: 5×5'),(VERDE,'Nível 1: 3×3'),(EST,'Estádio, fora da grade'),((170,190,215),'Aeroporto de Guarulhos')]): yy=I.height-310+40*i; lx=I.width-420; d.rectangle([lx,yy,lx+28,yy+28],fill=c); d.text((lx+40,yy),s,font=F(21),fill=(255,255,255))
+for i,(c,s) in enumerate([(cor[G],'Nível 5: 11×11'),(cor[N4],'Nível 4: 9×9'),(cor[M],'Nível 3: 6×6'),(cor[P],'Nível 2: 5×5'),(VERDE,'Nível 1: 3×3'),(EST,'Estádio'),((170,190,215),'Aeroporto de Guarulhos')]): yy=I.height-310+40*i; lx=I.width-420; d.rectangle([lx,yy,lx+28,yy+28],fill=c); d.text((lx+40,yy),s,font=F(21),fill=(255,255,255))
 ImageDraw.Draw(I); d=ImageDraw.Draw(I); d.text((20,14),'O Brasil do jogo: %d cidades, biomas e rios'%len(C),font=F(38),fill=(255,255,255)); d.text((20,64),'Cada quadradinho é um quarteirão. Os números são minutos de ônibus. A faixa clara na estrada é ponte.',font=F(22,''),fill=(210,220,210))
-I.save(S+'brasil9.png'); print(I.size,'cidades',len(C),'pequenas',len(PEQ)); json.dump({'X':X,'L':L,'T':{k:('Pequena' if k in PEQ else v[2]) for k,v in C.items()},'via':TRACO},open(S+'brasil9.json','w'))
+I.save(S+'brasil10.png')
+# ---- o que aparece em cada estrada, conforme o bioma e a distância das cidades
+import random as RN, numpy as np
+bz=np.load(S+'geo/bio.npz'); bM,bla,blo=bz['M'],bz['lat'],bz['lon']; rn=RN.Random(11)
+def onde(p): i,j=int((p[0]-fx0)/fP),int((p[1]-fy0)/fP); j=min(max(j,0),bM.shape[0]-1); i=min(max(i,0),bM.shape[1]-1); return int(bM[j,i]),float(bla[j,i]),float(blo[j,i])
+TIPOS={'posto':('P',(30,122,70)),'borracharia':('B',(40,40,44)),'restaurante':('R',(150,60,35)),'policia':('PR',(29,63,120)),'pedagio':('$',(200,150,20)),'casa_abandonada':('A',(120,100,80)),'posto_abandonado':('X',(95,80,70)),'barraca':('F',(210,90,40)),'capela':('+',(70,120,170)),'hotel':('H',(120,60,140)),'trem':('T',(160,45,40)),'silos':('S',(150,150,90)),'eolica':('E',(80,160,190)),'taipa':('C',(160,120,60)),'balsa':('~',(20,90,140)),'obra':('O',(217,116,26))}
+PESO={1:{'posto':3,'borracharia':2,'casa_abandonada':3,'posto_abandonado':2,'barraca':2,'taipa':3,'policia':1,'obra':3},2:{'posto':3,'borracharia':2,'silos':4,'restaurante':2,'casa_abandonada':2,'posto_abandonado':1,'policia':1,'trem':2,'obra':2,'capela':1},3:{'posto':3,'borracharia':2,'taipa':3,'capela':2,'casa_abandonada':3,'barraca':3,'eolica':3,'posto_abandonado':1,'policia':1,'obra':1},4:{'posto':3,'borracharia':1,'restaurante':4,'hotel':2,'pedagio':3,'policia':2,'barraca':2,'capela':1,'casa_abandonada':1,'obra':2,'trem':1},5:{'posto':2,'taipa':2,'balsa':1,'casa_abandonada':1},6:{'posto':3,'restaurante':3,'silos':2,'policia':1,'casa_abandonada':1,'pedagio':1}}
+# o dono, 02/01: "as estradas devem ser 3x menos densas": 53 paradas no Brasil (eram 160); quase sempre pista vazia
+EOL={('Fortaleza','Mossoró'),('Sobral','Fortaleza'),('Mossoró','Natal')}; ALVO=52; tot=sum(math.dist(*s) for s in SEG.values()); CAND=[]
+for (a,b),s in SEG.items():
+    Lx_=math.dist(*s); n=max(1,int(Lx_//40))
+    for z in range(n):
+        f=(z+.5)/n; p=(s[0][0]+(s[1][0]-s[0][0])*f,s[0][1]+(s[1][1]-s[0][1])*f)
+        if Lx_<110 or any(math.dist(p,r['p'])<95 for r in ROT) or any(math.dist(p,x)<w/2+80 for nn,x in PONTES for w in [60]) or any(abs(p[0]-X[k][0])<HX[k]+(55 if Lx_>200 else 40) and abs(p[1]-X[k][1])<HY[k]+(55 if Lx_>200 else 40) for k in C if k not in PEQ): continue
+        CAND.append((p,(a,b),onde(p)))
+def espalhar(D):
+    rn.seed(11); ok=[]; ordem=CAND[:]; rn.shuffle(ordem); ordem.sort(key=lambda c: 0 if c[1] in EOL or c[1][::-1] in EOL else 1)
+    for p,ab,(bi,la,lo) in ordem:
+        if all(math.dist(p,q)>D*(1.5 if bi==1 else 1) for q,_,_ in ok): ok.append((p,ab,(bi,la,lo)))
+    return ok
+D_=900
+while len(espalhar(D_))<ALVO: D_-=6
+LUG=espalhar(D_)[:ALVO]; IT=[]; rn.seed(5); cn=Counter()
+LUG.sort(key=lambda c:(c[0][1],c[0][0]))
+for p,(a,b),(bi,la,lo) in LUG:
+    op=dict(PESO.get(bi) or PESO[4]); op.pop('eolica',None); op.pop('balsa',None)
+    if la>-19 or lo<-54: op.pop('pedagio',None)
+    longe=lambda t_,d_: all(math.dist(p,i['p'])>d_ for i in IT if i['t']==t_)
+    if ((a,b) in EOL or (b,a) in EOL) and cn['eolica']<2: op={'eolica':1}
+    elif longe('posto',1250): op={'posto':1}
+    else:
+        op.pop('posto',None); op={k:v/(1+cn[k])**1.6 for k,v in op.items() if longe(k,900)} or {'casa_abandonada':1}
+    t_=rn.choices(list(op),list(op.values()))[0]; cn[t_]+=1; IT.append({'t':t_,'p':[round(p[0]),round(p[1])],'entre':[a,b],'bioma':bi,'lado':rn.choice([-1,1])})
+print('uma parada a cada %d m de estrada, no mínimo %d m entre duas'%(tot/len(IT),D_))
+am=[x for nn,x in PONTES if nn=='Solimões e Amazonas']
+if am: IT.append({'t':'balsa','p':[round(am[0][0]+150),round(am[0][1]+70)],'entre':['Manaus','rio Amazonas'],'bioma':1,'lado':1})
+cont=Counter(i['t'] for i in IT); print('estrada: %.1f km,'%(tot/1000),len(IT),'paradas',dict(cont)); json.dump({'paradas':IT,'pontes':[[n_,[round(x[0]),round(x[1])]] for n_,x in PONTES]},open(S+'paradas.json','w'),ensure_ascii=False)
+for i in IT:
+    x,y=T(i['p']); l,c_=TIPOS[i['t']]; d.ellipse([x-15,y-15,x+15,y+15],fill=c_,outline=(255,255,255),width=2); f=F(19 if len(l)==1 else 14); w=d.textlength(l,font=f); d.text((x-w/2,y-(12 if len(l)==1 else 9)),l,font=f,fill=(255,255,255))
+NM={'posto':'Posto de gasolina','borracharia':'Borracharia','restaurante':'Churrascaria / restaurante','policia':'Polícia rodoviária','pedagio':'Pedágio','casa_abandonada':'Casa abandonada','posto_abandonado':'Posto abandonado','barraca':'Barraca de fruta e coco','capela':'Capela de beira de estrada','hotel':'Hotel','trem':'Passagem de nível','silos':'Silos e lavoura','eolica':'Parque eólico','taipa':'Casa de taipa','balsa':'Balsa','obra':'Obra na pista'}
+x0=40; y0=I.height-1010; d.rectangle([20,y0-60,620,I.height-30],fill=(20,30,26),outline=(200,210,200),width=2); d.text((40,y0-46),'O que tem na estrada',font=F(30),fill=(255,255,255))
+for n_,(k,(l,c_)) in enumerate(TIPOS.items()): y=y0+26+n_*53; d.ellipse([x0,y-18,x0+36,y+18],fill=c_,outline=(255,255,255),width=2); f=F(21 if len(l)==1 else 16); w=d.textlength(l,font=f); d.text((x0+18-w/2,y-13 if len(l)==1 else y-10),l,font=f,fill=(255,255,255)); d.text((x0+54,y-14),'%s (%d)'%(NM[k],cont.get(k,0)),font=F(23),fill=(235,240,235))
+d.rectangle([x0,y0+26+16*53-9,x0+36,y0+26+16*53+9],fill=(236,226,204),outline=(40,32,26),width=3); d.text((x0+54,y0+26+16*53-14),'Ponte (%d)'%len(PONTES),font=F(23),fill=(235,240,235)); desenha_rot(); _y=y0+26+17*53; d.ellipse([x0+3,_y-15,x0+33,_y+15],fill=VIAC,outline=(250,214,90),width=2); d.ellipse([x0+11,_y-7,x0+25,_y+7],fill=(92,170,84),outline=(240,240,230),width=2); d.text((x0+54,_y-14),'Rotatória (%d)'%len(ROT),font=F(23),fill=(235,240,235)); I.save(S+'brasil-estradas.png'); print(I.size,'cidades',len(C),'pequenas',len(PEQ)); json.dump({'X':X,'L':L,'T':{k:('Pequena' if k in PEQ else v[2]) for k,v in C.items()},'via':TRACO,'fora':FORA,'rotatorias':[{'p':[round(v) for v in r['p']],'cidade':r['cidade'],'saidas':[[n_,g_] for (n_,_),g_ in zip(r['saidas'],r['graus'])]} for r in ROT]},open(S+'brasil10.json','w'))
 tp=sorted(math.dist(X[a],X[b])*SIN(a,b)/VEL/60 for a,b in L if a in PEQ and b in PEQ and raiz(a)!=raiz(b)); print('entre pequenas: %.2f a %.2f, mediana %.2f'%(tp[0],tp[-1],tp[len(tp)//2]))

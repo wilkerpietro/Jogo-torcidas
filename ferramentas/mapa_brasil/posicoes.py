@@ -1,7 +1,7 @@
 import json,math,heapq
 from PIL import Image,ImageDraw,ImageFont
 import os; S=os.environ['PASTA'].rstrip('/')+'/'
-G,M,P,V='Nível 5','Nível 3','Nível 2','Nível 1'; N4='Nível 4'; Q={G:(14,14),N4:(9,9),M:(8,8),P:(5,5),V:(5,5)}
+G,M,P,V='Nível 5','Nível 3','Nível 2','Nível 1'; N4='Nível 4'; Q={G:(11,11),N4:(9,9),M:(6,6),P:(5,5),V:(5,5)}
 C={'Fortaleza':(-38.5,-3.7,N4),'Sobral':(-41.2,-3.7,V),'Iguatu':(-38.5,-5.9,V),'Juazeiro do Norte':(-38.5,-7.5,V),'Mossoró':(-35.3,-3.6,P),'Natal':(-32.2,-3.4,M),'João Pessoa':(-32.2,-6.2,P),'Campina Grande':(-35.3,-6.2,P),'Sousa':(-37.0,-6.4,V),
 'Recife':(-32.5,-9.1,N4),'Caruaru':(-35.2,-9.1,V),'Santa Cruz do Capibaribe':(-36.85,-9.1,V),'Salgueiro':(-38.5,-9.1,V),'Maceió':(-32.9,-12.2,M),'Arapiraca':(-34.9,-11.6,V),'Aracaju':(-34.2,-15.2,M),'Itabaiana':(-36.3,-13.4,V),'Salvador':(-36.4,-17.0,N4),'Feira de Santana':(-38.4,-15.2,V),
 'São Luís':(-44.3,-2.6,M),'Imperatriz':(-47.3,-5.6,V),'Teresina':(-42.9,-4.9,V),'Belém':(-48.3,-1.8,M),'Marabá':(-49.3,-5.0,V),'Manaus':(-57.0,-3.2,M),
@@ -19,16 +19,18 @@ R.update({'Guarulhos':(-46.5,-23.3),'Osasco':(-46.9,-23.5),'São Caetano':(-46.5
 R['Santa Cruz do Capibaribe']=(-37.1,-8.1)
 X={k:proj(*R[k]) for k in C}
 SPX,SPY=proj(*R['São Paulo']); SPY+=300
-for k,(dx,dy) in {'São Paulo':(0,0),'Jundiaí':(-470,-620),'Campinas':(-480,-1090),'Bragança Paulista':(150,-1000),'Itu':(-930,-430),'Piracicaba':(-930,-880),'Limeira':(-930,-1330),'Ribeirão Preto':(-560,-1620),'Bauru':(-1380,-520),'Novo Horizonte':(-1380,-970),'Mirassol':(-1380,-1420),'Londrina':(-1480,20),'Maringá':(-1930,0),'Santos':(30,1150),'Curitiba':(-900,640),'Ponta Grossa':(-1400,480),'Joinville':(-640,1150),'Balneário Camboriú':(-600,1600),'Florianópolis':(-470,2050),'Criciúma':(-850,2200),'Chapecó':(-1850,900),'Erechim':(-1800,1350),'Caxias do Sul':(-1450,1800),'Porto Alegre':(-1400,2330),'Pelotas':(-1650,2900),'Rio de Janeiro':(1500,-60),'Volta Redonda':(640,-800),'São João del-Rei':(740,-1250),'Belo Horizonte':(800,-1800),'Campos':(2030,-950),'Patos de Minas':(170,-2030),'Taguatinga':(20,-3000),'Goiânia':(-1020,-2430),'Anápolis':(-560,-2480)}.items(): X[k]=[SPX+dx,SPY+dy]
+for k,(dx,dy) in {'São Paulo':(0,0),'Jundiaí':(-470,-620),'Campinas':(-480,-1090),'Bragança Paulista':(150,-1000),'Itu':(-930,-430),'Piracicaba':(-930,-880),'Limeira':(-930,-1330),'Ribeirão Preto':(-560,-1620),'Bauru':(-1380,-520),'Novo Horizonte':(-1380,-970),'Mirassol':(-1380,-1420),'Londrina':(-1480,20),'Maringá':(-1930,0),'Santos':(30,1150),'Curitiba':(-900,640),'Ponta Grossa':(-1400,480),'Joinville':(-640,1150),'Balneário Camboriú':(-600,1600),'Florianópolis':(-470,2050),'Criciúma':(-850,2200),'Chapecó':(-1850,900),'Erechim':(-1800,1350),'Caxias do Sul':(-1450,1800),'Porto Alegre':(-1400,2330),'Pelotas':(-1650,2900),'Rio de Janeiro':(1500,-60),'Volta Redonda':(640,-800),'São João del-Rei':(740,-1250),'Belo Horizonte':(800,-1800),'Campos':(2030,-950),'Patos de Minas':(170,-2030),'Taguatinga':(20,-3000),'Goiânia':(-1020,-2430),'Anápolis':(-560,-2480)}.items(): X[k]=[SPX+dx*.9,SPY+dy*.9]
 for k,p in {'Maceió':(-35.6,-10.0),'Arapiraca':(-37.1,-10.1),'Itabaiana':(-37.9,-10.9),'Aracaju':(-36.7,-11.7),'Salvador':(-38.2,-13.5),'Feira de Santana':(-39.3,-12.3),'Natal':(-35.0,-5.3),'João Pessoa':(-34.6,-6.8),'Mossoró':(-37.0,-4.9),'Campina Grande':(-36.1,-7.0),'Sobral':(-41.0,-3.7)}.items(): X[k]=proj(*p)
-X['Cuiabá'][1]-=150; X['Rondonópolis'][1]-=150; O={k:v[:] for k,v in X.items()}; R={k:max(Q[v[2]])*MOD/2 for k,v in C.items()}; ks=list(C); GRUDA={'Guarulhos':('São Paulo',210,-510),'Osasco':('São Paulo',-510,-210),'São Bernardo':('São Paulo',-30,510),'São Caetano':('São Paulo',150,510),'Santo André':('São Paulo',330,510),'Mesquita':('Rio de Janeiro',-330,-510),'Madureira':('Rio de Janeiro',-510,-150),'Bangu':('Rio de Janeiro',-510,30),'Niterói':('Rio de Janeiro',630,-60),'Ceilândia':('Taguatinga',-430,0),'Gama':('Taguatinga',240,330)}
+X['Cuiabá'][1]-=150; X['Rondonópolis'][1]-=150; O={k:v[:] for k,v in X.items()}; R={k:max(Q[v[2]])*MOD/2 for k,v in C.items()}; ks=list(C); GRUDA={'Guarulhos':('São Paulo',180,-420),'Osasco':('São Paulo',-420,-180),'São Bernardo':('São Paulo',-180,420),'São Caetano':('São Paulo',0,420),'Santo André':('São Paulo',180,420),'Mesquita':('Rio de Janeiro',-240,-420),'Madureira':('Rio de Janeiro',-420,-120),'Bangu':('Rio de Janeiro',-420,60),'Niterói':('Rio de Janeiro',540,-60),'Ceilândia':('Taguatinga',-430,0),'Gama':('Taguatinga',240,330)}
 raiz=lambda k:GRUDA[k][0] if k in GRUDA else k
 cola={frozenset((a,b)) for a in C for b in C if a!=b and raiz(a)==raiz(b)}
 FOLGA=150; HX={k:Q[v[2]][0]*MOD/2 for k,v in C.items()}; HY={k:Q[v[2]][1]*MOD/2 for k,v in C.items()}
 
 for k,v in C.items():
-    if v[2]==P: HX[k]=HY[k]=215
-HX.update({'Madureira':340,'Bangu':340,'Guarulhos':290,'Mesquita':290}); HY.update({'São Bernardo':290,'São Caetano':290,'Santo André':290})
+    if v[2]==P: HX[k]=HY[k]=228
+    elif v[2]==M: HX[k]=HY[k]=258
+    elif v[2] in(G,N4): HX[k]+=25; HY[k]+=25
+HX.update({'Madureira':340,'Bangu':340,'Guarulhos':290,'Mesquita':290,'Niterói':170}); HY.update({'São Bernardo':290,'São Caetano':290,'Santo André':290})
 def vao(a,b): return max(abs(X[b][0]-X[a][0])-HX[a]-HX[b],abs(X[b][1]-X[a][1])-HY[a]-HY[b])
 def igual(l,z):
     m=sum(X[k][z] for k in l)/len(l)
@@ -69,4 +71,4 @@ while c!='Fortaleza': c=p[c]; cam.append(c)
 print(' > '.join(cam[::-1]))
 
 
-json.dump({'X':X,'L':L,'T':{k:v[2] for k,v in C.items()}},open(S+'brasil9.json','w'))
+json.dump({'X':X,'L':L,'T':{k:v[2] for k,v in C.items()}},open(S+'brasil10.json','w'))
