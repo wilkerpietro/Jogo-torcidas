@@ -1,6 +1,6 @@
 # O plano do mapa único
 
-Gravado em 02/01/2027. O dono: "pode gravar o plano mas não revisei as dinamicas". Então **o mapa, as regras e as metas estão fixos; a lista de dinâmicas está em revisão** e só vale depois que o dono aprovar.
+Gravado em 02/01/2027. O dono aprovou gravar o plano e, no mesmo dia, revisou as dinâmicas uma por uma. **Tudo aqui está fixo, menos o que está em "Em estudo".**
 
 O jogo que está no ar não muda até a meta 5.
 
@@ -48,67 +48,67 @@ As torcidas da IA podem fazer o mesmo.
 4. **Brasil:** as 72 cidades.
 5. **Temporada completa:** só aqui o mapa substitui o jogo atual.
 
-## As dinâmicas (EM REVISÃO pelo dono)
-Valem pro jogador e pra IA. ✔ = a regra já existe no jogo e falta levar pro mapa. ★ = pedida pelo dono em 02/01.
+## Os recados (fixo)
+O dono: "no canto inferior direito vai aparecer recados que hoje aparecem no feed". Não é um celular com aplicativos.
+- O recado entra no canto inferior direito, por cima do mapa, com a cara do feed de hoje: quem fala, o texto e os botões.
+- Tudo o que cai no feed vira recado: diretoria, olheiro, aliada, rival, Gazeta dos Sports, Futebol e Porrada.
+- Recado com lugar tem "Ver no mapa", que marca o ponto.
+- No celular ele fica acima dos botões de dirigir e de brigar.
+
+Proposta de funcionamento, a ajustar jogando:
+- o jogo não para; a informação some sozinha em uns 6 segundos, e a decisão espera com uma barra de tempo;
+- se o tempo acaba, vale a opção de não fazer nada;
+- no máximo 3 na tela; o resto fica no contador "Recados", que abre a lista;
+- no meio da briga só entra o urgente.
+
+## As dinâmicas aprovadas
+Valem pro jogador e pra IA. ✔ = a regra já existe no jogo e falta levar pro mapa. Os números são os da lista que o dono revisou.
 
 **Na rua**
-1. Membros uniformizados circulam; rivais que se cruzam encaram, provocam ou correm.
-2. Recrutar na praça e na porta do estádio ✔
-3. Pixar e tomar bairro ✔
-4. Atacar o bar rival ✔
-5. Atacar a sede rival ✔
-6. Assaltar ✔ e fugir dirigindo.
-7. Nível de procurado: a PM persegue até você despistar.
-8. Olheiro ✔ parado na esquina do rival, podendo ser pego.
-9. Entrar em bairro rival com a camisa chama atenção.
-10. Carro, moto e ônibus quebram e vão pra oficina.
+- 1. Membros uniformizados circulam; rivais que se cruzam encaram, provocam ou correm.
+- 2. Recrutar ✔: abre uma tela pra escolher onde posicionar quem recruta.
+- 4. Atacar o bar rival ✔: o bar existe no mapa e pode ser atacado a qualquer momento.
+- 5. Atacar a sede rival ✔
+- 6. Assaltar ✔ e fugir dirigindo.
+- 7. Nível de procurado: a PM persegue até você despistar.
+- 8. Olheiro ✔: o jogador posiciona no mapa conforme a necessidade. Na entrada da cidade, vê o rival chegando; perto do rival, conta quantos são. Assim que capta, manda o recado. Só em dia-chave: dia de jogo nosso ou de jogo de rival na cidade.
 
 **Na sede**
-
-11. Sede exposta: quem viajou não defende, e você escolhe quem fica.
-12. Treino no terreno ✔
-13. Festa que enche a sede ✔ e vira alvo.
-14. Reunião da diretoria ✔
-15. Bar e loja com movimento de verdade ✔
-16. Ferido vai pro hospital, e o rival pode esperar na porta.
-17. Preso sai da delegacia com fiança ✔, e alguém vai buscar.
-18. Subsede de fora funcionando na sua cidade ✔
+- 11. Sede exposta: quem viajou não defende, e o jogador escolhe quem fica.
+- 15. Bar e loja com movimento de verdade ✔
+- 18. Subsede de fora funcionando na sua cidade ✔
 
 **Dia de jogo**
-
-19. O bonde se concentra e atravessa a cidade a pé, de ônibus ou metrô.
-20. O ônibus visitante entra pela estrada, e dá pra seguir.
-21. A PM escolta os visitantes, e dá pra furar.
-22. Receber e escoltar aliado ✔
-23. Atacar em jogo que não é do seu clube ✔
-24. Festa, faixa e bateria na arquibancada ✔
-25. Invadir o setor rival ✔
-26. Na saída, o resultado muda o clima das ruas.
-27. Faixa tomada é carregada até a sede, e dá pra recuperar no caminho.
-28. Título vira carreata.
+- 19. O bonde se concentra e atravessa a cidade a pé, de ônibus ou metrô.
+- 20. O ônibus visitante entra pela estrada e para na entrada da cidade ou, se houver hospedagem, na sede do aliado. Dali os visitantes vão pro estádio a pé, de ônibus ou metrô, com ou sem escolta de aliados. Dá pra seguir.
+- 21. A PM escolta os visitantes, e dá pra furar.
+- 22. Receber e escoltar aliado ✔
+- 23. Atacar em jogo que não é do seu clube ✔
+- 24. Festa, faixa e bateria na arquibancada ✔
+- 25. Invadir o setor rival ✔
+- 27. Faixa tomada é carregada até a sede, e dá pra recuperar no caminho.
 
 **Na estrada**
+- 29. Caravanas se cruzam e decidem se param; a cerca segura a briga na pista.
+- 30. Parada no posto ✔ pra abastecer.
+- 31. Emboscada no caminho ✔
+- 32. Escolha de rota: Fortaleza a Recife dá 1,8 min pelo litoral e 2 pelo sertão.
+- 33. Polícia rodoviária para e revista; bomba e pedra são apreendidas.
+- 35. Comboio com torcida aliada.
+- 36. Cidade com subsede sua é mais segura ✔
+- 37. Assaltar posto, borracharia, churrascaria e hotel, entrando e rendendo a atendente.
+- 38. Revirar a casa abandonada (só revirar, não serve de esconderijo).
+- 39. Pedágio cobra na passagem.
+- 40. Obra, trem e balsa param a caravana, e quem está na fila se encontra.
+- 41. Acidente ou obra interdita a estrada, com aviso no mapa e desvio.
 
-29. Caravanas se cruzam e decidem se param; a cerca segura a briga na pista.
-30. Parada no posto ✔ pra abastecer.
-31. Emboscada no caminho ✔
-32. Escolha de rota: Fortaleza a Recife dá 1,8 min pelo litoral e 2 pelo sertão.
-33. Polícia rodoviária para e revista; bomba e pedra são apreendidas ★
-34. Pneu furado deixa o bonde parado até a borracharia.
-35. Comboio com torcida aliada.
-36. Cidade com subsede sua é mais segura ✔
-37. Assaltar posto, borracharia, churrascaria e hotel, entrando e rendendo a atendente ★
-38. Revirar a casa abandonada: dinheiro, pedra e rojão, e esconder o bonde ★
-39. Pedágio cobra na passagem ★
-40. Obra, trem e balsa param a caravana, e quem está na fila se encontra ★
-41. Acidente ou obra interdita a estrada, com aviso no mapa e desvio ★
+## Em estudo
+- 3. Pixar e tomar bairro. O dono: "quero estudar essa dinâmica com calma antes de aplicar". Não entra em etapa nenhuma até ele decidir.
 
-**No celular**
+## Fora do mapa (o dono disse não)
+9 entrar em bairro rival com a camisa · 10 veículo quebrar · 12 treino · 13 festa na sede virar alvo · 14 reunião da diretoria · 16 hospital · 17 buscar o preso · 26 clima da rua pelo resultado · 28 carreata · 34 pneu furado.
 
-42. "Estão atacando nosso bar": o ponto aparece no mapa e você decide se vai.
-43. Aliado pede socorro na hora da briga.
-44. Trégua, traição e vingança ✔
-45. Rival provoca na rede social ✔
+Festa, treino, diretoria e fiança já existem no jogo. Como tudo o que cai no feed vira recado, eles continuam sendo resolvidos pelo recado e só não viram cena no mapa.
 
 ## O que já existe deste plano
 Em `ferramentas/mapa_brasil/` (o `LEIA-ME.md` explica): os dados do mapa, as peças da estrada modeladas, os cinco lugares entráveis e a dinâmica do assalto, que roda no motor de assalto do jogo e passa no `testar_assalto.mjs`. Ainda não dá pra jogar nada disso.
