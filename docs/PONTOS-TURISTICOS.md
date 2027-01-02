@@ -1,6 +1,6 @@
-# Pontos turísticos das 63 cidades (112 pontos)
+# Pontos turísticos das 70 cidades (120 pontos)
 
-Para o mapa único do Brasil. Três ou mais nas 24 cidades grandes e médias, um nas 39 menores.
+Para o mapa único do Brasil. Três ou mais nas 22 cidades grandes e médias, um ou dois nas 48 menores.
 
 - **Parte 1:** o texto pra colar no Claude in Chrome.
 - **Parte 2:** a lista, em 5 lotes. Cada lote volta como um arquivo zipado.
@@ -89,7 +89,7 @@ No fim, junte tudo num arquivo zipado chamado pontos-lote-N.zip, com N sendo o n
 | manaus-2 | Manaus | Ponte do Rio Negro | ponte estaiada comprida | rio, na saída da cidade |
 | manaus-3 | Manaus | Mercado Adolpho Lisboa | mercado de ferro antigo | beira do rio |
 
-### Lote 3: Centro-Oeste, Minas e Rio de Janeiro (24 pontos)
+### Lote 3: Centro-Oeste, Minas e Rio de Janeiro (28 pontos)
 
 | Código | Cidade | Ponto | Como é | Onde fica |
 |---|---|---|---|---|
@@ -112,22 +112,30 @@ No fim, junte tudo num arquivo zipado chamado pontos-lote-N.zip, com N sendo o n
 | rio-de-janeiro-1 | Rio de Janeiro | Cristo Redentor | estátua de braços abertos | topo do morro mais alto |
 | rio-de-janeiro-2 | Rio de Janeiro | Pão de Açúcar | dois morros de pedra ligados por bondinho | na beira do mar |
 | rio-de-janeiro-3 | Rio de Janeiro | Arcos da Lapa | aqueduto branco de duas fileiras de arcos | praça no Centro |
-| suburbio-carioca-1 | Subúrbio Carioca | Igreja da Penha | igreja no alto de uma pedra, com escadaria | pedra no meio do bairro |
-| suburbio-carioca-2 | Subúrbio Carioca | Castelo da Fiocruz | castelo mourisco de duas torres | morrinho ao lado da Avenida Brasil |
-| suburbio-carioca-3 | Subúrbio Carioca | Viaduto de Madureira | viaduto com baile e feira embaixo | sobre a linha do trem |
+| rio-de-janeiro-4 | Rio de Janeiro | Igreja da Penha | igreja no alto de uma pedra, com escadaria | pedra no meio do bairro, na zona norte |
+| rio-de-janeiro-5 | Rio de Janeiro | Castelo da Fiocruz | castelo mourisco de duas torres | morrinho ao lado da Avenida Brasil, na zona norte |
+| madureira-1 | Madureira | Viaduto de Madureira | viaduto com baile e feira embaixo | sobre a linha do trem |
+| bangu-1 | Bangu | Antiga Fábrica Bangu | fábrica de tijolo que virou shopping; no jogo, com letreiro genérico | centro do bairro, perto da estação de trem |
+| nova-iguacu-1 | Nova Iguaçu | Serra do Vulcão | morro alto e verde com a rampa de voo livre | serra na beira da cidade |
+| niteroi-1 | Niterói | Museu de Arte Contemporânea | prédio branco em forma de disco voador, com rampa vermelha | ponta de pedra em cima do mar |
+| niteroi-2 | Niterói | Ponte Rio-Niterói | ponte comprida com o vão central mais alto | sobre a baía, ligando com o Rio |
 | campos-1 | Campos | Catedral do Santíssimo Salvador | catedral de duas torres | Praça São Salvador, perto do rio Paraíba do Sul |
 | volta-redonda-1 | Volta Redonda | Usina siderúrgica | altos-fornos e chaminés; no jogo, sem marca | no meio da cidade, beira do rio |
 
-### Lote 4: São Paulo (21 pontos)
+### Lote 4: São Paulo (25 pontos)
 
 | Código | Cidade | Ponto | Como é | Onde fica |
 |---|---|---|---|---|
 | sao-paulo-1 | São Paulo | MASP | caixa de vidro suspensa por duas vigas vermelhas | Avenida Paulista |
 | sao-paulo-2 | São Paulo | Ponte Estaiada | mastro em X com cabos amarelos | Marginal, sobre o rio |
 | sao-paulo-3 | São Paulo | Catedral da Sé | igreja gótica de duas torres e cúpula verde | praça com palmeiras |
-| abc-paulista-1 | ABC Paulista | Torre do relógio de Paranapiacaba | relógio inglês da vila ferroviária (Santo André) | ao lado da linha do trem, na serra |
-| abc-paulista-2 | ABC Paulista | Cidade da Criança | parque antigo com castelo e brinquedos (São Bernardo) | dentro da cidade |
-| abc-paulista-3 | ABC Paulista | Paço Municipal de Santo André | torre e prédios modernistas numa praça grande | centro cívico |
+| santo-andre-1 | Santo André | Torre do relógio de Paranapiacaba | relógio inglês da vila ferroviária | ao lado da linha do trem, na serra |
+| santo-andre-2 | Santo André | Paço Municipal | torre e prédios modernistas numa praça grande | centro cívico |
+| sao-bernardo-1 | São Bernardo | Cidade da Criança | parque antigo com castelo e brinquedos | dentro da cidade |
+| sao-caetano-1 | São Caetano | Matriz Velha | igreja antiga de tijolo, no bairro Fundação | praça, perto da linha do trem |
+| osasco-1 | Osasco | Ponte Metálica (Viaduto Reinaldo de Oliveira) | viaduto de ferro antigo | sobre a linha do trem, no Centro |
+| guarulhos-1 | Guarulhos | Aeroporto internacional | torre de controle, terminal e um pedaço de pista com avião; no jogo, sem marca | beira da cidade, ao lado da rodovia |
+| guarulhos-2 | Guarulhos | Catedral de Nossa Senhora da Conceição | catedral da cidade | Praça Tereza Cristina, no Centro |
 | santos-1 | Santos | Museu do Café | palácio com torre de relógio | Centro, perto do porto |
 | santos-2 | Santos | Monte Serrat | bondinho subindo o morro, com a capela no topo | morro dentro da cidade |
 | santos-3 | Santos | Escultura de Tomie Ohtake | fita de aço vermelha, com 15 metros de altura | aterro na praia do José Menino |
@@ -194,3 +202,8 @@ Conferi na internet os pontos das cidades menos conhecidas. Os cartões-postais 
 - Limeira: [Catraca Livre](https://catracalivre.com.br/viagem-livre/conheca-limeira-a-cidade-das-atracoes-historicas/)
 - Joinville: [Prefeitura](https://www.joinville.sc.gov.br/wp-content/uploads/2021/11/Pontos-Turísticos-Imperdíveis-de-Joinville.pdf)
 - Santos: [Quanto Custa Viajar](https://quantocustaviajar.com/blog/monte-serrat-bondinho-santos/)
+- São Caetano: [Rádio Tupi](https://www.tupi.fm/entretenimento/fundada-por-28-familias-italianas-que-chegaram-em-1877-esta-vizinha-da-capital-paulista-ainda-guarda-a-igreja-erguida-pelos-colonos-e-um-palacete-de-1896/)
+- Osasco: [MileHacker](https://www.milehacker.com/travel/brazil/sao-paulo/osasco/famous-landmarks-in-osasco-attractions-monuments-s/)
+- Guarulhos: [GCatholic](https://gcatholic.org/churches/brazil/2818.htm)
+- Bangu: [Diário do Rio](https://diariodorio.com/historia-da-fabrica-de-tecidos-bangu/)
+- Nova Iguaçu: [QuintoAndar](https://www.quintoandar.com.br/guias/?p=485318)
