@@ -13,11 +13,14 @@ export default {
     { id: 'jgt', q: [0, 2], nivel: 2, t: t('#1d4f9c', '#b3261e', '#f2f2ee', 'JGT', 'JOVEM GARRA TRICOLOR', 'FEC') }, { id: 'tuf', q: [0, 0], nivel: 4, t: t('#1d4f9c', '#f2f2ee', '#b3261e', 'TUF', 'LEÕES DA TUF', 'FEC') }],
   /* o que cada torcida já tem no bairro: uma casa some e o ponto aparece (ferramentas/mapa_brasil/patrimonio_no_mapa.mjs) */
   pontos: [{ de: 'cearamor', tipo: 'bar', nivel: 1, q: [7, 4], raio: 1 }, { de: 'tuf', tipo: 'bar', nivel: 1, q: [2, 1], raio: 1 }, { de: 'jgt', tipo: 'bar', nivel: 1, q: [1, 4], raio: 1 }, { de: 'mofi', tipo: 'bar', nivel: 1, q: [5, 2], raio: 1 }],
-  estadios: [{ id: 'castelao', nome: 'Castelão', letra: 'M', u: 180, v: -180, a: 74, b: 61, entradas: [0, 1, 6] }, { id: 'pv', nome: 'Presidente Vargas', letra: 'V', u: -210, v: 150, a: 47, b: 40, entradas: [0, 1, 2] }],
+  estadios: [{ id: 'castelao', nome: 'Castelão', letra: 'M', q: [7, 1], a: 74, b: 61, entradas: [0, 1, 6] }, { id: 'pv', nome: 'Presidente Vargas', letra: 'V', q: [.5, 6.5], a: 47, b: 40, entradas: [0, 1, 2] }],
   /* as barracas, as grades e o policiamento em volta de cada estádio (ferramentas/mapa_brasil/volta_dos_estadios.mjs) */
   volta: V.default, grades: V.GRADES || {},
   /* (`entradas`: quais das marcadas nos arredores valem: duas do mandante e a do visitante) */
-  /* as rodovias: pra onde vai, de que lado sai e em que rua */
-  saidas: [{ lado: 'O', em: 30, nome: 'SOBRAL' }, { lado: 'L', em: -30, nome: 'MOSSORÓ' }, { lado: 'S', em: 30, nome: 'IGUATU' }],
-  jogador: { torcida: 'tuf', nasce: [-246, -265.3, 0] }
+  /* as ruas duplicadas: nível 4 tem duas (nível 5, quatro; 2 e 3, uma). São as rodovias atravessando a cidade: `ns` de norte a sul, `lo` de leste a oeste; o número é a rua entre o quarteirão k − 1 e o k */
+  avenidas: { ns: [5], lo: [5] },
+  /* as rodovias: pra onde vai, de que lado sai e em que rua (k) */
+  saidas: [{ lado: 'O', k: 5, nome: 'SOBRAL' }, { lado: 'L', k: 5, nome: 'MOSSORÓ' }, { lado: 'S', k: 5, nome: 'IGUATU' }],
+  /* (`nasce`: a partir do meio da frente da sede) */
+  jogador: { torcida: 'tuf', nasce: [5, -1.8] }
 };
